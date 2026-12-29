@@ -88,7 +88,7 @@ class Tints(unittest.TestCase):
         self.assertEqual((self.o['neon'], self.o['kit']), (33, 20))
         self.assertEqual(self.o['uniq'], 111 + 33 + 20, 'no word twice')
         self.assertEqual(self.o['kinds'], ['gA', 'gB', 'gC', 'ns', 'gk', None])
-        self.assertEqual(self.o['names'][:5], ['5% black', '70% black', '90% black', 'Blue', 'Windscreen 5%, front 70%, rear 70%'])
+        self.assertEqual(self.o['names'][:5], ['5% black', '70% black', '90% black', 'Hot Pink', 'Windscreen 5%, front 70%, rear 70%'])
         self.assertEqual(self.o['own'], ['gA', None, 1], 'imported files go first')
 
     def test_a_pick_in_the_plain_studio(self):

@@ -25173,10 +25173,13 @@
     // has no "No tint": the game has no word for it
     put('lf', LAMP, '23ec9125 60c13f50 808b0177 4c177b88 b576d0dd 094b7189 7cbe8f76 1696f267 cdd1ee8d bc710f8a 8019a39f f1a7326b 701cdf46 87781935');
     put('lr', LAMP.slice(1), '46439b70 24de9186 174ff8a9 758f0146 ee04746f 33003d0a aced1616 9ee476b4 3da95474 85d43c26 50bee929 6d956233 c92ebbd3');
+    // 1.71.0 (GitHub #919, NotLazy, seen on a PS5: "green, hot pink, blue" was green all round): white, blue, hot pink and
+    // green of the sides and of the back were mixed up. The cars the game builds itself settle it: in the saves on hand
+    // and its own standout cars, each of the 11 fronts comes with one and the same side and back
     const NEON = 'ffffff 1846ff ff2d95 22ff44 00e5ff ffc21a 7dffc0 ff7a00 a020ff ff1a1a ffee00'.split(' ');
     for (const [z, words] of [['front', '2a18a730 43ab09b5 785f13e4 d5457b3f c2ae7761 ab153b59 febad218 c93e3450 3526364f 4b582ef5 eab7c4e7'],
-      ['side', '469fdd01 7ea2cfd7 e811a2df 7de955b9 0e175337 7da1fd65 c95f128b 0e648f6f 924557af 7f011fa7 677c080c'],
-      ['back', '36ab438a e33799d5 6ca7e944 175266e7 d680a1a0 a1b65bc9 592e305f 81764a1e 2ec0e71f 3ff528df adf26b77']])
+      ['side', '469fdd01 7de955b9 7ea2cfd7 e811a2df 0e175337 7da1fd65 c95f128b 0e648f6f 924557af 7f011fa7 677c080c'],
+      ['back', '6ca7e944 175266e7 36ab438a e33799d5 d680a1a0 a1b65bc9 592e305f 81764a1e 2ec0e71f 3ff528df adf26b77']])
       words.split(' ').forEach((h, i) => { neon[num(h)] = [z, ST_NEON_ORDER[i], NEON[i]]; });
     // the sets: windscreen, front and rear strength, or one colour for all the glass
     for (const x of ('9c56c109: b17667d3:5,20,50 20b53b47:5,20,70 7db06b78:5,40,70 3ae2afec:5,50,70 65f5e3d7:5,20,20 616a4f6a:5,30,30 2cf4cafc:5,40,40 1b1b682d:5,50,50 eecb8eec:5,60, '
@@ -25187,7 +25190,10 @@
     // 1.70.0 (Discord: dajoker811, hhhgrd, cjpy, rkebk23; Yungdab, GitHub #899): the headlight bulbs, for a player without imported car
     // files too. The game has 15 for each of five lamp layouts; `fit` says which layout a car has. Seen in players' saves: 399
     // bulbs on parked cars, red, blue and yellow LEDs among them, every one of the car's own layout
-    const bulb = {}, fit = {}, BULB = 'Warm Halogen bulbs:ffc57a,Halogen bulbs:ffd9a3,White Halogen bulbs:fff0dc,White LEDs:ffffff,Cool White LEDs:d6e6ff,Blue LEDs:1846ff,Hot Pink LEDs:ff2d95,Green LEDs:22ff44,Cyan LEDs:00e5ff,Gold LEDs:ffc21a,Mint LEDs:7dffc0,Orange LEDs:ff7a00,Purple LEDs:a020ff,Red LEDs:ff1a1a,Yellow LEDs:ffee00'.split(',').map(x => x.split(':'));
+    // 1.71.0 (GitHub #919: "green" headlights came out yellow): the coloured ones run by the alphabet (blue, cyan, gold,
+    // green, mint, orange, pink, purple, red, yellow), like the lamp tints. The game's own standout cars agree: a cyan
+    // lamp tint is on the second, a green one on the fourth, a pink one on the seventh, gold underglow with the third
+    const bulb = {}, fit = {}, BULB = 'Warm Halogen bulbs:ffc57a,Halogen bulbs:ffd9a3,White Halogen bulbs:fff0dc,White LEDs:ffffff,Cool White LEDs:d6e6ff,Blue LEDs:1846ff,Cyan LEDs:00e5ff,Gold LEDs:ffc21a,Green LEDs:22ff44,Mint LEDs:7dffc0,Orange LEDs:ff7a00,Hot Pink LEDs:ff2d95,Purple LEDs:a020ff,Red LEDs:ff1a1a,Yellow LEDs:ffee00'.split(',').map(x => x.split(':'));
     for (const [first, words, cars] of [
       [[1, 2, 14, 0, 3, 45, 3], '056465f6 4d3b95be 1c3a23d8 acfaa807 330f127e b7edbe6b 49275060 5272e097 199b2c24 7e8bbc28 9eeca83e e507fe49 e9217720 9cce7afb 54132d00',
         '00e83c170443b4f4067bc037070da0560b6cd7a41004eda41044926f16c43d151742010223ca25f22a0830602b7f9de32bd3b84633f2dea536f2d2cf3adb97583dee5eda457926d1462fe2774c3fff494dc079d74e39379650a8bee252db01e056d4297157a536c662d848c463171d466f946279734c5e50737daec27836ce2f898eccea98f65a5ea6a7128aab092c04ac33179cb802dd46b9ab1496bb6b404fbb78956ac189e231cf37bcc3d2389392d757d97dd7c7b446e2234987e3788bb1e43c11e5e5b3aca1ea6a047ff8c2e0e7fd128dfdfe6d9e0be5ba6858d80f4a44'],
@@ -25205,7 +25211,17 @@
     }
     return {tint, neon, kit, bulb, fit};
   })();
-  const stGame = () => (MMHQ.game?.tint ? MMHQ.game : ST_BASIC);
+  // imported car files name the underglow and the bulbs the way they were before 1.71.0: the names here take their place
+  let stGameMemo = {src: null, out: null};
+  const stGame = () => {
+    const g = MMHQ.game;
+    if (!g?.tint) return ST_BASIC;
+    if (stGameMemo.src !== g) {
+      const over = k => { const o = {...(g[k] || {})}; for (const w of Object.keys(o)) if (ST_BASIC[k][w]) o[w] = k === 'bulb' ? [o[w][0], ...ST_BASIC[k][w].slice(1)] : ST_BASIC[k][w]; return o; };
+      stGameMemo = {src: g, out: {...g, ...(g.neon ? {neon: over('neon')} : {}), ...(g.bulb ? {bulb: over('bulb')} : {})}};
+    }
+    return stGameMemo.out;
+  };
   // the body paint's lists the same way: from game.json, else from ui/paint-words.js (tools/gen_paintwords.py)
   let stPtBasic = null;
   const stWords8 = t => (t.match(/.{8}/g) || []).map(h => parseInt(h, 16) >>> 0);
