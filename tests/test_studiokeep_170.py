@@ -86,7 +86,7 @@ console.log(JSON.stringify(['SG2-L-QHXP7-G0R00', 'Try this fit: sg2-j-qhxp7-g0r0
         self.assertEqual(json.loads(out.stdout), [True, True, True, True, False, False, False], out.stderr)
 
     def test_the_buttons(self):
-        for k, label in (('save', 'Save outfit'), ('code', 'Copy code'), ('import', 'Import code')):
+        for k, label in (('save', 'Keep outfit'), ('code', 'Copy code'), ('import', 'Paste a code')):
             self.assertRegex(INDEX, r'data-wdx-keep="%s"|keepBtn\(\'%s\'|\[\'%s\', \'%s\'' % (k, k, k, label))
             self.assertIn(label, INDEX)
         self.assertIn("addEventListener('paste'", INDEX)

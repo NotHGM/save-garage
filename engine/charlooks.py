@@ -2861,6 +2861,17 @@ def _fit(got, look, was, cache):
     for i, k in zip(zone2, rest):
         j = ids.index(k, CACHE_N)
         got[i], got[j] = got[j], got[i]
+    # 4. 1.71.0: with all of that taken, what shows most goes before the body marks and Mandy's marks in the second zone.
+    #    A Vicki the game had saved (GitHub #488) has no empty entry left, and her look written again put three marks
+    #    inside and her skin tone and the two decals of her tattoos past the 23
+    mark = FIT_ROLES.index(None)
+    marks = [i for i in range(CACHE_A + CACHE_B - 1, CACHE_A - 1, -1) if (k := _kitid(got[i])) in ALL_CACHE
+             and got[i] == ALL_CACHE[k] and ROLES.get(k) not in FIT_SHAPES and mark <= _fit_key(k)[0] < FIT_ROLES.index('haircolour')]
+    ids = [_kitid(e) for e in got]
+    for k in rest[len(zone2):]:
+        if marks and k in ALL_CACHE and _fit_key(k)[0] < mark:
+            i, j = marks.pop(0), ids.index(k, CACHE_N)
+            got[i], got[j] = got[j], got[i]
     return got
 
 
@@ -3191,6 +3202,10 @@ def unworn(t, who, st, drawn, gone=(), cache=None, choice=None, coloured=False):
         return []
     try:
         have = [_kitid(e) for e in _fit_clear(st['cache'][1], cache)]        # (1.70.0) in the order they were planned
+        # 1.71.0 (Discord, 29 December 2026: just the hair picked again, and Vicki came out pale and without tattoos): once
+        # the game has saved, what _fit placed in the first zone stands nowhere else, for the game drops all past entry 22.
+        # Those entries count too, or the next write of a part takes the look's tattoo and skin tone out for good
+        have += [k for k in map(_kitid, st['cache'][1][:CACHE_A]) if k in cache and k not in have and not _clothes(k)]
     except fl.FeatureError:
         return []
     recs = {slot: kits for slot, _, kits in records(t, who)}

@@ -149,7 +149,7 @@ class Page(unittest.TestCase):
         js = (ROOT / 'ui' / 'app.js').read_text('utf-8')
         bulk = js.split('const wdBulkOK = ', 1)[1].split(';', 1)[0]
         self.assertIn("!(e.k === 'piercing' && e.l === 1)", bulk)
-        self.assertIn("['piercing', 'piercings']", js)                            # the Remove note's count
+        self.assertIn("['piercing', 'Piercings']", js)                            # the Remove note's count
 
     def test_strings_in_every_language(self):
         js = (ROOT / 'ui' / 'app.js').read_text('utf-8')

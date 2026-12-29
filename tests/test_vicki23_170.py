@@ -132,6 +132,56 @@ class BackAgain(unittest.TestCase):
         self.assertIs(L._fit_clear(got, L.ALL_CACHE), got)
 
 
+class APartAgainAfterPlaying(unittest.TestCase):
+    """1.71.0 (Discord, 29 December 2026: "Look at how my Vicki comes out now", after just her hair was picked again): the
+    game keeps the first 23 entries only, and what stood in the first zone alone was taken for nobody's. The next write of
+    a part took her large tattoo and her skin tone out: pale, and most tattoos gone."""
+    SKINS = {'4ddc4266', '85de0416', 'c05b9e31', SKIN, '9349b1d7', '56c8472f', '2ad6cf0d'}
+
+    def setUp(self):
+        self.b = game_saves(go(MS.save(), preset='vicki', parts=PARTS))
+        self.assertLessEqual(self.SKINS, set(ids(self.b)))
+
+    def test_just_the_hair(self):
+        out = go(self.b, preset='vicki', parts=['hair'])
+        self.assertLessEqual(self.SKINS, set(ids(out)[:L.CACHE_N]))
+        again = go(game_saves(out), preset='vicki', parts=['hair'])
+        self.assertEqual(ids(again)[:L.CACHE_N], ids(out)[:L.CACHE_N])
+
+    def test_the_hair_of_another_look(self):
+        out = go(self.b, preset='mandy', parts=['hair'])
+        self.assertLessEqual(self.SKINS - {'2ad6cf0d'}, set(ids(out)[:L.CACHE_N]))
+
+    def test_a_hash(self):
+        out = go(self.b, custom=[{'hash': '1060aa2d', 'part': 'piece'}])
+        self.assertLessEqual(self.SKINS | {'1060aa2d'}, set(ids(out)[:L.CACHE_N]))
+
+    def test_putting_it_back_leaves_none(self):
+        out = go(go(self.b, preset='vicki', parts=['hair']), preset='own', parts=PARTS)
+        self.assertFalse(self.SKINS & set(ids(out)))
+
+    def test_no_empty_entry_left(self):
+        """GitHub #488: a Vicki the game had saved, with no empty entry in either zone. Three body marks went inside, and
+        her skin tone and two decals behind the 23."""
+        order = ['4ddc4266', 'a18db6f1', 'b6eb5ca8', 'c4f3abea', 'ce4dee0e', 'd7ecebfc', '85de0416', 'c05b9e31', 'e76ee9cc',
+                 'd8e95667', '49ac91c5', '0e906361', '322b75c7', '4d156356', SKIN, '103632d5', '9349b1d7', '56c8472f']
+        own = [MS.entry_json(0x31000000 + i) for i in range(4)]
+        last = entries(self.b)[L.CACHE_N - 1]
+        full = [json.dumps(x, separators=(',', ':')).encode() for x in own] + [L.ALL_CACHE[k] for k in order] + [last]
+        self.assertEqual(len(full), L.CACHE_N)
+        s = fl.Save(self.b)
+        t = s.text(L.LOOKS)
+        span, _ = L.worn_state(t, 'lucia')['cache']
+        s.set_text(L.LOOKS, bytes(t[:span[0]]) + b'[' + b','.join(full) + b']' + bytes(t[span[1]:]))
+        b = s.build()
+        for parts in (PARTS, PARTS + ['outfit'], ['hair']):
+            with self.subTest(parts=parts):
+                out = go(b, preset='vicki', parts=parts)
+                self.assertLessEqual(self.SKINS, set(ids(out)[:L.CACHE_N]))
+                self.assertEqual(entries(out)[:4], full[:4])
+                self.assertEqual(go(out, preset='vicki', parts=parts), out)
+
+
 class OverAnotherVicki(unittest.TestCase):
     """1.71.0 (Discord, 29 Dec 2026: "I'm trying to put new Vicki fixes on my current Vicki and it won't let me"): the shared
     Vicki save, as the game wrote it, ends its first zone with her brows' colour, behind her body shape controls. That one

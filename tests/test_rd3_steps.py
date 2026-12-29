@@ -10,7 +10,7 @@ def between(a, b):
     i = JS.index(a); return JS[i:JS.index(b, i)]
 TEXTS = ['You are here:', 'Before you start, check that:', 'On your PS5', 'Pick this', 'Settings', 'System Software', 'Data Transfer',
          'Saved Data (PS5)', 'Upload or Delete from Console Storage', 'Start Transfer', 'View Connection Status',
-         'The PS5 is on and shows its home screen.', 'The PS5 and this computer are on the same home network.',
+         'The PS5 is on and shows its home screen.', 'The PS5 and this computer use the same internet at home (the same router or Wi-Fi).',
          'Type the PS5’s IP address instead', 'Windows calls this network Private, not Public.', '{0} second',
          'Usually a few minutes. Keep this page open.', 'Usually a few minutes. Keep this page open until it says Done.',
          'Back up the original to PS Plus first (optional)', 'Tap the map where you want to be. The save loads in there.',
