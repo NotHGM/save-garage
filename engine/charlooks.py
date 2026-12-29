@@ -2756,7 +2756,14 @@ FIT_SHAPES = ('shape', 'build')                                             # th
 # c05b9e31 9349b1d7 56c8472f), then the body marks and make-up (None) those saves do without, and the marks of Mandy's
 # that Vicki's look brings along, or players take off (MAKEUP_DECALS, BODY_DECALS). The colours, which the game keeps
 # without an entry, come last (the colours of the hair on the head first: only the shops' are known to it).
-FIT_ROLES = ('tattoo', 'overlay', 'decal', None, 'bodydecal', 'haircolour', 'complexion')     # None: a body mark
+# 1.71.0 (vickiskin; the owner's PC, 29 Dec 2026: "she looks sun burnt"): but not the skin tone. The game keeps that kit
+# in the look records without an entry and still draws her tanned: 1.68.0 and 1.70.0 had her tattoos inside and the tone
+# past them, tattoos on a sunburnt skin; 1.69.0 had the tone inside and the tattoos past them, the right skin without
+# tattoos. So it goes in behind the overlays, where the save the game drew her in (SARC0007) has it.
+FIT_ROLES = ('tattoo', 'overlay', 'complexion', 'decal', None, 'bodydecal', 'haircolour')     # None: a body mark
+# 1.71.0: the marks of Vicki's look that the players' saves with the right skin and tattoos do without (four PS5 saves of
+# 25 and 26 Dec 2026, with pictures). Their entries make room for the clothes of saved outfits (outfitdrawing.py).
+FIT_SPARE = frozenset({'b6eb5ca8', 'a18db6f1', 'c4f3abea', 'ce4dee0e', 'd7ecebfc'})
 
 
 def _fit_key(kit):

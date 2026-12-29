@@ -12298,7 +12298,14 @@ class H(BaseHTTPRequestHandler):
                     problems = outfiteditor.check(b, edit)
                     after, plog = outfiteditor.apply(b, {**{w: {**v, 'acknowledgeUnverified': True} for w, v in raw.items() if w in outfiteditor.WHO}, 'xbox': xbox, **clash})
                     import outfitdrawing
-                    return self._send(200, {'problems': problems, 'preview': plog, 'pieces': pieces, 'room': outfitdrawing.room(after, b, raw)})
+                    also, all_ = body.get('also'), raw       # 1.71.0: the outfits already in the edits, for 'room' alone
+                    if isinstance(also, dict) and also:
+                        try:
+                            after = outfiteditor.apply(after, {**{w: {**v, 'acknowledgeUnverified': True} for w, v in also.items() if w in outfiteditor.WHO}, 'xbox': xbox, **clash})[0]
+                            all_ = {w: {'slots': {**((raw.get(w) or {}).get('slots') or {}), **((also.get(w) or {}).get('slots') or {})}} for w in outfiteditor.WHO}
+                        except (_fl.FeatureError, AttributeError, TypeError):
+                            pass
+                    return self._send(200, {'problems': problems, 'preview': plog, 'pieces': pieces, 'room': outfitdrawing.room(after, b, all_, body.get('looks'))})
                 except _fl.FeatureError as e:
                     return self._send(200, {'refused': str(e), 'detail': getattr(e, 'detail', None), 'field': getattr(e, 'field', None),
                                             'pieces': pieces})

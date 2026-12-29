@@ -15,6 +15,7 @@ import featurelib as fl
 import test_mandysave_157 as MS
 
 DROPPED = {'c05b9e31', '85de0416', '9349b1d7', '56c8472f', 'ce4dee0e', 'b6eb5ca8', 'c4f3abea', 'd7ecebfc', 'a18db6f1', '4ddc4266'}
+SKIN = '3f39c350'
 SHAPES = ('shape', 'build')
 PARTS = ['face', 'hair', 'body']
 
@@ -44,8 +45,23 @@ class InTheTwentyThree(unittest.TestCase):
     def test_vicki_keeps_what_the_game_dropped(self):
         out = go(MS.save(), preset='vicki', parts=PARTS)
         self.assertLessEqual(DROPPED | {'103632d5', '3f39c350'}, set(ids(out)[:L.CACHE_N]))
-        out = go(MS.save(), preset='vicki')                          # with her clothes and her hair colour: all but the
-        self.assertLessEqual(DROPPED | {'2ad6cf0d'}, set(ids(out)[:L.CACHE_N]))         # two the game knows without one
+        out = go(MS.save(), preset='vicki')                          # with her clothes, her hair colour and her skin tone:
+        self.assertLessEqual(DROPPED - {'d7ecebfc'} | {'2ad6cf0d', SKIN}, set(ids(out)[:L.CACHE_N]))   # Mandy's mark is out
+
+    def test_her_skin_tone_is_inside(self):
+        """1.71.0 (the owner's PC, 29 Dec 2026: "she looks sun burnt"): 1.70.0 left the skin tone past the 23."""
+        for parts in (PARTS, PARTS + ['outfit']):
+            got = ids(go(MS.save(), preset='vicki', parts=parts))[:L.CACHE_N]
+            self.assertIn(SKIN, got)
+            self.assertLess(max(got.index(k) for k in ('4ddc4266', '85de0416', 'c05b9e31')), got.index(SKIN))
+            self.assertLess(got.index(SKIN), min(got.index(k) for k in ('9349b1d7', '56c8472f')))
+
+    def test_a_save_with_more_of_its_own_still_has_it(self):
+        c = MS.cache()
+        for i in range(5):                                           # five of the player's own: room for seven
+            c[i] = MS.entry_json(0x31000000 + i)
+        got = ids(go(MS.save(cache_entries=c), preset='vicki'))[:L.CACHE_N]
+        self.assertLessEqual({'4ddc4266', '85de0416', 'c05b9e31', SKIN, '9349b1d7', '56c8472f'}, set(got))
 
     def test_every_look_of_ours(self):
         """The proven looks and a sample of the others: none leaves a kit the game would drop past entry 22 while there is an empty place in front of it."""
@@ -103,8 +119,8 @@ class BackAgain(unittest.TestCase):
     def test_a_hash_beside_it_keeps_them(self):
         out = go(MS.save(), preset='vicki')
         more = go(out, custom=[{'hash': '1060aa2d', 'part': 'piece'}])
-        # one place short with her hair colour in: the mark on her arm that Mandy's look left there (BODY_DECALS)
-        self.assertLessEqual(DROPPED - {'d7ecebfc'} | {'2ad6cf0d', '1060aa2d'}, set(ids(more)[:L.CACHE_N]))
+        # two places short with her hair colour and skin tone in: Mandy's mark (BODY_DECALS) and a mark of FIT_SPARE
+        self.assertLessEqual(DROPPED - {'d7ecebfc', 'ce4dee0e'} | {'2ad6cf0d', '1060aa2d', SKIN}, set(ids(more)[:L.CACHE_N]))
 
     def test_a_first_zone_the_game_drew_is_left_alone(self):
         shape = next(k for k in ids(go(MS.save(), preset='vicki')) if L.ROLES.get(k) == 'shape')

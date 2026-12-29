@@ -7692,6 +7692,10 @@
           if ('acknowledgeUnverified' in opts) d.acknowledgeUnverified = !!opts.acknowledgeUnverified; }
         oeSet(f, who, slot, target); wdRender(false); },
       lastCheck: () => OE.check[file()] || null,
+      // 1.71.0: what the editor's own check sends along, so 'room' counts the look and the outfits already in the edits
+      checkWith: (who, slot) => { const f = file(), o = f && oeEdit(draftOf(f).outfitEditor)[who];
+        const slots = Object.fromEntries(Object.entries(o?.slots || {}).filter(([k, v]) => v && k !== slot));
+        return f ? {...oeLooks(f), ...(Object.keys(slots).length ? {also: {[who]: {...o, slots}}} : {})} : {}; },
       // the save's outfit slots for Write to save (after outfitEditor()): number as the Outfit editor counts them, the
       // name the game shows, whether it holds an outfit, is free for a new one, is changed in the edits, or Saved outfits
       // stages something there ('add', 'replace', 'clear'); [] without a save or before the outfits are read
@@ -15079,6 +15083,8 @@
   }
   // the engine's check, run by itself a moment after each change (no separate "Check the changes" step): its findings
   // show on the pieces and above Save edits to this save
+  // the look picked in the same edits, so the check counts its share of the game's drawing data (1.71.0, 'room')
+  const oeLooks = file => (clCount(draftOf(file).charLooks) ? {looks: {experimental: true, ...clEdit(draftOf(file).charLooks)}} : {});
   let oeAutoT = 0;
   function oeAutoCheck(file) {
     clearTimeout(oeAutoT);
@@ -15087,7 +15093,7 @@
       if (!Object.keys(ed).length) { delete OE.check[file]; return; }
       const sent = JSON.stringify(ed);
       let r;
-      try { r = await api('/api/outfit-editor/check', {file, edit: ed}); } catch (e) { r = {refused: e.code || 'request_failed'}; }
+      try { r = await api('/api/outfit-editor/check', {file, edit: ed, ...oeLooks(file)}); } catch (e) { r = {refused: e.code || 'request_failed'}; }
       if (JSON.stringify(oeEdit(draftOf(file).outfitEditor)) !== sent) return;           // changed again meanwhile: that one checks
       OE.check[file] = {...r, auto: true};
       if (S.tab === 'wardrobe' && slotOf(S.slot)?.file === file) w3eKeepFocus(() => wdRender(true));
@@ -15162,7 +15168,7 @@
     const edit = oeEdit(draftOf(file).outfitEditor);
     if (!Object.keys(edit).length) return true;
     let r;
-    try { r = await api('/api/outfit-editor/check', {file, edit}); } catch { return true; }   // the save's own checks decide
+    try { r = await api('/api/outfit-editor/check', {file, edit, ...oeLooks(file)}); } catch { return true; }   // the save's own checks decide
     OE.check[file] = r;
     let bad = r.refused ? {code: 'save_' + r.refused, detail: r.detail || '', part: 'outfitEditor', field: r.field || ''} : null;
     for (const [who, v] of Object.entries(edit)) {
@@ -15416,7 +15422,7 @@
     }
     if (a === 'oe-check') {
       const edit = oeEdit(draftOf(s.file).outfitEditor);
-      try { OE.check[s.file] = await api('/api/outfit-editor/check', {file: s.file, edit}); } catch (e) { OE.check[s.file] = {refused: e.code || 'request_failed'}; }
+      try { OE.check[s.file] = await api('/api/outfit-editor/check', {file: s.file, edit, ...oeLooks(s.file)}); } catch (e) { OE.check[s.file] = {refused: e.code || 'request_failed'}; }
       wdRender(true); return;
     }
     if (a === 'oe-undo') {
@@ -15433,7 +15439,7 @@
       const edit = oeEdit(draftOf(s.file).outfitEditor);
       if (!Object.keys(edit).length) return;
       // a check that couldn't be made doesn't stop the save (as oeGate): the save's own checks decide (1.52.0 showed the bare code)
-      try { OE.check[s.file] = await api('/api/outfit-editor/check', {file: s.file, edit}); } catch { delete OE.check[s.file]; }
+      try { OE.check[s.file] = await api('/api/outfit-editor/check', {file: s.file, edit, ...oeLooks(s.file)}); } catch { delete OE.check[s.file]; }
       if (oeBlocking(s.file, who)?.length) { wdRender(true); $('.w3e-save [data-wd3-problem], .w3e-save-bad')?.scrollIntoView({block: 'center', behavior: motionOK() ? 'smooth' : 'auto'}); return; }
       if (saveGuard(() => saveCurrentSlot())) toast('Saving the outfit…', 'info');
       wdRender(true); return;

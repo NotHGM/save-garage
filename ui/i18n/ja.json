@@ -12617,5 +12617,6 @@
 "This isn’t tested on PS5 and Xbox yet.": "PS5とXboxではまだ試していません。",
 "There are ramps at these places already.": "これらの場所にはもうランプがあります。",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves（「GarlicSavesにバックアップ」を押した場合のみ）：",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "そのダウンロードの、ロックされた元のセーブデータ。このコピーはバックアップとしてあなたのGarlicSavesアカウントに残ります。"
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "そのダウンロードの、ロックされた元のセーブデータ。このコピーはバックアップとしてあなたのGarlicSavesアカウントに残ります。",
+"An NPC look takes most of that room. More fits when you put the look on without its own clothes.": "NPCの外見がその空きの大部分を使います。外見をそのキャラクター自身の服なしで適用すると、より多く入ります。"
 }

@@ -463,7 +463,7 @@ class Page_(unittest.TestCase):
         self.assertIn("oshMenu(`oe:${who}:${sel}`", APP)                           # the Outfit editor
         self.assertIn("api('/api/outfit-editor/import', kind === 'code' ? {code: text} : {file: text})", APP)
         self.assertIn("oeSet(s.file, who, OSH.slot, oshTarget(o, c, OSH.slot))", APP)   # the editor's own path, never a write
-        self.assertIn("api('/api/outfit-editor/check', {file, edit})", APP)
+        self.assertIn("api('/api/outfit-editor/check', {file, edit, ...oeLooks(file)})", APP)
 
     def test_translated(self):
         self.assertEqual(len(LANGS), 16)

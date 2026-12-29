@@ -531,6 +531,7 @@ async function openWrite(ctx) {
       ${counts.refused ? refusedHtml(ctx, who, o) : ''}
       ${counts.experimental ? `<p class="wdx-fine">${icon('flask')}<span>Experimental pieces are in this outfit. The game may not show them.</span></p>` : ''}
       ${xboxDropWarning(host.platform?.(), counts)}
+      <div data-wdx-room-at aria-live="polite">${roomHtml(ctx, who, o, check)}</div>
       <p class="wdx-fine">This puts the outfit in your edits, as the Outfit editor does. Nothing is written until you press Save edits to this save.</p>
       ${npcWear(ctx, who, o, d)}`;
     const ok = slots.length && !counts.refused;
@@ -605,6 +606,19 @@ function refusedHtml(ctx, who, o) {
     <p class="wdx-fine">Allowed pieces are experimental: the game may hide the outfit or drop the piece. Or take them off.</p>
     ${rest.length ? '<p class="wdx-fine">Other pieces can’t be written either. Problems and options, under the pieces you wear, says why.</p>' : ''}
     <button type="button" class="btn small" data-wdx-write-allow>${icon('check-circle')}<span>Allow them for this outfit</span></button></div>`;
+}
+// 1.71.0 (the owner, 29 Dec 2026: outfits saved beside Vicki's look came up as default clothes, and nothing here had said
+// so): the clothes of this outfit the save has no room to keep drawing data for (the check's 'room', outfitdrawing.py; check:result 'noRoom'),
+// the look on or picked and the other outfits in the edits counted in
+const ROOM = {lucia: 'Some clothes in Lucia’s saved outfits may show as default clothes. The game keeps drawing data for about 20 pieces, her look included, and there was no room left. It helps to use fewer different pieces from other characters.',
+  jason: 'Some clothes in Jason’s saved outfits may show as default clothes. The game keeps drawing data for about 20 pieces, his look included, and there was no room left. It helps to use fewer different pieces from other characters.'};
+const ROOM_LOOK = 'An NPC look takes most of that room. More fits when you put the look on without its own clothes.';
+export function roomHtml(ctx, who, o, check) {
+  const on = new Set((o?.pieces || []).map(p => p.id)), left = (check?.noRoom || []).filter(id => on.has(id));
+  if (!left.length) return '';
+  const x = npcLook(ctx, who);
+  return `<div class="wdx-warn" role="note" data-wdx-room><p>${icon('sign-caution')}<span>${ROOM[who] || ROOM.lucia}</span></p><p>${pieceNames(ctx, left, who)}</p>
+    ${x && !x.own ? `<p class="wdx-fine">${ROOM_LOOK}</p>` : ''}</div>`;
 }
 async function writeAllow(ctx) {
   const who = ctx.store.get().who, dlg = q(ctx, '[data-wdx-write-dlg]');
@@ -1032,7 +1046,10 @@ export async function mount(root, host = {}) {
   const B = ctx.bus;
   me.offs.push(
     B.on('outfit:change', d => { me.ui.touched = true; syncBar(ctx); drawFooter(ctx); if (d?.who && d.who === ctx.store.get().who) { /* the builder announces what changed */ } }),
-    B.on('check:result', d => { if (d?.who) { me.ui.check[d.who] = d; drawFooter(ctx); } }),
+    B.on('check:result', d => { if (d?.who) { me.ui.check[d.who] = d; drawFooter(ctx); }
+      // Write to save was open before the check came back: what has no room shows there now
+      const at = d?.who === ctx.store.get().who ? q(ctx, '[data-wdx-room-at]') : null;
+      if (at) at.innerHTML = roomHtml(ctx, d.who, ctx.store.outfit(d.who), d); }),
     B.on('store:change', d => { if (d?.keys?.includes('ui')) applyUi(ctx); if (d?.keys?.includes('quality')) drawQuality(ctx); }),
     B.on('announce', d => ctx.announce(d?.text)),
     B.on('toast', d => { if (!d?.text) return; if (d.undo) snack(ctx, ctx.t(d.text), d.kind); else host.toast?.(ctx.t(d.text), d.kind || 'info'); }),

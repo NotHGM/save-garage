@@ -414,7 +414,7 @@ export function create(ctx = {}) {
     const words = Object.fromEntries(Object.entries(detail).map(([id, d]) => [id, d.s]));
     const st = store.get();
     store.set({status: {...st.status, [w]: words}, ...(res !== undefined && w === st.who ? {check: res} : {})});
-    bus?.emit('check:result', {who: w, pieces: words, blocking: uniq(blocking)});
+    bus?.emit('check:result', {who: w, pieces: words, blocking: uniq(blocking), noRoom: (res?.room?.[w]?.left || []).map(x => x[0])});
   }
   // a piece's STATUS word: the check's for a worn piece, else what wearing it would be (Browse's tiles)
   function status(id, who) {
@@ -446,7 +446,7 @@ export function create(ctx = {}) {
     if (!o.pieces.length) { publish(w, null); return null; }
     const slot = o.slot || probeSlot(w);
     if (!slot) { publish(w, null); return null; }
-    const body = {file: file(), edit: edit(w, slot)}, sent = JSON.stringify(body.edit), n = ++seq[w];
+    const body = {file: file(), edit: edit(w, slot), ...(host.checkWith?.(w, slot) || {})}, sent = JSON.stringify(body.edit), n = ++seq[w];
     let r;
     try { r = await host.api('/api/outfit-editor/check', body); } catch (e) { r = {refused: e?.code || 'request_failed', detail: e?.detail || null}; }
     if (disposed) return null;

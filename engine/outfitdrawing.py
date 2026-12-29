@@ -11,7 +11,8 @@ the outfit on, twice, before the main one makes it show: the game has the entrie
 So, as the last step of an edit that touches outfits or looks: each such garment that is worn or in a saved outfit and has no
 entry inside the 23 gets one, where an entry is empty. The clothes worn come first, then the outfits the edit changes, then
 the other saved outfits in their order, as long as there is room. When the empty places run out, the entry of a garment that
-no outfit of the character holds any more makes room, when it is byte for byte one Save Garage writes. Nothing else is
+no outfit of the character holds any more makes room, when it is byte for byte one Save Garage writes, and then that of a
+mark of Vicki's look that players' working saves do without (charlooks.FIT_SPARE, 1.71.0). Nothing else is
 overwritten and no other byte of the save changes.
 
 CLOTHES BEFORE JEWELLERY (the owner, 28 Dec 2026: "save npc fits in game so you don't have to make 12 saves per outfit"). An
@@ -51,7 +52,7 @@ def garment(k):
 # glasses, watch, bracelet, necklace, earrings (charlookshash.SLOTS), and the families of models without such a slot
 SMALL_SLOTS = {'671df70d', '01add2ee', '0c065c44', 'a94cdcc3', '5f8d7725'}
 SMALL_MODELS = ('rings', 'ear', 'specs', 'shades', 'watch', 'bracelet', 'necklace', 'headphones', 'piercing', 'anklets', 'bodychains',
-                'bodypiercings', 'teethaccs', 'pins', 'tagname', 'badge')
+                'bodypiercings', 'teethaccs', 'pins', 'tagname', 'badge', 'fingernails', 'toenails')
 
 
 @functools.lru_cache(maxsize=None)
@@ -139,6 +140,7 @@ def _plan(t, who, first=(), had=(), own=None):
         end -= 1                                             # the first zone's empty places after the last entry there
     room = [i for i in range(L.CACHE_A, L.CACHE_A + L.CACHE_B) if entries[i] == L.EMPTY_ENTRY] + list(range(end, L.CACHE_A))
     room += [i for i in range(end) if garment(ids[i]) and ids[i] not in held and entries[i] == L.CUSTOM_CACHE[ids[i]]]
+    room += [i for i in range(L.CACHE_A + L.CACHE_B - 1, -1, -1) if ids[i] in L.FIT_SPARE and entries[i] == L.ALL_CACHE.get(ids[i])]
     big = sum(k in worn or not small(k) for k in need)        # these come first in need; a small piece's entry makes room
     if big > len(room):                                       # for them (the last outfit's first), and is reported as left out
         give = [i for i in [*range(end), *range(L.CACHE_A, L.CACHE_A + L.CACHE_B)] if garment(ids[i]) and small(ids[i]) and i not in room and ids[i] not in worn
@@ -188,11 +190,17 @@ def apply(b, who=L.WHO, before=None, picked=None):
     return b, log
 
 
-def room(b, before, edit):
+def room(b, before, edit, looks=None):
     """For the Outfit editor before anything is saved: {character: {'left': [[piece, its slot (charlookshash.SLOTS)
     or None, whether it is small()]]}}: the pieces without room for their drawing data, of the characters the edit changes, in
-    the save as the edit leaves it."""
+    the save as the edit leaves it. looks: the Character looks picked in the same edit (1.71.0: Vicki takes most of the
+    places, and until then nothing said so before the save was written)."""
     out = {}
+    if isinstance(looks, dict) and looks:
+        try:
+            b = L.apply(b, looks)[0]
+        except (fl.FeatureError, KeyError, ValueError, IndexError, TypeError, AttributeError, StopIteration):
+            pass                                             # Save edits says what is wrong with the look
     for w in ('lucia', 'jason'):
         slots = (edit.get(w) or {}).get('slots') if isinstance(edit.get(w), dict) else None
         if not slots:

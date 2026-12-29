@@ -176,6 +176,27 @@ I.unmount();
 out.after = root.children.length;
 console.log(JSON.stringify(out));''' % (json.dumps((WD / 'index.js').as_uri()), json.dumps(demo), json.dumps(file), body))
 
+    def test_write_says_what_has_no_room(self):
+        """1.71.0 (the owner, 29 Dec 2026): beside Vicki's look the saved outfits came up as default clothes, unsaid."""
+        out = self.run_shell('''
+const o = {pieces: [{id: 'aa0bc8d2'}, {id: 'b9871841'}]}, room = xs => ({noRoom: xs});
+out.none = I.roomHtml(ctx, 'lucia', o, room([])) + I.roomHtml(ctx, 'lucia', o, null) + I.roomHtml(ctx, 'lucia', o, room(['5981b546']));
+out.own = I.roomHtml(ctx, 'lucia', o, room(['b9871841', '5981b546']));
+// the builder hands the engine's answer on, and sends the page's checkWith along
+const said = []; ctx.bus.on('check:result', d => said.push(d)); const was = host.api; let sent = null;
+host.checkWith = () => ({looks: {experimental: true}});
+host.api = async (p, body) => { if (!p.startsWith('/api/outfit-editor/check')) return was(p, body); sent = body; return {problems: {}, pieces: {}, room: {lucia: {left: [['b9871841', null, false]]}}}; };
+ctx.builder.apply({type: 'wear', id: 'b9871841', force: true, who: 'lucia'}); await ctx.builder.check('lucia'); await sleep(20);
+out.sent = !!sent?.looks; out.passed = said.pop()?.noRoom || null;
+host.npcLook = () => ({own: false, label: 'Vicki'}); out.look = I.roomHtml(ctx, 'lucia', o, room(['b9871841']));
+''', file='SARC0002')
+        self.assertEqual(out['none'], '')
+        self.assertIn('Some clothes in Lucia’s saved outfits may show as default clothes.', out['own'])
+        self.assertEqual(out['own'].count('wdx-tag'), 1)
+        self.assertNotIn('An NPC look takes', out['own'])
+        self.assertIn('An NPC look takes most of that room.', out['look'])
+        self.assertEqual([out['sent'], out['passed']], [True, ['b9871841']])
+
     def test_mount_draws_every_region_and_the_bar(self):
         out = self.run_shell('''
 out.regions = root.querySelectorAll('[data-wdx-region]').map(e => e.dataset.wdxRegion);

@@ -97,6 +97,7 @@ version query (`new URL(import.meta.url).search`).
 | `outfitEditor(force?)` | Promise of `GET /api/outfit-editor?file=` for the open save (null without one) |
 | `editorDraft(who)` | a copy of the save's Outfit editor draft for a character: `{slots: {slotHex: target or null}, acknowledgeUnverified?, allowUntested?}` |
 | `stageSlot(who, slot, target, opts?)` | puts a target into that outfit slot of the draft (app.js oeSet: undo step, Saved outfits conflicts, auto check). The page's Save edits writes it. `opts`: `{allowUntested, acknowledgeUnverified}`, the character's two switches as the Outfit editor keeps them (set in the draft first; a key left out is left as it is) |
+| `checkWith(who, slot)` | what the check sends along so its `room` is right: `{looks?, also?}`, the look picked and the other outfits in the edits (1.71.0) |
 | `lastCheck()` | the page's last `/api/outfit-editor/check` result for the open save, or null |
 | `outfitSlots(who)` | the save's outfit slots, after `outfitEditor()`: `[{slot, number, listed, name, empty, pieces, free, edited, staged}]` (number as the Outfit editor counts them; name the game's outfit name or ''; free: a new outfit may go there (app.js oeFree); edited: changed in the edits; staged: 'add', 'replace', 'clear' when Saved outfits stages something there, else null); [] without a save |
 | `takeEdit()` | the saved outfit the page's "Change it in the Outfit editor" asked for (app.js oeOpen, Saved outfits: a ready-made or story outfit in this save, or a row of Your outfit slots), handed over once: `{who, slot, label, flag, allowUnwritten, kits: [[id, state]]}` as the Outfit editor shows that slot, else null. index.js makes it the character's draft in that slot (builder `load`), at mount and on every `update()` (editpremade-160) |
@@ -206,7 +207,7 @@ Names are `area:verb`. Payloads are plain objects; ids are 8-hex garment ids; `w
 | `photo:open` / `photo:close` | lighting | `{}` | index (hides the side panels) |
 | `quality:change` | index | `{quality, hdplus}` (hdplus: High with the HD+ tier, also `ctx.prefs.get('hdplus')`) | viewer |
 | `look:wear` | looks | `{look, source}` | builder (applies `load`) |
-| `check:result` | builder | `{who, pieces: {id: STATUS}, blocking: [code]}` | browse, index (footer) |
+| `check:result` | builder | `{who, pieces: {id: STATUS}, blocking: [code], noRoom: [id]}` | browse, index (footer) |
 | `write:request` | index | `{who}` (after index applied `{type: 'slot'}` with the slot picked in the Write sheet) | builder (stage) |
 | `write:done` | builder | `{who, ok, code}` (and `ids`, `names`, `need` on a refusal), exactly once per write:request, failures too (index waits 15 s, then says it failed) | index |
 | `share:open` | index, share | `{}` | share |
@@ -600,7 +601,7 @@ breaks a caller.
              "light:change", "photo:open", "photo:close", "makeup:change", "quality:change", "look:wear", "check:result", "write:request",
              "write:done", "share:open", "hairs:open", "toast", "announce", "error"],
   "host": ["contract", "version", "demo", "file", "who", "api", "T", "esc", "lang", "experimental", "platform", "models3d", "loadModels3d",
-           "viewerModule", "quality", "setQuality", "guard", "toast", "outfitEditor", "editorDraft", "stageSlot", "lastCheck", "outfitSlots", "lost",
+           "viewerModule", "quality", "setQuality", "guard", "toast", "outfitEditor", "editorDraft", "stageSlot", "lastCheck", "checkWith", "outfitSlots", "lost",
            "charLooks", "useCharLook", "goTo", "close", "npcLook", "pickModel", "wearNow", "wornNow", "takeEdit",
            "makeupNow", "makeupUse", "myOutfits", "npcHairs", "hairNow", "useHair"],
   "strings": ["Best choice", "The new Wardrobe", "Open the new Wardrobe", "Use the classic Outfit editor",

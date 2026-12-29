@@ -186,6 +186,40 @@ class SavedOutfits(unittest.TestCase):
             self.assertEqual([x[0] for x in room['lucia']['left']], next(x['noRoom'] for x in log if 'noRoom' in x))
         self.assertTrue(all(len(x) == 3 for x in room['lucia']['left']))
 
+    def test_clothes_go_before_vickis_spare_marks(self):
+        """1.71.0 (the owner, 29 Dec 2026: "saving outfits to vicki didnt work"): five marks of her look make room for a saved
+        outfit; her tattoos, make-up, skin tone and hair colour stay, and the same edits again change nothing."""
+        import test_vicki23_170 as V
+        want = two(self.b)
+        for parts in (V.PARTS, V.PARTS + ['outfit']):
+            with self.subTest(parts=parts):
+                look = {'charLooks': {'experimental': True, 'lucia': {'preset': 'vicki', 'parts': parts}}}
+                alone = savedit.apply(self.b, look)[0]
+                out, log = savedit.apply(self.b, {**look, **edit(want)})
+                have, was = set(ids(out)[:L.CACHE_N]), set(ids(alone)[:L.CACHE_N])
+                spare = was & L.FIT_SPARE
+                pieces = {k for ks in want.values() for k in ks}
+                self.assertGreaterEqual(len(spare), 2)
+                self.assertGreaterEqual(len(pieces & have), min(4, len(spare)))
+                self.assertLessEqual(was - L.FIT_SPARE - {'00000000'}, have)
+                self.assertEqual(savedit.apply(out, {**look, **edit(want)})[0], out)
+
+    def test_room_counts_the_look_in_the_same_edit(self):
+        import outfiteditor
+        import test_vicki23_170 as V
+        at = sorted(slots(self.b))
+        parts = [fam('lucia', p, 9) for p in ('tops', 'bottoms', 'feet')]
+        want = {at[i]: [p[i] for p in parts] for i in range(2)}
+        e = edit(want)['outfitEditor']
+        looks = {'experimental': True, 'lucia': {'preset': 'vicki', 'parts': V.PARTS + ['outfit']}}
+        after = outfiteditor.apply(self.b, e)[0]
+        self.assertEqual(D.room(after, self.b, e)['lucia']['left'], [])
+        left = [x[0] for x in D.room(after, self.b, e, looks)['lucia']['left']]
+        self.assertTrue(left)
+        _, log = savedit.apply(self.b, {**edit(want), 'charLooks': looks})
+        self.assertEqual(left, next(x['noRoom'] for x in log if 'noRoom' in x))
+        self.assertEqual(D.room(after, self.b, e, {'lucia': {'preset': 'nobody'}})['lucia']['left'], [])   # a look it can't read
+
     def test_one_piece_of_each_model_first(self):
         by = {}
         for k in fam('lucia', 'bottoms', 400):
