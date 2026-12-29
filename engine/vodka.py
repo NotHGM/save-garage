@@ -174,7 +174,7 @@ def _unpacked(env, system):
 
 
 def _look(env, system):
-    """Folders a player may have unpacked VODKA or Tequila to: one with their launcher in it, in the user's own folders
+    """Folders a player may have unpacked VODKA or Tequila to: one with their launcher or game program in it, in the user's own folders
     or at the top of a drive, or one level further down in a folder named after them. Names only, nothing is read."""
     tops = []
     home = (env.get('USERPROFILE') if system == 'windows' else env.get('HOME')) or ''
@@ -197,7 +197,7 @@ def _look(env, system):
     for top in tops:
         for d in folders(top):
             for x in [d] + folders(d):
-                port = next((p for p, _, exe, _ in LAUNCHERS if (x / exe).is_file()), None)
+                port = next((p for p, _, exe, _ in LAUNCHERS if (x / exe).is_file() or (x / (p + '.exe')).is_file()), None)
                 if port:
                     out.append((x, port))
     return out

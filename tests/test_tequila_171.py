@@ -66,6 +66,14 @@ class Find(unittest.TestCase):
             (folder / 'tequila-launcher.exe').unlink()                             # a folder of that name alone is nothing
             self.assertEqual((V.candidates(env, 'windows'), V.here(env, 'windows')), ([], []))
 
+    def test_a_folder_with_the_game_program_alone(self):
+        with TemporaryDirectory() as t:                                            # no launcher: data is beside tequila.exe
+            folder = pathlib.Path(t, 'tequila-n')
+            make_vodka(folder / 'data', {'SARC0003': xbox_save()})
+            self.assertNotIn((str(folder / 'data'), 'launcher', 'tequila'), V.candidates({'LOCALAPPDATA': t}, 'windows'))
+            (folder / 'tequila.exe').write_bytes(b'MZ')
+            self.assertIn((str(folder / 'data'), 'launcher', 'tequila'), V.candidates({'LOCALAPPDATA': t}, 'windows'))
+
     def test_linux(self):
         got = V.candidates({'HOME': '/home/p'}, 'linux')
         self.assertEqual(got[0], ('/home/p/.local/share/tequila/data', 'linux', 'tequila'))
