@@ -7,6 +7,7 @@ first in NPC swap, and the tabs with every raw number last.
 import json
 import re
 import shutil
+import sys
 import unittest
 from pathlib import Path
 
@@ -14,6 +15,7 @@ import nodescript
 from i18nlook import look
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / 'engine'))
 APP = (ROOT / 'ui' / 'app.js').read_text('utf-8')
 SL = json.loads((ROOT / 'engine' / 'bodysliders.json').read_text('utf-8'))['sliders']
 
