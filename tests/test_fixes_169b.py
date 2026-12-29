@@ -231,6 +231,7 @@ class EveryLanguage(unittest.TestCase):
             'shoes',
             'other pieces',
             'Pipeworks outfit',
+            'Pipeworks outfit, with shorts',
             'this car’s own',
             'rear',
             'front']

@@ -50,7 +50,13 @@ NOT_FAMILY = ('bodyhair', 'leghair', 'armpithair', 'scextra', 'toenails', 'finge
 EXTRA = {
     ('lucia', 'mandy'): [{
         'id': 'pipeworks', 'name': 'Pipeworks outfit', 'by': 'chillybinn',
-        'kits': [('662d9bf7', L.BASE), ('191c995c', L.BASE), ('bcb9eef9', L.BASE), ('9690a6d0', L.BASE)]}],
+        'kits': [('662d9bf7', L.BASE), ('191c995c', L.BASE), ('bcb9eef9', L.BASE), ('9690a6d0', L.BASE)]},
+        # 1.71.0 (GitHub #930, ktnrg453, on a PS5): as she opens the door at the start of that mission. Her look 1 in the
+        # game's list (tied top, pendant, watch, bracelets, flip flops) with the pink bottoms and denim shorts over them, which
+        # the list doesn't have: the pair closest to the mission's, by his pictures of both
+        {'id': 'pipeworks2', 'name': 'Pipeworks outfit, with shorts', 'by': 'ktnrg453',
+         'kits': [('00f906ae', L.BASE), ('daf6ac13', L.BASE), ('191c995c', L.BASE), ('bcb9eef9', L.BASE), ('4c8626cc', L.BASE),
+                  ('9a933fc0', L.BASE), ('2bef8f94', L.BASE)]}],
 }
 # 1.70.0 (GitHub #828, #820, #785 and the owner's "make it easier to find npc outfits"): every other outfit a story
 # character has in the game. No name but its number in the game's list, which is the one players know from other tools
@@ -92,6 +98,12 @@ def missing_kind(kit):
     return {'tops': 'top', 'bottoms': 'lower', 'full': 'full', 'under': 'under', 'feet': 'feet'}.get(e[1] if e else '', 'other')
 
 
+def drawn(who, kit):
+    """Whether the game shows a piece: with Save Garage's drawing data, or (1.71.0) without any for a garment of the wardrobe
+    this character can own. In the saves on hand those are worn without an entry (the denim shorts daf6ac13 in 327 of 570)."""
+    return kit in L.CUSTOM_CACHE or (H.piece_slot(kit, None) is not None and H.verdict(who, 'piece', kit)[0] == 'ok')
+
+
 def pieces(who, kits):
     """([custom entry], [kind of each garment left out]) for an outfit's [(kit, state)], in its order."""
     out, missing, slots, seen = [], [], set(), set()
@@ -100,7 +112,7 @@ def pieces(who, kits):
             continue
         seen.add(kit)
         v, _ = H.verdict(who, 'piece', kit)
-        if kit not in L.CUSTOM_CACHE or v not in ('ok', 'unknown'):
+        if not drawn(who, kit) or v not in ('ok', 'unknown'):
             missing.append(missing_kind(kit))
             continue
         w = _where(kit)
@@ -169,7 +181,7 @@ def bare(who, kits, custom):
     body. Only catalogue clothes of this character on the slots AREAS names, never a kit the entries put on."""
     gone, mine, code = set(), {e['kit'] for e in custom}, items.WHO_CODE[who]
     for e in custom:
-        if e['kit'] in L.CUSTOM_CACHE:                       # one the game may not draw uncovers nothing
+        if drawn(who, e['kit']):                             # one the game may not draw uncovers nothing
             gone.update(AREAS.get(area(e), ()))
 
     def off(k):
