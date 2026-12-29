@@ -7899,6 +7899,8 @@
           if ('acknowledgeUnverified' in opts) d.acknowledgeUnverified = !!opts.acknowledgeUnverified; }
         oeSet(f, who, slot, target); wdRender(false); },
       lastCheck: () => OE.check[file()] || null,
+      // 1.71.0: the page's own words for an engine code, for a refusal no piece is to blame for ('' when it has none)
+      errorText: code => ERR['save_' + code] || ERR[code] || '',
       // 1.71.0: what the editor's own check sends along, so 'room' counts the look and the outfits already in the edits
       checkWith: (who, slot) => { const f = file(), o = f && oeEdit(draftOf(f).outfitEditor)[who];
         const slots = Object.fromEntries(Object.entries(o?.slots || {}).filter(([k, v]) => v && k !== slot));

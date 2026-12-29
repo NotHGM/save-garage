@@ -88,6 +88,11 @@ class Words(unittest.TestCase):
         body = INDEX[INDEX.index('function writeWhy('):INDEX.index('function show(dlg)')]
         self.assertIn("slot_unknown: 'Save Garage doesn’t know what is in that outfit. Pick another one.'", body)
         self.assertIn("r.ids?.length\n    ? 'The outfit couldn’t go into your save. Open Check these", body)
+        self.assertIn("ctx.host.errorText?.(r.code) || 'That didn’t work. Try again.'", body)
+        app = (ROOT / 'ui' / 'app.js').read_text('utf-8')
+        self.assertIn("errorText: code => ERR['save_' + code] || ERR[code] || '',", app)
+        for code in ('inventory_damaged', 'items_layout', 'verify_failed', 'outfits_layout'):
+            self.assertIn(f'\n    save_{code}: ', app)
         for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json')):
             d = json.loads(f.read_text('utf-8'))
             self.assertTrue(d.get('Save Garage doesn’t know what is in that outfit. Pick another one.'), f.stem)

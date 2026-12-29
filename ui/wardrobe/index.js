@@ -696,7 +696,7 @@ function writeWhy(ctx, who, r) {
     'Two pieces sit at the same place on the body, which hides the outfit in the game. Keep one of them.');
   // 1.71.0: "Check these" is worth opening only when a piece is what stops it (a piece nobody has named)
   return say('The game can’t show these in a saved outfit: {0}. Take them off.', r.ids?.length
-    ? 'The outfit couldn’t go into your save. Open Check these, next to the pieces you wear, to see why.' : 'That didn’t work. Try again.');
+    ? 'The outfit couldn’t go into your save. Open Check these, next to the pieces you wear, to see why.' : ctx.host.errorText?.(r.code) || 'That didn’t work. Try again.');
 }
 
 function show(dlg) {
