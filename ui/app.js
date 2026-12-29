@@ -12336,8 +12336,13 @@
   // the own look back, all 209 hairstyles did nothing)
   const clOwnBlocks = (s, who) => { const pk = clEdit(draftOf(s.file).charLooks)[who];
     return !!(pk?.restore || pk?.preset === 'own') && S.items[s.file]?.charLooks?.characters?.[who]?.now !== 'own'; };
-  const clGoesBack = (s, who) => clPending(s, who) ? (who === 'jason' ? 'Jason’s own look goes back when you save.' : 'Lucia’s own look goes back when you save.')
+  // 1.71.0 (Discord, diablo1000.): only the own body goes back, the face and hair of the look stay
+  const clOwnBody = pk => pk?.preset === 'own' && pk.parts?.length === 1 && pk.parts[0] === 'body';
+  const clGoesBack = (s, who) => clOwnBody(clEdit(draftOf(s.file).charLooks)[who]) ? (clPending(s, who) ? CL_BODY_LINE[who] : CL_BODY_DONE[who])
+    : clPending(s, who) ? (who === 'jason' ? 'Jason’s own look goes back when you save.' : 'Lucia’s own look goes back when you save.')
     : who === 'jason' ? 'Jason has his own look again. It’s saved.' : 'Lucia has her own look again. It’s saved.';
+  const CL_BODY_LINE = {lucia: 'Lucia’s own body goes back when you save. The face and hair stay.', jason: 'Jason’s own body goes back when you save. The face and hair stay.'};
+  const CL_BODY_DONE = {lucia: 'Lucia has her own body again. It’s saved.', jason: 'Jason has his own body again. It’s saved.'};
   const CL_WAIT = 'Not in the save yet: it goes in when you press Save edits.';
   function clRow(s, who, p, pick, on, room) {
     const picked = pick?.preset === p.id, n = p.kits.face + p.kits.hair + p.kits.body;
@@ -12629,12 +12634,14 @@
     const kept = clKept(s.file, who), restoring = !!pick?.restore, ownPick = pick?.preset === 'own';
     const own = c.now === 'own' && !ahOn(s.file, who, c.own);   // 1.62.0 (anyhash-162): custom hashes on: not the own look
     const kb = kept && !restoring && !ownPick && !own ? clKb(s, who) : null;
-    if (kb && kb.match === false) return clLookbackHtml(who, kb, pre);
+    const body = own || pick || c.bodyOwn !== false ? '' : `<div class="row cl-back cl-back-body"><button type="button" class="btn small quiet" data-act="${pre}-own" data-one="body" data-who="${who}">${ic('user')}<span>${esc(who === 'jason' ? 'Put only Jason’s own body back' : 'Put only Lucia’s own body back')}</span></button></div>
+      <p class="note cl-back-note">${esc('The face and hair stay as they are now. The skin of the face and the body may not match at the neck.')}</p>`;   // 1.71.0
+    if (kb && kb.match === false) return clLookbackHtml(who, kb, pre) + body;
     return own && !pick ? (kept ? `<p class="note cl-back-note">${esc(CL_BACK_ON[who])}</p>` : '') : `<div class="row cl-back">${restoring || ownPick
       ? `<span class="of-srow-state is-on">${esc(clGoesBack(s, who))}</span><button type="button" class="btn small quiet" data-act="${pre}-unpick" data-who="${who}">${esc('Remove pick')}</button>`
       : kept ? `<button type="button" class="btn small" data-act="${pre}-restore" data-who="${who}">${ic('restore')}<span>${esc(who === 'jason' ? 'Put Jason’s own look back' : 'Put Lucia’s own look back')}</span></button>
         <button type="button" class="btn small quiet" data-act="${pre}-own" data-who="${who}"><span>${esc(who === 'jason' ? 'Put back the look the game gives Jason' : 'Put back the look the game gives Lucia')}</span></button>`
-      : `<button type="button" class="btn small" data-act="${pre}-own" data-who="${who}">${ic('restore')}<span>${esc(who === 'jason' ? 'Put back the look the game gives Jason' : 'Put back the look the game gives Lucia')}</span></button>`}</div>${restoring || ownPick ? '' : `<p class="note cl-back-note">${esc((kept ? CL_BACK_NOTE : CL_BACK_GAME)[who])}</p>`}`;
+      : `<button type="button" class="btn small" data-act="${pre}-own" data-who="${who}">${ic('restore')}<span>${esc(who === 'jason' ? 'Put back the look the game gives Jason' : 'Put back the look the game gives Lucia')}</span></button>`}</div>${restoring || ownPick ? '' : `<p class="note cl-back-note">${esc((kept ? CL_BACK_NOTE : CL_BACK_GAME)[who])}</p>${body}`}`;
   }
   // 1.61.0 (lookback; Discord thread 1581567596443213937, chcow1: "Why does Mandy keep spawning in", Lucia swapped to
   // Mandy and "Put Lucia's own look back" refused at Save edits with save_restore_mismatch; dari.anis stuck with a Vicki
@@ -13151,7 +13158,7 @@
       if (!kept || !confirm(T(CL_KB_SURE[who]))) return;
       const {size: _size, worn: _worn, whole: _whole, ...r} = clRestoreOf(kept);   // not byte for byte: the copy's look only
       set({restore: {...r, anyway: true}});
-    } else if (a === 'cl-own') set({preset: 'own', parts: [...CL_LOOK]});
+    } else if (a === 'cl-own') set({preset: 'own', parts: b.dataset.one === 'body' ? ['body'] : [...CL_LOOK]});
     else if (a === 'cl-ah-add' || a === 'cl-ah-x') {   // 1.62.0 (anyhash-162): a custom hash in, or out of, the pick
       const pk = clEdit(d.charLooks)[who] || {}, list = [...(pk.custom || [])];
       if (pk.restore) { toast(T('A custom hash can’t go with putting the own look back. Remove that pick first.')); return; }
@@ -13580,7 +13587,7 @@
       const own = v.restore || v.preset === 'own';
       const p = own ? null : (S.items[file]?.charLooks?.presets?.[who] || []).find(q => q.id === v.preset);
       const one = clOnePart(v), name = p?.name || (who === 'lucia' ? paName(file, v.preset) : v.preset);
-      return {label: own ? T(who === 'jason' ? 'Jason’s own look goes back' : 'Lucia’s own look goes back')
+      return {label: clOwnBody(v) ? T(who === 'jason' ? 'Jason’s own body goes back' : 'Lucia’s own body goes back') : own ? T(who === 'jason' ? 'Jason’s own look goes back' : 'Lucia’s own look goes back')
         : one ? one(who, name) : T(`${whoName(who)} will look like ${name}`), plain: T(own || clProven(p) ? 'Experimental' : clPlayers(p) ? 'Experimental, confirmed by players' : 'Experimental, not tested yet')}; }));
   }
   const clSentSl = (who, n) => ({label: T(`${whoName(who)}: ${nf.format(n)} body ${n === 1 ? 'slider' : 'sliders'}`), value: T(CL_SL_STATUS)});
@@ -13594,6 +13601,7 @@
     if (c.look === 'custom') { const n = (c.custom || []).length; return {label: T(`${whoName(c.character)}: ${nf.format(n)} custom ${n === 1 ? 'hash' : 'hashes'}`), value: T('Experimental, not tested yet')}; }   // 1.62.0 (anyhash-162)
     const m = /^(.+) look \((?:Lucia|Jason)\)$/.exec(String(c.label || ''));
     if (m && c.look !== 'restore' && Array.isArray(c.parts) && c.parts.length === 1 && CL_FROM[c.parts[0]]) return {label: (c.parts[0] === 'hair' ? clHairLine : clFaceLine)(c.character, m[1]), value: T('Experimental, not tested yet')};
+    if (c.look === 'own' && c.parts?.length === 1 && c.parts[0] === 'body') return {label: T(c.character === 'jason' ? 'Jason’s own body goes back' : 'Lucia’s own body goes back'), value: T('Experimental, not tested yet')};
     return {label: c.look === 'restore' || !m ? T(c.character === 'jason' ? 'Jason’s own look goes back' : 'Lucia’s own look goes back') : T(`${whoName(c.character)} will look like ${m[1]}`),
       value: T(c.look === 'restore' ? 'Experimental' : (c.parts || []).includes('outfit') && c.confirmed !== false ? 'With her clothes' : c.tested === true ? 'Experimental' : c.players === true ? 'Experimental, confirmed by players' : 'Experimental, not tested yet')};
   }
@@ -13692,7 +13700,8 @@
     return hair ? {...x, hair, staged} : x;
   }
   function ndBase(L, pick, staged) {
-    if (pick?.restore || pick?.preset === 'own') return {own: true, staged};
+    if (pick?.restore || (pick?.preset === 'own' && pick.parts?.length !== 1)) return {own: true, staged};
+    if (pick?.preset === 'own') pick = null;                     // 1.71.0: only the body goes back: still the look in the save
     if (pick?.preset) { const p = L.presets.find(x => x.id === pick.preset); return {id: pick.preset, name: p?.name || pick.preset, staged}; }
     if (L.now === 'preset' && L.nowId) return {id: L.nowId, name: L.nowName || L.nowId, staged: false};
     if (L.now === 'mixed') return {mixed: true, staged: false};
@@ -13967,7 +13976,7 @@
       // 1.70.0 (Discord, 28 December 2026: xmighty420): with one part of a look picked, its name alone read as the whole look
       const only = x => { const l = {hair: 'Only the hair', face: 'Only the face'}[x.parts?.length === 1 ? x.parts[0] : '']; return l ? ` <span class="ns-who-only">(${esc(T(l))})</span>` : ''; };
       const staged = (look ? (p ? `<span class="ns-who-pick">${ic('check')}<span>${esc(wait ? 'Picked:' : 'In the save:')}</span> <b data-no-i18n>${esc(p.name)}</b>${only(pick)}</span>${[['faceFrom', 'Face from:'], ['hairFrom', 'Hair from:']].map(([g, l]) => pick[g] ? `<span class="ns-who-pick">${ic('check')}<span>${esc(l)}</span> <b data-no-i18n>${esc((R.presets?.[k] || []).find(x => x.id === pick[g])?.name || pick[g])}</b></span>` : '').join('')}`
-        : wait ? `<span class="ns-who-pick">${ic('restore')}<span>${esc(clGoesBack(s, k))}</span></span>` : '') : '')
+        : wait ? `<span class="ns-who-pick is-line">${ic('restore')}<span>${esc(clGoesBack(s, k))}</span></span>` : '') : '')
         + (n ? `<span class="ns-who-pick">${ic('sliders')}<span>${esc(T(`${nf.format(n)} body ${n === 1 ? 'slider' : 'sliders'} set`))}</span></span>` : '')
         + (pick?.custom?.length ? `<span class="ns-who-pick">${ic('wrench')}<span>${esc(T(`${nf.format(pick.custom.length)} custom ${pick.custom.length === 1 ? 'hash' : 'hashes'} picked`))}</span></span>` : '')   // 1.62.0 (anyhash-162)
         + (wait && (look || n || pick?.custom?.length) ? `<span class="ns-who-wait">${esc(CL_WAIT)}</span>` : '');
@@ -30398,7 +30407,7 @@
       link.href = URL.createObjectURL(await r.blob()); link.download = name;
       document.body.append(link); link.click(); link.remove();
       setTimeout(() => URL.revokeObjectURL(link.href), 10000);
-      toast(T('Progress exported. Nothing in your save was changed.'), 'ok');
+      toast(`${T('Progress exported. Nothing in your save was changed.')} ${T('The file is in your Downloads folder.')}`, 'ok');   // 1.71.0 (geek_x: where does it go?)
     } catch {
       toast(T('The progress couldn’t be exported from this save.'), 'error');
     }

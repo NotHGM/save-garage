@@ -13096,5 +13096,16 @@
 "For less visible abs, keep this at {0} and move the belly’s weight slider up a little.": "Ha kevésbé látszódjon a kockahas, hagyd ezt {0}-n, és told kicsit feljebb a has súlycsúszkáját.",
 "Got a character’s code from another player?": "Kaptál egy karakterkódot egy másik játékostól?",
 "Still too muscular with the muscle sliders at 0? The Strength level adds muscle too. Pick a lower one in Lucia and Jason.": "Még mindig túl izmos, pedig az izomcsúszkák 0-n állnak? Az Erő szintje is ad izmot. Válassz alacsonyabbat a Lucia és Jason oldalon.",
-"On a PS5 a player in chapter 4 saw no change either.": "PS5-ön egy játékos a 4. fejezetben szintén nem látott változást."
+"On a PS5 a player in chapter 4 saw no change either.": "PS5-ön egy játékos a 4. fejezetben szintén nem látott változást.",
+"Put only Lucia’s own body back": "Csak Lucia saját testének visszaállítása",
+"Put only Jason’s own body back": "Csak Jason saját testének visszaállítása",
+"Lucia’s own body goes back when you save.": "Lucia saját teste mentéskor visszakerül.",
+"Jason’s own body goes back when you save.": "Jason saját teste mentéskor visszakerül.",
+"Lucia’s own body goes back": "Lucia saját teste visszakerül",
+"Jason’s own body goes back": "Jason saját teste visszakerül",
+"Lucia has her own body again.": "Luciának újra a saját teste van.",
+"Jason has his own body again.": "Jasonnek újra a saját teste van.",
+"The face and hair stay.": "Az arc és a haj marad.",
+"The face and hair stay as they are now.": "Az arc és a haj úgy marad, ahogy most van.",
+"The skin of the face and the body may not match at the neck.": "Az arc és a test bőre a nyaknál eltérhet egymástól."
 }

@@ -2833,7 +2833,19 @@ def _placed(fz, ids, a):
 
 def _fit_clear(got, cache):
     """The cache without the entries _fit placed in its first zone (the list itself when there are none). cache: the
-    built set the write uses (ALL_CACHE, or custom_cache)."""
+    built set the write uses (ALL_CACHE, or custom_cache).
+    1.71.0: until none is left. A Vicki the game has saved can hold her entries there in the order of FIT_ROLES as well,
+    with empty ones between them and what _fit placed at the end: taking out the end only left them for the next write,
+    and the check that the same write again changes nothing refused every look for her."""
+    while True:
+        bare = _fit_clear_run(got, cache)
+        if bare is got:
+            return got
+        got = bare
+
+
+def _fit_clear_run(got, cache):
+    """One run of them, the last one of the first zone (the list itself when there is none)."""
     fz = got[:CACHE_A]
     ids = [_kitid(e) for e in fz]
     n = len(fz)
@@ -3803,7 +3815,7 @@ def read(b, lazy=False):
     community save's look (COMMUNITY, 1.59.1; absent otherwise), 'lookNote': how the look's tattoos come (LOOK_NOTES,
     1.61.0; absent otherwise), 'aka': another name the search finds it by (LOOK_NOTES; absent otherwise)}]}, 'characters': {who:
     {'problem', 'detail', 'records': [slot], 'now': preset id | 'own' | 'mixed' | None, 'own': {slot: [[kit, state]]}
-    (the records as they are, when 'own': the copy the page keeps for a restore), 'lookTattoos': [kit] (look_tattoos),
+    (the records as they are, when 'own': the copy the page keeps for a restore), 'lookTattoos': [kit] (look_tattoos), 'bodyOwn' (body_own),
     'lookPiercings': how many piercing kits lookrepair.take_piercings would take out (1.62.0; absent for none)}}}
     A generated look ('gen') is shorter (_short()). lazy (GET /api/items): the generated looks are left out and 'more':
     {who: how many} says to ask generated() for them (they are the same for every save)."""
@@ -3866,6 +3878,7 @@ def read(b, lazy=False):
                                                                for _, _, kits in recs for k, _ in kits) else 'mixed')
                 if c['now'] not in (None, 'own'):
                     c['cacheMissing'] = cache_missing(t, who)
+                    c['bodyOwn'] = body_own(t, who)              # 1.71.0: no "only the body" button when there is nothing to do
                 if c['now'] == 'own':
                     c['own'] = {'records': {'%08x' % s: [list(x) for x in kits] for s, _, kits in recs}, 'size': len(b)}
                     st = worn_state(t, who)                  # the worn record and the outfit pointers (CW looks change them)
@@ -3901,6 +3914,16 @@ def read(b, lazy=False):
             c['lookPiercings'] = k
         out['characters'][who] = c
     return out
+
+
+def body_own(t, who):
+    """1.71.0 (Discord, diablo1000.: "is there a way to just put jasons body back", with an NPC's face on): whether the
+    character already has the own body, so putting only the body back would change nothing."""
+    own = ('preset', (PRESETS[(who, 'own')], ['body']), None, None, None)
+    try:
+        return not plan(t, who, own) and not extras(t, who, own)[0]
+    except fl.FeatureError:
+        return False
 
 
 def look_tattoos(who, recs):

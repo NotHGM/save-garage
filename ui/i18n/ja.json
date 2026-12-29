@@ -13096,5 +13096,16 @@
 "For less visible abs, keep this at {0} and move the belly’s weight slider up a little.": "腹筋を目立たなくするには、これを{0}のままにして、お腹の体重スライダーを少し上げてください。",
 "Got a character’s code from another player?": "他のプレイヤーからキャラクターのコードをもらいましたか？",
 "Still too muscular with the muscle sliders at 0? The Strength level adds muscle too. Pick a lower one in Lucia and Jason.": "筋肉のスライダーが0でもまだ筋肉質ですか？筋力レベルでも筋肉が増えます。「LuciaとJason」で低いレベルを選んでください。",
-"On a PS5 a player in chapter 4 saw no change either.": "PS5でも、チャプター4のプレイヤーは変化を確認できませんでした。"
+"On a PS5 a player in chapter 4 saw no change either.": "PS5でも、チャプター4のプレイヤーは変化を確認できませんでした。",
+"Put only Lucia’s own body back": "Lucia本人の体だけ元に戻す",
+"Put only Jason’s own body back": "Jason本人の体だけ元に戻す",
+"Lucia’s own body goes back when you save.": "保存するとLucia本人の体に戻ります。",
+"Jason’s own body goes back when you save.": "保存するとJason本人の体に戻ります。",
+"Lucia’s own body goes back": "Lucia本人の体に戻ります",
+"Jason’s own body goes back": "Jason本人の体に戻ります",
+"Lucia has her own body again.": "Luciaは本人の体に戻りました。",
+"Jason has his own body again.": "Jasonは本人の体に戻りました。",
+"The face and hair stay.": "顔と髪はそのままです。",
+"The face and hair stay as they are now.": "顔と髪は今のまま変わりません。",
+"The skin of the face and the body may not match at the neck.": "首のところで顔と体の肌の色が合わないことがあります。"
 }

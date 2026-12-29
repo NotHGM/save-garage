@@ -43,6 +43,7 @@ KEYS = (
     'Download JSON',
     'Download CSV',
     'Progress exported. Nothing in your save was changed.',
+    'The file is in your Downloads folder.',
     'The progress couldn’t be exported from this save.',
 )
 REAL = '/home/helm/projects/gta-6-save/backups/20261124-052755_session-20261124-052644/decrypted-original/sdimg_SAVEDATASARC0005/SARC0005'

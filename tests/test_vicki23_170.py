@@ -132,6 +132,29 @@ class BackAgain(unittest.TestCase):
         self.assertIs(L._fit_clear(got, L.ALL_CACHE), got)
 
 
+class TheGamesOwnOrder(unittest.TestCase):
+    """1.71.0: the save the game drew Vicki in holds her entries in the first zone in the order of FIT_ROLES, empty ones
+    behind them and one more of ours at the end. Every look for Lucia was refused there: a write took the end out only,
+    and the check that it changes nothing the second time found the rest."""
+
+    def test_every_look_can_be_written(self):
+        out = go(MS.save(), preset='vicki')
+        first = [json.dumps(MS.entry_json(0x31000000 + i), separators=(',', ':')).encode() for i in range(3)]
+        hers = [L.ALL_CACHE[k] for k in ('4ddc4266', '85de0416', 'c05b9e31', SKIN, '56c8472f', '9349b1d7')]
+        c = first + hers + [L.EMPTY_ENTRY] * 2 + [L.ALL_CACHE['614a8cef']] + entries(out)[L.CACHE_A:]
+        s = fl.Save(out)
+        t = s.text(L.LOOKS)
+        span, _ = L.worn_state(t, 'lucia')['cache']
+        s.set_text(L.LOOKS, bytes(t[:span[0]]) + b'[' + b','.join(c) + b']' + bytes(t[span[1]:]))
+        b = s.build()
+        self.assertEqual(ids(b)[3:12], ['4ddc4266', '85de0416', 'c05b9e31', SKIN, '56c8472f', '9349b1d7', '0' * 8, '0' * 8, '614a8cef'])
+        for kw in ({'preset': 'own'}, {'preset': 'own', 'parts': ['body']}, {'preset': 'mandy'}, {'preset': 'vicki'}):
+            with self.subTest(**kw):
+                got = go(b, **kw)
+                self.assertEqual(go(got, **kw), got)
+        self.assertFalse(DROPPED & set(ids(go(b, preset='own'))))
+
+
 class APartAgainAfterPlaying(unittest.TestCase):
     """1.71.0 (Discord, 29 December 2026: "Look at how my Vicki comes out now", after just her hair was picked again): the
     game keeps the first 23 entries only, and what stood in the first zone alone was taken for nobody's. The next write of
