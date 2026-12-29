@@ -145,6 +145,10 @@ const chips = h => Object.fromEntries([...h.matchAll(/data-act="ns-f" data-f="([
   await A.onNpcSwap('ns-code', {dataset: {who: 'lucia'}});
   Object.assign(out.code, {q: ctx.S.wd.nsQ, text: ctx.S.wd.addc?.text, open: ctx.S.keep.nsAddcFold, after: A.panelNpcSwap({file: 'f', applied: null})});
   ctx.S.wd.addc = {}; ctx.S.keep.nsAddcFold = false;
+  // 1.71.0: Paste a code opens that box from the top of the page and leaves the search alone
+  ctx.S.wd.nsQ = 'andrea'; await A.onNpcSwap('ns-paste', {dataset: {who: 'lucia'}});
+  out.paste = [ctx.S.wd.nsQ, ctx.S.keep.nsAddcFold, ctx.S.wd.addc?.text ?? null];
+  ctx.S.wd.addc = {}; ctx.S.keep.nsAddcFold = false;
   ctx.S.wd.nsF = 'all'; ctx.S.wd.nsQ = 'andrea'; ctx.S.wd.nsLimit = 0;
   out.search = ids(A.panelNpcSwap({file: 'f', applied: null})).map(c => c.id);
   ctx.S.wd.nsQ = ''; ctx.S.wd.nsLimit = 0;
@@ -265,6 +269,13 @@ class Page(unittest.TestCase):
         self.assertEqual((c['q'], c['open']), ('', True))
         self.assertTrue(c['text'].startswith('npc.1=s_f_y_aa_dancernine1nine_00|look:16,'))
         self.assertIn('npc.1=s_f_y_aa_dancernine1nine_00|look:16,', c['after'])     # in the box, ready to add
+
+    def test_paste_a_code_is_at_the_top(self):
+        """1.71.0: a player with a character's code couldn't find where it goes: the folded row is far down the page."""
+        page = self.r['on']
+        self.assertIn('data-act="ns-paste"', page)
+        self.assertLess(page.index('data-act="ns-paste"'), page.index('ns-grid'))
+        self.assertEqual(self.r['paste'], ['andrea', True, None])
 
     def test_filters_and_counts(self):
         lucia = [p for p in self.read['presets']['lucia'] if p['id'] != 'own']

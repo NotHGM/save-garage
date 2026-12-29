@@ -14051,7 +14051,9 @@
     const empty = f === 'players' && !q.trim() ? 'No player reports yet. Looks players confirm working in the game show here.' : 'No character matches that search.';
     const more = total > lim ? `<div class="row"><button type="button" class="btn small quiet" data-act="ns-more" data-who="${who}">${esc(`Show more (${nf.format(total - lim)} left)`)}</button></div>` : '';
     const hairs = `<p class="ns-hairs"><span>${esc(who === 'jason' ? 'Only want a hairstyle for Jason?' : 'Only want a hairstyle for Lucia?')}</span> <button type="button" class="btn small" data-act="nh-open" data-who="${who}">${ic('scissors')}<span>${esc('See all NPC hairstyles')}</span></button></p>`;
-    return tools + hairs + `<p class="note ns-count" role="status">${esc(`${nf.format(total)} characters`)}</p>`
+    // 1.71.0: the box for a character's code is near the end of a long page, and its folded row didn't look like one
+    const code = `<p class="ns-hairs"><span>${esc('Got a character’s code from another player?')}</span> <button type="button" class="btn small" data-act="ns-paste" data-who="${who}">${ic('upload')}<span>${esc('Paste a code')}</span></button></p>`;
+    return tools + hairs + code + `<p class="note ns-count" role="status">${esc(`${nf.format(total)} characters`)}</p>`
       + (on || !page.length ? '' : wdExpLine('Changing who you play as is still new, so it is switched off at first.'))   // 1.70.0: why Select is greyed out
       + (nsIsCode(q) ? `<div class="callout info bs-link" role="note"><span>${esc(NS_CODE)}</span> <button type="button" class="btn small primary" data-act="ns-code" data-who="${who}">${esc('Put it in Add a character')}</button></div>` : '')
       + npcfNote(page)
@@ -14336,9 +14338,9 @@
     if (a === 'ns-dress') { if (who) W.who = who; findGo({tab: 'wardrobe', wd: 'editor'}); return; }
     if (!who) return;
     if (a === 'ns-who') { W.who = who; W.nsLimit = NS_PAGE; wdRender(true); $(`[data-act="ns-who"][data-who="${CSS.escape(who)}"]`)?.focus({preventScroll: true}); return; }
-    if (a === 'ns-code') {                           // 1.70.0: the code in the search moves to Add a character's box
-      (S.wd.addc ||= {}).text = S.wd.nsQ || ''; S.wd.addc.r = null;
-      S.wd.nsQ = ''; S.keep.nsAddcFold = true; wdRender(true);
+    if (a === 'ns-code' || a === 'ns-paste') {       // 1.70.0: the code in the search moves to Add a character's box
+      if (a === 'ns-code') { (S.wd.addc ||= {}).text = S.wd.nsQ || ''; S.wd.addc.r = null; S.wd.nsQ = ''; }
+      S.keep.nsAddcFold = true; wdRender(true);
       const box = $('#ns-addc');
       if (box) { box.open = true; box.scrollIntoView({block: 'start'}); ($('[data-addc-text]:not([disabled])', box) || $('summary', box))?.focus({preventScroll: true}); }
       return;
