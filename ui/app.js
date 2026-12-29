@@ -12716,6 +12716,13 @@
   // the problem card for the three looks panels (Character looks, NPC swap, Body sliders): the save's own message under
   // "What is wrong", and under "How to fix it" either the honest no_look recovery with an Earlier downloads button (when
   // the Download step is open), or the plain prologue line for every other looks problem.
+  // 1.71.0 (k6ox: "it's like that on every save"): no looks at all isn't the save, whose problems charlooks.read names
+  // itself. A file of Save Garage is missing or doesn't start: what to do, and the reason for whoever helps
+  const clUnread = file => {
+    const why = S.items[file]?.errors?.charLooks;
+    return `<div class="callout"><p>${esc('Character looks can’t read this save.')}</p>${why ? `<p>${esc('A part of Save Garage didn’t load. It isn’t your save.')} ${esc('Close Save Garage and open it again.')} ${esc('If it keeps happening, download the latest installer or zip and install it over this copy. Your saves and settings stay.')}</p>
+      <details class="sh-details"><summary>Show details</summary><pre data-no-i18n>${esc(why)}</pre></details>` : ''}</div>`;
+  };
   function clProblemCard(who, c, file) {
     const noLook = c?.problem === 'no_look', dl = noLook && available('download', S.state || {});
     const mend = noLook && c.faceBack === true && !!file, picked = mend && clEdit(draftOf(file).charLooks)[who]?.preset === 'own';
@@ -12735,7 +12742,7 @@
     const warn = `<div class="callout danger"><strong>${esc('Experimental, not tested on a PS5.')}</strong> <span>${esc('The game may not show the new look, or may show it broken (no face, or the wrong skin). Keep a backup of your save.')}</span></div>`;
     const how = clHowFold(R, who);
     const body = `<section class="group bb-sec cl-sec" aria-labelledby="cl-h-${who}">${head}`;
-    if (!R || !c) return body + intro + `<div class="callout">${esc('Character looks can’t read this save.')}</div></section>`;
+    if (!R || !c) return body + intro + clUnread(s.file) + '</section>';
     if (c.problem) return body + intro + how + clProblemCard(who, c, s.file) + '</section>';
     const d = draftOf(s.file), pick = clEdit(d.charLooks)[who], on = wdExp() || !!pick;
     const gate = `<div class="bb-head">${riskTag('experimental')}${on ? '' : wdExpLine()}</div>`;
@@ -14240,7 +14247,7 @@
     const top = head + warn + clHowFold(R, who);
     // 1.67.0 (rd167b): the whole page in one centred column, like the approved Money page (.mx-page)
     const wrap = h => `<div class="ns-page">${h}</div>`;
-    if (!R?.characters) return wrap(top + `<div class="callout">${esc('Character looks can’t read this save.')}</div>`);
+    if (!R?.characters) return wrap(top + clUnread(s.file));
     const cw = clNowOf(s, R, who);           // 1.60.0 (npcnow): the warning, as the now line, from the save as last written
     const whoHtml = nsWho(s, R, who) + (cw?.cacheMissing && CL_SKIP[who] ? `<div class="callout warn cl-skip" role="note">${sign('caution')}<span>${esc(CL_SKIP[who])}</span></div>` : '');
     if (!c || c.problem) return wrap(top + whoHtml + clProblemCard(who, c, s.file) + gate + nsAdvanced(s, who));
@@ -14319,11 +14326,11 @@
     const gate = `<div class="ga-exp-top wd-exp-top ns-exp${on ? ' is-on' : ''}"><label class="toggle exp-switch"><input type="checkbox" role="switch" data-wd-exp aria-describedby="bs-exp-help" ${on ? 'checked' : ''}><span class="track" aria-hidden="true"></span> ${sign('caution')}<strong>Experimental options</strong></label>
         <p class="note${on ? ' warn' : ''}" id="bs-exp-help">${esc(on ? 'On: you can use the sliders and body codes. The same switch is at the top of Clothes and outfits.' : 'Off: Save Garage asks once when you use a slider or a body code. The same switch is at the top of Clothes and outfits.')}</p></div>`;
     const wrap = h => `<div class="bs-view">${h}</div>`;
-    if (!R?.characters) return wrap(head + `<div class="callout">${esc('Character looks can’t read this save.')}</div>`);
+    if (!R?.characters) return wrap(head + clUnread(s.file));
     const whoHtml = nsWho(s, R, who);
     if (!c || c.problem) return wrap(head + whoHtml + clProblemCard(who, c, s.file));
     const pick = clEdit(draftOf(s.file).charLooks)[who], card = clSliders(s, who, R, c, pick, on || !!pick, true);
-    if (!card) return wrap(head + whoHtml + `<div class="callout">${esc('Character looks can’t read this save.')}</div>`);
+    if (!card) return wrap(head + whoHtml + clUnread(s.file));
     // the approximate 3D preview (GitHub #465): a button that opens a live figure built from the slider amounts, and
     // the figure's host, both inside this section only (never NPC swap or Wardrobe). Once open, the figure docks to the
     // side on a wide screen (CSS .bs-grid.is-docked: a position:sticky column) so it stays in view and updates live

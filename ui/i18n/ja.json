@@ -13110,5 +13110,7 @@
 "The skin of the face and the body may not match at the neck.": "首のところで顔と体の肌の色が合わないことがあります。",
 "On their website you only enter the code.": "GarlicSavesのサイトではコードを入力するだけです。",
 "You don’t need to add a profile or an Account ID there.": "そこでプロフィールやAccount IDを追加する必要はありません。",
-"You don’t need to add a profile or an Account ID on their website.": "GarlicSavesのサイトでプロフィールやAccount IDを追加する必要はありません。"
+"You don’t need to add a profile or an Account ID on their website.": "GarlicSavesのサイトでプロフィールやAccount IDを追加する必要はありません。",
+"A part of Save Garage didn’t load.": "Save Garageの一部を読み込めませんでした。",
+"It isn’t your save.": "セーブデータの問題ではありません。"
 }
