@@ -2489,8 +2489,8 @@ button.w3e-wpic { cursor: pointer; }
   padding-top: var(--sg-space-2); border-top: 1px solid var(--sg-line-1); }
 .ga-park-nm { font-size: .8125rem; font-weight: 650; color: var(--sg-text-2); }
 /* the tracker removal switch (1.48.0) */
-.ga-tracker { display: grid; gap: var(--sg-space-2); }
-.ga-tracker .note { margin: 0; max-width: 46rem; }
+.ga-fix, .ga-tracker { display: grid; gap: var(--sg-space-2); }
+.ga-fix .note, .ga-tracker .note { margin: 0; max-width: 46rem; }
 .ga-tracker .ga-tracker-state { color: var(--sg-text-3); }
 /* a police or emergency vehicle: a mod shop won't take it (app.js gaModNote) */
 .ga-tracker-note { max-width: 46rem; }
