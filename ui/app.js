@@ -4351,7 +4351,8 @@
   }
   // while the player closes the game, or makes a first save, the page looks again by itself
   let pcAsked = 0;
-  setInterval(() => {
+  const pcLook = () => {
+    setTimeout(pcLook, 1250);
     if (document.hidden || !vodkaHere() || vodkaBusy || running() || Date.now() - pcAsked < 2400) return;
     const page = !!main.querySelector('.st3-body[data-vodka]'), P = vodkaSave() ? platState('local') : null;
     if (page && !vodkaSaves().length && !main.querySelector('#vodka-path:focus')) { pcAsked = Date.now() + 2500; vodkaLoad(true); return; }
@@ -4362,7 +4363,8 @@
       vodka.running = r.running; vodka.runningPort = r.runningPort;
       pcRedraw();
     }).catch(() => { /* asked again */ });
-  }, 1250);
+  };
+  setTimeout(pcLook, 1250);
   function pcRedraw() {
     platRedraw(); renderPending();
     const s = slotOf(S.slot);

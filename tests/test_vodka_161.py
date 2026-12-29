@@ -628,7 +628,7 @@ class Page(unittest.TestCase):
 
 # the page's own functions with the rest of the app stood in for; %s: whose folder it is (test_tequila_171 too)
 PANELS = r"""let here = true, keys = true, busy = false, edited = false, returnFile = null;
-const localStorage = {getItem: () => null, setItem() {}, removeItem() {}}, document = {hidden: true}, setInterval = () => {};
+const localStorage = {getItem: () => null, setItem() {}, removeItem() {}}, document = {hidden: true}, setTimeout = () => {};
 const onThisComputer = () => here, ic = n => '', esc = s => String(s ?? ''), T = s => s, running = () => busy, saved = () => '';
 const keysReady = () => keys, keysBody = () => '', swap = () => {}, platRedraw = () => {}, platLoad = () => {}, renderMain = () => {}, $$ = () => [];
 const riskTag = r => '<span class="risk caution">' + (r === 'vodka' ? 'Experimental: tested with VODKA by a player' : 'Experimental: not tested with Tequila yet') + '</span>';

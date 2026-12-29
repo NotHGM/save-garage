@@ -94,9 +94,9 @@ class TickAdds(unittest.TestCase):
 
 @unittest.skipUnless(NODE, 'Node.js is not installed')
 class Steps(unittest.TestCase):
-    def steps(self, st, view):
+    def steps(self, st, view, pc=False):
         code = cut("  const STEPS = [['connect', 'Connect']", '  // the masthead') + cut('  const FILE_STEPS = ', '  // a step’s chip' if '  // a step’s chip' in APP else "  // a step's chip")
-        return run('const window = {}; const xboxUI = () => false; const flowView = () => ' + json.dumps(view) + ';\n' + code
+        return run('const pc = ' + json.dumps(pc) + '; const window = {}; const xboxUI = () => false, pcPage = () => pc; const flowView = () => ' + json.dumps(view) + ';\n' + code
                    + '\nconsole.log(JSON.stringify(stepsOf(' + json.dumps(st) + ').map(x => x[1])));')
 
     def test_a_file_has_three(self):
@@ -106,6 +106,9 @@ class Steps(unittest.TestCase):
         self.assertEqual(len(self.steps({'garlic': {}}, 'edit')), 6)
         self.assertEqual(len(self.steps({}, 'edit')), 5)
         self.assertEqual(len(self.steps({'localEdit': True, 'garlic': {}}, 'pair')), 6)      # pairing from a file: where it is
+
+    def test_the_pc_page_has_three(self):
+        self.assertEqual(self.steps({'garlic': {}}, 'connect', pc=True), ['Open a save', 'Edit', 'Send back'])
 
 
 class AskOnThePlace(unittest.TestCase):
