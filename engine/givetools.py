@@ -1,6 +1,12 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Writes the same changes the game made when it gave the Snap Gun in a before/after pair of Xbox saves (GitHub #499).
-Experimental: not yet tested on a console."""
+Experimental: not yet tested on a console.
+
+THE DSLR CAMERA (1.71.0, GitHub #918, pedrolara-boop): the one who doesn't have it can get it. The game keeps it as a row of
+the weapons list right under the character, with the attachment, damage and favourite columns below; it gives no award and
+has no "acquired" stat, and its unlock entry stays at 0 in the saves where it was picked up. He added exactly this row for
+both characters and had both cameras in the game on his PS5; Jason still had his after saving and loading again. Taking
+photos with it isn't something the game does. Not tested on an Xbox."""
 from collections import namedtuple
 
 import featurelib as fl
@@ -17,6 +23,36 @@ TOOLS = {
     'keycloner': Tool('Key Cloner', money.joaat('tool_key_cloner'), 0x8970c92f,
                       ((money.joaat('tool_key_cloner'), 2), (0x05be160e, 6)), 'keycloner', 'seen'),   # 05be160e: unnamed, the game raised it with the Key Cloner
 }
+CAMERA = money.joaat('weaponspec_tool_camera_default')
+CAMERAS = {'camera_' + w: w for w in ('lucia', 'jason')}             # a pick for each character
+
+
+def _give_camera(b, who):
+    s = fl.Save(b)
+    t = s.text(money.SEC_INV)
+    _, invs = guns._inventories(t)
+    nth = guns.NTH[who]
+    try:
+        view = guns._view(invs[nth], who)
+    except (fl.FeatureError, IndexError) as e:
+        raise fl.FeatureError('tools_layout', '%s: %s' % (who, e))
+    if any(r['item'] == CAMERA for r in view['rows']):
+        return b, False
+    guns._item_check(who, len(guns._column(invs[nth][money.K_ITEMS], False)), 1)
+    batch = money.RowBatch(t, nth)
+    root = batch.parent_index(view['root'])
+    g = money._fresh_guid(batch.v)
+    t, _ = guns._append_weapon_row(batch.flush(), nth, {
+        guns.G: g, guns.P: root, guns.I: CAMERA, guns.S: SLOT_TOOL, guns.Q: 1, guns.F: False, guns.DAMAGE: 0, guns.ATTACH: guns.M32,
+        guns.X73: 0, guns.LOCATIONS: guns.INVENTORY_ID[who], guns.SOURCES: 0, guns.FAVOURITE: True, guns.X08: True, guns.X59: False})
+    s.set_text(money.SEC_INV, t)
+    out = s.build()
+    _, invs = guns._inventories(fl.Save(out).text(money.SEC_INV))                     # read back: one camera, right under the character
+    view = guns._view(invs[nth], who)
+    mine = [r for r in view['rows'] if r['item'] == CAMERA]
+    if len(mine) != 1 or mine[0]['slot'] != SLOT_TOOL or mine[0]['parent_guid'] != view['root']:
+        raise fl.FeatureError('verify_failed')
+    return out, True
 
 
 def _stats(b):
@@ -60,7 +96,7 @@ def _plan(b):
 def read(b):
     base = {'feature': FEATURE, 'risk': 'experimental'}
     try:
-        plan, _, _ = _plan(b)
+        plan, views, _ = _plan(b)
     except fl.FeatureError as e:
         return dict(base, tools=[], problem=str(e))
     except (money.SaveError, ValueError, KeyError, TypeError, IndexError):
@@ -71,6 +107,10 @@ def read(b):
         tools.append({'id': k, 'name': tool.name, 'item': fl.hexid(tool.item), 'award': fl.hexid(tool.award) if tool.award else None,
                       'evidence': tool.evidence, 'lucia': p['have']['lucia'], 'jason': p['have']['jason'],
                       'state': p['state'], 'acquired': p['acquired'], 'canGive': not all(p['have'].values())})
+    for k, who in CAMERAS.items():
+        has = {w: any(r['item'] == CAMERA for r in v['rows']) for w, v in views.items()}
+        tools.append({'id': k, 'name': 'DSLR camera', 'who': who, 'item': fl.hexid(CAMERA), 'award': None, 'evidence': 'ps5',
+                      'lucia': has['lucia'], 'jason': has['jason'], 'state': None, 'acquired': None, 'canGive': not has[who]})
     return dict(base, tools=tools, problem=None)
 
 
@@ -154,7 +194,7 @@ def apply(b, choice):
     if not isinstance(choice, dict) or set(choice) - {'experimental', 'give'}:
         raise fl.FeatureError('bad_request')
     want = choice.get('give') or []
-    if not isinstance(want, list) or any(k not in TOOLS for k in want):
+    if not isinstance(want, list) or any(k not in TOOLS and k not in CAMERAS for k in want):
         raise fl.FeatureError('bad_request')
     want = list(dict.fromkeys(want))
     if not want:
@@ -162,14 +202,19 @@ def apply(b, choice):
     if choice.get('experimental') is not True:
         raise fl.FeatureError('experimental_off', 'giving tools early is experimental')
     plan, views, invs = _plan(b)
-    todo = [k for k in want if not all(plan[k]['have'].values())]
-    if not todo:
-        return b, []
-    log = []
-    out = _give_rows_and_awards(b, todo, plan, views, invs, log)
-    out = _mark_unlocked(out, todo, log)
-    out = _mark_acquired(out, todo, log)
-    _check_given(out, todo)
+    todo = [k for k in want if k in TOOLS and not all(plan[k]['have'].values())]
+    log, out = [], b
+    if todo:
+        out = _give_rows_and_awards(out, todo, plan, views, invs, log)
+        out = _mark_unlocked(out, todo, log)
+        out = _mark_acquired(out, todo, log)
+        _check_given(out, todo)
+    for k in want:
+        if k in CAMERAS:
+            out, new = _give_camera(out, CAMERAS[k])
+            if new:
+                log.append({'what': 'items', 'step': FEATURE, 'label': 'DSLR camera given (%s, experimental)' % CAMERAS[k].title(), 'from': '', 'to': 1,
+                            'owner': CAMERAS[k], 'ids': [fl.hexid(CAMERA)], 'awards': [], 'experimental': True})
     if log:
         log[0]['bytes'] = len(out) - len(b)
     return out, log

@@ -10874,19 +10874,22 @@
           : v.count ? `Make added weapon variants equippable (${nf.format(v.count)})` : st ? `Fix weapon variants taken out of guns (${nf.format(st)})` : `Show owned garments in the wardrobe (${nf.format(g)})`}</button></div>
         ${vNote ? `<p class="note">${vNote}</p>` : ''}${sNote ? `<p class="note">${sNote}</p>` : ''}${gNote ? `<p class="note">${gNote}</p>` : ''}</div>`;
   }
-  const GT_NAMES = {snapgun: 'Snap Gun', keycloner: 'Key Cloner'};
+  const GT_NAMES = {snapgun: 'Snap Gun', keycloner: 'Key Cloner', camera_lucia: 'DSLR camera (Lucia)', camera_jason: 'DSLR camera (Jason)'};
   function gtBlock(s) {
     const g = S.items[s.file]?.giveTools, picked = draftOf(s.file).giveTools || [];
     if (!g || g.problem || !g.tools?.length || (!wdExp() && !picked.length)) return '';
     const who = t => t.lucia && t.jason ? 'Lucia and Jason have it' : t.lucia ? 'Only Lucia has it' : t.jason ? 'Only Jason has it' : 'Not given yet';
-    const rows = g.tools.map(t => {
+    const cam = t => t.id?.startsWith('camera_');           // 1.71.0 (GitHub #918): the DSLR camera, for one character at a time
+    const row = t => {
       const on = picked.includes(t.id);
-      return `<div class="row"><button class="btn${on ? ' quiet' : ''}" data-act="wd-give-tool" data-tool="${esc(t.id)}" aria-pressed="${on}"${!t.canGive && !on ? ' disabled' : ''}>${ic(on ? 'restore' : 'check')}${esc(on ? `Don’t give the ${GT_NAMES[t.id] || t.name}` : `Give the ${GT_NAMES[t.id] || t.name}`)}</button>
-        <span class="note">${esc(who(t))}</span></div>`;
-    }).join('');
+      return `<div class="row"><button class="btn${on ? ' quiet' : ''}" data-act="wd-give-tool" data-tool="${esc(t.id)}" aria-pressed="${on}"${!t.canGive && !on ? ' disabled' : ''}>${ic(on ? 'restore' : 'check')}${esc(t.id === 'camera_lucia' ? (on ? 'Don’t give Lucia the camera' : 'Give Lucia the camera') : t.id === 'camera_jason' ? (on ? 'Don’t give Jason the camera' : 'Give Jason the camera') : on ? `Don’t give the ${GT_NAMES[t.id] || t.name}` : `Give the ${GT_NAMES[t.id] || t.name}`)}</button>
+        <span class="note">${esc(cam(t) ? (t.canGive ? '' : t.id === 'camera_lucia' ? 'Lucia has it' : 'Jason has it') : who(t))}</span></div>`;
+    }, rows = g.tools.filter(t => !cam(t)).map(row).join(''), cams = g.tools.filter(cam).map(row).join('');
     return `<section class="group wd-tool-sec wd-givetools"><h3>${ic('wrench')}${esc('Give tools early')} ${riskTag('xboxPlayer')}</h3>
       <p class="note">${esc('Gives a tool to Lucia and Jason before the story hands it over, the way the game records it: the item, its award, its unlock and the “acquired” stat. On an Xbox Series X both worked straight away. The story still plays where it hands them over, without the Snap Gun’s hand-over cutscene or the Key Cloner’s phone install, and nothing is given twice. Keep a backup of this save.')}</p>
-      ${rows}</section>`;
+      ${rows}${cams ? `<h4>${esc('DSLR camera')} ${riskTag('ps5Player')}</h4>
+      <p class="note">${esc('Gives the camera to the one who doesn’t have it. One player tried it for both on a PS5, and it was there in the game. Nobody has tried it on an Xbox. The camera can’t take photos: that is how the game made it.')}</p>
+      ${cams}` : ''}</section>`;
   }
   // ---- Story hairstyles (Lucia) (engine/storyhair.py): one of Lucia's hairstyles from the story, which no barber sells,
   // given by swapping the hair kit in each of her looks in the save (her inventory and saved outfits stay as they are).
@@ -12770,6 +12773,28 @@
     for (const k of kits) { const l = layer.get(k); if (!l || Object.hasOwn(out, l)) return null; out[l] = k; }
     return out;
   }
+  // 1.71.0 (GitHub #625, pedrolara-boop on a PS5): while Lucia and Jason have the same chest volume, the game shows hers
+  // as a medium chest, whatever the amount. The amount both have ({kit, amount}, with what is picked), or null
+  const CL_VOLUME = 'e52a2d00';
+  function clSameVolume(s) {
+    const R = S.items[s.file]?.charLooks, x = (Array.isArray(R?.sliders) ? R.sliders : []).find(y => y?.id === CL_VOLUME), d = clEdit(draftOf(s.file).charLooks);
+    if (!x) return null;
+    const kit = who => { const c = R.characters?.[who], p = d[who]; if (!c || c.problem || p?.restore || p?.resetShape || (p?.preset && !(CL_VOLUME in (p.shape || {})))) return ''; return p?.shape?.[CL_VOLUME] ?? ((clNowOf(s, R, who) || c).shape || {})[CL_VOLUME] ?? ''; };
+    const a = kit('lucia'), o = a && a === kit('jason') ? x.opts.find(y => y[1] === a) : null;
+    return o && o[0] ? {kit: a, amount: o[0]} : null;
+  }
+  // Jason's one step nearer to 0, and hers written once more: the game can have left it out of one of her looks
+  function clSplitVolume(s) {
+    const same = clSameVolume(s), R = S.items[s.file]?.charLooks, opts = R?.sliders?.find(y => y.id === CL_VOLUME)?.opts || [];
+    if (!same || !wdExp()) return false;
+    const next = opts.filter(o => Math.abs(o[0]) < Math.abs(same.amount) && o[0] * same.amount >= 0).sort((a, b) => Math.abs(b[0]) - Math.abs(a[0]))[0], d = draftOf(s.file);
+    if (!next) return false;
+    d.charLooks = clEdit(d.charLooks);
+    for (const [who, kit] of [['jason', next[1]], ['lucia', same.kit]]) { const {size: _s, ...pk} = d.charLooks[who] || {}; d.charLooks[who] = {...pk, shape: {...(pk.shape || {}), [CL_VOLUME]: kit}}; }
+    return true;
+  }
+  const clVolumeNote = (s, on) => clSameVolume(s) ? `<div class="callout cl-sl-same"><p><b>${esc('Lucia and Jason have the same chest volume.')}</b> ${esc('The game then shows Lucia’s chest as medium. One player found this on a PS5. A small difference is enough.')}</p>
+      <button type="button" class="btn small" data-act="cl-sl-split" data-who="${S.wd.who === 'jason' ? 'jason' : 'lucia'}" ${on ? '' : 'disabled'}>${ic('sliders')}<span>${esc('Make Jason’s a little different')}</span></button></div>` : '';
   // full (1.62.0, the Body sliders section): the sliders always open, and the body code's box at the top of the section
   // (bsCode) instead of in the card
   function clSliders(s, who, R, c, pick, on, full) {
@@ -12816,7 +12841,7 @@
       <div class="row cl-back">${open ? '' : `<button type="button" class="btn small" data-act="cl-sl-open" data-who="${who}" ${on ? '' : 'disabled'}>${ic('sliders')}<span>${esc('Show the sliders')}</span></button>`}${state}${reset}${wipe}</div>
       ${open && !full ? `<div class="row cl-sl-share"><label for="cl-sl-code-${who}">${esc('Body code')}</label><input type="text" class="cl-sl-code" id="cl-sl-code-${who}" data-no-i18n spellcheck="false" autocomplete="off" placeholder="SGBODY1-…" maxlength="${CL_CODE_TYPED}" ${on ? '' : 'disabled'}>
         <button type="button" class="btn small" data-act="cl-sl-paste" data-who="${who}" ${on ? '' : 'disabled'}>${esc('Use this code')}</button><button type="button" class="btn small quiet" data-act="cl-sl-copy" data-who="${who}">${ic('copy')}<span>${esc('Copy my body code')}</span></button></div>` : ''}
-      ${open ? `<p class="note cl-sl-scale">${esc(CL_SL_SCALE)}</p>${full && S.wd.body3d ? `<div class="b3d-filters">${B3_REGIONS.map(r => `<button type="button" class="btn small quiet" data-act="bs-region" data-b3d-region="${r}">${esc(T(r))}</button>`).join('')}</div>` : ''}<div class="cl-sl-list">${rows}</div><p class="note">${esc('Extreme values look extreme in the game, and clothes stretch with the body. To go back, take the sliders out of the save or put the own look back.')}</p>` : ''}</section>`;
+      ${open ? `<p class="note cl-sl-scale">${esc(CL_SL_SCALE)}</p>${full && S.wd.body3d ? `<div class="b3d-filters">${B3_REGIONS.map(r => `<button type="button" class="btn small quiet" data-act="bs-region" data-b3d-region="${r}">${esc(T(r))}</button>`).join('')}</div>` : ''}${clVolumeNote(s, on)}<div class="cl-sl-list">${rows}</div><p class="note">${esc('Extreme values look extreme in the game, and clothes stretch with the body. To go back, take the sliders out of the save or put the own look back.')}</p>` : ''}</section>`;
   }
   function onCharLooksSlider(el, done) {
     const s = slotOf(S.slot), who = el.dataset.who, R = s && S.items[s.file]?.charLooks, x = (R?.sliders || []).find(y => y.id === el.dataset.clSlider), o = x?.opts[+el.value];
@@ -12963,6 +12988,10 @@
       const size = !rest && Object.values(sh).every(k => k === '') ? clKept(s.file, who)?.size : null;   // all out: the file as it was
       if (Object.keys(sh).length && !pk.restore) d.charLooks[who] = {...(rest || {}), shape: sh, ...(Number.isInteger(size) ? {size} : {})}; else if (rest) d.charLooks[who] = rest; else delete d.charLooks[who];
       if (!clCount(d.charLooks)) delete d.charLooks;
+    }
+    else if (a === 'cl-sl-split') {                          // 1.71.0: the same chest volume (GitHub #625)
+      if (!clSplitVolume(s)) return;
+      toast(T('Jason’s chest volume is one step nearer to 0 now. It is written when you save.'), 'ok');
     }
     else if (a === 'cl-sl-reset') {                          // resetsliders-164: every body-slider control back to the character's default
       if (!wdExp()) return;                                  // a write: Experimental options on
@@ -33665,6 +33694,7 @@
     ['Eye colour', [W_EDIT, W_WD, 'Barber & salon'], 'eye eyes color colour blue green brown iris', {tab: 'wardrobe', wd: 'barber', find: 'Eye colour'}],
     ['Story hairstyles', [W_EDIT, W_WD, 'Tools & hair'], 'hair hairstyle chapter 2 braid ponytail lucia', {tab: 'wardrobe', wd: 'tools', find: 'Story hairstyles'}],
     ['Fix Lucia’s look after a story hairstyle', [W_EDIT, W_WD, 'Tools & hair'], 'piercings look fix', {tab: 'wardrobe', wd: 'tools', find: 'Fix Lucia’s look after a story hairstyle'}],
+    ['Give tools early', [W_EDIT, W_WD, 'Tools & hair'], 'snap gun key cloner dslr camera photo lucia jason give tool tools', {tab: 'wardrobe', wd: 'tools', find: 'Give tools early'}],
     ['Add by item code', [W_EDIT, W_WD, 'Tools & hair'], 'add item code hash id ids 0x internal name paste outfit ids npc hair lookup put insert hair clothes advanced', {tab: 'wardrobe', wd: 'tools', find: 'Add by item code'}],
     ['Wear it now with this look', [W_EDIT, W_WD, 'Outfit editor'], 'wear it now wear outfit on npc look dress npc change npc clothes keep npc face equip outfit now own face comes back wardrobe in game loses face', {tab: 'wardrobe', wd: 'editor', find: 'Wear it now with this look'}, 'Wear it now is only for a character with an NPC look on. Pick the look in NPC swap first, or save it.'],
     ['Add a whole list of item codes', [W_EDIT, W_WD, 'Outfit editor'], 'list of codes hashes several item codes outfit hashes paste list npc hashes fit hashes state insert enter', {tab: 'wardrobe', wd: 'editor', paste: {list: true}}, 'Pick an outfit, open Advanced options, then Have a whole list of codes?'],
