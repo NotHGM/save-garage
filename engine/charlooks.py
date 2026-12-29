@@ -627,7 +627,14 @@ OWN_BARBER = {'lucia': (), 'jason': ('colour', 'beardColour', 'shade')}
 # unchanged. {(who, id): kits of the player's own this look does not keep though KEEP_KITS/KEEP_ROLES would}.
 # 1.70.0 (vicki23, GitHub #488): nor Lucia's own strand colour 776b20b8, beside Vicki's 103632d5. No working Vicki save
 # holds both, and the game took Lucia's out of the outfit she wears when it saved.
-DROP_OWN_KEEP = {('lucia', 'vicki'): frozenset({'c4a50ff5', '776b20b8'})}
+# 1.71.0 (roxytats; the owner, 29 Dec 2026: "Roxy doesn't load with her tats"): nor Lucia's upper-body skin with Roxy.
+# Her five tattoos (roses, Real Dimez, flowers and notes, a butterfly, Blessed) are the three decals of her look, and
+# those were written all along, with their entries inside the 23 the game keeps. But c4a50ff5 stood behind her own arms
+# d16402d4 in the look records, on the same layer: what hid Vicki's tattoos until 1.63.0. Not seen in the game yet; the
+# other generated looks with skin decals and arms of their own (Bae-Luxe, Monalisa, Zaria, ...) wait for that test.
+DROP_OWN_KEEP = {('lucia', 'vicki'): frozenset({'c4a50ff5', '776b20b8'}),
+                 ('lucia', 'nastydimez_roxyrashad'): frozenset({'c4a50ff5'}),
+                 ('lucia', 'nastydimez_roxyrashad_hair2'): frozenset({'c4a50ff5'})}
 # 1.63.1 (vickibody; Discord thread 1581871338828603516, dari.anis and "a lot of us", GitHub #400/#424): dari reported
 # the Vicki look still loads with the wrong body shape (the previous, fuller body) and a stray arm mark. The confirmed
 # full-body save (saves/SARC0007) holds three body kits in Lucia's base look record that charlooksworn lacks, because
@@ -956,11 +963,17 @@ LOOK_NOTES[('lucia', 'vicki')] = {
             'written the way players’ saves hold them that show them on a PS5. It is not tested on every console. To take '
             'everything off again, put Lucia’s own look back. Thanks to dari.anis for testing this with us and sticking '
             'with it.'}
+# 1.71.0 (roxytats): what her three skin decals draw, from their pictures in the game's files: 8158f13d the roses, the
+# Real Dimez lettering and the flowers with notes, 0bec9d0c the butterfly, f76153aa Blessed.
+ROXY_TATTOOS = frozenset({'8158f13d', '0bec9d0c', 'f76153aa'})
+_ROXY_TATTOO_NOTE = ('Roxy’s tattoos need both parts, Face and make-up and Body and skin. Nobody has seen them in the game '
+                     'yet. To take them off, put Lucia’s own look back.')
+LOOK_NOTES[('lucia', 'nastydimez_roxyrashad_hair2')] = {'tattoos': ROXY_TATTOOS, 'note': _ROXY_TATTOO_NOTE}
 LOOK_NOTES[('lucia', 'nastydimez_roxyrashad')] = {             # 1.70.0 (npchair)
-    'tattoos': frozenset(),
+    'tattoos': ROXY_TATTOOS,
     'note': 'Roxy comes with her curly braid and its blonde streaks. The streaks are written the way Vicki’s are, but '
             'nobody has tried Roxy’s in the game yet. The straight black bob she had here before is a look of its own, '
-            'right beside this one.'}
+            'right beside this one. ' + _ROXY_TATTOO_NOTE}
 # 1.63.0 (mandydecal; GitHub #424, EstVsq): the two skin decals Mandy's make-up carries (bdee046e and a28df068, a mark
 # on the right hand among them). The community Mandy save and the Lucia looks built on it (Mandy, Sexyy Red, Valentina,
 # Vicki and Nicole) draw them in the Face and make-up part, in the look records' face group, not as tattoo kits (their
