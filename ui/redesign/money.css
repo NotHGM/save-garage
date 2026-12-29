@@ -184,3 +184,15 @@
   .mx-page .mg3-cards .mg3-card { grid-template-columns: 1fr; }
   .mx-page .mg3-cards .inputs { grid-column: 1; grid-row: auto; }
 }
+
+/* ---- Money, BuckMe pending: the queued deposits one by one ---- */
+.mg3-deps { grid-column: 1 / -1; }
+.mg3-deps-body { max-height: 26rem; overflow: auto; border: 1px solid var(--sg-line-1); border-radius: var(--sg-radius-md); }
+.mg3-deps table { width: 100%; border-collapse: collapse; font-size: var(--sg-text-small); }
+.mg3-deps th { position: sticky; top: 0; padding: .5rem .75rem; background: var(--sg-surface-2); color: var(--sg-text-2); font-size: var(--sg-text-label); text-align: start; }
+.mg3-deps td { padding: .5rem .75rem; border-top: 1px solid var(--sg-line-1); color: var(--sg-text-2); overflow-wrap: anywhere; }
+.mg3-deps td b { color: var(--sg-text-1); font-weight: 600; }
+.mg3-deps td small { color: var(--sg-text-3); font-family: var(--sg-font-mono); }
+.mg3-deps :is(th, td):last-child { text-align: end; }
+.mg3-deps td.fig { color: var(--sg-cash); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mg3-deps .help { margin-top: var(--sg-space-2); }

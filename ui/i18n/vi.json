@@ -13365,5 +13365,12 @@
 "Only the backup service can do this save now, and that can take long.": "Hiện chỉ dịch vụ sao lưu có thể xử lý bản lưu này, và việc đó có thể lâu.",
 "Signing in again and starting over may be quicker.": "Đăng nhập lại và bắt đầu lại có thể nhanh hơn.",
 "If it’s refused again, let the save wait here.": "Nếu lại bị từ chối, hãy để bản lưu chờ ở đây.",
-"Cancel and sign in again": "Hủy và đăng nhập lại"
+"Cancel and sign in again": "Hủy và đăng nhập lại",
+"Pending deposits": "Khoản gửi đang chờ",
+"From": "Từ",
+"Description": "Mô tả",
+"Amount": "Số tiền",
+"Unknown payer": "Người trả không rõ",
+"Added by Save Garage": "Do Save Garage thêm",
+"The deposits this save holds now, newest first. A code stands for a name Save Garage doesn’t know yet.": "Các khoản gửi bản lưu này đang có, mới nhất trước. Mã thay cho tên mà Save Garage chưa biết."
 }

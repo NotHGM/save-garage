@@ -13365,5 +13365,12 @@
 "Only the backup service can do this save now, and that can take long.": "Bu kaydı şu anda yalnızca yedek hizmet işleyebilir ve bu uzun sürebilir.",
 "Signing in again and starting over may be quicker.": "Yeniden giriş yapıp baştan başlamak daha hızlı olabilir.",
 "If it’s refused again, let the save wait here.": "Yine reddedilirse kaydı burada bekletin.",
-"Cancel and sign in again": "İptal et ve yeniden giriş yap"
+"Cancel and sign in again": "İptal et ve yeniden giriş yap",
+"Pending deposits": "Bekleyen yatırmalar",
+"From": "Gönderen",
+"Description": "Açıklama",
+"Amount": "Tutar",
+"Unknown payer": "Bilinmeyen ödeyen",
+"Added by Save Garage": "Save Garage ekledi",
+"The deposits this save holds now, newest first. A code stands for a name Save Garage doesn’t know yet.": "Bu kaydın şu anda tuttuğu yatırmalar, en yeniden eskiye. Kod, Save Garage’ın henüz bilmediği bir adın yerine geçer."
 }

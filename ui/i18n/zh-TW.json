@@ -13365,5 +13365,12 @@
 "Only the backup service can do this save now, and that can take long.": "現在只有備用服務能處理這個存檔，可能需要很久。",
 "Signing in again and starting over may be quicker.": "重新登入並重新開始可能更快。",
 "If it’s refused again, let the save wait here.": "如果再次被拒絕，就讓存檔在這裡等待。",
-"Cancel and sign in again": "取消並重新登入"
+"Cancel and sign in again": "取消並重新登入",
+"Pending deposits": "待入帳存款",
+"From": "來自",
+"Description": "說明",
+"Amount": "金額",
+"Unknown payer": "未知付款人",
+"Added by Save Garage": "由 Save Garage 新增",
+"The deposits this save holds now, newest first. A code stands for a name Save Garage doesn’t know yet.": "此存檔目前的存款，最新的在前。代碼代表 Save Garage 尚不知道的名稱。"
 }

@@ -6312,6 +6312,13 @@
         ${riskTag('reported')}
         <span class="help">Adds the money boxes BuckMe gets later in the story, so your bank can hold more and shops can spend all of it. Your money stays as it is until you change the amount. The app can keep its early look. We don’t know yet what the game does when the story adds a box you already have, so keep a copy of your save.</span></div></details>`;
     };
+    // the queued deposits one by one, as BuckMe lists them (money.pending_deposits), read only
+    const depositList = x => !x.deposits?.length ? '' : `<details class="mg3-over mg3-deps" data-keep="mg3Deposits" ${S.keep.mg3Deposits ? 'open' : ''}><summary>${ic('chevron-down')}<span>Pending deposits</span><em class="mx-count" data-no-i18n>${nf.format(x.deposits.length)}</em></summary>
+        <div class="mg3-deps-body"><table><thead><tr><th scope="col">From</th><th scope="col">Description</th><th scope="col">Character</th><th scope="col">Amount</th></tr></thead><tbody>${x.deposits.map(p => `<tr>
+          <td>${p.payer ? `<b data-no-i18n>${esc(p.payer)}</b>` : p.own ? '<b>Added by Save Garage</b>' : `<b>Unknown payer</b>${p.payerId ? ` <small data-no-i18n>${esc(p.payerId)}</small>` : ''}`}</td>
+          <td>${p.note ? `<span data-no-i18n>${esc(p.note)}</span>` : p.noteId ? `<small data-no-i18n>${esc(p.noteId)}</small>` : ''}</td>
+          <td data-no-i18n>${p.owner ? p.owner === 'lucia' ? 'Lucia' : 'Jason' : ''}</td><td class="fig" data-no-i18n>$${nf.format(p.amount)}</td></tr>`).join('')}</tbody></table></div>
+        <p class="help">The deposits this save holds now, newest first. A code stands for a name Save Garage doesn’t know yet.</p></details>`;
     const card = own => {
       const picked = own.kind === 'bank' && (own.tiers || []).find(t => t.tier === d.money[`${own.inv}:${own.idx}`]?.tier && t.max > own.max);
       const x = picked ? {...own, max: picked.max, maxStacks: Math.max(picked.max, own.maxStacks + picked.max - own.max)} : own;
@@ -6333,7 +6340,7 @@
             attrs: `data-inv="${x.inv}" data-idx="${x.idx}" data-label="${esc(name(x))}"`, extra: quick + `<button class="btn small" data-act="fill" data-to="${lim}" aria-describedby="${hid}">Max</button>`})}</div>
           ${safe}
           <p class="mg3-wait">${ic('check')}<span>Changed. Press Save edits to keep it.</span></p>
-          ${main ? tierOpt(own, key, picked) : ''}${exp ? stacksOpt(x, key, on) : ''}</section>`;
+          ${main ? tierOpt(own, key, picked) : ''}${x.kind === 'pending' ? depositList(x) : ''}${exp ? stacksOpt(x, key, on) : ''}</section>`;
     };
     // 1.70.0 (GitHub #774): a Chapter 1 save from before Buck Me has no bank account; this brings what the mission gives
     const early = () => {

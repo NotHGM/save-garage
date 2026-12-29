@@ -13365,5 +13365,12 @@
 "Only the backup service can do this save now, and that can take long.": "Seul le service de secours peut traiter cette sauvegarde maintenant, et cela peut être long.",
 "Signing in again and starting over may be quicker.": "Te reconnecter et recommencer sera peut-être plus rapide.",
 "If it’s refused again, let the save wait here.": "Si elle est encore refusée, laisse la sauvegarde attendre ici.",
-"Cancel and sign in again": "Annuler et se reconnecter"
+"Cancel and sign in again": "Annuler et se reconnecter",
+"Pending deposits": "Dépôts en attente",
+"From": "De",
+"Description": "Description",
+"Amount": "Montant",
+"Unknown payer": "Payeur inconnu",
+"Added by Save Garage": "Ajouté par Save Garage",
+"The deposits this save holds now, newest first. A code stands for a name Save Garage doesn’t know yet.": "Les dépôts que cette sauvegarde contient maintenant, du plus récent au plus ancien. Un code remplace un nom que Save Garage ne connaît pas encore."
 }

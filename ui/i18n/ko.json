@@ -13365,5 +13365,12 @@
 "Only the backup service can do this save now, and that can take long.": "지금은 백업 서비스만 이 세이브를 처리할 수 있어 오래 걸릴 수 있습니다.",
 "Signing in again and starting over may be quicker.": "다시 로그인하고 처음부터 시작하는 것이 더 빠를 수 있습니다.",
 "If it’s refused again, let the save wait here.": "다시 거부되면 세이브를 여기서 기다리게 두세요.",
-"Cancel and sign in again": "취소하고 다시 로그인"
+"Cancel and sign in again": "취소하고 다시 로그인",
+"Pending deposits": "대기 중인 입금",
+"From": "보낸 사람",
+"Description": "설명",
+"Amount": "금액",
+"Unknown payer": "알 수 없는 지급인",
+"Added by Save Garage": "Save Garage가 추가함",
+"The deposits this save holds now, newest first. A code stands for a name Save Garage doesn’t know yet.": "이 저장에 지금 있는 입금을 최신순으로 보여 줍니다. 코드는 Save Garage가 아직 모르는 이름을 나타냅니다."
 }

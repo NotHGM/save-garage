@@ -375,6 +375,42 @@ def _is_pending_active(entry):
     return isinstance(entry, dict) and entry.get(K_DELTA, 0) > 0 and entry.get(K_BALANCE) == -1
 
 
+def _pending_name(h):
+    """The name of a ledger entry's payer or description, or None when it isn't known. A payer is joaat of the character's
+    script name ('tyrone' 909572cc), the same id the phone's contacts have."""
+    import hashnames                            # imported here: both import this module
+    import phonecontacts
+    if h in phonecontacts.CONTACTS:
+        return phonecontacts.CONTACTS[h][0]
+    m = hashnames.lookup(h)
+    return m['text'].lstrip('@') if m else None
+
+
+def _pending_is_own(entry):
+    """Whether _ledger_set_pending wrote this entry: the uuid it gives a chunk (k: its place in that edit)."""
+    uid = entry[K_PENDING_UUID]['$data']
+    return uid[14:15] == '5' and any(uid == str(uuid.uuid5(uuid.NAMESPACE_OID, 'save-garage:pending:%d:%d:%d' % (
+        entry[K_ENTRY], entry[K_DELTA], k))) for k in range(PENDING_MAX_ENTRIES))
+
+
+def pending_deposits(active):
+    """The queued deposits for the page, newest first, read only. active: the queue's active entries.
+    [{entry, owner ('lucia', 'jason' or None), amount, payer, payerId, note, noteId, own}]: payer and note are None where
+    the id has no known name (then the page shows the id) or there is none (id None); own: Save Garage queued it.
+    The entry's uuid holds a clock too, but it gives neither the real nor the in-game date, so no date is given."""
+    out = []
+    for e in active:
+        try:
+            pid, nid = (int(e[k]['$data'], 16) for k in ('$0xf0e40798', '$0x37f7ebed'))
+            out.append({'entry': e[K_ENTRY], 'owner': {0xc0000002: 'lucia', 0xc0000003: 'jason'}.get(e[K_OWNER]),
+                        'amount': e[K_DELTA], 'payer': _pending_name(pid) if pid else None, 'payerId': '%08x' % pid if pid else None,
+                        'note': _pending_name(nid) if nid else None, 'noteId': '%08x' % nid if nid else None,
+                        'own': not pid and _pending_is_own(e)})
+        except (KeyError, TypeError, ValueError):
+            continue                            # an entry of another shape: left out of the list, the balance still counts it
+    return sorted(out, key=lambda x: -x['entry'])
+
+
 def _is_pending_placeholder(entry):
     return (isinstance(entry, dict) and entry.get(K_ENTRY, 0) == 0
             and entry.get(K_DELTA, 0) == 0 and entry.get(K_BALANCE, 0) == 0)
@@ -758,6 +794,7 @@ def scan(b):
             for x in items:
                 if x['kind'] == 'pending':
                     x['entries'] = len(active)
+                    x['deposits'] = pending_deposits(active)
     if info['pending_ledger'] is None:                      # without $0x92a8e532 in ScriptBankLedger, pending cannot clear
         items[:] = [x for x in items if x['kind'] != 'pending']
     return info

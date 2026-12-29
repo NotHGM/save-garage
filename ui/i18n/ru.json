@@ -13365,5 +13365,12 @@
 "Only the backup service can do this save now, and that can take long.": "Сейчас это сохранение может обработать только резервный сервис, и это может занять много времени.",
 "Signing in again and starting over may be quicker.": "Возможно, быстрее войти заново и начать сначала.",
 "If it’s refused again, let the save wait here.": "Если снова откажет, пусть сохранение ждёт здесь.",
-"Cancel and sign in again": "Отменить и войти заново"
+"Cancel and sign in again": "Отменить и войти заново",
+"Pending deposits": "Ожидающие поступления",
+"From": "От",
+"Description": "Описание",
+"Amount": "Сумма",
+"Unknown payer": "Неизвестный плательщик",
+"Added by Save Garage": "Добавлено Save Garage",
+"The deposits this save holds now, newest first. A code stands for a name Save Garage doesn’t know yet.": "Поступления, которые есть в этом сохранении сейчас, от новых к старым. Код стоит вместо имени, которое Save Garage пока не знает."
 }

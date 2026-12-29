@@ -13365,5 +13365,12 @@
 "Only the backup service can do this save now, and that can take long.": "Alleen de reservedienst kan deze save nu verwerken, en dat kan lang duren.",
 "Signing in again and starting over may be quicker.": "Opnieuw inloggen en opnieuw beginnen is misschien sneller.",
 "If it’s refused again, let the save wait here.": "Wordt het weer geweigerd, laat de save dan hier wachten.",
-"Cancel and sign in again": "Annuleren en opnieuw inloggen"
+"Cancel and sign in again": "Annuleren en opnieuw inloggen",
+"Pending deposits": "Stortingen in behandeling",
+"From": "Van",
+"Description": "Omschrijving",
+"Amount": "Bedrag",
+"Unknown payer": "Onbekende betaler",
+"Added by Save Garage": "Toegevoegd door Save Garage",
+"The deposits this save holds now, newest first. A code stands for a name Save Garage doesn’t know yet.": "De stortingen die deze save nu bevat, de nieuwste eerst. Een code staat voor een naam die Save Garage nog niet kent."
 }

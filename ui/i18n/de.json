@@ -13365,5 +13365,12 @@
 "Only the backup service can do this save now, and that can take long.": "Diesen Spielstand kann jetzt nur der Ersatzdienst bearbeiten, und das kann lange dauern.",
 "Signing in again and starting over may be quicker.": "Neu anmelden und noch einmal starten geht vielleicht schneller.",
 "If it’s refused again, let the save wait here.": "Wird sie wieder abgelehnt, lass den Spielstand hier warten.",
-"Cancel and sign in again": "Abbrechen und neu anmelden"
+"Cancel and sign in again": "Abbrechen und neu anmelden",
+"Pending deposits": "Ausstehende Einzahlungen",
+"From": "Von",
+"Description": "Beschreibung",
+"Amount": "Betrag",
+"Unknown payer": "Unbekannter Zahler",
+"Added by Save Garage": "Von Save Garage hinzugefügt",
+"The deposits this save holds now, newest first. A code stands for a name Save Garage doesn’t know yet.": "Die Einzahlungen, die dieser Spielstand jetzt enthält, die neuesten zuerst. Ein Code steht für einen Namen, den Save Garage noch nicht kennt."
 }

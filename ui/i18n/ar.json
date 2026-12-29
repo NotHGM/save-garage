@@ -13365,5 +13365,12 @@
 "Only the backup service can do this save now, and that can take long.": "لا يمكن الآن إلا للخدمة الاحتياطية معالجة هذا الحفظ، وقد يستغرق ذلك وقتًا طويلًا.",
 "Signing in again and starting over may be quicker.": "قد يكون تسجيل الدخول من جديد والبدء مرة أخرى أسرع.",
 "If it’s refused again, let the save wait here.": "إذا رُفض مرة أخرى، فاترك الحفظ ينتظر هنا.",
-"Cancel and sign in again": "إلغاء وتسجيل الدخول مجددًا"
+"Cancel and sign in again": "إلغاء وتسجيل الدخول مجددًا",
+"Pending deposits": "الإيداعات المعلقة",
+"From": "من",
+"Description": "الوصف",
+"Amount": "المبلغ",
+"Unknown payer": "دافع غير معروف",
+"Added by Save Garage": "أضافه Save Garage",
+"The deposits this save holds now, newest first. A code stands for a name Save Garage doesn’t know yet.": "الإيداعات الموجودة في هذا الحفظ الآن، الأحدث أولًا. يمثل الرمز اسمًا لا يعرفه Save Garage بعد."
 }
