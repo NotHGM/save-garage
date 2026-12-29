@@ -68,6 +68,16 @@ PARTS FROM OTHER CARS IN A CODE (truckcode-160)
   liveries are in no model's body slots (a turret, the Buzzard's pods, a livery go in as they are). A mod row of
   another model's slot is still refused (share_wrong_part): no edit of Save Garage writes one.
 
+PARTS THE GAME'S OWN MOD SHOP FITTED (shopparts-171; GitHub #927, Eryskio)
+  The mod shop sells some parts for models whose vehicle data names no such slot: a snorkel for the Contender, the
+  Caracara 4x4, the Yosemite 1500 and the '67 Dominator Buggy, front light bars for the Buggy and the Sandking XT, roof
+  light bars for the Growler and the Schafter V12 (all seen in game-written saves). Up to 1.70.0 such a part counted as
+  another car's: an import left the snorkel out ("no such slot on this model") and kept its row under the car, so the
+  shop called it fitted and the car didn't show it. The row says whose part it is: its slot is the model's own
+  (slotid_vmod_<model>_base_<slot>) and its item is the part's. A word with such a row is the car's own (_bought), and
+  a code made from an import of before has the row without the word: the word goes in again (_unfitted). In every
+  game-written save read (29 Dec 2026) a row of these slots has its word in the record.
+
 THE OLD CODE: SGV1-<base64url>
   base64url (RFC 4648 section 5, no padding) of a big-endian bit string, zero-padded to a byte, then the CRC-32 (zlib)
   of b'SGV1' + those bytes, 4 bytes. docs/vehicle-share.md has the bit layout. Known part words, items and slot suffixes
@@ -1195,10 +1205,10 @@ def other_parts(car):
     up to three of the models it is the part of (labels)."""
     mh = int(car['model'], 16)
     owners, where = _body_index()
-    mine, own, kept, skipped = gm.slots(mh), None, [], []
+    mine, own, kept, skipped, bought = gm.slots(mh), None, [], [], _bought(car)
     for x in car['words']:
         w = int(x, 16)
-        if w not in owners or mh in owners[w]:
+        if w not in owners or mh in owners[w] or w in bought:
             continue
         own = own if own is not None else _own_words(mh)
         if w in own:
@@ -1212,6 +1222,47 @@ def other_parts(car):
         else:
             skipped.append(dict(x, why='no_slot'))
     return kept, skipped
+
+
+_PART_OF_ITEM = None
+
+
+def _shop_rows(car):
+    """[(slot, {words})] of the rows under a car dict that hold a body part in a slot of the car's own model: the slot's
+    name and the part words that go with the row's item there."""
+    global _PART_OF_ITEM
+    owners, where = _body_index()
+    if _PART_OF_ITEM is None:
+        _PART_OF_ITEM = {}
+        for w in owners:
+            if gm.ITEM.get(w):
+                _PART_OF_ITEM.setdefault(gm.ITEM[w] & M32, set()).add(w)
+    name = (g.MODELS.get(int(car['model'], 16)) or {}).get('name')
+    if not name:
+        return []
+    slot_of = {J('slotid_vmod_%s_base_%s' % (name, s)) & M32: s for s in {s for x in where.values() for s in x}}
+    out = []
+    for item, slot, *_ in car.get('rows') or ():
+        s = slot_of.get(int(slot, 16))
+        ws = {w for w in _PART_OF_ITEM.get(int(item, 16), ()) if s in where[w]}
+        if ws:
+            out.append((s, ws))
+    return out
+
+
+def _bought(car):
+    """The words of a car dict's parts that the game's mod shop fitted (PARTS THE GAME'S OWN MOD SHOP FITTED)."""
+    have = {int(x, 16) for x in car['words']}
+    return {w for _, ws in _shop_rows(car) for w in ws & have}
+
+
+def _unfitted(car):
+    """The words an import of before 1.71.0 left out of a car while it kept their rows: one for each row in a slot
+    Save Garage's list for the model doesn't have, when the record has no part of that slot."""
+    mine, where = gm.slots(int(car['model'], 16)), _body_index()[1]
+    have = {int(x, 16) for x in car['words']}
+    filled = {s for w in have for s in where.get(w, ())}
+    return [next(iter(ws)) for s, ws in _shop_rows(car) if s not in mine and s not in filled and len(ws) == 1]
 
 
 def _own_words(mh):
@@ -1469,6 +1520,7 @@ def prepare(entry):
     m = g.MODELS[mh]
     out_words = {int(x['word'], 16) for x in skipped}   # PARTS FROM OTHER CARS IN A CODE: a slot this model doesn't have
     words = tuple(w for w in (int(x, 16) for x in car['words']) if w not in out_words)
+    words += tuple(_unfitted(car))                      # PARTS THE GAME'S OWN MOD SHOP FITTED: a row without its word
     if entry.get('plate') is not None:
         p8 = g.plate_bytes(entry['plate'])
         keep = False
