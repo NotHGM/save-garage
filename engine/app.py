@@ -4614,6 +4614,11 @@ def slot_items(slot):
             out['trunkOutfits'] = trunkoutfits.read(b)
         except Exception:                       # a save this can't read leaves the rest of the section working
             out['trunkOutfits'] = None
+        try:                                    # 1.71.0: what each character wears at the gym and the beach (gymbeach.py)
+            import gymbeach
+            out['gymBeach'] = gymbeach.read(b)
+        except Exception:                       # a save this can't read leaves the rest of the section working
+            out['gymBeach'] = None
         try:                                    # what each gun holds, for its Remove buttons and Reset (gungear.py, GitHub #199)
             import gungear
             out['gunGear'] = gungear.read(b)
@@ -6477,6 +6482,10 @@ def patch_edits(body):
         if not isinstance(body['trunkOutfits'], dict):
             raise ValueError('trunkOutfits must be an object')
         edits['trunkOutfits'] = body['trunkOutfits']
+    if body.get('gymBeach'):                    # a saved outfit worn at the gym or the beach (gymbeach.py, 1.71.0, experimental)
+        if not isinstance(body['gymBeach'], dict):
+            raise ValueError('gymBeach must be an object')
+        edits['gymBeach'] = body['gymBeach']
     if body.get('fixVariants') is not None:     # owned weapon variants made equippable (weaponunlocks.py)
         if body['fixVariants'] is not True and body['fixVariants'] is not False:
             raise ValueError('fixVariants must be true or false')

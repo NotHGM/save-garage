@@ -586,6 +586,10 @@ def _apply(b, edits, items0):
         import trunkoutfits
         b, rlog = _step('trunkOutfits', trunkoutfits.apply, b, edits['trunkOutfits'])
         log += rlog
+    if edits.get('gymBeach'):                        # what is worn at the gym and the beach (gymbeach.py, 1.71.0, experimental):
+        import gymbeach                              # a copy of a saved outfit as the page showed it, so before the outfit
+        b, rlog = _step('gymBeach', gymbeach.apply, b, edits['gymBeach'])     # changes of the same edit
+        log += rlog
     if edits.get('garage'):                          # vehicles and properties, garage.py's choice ({'add': [...], 'properties':
         import garage                                # {'give': [...]}, 'remove': [...], 'replace': [...], 'experimental': bool}); before Completion
         b, glog = _step('garage', garage.apply, b, edits['garage'])

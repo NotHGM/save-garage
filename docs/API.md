@@ -2013,6 +2013,19 @@ yet), `used`, `empty` (places that point at an outfit slot with no clothes in it
 item hash. The edit sets the five references of each character named to 0 and changes nothing else: the saved outfits
 stay. Without `"experimental": true` it is refused with `experimental_off`.
 
+### Gym and beach outfits (Clothes and outfits, experimental, 1.71.0)
+
+```jsonc
+"gymBeach": {"experimental": true, "lucia": {"gym": "e251a9c6", "beach": "fd375f91"}, "jason": {"gym": "9c0b9d3b"}}
+```
+
+`gymBeach` in GET /api/items: `characters` per character with `gym` and `beach` (`kits`, the clothes worn there as `id` and
+`state`, and `worn`, true while the character has that outfit on) and `from`, the outfit slots that hold clothes (`slot`,
+`number`, `name`, `kits`); or `problem`. The edit copies the clothes of the outfit slot named, as they are before the
+other outfit changes of the same request, into the game's workout wear or swimwear slot. The saved outfit stays, and
+nothing else in the save changes. Refused: `experimental_off`, `bad_request`, `outfits_layout`, `not_offered` (no clothes
+in that slot, or the gym or beach outfit is being worn), `verify_failed`.
+
 ### Hoops and extra collectibles (Completion tab)
 
 ```jsonc

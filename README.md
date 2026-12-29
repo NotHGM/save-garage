@@ -169,6 +169,7 @@ use those. More detail for most areas is in [What you can change](#what-you-can-
 | **Copy code** and **Paste a code** | Share an outfit as an `SG2-` code or a file, and paste one from a friend. [How the codes work](docs/outfit-share.md). |
 | **Your outfit slots** | Put outfits into the slots the game's wardrobe shows, swap them, or take them out. |
 | **Ready-made outfits**, **Story outfits**, **Costume looks** | Whole outfits of the game, ready to put in a slot. |
+| **Gym and beach outfits** *(experimental)* | Pick a saved outfit to wear at the gym or for a swim, also when the game no longer lets you change those two after Jason's house is restored. |
 | **Outfits in the car trunk** *(experimental)* | See and empty the five places each character has there. |
 | **Add any item** | In the Outfit editor's Advanced options: paste one item code, or a whole list of them, and see the pieces in 3D. **Wear it now** puts them on right away. |
 | **Barber & salon** | Hairstyles, hair colours (175 of them no barber sells, *experimental*), beards, make-up and eye colours. |
