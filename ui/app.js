@@ -18236,6 +18236,156 @@
     for (const sl of slots || []) for (const c of sl.contents || []) total += (byId.get(c.item)?.unitValue || 0) * (c.qty || 0);
     return total;
   }
+  // ---- Fill many trunks at once: the loot, how much of it and in which vehicles, staged like any other
+  // trunk edit, so nothing is written before Save edits. Only stash bags are filled; a slot with anything else in it
+  // (a weapon, a raw item) stays as it is.
+  const GA_TRB_STACKS = 50;        // stacks one row may put in a bag: the game kept bags of 51 through a load and a save
+  const gaTrunkBulkState = () => (S.ga.trunkFill ||= {open: true, rows: [{item: '', qty: 99, times: 1}], scope: 'this', pick: {}, mode: 'add', fill: true, bag: '', undo: null});
+  const gaTrunkRowsOf = (size, slots) => size > 0 ? 1 + (slots || []).reduce((n, sl) => n + 1 + (sl.contents || []).length, 0) : 0;
+  // the inventory rows the staged trunk edits add (or take out) over the ones the save holds
+  function gaTrunkRowsStaged(file) {
+    const g = gaDraft(file);
+    let n = 0;
+    for (const v of [...(S.garage[file]?.vehicles || []).filter(x => g.trunks?.[x.guid]), ...gaTrunkNew(file).filter(x => x.pick.trunkEdit)]) {
+      const st = gaTrunkState(file, v);
+      n += gaTrunkRowsOf(st.size, st.slots) - gaTrunkRowsOf(v.trunk?.size || 0, v.trunk?.slots);
+    }
+    return n;
+  }
+  function gaTrunkBulkPlan(file) {
+    const G = S.garage[file], B = gaTrunkBulkState(), cat = G.trunkCatalog || {}, qtyMax = cat.qtyMax || 99;
+    const bags = new Set((cat.bags || []).map(b => b.id)), comm = cat.commodities || [];
+    const num = (x, max) => Math.max(1, Math.min(max, parseInt(x, 10) || 1));
+    const loot = B.rows.map(r => ({item: r.item || comm[0]?.id, qty: num(r.qty, qtyMax), times: num(r.times, GA_TRB_STACKS)})).filter(r => r.item);
+    const stacks = loot.flatMap(r => Array.from({length: r.times}, () => ({item: r.item, qty: r.qty})));
+    const newBag = B.bag || comm.find(c => c.id === loot[0]?.item)?.bag || cat.bags?.[0]?.id;     // the first loot's usual bag unless one is picked
+    const all = [...(G.vehicles || []), ...gaTrunkNew(file)], withTrunk = all.filter(v => gaTrunkState(file, v).size > 0);
+    const cars = withTrunk.filter(v => B.scope === 'all' || (B.scope === 'pick' ? B.pick[v.guid] : v.guid === S.ga.trunkGuid));
+    const out = {withTrunk, edits: [], bags: 0, kept: 0, rows: 0, perBag: stacks.length, value: 0};
+    for (const v of cars) {
+      const st = gaTrunkState(file, v), by = new Map(st.slots.map(sl => [sl.slotIndex, sl])), slots = [];
+      let hit = 0;
+      for (let i = 0; i < st.size; i++) {
+        const sl = by.get(i);
+        if (sl && !bags.has(String(sl.item).toLowerCase())) { slots.push(structuredClone(sl)); out.kept++; continue; }
+        if (!sl && !B.fill) continue;
+        const had = B.mode === 'replace' ? [] : structuredClone(sl?.contents || []);
+        slots.push({slotIndex: i, item: sl?.item || newBag, qty: sl?.qty || 1, contents: [...had, ...structuredClone(stacks)]});
+        hit++;
+      }
+      if (!hit) continue;
+      out.bags += hit;
+      out.edits.push({v, size: st.size, slots});
+      out.rows += gaTrunkRowsOf(st.size, slots) - gaTrunkRowsOf(st.size, st.slots);
+      out.value += gaTrunkVal(G, slots) - gaTrunkVal(G, st.slots);
+    }
+    const now = luciaSlots(file);
+    out.cap = itemCap(G.items, G.itemMax, G.itemHeadroom);
+    out.tested = itemTested(G.items, G.itemMax);
+    out.after = now == null ? null : now + out.rows;
+    out.over = out.after != null && out.rows > 0 && out.after > out.cap;
+    // the stacks a bag could take with the same vehicles, for the message when they don't all fit
+    out.most = out.over ? Math.max(0, Math.floor((out.cap - now - (out.rows - out.bags * out.perBag)) / out.bags)) : null;
+    out.ok = out.bags > 0 && stacks.length > 0 && !out.over;
+    return out;
+  }
+  function gaTrunkBulkSum(p) {
+    const pill = (k, v, cls = '') => `<span class="gtr-pill${cls}"><span>${k}</span> <b data-no-i18n>${esc(v)}</b></span>`;
+    const why = !p.edits.length ? '<p class="note">Nothing to fill yet: pick a vehicle that has a trunk with a stash bag or an empty slot.</p>'
+      : p.over ? `<p class="note is-over" role="alert">${esc(T('This doesn’t fit in the inventory. At most {0} stacks per bag fit in these vehicles.').replace('{0}', nf.format(p.most)))}</p>`
+      : p.after != null && p.after > p.tested && p.rows > 0 ? `<p class="note">${riskTag('experimental')} <span>This is more inventory slots than any save known to load.</span></p>`
+      : p.kept ? '<p class="note">Slots that hold something other than a stash bag stay as they are.</p>' : '';
+    return `${pill('Vehicles', nf.format(p.edits.length))}${pill('Bags', nf.format(p.bags))}${pill('Stacks per bag', `${gaTrunkBulkState().mode === 'replace' ? '' : '+'}${nf.format(p.perBag)}`)}${
+      p.value ? pill('Value', `${p.value < 0 ? '−' : '+'}$${nf.format(Math.abs(p.value))}`, ' is-cash') : ''}${
+      p.after != null ? pill('Inventory slots', `${nf.format(p.after)} / ${nf.format(p.cap)}`) : ''}${why}`;
+  }
+  // the last fill can be undone while those trunks are still as it left them
+  const gaTrunkBulkUndo = file => {
+    const u = gaTrunkBulkState().undo;
+    return u && u.file === file && u.cars.every(c => { const v = gaTrunkVeh(file, c.guid); return v && gaTrunkSig(v.pick ? v.pick.trunkEdit : gaDraft(file).trunks[c.guid]) === c.sig; }) ? u : null;
+  };
+  function gaTrunkBulk(s) {
+    const G = S.garage[s.file], B = gaTrunkBulkState(), cat = G.trunkCatalog || {}, qtyMax = cat.qtyMax || 99, p = gaTrunkBulkPlan(s.file);
+    const opts = (list, want) => list.map(c => `<option value="${esc(c.id)}"${c.id === want ? ' selected' : ''}>${esc(c.label)}${c.unitValue ? ` ($${nf.format(c.unitValue)})` : ''}</option>`).join('');
+    const radio = (k, v, label, extra = '') => `<label class="gtr-bulk-opt"><input type="radio" name="gtrb-${k}" value="${v}" data-ga-trb="${k}"${B[k] === v ? ' checked' : ''}><span>${label}</span>${extra}</label>`;
+    const rows = B.rows.map((r, i) => `<div class="gtr-bulk-row">
+        <label><span>Type</span><select data-ga-trb="item" data-i="${i}">${opts(cat.commodities || [], r.item)}</select></label>
+        <label><span>Quantity</span><input type="number" min="1" max="${qtyMax}" value="${esc(String(r.qty))}" data-ga-trb="qty" data-i="${i}"></label>
+        <label><span>Stacks per bag</span><input type="number" min="1" max="${GA_TRB_STACKS}" value="${esc(String(r.times))}" data-ga-trb="times" data-i="${i}"></label>
+        ${B.rows.length > 1 ? `<button type="button" class="gtr-qbtn" data-act="ga-tr-bulk-rm" data-i="${i}" title="Remove" aria-label="Remove">×</button>` : ''}
+      </div>`).join('');
+    const cars = B.scope !== 'pick' ? '' : `<div class="row"><button type="button" class="btn small quiet" data-act="ga-tr-bulk-all">Select all</button><button type="button" class="btn small quiet" data-act="ga-tr-bulk-none">Select none</button></div>
+      <div class="gtr-bulk-cars">${p.withTrunk.map(v => { const st = gaTrunkState(s.file, v); return `<label class="gtr-bulk-opt"><input type="checkbox" data-ga-trb="pick" data-guid="${esc(v.guid)}"${B.pick[v.guid] ? ' checked' : ''}><span data-no-i18n>${esc(v.label)}</span><small>${esc(`${st.slots.length}/${st.size} slots`)}</small></label>`; }).join('')}</div>`;
+    return `<section class="gtr-bulk" aria-label="Fill many trunks at once">
+      <div class="gtr-bulk-h"><div><h3>Fill many trunks at once</h3><p class="note">Choose the loot, how much of it, and the vehicles. Nothing is written until you save your edits.</p></div>
+        <button type="button" class="btn small quiet" data-act="ga-tr-bulk-open" aria-expanded="${B.open}">${B.open ? 'Hide' : 'Show'}</button></div>
+      ${!B.open ? '' : `<div class="gtr-bulk-cols">
+        <fieldset><legend>Loot in each bag</legend>${rows}<div><button type="button" class="btn small" data-act="ga-tr-bulk-row">Add another type</button></div></fieldset>
+        <fieldset><legend>Vehicles</legend>${radio('scope', 'this', 'Only the vehicle selected below')}${radio('scope', 'all', 'All vehicles with a trunk', `<small data-no-i18n>${nf.format(p.withTrunk.length)}</small>`)}${radio('scope', 'pick', 'Let me choose')}${cars}</fieldset>
+        <fieldset><legend>How to fill</legend>${radio('mode', 'add', 'Add to what the bags hold')}${radio('mode', 'replace', 'Replace what the bags hold')}
+          <label class="gtr-bulk-opt"><input type="checkbox" data-ga-trb="fill"${B.fill ? ' checked' : ''}><span>Put a stash bag in empty slots</span></label>
+          ${B.fill ? `<select aria-label="Stash bag" data-ga-trb="bag"><option value="">${esc(T('The bag that suits the loot'))}</option>${opts(cat.bags || [], B.bag)}</select>` : ''}</fieldset>
+      </div>
+      <div class="gtr-bulk-foot"><div class="gtr-bulk-sum" id="gtrb-sum" aria-live="polite">${gaTrunkBulkSum(p)}</div>
+        <div class="row">${gaTrunkBulkUndo(s.file) ? '<button type="button" class="btn small quiet" data-act="ga-tr-bulk-undo">Undo last fill</button>' : ''}<button type="button" class="btn primary" id="gtrb-go" data-act="ga-tr-bulk-go"${p.ok ? '' : ' disabled'}>Fill trunks</button></div></div>`}
+    </section>`;
+  }
+  function gaTrunkBulkAct(a, b) {
+    const s = slotOf(S.slot), G = s && S.garage[s.file];
+    if (!G) return;
+    const B = gaTrunkBulkState(), g = gaDraft(s.file);
+    if (a === 'ga-tr-bulk-open') B.open = !B.open;
+    else if (a === 'ga-tr-bulk-row') B.rows.push({item: '', qty: 99, times: 1});
+    else if (a === 'ga-tr-bulk-rm') B.rows.splice(Number(b.dataset.i), 1);
+    else if (a === 'ga-tr-bulk-none') B.pick = {};
+    else if (a === 'ga-tr-bulk-all') for (const v of gaTrunkBulkPlan(s.file).withTrunk) B.pick[v.guid] = true;
+    else if (a === 'ga-tr-bulk-undo') {
+      for (const c of gaTrunkBulkUndo(s.file)?.cars || []) {
+        const v = gaTrunkVeh(s.file, c.guid);
+        if (v.pick) { if (c.was) v.pick.trunkEdit = c.was; else delete v.pick.trunkEdit; }
+        else if (c.was) g.trunks[c.guid] = c.was;
+        else delete g.trunks[c.guid];
+      }
+      B.undo = null;
+      gaTidy(s.file);
+    } else if (a === 'ga-tr-bulk-go') {
+      const p = gaTrunkBulkPlan(s.file);
+      if (!p.ok) return;
+      B.undo = {file: s.file, cars: p.edits.map(({v, size, slots}) => {
+        const was = structuredClone(v.pick ? v.pick.trunkEdit : g.trunks[v.guid]), tr = gaTrunkEnsure(s.file, v);
+        tr.size = size; tr.slots = slots;
+        return {guid: v.guid, was, sig: gaTrunkSig(tr)};
+      })};
+      gaTidy(s.file);
+      toast(T('Trunks filled. Save your edits to write them.'), 'ok');
+    }
+    gaTrunkRender();
+    ($(`[data-act="${a}"]:not(:disabled)`) || $('#gtrb-go'))?.focus({preventScroll: true});
+  }
+  // a number updates only the summary, so the box keeps its focus and a click on Fill trunks isn't lost to a redraw
+  function gaTrunkBulkChange(el, typing) {
+    const s = slotOf(S.slot), B = gaTrunkBulkState(), k = el.dataset.gaTrb, i = Number(el.dataset.i);
+    if (!s || !S.garage[s.file]) return;
+    if (k === 'qty' || k === 'times') {
+      if (!B.rows[i]) return;
+      B.rows[i][k] = Math.max(1, Math.min(Number(el.max) || 99, parseInt(el.value, 10) || 1));
+      if (!typing) el.value = B.rows[i][k];
+      const p = gaTrunkBulkPlan(s.file), sum = $('#gtrb-sum'), go = $('#gtrb-go');
+      if (sum) sum.innerHTML = gaTrunkBulkSum(p);
+      if (go) go.disabled = !p.ok;
+      return;
+    }
+    if (typing) return;
+    if (k === 'item') { if (B.rows[i]) B.rows[i].item = el.value; }
+    else if (k === 'pick') { if (el.checked) B.pick[el.dataset.guid] = true; else delete B.pick[el.dataset.guid]; }
+    else if (k === 'fill') B.fill = el.checked;
+    else B[k] = el.value;             // scope, mode, bag
+    const top = $('.gtr-bulk-cars')?.scrollTop || 0;
+    gaTrunkRender();
+    const list = $('.gtr-bulk-cars');
+    if (list) list.scrollTop = top;
+    $(`[data-ga-trb="${k}"]${k === 'pick' ? `[data-guid="${el.dataset.guid}"]` : k === 'item' ? `[data-i="${i}"]` : el.type === 'radio' ? `[value="${el.value}"]` : ''}`)?.focus({preventScroll: true});
+  }
   function gaTrunks(s) {
     if (!S.models3d) m3dLoad();
     const G = S.garage[s.file], X = gaIndex(G), cat = G.trunkCatalog || {sizes: [0, 2, 4, 6, 10], bags: [], commodities: [], presets: []};
@@ -18385,7 +18535,7 @@
       }
     }
 
-    return `<div class="gtr-wrap">
+    return `${gaTrunkBulk(s)}<div class="gtr-wrap">
       <aside class="gtr-rail" aria-label="Vehicles">
         <div class="gtr-rail-head"><h3>Your vehicles</h3><span class="gtr-pill">${vehs.length}</span></div>
         ${railItems}
@@ -18805,6 +18955,8 @@
     for (const a of Object.values(g.add)) if (a.bulletproof != null) {
       out.bytes += 16 * (gaProtectionSize(a.bulletproof) - gaBuildProtection(file, a).length);
     }
+    const trunkRows = gaTrunkRowsStaged(file);                                      // staged trunk edits: bags and their loot
+    out.rows += trunkRows; out.bytes += 55 * trunkRows;
     if (g.tracker) out.bytes += 112;                                                // the tracker removal: two content bools, no rows
     return out;
   }
@@ -36596,6 +36748,7 @@
         if (['mine', 'merge', 'trunks', 'add', 'police', 'special', 'props', 'share'].includes(sub)) { if (ST.on) { ST.on = false; document.body.classList.remove('st-open'); } S.ga.sub = sub; gaRender(); $(`#ga-tab-${sub}`)?.focus({preventScroll: true}); }
         return;
       }
+      if (a.startsWith('ga-tr-bulk-')) { gaTrunkBulkAct(a, b); return; }
       if (a.startsWith('ga-tr-')) { gaTrunkAct(b); return; }
       if (a.startsWith('ga-pol-')) { gpAct(b); return; }
       if (a === 'ga-exp-goto') { const x = $('#ga-exp'); x?.scrollIntoView({block: 'center', behavior: motionOK() ? 'smooth' : 'auto'}); x?.focus({preventScroll: true}); return; }
@@ -37682,6 +37835,7 @@
     if (el.dataset.geSel !== undefined || el.dataset.geSlot !== undefined || el.dataset.geSirenBar !== undefined || el.dataset.geSirenLivery !== undefined
         || el.dataset.geSirenLights !== undefined || el.dataset.geSirenSound !== undefined) geSelect(el);
     if (el.dataset.pmDonor !== undefined || el.dataset.pmSlot !== undefined || el.dataset.pmKit !== undefined) pmSelect(el);   // EXPCODES' FORK: PART MERGE
+    if (el.dataset.gaTrb !== undefined) { gaTrunkBulkChange(el); return; }
     if (el.dataset.gaTrSize !== undefined || el.dataset.gaTrCqty !== undefined || el.dataset.gaTrCval !== undefined || el.dataset.gaTrSqty !== undefined || el.dataset.gaTrAqty !== undefined || el.dataset.gaTrIqty !== undefined || el.dataset.gaTrItem !== undefined || el.dataset.gaTrAddc !== undefined) gaTrunkChange(el);
     if (el.dataset.gaSpot !== undefined || el.dataset.gaRecord !== undefined || el.dataset.gaPolice !== undefined || el.dataset.gaGive !== undefined || el.dataset.gaExp !== undefined
         || el.dataset.gaSeen !== undefined || el.dataset.gaUp !== undefined || el.dataset.gaBulletproof !== undefined || el.dataset.gaCond !== undefined || el.dataset.gaTracker !== undefined || el.dataset.gaSirenBar !== undefined || el.dataset.gaSirenLivery !== undefined
@@ -37728,6 +37882,7 @@
   // was typed went with each drawing. It is kept here as it is typed (S.ipTyped) and drawn back in, and renderMain puts
   // the caret back where it was; it is checked only when sent (submit below), never while it is typed
   document.addEventListener('input', e => { if (e.target.id === 'ip' && e.target.closest?.('[data-form="ip"]')) S.ipTyped = e.target.value; });
+  document.addEventListener('input', e => { if (e.target.dataset?.gaTrb !== undefined && e.target.type === 'number') gaTrunkBulkChange(e.target, true); });
   document.addEventListener('input', e => { if (e.target.id === 'vodka-path') vodkaTyped = e.target.value; });   // vodka-161, kept as for the IP
 
   document.addEventListener('submit', e => {
