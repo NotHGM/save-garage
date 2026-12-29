@@ -33413,12 +33413,12 @@
           ['Let Save Garage through this computer’s firewall.', 'Windows: set the network to Private, then use Allow Save Garage through Windows Firewall on the Pair step. Mac: see the answer below about the Mac’s firewall and Local Network. Linux: allow TCP ports 1004 and 1005 and UDP port 1006.'],
           PAIR_NETWORK,
           ['Pair again from the start.', 'If the Pair step shows Forget pairing, choose it. Restart the PS5 and Save Garage, then click Start pairing.']])],
-      // 1.70.0 (Discord thread "Cant connect to network": ibleed2013, 9 to 12 Dec 2026, and funi_kiwami, 28 Dec). Why the PS5 does
+      // 1.70.0 (Discord thread "Cant connect to network": ibleed2013, 9 to 12 Dec 2026, and funi_kiwami, 28 Dec; zanderch23, 29 Dec: NW-102382-6). Why the PS5 does
       // it isn't known
-      ['nw-102379', 'The PS5 can’t join your Wi-Fi after a transfer (NW-102379-2)',
-        para('This message comes from the PS5’s own network settings, and Save Garage doesn’t change those. Still, two players had it after a transfer. This helped one of them:')
+      ['nw-102379', 'The PS5 can’t join your Wi-Fi after a transfer (NW-102379-2, NW-102382-6)',
+        para('This message comes from the PS5’s own network settings, and Save Garage doesn’t change those. Still, three players had it after a transfer. This helped one of them:')
         + howList([['Forget every saved Wi-Fi network on the PS5, your own too.', 'You find them in the PS5’s Settings, under Network. Have your Wi-Fi password ready.'],
-          ['Restart the PS5, then join your Wi-Fi again.', 'For the other player only the 5 GHz network kept failing, and the 2.4 GHz one worked.']])
+          ['Restart the PS5, then join your Wi-Fi again.', 'For another player only the 5 GHz network kept failing, and the 2.4 GHz one worked.']])
         + para('Your saves are not affected.')],
       ['mac', 'On a Mac, the PS5 doesn’t find Save Garage',
         para('macOS has two settings that can keep the PS5 away from Save Garage. Check both, then click Start pairing again:')
