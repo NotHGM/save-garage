@@ -13112,5 +13112,8 @@
 "You don’t need to add a profile or an Account ID there.": "لا تحتاج إلى إضافة ملف تعريف أو Account ID هناك.",
 "You don’t need to add a profile or an Account ID on their website.": "لا تحتاج إلى إضافة ملف تعريف أو Account ID على موقعهم.",
 "A part of Save Garage didn’t load.": "لم يتم تحميل جزء من Save Garage.",
-"It isn’t your save.": "المشكلة ليست في ملف الحفظ."
+"It isn’t your save.": "المشكلة ليست في ملف الحفظ.",
+"Leave out the tattoos of this look (experimental)": "استبعاد وشوم هذا المظهر (تجريبي)",
+"They come with the look, so no tattoo button takes them off.": "تأتي مع المظهر، لذلك لا يزيلها أي زر من أزرار الوشوم.",
+"If you have this look on already, pick it again with this ticked.": "إذا كان هذا المظهر مستخدمًا بالفعل، فاختره مرة أخرى مع تفعيل هذا الخيار."
 }

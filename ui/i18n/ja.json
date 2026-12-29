@@ -13112,5 +13112,8 @@
 "You don’t need to add a profile or an Account ID there.": "そこでプロフィールやAccount IDを追加する必要はありません。",
 "You don’t need to add a profile or an Account ID on their website.": "GarlicSavesのサイトでプロフィールやAccount IDを追加する必要はありません。",
 "A part of Save Garage didn’t load.": "Save Garageの一部を読み込めませんでした。",
-"It isn’t your save.": "セーブデータの問題ではありません。"
+"It isn’t your save.": "セーブデータの問題ではありません。",
+"Leave out the tattoos of this look (experimental)": "この見た目のタトゥーを入れない（実験的）",
+"They come with the look, so no tattoo button takes them off.": "見た目に付いてくるものなので、タトゥーのボタンでは消せません。",
+"If you have this look on already, pick it again with this ticked.": "すでにこの見た目を使っている場合は、ここにチェックを入れてもう一度選んでください。"
 }

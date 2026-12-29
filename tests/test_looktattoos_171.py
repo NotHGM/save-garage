@@ -1,0 +1,72 @@
+"""Valentina and Sexyy Red without the tattoos they bring, and Valentina without her skin marks, on a synthetic save (GitHub
+#926, phf030remx: "the tattoo that comes with NPC swaps cannot be removed", and her skin bronze since 1.70.0). No
+console data."""
+import pathlib
+import sys
+import unittest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import test_mandysave_157 as M
+import charlooks as L
+import featurelib as fl
+from i18nlook import look
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+APP = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
+INK = {'valentina': {'3c8fc909', 'a28df068', 'bdee046e'}, 'tal_sr': {'d7ecebfc', 'a28df068', 'bdee046e'}}
+
+
+class LookTattoos(unittest.TestCase):
+    def test_the_tattoos_stay_out_and_nothing_else(self):
+        b = M.save()
+        for pid, ink in INK.items():
+            with self.subTest(look=pid):
+                full, _ = M.go(b, preset=pid)
+                self.assertEqual(set(L.read(full, lazy=True)['characters']['lucia']['lookTattoos']), ink)
+                clean, log = M.go(b, preset=pid, omitTattoos=True)
+                self.assertTrue(log[0]['omitTattoos'])
+                got = L.read(clean, lazy=True)['characters']['lucia']
+                self.assertEqual((got['now'], got['lookTattoos']), (pid, []))
+                for slot in (M.LOOK, M.LOOK2, M.WORN):
+                    self.assertEqual(M.kits(clean, slot), [k for k in M.kits(full, slot) if k not in ink])
+                self.assertFalse(ink & set(M.cache_ids(clean)))
+                self.assertEqual(M.ent(full, 'jason'), M.ent(clean, 'jason'))
+                again, _ = M.go(full, preset=pid, omitTattoos=True)           # a look that is on already loses them
+                self.assertEqual(L.read(again, lazy=True)['characters']['lucia']['lookTattoos'], [])
+                self.assertFalse(ink & set(M.cache_ids(again)))
+                self.assertEqual(M.go(b, preset=pid, omitTattoos=False)[0], full)
+
+    def test_valentina_without_her_skin_marks(self):
+        p, b = L.PRESETS[('lucia', 'valentina')], M.save()
+        off = set(L.skin_marks(p))
+        self.assertEqual(L.marks_entry(p), {'marks': 2, 'tattooBox': True})
+        full, clean = M.go(b, preset='valentina')[0], M.go(b, preset='valentina', omitMarks=True)[0]
+        self.assertTrue(off <= set(M.cache_ids(full)))
+        self.assertFalse(off & set(M.cache_ids(clean)))
+        self.assertFalse(off & set(M.kits(clean, M.WORN)))
+        self.assertIn('69967828', M.kits(clean, M.LOOK))                       # her skin tone stays, and is drawn
+        self.assertLess(M.cache_ids(clean).index('69967828'), 23)
+
+    def test_who_has_the_box(self):
+        self.assertEqual({k for k, p in L.PRESETS.items() if L.marks_entry(p).get('tattooBox')}, {('lucia', i) for i in INK})
+        for who, pick in (('lucia', {'preset': 'vicki'}), ('jason', {'preset': 'raul'}), ('lucia', {})):
+            with self.assertRaises(fl.FeatureError):
+                L._choice(who, dict(pick, omitTattoos=True))
+        with self.assertRaises(fl.FeatureError):
+            L._choice('lucia', dict(preset='valentina', omitTattoos=1))
+
+    def test_the_page(self):
+        self.assertIn("const CL_TATTOO_BOX = ['valentina', 'tal_sr'];", APP)
+        self.assertIn('return pick.omitTattoos === true ? {omitTattoos: true} : {};', APP)
+        self.assertIn('data-cl-looktattoos', APP)
+        import json
+        for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json')):
+            d = json.loads(f.read_text(encoding='utf-8'))
+            for text in ('Leave out the tattoos of this look (experimental)',
+                         'They come with the look, so no tattoo button takes them off. If you have this look on already, '
+                         'pick it again with this ticked. This hasn’t been tried in the game yet.'):
+                self.assertTrue(look(d, text), (f.name, text))
+
+
+if __name__ == '__main__':
+    unittest.main()

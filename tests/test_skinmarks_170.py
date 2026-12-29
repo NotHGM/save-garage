@@ -54,8 +54,8 @@ class SkinMarks(unittest.TestCase):
     def test_what_is_offered_and_refused(self):
         self.assertEqual(L._short(L.PRESETS[('jason', 'raul')])['marks'], 2)
         self.assertEqual(L.marks_entry(L.PRESETS[('lucia', 'bailey')]), {})        # hers are out already
-        for i in ('vicki', 'valentina'):                                           # proven on a console with theirs
-            self.assertEqual(L.marks_entry(L.PRESETS[('lucia', i)]), {})
+        for i in ('vicki', 'tal_sr'):                                              # proven on a console with theirs
+            self.assertNotIn('marks', L.marks_entry(L.PRESETS[('lucia', i)]))
         for bad in ({'omitMarks': True}, {'preset': 'raul', 'omitMarks': 1}):
             with self.assertRaises(fl.FeatureError):
                 L._choice('jason', bad)

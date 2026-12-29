@@ -13112,5 +13112,8 @@
 "You don’t need to add a profile or an Account ID there.": "Добавлять там профиль или Account ID не нужно.",
 "You don’t need to add a profile or an Account ID on their website.": "Добавлять профиль или Account ID на их сайте не нужно.",
 "A part of Save Garage didn’t load.": "Часть Save Garage не загрузилась.",
-"It isn’t your save.": "Дело не в твоём сохранении."
+"It isn’t your save.": "Дело не в твоём сохранении.",
+"Leave out the tattoos of this look (experimental)": "Не добавлять татуировки этого облика (экспериментально)",
+"They come with the look, so no tattoo button takes them off.": "Они идут вместе с обликом, поэтому кнопки татуировок их не убирают.",
+"If you have this look on already, pick it again with this ticked.": "Если этот облик уже выбран, выбери его ещё раз с этой галочкой."
 }
