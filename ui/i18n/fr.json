@@ -13331,5 +13331,15 @@
 "All five were sold, so the game had stopped looking after the yard.": "Les cinq ont été vendues, le jeu avait donc cessé de s’occuper de la casse.",
 "This starts it again too.": "Ceci la relance aussi.",
 "Tattoos bought in the game stay on.": "Les tatouages achetés dans le jeu restent.",
-"Take those off in Clothes and outfits, under Tattoos.": "Enlève-les dans Vêtements et tenues, sous Tatouages."
+"Take those off in Clothes and outfits, under Tattoos.": "Enlève-les dans Vêtements et tenues, sous Tatouages.",
+"One change doesn’t fit this save any more": "Une modification ne va plus avec cette sauvegarde",
+"A change you made doesn’t fit this save any more.": "Une de tes modifications ne va plus avec cette sauvegarde.",
+"That happens when the save was replaced or changed after you picked it.": "Cela arrive quand la sauvegarde a été remplacée ou modifiée après ton choix.",
+"What you changed under {0} doesn’t fit this save any more.": "Ce que tu as modifié dans {0} ne va plus avec cette sauvegarde.",
+"Take out what you changed under {0}, then make that change again.": "Retire ce que tu as modifié dans {0}, puis refais cette modification.",
+"Press Discard, then make the change again.": "Appuie sur « Abandonner », puis refais la modification.",
+"Take that change out": "Retirer cette modification",
+"That change is out.": "Cette modification est retirée.",
+"Your other changes are still here.": "Tes autres modifications sont toujours là.",
+"A change you made doesn’t fit this save any more. That happens when the save was replaced or changed after you picked it.": "Une de tes modifications ne va plus avec cette sauvegarde. Cela arrive quand la sauvegarde a été remplacée ou modifiée après ton choix."
 }

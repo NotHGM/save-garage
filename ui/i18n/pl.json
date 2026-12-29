@@ -13331,5 +13331,15 @@
 "All five were sold, so the game had stopped looking after the yard.": "Sprzedano wszystkie pięć, więc gra przestała zajmować się złomowiskiem.",
 "This starts it again too.": "To też uruchamia je ponownie.",
 "Tattoos bought in the game stay on.": "Tatuaże kupione w grze zostają.",
-"Take those off in Clothes and outfits, under Tattoos.": "Usuń je w Ubraniach i strojach, w sekcji Tatuaże."
+"Take those off in Clothes and outfits, under Tattoos.": "Usuń je w Ubraniach i strojach, w sekcji Tatuaże.",
+"One change doesn’t fit this save any more": "Jedna zmiana nie pasuje już do tego zapisu",
+"A change you made doesn’t fit this save any more.": "Jedna z twoich zmian nie pasuje już do tego zapisu.",
+"That happens when the save was replaced or changed after you picked it.": "Dzieje się tak, gdy zapis został podmieniony lub zmieniony po wybraniu tej zmiany.",
+"What you changed under {0} doesn’t fit this save any more.": "To, co zmieniono w sekcji {0}, nie pasuje już do tego zapisu.",
+"Take out what you changed under {0}, then make that change again.": "Wycofaj to, co zmieniono w sekcji {0}, a potem wprowadź tę zmianę jeszcze raz.",
+"Press Discard, then make the change again.": "Naciśnij „Odrzuć”, a potem wprowadź zmianę jeszcze raz.",
+"Take that change out": "Wycofaj tę zmianę",
+"That change is out.": "Ta zmiana została wycofana.",
+"Your other changes are still here.": "Pozostałe zmiany nadal tu są.",
+"A change you made doesn’t fit this save any more. That happens when the save was replaced or changed after you picked it.": "Jedna z twoich zmian nie pasuje już do tego zapisu. Dzieje się tak, gdy zapis został podmieniony lub zmieniony po wybraniu tej zmiany."
 }

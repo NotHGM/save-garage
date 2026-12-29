@@ -13331,5 +13331,15 @@
 "All five were sold, so the game had stopped looking after the yard.": "Все пять были проданы, поэтому игра перестала следить за свалкой.",
 "This starts it again too.": "Это тоже запускает её снова.",
 "Tattoos bought in the game stay on.": "Татуировки, купленные в игре, остаются.",
-"Take those off in Clothes and outfits, under Tattoos.": "Их можно убрать в разделе «Одежда и наряды», пункт «Татуировки»."
+"Take those off in Clothes and outfits, under Tattoos.": "Их можно убрать в разделе «Одежда и наряды», пункт «Татуировки».",
+"One change doesn’t fit this save any more": "Одно изменение больше не подходит к этому сохранению",
+"A change you made doesn’t fit this save any more.": "Одно из ваших изменений больше не подходит к этому сохранению.",
+"That happens when the save was replaced or changed after you picked it.": "Так бывает, если сохранение заменили или изменили после того, как вы его выбрали.",
+"What you changed under {0} doesn’t fit this save any more.": "То, что вы изменили в разделе {0}, больше не подходит к этому сохранению.",
+"Take out what you changed under {0}, then make that change again.": "Уберите то, что изменили в разделе {0}, и внесите это изменение заново.",
+"Press Discard, then make the change again.": "Нажмите «Сбросить» и внесите изменение заново.",
+"Take that change out": "Убрать это изменение",
+"That change is out.": "Это изменение убрано.",
+"Your other changes are still here.": "Остальные изменения на месте.",
+"A change you made doesn’t fit this save any more. That happens when the save was replaced or changed after you picked it.": "Одно из ваших изменений больше не подходит к этому сохранению. Так бывает, если сохранение заменили или изменили после того, как вы его выбрали."
 }

@@ -13331,5 +13331,15 @@
 "All five were sold, so the game had stopped looking after the yard.": "5台すべてが売られたため、ゲームはスクラップ置き場の処理を止めていました。",
 "This starts it again too.": "これでその処理も再開します。",
 "Tattoos bought in the game stay on.": "ゲーム内で買ったタトゥーは残ります。",
-"Take those off in Clothes and outfits, under Tattoos.": "それらは「服と衣装」の「タトゥー」で消せます。"
+"Take those off in Clothes and outfits, under Tattoos.": "それらは「服と衣装」の「タトゥー」で消せます。",
+"One change doesn’t fit this save any more": "変更の1つがこのセーブに合わなくなりました",
+"A change you made doesn’t fit this save any more.": "行った変更がこのセーブに合わなくなりました。",
+"That happens when the save was replaced or changed after you picked it.": "変更を選んだあとでセーブが置き換えられたり変わったりすると起こります。",
+"What you changed under {0} doesn’t fit this save any more.": "「{0}」で行った変更がこのセーブに合わなくなりました。",
+"Take out what you changed under {0}, then make that change again.": "「{0}」で行った変更を取り消してから、もう一度その変更を行ってください。",
+"Press Discard, then make the change again.": "「破棄」を押してから、もう一度変更を行ってください。",
+"Take that change out": "その変更を取り消す",
+"That change is out.": "その変更を取り消しました。",
+"Your other changes are still here.": "ほかの変更はそのまま残っています。",
+"A change you made doesn’t fit this save any more. That happens when the save was replaced or changed after you picked it.": "行った変更がこのセーブに合わなくなりました。変更を選んだあとでセーブが置き換えられたり変わったりすると起こります。"
 }

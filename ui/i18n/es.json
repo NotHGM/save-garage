@@ -13331,5 +13331,15 @@
 "All five were sold, so the game had stopped looking after the yard.": "Se vendieron los cinco, así que el juego había dejado de ocuparse del desguace.",
 "This starts it again too.": "Esto también lo vuelve a poner en marcha.",
 "Tattoos bought in the game stay on.": "Los tatuajes comprados en el juego se quedan.",
-"Take those off in Clothes and outfits, under Tattoos.": "Quítalos en Ropa y atuendos, en Tatuajes."
+"Take those off in Clothes and outfits, under Tattoos.": "Quítalos en Ropa y atuendos, en Tatuajes.",
+"One change doesn’t fit this save any more": "Un cambio ya no encaja en esta partida",
+"A change you made doesn’t fit this save any more.": "Un cambio que hiciste ya no encaja en esta partida.",
+"That happens when the save was replaced or changed after you picked it.": "Pasa cuando la partida se sustituyó o cambió después de que lo eligieras.",
+"What you changed under {0} doesn’t fit this save any more.": "Lo que cambiaste en {0} ya no encaja en esta partida.",
+"Take out what you changed under {0}, then make that change again.": "Quita lo que cambiaste en {0} y vuelve a hacer ese cambio.",
+"Press Discard, then make the change again.": "Pulsa «Descartar» y vuelve a hacer el cambio.",
+"Take that change out": "Quitar ese cambio",
+"That change is out.": "Ese cambio se ha quitado.",
+"Your other changes are still here.": "Tus otros cambios siguen aquí.",
+"A change you made doesn’t fit this save any more. That happens when the save was replaced or changed after you picked it.": "Un cambio que hiciste ya no encaja en esta partida. Pasa cuando la partida se sustituyó o cambió después de que lo eligieras."
 }

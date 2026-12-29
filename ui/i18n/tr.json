@@ -13331,5 +13331,15 @@
 "All five were sold, so the game had stopped looking after the yard.": "Beşi de satıldığı için oyun hurdalıkla ilgilenmeyi bırakmıştı.",
 "This starts it again too.": "Bu, onu da yeniden başlatır.",
 "Tattoos bought in the game stay on.": "Oyunda satın alınan dövmeler kalır.",
-"Take those off in Clothes and outfits, under Tattoos.": "Onları Giysiler ve kıyafetler sekmesinde, Dövmeler altından kaldırabilirsiniz."
+"Take those off in Clothes and outfits, under Tattoos.": "Onları Giysiler ve kıyafetler sekmesinde, Dövmeler altından kaldırabilirsiniz.",
+"One change doesn’t fit this save any more": "Bir değişiklik artık bu kayda uymuyor",
+"A change you made doesn’t fit this save any more.": "Yaptığınız bir değişiklik artık bu kayda uymuyor.",
+"That happens when the save was replaced or changed after you picked it.": "Bu, siz seçtikten sonra kayıt değiştirildiğinde veya yerine başkası konduğunda olur.",
+"What you changed under {0} doesn’t fit this save any more.": "{0} bölümünde yaptığınız değişiklik artık bu kayda uymuyor.",
+"Take out what you changed under {0}, then make that change again.": "{0} bölümünde yaptığınız değişikliği çıkarın, sonra o değişikliği yeniden yapın.",
+"Press Discard, then make the change again.": "“At” düğmesine basın, sonra değişikliği yeniden yapın.",
+"Take that change out": "Bu değişikliği çıkar",
+"That change is out.": "Bu değişiklik çıkarıldı.",
+"Your other changes are still here.": "Diğer değişiklikleriniz hâlâ burada.",
+"A change you made doesn’t fit this save any more. That happens when the save was replaced or changed after you picked it.": "Yaptığınız bir değişiklik artık bu kayda uymuyor. Bu, siz seçtikten sonra kayıt değiştirildiğinde veya yerine başkası konduğunda olur."
 }

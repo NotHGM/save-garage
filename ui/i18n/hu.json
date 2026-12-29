@@ -13331,5 +13331,15 @@
 "All five were sold, so the game had stopped looking after the yard.": "Mind az ötöt eladtad, ezért a játék már nem foglalkozott a roncsteleppel.",
 "This starts it again too.": "Ez azt is újraindítja.",
 "Tattoos bought in the game stay on.": "A játékban vett tetoválások megmaradnak.",
-"Take those off in Clothes and outfits, under Tattoos.": "Azokat a Ruhák és öltözékek lapon, a Tetoválások alatt veheted le."
+"Take those off in Clothes and outfits, under Tattoos.": "Azokat a Ruhák és öltözékek lapon, a Tetoválások alatt veheted le.",
+"One change doesn’t fit this save any more": "Egy módosítás már nem illik ehhez a mentéshez",
+"A change you made doesn’t fit this save any more.": "Az egyik módosításod már nem illik ehhez a mentéshez.",
+"That happens when the save was replaced or changed after you picked it.": "Ez akkor fordul elő, ha a mentést lecserélték vagy megváltozott, miután kiválasztottad.",
+"What you changed under {0} doesn’t fit this save any more.": "Amit itt módosítottál: {0}, már nem illik ehhez a mentéshez.",
+"Take out what you changed under {0}, then make that change again.": "Vedd ki, amit itt módosítottál: {0}, majd végezd el újra ezt a módosítást.",
+"Press Discard, then make the change again.": "Nyomd meg a(z) „Elvetés” gombot, majd végezd el újra a módosítást.",
+"Take that change out": "Módosítás kivétele",
+"That change is out.": "Ez a módosítás kikerült.",
+"Your other changes are still here.": "A többi módosításod még megvan.",
+"A change you made doesn’t fit this save any more. That happens when the save was replaced or changed after you picked it.": "Az egyik módosításod már nem illik ehhez a mentéshez. Ez akkor fordul elő, ha a mentést lecserélték vagy megváltozott, miután kiválasztottad."
 }

@@ -13331,5 +13331,15 @@
 "All five were sold, so the game had stopped looking after the yard.": "五輛車都已賣出，所以遊戲不再管理廢車場。",
 "This starts it again too.": "這也會讓它重新運作。",
 "Tattoos bought in the game stay on.": "在遊戲裡買的紋身會保留。",
-"Take those off in Clothes and outfits, under Tattoos.": "請在「衣物和服裝」的「紋身」裡去掉它們。"
+"Take those off in Clothes and outfits, under Tattoos.": "請在「衣物和服裝」的「紋身」裡去掉它們。",
+"One change doesn’t fit this save any more": "有一項變更不再適合這個存檔",
+"A change you made doesn’t fit this save any more.": "你做的一項變更不再適合這個存檔。",
+"That happens when the save was replaced or changed after you picked it.": "如果在你選好變更之後存檔被取代或有所改變，就會這樣。",
+"What you changed under {0} doesn’t fit this save any more.": "你在「{0}」中所做的變更不再適合這個存檔。",
+"Take out what you changed under {0}, then make that change again.": "請撤掉你在「{0}」中所做的變更，然後重新變更一次。",
+"Press Discard, then make the change again.": "請按「放棄」，然後重新變更一次。",
+"Take that change out": "撤掉這項變更",
+"That change is out.": "這項變更已撤掉。",
+"Your other changes are still here.": "你的其他變更都還在。",
+"A change you made doesn’t fit this save any more. That happens when the save was replaced or changed after you picked it.": "你做的一項變更不再適合這個存檔。如果在你選好變更之後存檔被取代或有所改變，就會這樣。"
 }

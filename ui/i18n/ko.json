@@ -13331,5 +13331,15 @@
 "All five were sold, so the game had stopped looking after the yard.": "다섯 대가 모두 팔려서 게임이 폐차장 관리를 멈춘 상태였습니다.",
 "This starts it again too.": "이 작업이 그것도 다시 시작합니다.",
 "Tattoos bought in the game stay on.": "게임에서 산 타투는 그대로 남습니다.",
-"Take those off in Clothes and outfits, under Tattoos.": "그 타투는 옷과 의상의 타투에서 지우세요."
+"Take those off in Clothes and outfits, under Tattoos.": "그 타투는 옷과 의상의 타투에서 지우세요.",
+"One change doesn’t fit this save any more": "변경 하나가 이 세이브와 더 이상 맞지 않습니다",
+"A change you made doesn’t fit this save any more.": "변경한 내용 하나가 이 세이브와 더 이상 맞지 않습니다.",
+"That happens when the save was replaced or changed after you picked it.": "변경을 고른 뒤에 세이브가 교체되거나 바뀌면 이런 일이 생깁니다.",
+"What you changed under {0} doesn’t fit this save any more.": "{0}에서 변경한 내용이 이 세이브와 더 이상 맞지 않습니다.",
+"Take out what you changed under {0}, then make that change again.": "{0}에서 변경한 내용을 빼고 다시 변경하세요.",
+"Press Discard, then make the change again.": "‘버리기’을(를) 누른 다음 다시 변경하세요.",
+"Take that change out": "이 변경 빼기",
+"That change is out.": "이 변경을 뺐습니다.",
+"Your other changes are still here.": "다른 변경은 그대로 있습니다.",
+"A change you made doesn’t fit this save any more. That happens when the save was replaced or changed after you picked it.": "변경한 내용 하나가 이 세이브와 더 이상 맞지 않습니다. 변경을 고른 뒤에 세이브가 교체되거나 바뀌면 이런 일이 생깁니다."
 }

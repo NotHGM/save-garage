@@ -355,7 +355,7 @@
     pair_failed: 'Pairing failed or timed out. Start pairing again.',
     save_layout_changed: 'The save layout is different from what this editor knows. Download again. If it still fails, the editor needs an update.',
     save_verify_failed: 'A value in the save didn’t match what was expected. Download again and redo the edit.',
-    save_stale_item: 'Some values changed since this page loaded them. Reload the page and redo the edit.',
+    save_stale_item: 'A change you made doesn’t fit this save any more. That happens when the save was replaced or changed after you picked it.',
     save_protected_stat: 'That stat is kept in sync by the Money tab and can’t be edited directly.',
     save_bad_value: 'One of the new values isn’t valid for its field.',
     save_out_of_range: 'One of the new values is outside the allowed range.',
@@ -1358,7 +1358,8 @@
       {tone: 'warn', title: 'This garage change can’t be made', steps: ['Change or undo it in the Garage.', 'Save again.'], fix: {go: {tab: 'garage'}, label: 'Open the Garage'}}],
     [/^save_(bad_plate|plate_.*)$/, {tone: 'warn', title: 'That plate can’t be used', steps: ['Change the plate in the Garage.', 'Save again.'], fix: {go: {tab: 'garage', ga: 'mine'}, label: 'Open Your garages'}}],
     [/^save_(bad_value|out_of_range|bad_time|protected_stat|read_only|not_editable)$/, {tone: 'warn', title: 'A value can’t be used', steps: ['Change the value.', 'Save again.']}],
-    [/^save_(inventory_damaged|not_repairable|inventory_ok|item_limit|guid_overflow|not_offered|stale_item|verify_failed)$/, {tone: 'warn', title: 'Save Garage didn’t save this edit', steps: [PB_SAFE, 'Change or undo the edit.', 'Save again.']}],
+    [/^save_stale_item$/, {tone: 'warn', title: 'One change doesn’t fit this save any more', steps: [PB_SAFE, 'Press Discard, then make the change again.', 'Save again.']}],
+    [/^save_(inventory_damaged|not_repairable|inventory_ok|item_limit|guid_overflow|not_offered|verify_failed)$/, {tone: 'warn', title: 'Save Garage didn’t save this edit', steps: [PB_SAFE, 'Change or undo the edit.', 'Save again.']}],
     [/^save_/, {tone: 'warn', title: 'Save Garage didn’t save this edit', steps: [PB_SAFE, 'Change or undo the edit.', 'Save again.']}],
     [/^(xbox_bad_|xbox_truncated|xbox_size_mismatch|xbox_not_jsav|xbox_container_mismatch|platform_bad_manifest|platform_missing_blob|platform_slot_mismatch|platform_header_mismatch)/,
       {tone: 'warn', title: 'This save is damaged', steps: ['Choose another copy of the save.', PB_SUPPORT]}],
@@ -1631,6 +1632,13 @@
       const at = badPartName(e.part);
       p.why = `Something you changed under ${at} can’t be saved like this. It is too high, too low or not a number the game takes.`;
       p.steps = [`Open ${at} and take back or change what you set there.`, 'Save again.'];
+    }
+    // 1.71.0 (Discord, 5owr: a file put into the save, then "i can not save any edit"): "Reload the page" stood over "Change
+    // or undo the edit", and nothing said which edit. The part is named, and the bar's card has a button that takes it out
+    if (raw === 'save_stale_item' && e.part) {
+      const at = badPartName(e.part);
+      p.why = `What you changed under ${at} doesn’t fit this save any more. That happens when the save was replaced or changed after you picked it.`;
+      p.steps = [PB_SAFE, `Take out what you changed under ${at}, then make that change again.`, 'Save again.'];
     }
     if (raw === 'send_permission') sendPermCard(p, e.refused, ctx.os, ctx.oldMac);
     // a pairing a Mac older than 10.14 refused its ports (#374): administrator rights, not the Linux steps
@@ -5823,6 +5831,23 @@
   // a save's drafts and its picks on the Completion tab, gone: the next state seeds the draft again from what is saved
   function dropDrafts(files) {
     for (const f of files) { delete S.drafts[f]; delete S.stuntSel[f]; delete S.stuntTick[f]; delete S.stuntKeys[f]; delete S.stuntPick[f]; delete S.preview[f]; }
+  }
+
+  // 1.71.0 (Discord, 5owr): the part of a save's draft the engine refused as stale (its name in savedit.py: 'ammo',
+  // 'garage', 'completion.heistPrep') back to what is saved, the rest kept. False when that changes nothing
+  function dropPart(s, part) {
+    const d = draftOf(s.file), base = baseDraft(s) || {}, [top, sub] = String(part || '').split('.');
+    const copy = v => JSON.parse(JSON.stringify(v)), had = JSON.stringify(d);
+    if (sub && d[top] && sub in d[top]) {
+      if (base[top]?.[sub] === undefined) delete d[top][sub]; else d[top][sub] = copy(base[top][sub]);
+    } else {
+      if (!top || !(top in d)) return false;
+      const none = ['money', 'ammo', 'stats', 'world', 'raw', 'completion', 'guns', 'items', 'removeItems', 'consumables', 'missingAmmo', 'outfits', 'equip', 'outfitEditor', 'stacksOn', 'repairOn'];
+      for (const k of top === 'money' ? ['money', 'stacksOn', 'repairOn'] : [top]) {
+        if (base[k] !== undefined) d[k] = copy(base[k]); else if (none.includes(k)) d[k] = {}; else delete d[k];
+      }
+    }
+    return JSON.stringify(d) !== had;
   }
 
   const rawKey = (sec, path) => sec + ':' + JSON.stringify(path);
@@ -35916,6 +35941,10 @@
             'If the old look is still there, load another save and then this one again, two or three times.',
             'To go on here, press Discard or change something else.']})});
     }
+    // 1.71.0 (Discord, 5owr): the one change that doesn't fit, out by a press, and the others stay
+    if (code === 'save_stale_item' && (!err.slot || err.slot === s.file) && dirty(s)) {
+      return problemCard({...err, log}, {compact: true, ctx: pbCtx('patch', err), fixHtml: `<button type="button" class="btn small primary" data-act="stale-drop" data-part="${esc(err.part || '')}">${ic('restore')}Take that change out</button>`});
+    }
     const oe = oeErrHtml({...err, slot: err?.slot || s.file});
     return problemCard({...err, log}, {compact: true, ctx: pbCtx('patch', err), whyHtml: oe, fixHtml: oe ? oeFixButton({...err, slot: err?.slot || s.file}) : ''})
       + closeOk({kind: 'patch', error: err}, true);       // 1.61.0: an encrypt that failed on GarlicSaves or the backup service
@@ -36219,7 +36248,7 @@
     const skip = !gate && !S.saving && job.kind === 'patch' && jobFor(job, s) && job.status === 'done' ? autoSkipCard(job, s) : '';
     const jobLine = gate || S.saving ? ''
       : skip ? `<div class="job-line pb-line sv3-msg" data-pb-key="${esc('skip|' + (job.id ?? ''))}">${skip}</div>`
-      : job.kind === 'patch' && jobFor(job, s) && job.status !== 'idle' && !(job.status === 'done' && (!isDirty || !(job.slotCount > 1)))
+      : job.kind === 'patch' && jobFor(job, s) && job.status !== 'idle' && !(job.status === 'error' && S.staleDone && S.staleDone === job.id) && !(job.status === 'done' && (!isDirty || !(job.slotCount > 1)))
       ? `<div class="job-line${job.status === 'error' ? ' pb-line" data-pb-key="' + esc('job|' + (job.id ?? '') + '|' + (job.error?.code || '')) : ''}">${job.status === 'error' ? patchError(job.error, s, job.slotCount > 1, job.log || []) : `<span class="pill"><span class="dot ${job.status === 'done' ? 'ok' : 'wait'}"></span>${esc(STAGE[job.stage] || job.stage)}</span>${job.slotCount > 1 && job.slotIndex ? ` <small>Save ${job.slotIndex} of ${job.slotCount}</small>` : ''}${job.status === 'running' ? saveProgress(job) : ''}`}</div>` : '';
     const z = isDirty && s.file === AUTOSAVE ? editSize(s.file) : null;
     const big = job.kind === 'patch' && jobFor(job, s) && (job.status === 'error' && tooBig(job.error?.code) || skip) ? (s.file === AUTOSAVE ? autosaveNote(s.file) : '')
@@ -37974,6 +38003,21 @@
       S.saveAsk = canUndoSaved(s) ? {file: s.file, kind: 'undo'} : null;
       S.mainKey = ''; renderMain(); renderPending();
       if (S.discarded) toast('Your unsaved changes are discarded.', 'info', {act: 'discard-undo', label: T('Undo'), ms: 15000});
+      return;
+    }
+    if (a === 'stale-drop') {                  // save_stale_item's card: that change out, the save's values read again
+      const s = slotOf(S.slot);
+      if (!s) return;
+      const f = s.file, was = {file: f, selectionId: S.state.selectionId, draftKey: s.draftKey, draft: JSON.parse(JSON.stringify(draftOf(f))), stunts: S.stuntKeys[f],
+        sel: S.stuntSel[f], tick: S.stuntTick[f], pick: S.stuntPick[f]};
+      let some = false;
+      try { some = dropPart(s, b.dataset.part) && dirty(s); } catch { /* all of them, below */ }
+      if (!some) { dropDrafts([f]); seedDraft(s); }        // the part isn't known, or nothing else is left
+      for (const m of [S.detail, S.stats, S.comp, S.trophies, S.missions, S.world, S.sd, S.items, S.garage, S.preview]) delete m[f];
+      eqForget(f); oeForget(f);
+      S.discarded = was; S.localError = null; S.staleDone = S.state.job?.id || null; S.mainKey = '';
+      renderMain(); renderPending(); safely('counts', renderCounts); dkSchedule();
+      toast(some ? 'That change is out. Your other changes are still here.' : 'Your unsaved changes are discarded.', 'info', {act: 'discard-undo', label: T('Undo'), ms: 15000});
       return;
     }
     if (a === 'discard-undo') {                // the toast's Undo after Discard, for that same save of that same download

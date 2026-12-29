@@ -13331,5 +13331,15 @@
 "All five were sold, so the game had stopped looking after the yard.": "بيعت السيارات الخمس كلها، فتوقفت اللعبة عن متابعة الساحة.",
 "This starts it again too.": "وهذا يعيد تشغيلها أيضًا.",
 "Tattoos bought in the game stay on.": "تبقى الوشوم المشتراة في اللعبة.",
-"Take those off in Clothes and outfits, under Tattoos.": "أزلها من «الملابس والأزياء»، ضمن «الوشوم»."
+"Take those off in Clothes and outfits, under Tattoos.": "أزلها من «الملابس والأزياء»، ضمن «الوشوم».",
+"One change doesn’t fit this save any more": "تغيير واحد لم يعد يناسب هذا الحفظ",
+"A change you made doesn’t fit this save any more.": "تغيير أجريته لم يعد يناسب هذا الحفظ.",
+"That happens when the save was replaced or changed after you picked it.": "يحدث ذلك عندما يُستبدل الحفظ أو يتغير بعد أن اخترت التغيير.",
+"What you changed under {0} doesn’t fit this save any more.": "ما غيّرته ضمن {0} لم يعد يناسب هذا الحفظ.",
+"Take out what you changed under {0}, then make that change again.": "أزل ما غيّرته ضمن {0}، ثم أجرِ هذا التغيير من جديد.",
+"Press Discard, then make the change again.": "اضغط «تجاهل»، ثم أجرِ التغيير من جديد.",
+"Take that change out": "إزالة هذا التغيير",
+"That change is out.": "تمت إزالة هذا التغيير.",
+"Your other changes are still here.": "تغييراتك الأخرى ما زالت هنا.",
+"A change you made doesn’t fit this save any more. That happens when the save was replaced or changed after you picked it.": "تغيير أجريته لم يعد يناسب هذا الحفظ. يحدث ذلك عندما يُستبدل الحفظ أو يتغير بعد أن اخترت التغيير."
 }
