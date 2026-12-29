@@ -13031,7 +13031,6 @@
 "Nothing is broken.": "Nic się nie zepsuło.",
 "That is the code of a whole character. It goes in NPC swap, under Add a character.": "To kod całej postaci. Wklej go w Zamiana na NPC, w części Dodaj postać.",
 "Opens Add a character with the code in the box. Nothing changes until you add it, pick it and save your edits.": "Otwiera Dodaj postać z kodem w polu. Nic się nie zmieni, dopóki jej nie dodasz, nie wybierzesz i nie zapiszesz zmian.",
-"Two players couldn’t call the other character to meet up after it.": "Dwóch graczy nie mogło potem zadzwonić do drugiej postaci, żeby się spotkać.",
 "Something you changed under {0} can’t be saved like this.": "Czegoś, co zmieniono w {0}, nie da się tak zapisać.",
 "It is too high, too low or not a number the game takes.": "Wartość jest za wysoka, za niska albo nie jest liczbą, którą gra przyjmuje.",
 "Open {0} and take back or change what you set there.": "Otwórz {0} i cofnij lub zmień to, co tam ustawiono.",
@@ -13075,6 +13074,5 @@
 "Base jumps: times completed": "Skoki BASE: liczba ukończeń",
 "Under the bridge and knife flights: found": "Przeloty pod mostami i loty bokiem: znalezione",
 "Under the bridge and knife flights: completed": "Przeloty pod mostami i loty bokiem: ukończone",
-"Under the bridge and knife flights: times completed": "Przeloty pod mostami i loty bokiem: liczba ukończeń",
-"Another player says that only happens while you’re inside the house, so go outside and try again.": "Inny gracz mówi, że dzieje się tak tylko wtedy, gdy jesteś w domu, więc wyjdź na zewnątrz i spróbuj ponownie."
+"Under the bridge and knife flights: times completed": "Przeloty pod mostami i loty bokiem: liczba ukończeń"
 }

@@ -13031,7 +13031,6 @@
 "Nothing is broken.": "Ничего не сломано.",
 "That is the code of a whole character. It goes in NPC swap, under Add a character.": "Это код целого персонажа. Его вставляют в «Замена на NPC», в раздел «Добавить персонажа».",
 "Opens Add a character with the code in the box. Nothing changes until you add it, pick it and save your edits.": "Открывает «Добавить персонажа» с кодом в поле. Ничего не изменится, пока вы не добавите его, не выберете и не сохраните правки.",
-"Two players couldn’t call the other character to meet up after it.": "Два игрока после этого не могли позвать другого персонажа на встречу.",
 "Something you changed under {0} can’t be saved like this.": "То, что вы изменили в разделе «{0}», нельзя так сохранить.",
 "It is too high, too low or not a number the game takes.": "Значение слишком большое, слишком маленькое или игра не принимает такое число.",
 "Open {0} and take back or change what you set there.": "Откройте «{0}» и отмените или измените то, что вы там задали.",
@@ -13075,6 +13074,5 @@
 "Base jumps: times completed": "Прыжки BASE: сколько раз пройдено",
 "Under the bridge and knife flights: found": "Пролёты под мостами и полёты боком: найдено",
 "Under the bridge and knife flights: completed": "Пролёты под мостами и полёты боком: пройдено",
-"Under the bridge and knife flights: times completed": "Пролёты под мостами и полёты боком: сколько раз пройдено",
-"Another player says that only happens while you’re inside the house, so go outside and try again.": "Другой игрок говорит, что так бывает, только пока вы внутри дома. Выйдите наружу и попробуйте ещё раз."
+"Under the bridge and knife flights: times completed": "Пролёты под мостами и полёты боком: сколько раз пройдено"
 }

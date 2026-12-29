@@ -13031,7 +13031,6 @@
 "Nothing is broken.": "Semmi sem romlott el.",
 "That is the code of a whole character. It goes in NPC swap, under Add a character.": "Ez egy teljes karakter kódja. Az NPC-csere oldalon, a Karakter hozzáadása résznél a helye.",
 "Opens Add a character with the code in the box. Nothing changes until you add it, pick it and save your edits.": "Megnyitja a Karakter hozzáadása részt, a kód már a mezőben van. Semmi sem változik, amíg hozzá nem adod, ki nem választod és el nem mented a módosításaidat.",
-"Two players couldn’t call the other character to meet up after it.": "Két játékos ezután nem tudta találkozóra hívni a másik karaktert.",
 "Something you changed under {0} can’t be saved like this.": "Valami, amit itt módosítottál: {0}, így nem menthető.",
 "It is too high, too low or not a number the game takes.": "Túl magas, túl alacsony, vagy nem olyan szám, amit a játék elfogad.",
 "Open {0} and take back or change what you set there.": "Nyisd meg ezt: {0}, és vond vissza vagy módosítsd, amit ott beállítottál.",
@@ -13075,6 +13074,5 @@
 "Base jumps: times completed": "Ejtőernyős ugrások: teljesítések száma",
 "Under the bridge and knife flights: found": "Híd alatti átrepülések és késélrepülések: megtalálva",
 "Under the bridge and knife flights: completed": "Híd alatti átrepülések és késélrepülések: teljesítve",
-"Under the bridge and knife flights: times completed": "Híd alatti átrepülések és késélrepülések: teljesítések száma",
-"Another player says that only happens while you’re inside the house, so go outside and try again.": "Egy másik játékos szerint ez csak akkor történik, amíg a házban vagy, ezért menj ki, és próbáld újra."
+"Under the bridge and knife flights: times completed": "Híd alatti átrepülések és késélrepülések: teljesítések száma"
 }

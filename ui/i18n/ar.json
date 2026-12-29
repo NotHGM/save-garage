@@ -13031,7 +13031,6 @@
 "Nothing is broken.": "لا يوجد أي عطل.",
 "That is the code of a whole character. It goes in NPC swap, under Add a character.": "هذا رمز شخصية كاملة. مكانه في تبديل NPC، تحت إضافة شخصية.",
 "Opens Add a character with the code in the box. Nothing changes until you add it, pick it and save your edits.": "يفتح إضافة شخصية والرمز موجود في المربع. لا يتغير شيء حتى تضيفها وتختارها وتحفظ تعديلاتك.",
-"Two players couldn’t call the other character to meet up after it.": "لم يتمكن لاعبان بعد ذلك من الاتصال بالشخصية الأخرى للقاء.",
 "Something you changed under {0} can’t be saved like this.": "شيء غيّرته في {0} لا يمكن حفظه بهذا الشكل.",
 "It is too high, too low or not a number the game takes.": "القيمة مرتفعة جدًا أو منخفضة جدًا أو ليست رقمًا تقبله اللعبة.",
 "Open {0} and take back or change what you set there.": "افتح {0} وتراجع عمّا ضبطته هناك أو غيّره.",
@@ -13075,6 +13074,5 @@
 "Base jumps: times completed": "القفزات القاعدية: مرات الإكمال",
 "Under the bridge and knife flights: found": "التحليق تحت الجسور ورحلات حدّ السكين: عُثر عليها",
 "Under the bridge and knife flights: completed": "التحليق تحت الجسور ورحلات حدّ السكين: مكتملة",
-"Under the bridge and knife flights: times completed": "التحليق تحت الجسور ورحلات حدّ السكين: مرات الإكمال",
-"Another player says that only happens while you’re inside the house, so go outside and try again.": "يقول لاعب آخر إن ذلك يحدث فقط وأنت داخل المنزل، فاخرج وحاول مرة أخرى."
+"Under the bridge and knife flights: times completed": "التحليق تحت الجسور ورحلات حدّ السكين: مرات الإكمال"
 }

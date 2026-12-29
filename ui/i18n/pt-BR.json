@@ -13031,7 +13031,6 @@
 "Nothing is broken.": "Nada está quebrado.",
 "That is the code of a whole character. It goes in NPC swap, under Add a character.": "Esse é o código de um personagem inteiro. Ele vai em Troca de NPC, em Adicionar um personagem.",
 "Opens Add a character with the code in the box. Nothing changes until you add it, pick it and save your edits.": "Abre Adicionar um personagem com o código na caixa. Nada muda até você adicionar, escolher e salvar suas edições.",
-"Two players couldn’t call the other character to meet up after it.": "Dois jogadores não conseguiram mais chamar o outro personagem para se encontrar depois disso.",
 "Something you changed under {0} can’t be saved like this.": "Algo que você mudou em {0} não pode ser salvo assim.",
 "It is too high, too low or not a number the game takes.": "Está alto demais, baixo demais ou não é um número que o jogo aceita.",
 "Open {0} and take back or change what you set there.": "Abra {0} e desfaça ou mude o que você definiu lá.",
@@ -13075,6 +13074,5 @@
 "Base jumps: times completed": "Saltos de BASE: vezes concluídos",
 "Under the bridge and knife flights: found": "Sob pontes e voos de faca: encontrados",
 "Under the bridge and knife flights: completed": "Sob pontes e voos de faca: concluídos",
-"Under the bridge and knife flights: times completed": "Sob pontes e voos de faca: vezes concluídos",
-"Another player says that only happens while you’re inside the house, so go outside and try again.": "Outro jogador diz que isso só acontece enquanto você está dentro da casa, então saia e tente de novo."
+"Under the bridge and knife flights: times completed": "Sob pontes e voos de faca: vezes concluídos"
 }

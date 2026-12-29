@@ -13031,7 +13031,6 @@
 "Nothing is broken.": "Rien n’est cassé.",
 "That is the code of a whole character. It goes in NPC swap, under Add a character.": "C’est le code d’un personnage entier. Il se colle dans Échange de PNJ, sous Ajouter un personnage.",
 "Opens Add a character with the code in the box. Nothing changes until you add it, pick it and save your edits.": "Ouvre Ajouter un personnage avec le code dans le champ. Rien ne change tant que vous ne l’avez pas ajouté, choisi et que vous n’avez pas enregistré vos modifications.",
-"Two players couldn’t call the other character to meet up after it.": "Deux joueurs ne pouvaient plus appeler l’autre personnage pour se retrouver après cela.",
 "Something you changed under {0} can’t be saved like this.": "Quelque chose que vous avez changé dans {0} ne peut pas être enregistré ainsi.",
 "It is too high, too low or not a number the game takes.": "C’est trop haut, trop bas ou ce n’est pas un nombre que le jeu accepte.",
 "Open {0} and take back or change what you set there.": "Ouvrez {0} et annulez ou changez ce que vous y avez réglé.",
@@ -13075,6 +13074,5 @@
 "Base jumps: times completed": "Sauts BASE : nombre de réussites",
 "Under the bridge and knife flights: found": "Passages sous les ponts et vols sur la tranche : trouvés",
 "Under the bridge and knife flights: completed": "Passages sous les ponts et vols sur la tranche : terminés",
-"Under the bridge and knife flights: times completed": "Passages sous les ponts et vols sur la tranche : nombre de réussites",
-"Another player says that only happens while you’re inside the house, so go outside and try again.": "Un autre joueur dit que cela n’arrive que lorsque vous êtes dans la maison. Sortez et réessayez."
+"Under the bridge and knife flights: times completed": "Passages sous les ponts et vols sur la tranche : nombre de réussites"
 }

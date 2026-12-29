@@ -13031,7 +13031,6 @@
 "Nothing is broken.": "Er is niets kapot.",
 "That is the code of a whole character. It goes in NPC swap, under Add a character.": "Dat is de code van een heel personage. Die hoort bij NPC-wissel, onder Een personage toevoegen.",
 "Opens Add a character with the code in the box. Nothing changes until you add it, pick it and save your edits.": "Opent Een personage toevoegen met de code in het vak. Er verandert niets tot je het toevoegt, kiest en je wijzigingen opslaat.",
-"Two players couldn’t call the other character to meet up after it.": "Twee spelers konden het andere personage daarna niet meer bellen om af te spreken.",
 "Something you changed under {0} can’t be saved like this.": "Iets wat je bij {0} hebt gewijzigd kan zo niet worden opgeslagen.",
 "It is too high, too low or not a number the game takes.": "Het is te hoog, te laag of geen getal dat het spel aanneemt.",
 "Open {0} and take back or change what you set there.": "Open {0} en maak ongedaan of wijzig wat je daar hebt ingesteld.",
@@ -13075,6 +13074,5 @@
 "Base jumps: times completed": "Basejumps: keren voltooid",
 "Under the bridge and knife flights: found": "Vluchten onder bruggen en mesvluchten: gevonden",
 "Under the bridge and knife flights: completed": "Vluchten onder bruggen en mesvluchten: voltooid",
-"Under the bridge and knife flights: times completed": "Vluchten onder bruggen en mesvluchten: keren voltooid",
-"Another player says that only happens while you’re inside the house, so go outside and try again.": "Een andere speler zegt dat dit alleen gebeurt zolang je in het huis bent, dus ga naar buiten en probeer het opnieuw."
+"Under the bridge and knife flights: times completed": "Vluchten onder bruggen en mesvluchten: keren voltooid"
 }

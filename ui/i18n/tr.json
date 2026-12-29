@@ -13031,7 +13031,6 @@
 "Nothing is broken.": "Bozuk bir şey yok.",
 "That is the code of a whole character. It goes in NPC swap, under Add a character.": "Bu, bütün bir karakterin kodu. Yeri NPC değişimi içindeki Bir karakter ekle bölümü.",
 "Opens Add a character with the code in the box. Nothing changes until you add it, pick it and save your edits.": "Bir karakter ekle bölümünü kod kutudayken açar. Sen ekleyip seçene ve düzenlemelerini kaydedene kadar hiçbir şey değişmez.",
-"Two players couldn’t call the other character to meet up after it.": "İki oyuncu bundan sonra diğer karakteri buluşmaya çağıramadı.",
 "Something you changed under {0} can’t be saved like this.": "{0} bölümünde değiştirdiğin bir şey bu haliyle kaydedilemiyor.",
 "It is too high, too low or not a number the game takes.": "Çok yüksek, çok düşük ya da oyunun kabul etmediği bir sayı.",
 "Open {0} and take back or change what you set there.": "{0} bölümünü aç ve orada ayarladığını geri al ya da değiştir.",
@@ -13075,6 +13074,5 @@
 "Base jumps: times completed": "Base jump atlayışları: tamamlanma sayısı",
 "Under the bridge and knife flights: found": "Köprü altı ve bıçak uçuşları: bulundu",
 "Under the bridge and knife flights: completed": "Köprü altı ve bıçak uçuşları: tamamlandı",
-"Under the bridge and knife flights: times completed": "Köprü altı ve bıçak uçuşları: tamamlanma sayısı",
-"Another player says that only happens while you’re inside the house, so go outside and try again.": "Başka bir oyuncu bunun yalnızca evin içindeyken olduğunu söylüyor, bu yüzden dışarı çıkıp yeniden dene."
+"Under the bridge and knife flights: times completed": "Köprü altı ve bıçak uçuşları: tamamlanma sayısı"
 }

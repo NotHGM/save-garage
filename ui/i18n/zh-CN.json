@@ -13034,7 +13034,6 @@
 "Nothing is broken.": "没有任何损坏。",
 "That is the code of a whole character. It goes in NPC swap, under Add a character.": "这是整个角色的代码。请放到“NPC 换装”里的“添加角色”。",
 "Opens Add a character with the code in the box. Nothing changes until you add it, pick it and save your edits.": "打开“添加角色”，代码已填在框里。在你添加、选中并保存编辑之前，什么都不会改变。",
-"Two players couldn’t call the other character to meet up after it.": "有两位玩家之后无法再打电话叫另一个角色来会合。",
 "Something you changed under {0} can’t be saved like this.": "你在“{0}”里更改的某项内容不能这样保存。",
 "It is too high, too low or not a number the game takes.": "数值太高、太低，或者不是游戏接受的数字。",
 "Open {0} and take back or change what you set there.": "打开“{0}”，撤销或更改你在那里设置的内容。",
@@ -13078,6 +13077,5 @@
 "Base jumps: times completed": "低空跳伞：完成次数",
 "Under the bridge and knife flights: found": "穿桥与刀锋飞行：已找到",
 "Under the bridge and knife flights: completed": "穿桥与刀锋飞行：已完成",
-"Under the bridge and knife flights: times completed": "穿桥与刀锋飞行：完成次数",
-"Another player says that only happens while you’re inside the house, so go outside and try again.": "另一位玩家说，只有在房子里时才会这样，所以请到外面再试一次。"
+"Under the bridge and knife flights: times completed": "穿桥与刀锋飞行：完成次数"
 }
