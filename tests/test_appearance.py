@@ -679,6 +679,11 @@ class InTheBrowser(unittest.TestCase):
                 self.assertLessEqual(row['clipped'], 1)
         self.assertEqual(self.M['warningFocus'], {'focused': True, 'visible': True, 'restored': True})
 
+    def test_wardrobe_grid_picture_and_heart(self):
+        for row in self.M['wardrobeGrid']:
+            with self.subTest(width=row['width'], size=row['size'], dir=row['dir']):
+                self.assertTrue(row['separate'])
+
     def test_repeated_switching(self):
         self.assertLess(self.M['switching']['p95'], 100)            # ms from a choice to the page drawn with it
         self.assertEqual(self.M['dialogs'], {'opened': [1] * 12, 'left': 0})

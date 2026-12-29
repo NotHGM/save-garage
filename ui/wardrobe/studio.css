@@ -121,7 +121,12 @@
   & [data-wdx-layout="grid"] .wdx-tile { block-size: 100%; }
   & [data-wdx-layout="grid"] .wdx-tile, & .wdx-oc-tile { padding: .35rem; border: 1px solid var(--sg-line-1); border-radius: var(--sg-radius-md); background: var(--sg-surface-2);
     transition: border-color var(--sg-dur-fast) var(--sg-ease-out), background-color var(--sg-dur-fast) var(--sg-ease-out); }
-  & [data-wdx-layout="grid"] .wdx-tile-fav { inset-block-start: .6rem; inset-inline-end: .6rem; }
+  /* The cards are sized in pixels. Keep the heart and its 6px hit padding (browse.css)
+     in the corner so larger text leaves the centre of the picture for Try on. */
+  & [data-wdx-layout="grid"] .wdx-tile-fav {
+    inset-block-start: 6px; inset-inline-end: 6px; inline-size: 32px; block-size: 32px; padding: 0;
+    & .icon { max-inline-size: 20px; max-block-size: 20px; }
+  }
   & [data-wdx-layout="grid"] .wdx-tile:hover, & .wdx-oc-tile:hover { border-color: var(--sg-text-accent); background: var(--sg-surface-3); }
   & :is(.wdx-tile-pic, .wdx-oc-pic) { border-radius: 8px; box-shadow: none; }
   & :is(.wdx-tile-pic, .wdx-oc-pic)::after { content: none; }

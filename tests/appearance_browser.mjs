@@ -526,6 +526,28 @@ for (const [width, size] of [[320, '100'], [390, '150'], [1280, '100']]) {
   await ctx.close();
 }
 
+// The Grid heart and its extra hit area must leave the middle of the picture for Try on.
+out.wardrobeGrid = [];
+for (const [width, size, dir] of [[112, '100', 'ltr'], [126, '150', 'ltr'], [92, '200', 'rtl']]) {
+  const { ctx, pg } = await newPage({ size });
+  await pg.goto(FIXTURE);
+  for (const sheet of ['browse', 'studio'])
+    await pg.addStyleTag({ url: new URL(`../../ui/wardrobe/${sheet}.css`, FIXTURE).href });
+  const separate = await pg.evaluate(({ width, dir }) => {
+    document.body.innerHTML = `<div class="wds" dir="${dir}"><div class="wdx wdx-shell" data-wdx-studio="true">
+      <div data-wdx-layout="grid"><div class="wdx-tile" style="width: ${width}px">
+        <button class="wdx-tile-b"><span class="wdx-tile-pic"></span></button>
+        <button class="wdx-tile-fav wdx-is-on" aria-label="Favourite"></button>
+      </div></div></div></div>`;
+    return ['.wdx-tile-pic', '.wdx-tile-fav'].every(sel => {
+      const el = document.querySelector(sel), r = el.getBoundingClientRect();
+      return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('button') === el.closest('button');
+    });
+  }, { width, dir });
+  out.wardrobeGrid.push({ width, size, dir, separate });
+  await ctx.close();
+}
+
 // ------------------------------------------------------------------ 12. switching back and forth
 {
   const { ctx, pg } = await newPage({ synthetic: true });
