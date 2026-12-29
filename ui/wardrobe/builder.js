@@ -450,6 +450,11 @@ export function create(ctx = {}) {
     let r;
     try { r = await host.api('/api/outfit-editor/check', body); } catch (e) { r = {refused: e?.code || 'request_failed', detail: e?.detail || null}; }
     if (disposed) return null;
+    const over = r?.refused;
+    if ((over === 'unverified_flag' || over === 'bad_label') && JSON.stringify(edit(w, slot)) === sent) {
+      const key = plainKey(now(w)), had = plain[w]?.key === key ? plain[w] : {key};
+      if (!had[over]) { plain[w] = {...had, [over]: true}; return check(w); }
+    }
     const res = {...(r && typeof r === 'object' ? r : {}), who: w, slot, probe: !o.slot};
     // changed again meanwhile: that one is checked. 1.60.0 (outfitsize-160): only a change to the edit drops a result;
     // another check of the same edit started meanwhile (the one a change schedules, while Write to save's own check was
@@ -619,12 +624,18 @@ export function create(ctx = {}) {
     const d = detailOf(id, w);
     return d.s === 'refused' && asSaved(w) ? {s: 'kept', code: ''} : d;
   }
+  // 1.71.0 (Discord, chaosawan): a story look or a shared outfit brings the number and the name of its own record. The
+  // engine takes them only with that whole record, so once a piece changed, or in another outfit, it refused the outfit
+  // and named no piece. They only say where an outfit comes from: when the check refuses one of them, this very draft
+  // goes without it. plain[who]: {key, unverified_flag?, bad_label?}
+  const plain = {}, plainKey = o => JSON.stringify([o.slot, o.label, o.flag, o.pieces.map(p => [p.id, p.state])]);
   // the engine's target for the draft (outfiteditor.py _target): {kits: [[id, state]], label, flag, allowUnwritten?}.
   // A piece whose way of wearing nothing knows (no engine data) is left out: it can't be written anyway.
   function target(who) {
     const w = who_(who), o = now(w);
     const kits = o.pieces.map(p => [p.id, stateOf(p, w)]).filter(k => k[1]);
-    return {kits, label: HEX8.test(o.label || '') ? o.label : rules ? rules.generic : '00000000', flag: kits.length ? o.flag || 0 : 0,
+    const generic = rules ? rules.generic : '00000000', drop = plain[w]?.key === plainKey(o) ? plain[w] : {};
+    return {kits, label: HEX8.test(o.label || '') && !drop.bad_label ? o.label : generic, flag: kits.length && !drop.unverified_flag ? o.flag || 0 : 0,
       ...(o.allowUnwritten && kits.length ? {allowUnwritten: true} : {})};
   }
   // what stops Write to save, from a check of the draft (res: its answer; else the last one): [{code, ids, need}], the

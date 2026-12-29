@@ -689,12 +689,14 @@ function writeWhy(ctx, who, r) {
     'Nobody has checked part of this outfit in the game yet. Press Put in my save again and choose Keep them on or Take them off.');
   const fixed = {no_engine: 'This needs the Save Garage app.', no_slot: 'Pick an outfit first.', timeout: 'That didn’t work. Try again.',
     empty_outfit: 'Put something on first. Pick something under Clothes, or start from one under Outfits.', slot_worn: 'That is the outfit being worn now. Pick another one.',
+    slot_unknown: 'Save Garage doesn’t know what is in that outfit. Pick another one.',
     too_many_kits: 'That’s too many pieces for one outfit.', options_not_staged: 'That didn’t work. Reload the page and try again.'}[r.code];
   if (fixed) return ctx.t(fixed);
   if (r.code === 'slot_clash') return say('These pieces sit at the same place on the body, which hides the outfit in the game: {0}. Keep one of them.',
     'Two pieces sit at the same place on the body, which hides the outfit in the game. Keep one of them.');
-  return say('The game can’t show these in a saved outfit: {0}. Take them off.',
-    'The outfit couldn’t go into your save. Open Check these, next to the pieces you wear, to see why.');
+  // 1.71.0: "Check these" is worth opening only when a piece is what stops it (a piece nobody has named)
+  return say('The game can’t show these in a saved outfit: {0}. Take them off.', r.ids?.length
+    ? 'The outfit couldn’t go into your save. Open Check these, next to the pieces you wear, to see why.' : 'That didn’t work. Try again.');
 }
 
 function show(dlg) {
