@@ -41,7 +41,7 @@ def between(text, start, end):
 
 
 # the page's code, as it is in ui/app.js: the Edit step, the card, the save picked on arrival, the clicks
-PANEL = between(JS, '  function returnPanel(s) {', '\n  function viewConnect()')
+PANEL = between(JS, '  function returnPanel(s) {', '\n  const pcLocalChoice = ') + '\n'
 VIEW = between(JS, '  function viewEdit() {', '\n  // the home of the Edit step')
 RECOVER = between(JS, '  function recoverIntoSlot(file, slot, selectionId) {', '\n  // an earlier download')
 WAIT = between(JS, '  function returnWait(file) {', '  function returnAwaited(st) {')
