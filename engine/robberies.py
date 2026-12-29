@@ -71,8 +71,12 @@ EVIDENCE (game-written before -> after; the rules above hold in A0..A6c_as, B7as
     SMASH 3 -> 4), Payday Loans Store - Little Cuba - -> 0x80680 (PAYDAY 3 -> 4); 30 -> 33.
   * Totals: the location table below has exactly 22 banks (the 22 'Large/Small bank ... dye pack jammer' locations)
     and 7 payday loan stores, matching the checklist; jewelry 20 + pawn 15 = 35 for SMASH 'N' GRABS x / 34 (which one
-    the game leaves out is unknown); convenience 70 by description + Sugar Shack (robbery-only, type 'inferred') = 71
-    of the Robberies page's 72 (the 72nd is not known; until 1.45.0 Dutch Courage filled it, see liquor stores).
+    the game leaves out is unknown); convenience 70 by description + Sugar Shack (robbery-only, type 'inferred') +
+    Sarena's Bargain Store = the Robberies page's 72 (until 1.45.0 Dutch Courage filled the last one, see liquor stores).
+  * Sarena's Bargain Store (0x2ed3e69d, 1.71.0, GitHub #923: 71 of 72 on the screen after marking every store): in 187
+    distinct saves the sum of robbed.<store> over the other 71 is robbed.conveniencestorerobberylocations in all but 11,
+    and in those 11 (three players) the difference is exactly robbed.<Sarena's Bargain Store>, 1 in ten and 3 in one. The
+    game wrote no FlagState entry for it there, as for other stores (Emilio's Auto Center Food Store, robbed twice).
   * Liquor stores: 14. The Discovery category 'liquor' (f2d189b2) has 14 places; the table had 13 and listed Dutch
     Courage (0xcbcf59dd) as an inferred convenience store. meowdb.com/gta6/stick-ups lists Dutch Courage under
     'Liquor store', and a save edited with 1.44.1 (all 13 table liquor stores and Dutch Courage flagged 0x80080, Dutch
@@ -80,7 +84,7 @@ EVIDENCE (game-written before -> after; the rules above hold in A0..A6c_as, B7as
     Saves marked by 1.45.0 or earlier have that one count on the convenience stores: apply() moves it back when
     Dutch Courage is among the locations chosen (the liquor stores line, stickups 'convenience_liquor', its id).
     Checked on the owner's saves: a save an earlier Save Garage marked has Dutch Courage 0x80080, the convenience
-    counter at 72 (71 table stores + Dutch Courage) and the liquor counter at 13 with 14 flagged, exactly this miscount;
+    counter at 72 (the 71 table stores of then + Dutch Courage) and the liquor counter at 13 with 14 flagged, exactly this miscount;
     every game-written save has each counter equal to its flagged stores.
   * Fast food joints: 23 on the Robberies page. 21 are the places of the Discovery categories 'fastfood' (a3855b81, 5)
     and 'fastfooddrivethru' (e69efb52, 16); their qualifier names are cracked (fastfood_<area>_<nn>_sg<id> /
@@ -155,7 +159,7 @@ LIMITS / UNCERTAIN
   * Flags: a vault on its own is written 0x80800, the value of the game's vault jobs. With BANK JOBS also chosen the
     bank gets the fully-hit mark too, 0x80880 (the module's 0x80080 plus the vault; on a bank the player fully hit
     already, 0x80680, it becomes 0x80e80, the value the game wrote for its fully completed vault bank).
-  * Counters above the total: STICK UPS reads 86 (71 convenience + 14 liquor + Hank's Waffles; more with fast food
+  * Counters above the total: STICK UPS reads 87 (72 convenience + 14 liquor + Hank's Waffles; more with fast food
     joints the player robbed) and SMASH 'N' GRABS 35 after the default edit;
     the percentage rows cap at 100 and the screen is expected to cap the counter as it did for weapons.
   * FlagState grows by up to 136 entries (447 -> 555 in A6b with the defaults). The game's limit, if any, is unknown;
@@ -383,6 +387,7 @@ LOCATIONS = (
     (0xdfb782a4, 'convenience', 'Xero Food Mart - Waning Sands', None, ()),
     (0x16703b0b, 'convenience', '¡Superprecios! Market', 'convenience_sb_33_sg11200', ()),
     (0xed282625, 'convenience', 'Sugar Shack', None, ('inferred',)),
+    (0x2ed3e69d, 'convenience', "Sarena's Bargain Store", None, ()),   # the 72nd, 1.71.0 (#923)
     (0xe84c867e, 'liquor', 'Ambrosia Liquors', 'liquor_tw3_06_sg10730', ()),
     (0xc36b9e22, 'liquor', 'Corked Wine Bank', 'liquor_sb_49_sg11220', ()),
     (0xada38d42, 'liquor', 'Discount Liquors', 'liquor_ss_68_sg11347', ()),
@@ -601,7 +606,7 @@ def read(b):
                       'Liquor stores: 14 with Dutch Courage (listed as a convenience store up to 1.45.0; completing the liquor '
                       'stores moves its count from the convenience stores if 1.45.0 or earlier marked it). Fast food joints are '
                       'read only: the value the game writes for a fully hit one isn\'t known yet.',
-                      'STICK UPS (convenience + liquor + fast food) and SMASH \'N\' GRABS end above their totals (86 / 50, '
+                      'STICK UPS (convenience + liquor + fast food) and SMASH \'N\' GRABS end above their totals (87 / 50, '
                       '35 / 34); the percentages cap at 100.']}
 
 

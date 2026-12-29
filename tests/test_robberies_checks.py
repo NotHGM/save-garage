@@ -86,7 +86,7 @@ class Kiosks(unittest.TestCase):
         out, _ = R.apply(save(), {'lines': ['convenience', 'stickups']})
         self.assertIsNone(flags_of(out)[fl.hexid(KIOSK)])
         st = synth.stats_of(out)
-        self.assertEqual(st.value(R.FULLYHIT, 'conveniencestorerobberylocations'), 71)     # the 71 table stores only
+        self.assertEqual(st.value(R.FULLYHIT, 'conveniencestorerobberylocations'), 72)     # the 72 table stores only
 
     def test_five_new_locations(self):
         new = {0xb489bb73: 'ammunation', 0x685c3489: 'ammunation', 0x9da91dea: 'deli', 0x155acc78: 'deli', KIOSK: 'kiosk'}
@@ -94,6 +94,26 @@ class Kiosks(unittest.TestCase):
             self.assertEqual(R.BY_ID[h][1], typ)
             self.assertEqual(fl.joaat(R.BY_ID[h][3]), h)        # the cracked name is the location's hash
             self.assertNotIn(h, R.WRITABLE_IDS)
+
+
+class LastConvenienceStore(unittest.TestCase):
+    """GitHub #923 (1.71.0): every store marked, and the game's Robberies page still said 71 of 72."""
+    SARENA = 0x2ed3e69d
+
+    def test_all_72_are_marked(self):
+        out, _ = R.apply(save(), {'lines': ['convenience']})
+        ln = lines(out)['convenience']
+        self.assertEqual((ln['value'], ln['of'], ln['done']), (72, 72, True))
+        self.assertEqual(flags_of(out)[fl.hexid(self.SARENA)], '0x80080')
+
+    def test_a_save_marked_by_an_older_version_gets_the_last_one(self):
+        stores = [x[0] for x in R.LOCATIONS if x[1] == 'convenience' and x[0] != self.SARENA]
+        b = save({h: 0x80080 for h in stores}, {'conveniencestorerobberylocations': 71, 'holdupsrobbery': 71})
+        self.assertIn('convenience', R.read(b)['possible'])
+        out, log = R.apply(b, {'lines': ['convenience']})
+        self.assertEqual([x['id'] for x in log if x.get('what') == 'location'], [fl.hexid(self.SARENA)])
+        self.assertEqual(lines(out)['convenience']['value'], 72)
+        self.assertEqual(R.apply(out, {'lines': ['convenience']}), (out, []))
 
 
 class LineChecks(unittest.TestCase):
@@ -137,7 +157,7 @@ class LiquorAndFastFood(unittest.TestCase):
     def test_dutch_courage_is_a_liquor_store(self):
         self.assertEqual(R.BY_ID[R.DUTCH_COURAGE][1], 'liquor')
         self.assertEqual(len(self.LIQUOR), 14)
-        self.assertEqual(len([x for x in R.LOCATIONS if x[1] == 'convenience']), 71)
+        self.assertEqual(len([x for x in R.LOCATIONS if x[1] == 'convenience']), 72)
 
     def test_miscount_is_moved_back(self):
         # as an older Save Garage left it: all 14 flagged, Dutch Courage counted on the convenience stores
