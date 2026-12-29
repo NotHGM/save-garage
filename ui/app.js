@@ -12544,7 +12544,7 @@
     const inked = picked?.tattooBox ? `<label class="check"><input type="checkbox" data-cl-looktattoos
       ${pick.omitTattoos ? 'checked' : ''} ${on ? '' : 'disabled'} aria-describedby="cl-looktattoos-note">
       <span>${esc('Leave out the tattoos of this look (experimental)')}</span></label>
-      <p id="cl-looktattoos-note" class="note cl-ownskin-note">${esc('They come with the look, so no tattoo button takes them off. If you have this look on already, pick it again with this ticked. This hasn’t been tried in the game yet.')}</p>` : '';
+      <p id="cl-looktattoos-note" class="note cl-ownskin-note">${esc('They come with the look, so no tattoo button takes them off. If you have this look on already, pick it again with this ticked. This hasn’t been tried in the game yet.')} ${esc('Tattoos bought in the game stay on. Take those off in Clothes and outfits, under Tattoos.')}</p>` : '';
     // 1.70.0 (Discord: "why is Raul sunburnt every time"): the skin marks of the look the face comes from (the engine's
     // 'marks'); not needed with the player's own skin kept, which leaves them out already
     const faceOf = pick?.faceFrom ? list.find(p => p.id === pick.faceFrom) : pick?.parts?.includes('face') ? picked : null;
