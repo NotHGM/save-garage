@@ -49,6 +49,17 @@ class Engine(unittest.TestCase):
         self.refused(self.post, {**EXP, 'routine': 'yhotel'}, 'safehouse_routine_needs_hotel')
         self.refused(self.post, {**EXP, 'homes': ['motel'], 'routine': 'yhotel'}, 'safehouse_routine_needs_hotel')
 
+    def test_the_days_from_chapter_3_beside_bayside(self):
+        self.refused(self.open, {**EXP, 'routine': 'bayside'}, 'safehouse_routine_needs_bayside')
+        out, log = safehouse.apply(self.open, {**EXP, 'homes': ['bayside'], 'routine': 'bayside'})
+        self.assertEqual((safehouse.read(out)['routine'], log[-1]['routine']), ('bayside', 'bayside'))
+        t = fl.Save(out).text(safehouse.SEC_ROUTINE)
+        self.assertEqual((t.count(b'1541e22b'), t.count(b'2fbcc670'), t.count(b'87a5c6f1'), t.count(b'8086679a')), (1, 1, 0, 0))
+        hotel, _ = safehouse.apply(out, {**EXP, 'routine': 'yhotel'})                                # from one to the other
+        self.assertEqual(safehouse.read(hotel)['routine'], 'yhotel')
+        self.assertEqual(safehouse.apply(hotel, {**EXP, 'routine': 'bayside'})[0], out)
+        self.assertEqual(safehouse.read(safehouse.apply(out, {**EXP, 'undo': True})[0])['routine'], 'story')
+
     def test_bad_shapes(self):
         for bad in ('penthouse', None, True, ['yhotel']):
             self.refused(self.open, {**EXP, 'routine': bad}, 'bad_request')
@@ -85,6 +96,8 @@ assert.equal(gaRoutineOk('f', 'yhotel', ['yhotel']), true);
 h.homes.yhotel = 'open';
 assert.equal(gaRoutineOk('f', 'yhotel'), true);
 assert.equal(gaRoutineOk('f', 'story'), false);                 // as it is already
+assert.equal(gaRoutineOk('f', 'bayside'), false);
+assert.equal(gaRoutineOk('f', 'bayside', ['bayside']), true);
 h.routine = 'yhotel'; assert.equal(gaRoutineOk('f', 'story'), true);
 h.routine = 'other'; assert.equal(gaRoutineOk('f', 'yhotel'), false);
 h.routine = undefined; assert.equal(gaRoutineOk('f', 'yhotel'), false);   // an older engine

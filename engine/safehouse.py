@@ -103,6 +103,8 @@ WHERE THEY LIVE (1.71.0; abdelrahimouhoud, GitHub #499, PS5, 30 Dec 2026)
   Chapter 1 chapter tag (01612dbb) on, the same pair and only the Y Hotel among the homes. So: only after the story, only
   with the Y Hotel open (in the save already or in the same edit), never with a chapter tag in the save (part 3 takes
   them out), and only from the story's own pair. Taking the homes out again puts the story's pair back.
+  'bayside' is the same with the Chapter 3 pair and the Bayside Apartment open (dedsec_009, sovbhq and twingo____ on
+  Discord, 30 Dec 2026, asked for it): the pair the 17 Chapter 3 saves hold. Nobody has played with it after the story.
 
 TAKING THEM OUT AGAIN (1.70.0; dundu98, twingo____ and GitHub #624, 28 December 2026: "how do I remove Jason's house and
   the hotel again")
@@ -117,11 +119,11 @@ TAKING THEM OUT AGAIN (1.70.0; dundu98, twingo____ and GitHub #624, 28 December 
   ever deleted. Not tested on a console.
 
 EDIT SHAPE (savedit 'restoreSafehouse'): {'experimental': True, 'homes': ['motel', 'bayside', 'yhotel'], 'routine': 'yhotel' |
-  'story'} ('homes' and 'routine' only when picked), or {'experimental': True, 'undo': True} to take the house and the homes out again. -> (new bytes, log).
+  'bayside' | 'story'} ('homes' and 'routine' only when picked), or {'experimental': True, 'undo': True} to take the house and the homes out again. -> (new bytes, log).
   Refused, nothing written: experimental_only (without "experimental": true), bad_request (a malformed choice),
   safehouse_not_restorable (the save has no property_storage, or no "Jason's Keys House" estate row - a wrong-shaped or
   not-a-story save), safehouse_story_not_finished (Chapter 2 to 5 before the end of the story), safehouse_layout (a list
-  part 3 edits isn't as the game writes it), safehouse_routine_needs_hotel ('yhotel' without the Y Hotel), and whatever garage.apply refuses the give with. Nothing is written and no
+  part 3 edits isn't as the game writes it), safehouse_routine_needs_hotel ('yhotel' without the Y Hotel), safehouse_routine_needs_bayside (the same for 'bayside'), and whatever garage.apply refuses the give with. Nothing is written and no
   error is raised when the house is already owned, on and standing (the same edit twice does nothing).
 """
 import json
@@ -175,7 +177,13 @@ STORY_LEAVES = (0x98175b29, 0xb09393b7, 0xf09324e6, 0xfa118c2a, 0x4ab0cc3b, 0xbc
 ALL_TAGS = TAGS_OUT + TAGS_IN + tuple(x for h in HOMES.values() for x in h['out'] + h['in'])
 ALL_HOMES = ((PROPERTY, ESTATE),) + tuple((h['property'], h['place']) for h in HOMES.values())
 SEC_ROUTINE = 0xf74954e3                          # WHERE THEY LIVE: Lucia's and Jason's daily routines
-ROUTINES = {'yhotel': (0x95ae6302, 0x414de992), 'story': (0x87a5c6f1, 0x8086679a)}      # Lucia's, Jason's: Chapter 4 and 5
+ROUTINES = {'yhotel': (0x95ae6302, 0x414de992), 'bayside': (0x1541e22b, 0x2fbcc670),     # Lucia's, Jason's: Chapter 4, 3
+            'story': (0x87a5c6f1, 0x8086679a)}                                           # and 5
+ROUTINE_HOME = {'yhotel': 'safehouse_routine_needs_hotel', 'bayside': 'safehouse_routine_needs_bayside'}
+ROUTINE_LABEL = {
+    'yhotel': 'Lucia and Jason live at the Y Hotel, with their days from Chapter 4. Experimental: one player has it working on a PS5.',
+    'bayside': 'Lucia and Jason live at the Bayside Apartment, with their days from Chapter 3. Experimental: not tried in the game yet.',
+    'story': 'Lucia and Jason live where the story leaves them again.'}
 ROUTINE_TEXT = (b'"$0xbffc3ef4":[{"$0x66434d1d":{"$data":"0xd058819f"},"$0x65b74cd1":{"$data":"0x%08x"}},'
                 b'{"$0x66434d1d":{"$data":"0x072b3ff4"},"$0x65b74cd1":{"$data":"0x%08x"}}]')
 STORY_END = {0x9530ab91, 0x96f9a142, 0x9fd04b65}   # the completion records of The End of the Road
@@ -314,7 +322,7 @@ def enclosure_missing(b):
 
 
 def routine(b):
-    """WHERE THEY LIVE: 'story' or 'yhotel' for the pair of routines in the save, 'other' for another one or a section of
+    """WHERE THEY LIVE: 'story', 'yhotel' or 'bayside' for the pair of routines in the save, 'other' for another one or a section of
     another shape."""
     try:
         t = fl.Save(b).text(SEC_ROUTINE)
@@ -656,7 +664,7 @@ def _undo(b):
             raise fl.FeatureError('verify_failed')
     if new:
         out = _write(out, new)
-    lived = routine(out) == 'yhotel'
+    lived = routine(out) in ROUTINE_HOME
     if lived:
         out, _changed = _set_routine(out, 'story')
     if _undo_plan(out) is not None or any(_owns_property(out, p) for p, _e in ALL_HOMES) or house_state(out) != 'burnt':
@@ -751,12 +759,10 @@ def apply(b, choice):
                             'tagsAdded': [fl.hexid(x) for x in plan['tagsIn']], 'discovered': plan['place']}]
     # 5) where Lucia and Jason live (WHERE THEY LIVE)
     if lives:
-        if lives == 'yhotel' and homes(out).get('yhotel') != 'open':
-            raise fl.FeatureError('safehouse_routine_needs_hotel')
+        if lives in ROUTINE_HOME and homes(out).get(lives) != 'open':
+            raise fl.FeatureError(ROUTINE_HOME[lives])
         out, changed = _set_routine(out, lives)
         if changed:
             log.append({'what': FEATURE, 'feature': FEATURE, 'step': 'routine', 'experimental': True, 'routine': lives,
-                        'label': 'Lucia and Jason live at the Y Hotel, with their days from Chapter 4. Experimental: one player '
-                                 'has it working on a PS5.' if lives == 'yhotel'
-                        else 'Lucia and Jason live where the story leaves them again.'})
+                        'label': ROUTINE_LABEL[lives]})
     return out, log

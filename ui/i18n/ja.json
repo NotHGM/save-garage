@@ -13595,5 +13595,19 @@
 "Soft roots": "根元が少し暗い",
 "Sorted by the root and tip colours in the game’s files.": "ゲームのファイルにある根元と毛先の色で分けています。",
 "Nobody has compared them all in the game yet, and a hairstyle can still make its roots look darker.": "まだ誰もすべてをゲーム内で比べていません。髪型によっては根元が暗く見えることもあります。",
-"A meal or a night’s sleep starts hunger and tiredness again, and a finished workout starts the loss of what it trained again: turn this on once more after that.": "食事や睡眠をとると空腹と疲労が再び始まり、トレーニングを終えると鍛えた能力の低下が再び始まります。その後でもう一度オンにしてください。"
+"A meal or a night’s sleep starts hunger and tiredness again, and a finished workout starts the loss of what it trained again: turn this on once more after that.": "食事や睡眠をとると空腹と疲労が再び始まり、トレーニングを終えると鍛えた能力の低下が再び始まります。その後でもう一度オンにしてください。",
+"Want Lucia’s own look back?": "Lucia本人の外観に戻しますか？",
+"Want Jason’s own look back?": "Jason本人の外観に戻しますか？",
+"You can still pick another character: this doesn’t stop it.": "別のキャラクターは今までどおり選べます。この表示が妨げることはありません。",
+"The game has changed the look since the swap, so the kept copy can’t go back exactly.": "入れ替えのあとにゲームが外観を変えたため、保管したコピーをそのまま戻すことはできません。",
+"These ways still work:": "次の方法なら戻せます。",
+"Leave out the make-up of this look (experimental)": "この見た目のメイクを入れない（実験的）",
+"The make-up is part of this look, so washing doesn’t take it off.": "メイクはこの見た目の一部なので、体を洗っても落ちません。",
+"Needs Body and skin.": "「体と肌」が必要です。",
+"You can pick one of these instead.": "代わりに次のどちらかを選べます。",
+"Lucia and Jason live at the Bayside Apartment": "LuciaとJasonがBayside Apartmentで暮らす",
+"With this on, they have their days from Chapter 3 back.": "オンにすると、2人はチャプター3の生活に戻ります。",
+"It only works with the Bayside Apartment open.": "Bayside Apartmentが開いているときだけ使えます。",
+"at the Bayside Apartment": "Bayside Apartment",
+"Lucia and Jason can only live at the Bayside Apartment when it is open. Tick the Bayside Apartment under Open the other story homes too, or turn this off.": "LuciaとJasonがBayside Apartmentで暮らせるのは、そこが開いているときだけです。ほかのストーリーの家の一覧でBayside Apartmentにチェックを入れるか、これをオフにしてください。"
 }

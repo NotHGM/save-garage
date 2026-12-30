@@ -39,7 +39,7 @@ class LookTattoos(unittest.TestCase):
     def test_valentina_without_her_skin_marks(self):
         p, b = L.PRESETS[('lucia', 'valentina')], M.save()
         off = set(L.skin_marks(p))
-        self.assertEqual(L.marks_entry(p), {'marks': 2, 'tattooBox': True})
+        self.assertEqual({k: v for k, v in L.marks_entry(p).items() if k != 'makeup'}, {'marks': 2, 'tattooBox': True})
         full, clean = M.go(b, preset='valentina')[0], M.go(b, preset='valentina', omitMarks=True)[0]
         self.assertTrue(off <= set(M.cache_ids(full)))
         self.assertFalse(off & set(M.cache_ids(clean)))

@@ -2361,8 +2361,9 @@ Since 1.70.0 the tag `fa118c2a` comes out too, which brings Dolores' enclosure b
 `"homes": ["motel", "bayside", "yhotel"]` in the same object opens the Starlet Motel, the Bayside Apartment and the Y Hotel
 too: each one's property, estate entry, place in Discovery and content tags (`HOMES`). `house.homes` of `GET /api/garage`
 says `open`, `shut` or `unknown` for each. `"routine": "yhotel"` (1.71.0) gives Lucia and Jason their daily routines from
-Chapter 4, `"story"` the ones the story leaves them with; `house.routine` says `yhotel`, `story` or `other`. Refused with
-`safehouse_routine_needs_hotel` when the Y Hotel is neither open nor in the same edit's `homes`. Reported working by players on a PS5 and an Xbox, with Jason's house back.
+Chapter 4, `"bayside"` those from Chapter 3, `"story"` the ones the story leaves them with; `house.routine` says `yhotel`,
+`bayside`, `story` or `other`. Refused with `safehouse_routine_needs_hotel` or `safehouse_routine_needs_bayside` when that
+home is neither open nor in the same edit's `homes`. Reported working by players on a PS5 and an Xbox, with Jason's house back.
 
 **Models.** `model` is the 8-digit model hash (joaat of the model name) of one of the 334 models in
 `garagedata.MODELS` (the research catalogue). Each has a tag: `garage_seen` (172: its class, cars, SUVs, pickups, vans,

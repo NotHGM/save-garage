@@ -235,15 +235,16 @@ class Page(unittest.TestCase):
 
     def test_the_card_says_the_ways_back(self):
         h = self.r['card']
-        self.assertIn('class="callout warn cl-lookback"', h)
+        self.assertIn('class="callout info cl-lookback"', h)
         self.assertNotIn('data-act="cl-restore"', h)
-        for s in ('The kept copy of Lucia’s own look doesn’t match this save any more.', 'Put Lucia’s own look back anyway',
+        for s in ('Want Lucia’s own look back?', 'You can still pick another character: this doesn’t stop it.',      # 1.71.0 (hitmade)
+                  'Put Lucia’s own look back anyway',
                   'Put back the look the game gives Lucia', 'Earlier downloads', 'Take every slider out of the save under Body sliders'):
             self.assertIn(s, h)
         self.assertIn('data-act="cl-anyway"', h)
         self.assertIn('data-act="cl-own"', h)
         h = self.r['noAnyway']
-        self.assertIn('class="callout warn cl-lookback"', h)
+        self.assertIn('class="callout info cl-lookback"', h)
         self.assertNotIn('cl-anyway', h)
         self.assertIn('data-act="cl-own"', h)
         for k in ('match', 'noAnswer'):
@@ -274,9 +275,8 @@ class Page(unittest.TestCase):
 
 
 class Words(unittest.TestCase):
-    EN = ['The kept copy of Lucia’s own look doesn’t match this save any more.',
-          'The kept copy of Jason’s own look doesn’t match this save any more.',
-          'The game rewrote the look records when it saved after the swap (clothes, tattoos or make-up got since count too), so the copy can’t go back exactly. Ways back:',
+    EN = ['Want Lucia’s own look back?', 'Want Jason’s own look back?', 'You can still pick another character: this doesn’t stop it.',
+          'The game has changed the look since the swap, so the kept copy can’t go back exactly.', 'These ways still work:',
           'Put Lucia’s own look back anyway', 'Put Jason’s own look back anyway',
           'The face, hair and body from the kept copy replace the look on now. Clothes and what was bought since stay as they are.',
           'Or the face, hair and body the game gives the character at the start.',

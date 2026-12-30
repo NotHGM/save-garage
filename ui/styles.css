@@ -2257,6 +2257,7 @@ button.w3e-wpic { cursor: pointer; }
 .of-note { margin: 0; padding-inline-start: 1.75rem; color: var(--sg-text-3); font-size: var(--sg-text-label); }
 .of-card.on .of-note { color: var(--sg-text); font-weight: 600; }
 .ns-parts .cl-parts > .note { flex-basis: 100%; margin: 0; }
+.ns-parts .cl-parts > .more-help { flex: 0 0 100%; margin: 0; text-align: start; }   /* under its note, and the next box on a line of its own */
 .ns-parts-now { color: var(--sg-text-3); font-weight: 400; }
 .of-tips { margin: 0; padding: 0; padding-inline-start: 1.75rem; list-style: none; color: var(--sg-text-1); font-size: var(--sg-text-small); line-height: 1.4; }
 .of-tips li { position: relative; padding-inline-start: .85rem; overflow-wrap: anywhere; }

@@ -13595,5 +13595,19 @@
 "Soft roots": "Слегка тёмные корни",
 "Sorted by the root and tip colours in the game’s files.": "Отсортировано по цветам корней и кончиков в файлах игры.",
 "Nobody has compared them all in the game yet, and a hairstyle can still make its roots look darker.": "Никто ещё не сравнил их все в игре, и причёска всё равно может делать корни темнее на вид.",
-"A meal or a night’s sleep starts hunger and tiredness again, and a finished workout starts the loss of what it trained again: turn this on once more after that.": "Еда или ночной сон снова запускают голод и усталость, а законченная тренировка снова запускает потерю того, что она тренировала: после этого включите это ещё раз."
+"A meal or a night’s sleep starts hunger and tiredness again, and a finished workout starts the loss of what it trained again: turn this on once more after that.": "Еда или ночной сон снова запускают голод и усталость, а законченная тренировка снова запускает потерю того, что она тренировала: после этого включите это ещё раз.",
+"Want Lucia’s own look back?": "Хотите вернуть Lucia её собственную внешность?",
+"Want Jason’s own look back?": "Хотите вернуть Jason его собственную внешность?",
+"You can still pick another character: this doesn’t stop it.": "Другого персонажа всё равно можно выбрать: это не мешает.",
+"The game has changed the look since the swap, so the kept copy can’t go back exactly.": "После замены игра изменила внешность, поэтому сохранённую копию нельзя вернуть в точности.",
+"These ways still work:": "Эти способы по-прежнему работают:",
+"Leave out the make-up of this look (experimental)": "Не добавлять макияж этого облика (экспериментально)",
+"The make-up is part of this look, so washing doesn’t take it off.": "Макияж является частью этого облика, поэтому он не смывается.",
+"Needs Body and skin.": "Нужен пункт «Тело и кожа».",
+"You can pick one of these instead.": "Вместо этого можно выбрать одно из этих мест.",
+"Lucia and Jason live at the Bayside Apartment": "Lucia и Jason живут в Bayside Apartment",
+"With this on, they have their days from Chapter 3 back.": "Если включить, к ним вернётся распорядок дня из главы 3.",
+"It only works with the Bayside Apartment open.": "Работает, только если Bayside Apartment открыт.",
+"at the Bayside Apartment": "в Bayside Apartment",
+"Lucia and Jason can only live at the Bayside Apartment when it is open. Tick the Bayside Apartment under Open the other story homes too, or turn this off.": "Lucia и Jason могут жить в Bayside Apartment, только если он открыт. Отметьте Bayside Apartment в списке остальных домов из сюжета или выключите этот пункт."
 }

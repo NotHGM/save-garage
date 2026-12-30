@@ -460,6 +460,7 @@
     save_safehouse_not_restorable: 'This save can’t have Jason’s Key Lento house restored: it has no property storage, or no estate entry for the house, so it isn’t a story save Save Garage can restore it in.',
     save_safehouse_story_not_finished: 'Jason’s house can only be restored once the story is finished. Play to the end of The End of the Road, then download the save again.',
     save_safehouse_routine_needs_hotel: 'Lucia and Jason can only live at the Y Hotel when it is open. Tick the Y Hotel under Open the other story homes too, or turn this off.',
+    save_safehouse_routine_needs_bayside: 'Lucia and Jason can only live at the Bayside Apartment when it is open. Tick the Bayside Apartment under Open the other story homes too, or turn this off.',
     save_safehouse_layout: 'Jason’s house wasn’t restored: this save’s story records aren’t laid out the way the game writes them. Nothing was changed.',
     save_garage_has_cars: 'A car belongs to that garage. Move it to another garage in the game first, then download the save again.',
     save_not_given_by_save_garage: 'That garage stays: it was bought in the game, and its price isn’t paid back.',
@@ -12443,7 +12444,8 @@
     && typeof r.guid === 'string' && /^-?\d{1,20}$/.test(r.guid);
   const CL_TATTOO_BOX = ['valentina', 'tal_sr'];
   function clMandyOption(who, pick, parts) {
-    return {...clMandyOnly(who, pick, parts), ...(pick?.omitMarks === true && (parts.includes('face') || pick.faceFrom) ? {omitMarks: true} : {})};   // 1.70.0 (charlooks.skin_marks)
+    return {...clMandyOnly(who, pick, parts), ...(pick?.omitMarks === true && (parts.includes('face') || pick.faceFrom) ? {omitMarks: true} : {}),
+      ...(pick?.omitMakeup === true && pick.preset !== 'own' && parts.includes('body') ? {omitMakeup: true} : {})};   // 1.70.0 (charlooks.skin_marks), 1.71.0 (charlooks.look_makeup)
   }
   function clMandyOnly(who, pick, parts) {
     if (who === 'lucia' && pick?.preset === 'nicole') return pick.omitScars === true && parts.includes('body') ? {omitScars: true} : {};
@@ -12469,7 +12471,7 @@
     const had = S.wd.clHad?.[who], g = one || Object.keys(CL_FROM).find(x => only(wanted, x));
     if (g) {
       if (!clHasPart(p, g)) return null;
-      const {custom: _c, bare: _b, hashes: _h, shape: _s, omitMandyDecals: _m, omitScars: _sc, omitMarks: _om, omitTattoos: _ot, hairFrom: _hf, faceFrom: _ff, ...base} = pk;
+      const {custom: _c, bare: _b, hashes: _h, shape: _s, omitMandyDecals: _m, omitScars: _sc, omitMarks: _om, omitTattoos: _ot, omitMakeup: _mk, hairFrom: _hf, faceFrom: _ff, ...base} = pk;
       const parts = (only(pk.parts, g) && had?.preset === pk.preset ? had.parts : pk.parts).filter(x => x !== g);
       if (parts.length) return {...base, parts, ...clMandyOption(who, pk, parts), ...clFroms({...pk, [CL_FROM[g]]: p.id}, parts)};
       wanted = [g];
@@ -12733,6 +12735,11 @@
       ${pick.omitTattoos ? 'checked' : ''} ${on ? '' : 'disabled'} aria-describedby="cl-looktattoos-note">
       <span>${esc('Leave out the tattoos of this look (experimental)')}</span></label>
       <p id="cl-looktattoos-note" class="note cl-ownskin-note">${esc('They come with the look, so no tattoo button takes them off. If you have this look on already, pick it again with this ticked. This hasn’t been tried in the game yet.')} ${esc('Tattoos bought in the game stay on. Take those off in Clothes and outfits, under Tattoos.')}</p>` : '';
+    // 1.71.0 (Discord: Mandy's make-up comes off neither here nor in the game): the engine's omitMakeup
+    const bare = picked?.makeup ? `<label class="check"><input type="checkbox" data-cl-makeup data-who="${who}"
+      ${pick.omitMakeup ? 'checked' : ''} ${on && pick.parts.includes('body') ? '' : 'disabled'} aria-describedby="cl-makeup-note-${who}">
+      <span>${esc('Leave out the make-up of this look (experimental)')}</span></label>
+      <p id="cl-makeup-note-${who}" class="note cl-ownskin-note">${esc('The make-up is part of this look, so washing doesn’t take it off. If you have this look on already, pick it again with this ticked. This hasn’t been tried in the game yet. Needs Body and skin.')}</p>` : '';
     // 1.70.0 (Discord: "why is Raul sunburnt every time"): the skin marks of the look the face comes from (the engine's
     // 'marks'); not needed with the player's own skin kept, which leaves them out already
     const faceOf = pick?.faceFrom ? list.find(p => p.id === pick.faceFrom) : pick?.parts?.includes('face') ? picked : null;
@@ -12740,7 +12747,7 @@
       ${pick.omitMarks ? 'checked' : ''} ${on && !pick.ownSkin ? '' : 'disabled'} aria-describedby="cl-marks-note-${who}">
       <span>${esc('Leave out the skin marks (experimental)')}</span></label>
       <p id="cl-marks-note-${who}" class="note cl-ownskin-note">${esc('Tick this if the skin looks sunburnt in the game. This face brings skin marks of its own, such as freckles, scars or shading, and on another skin they can turn it red. It fixed Bailey on a PS5. For this look it isn’t tested.')}</p>` : '';
-    return `<fieldset class="cl-parts"><legend>${esc('What to change')}</legend>${offered.map(p => `<label class="check">${box(p)}<span>${esc(partName(p))}</span>${covMark(p)}</label>`).join('')}${picked && !whole && !clBody(picked) ? `<p class="note cl-nobody-note">${esc(CL_NOBODY[who])}</p>` : ''}${picked && S.tab === 'npcswap' && pick.preset !== 'own' && !whole && !(pick.hairFrom && pick.faceFrom) ? `<p class="note cl-hairmix-note">${esc(CL_HAIR_MIX)}</p>` : ''}${marks}${scars}${inked}${burn}${whyNote}${hairNote}${wholeNote}${clAddPiecesHtml(who, picked, pick, on)}${clOwnSkinHtml(who, list, pick, on)}${clRedrawHtml(who, list, pick, on)}<p class="note cl-pickups-note">${esc(CL_PICKUPS[who])}</p></fieldset>`;
+    return `<fieldset class="cl-parts"><legend>${esc('What to change')}</legend>${offered.map(p => `<label class="check">${box(p)}<span>${esc(partName(p))}</span>${covMark(p)}</label>`).join('')}${picked && !whole && !clBody(picked) ? `<p class="note cl-nobody-note">${esc(CL_NOBODY[who])}</p>` : ''}${picked && S.tab === 'npcswap' && pick.preset !== 'own' && !whole && !(pick.hairFrom && pick.faceFrom) ? `<p class="note cl-hairmix-note">${esc(CL_HAIR_MIX)}</p>` : ''}${marks}${scars}${inked}${bare}${burn}${whyNote}${hairNote}${wholeNote}${clAddPiecesHtml(who, picked, pick, on)}${clOwnSkinHtml(who, list, pick, on)}${clRedrawHtml(who, list, pick, on)}<p class="note cl-pickups-note">${esc(CL_PICKUPS[who])}</p></fieldset>`;
   }
   // why a picked look's clothes part is off (kodakoutfit): every generated look's outfit holds pieces only NPCs wear
   // (charlooks.npc_only, 'npcOnly' > 0 for all of them), and the part is only offered where a working save shows how
@@ -12896,8 +12903,8 @@
     });
     return null;
   }
-  const CL_KB_HEAD = {lucia: 'The kept copy of Lucia’s own look doesn’t match this save any more.', jason: 'The kept copy of Jason’s own look doesn’t match this save any more.'};
-  const CL_KB_WHY = 'The game rewrote the look records when it saved after the swap (clothes, tattoos or make-up got since count too), so the copy can’t go back exactly. Ways back:';
+  const CL_KB_HEAD = {lucia: 'Want Lucia’s own look back?', jason: 'Want Jason’s own look back?'};      // 1.71.0: no warning any more (hitmade, Discord, took it for the reason his next swap failed)
+  const CL_KB_WHY = 'You can still pick another character: this doesn’t stop it. The game has changed the look since the swap, so the kept copy can’t go back exactly. These ways still work:';
   const CL_KB_ANYWAY = {lucia: 'Put Lucia’s own look back anyway', jason: 'Put Jason’s own look back anyway'};
   const CL_KB_ANYWAY_NOTE = 'The face, hair and body from the kept copy replace the look on now. Clothes and what was bought since stay as they are.';
   const CL_KB_OWN_NOTE = 'Or the face, hair and body the game gives the character at the start.';
@@ -12907,7 +12914,7 @@
     jason: 'Put Jason’s own look back anyway? The face, hair and body from the kept copy replace the look he has now. His clothes and what he got since stay. Experimental: keep a backup of your save.'};
   function clLookbackHtml(who, kb, pre) {
     const own = who === 'jason' ? 'Put back the look the game gives Jason' : 'Put back the look the game gives Lucia';
-    return `<div class="callout warn cl-lookback" role="note">${sign('caution')}<div><p><strong>${esc(CL_KB_HEAD[who])}</strong></p><p>${esc(CL_KB_WHY)}</p>
+    return `<div class="callout info cl-lookback" role="note"><div><p><strong>${esc(CL_KB_HEAD[who])}</strong></p><p>${esc(CL_KB_WHY)}</p>
       <ul class="how cl-kb-ways">${kb.anyway ? `<li><button type="button" class="btn small" data-act="${pre}-anyway" data-who="${who}">${ic('restore')}<span>${esc(CL_KB_ANYWAY[who])}</span></button> <span class="note">${esc(CL_KB_ANYWAY_NOTE)}</span></li>` : ''}
         <li><button type="button" class="btn small" data-act="${pre}-own" data-who="${who}">${kb.anyway ? '' : ic('restore')}<span>${esc(own)}</span></button> <span class="note">${esc(CL_KB_OWN_NOTE)}</span></li>
         <li><span>${esc(CL_KB_OLD)}</span></li><li><span>${esc(CL_KB_BUILD)}</span></li></ul></div></div>`;
@@ -29200,14 +29207,14 @@
   // the house and the homes taken out again: back to what the game itself holds after the story (safehouse.py, 1.70.0)
   const gaUndoOffer = file => !!S.garage[file]?.house?.undo?.offer;
   const gaUndoOn = file => !!draftOf(file).restoreSafehouse?.undo;
-  // WHERE THEY LIVE (safehouse.py, 1.71.0): Lucia's and Jason's days from Chapter 4, around the Y Hotel, or the story's own
-  // again. Only with the Y Hotel open in the save or picked in this edit
-  const GA_ROUTINES = ['yhotel', 'story'];
+  // WHERE THEY LIVE (safehouse.py, 1.71.0): Lucia's and Jason's days from Chapter 4, around the Y Hotel, those from Chapter 3,
+  // around the Bayside Apartment, or the story's own again. Only with that home open in the save or picked in this edit
+  const GA_ROUTINES = ['yhotel', 'bayside', 'story'];
   const gaRoutineOk = (file, to, homes) => { const h = S.garage[file]?.house;
-    return GA_ROUTINES.includes(to) && GA_ROUTINES.includes(h?.routine) && to !== h.routine && ['burnt', 'standing'].includes(h.house) && (to === 'story' || h.homes?.yhotel === 'open' || !!homes?.includes('yhotel')); };
+    return GA_ROUTINES.includes(to) && GA_ROUTINES.includes(h?.routine) && to !== h.routine && ['burnt', 'standing'].includes(h.house) && (to === 'story' || h.homes?.[to] === 'open' || !!homes?.includes(to)); };
   const gaHouseEdit = r => r.undo ? {experimental: true, undo: true} : ({experimental: true, ...(r.homes?.length ? {homes: [...r.homes]} : {}), ...(GA_ROUTINES.includes(r.routine) ? {routine: r.routine} : {})});
   const gaHouseCount = (r, file) => r.undo ? 1 : (S.garage[file]?.house?.alreadyRestored ? 0 : 1) + (r.homes?.length || 0) + (r.routine ? 1 : 0);
-  const GA_LIVES = {yhotel: 'at the Y Hotel', story: 'at the penthouse'};
+  const GA_LIVES = {yhotel: 'at the Y Hotel', bayside: 'at the Bayside Apartment', story: 'at the penthouse'};
   function gaHouseReview(file) {
     const r = draftOf(file).restoreSafehouse;
     if (r.undo) return [{label: 'Restored story homes (experimental)', value: 'open again', newValue: 'closed by the story'}];
@@ -29227,12 +29234,16 @@
     }
   }
   function gaRoutineHTML(s, ready) {
-    const h = S.garage[s.file].house, r = draftOf(s.file).restoreSafehouse, now = r?.routine || h.routine, on = now === 'yhotel';
+    const h = S.garage[s.file].house, r = draftOf(s.file).restoreSafehouse, now = r?.routine || h.routine;
     if (!GA_ROUTINES.includes(h.routine)) return '';
-    const can = ready && gaRoutineOk(s.file, h.routine === 'yhotel' ? 'story' : 'yhotel', r?.homes);
-    return `<div class="ga-routine"><label class="toggle" for="ga-routine"><input type="checkbox" role="switch" id="ga-routine" data-ga-routine ${on ? 'checked' : ''} ${can ? '' : 'disabled'}><span class="track" aria-hidden="true"></span> <b>${esc(T('Lucia and Jason live at the Y Hotel'))}</b></label>
-        <p class="note"><span>${esc(T('After the story, the one you aren’t playing spends the day around the penthouse.'))}</span> <span>${esc(T('With this on, they have their days from Chapter 4 back, so after a switch you often find them at or near the Y Hotel.'))}</span></p>
-        <p class="note">${esc(T('One player has it on a PS5 and saw nothing wrong outside.'))} ${esc(T('It only works with the Y Hotel open.'))}</p></div>`;
+    const live = (to, label, notes) => {
+      const on = now === to, can = ready && gaRoutineOk(s.file, h.routine === to ? 'story' : to, r?.homes);
+      return `<label class="toggle" for="ga-routine-${to}"><input type="checkbox" role="switch" id="ga-routine-${to}" data-ga-routine="${to}" ${on ? 'checked' : ''} ${can ? '' : 'disabled'}><span class="track" aria-hidden="true"></span> <b>${esc(T(label))}</b></label>
+        <p class="note">${notes.map(x => `<span>${esc(T(x))}</span>`).join(' ')}</p>`;
+    };
+    return `<div class="ga-routine"><p class="note">${esc(T('After the story, the one you aren’t playing spends the day around the penthouse.'))} ${esc(T('You can pick one of these instead.'))}</p>
+        ${live('yhotel', 'Lucia and Jason live at the Y Hotel', ['With this on, they have their days from Chapter 4 back, so after a switch you often find them at or near the Y Hotel.', 'One player has it on a PS5 and saw nothing wrong outside.', 'It only works with the Y Hotel open.'])}
+        ${live('bayside', 'Lucia and Jason live at the Bayside Apartment', ['With this on, they have their days from Chapter 3 back.', 'This hasn’t been tried in the game yet.', 'It only works with the Bayside Apartment open.'])}</div>`;
   }
   function gaHomesHTML(s) {
     const h = S.garage[s.file].house, exp = gaExpOn(s.file), r = draftOf(s.file).restoreSafehouse, offer = gaHomesOffer(s.file);
@@ -29419,7 +29430,7 @@
       else if (cur) { if (gaHouseOffer(s.file) || lives.routine) dr.restoreSafehouse = {experimental: true, ...lives}; else delete dr.restoreSafehouse; }
     }
     else if (d.gaRoutine !== undefined) {         // where Lucia and Jason live (safehouse.py WHERE THEY LIVE)
-      const dr = draftOf(s.file), cur = dr.restoreSafehouse, to = el.checked ? 'yhotel' : 'story';
+      const dr = draftOf(s.file), cur = dr.restoreSafehouse, to = !el.checked ? 'story' : d.gaRoutine;
       if (gaExpOn(s.file) && !cur?.undo && (cur || !gaHouseOffer(s.file)) && gaRoutineOk(s.file, to, cur?.homes)) dr.restoreSafehouse = {experimental: true, ...cur, routine: to};
       else if (cur && !cur.undo) { delete cur.routine; if (!cur.homes?.length && !gaHouseOffer(s.file)) delete dr.restoreSafehouse; }
     }
@@ -39412,6 +39423,14 @@
       else delete pick.omitMarks;
       wdRender(true);
       $(`[data-cl-marks][data-who="${CSS.escape(who)}"]`)?.focus({preventScroll: true});
+    }
+    if (el.dataset.clMakeup !== undefined && el.type === 'checkbox') {
+      const s = slotOf(S.slot), who = el.dataset.who, pick = s && draftOf(s.file).charLooks?.[who];
+      if (!pick?.preset) return;
+      if (el.checked) pick.omitMakeup = true;
+      else delete pick.omitMakeup;
+      wdRender(true);
+      $(`[data-cl-makeup][data-who="${CSS.escape(who)}"]`)?.focus({preventScroll: true});
     }
     if (el.dataset.clLooktattoos !== undefined && el.type === 'checkbox') {
       const s = slotOf(S.slot), pick = s && draftOf(s.file).charLooks?.lucia;

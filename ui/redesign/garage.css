@@ -267,3 +267,7 @@
 .gsh-side .search input { padding-inline-start: 2.6rem; }
 .gsh-rail { align-content: start; }
 .gsh-main { scroll-margin-top: 9rem; }
+/* the other story homes and where Lucia and Jason live */
+.ga-homes > .note { margin-block: 0 var(--sg-space-3); }
+.ga-routine { margin-block-start: var(--sg-space-5, 1.25rem); display: grid; gap: var(--sg-space-2); }
+.ga-routine .toggle + .note { margin-block: 0 var(--sg-space-3); }
