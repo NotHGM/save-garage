@@ -4091,12 +4091,13 @@
   function destPicks(where, main, more) {
     const dest = platState(where).dest, first = [...main, ...more.filter(d => d === dest || d === 'vodka' && (vodkaSave() || pcFound()))], rest = more.filter(d => !first.includes(d));
     const picks = l => `<div class="plat-picks">${l.map(d => destPick(where, d, dest)).join('')}</div>`;
-    return picks(first) + (rest.length ? `<details class="plat-more" data-keep="destMore" ${S.keep.destMore ? 'open' : ''}><summary><span class="pm-text"><span>I play on a PC</span></span></summary><div class="plat-more-body">${picks(rest)}</div></details>` : '');
+    return picks(first) + (rest.length ? `<details class="plat-more" data-keep="destMore" ${S.keep.destMore ? 'open' : ''}><summary><span class="pm-text"><span>${first.includes('vodka') ? 'Other PC versions' : 'I play on a PC'}</span></span></summary><div class="plat-more-body">${picks(rest)}</div></details>` : '');
   }
   // the Edit step for a file open on its own: what it is and what can be done with it
   // (with saves from other platforms: where it is from, then where it goes, PS5 first, each with its steps)
   const localPanel = s => {
     const p = S.state.platform, src = p?.source || 'ps5', at = p && p.kind !== 'download' && p.kind !== 'jsav';
+    vodkaLoad();                                      // the PC game is one of the places it can go, and an Xbox save's first
     // 1.52.0 (the owner: "not overwhelming"): on a phone the box took a whole screen before every section, so there it
     // is one line that opens on tap; on a computer it starts open. Opened or closed by hand, it stays that way
     const open = S.keep.localFile ?? !matchMedia('(max-width: 600px)').matches;

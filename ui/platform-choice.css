@@ -49,3 +49,5 @@
 @media (max-width: 820px) { .sgpm-platforms.has-pc { grid-template-columns: 1fr; } .sgpm-platforms.has-pc .sgpm-choice { min-height: 0; } }
 @media (max-width: 620px) { .sgpm-platforms { grid-template-columns: 1fr; } .sgpm-choice { min-height: 0; } }
 @media (prefers-reduced-motion: reduce) { .sgpm-choice { transition: none; } }
+[data-pc-wait] { display: grid; gap: var(--sg-space-3, .75rem); }
+[data-pc-wait] > * { margin: 0; }

@@ -125,6 +125,10 @@ dest('xbox', 'tequila', 5); platPick(platState('local'), 'ps5'); r.push(platStat
 console.log(JSON.stringify(r));""" % code)
         self.assertEqual(out, ['vodka', 'xbox', 'ps5', 'ps5', 'victory', 'ps5', 'vodka', None])
 
+    def test_a_file_open_from_the_start_looks_for_the_game_too(self):
+        panel = JS[JS.index('  const localPanel = s => {'):]
+        self.assertIn('vodkaLoad();', panel[:600])
+
     def test_the_bar_leads_to_the_send_step(self):
         bar = JS[JS.index("      : st.xboxCloudSession && !isDirty"):]
         self.assertIn('data-act="go" data-view="send"', bar[:700])
