@@ -160,7 +160,9 @@ class WriteSheetWords(unittest.TestCase):
     def test_no_pointer_to_a_page_that_cant_show_it(self):
         self.assertNotIn('The Outfit editor shows why', INDEX)
         self.assertIn('const why = writeWhy(ctx, who, r);', INDEX)
-        self.assertIn("if (t.closest?.('[data-wdx-write-allow]')) { writeAllow(ctx); return; }", INDEX)
+        # 1.71.0: one press fewer: the unchecked pieces are named and go in with Put in my save
+        self.assertNotIn('data-wdx-write-allow', INDEX)
+        self.assertIn('if (!await allowAll(ctx, who))', INDEX)
         self.assertIn('refusedHtml(ctx, who)', INDEX)
 
     def strings(self):

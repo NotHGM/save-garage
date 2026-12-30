@@ -13359,5 +13359,7 @@
 "The game can drop a typed plate for BOB RU when it saves while you play the other character.": "Oyun, siz diğer karakterle oynarken kaydederse yazılan plakayı BOB RU ile değiştirebilir.",
 "A car standing in a garage keeps it: park it in the game, save there, then change the plate here.": "Garajda duran araba plakasını korur: oyunda park edin, orada kaydedin, sonra plakayı burada değiştirin.",
 "Changing it on this car isn’t tested on a PS5 yet.": "Bu arabada değiştirmek henüz PS5’te denenmedi.",
-"Same as the front rims": "Ön jantlarla aynı"
+"Same as the front rims": "Ön jantlarla aynı",
+"Nobody has checked these in the game yet: {0}. Press “Put in my save” once more to put them in anyway.": "Bunları henüz kimse oyunda denemedi: {0}. Yine de koymak için “Kaydıma koy” düğmesine bir kez daha basın.",
+"Nobody has checked part of this outfit in the game yet. Press “Put in my save” once more to put it in anyway.": "Bu kıyafetin bir bölümünü henüz kimse oyunda denemedi. Yine de koymak için “Kaydıma koy” düğmesine bir kez daha basın."
 }

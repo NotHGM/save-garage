@@ -13362,5 +13362,7 @@
 "The game can drop a typed plate for BOB RU when it saves while you play the other character.": "如果在你操作另一位主角时游戏进行了存档，输入的车牌可能会被换成 BOB RU。",
 "A car standing in a garage keeps it: park it in the game, save there, then change the plate here.": "停在车库里的车会保留车牌：在游戏里停好车并在那里存档，然后在这里改车牌。",
 "Changing it on this car isn’t tested on a PS5 yet.": "在这辆车上更改还没有在 PS5 上测试过。",
-"Same as the front rims": "与前轮毂相同"
+"Same as the front rims": "与前轮毂相同",
+"Nobody has checked these in the game yet: {0}. Press “Put in my save” once more to put them in anyway.": "这些还没有人在游戏里确认过：{0}。再按一次“放进我的存档”即可照样放入。",
+"Nobody has checked part of this outfit in the game yet. Press “Put in my save” once more to put it in anyway.": "这套服装的一部分还没有人在游戏里确认过。再按一次“放进我的存档”即可照样放入。"
 }

@@ -551,9 +551,10 @@ async function openWrite(ctx) {
       <div data-wdx-room-at aria-live="polite">${roomHtml(ctx, who, o, check)}</div>
       <p class="wdx-fine">In the game, open a wardrobe and pick this outfit to wear it.</p>
       ${npcWear(ctx, who, o, d)}`;
-    const ok = slots.length && !counts.refused;
+    // 1.71.0: pieces nobody has checked are named above and go in with the same press; only what the game can't show stops it
+    const stop = counts.refused ? stoppers(ctx, who) : null, closed = !!stop && (!!stop.no.length || !stop.needs.length), ok = slots.length && !closed;
     dlg.innerHTML = shellOf('Put this outfit in your save', body,
-      `<button type="button" class="btn" data-wdx-dlg-close>Cancel</button>${counts.refused ? '' : `<button type="button" class="btn primary" data-wdx-write-go ${ok ? '' : 'disabled'}>${icon('save')}<span>Put it in</span></button>`}`);
+      `<button type="button" class="btn" data-wdx-dlg-close>Cancel</button>${closed ? '' : `<button type="button" class="btn primary" data-wdx-write-go ${ok ? '' : 'disabled'}>${icon('save')}<span>Put in my save</span></button>`}`);
     const sel = dlg.querySelector('[data-wdx-slot]'), noteEl = dlg.querySelector('[data-wdx-slot-note]');
     const say = () => {
       const s = slots.find(x => x.slot === sel?.value);
@@ -629,7 +630,7 @@ function refusedHtml(ctx, who) {
   return `${x.no.length ? `<div class="wdx-warn" role="alert"><p>${icon('lock')}<span>The game can’t show these in a saved outfit:</span> ${pieceNames(ctx, x.no, who)}</p>${off('no', true)}</div>` : ''}
     ${x.ask.length || x.needs.length ? `<div class="wdx-warn" role="alert"><p>${icon('sign-caution')}<span>Nobody has checked these in the game yet:</span> ${pieceNames(ctx, x.ask, who)}</p>
       <p class="wdx-fine">They may work. If not, the game leaves them out or doesn’t show the outfit, and you can take them off here again.</p>
-      <button type="button" class="btn small${x.no.length ? '' : ' primary'}" data-wdx-write-allow>${icon('check-circle')}<span>Keep them on</span></button>${x.ask.length ? off('ask', false) : ''}</div>` : ''}`;
+      ${x.ask.length ? off('ask', false) : ''}</div>` : ''}`;
 }
 // 1.71.0 (the owner, 29 Dec 2026: outfits saved beside Vicki's look came up as default clothes, and nothing here had said
 // so): the clothes of this outfit the save has no room to keep drawing data for (the check's 'room', outfitdrawing.py; check:result 'noRoom'),
@@ -648,18 +649,17 @@ function keepSlot(ctx, who) {
   const slot = q(ctx, '[data-wdx-write-dlg]')?.querySelector('[data-wdx-slot]')?.value || '';
   if (slot && ctx.store.outfit(who).slot !== slot) ctx.builder.apply({type: 'slot', slot, who});
 }
-async function writeAllow(ctx) {
-  const who = ctx.store.get().who, dlg = q(ctx, '[data-wdx-write-dlg]');
-  keepSlot(ctx, who);
+// the outfit's switches its unchecked pieces need, turned on; true when nothing stops the write any more
+async function allowAll(ctx, who) {
   // a switch let through can bring up the next one (the check names the first problem of a piece), so until none is left
-  for (let i = 0; i < 3; i++) {
-    const {needs} = stoppers(ctx, who);
-    if (!needs.length) break;
+  for (let i = 0; i < 4; i++) {
+    const {needs, no} = stoppers(ctx, who);
+    if (no.length) return false;
+    if (!needs.length) return true;
     for (const n of needs) ctx.builder.apply({type: SWITCH[n], on: true, who});
-    try { await ctx.builder.check(who); } catch { break; /* the dialog says what the last check said */ }
+    try { await ctx.builder.check(who); } catch { return true; /* the write says what is wrong */ }
   }
-  ctx.announce('They stay on. Nobody has checked them in the game yet.');
-  if (dlg?.open) openWrite(ctx);
+  return !stoppers(ctx, who).no.length;
 }
 async function writeOff(ctx, kind) {
   const who = ctx.store.get().who, dlg = q(ctx, '[data-wdx-write-dlg]');
@@ -702,8 +702,8 @@ export function askClose() {
 function writeWhy(ctx, who, r) {
   const names = (r.names || []).join(', '), n = names ? [names] : [];
   const say = (withNames, without) => (n.length ? ctx.t(withNames, ...n) : ctx.t(without));
-  if (r.need || r.code === 'unknown_label') return say('Nobody has checked these in the game yet: {0}. Press Put in my save again and choose Keep them on or Take them off.',
-    'Nobody has checked part of this outfit in the game yet. Press Put in my save again and choose Keep them on or Take them off.');
+  if (r.need || r.code === 'unknown_label') return say('Nobody has checked these in the game yet: {0}. Press “Put in my save” once more to put them in anyway.',
+    'Nobody has checked part of this outfit in the game yet. Press “Put in my save” once more to put it in anyway.');
   const fixed = {no_engine: 'This needs the Save Garage app.', no_slot: 'Pick an outfit first.', timeout: 'That didn’t work. Try again.',
     empty_outfit: 'Put something on first. Pick something under Clothes, or start from one under Outfits.', slot_worn: 'That is the outfit being worn now. Pick another one.',
     slot_unknown: 'Save Garage doesn’t know what is in that outfit. Pick another one.',
@@ -728,6 +728,8 @@ async function writeGo(ctx) {
   const go = dlg.querySelector('[data-wdx-write-go]');
   if (go) { go.disabled = true; go.setAttribute('aria-busy', 'true'); }
   if (ctx.store.outfit(who).slot !== slot) ctx.builder.apply({type: 'slot', slot, who});
+  if (!await allowAll(ctx, who)) { if (current === me && dlg.open) openWrite(ctx); return; }
+  if (current !== me) return;
   const number = (ctx.host.outfitSlots?.(who) || []).find(s => s.slot === slot)?.number || '';
   const done = new Promise(res => {
     const off = ctx.bus.on('write:done', d => { if (!d || d.who === who) { off(); clearTimeout(t); res(d || {ok: false, code: 'unknown'}); } });
@@ -1155,7 +1157,6 @@ export async function mount(root, host = {}) {
     if (t.closest?.('[data-wdx-guide-off]')) { ctx.prefs.set('guide', 'off'); drawGuide(ctx); ctx.announce(ctx.t('Closed. How it works is in the More menu.')); q(ctx, '[data-wdx-more]')?.focus({preventScroll: true}); return; }
     if (t.closest?.('[data-wdx-guide-on]')) { ctx.prefs.set('guide', 'on'); if (shell(ctx)?.dataset.wdxLayout === 'phone') openPanel(ctx, 'wearing'); applyUi(ctx); drawGuide(ctx); q(ctx, '[data-wdx-guide-off]')?.focus(); return; }
     if (t.closest?.('[data-wdx-write-go]')) { writeGo(ctx); return; }
-    if (t.closest?.('[data-wdx-write-allow]')) { writeAllow(ctx); return; }
     if (t.closest?.('[data-wdx-write-off]')) { writeOff(ctx, t.closest('[data-wdx-write-off]').dataset.wdxWriteOff); return; }
     if (t.closest?.('[data-wdx-leave]')) { t.closest('dialog')?.close(); ctx.host.done?.(true); return; }
     if (t.closest?.('[data-wdx-leave-write]')) { const w = t.closest('[data-wdx-leave-write]').dataset.wdxLeaveWrite; me.ui.leaving = true; (ctx.store.get().who === w ? Promise.resolve() : setWho(ctx, w)).then(() => openWrite(ctx)); return; }

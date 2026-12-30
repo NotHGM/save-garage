@@ -13359,5 +13359,7 @@
 "The game can drop a typed plate for BOB RU when it saves while you play the other character.": "Het spel kan een getypt kenteken vervangen door BOB RU als het opslaat terwijl je met het andere personage speelt.",
 "A car standing in a garage keeps it: park it in the game, save there, then change the plate here.": "Een auto in een garage houdt het: parkeer hem in het spel, sla daar op en verander dan hier het kenteken.",
 "Changing it on this car isn’t tested on a PS5 yet.": "Bij deze auto is dat nog niet op een PS5 getest.",
-"Same as the front rims": "Hetzelfde als de velgen voor"
+"Same as the front rims": "Hetzelfde als de velgen voor",
+"Nobody has checked these in the game yet: {0}. Press “Put in my save” once more to put them in anyway.": "Niemand heeft deze al in het spel gecontroleerd: {0}. Druk nog een keer op ‘In mijn savegame zetten’ om ze toch erin te zetten.",
+"Nobody has checked part of this outfit in the game yet. Press “Put in my save” once more to put it in anyway.": "Niemand heeft een deel van deze outfit al in het spel gecontroleerd. Druk nog een keer op ‘In mijn savegame zetten’ om hem toch erin te zetten."
 }

@@ -13359,5 +13359,7 @@
 "The game can drop a typed plate for BOB RU when it saves while you play the other character.": "A játék BOB RU-ra cserélheti a beírt rendszámot, ha akkor ment, amikor a másik karakterrel játszol.",
 "A car standing in a garage keeps it: park it in the game, save there, then change the plate here.": "A garázsban álló autó megtartja: parkolj le vele a játékban, ments ott, aztán itt írd át a rendszámot.",
 "Changing it on this car isn’t tested on a PS5 yet.": "Ennél az autónál ezt még nem próbálták ki PS5-ön.",
-"Same as the front rims": "Ugyanaz, mint az első felnik"
+"Same as the front rims": "Ugyanaz, mint az első felnik",
+"Nobody has checked these in the game yet: {0}. Press “Put in my save” once more to put them in anyway.": "Ezeket még senki sem ellenőrizte a játékban: {0}. Nyomd meg újra a(z) „Berakás a mentésembe” gombot, ha mégis beteszed őket.",
+"Nobody has checked part of this outfit in the game yet. Press “Put in my save” once more to put it in anyway.": "Ennek az öltözéknek egy részét még senki sem ellenőrizte a játékban. Nyomd meg újra a(z) „Berakás a mentésembe” gombot, ha mégis beteszed."
 }

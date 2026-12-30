@@ -13359,5 +13359,7 @@
 "The game can drop a typed plate for BOB RU when it saves while you play the other character.": "다른 캐릭터로 플레이하는 동안 게임이 저장되면 입력한 번호판이 BOB RU로 바뀔 수 있습니다.",
 "A car standing in a garage keeps it: park it in the game, save there, then change the plate here.": "차고에 세워 둔 차는 그대로 유지됩니다. 게임에서 주차하고 저장한 다음 여기에서 번호판을 바꾸세요.",
 "Changing it on this car isn’t tested on a PS5 yet.": "이 차에서 바꾸는 것은 아직 PS5에서 시험되지 않았습니다.",
-"Same as the front rims": "앞쪽 림과 같게"
+"Same as the front rims": "앞쪽 림과 같게",
+"Nobody has checked these in the game yet: {0}. Press “Put in my save” once more to put them in anyway.": "다음은 아직 게임에서 확인되지 않았습니다: {0}. 그래도 넣으려면 ‘내 세이브에 넣기’을(를) 한 번 더 누르세요.",
+"Nobody has checked part of this outfit in the game yet. Press “Put in my save” once more to put it in anyway.": "이 복장의 일부는 아직 게임에서 확인되지 않았습니다. 그래도 넣으려면 ‘내 세이브에 넣기’을(를) 한 번 더 누르세요."
 }

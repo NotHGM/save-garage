@@ -13359,5 +13359,7 @@
 "The game can drop a typed plate for BOB RU when it saves while you play the other character.": "Das Spiel kann ein eingetipptes Kennzeichen durch BOB RU ersetzen, wenn es speichert, während du die andere Figur spielst.",
 "A car standing in a garage keeps it: park it in the game, save there, then change the plate here.": "Ein Auto in einer Garage behält es: Park es im Spiel, speichere dort und ändere dann hier das Kennzeichen.",
 "Changing it on this car isn’t tested on a PS5 yet.": "Bei diesem Auto ist das noch nicht auf einer PS5 getestet.",
-"Same as the front rims": "Wie die vorderen Felgen"
+"Same as the front rims": "Wie die vorderen Felgen",
+"Nobody has checked these in the game yet: {0}. Press “Put in my save” once more to put them in anyway.": "Diese hat noch niemand im Spiel geprüft: {0}. Drücke noch einmal „In meinen Spielstand“, um sie trotzdem einzusetzen.",
+"Nobody has checked part of this outfit in the game yet. Press “Put in my save” once more to put it in anyway.": "Einen Teil dieses Outfits hat noch niemand im Spiel geprüft. Drücke noch einmal „In meinen Spielstand“, um es trotzdem einzusetzen."
 }
