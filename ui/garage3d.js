@@ -139,18 +139,20 @@ function switchesOf(m, web) {
 // configuration. The '19 Buffalo slicktop got a N.O.O.S.E. livery so, and in the game the car is plain black: not shown
 const NOT_IN_GAME = {'36f2d2cf/7': ['e8b3eed0']};
 // 1.70.0: these configurations (model: numbers) name a livery of their own among their parts, one of the game's shared shop
-// liveries (Standout Vehicles such as the Charred Toros), and the export has no stickers for it. The livery it worked out from
+// liveries (Standout Vehicles such as the Charred Toros) or, since 1.71.0, one no shop sells (the Gold Rush Tempesta), and the export has no stickers for it. The livery it worked out from
 // the part groups instead isn't on the car in the game (no car in the sample saves has it), so none is drawn
 const LIVERY = '805d8f10';
 const OWN_LIVERY = {
-  '11cbc051': '3 7 9 10 15 18 19 20 21 23 24 25 26 27 29 36', '17b17bf8': '1 3 4 6 8 22 24 25 26',
-  '194c4397': '4 5 8 9 10 17 20', '2b7f9de3': '4 5', '35ed670b': '41', '36848602': '5 6 8 11', '36f2d2cf': '0 1 5 9',
-  '39dd8bb8': '0 22 23', '3c7261b2': '3', '3d29cd2b': '0 2 10', '44623884': '0 3 15 16 17 19', '4543b74d': '0',
-  '47bbcf2e': '0', '49863e9c': '1', '52db01e0': '21 22 23 29', '62d848c4': '8 13 15 16 17 20 23',
-  '734c5e50': '2 3 10 11 13', '8777ee43': '3', '8ef5e388': '7 9 22', '928c8bbc': '0 8 13', 'ae679517': '2 8 9',
-  'afbb2ca4': '30 74', 'ba5334ac': '1 2', 'ca495705': '8 13 14 16', 'cbb2be0e': '0', 'ce0b9f22': '12',
-  'cf37bcc3': '0 6 8 10', 'cfb3870c': '3', 'd80f4a44': '2', 'dff0594c': '3', 'e1b7c320': '6 17 18', 'ed7eada4': '0 3',
-  'f219af13': '3', 'f3a5f200': '2 6 7 8 9 11 12 22 26', 'f4e1aa15': '1', 'fefd644f': '0 2 6 31'
+  '08852855': '4', '1044926f': '12 17 18 24', '11cbc051': '3 7 9 10 15 18 19 20 21 23 24 25 26 27 29 36',
+  '1517d4d9': '0 5 6 7', '17b17bf8': '1 2 3 4 5 6 7 8 13 22 24 25 26', '194c4397': '4 5 8 9 10 17 20', '2b7f9de3': '3 4 5',
+  '35ed670b': '41', '36848602': '5 6 8 11', '36f2d2cf': '0 1 5 9', '39dd8bb8': '0 22 23', '3c7261b2': '3',
+  '3d29cd2b': '0 2 3 5 10 13', '44623884': '0 3 11 15 16 17 19', '4543b74d': '0 1', '47bbcf2e': '0', '49863e9c': '0 1',
+  '52db01e0': '9 10 21 22 23 24 29', '62d848c4': '4 8 10 13 15 16 17 20 23', '70cb15b3': '2',
+  '734c5e50': '0 2 3 10 11 12 13', '8777ee43': '3', '8ef5e388': '4 7 9 22', '928c8bbc': '0 1 3 8 9 12 13', '9628879c': '0',
+  '9a5b1dcc': '0', 'ae679517': '2 8 9', 'afbb2ca4': '23 29 30 54 72 74', 'ba5334ac': '0 1 2',
+  'ca495705': '2 8 11 13 14 16 18', 'cbb2be0e': '0', 'ce0b9f22': '0 12', 'cf37bcc3': '0 2 6 8 10', 'cfb3870c': '3 6 15',
+  'd80f4a44': '2', 'dff0594c': '3', 'e1b7c320': '0 6 17 18', 'ed7eada4': '0 1 3', 'f219af13': '1 2 3 4 5 6 7 8 9',
+  'f3a5f200': '0 2 3 5 6 7 8 9 11 12 22 26', 'f4e1aa15': '1', 'fefd644f': '0 2 6 31'
 };
 // 1.70.0 (GitHub #887, mattia39casti, PS5): the '71 Parkland's everyday configurations name no bonnet and no bumpers, and the
 // car's body has none, so it stood here with an open engine bay. In the game such a car is whole: its standard ones go on
