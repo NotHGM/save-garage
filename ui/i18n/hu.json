@@ -9873,7 +9873,6 @@
 "Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "A Save Garage nem tudta elmenteni az eltávolított mentések listáját a letöltés mappájába. Semmi nem változott.",
 "You get it later in the story, from this mission:": "A történet későbbi részében, ennél a küldetésnél kapod meg:",
 "You get them later in the story, from these missions:": "A történet későbbi részében, ezeknél a küldetéseknél kapod meg:",
-"Stuck at a clothes shop step that isn’t listed here, such as buying an outfit at Nola in Watch It (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "Elakadtál egy itt fel nem sorolt ruhaboltos lépésnél, például a Watch It küldetésben ( {0}. fejezet) a Nola üzletben kell ruhát vásárolnod? A Save Garage még nem tudja, hogy ezek az üzletek milyen ruhákat árulnak a küldetéshez, ezért nem tudja felsorolni vagy kihagyni őket a Mindkét karakter összes ruhájának feloldása funkcióból.",
 "Remove owned clothing takes out clothes that were added, so the shop has something to sell again. The clothes the story gives stay. Then play the mission again from its start.": "A Saját ruhák eltávolítása törli a hozzáadott ruhákat, így az üzletben ismét lesz mit megvásárolni. A történet során kapott ruhák megmaradnak. Ezután indítsd újra a küldetést az elejétől.",
 "Open Remove owned clothing": "Saját ruhák eltávolításának megnyitása",
 "Xbox saves need Save Garage on Windows (it uses the Xbox app).": "Az Xbox-mentések kezeléséhez Windows rendszeren kell futtatnod a Save Garage-ot (az Xbox alkalmazást használja).",
@@ -13721,5 +13720,12 @@
 "Any skin tone": "Bármilyen bőrszín",
 "Light skin": "Világos bőr",
 "Medium skin": "Közepes bőr",
-"Dark skin": "Sötét bőr"
+"Dark skin": "Sötét bőr",
+"This mission waits until you buy one of its outfits, but every piece of one is owned already.": "Ez a küldetés arra vár, hogy megvedd az egyik ruhaszettjét, de az egyiknek már minden darabja megvan.",
+"Takes out {0} of these clothes, so the shop has an outfit to sell again.": "Kivesz {0} darabot ezekből a ruhákból, hogy a boltnak újra legyen eladó szettje.",
+"{0} of them stay: a saved outfit uses them.": "{0} darab megmarad: egy mentett ruhaszett használja őket.",
+"Give that saved outfit other clothes in the game, save, then download the save again.": "Adj más ruhákat annak a mentett szettnek a játékban, ments, majd töltsd le újra a mentést.",
+"A shop has nothing left to buy in a mission": "Egy küldetésben a boltban nincs már mit venni",
+"Stuck story missions takes the clothes or guns this mission sells out again, so the shop has something to sell.": "Az Elakadt történetküldetések újra kiveszi azokat a ruhákat vagy fegyvereket, amelyeket ez a küldetés árul, hogy a boltnak legyen mit eladnia.",
+"Stuck at a clothes shop step that isn’t listed here, such as the one in Afternoon Delight (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "Elakadtál egy itt fel nem sorolt ruhaboltos lépésnél, például az Afternoon Delight küldetésben ({0}. fejezet)? A Save Garage még nem tudja, hogy ezek az üzletek milyen ruhákat árulnak a küldetéshez, ezért nem tudja felsorolni vagy kihagyni őket a Mindkét karakter összes ruhájának feloldása funkcióból."
 }

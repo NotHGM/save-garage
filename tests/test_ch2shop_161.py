@@ -2,7 +2,7 @@
 29.7% at "buy Lucia a top and a pair of pants at a clothing store" after unlocking all clothes;
 engine/storyblock.py SHOP STEPS).
 
-- storyblock.read() says which of SHOP_STEPS (Afternoon Delight, Chapter 2; Watch It, Chapter 4) the save hasn't
+- storyblock.read() says which of SHOP_STEPS (Afternoon Delight, Chapter 2; Watch It is a listed mission since 1.71.0) the save hasn't
   finished, from its completion records, and nothing when they can't be read.
 - The wardrobe's bulk clothing buttons warn before (sbShopNote in sbNote) and after (sbShopToast) a bulk add while such a
   mission is left, and the Stuck story missions card names them; the new words are in all 14 languages.
@@ -41,10 +41,10 @@ def _fn(name):
 class Engine(unittest.TestCase):
     def test_shop_steps_are_the_games_missions(self):
         by = {m['id']: m for m in SB.SHOP_STEPS}
-        self.assertEqual(set(by), {'afternoondelight', 'watchit'})
+        self.assertEqual(set(by), {'afternoondelight'})
         self.assertEqual(by['afternoondelight']['done'], (AD,))
         self.assertEqual(by['afternoondelight']['chapter'], 2)
-        self.assertEqual(by['watchit']['done'], (WI,))
+        self.assertEqual(SB.BY_ID['watchit']['done'], (WI,))
         for m in SB.SHOP_STEPS:
             self.assertEqual(gamelabels.OWNER_LABELS.get(m['done'][0]), m['title'])
             self.assertNotIn(m['id'], SB.BY_ID)          # no items: nothing is left out or taken out for them
@@ -58,11 +58,11 @@ class Engine(unittest.TestCase):
         with mock.patch.object(SB, '_holdings', return_value=hold), mock.patch.object(SB, '_marked', return_value={}):
             with mock.patch.object(SB, '_done', return_value=set()):
                 r = SB.read(b'')
-            self.assertEqual([(m['id'], m['done']) for m in r['shopSteps']], [('afternoondelight', False), ('watchit', False)])
+            self.assertEqual([(m['id'], m['done']) for m in r['shopSteps']], [('afternoondelight', False)])
             self.assertEqual(r['shopSteps'][0], {'id': 'afternoondelight', 'title': 'Afternoon Delight', 'chapter': 2, 'done': False})
             with mock.patch.object(SB, '_done', return_value={AD}):
                 r = SB.read(b'')
-            self.assertEqual([(m['id'], m['done']) for m in r['shopSteps']], [('afternoondelight', True), ('watchit', False)])
+            self.assertEqual([(m['id'], m['done']) for m in r['shopSteps']], [('afternoondelight', True)])
             with mock.patch.object(SB, '_done', return_value={AD, WI}):
                 self.assertTrue(all(m['done'] for m in SB.read(b'')['shopSteps']))
 
@@ -80,7 +80,7 @@ class Engine(unittest.TestCase):
         with open(SARC2, 'rb') as f:
             r = SB.read(f.read())
         self.assertTrue(r['known'])
-        self.assertEqual({m['id']: m['done'] for m in r['shopSteps']}, {'afternoondelight': True, 'watchit': False})
+        self.assertEqual({m['id']: m['done'] for m in r['shopSteps']}, {'afternoondelight': True})
 
 
 class Page(unittest.TestCase):

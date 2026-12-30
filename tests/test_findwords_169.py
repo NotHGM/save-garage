@@ -36,7 +36,9 @@ WANT = {
         'how do i remove custom hashes': 'How do I take a custom hash off again?', 'remove a tattoo code': 'How do I take a custom hash off again?',
         # the wardrobe of Bird in the Hand (about ten players): the tool was there, but none of these words found it
         'wardrobe won’t load': 'Stuck story missions', "wardrobe won't load": 'Stuck story missions', 'chapter 5 wardrobe': 'Stuck story missions',
-        'get changed at the wardrobe': 'Stuck story missions', 'wardrobe empty': 'Stuck story missions'}
+        'get changed at the wardrobe': 'Stuck story missions', 'wardrobe empty': 'Stuck story missions',
+        # shadowdreams_, Discord, 30 Dec 2026, and GitHub #358
+        'buy one of the outfits': 'A shop has nothing left to buy in a mission', 'nola outfit': 'A shop has nothing left to buy in a mission'}
 
 
 def between(a, b):

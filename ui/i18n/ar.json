@@ -9873,7 +9873,6 @@
 "Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "تعذّر على Save Garage حفظ قائمة ملفات الحفظ المُزالة في مجلد هذا التنزيل. لم يتغير شيء.",
 "You get it later in the story, from this mission:": "ستحصل عليه لاحقًا في القصة، من هذه المهمة:",
 "You get them later in the story, from these missions:": "ستحصل عليها لاحقًا في القصة، من هذه المهام:",
-"Stuck at a clothes shop step that isn’t listed here, such as buying an outfit at Nola in Watch It (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "عالق في خطوة متجر ملابس غير مدرجة هنا، مثل شراء زي من Nola في Watch It (الفصل {0})؟ لا يعرف Save Garage بعد أي ملابس تبيعها تلك المتاجر للمهمة، لذلك لا يمكنه إدراجها أو استبعادها من فتح كل الملابس للاثنين.",
 "Remove owned clothing takes out clothes that were added, so the shop has something to sell again. The clothes the story gives stay. Then play the mission again from its start.": "إزالة الملابس المملوكة تُخرج الملابس التي أُضيفت، فيصبح لدى المتجر ما يبيعه مرة أخرى. الملابس التي تمنحها القصة تبقى. ثم العب المهمة مرة أخرى من بدايتها.",
 "Open Remove owned clothing": "افتح إزالة الملابس المملوكة",
 "Xbox saves need Save Garage on Windows (it uses the Xbox app).": "تحتاج ملفات حفظ Xbox إلى Save Garage على Windows (فهو يستخدم تطبيق Xbox).",
@@ -13721,5 +13720,12 @@
 "Any skin tone": "أي لون بشرة",
 "Light skin": "بشرة فاتحة",
 "Medium skin": "بشرة متوسطة",
-"Dark skin": "بشرة داكنة"
+"Dark skin": "بشرة داكنة",
+"This mission waits until you buy one of its outfits, but every piece of one is owned already.": "تنتظر هذه المهمة حتى تشتري أحد أزيائها، لكن كل قطع أحدها مملوكة بالفعل.",
+"Takes out {0} of these clothes, so the shop has an outfit to sell again.": "يزيل {0} من هذه الملابس، حتى يكون لدى المتجر زي يبيعه من جديد.",
+"{0} of them stay: a saved outfit uses them.": "يبقى {0} منها: يستخدمها زي محفوظ.",
+"Give that saved outfit other clothes in the game, save, then download the save again.": "أعطِ ذلك الزي المحفوظ ملابس أخرى في اللعبة، واحفظ، ثم نزّل ملف الحفظ مرة أخرى.",
+"A shop has nothing left to buy in a mission": "لا يوجد في المتجر ما يمكن شراؤه في مهمة",
+"Stuck story missions takes the clothes or guns this mission sells out again, so the shop has something to sell.": "تزيل مهام القصة العالقة الملابس أو الأسلحة التي تبيعها هذه المهمة من جديد، حتى يكون لدى المتجر ما يبيعه.",
+"Stuck at a clothes shop step that isn’t listed here, such as the one in Afternoon Delight (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "عالق في خطوة متجر ملابس غير مدرجة هنا، مثل الخطوة في Afternoon Delight (الفصل {0})؟ لا يعرف Save Garage بعد أي ملابس تبيعها تلك المتاجر للمهمة، لذلك لا يمكنه إدراجها أو استبعادها من فتح كل الملابس للاثنين."
 }

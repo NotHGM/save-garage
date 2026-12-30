@@ -9873,7 +9873,6 @@
 "Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage kon de lijst met weggehaalde savegames niet in de map van deze download bewaren. Er is niets veranderd.",
 "You get it later in the story, from this mission:": "Je krijgt het later in het verhaal, uit deze missie:",
 "You get them later in the story, from these missions:": "Je krijgt ze later in het verhaal, uit deze missies:",
-"Stuck at a clothes shop step that isn’t listed here, such as buying an outfit at Nola in Watch It (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "Vast bij een stap in een kledingwinkel die hier niet staat, zoals een outfit kopen bij Nola in Watch It (Hoofdstuk {0})? Save Garage weet nog niet welke kleding die winkels voor de missie verkopen, dus het kan ze niet tonen en niet weglaten bij Alle kleding voor beiden vrijspelen.",
 "Remove owned clothing takes out clothes that were added, so the shop has something to sell again. The clothes the story gives stay. Then play the mission again from its start.": "Kleding in bezit verwijderen haalt toegevoegde kleding weg, zodat de winkel weer iets te verkopen heeft. De kleding die het verhaal geeft blijft. Speel de missie daarna opnieuw vanaf het begin.",
 "Open Remove owned clothing": "Kleding in bezit verwijderen openen",
 "Xbox saves need Save Garage on Windows (it uses the Xbox app).": "Xbox-savegames hebben Save Garage op Windows nodig (het gebruikt de Xbox-app).",
@@ -13721,5 +13720,12 @@
 "Any skin tone": "Elke huidskleur",
 "Light skin": "Lichte huid",
 "Medium skin": "Middentint huid",
-"Dark skin": "Donkere huid"
+"Dark skin": "Donkere huid",
+"This mission waits until you buy one of its outfits, but every piece of one is owned already.": "Deze missie wacht tot je een van haar outfits koopt, maar alle delen van één outfit zijn al in bezit.",
+"Takes out {0} of these clothes, so the shop has an outfit to sell again.": "Haalt {0} van deze kledingstukken weg, zodat de winkel weer een outfit te koop heeft.",
+"{0} of them stay: a saved outfit uses them.": "{0} ervan blijven: een opgeslagen outfit gebruikt ze.",
+"Give that saved outfit other clothes in the game, save, then download the save again.": "Geef die opgeslagen outfit in de game andere kleding, sla op en download daarna de save opnieuw.",
+"A shop has nothing left to buy in a mission": "In een missie is er in de winkel niets meer te koop",
+"Stuck story missions takes the clothes or guns this mission sells out again, so the shop has something to sell.": "Vastgelopen verhaalmissies haalt de kleding of wapens die deze missie verkoopt weer weg, zodat de winkel iets te koop heeft.",
+"Stuck at a clothes shop step that isn’t listed here, such as the one in Afternoon Delight (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "Vast bij een stap in een kledingwinkel die hier niet staat, zoals die in Afternoon Delight (Hoofdstuk {0})? Save Garage weet nog niet welke kleding die winkels voor de missie verkopen, dus het kan ze niet tonen en niet weglaten bij Alle kleding voor beiden vrijspelen."
 }

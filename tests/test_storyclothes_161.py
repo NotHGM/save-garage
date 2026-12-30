@@ -5,7 +5,7 @@ Bird in the Hand on Xbox after the story fix).
 - The bulk adds' toast names the missions the items left out come from (ui/app.js sbFrom, sbLeftOut), so a player
   knows the story hands them out later; every pending item belongs to a mission the page can name.
 - The Stuck story missions card says what to do at a clothes shop step it can't list (the shop's items aren't known,
-  such as Watch It's Nola outfits): Remove owned clothing, with a button to it, in all 14 languages.
+  such as Afternoon Delight's): Remove owned clothing, with a button to it, in all 14 languages.
 - #381: the Stuck story missions read and fix run on an Xbox save exactly as on a PS5 one. An Xbox session edits the
   JSAV inside the ASAV container (platforms.py), the same bytes a PS5 save holds, and nothing gates storyblock by
   platform (only Record optional tasks is PS5-only). The save test reads a copy (in memory) of saves/SARC0002 on the
@@ -35,7 +35,7 @@ KEYS = X.Keys(bytes(range(32)), bytes(range(0x40, 0x50)), tuple(0x01010101 * i f
               tuple(0x02020202 * i for i in range(1, 9)))
 NEW = ('You get it later in the story, from this mission:',
        'You get them later in the story, from these missions:',
-       'Stuck at a clothes shop step that isn’t listed here, such as buying an outfit at Nola in Watch It (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.',
+       'Stuck at a clothes shop step that isn’t listed here, such as the one in Afternoon Delight (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.',
        'Remove owned clothing takes out clothes that were added, so the shop has something to sell again. The clothes the story gives stay. Then play the mission again from its start.',
        'Open Remove owned clothing')
 
@@ -87,7 +87,7 @@ class Card(unittest.TestCase):
         self.assertIn('${sbNotListed(s.file)}', fix)
         note = APP[APP.index('const sbNotListed = '):]
         note = note[:note.index('</div></div>`;')]
-        self.assertIn('Watch It (Chapter 4)', note)
+        self.assertIn('Afternoon Delight (Chapter 2)', note)
         self.assertIn('data-act="sb-rmclothes"', note)
         self.assertIn('Open Remove owned clothing', note)
         self.assertIn("if (a === 'sb-rmclothes') { findGo({tab: 'wardrobe', wd: 'tools', find: 'Remove owned clothing'}); return; }", APP)
@@ -104,8 +104,7 @@ class Card(unittest.TestCase):
                 self.assertEqual(re.findall(r'\{\d+\}', k), re.findall(r'\{\d+\}', v), (code, k[:40]))
                 self.assertNotIn('—', v)
                 self.assertNotIn('–', v)
-            self.assertIn('Nola', d[NEW[2]])            # the game's names stay as the game writes them
-            self.assertIn('Watch It', d[NEW[2]])
+            self.assertIn('Afternoon Delight', d[NEW[2]])   # the game's names stay as the game writes them
 
     def test_no_em_dash_in_the_new_english(self):
         for k in NEW:

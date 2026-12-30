@@ -96,14 +96,24 @@ A GARMENT MARKED GIVEN (1.60.0; Discord, .stype, 12 Dec 2026: the Bird in the Ha
 
 NOT LISTED YET (1.61.0; Discord: artthebum, a Chapter 2 mission stuck after every garment was added; .baby.boy, a
   mission that wants a new top and trousers; 65q2; GitHub #358, Watch It)
-  Missions whose clothes shop step sells items with no known ids can't be in MISSIONS (no ids are guessed). The game's
-  text tables name these steps: Watch It (clb_promo, d39f75a7, Chapter 4) "Buy one of the outfits" at the Nola Clothing
-  Store (its sets "Nola Relaxed Attire" / "Nola Refined Attire", labels be9df6b6 / 4c439203, found in no extracted
-  catalogue); Afternoon Delight (mtl_cont, f7fabd00, Chapter 2) "Go to the clothes store", "Change your clothes";
-  Unwanted Attention (com_kbos_colat, Chapter 1) "Buy an outfit at the gun store"; ft_lcloth "Buy an outfit for Jason".
-  Which shop shelves (catalog_shop_sp root 1c51e604) those steps sell from isn't known. The page (ui/app.js
-  sbNotListed) points a player stuck there to Remove owned clothing, which takes out bought garments (not the story's).
-  The bulk adds' toast names the missions the items it left out come from (sbFrom).
+  Missions whose clothes shop step sells items with no known ids can't be in MISSIONS (no ids are guessed). Afternoon
+  Delight (mtl_cont, f7fabd00, Chapter 2: "Go to the clothes store", "Change your clothes") is the one left: its script
+  names no outfit. The page (ui/app.js sbNotListed) points a player stuck there to Remove owned clothing, which takes
+  out bought garments (not the story's). The bulk adds' toast names the missions the items it left out come from
+  (sbFrom).
+
+OUTFITS A MISSION SELLS (1.71.0; GitHub #358; Discord, shadowdreams_: Watch It stuck at "Buy one of the outfits")
+  A shop mannequin sells a whole outfit as one product, made of garments the catalogue already has. Two missions wait
+  for the player to buy one of two such outfits (OUTFITS, all of them Jason's):
+    Watch It (Chapter 4, d39f75a7), at Nola: "Nola Refined Attire" (3 garments) or "Nola Relaxed Attire" (4).
+    Unwanted Attention (Chapter 1, 5ae70594), at the gun store: "Big Shots Workwear" (3) or "Big Shots Tactical Gear" (4).
+  With every garment of an outfit owned there is nothing left to buy. In the saves on the development machine all 386
+  with Watch It finished hold at least one of its two outfits whole; of the 46 without it, 27 hold none whole and the
+  other 19 had all clothes added. For Unwanted Attention there is no save from before the mission, and most later ones
+  hold none of its garments, so what the game does with that outfit afterwards isn't known.
+  Owning a few of the garments is normal (a shop sells each on its own), so such a mission counts as stuck only when one
+  of its outfits is owned WHOLE. The way out then takes out the garments of both, except worn ones and those a saved
+  outfit of his uses (as removeclothes.py). The bulk adds leave the garments out until the mission is done.
 
 SHOP STEPS (1.61.0; Discord, echtluca, 13 Dec 2026: stuck in Chapter 2 at 29.7% at "buy Lucia a top and a pair of
   pants at a clothing store" after unlocking all clothes; dev_scratch/ch2shop_findings.md)
@@ -114,7 +124,7 @@ SHOP STEPS (1.61.0; Discord, echtluca, 13 Dec 2026: stuck in Chapter 2 at 29.7% 
   mtl_mont, ho_par_frint, bil_motel) have no clothes step. Its completion record f7fabd00 is in every save on the
   development machine past Coffee Break (22 saves) and in none before it. Which garments the step sells, or whether a
   garment already owned counts, isn't known (no save between Coffee Break and Afternoon Delight here), so nothing is
-  left out for it. SHOP_STEPS lists the missions with such a step and a known record (Watch It's Nola outfits too), and
+  left out for it. SHOP_STEPS lists the missions with such a step and a known record (up to 1.70 Watch It too), and
   read()'s 'shopSteps' says which of them the save hasn't finished, so the page warns before and after a bulk clothing
   add (sbShopNote, sbShopToast) and points to Remove owned clothing; with the progress unreadable it says nothing.
 
@@ -145,6 +155,7 @@ import guns
 import itemcatalog
 import items
 import money
+import removeclothes
 import tasks
 import weaponunlocks
 import weapontypes
@@ -188,12 +199,34 @@ GEARUP_GUNS = (
     0xf6f083a9,   # sniper_rifle: FF-50 Sniper
 )
 
+# the outfits a mission sells (OUTFITS A MISSION SELLS above): one tuple of garments for each
+WATCHIT_OUTFITS = (
+    (0x08fe0fb2,    # Nola Refined Attire: Eris Rise Low (Sandstone Suede)
+     0x48fc8111,    # Slim Fit Long Sleeve Shirt (New Navy Satin)
+     0x7e50cbdd),   # Dress trousers (Taupe)
+    (0x6be78b02,    # Nola Relaxed Attire: Basic Ringer Tank (White)
+     0xa4dd177d,    # Cuban Shirt (Ivory Swirl)
+     0xbe52f479,    # Eris Rise Low (Sandstone, Olive & White)
+     0xe3908e4b),   # Dress trousers (Earthy Green)
+)
+UNWANTED_OUTFITS = (
+    (0x8bce12e0,    # Big Shots Workwear: Slim Fit Cargos (Deep Olive Camo)
+     0xd4d246b1,    # Ankle Cushion Logger Boots (Tan Suede)
+     0xd7c83d79),   # Hinterland Logo T-Shirt (Faded Black)
+    (0x0284d4c7,    # Big Shots Tactical Gear: Lightweight Tactical Boots (Gray)
+     0x1915b216,    # Kneepad Utility Cargos (Earthy Green Camo)
+     0x1a65c1c9,    # Earn Stripes Cap (Deep Gray)
+     0xaf37ac21),   # Basic Jersey T-Shirt (Muted Brown)
+)
+
 # id, the game's title, chapter, records (any one marks it done), what it does with the items ('gives', 'sells' or
 # 'before': the story gives them before the mission), whose items, and the catalogue story notes ('sn' prefixes) of its
-# garments or its guns. In story order.
+# garments, or its guns, or its outfits. In story order.
 MISSIONS = (
     {'id': 'gearup', 'title': 'Gear Up', 'chapter': 1, 'done': (0x5cb7db5c,), 'how': 'sells', 'kind': 'guns',
      'who': ('jason',), 'guns': GEARUP_GUNS},
+    {'id': 'unwanted', 'title': 'Unwanted Attention', 'chapter': 1, 'done': (0x5ae70594,), 'how': 'sells',
+     'kind': 'clothing', 'who': ('jason',), 'outfits': UNWANTED_OUTFITS},
     {'id': 'thrillbillies', 'title': 'Thrillbillies', 'chapter': 2, 'done': (0x03cdad54,), 'how': 'sells',
      'kind': 'clothing', 'notes': ('Sold at the Mud Club merch stall',)},
     {'id': 'creditcheck', 'title': 'Credit Check', 'chapter': 3, 'done': (0x75c603d9,), 'how': 'gives',
@@ -204,6 +237,8 @@ MISSIONS = (
      'kind': 'clothing', 'notes': ('Given early in Chapter 4, after Hidden Charges and before Too Much Baggage',)},
     {'id': 'freshevidence', 'title': 'Fresh Evidence', 'chapter': 4, 'done': (0x71431e6f,), 'how': 'gives',
      'kind': 'clothing', 'notes': ('Fresh Evidence gives',)},
+    {'id': 'watchit', 'title': 'Watch It', 'chapter': 4, 'done': (0xd39f75a7,), 'how': 'sells', 'kind': 'clothing',
+     'who': ('jason',), 'outfits': WATCHIT_OUTFITS},
     {'id': 'bird', 'title': 'Bird in the Hand', 'chapter': 5, 'done': (0x5f04e6e1,), 'how': 'gives', 'kind': 'clothing',
      'marks': True,                             # its garments' unlock states follow the grant (A GARMENT MARKED GIVEN)
      'notes': ('Bird in the Hand (Chapter 5, first mission) gives',),
@@ -215,7 +250,6 @@ BY_ID = {m['id']: m for m in MISSIONS}
 # marks it done). Nothing is left out or taken out for these; read() only says which the save hasn't finished.
 SHOP_STEPS = (
     {'id': 'afternoondelight', 'title': 'Afternoon Delight', 'chapter': 2, 'done': (0xf7fabd00,)},   # mtl_cont
-    {'id': 'watchit', 'title': 'Watch It', 'chapter': 4, 'done': (0xd39f75a7,)},                    # clb_promo, Nola
 )
 ROOM = money.ITEM_RESERVE                       # Items entries the bulk adds keep free below ITEM_MAX while one is pending
 
@@ -238,7 +272,15 @@ def fix_items(m):
     read() lists as owned or marked and apply() takes out or lowers."""
     if m['kind'] == 'guns':
         return {w: list(m['guns']) if w in m['who'] else [] for w in CHARACTERS}
+    if m.get('outfits'):
+        return {w: [h for o in m['outfits'] for h in o] if w in m['who'] else [] for w in CHARACTERS}
     return _garments(m['notes'])
+
+
+def _blocks(m, have):
+    """True when owning the set of items `have` can stop mission m: always for the garments the story hands out and for
+    guns, only with a whole outfit owned for a mission that sells outfits (OUTFITS A MISSION SELLS)."""
+    return not m.get('outfits') or any(have.issuperset(o) for o in m['outfits'])
 
 
 def mission_items(m):
@@ -316,11 +358,13 @@ def _marked(b, ms, hold):
 
 def read(b):
     """{'feature', 'known': False when the completion records can't be read (then nothing is pending), 'missions': [{'id',
-    'title', 'chapter', 'how', 'kind', 'done', 'items': {who: [hex]} (ITEMS: what the bulk adds leave out), 'owned': {who: [{'id', 'name', 'worn' or
-    'carried'}]} and 'marked': {who: [{'id', 'name', 'state'}]} (A GARMENT MARKED GIVEN; both only for a mission not
-    done), 'canFix'}], 'pending': {who: [hex]} (every item of the missions not done), 'unreadable': [who] (an inventory
-    that can't be read, so nothing of that character is listed), 'shopSteps': [{'id', 'title', 'chapter', 'done'}]
-    (SHOP STEPS; empty when the progress can't be read), 'room': ROOM, 'roomCap': ITEM_MAX less ROOM, 'risk'}.
+    'title', 'chapter', 'how', 'kind', 'done', 'items': {who: [hex]} (ITEMS: what the bulk adds leave out), 'owned': {who:
+    [{'id', 'name', 'worn' or 'carried', 'outfit' when a saved outfit uses it (only a mission that sells outfits)}]} and
+    'marked': {who: [{'id', 'name', 'state'}]} (A GARMENT MARKED GIVEN; both only for a mission not done), 'canFix',
+    'outfits' (True for a mission that sells outfits)}], 'pending': {who: [hex]} (every item of the missions not done),
+    'unreadable': [who] (an inventory that can't be read, so nothing of that character is listed), 'shopSteps': [{'id',
+    'title', 'chapter', 'done'}] (SHOP STEPS; empty when the progress can't be read), 'room': ROOM, 'roomCap': ITEM_MAX
+    less ROOM, 'risk'}.
     Read only."""
     done = _done(b)
     out = {'feature': FEATURE, 'known': done is not None, 'missions': [], 'pending': {w: [] for w in CHARACTERS},
@@ -331,6 +375,7 @@ def read(b):
                         for m in SHOP_STEPS]
     hold = _holdings(b)
     out['unreadable'] = [w for w in CHARACTERS if hold[w] is None]
+    saved = removeclothes._outfit_garments(b)
     marked = _marked(b, [m for m in MISSIONS if not any(r in done for r in m['done'])], hold)
     pend = {w: set() for w in CHARACTERS}
     for m in MISSIONS:
@@ -339,6 +384,8 @@ def read(b):
         x = {'id': m['id'], 'title': m['title'], 'chapter': m['chapter'], 'how': m['how'], 'kind': m['kind'], 'done': is_done,
              'items': {w: ['%08x' % h for h in its[w]] for w in CHARACTERS}, 'owned': {w: [] for w in CHARACTERS},
              'marked': {w: [] for w in CHARACTERS}, 'canFix': False}
+        if m.get('outfits'):
+            x['outfits'] = True
         if not is_done:
             for w in CHARACTERS:
                 pend[w].update(its[w])
@@ -346,15 +393,20 @@ def read(b):
                 if h is None:
                     continue
                 have, worn, carried = h
+                if not _blocks(m, have):
+                    continue
                 for i in FIX[m['id']][w]:                # not the set given before it: the game gave those (#381)
                     if m['kind'] == 'guns':
                         if i in carried:
                             x['owned'][w].append({'id': '%08x' % i, 'name': _label(i), 'carried': carried[i]})
                     elif i in have:
-                        x['owned'][w].append({'id': '%08x' % i, 'name': _label(i), 'worn': i in worn})
+                        o = {'id': '%08x' % i, 'name': _label(i), 'worn': i in worn}
+                        if m.get('outfits') and i in saved.get(w, ()):
+                            o['outfit'] = True           # a saved outfit uses it: it stays
+                        x['owned'][w].append(o)
                     elif m.get('marks') and i in marked:
                         x['marked'][w].append({'id': '%08x' % i, 'name': _label(i), 'state': marked[i]})
-            x['canFix'] = any(not (o.get('worn') or o.get('carried')) for w in CHARACTERS for o in x['owned'][w]) \
+            x['canFix'] = any(not (o.get('worn') or o.get('carried') or o.get('outfit')) for w in CHARACTERS for o in x['owned'][w]) \
                 or any(x['marked'][w] for w in CHARACTERS)
         out['missions'].append(x)
     out['pending'] = {w: sorted('%08x' % h for h in pend[w]) for w in CHARACTERS}
@@ -393,9 +445,10 @@ def apply(b, choice):
     if done is None:
         raise fl.FeatureError('progress_unknown')
     hold = _holdings(b)
+    saved = removeclothes._outfit_garments(b) if any(BY_ID[x].get('outfits') for x in ids) else {}
     clothes = {w: set() for w in CHARACTERS}
     gunsout = {w: set() for w in CHARACTERS}
-    kept = {}
+    kept, inoutfit = {}, {}                         # worn or carried; used by a saved outfit
     marks = []                                      # the missions not done whose garments' states are lowered after
     for mid in ids:
         m = BY_ID[mid]
@@ -410,15 +463,22 @@ def apply(b, choice):
                     raise fl.FeatureError('items_layout')
                 continue
             have, worn, carried = h
+            if not _blocks(m, have):
+                continue
             for i in FIX[mid][w]:
                 if m['kind'] == 'guns':
                     if i in carried:
                         (kept.setdefault((mid, w), []).append(i) if carried[i] else gunsout[w].add(i))
                 elif i in have:
-                    (kept.setdefault((mid, w), []).append(i) if i in worn else clothes[w].add(i))
+                    if i in worn:
+                        kept.setdefault((mid, w), []).append(i)
+                    elif m.get('outfits') and i in saved.get(w, ()):
+                        inoutfit.setdefault((mid, w), []).append(i)
+                    else:
+                        clothes[w].add(i)
     if not any(clothes.values()) and not any(gunsout.values()):
         out, log = _lower(b, marks, hold)
-        return out, log + [_kept_log(mid, w, hs) for (mid, w), hs in kept.items()]
+        return out, log + _kept_logs(kept, inoutfit)
     s = fl.Save(b)
     t = s.text(money.SEC_INV)
     removed_g, removed_w = {}, {}
@@ -442,7 +502,7 @@ def apply(b, choice):
                             'from': '', 'to': len(gone), 'character': w, 'mission': mid,
                             'items': sorted(_name(h) for h in gone)})
     out, low = _lower(s.build(), marks, hold)
-    log += low + [_kept_log(mid, w, hs) for (mid, w), hs in kept.items()]
+    log += low + _kept_logs(kept, inoutfit)
     return out, log
 
 
@@ -466,7 +526,12 @@ def _lower(b, mids, hold):
     return out, log
 
 
-def _kept_log(mid, w, hs):
-    what = 'carried' if BY_ID[mid]['kind'] == 'guns' else 'worn'
-    return {'what': 'completion', 'label': 'Stuck mission fix: %s (%s), kept: %s' % (BY_ID[mid]['title'], items.NAME[w], what),
+def _kept_logs(kept, inoutfit):
+    return [_kept_log(mid, w, hs) for (mid, w), hs in kept.items()] \
+        + [_kept_log(mid, w, hs, 'outfit') for (mid, w), hs in inoutfit.items()]
+
+
+def _kept_log(mid, w, hs, what=None):
+    what = what or ('carried' if BY_ID[mid]['kind'] == 'guns' else 'worn')
+    return {'what': 'completion', 'label': 'Stuck mission fix: %s (%s), kept: %s' % (BY_ID[mid]['title'], items.NAME[w], 'in a saved outfit' if what == 'outfit' else what),
             'from': '', 'to': 0, 'character': w, 'mission': mid, 'kept': what, 'items': sorted(_name(h) for h in hs)}

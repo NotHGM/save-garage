@@ -9873,7 +9873,6 @@
 "Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage не удалось сохранить список убранных сохранений в папке этой загрузки. Ничего не изменилось.",
 "You get it later in the story, from this mission:": "Ты получишь это позже по сюжету, в этой миссии:",
 "You get them later in the story, from these missions:": "Ты получишь их позже по сюжету, в этих миссиях:",
-"Stuck at a clothes shop step that isn’t listed here, such as buying an outfit at Nola in Watch It (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "Застрял на шаге в магазине одежды, которого здесь нет, например на покупке наряда в Nola в Watch It (Глава {0})? Save Garage пока не знает, какую одежду эти магазины продают для миссии, поэтому не может показать её здесь или пропустить её в Открыть всю одежду для обоих.",
 "Remove owned clothing takes out clothes that were added, so the shop has something to sell again. The clothes the story gives stay. Then play the mission again from its start.": "Убрать имеющуюся одежду убирает добавленную одежду, и у магазина снова есть что продать. Одежда, которую даёт сюжет, остаётся. Затем пройди миссию заново с её начала.",
 "Open Remove owned clothing": "Открыть Убрать имеющуюся одежду",
 "Xbox saves need Save Garage on Windows (it uses the Xbox app).": "Для сохранений Xbox нужен Save Garage на Windows (он работает через приложение Xbox).",
@@ -13721,5 +13720,12 @@
 "Any skin tone": "Любой тон кожи",
 "Light skin": "Светлая кожа",
 "Medium skin": "Кожа среднего тона",
-"Dark skin": "Тёмная кожа"
+"Dark skin": "Тёмная кожа",
+"This mission waits until you buy one of its outfits, but every piece of one is owned already.": "Эта миссия ждёт, пока ты купишь один из её нарядов, но все вещи одного из них уже есть.",
+"Takes out {0} of these clothes, so the shop has an outfit to sell again.": "Убирает {0} из этих вещей, чтобы в магазине снова был наряд на продажу.",
+"{0} of them stay: a saved outfit uses them.": "Остаётся {0}: эти вещи есть в сохранённом наряде.",
+"Give that saved outfit other clothes in the game, save, then download the save again.": "Поменяй вещи в этом сохранённом наряде в игре, сохранись, затем скачай сохранение снова.",
+"A shop has nothing left to buy in a mission": "В миссии в магазине больше нечего купить",
+"Stuck story missions takes the clothes or guns this mission sells out again, so the shop has something to sell.": "Застрявшие сюжетные миссии убирает одежду или оружие, которые продаёт эта миссия, чтобы магазину было что продать.",
+"Stuck at a clothes shop step that isn’t listed here, such as the one in Afternoon Delight (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "Застрял на шаге в магазине одежды, которого здесь нет, например в миссии Afternoon Delight (Глава {0})? Save Garage пока не знает, какую одежду эти магазины продают для миссии, поэтому не может показать её здесь или пропустить её в Открыть всю одежду для обоих."
 }

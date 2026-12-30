@@ -9873,7 +9873,6 @@
 "Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garageは、外したセーブデータの一覧をこのダウンロードのフォルダーに保存できませんでした。何も変わっていません。",
 "You get it later in the story, from this mission:": "ストーリーの後半、このミッションで手に入ります：",
 "You get them later in the story, from these missions:": "ストーリーの後半、これらのミッションで手に入ります：",
-"Stuck at a clothes shop step that isn’t listed here, such as buying an outfit at Nola in Watch It (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "ここに載っていない服屋のステップで進めなくなっていますか？たとえば Watch It（チャプター{0}）で Nola の服を買うステップです。Save Garage はそれらの店がミッションで売る服をまだ把握していないため、ここに載せることも、二人の服をすべてアンロックから外すこともできません。",
 "Remove owned clothing takes out clothes that were added, so the shop has something to sell again. The clothes the story gives stay. Then play the mission again from its start.": "所持している服を削除で追加した服を取り除くと、店にまた売る物ができます。ストーリーで渡される服は残ります。その後、ミッションを最初からやり直してください。",
 "Open Remove owned clothing": "所持している服を削除を開く",
 "Xbox saves need Save Garage on Windows (it uses the Xbox app).": "Xbox のセーブには Windows 版の Save Garage が必要です（Xbox アプリを使うため）。",
@@ -13721,5 +13720,12 @@
 "Any skin tone": "すべての肌の色",
 "Light skin": "明るい肌",
 "Medium skin": "中間の肌",
-"Dark skin": "暗い肌"
+"Dark skin": "暗い肌",
+"This mission waits until you buy one of its outfits, but every piece of one is owned already.": "このミッションは、指定の服装のどれかを買うまで進みませんが、そのうち1つは全部の服をすでに持っています。",
+"Takes out {0} of these clothes, so the shop has an outfit to sell again.": "これらの服のうち{0}着を取り除き、店が再び服装を売れるようにします。",
+"{0} of them stay: a saved outfit uses them.": "そのうち{0}個は残ります：保存した服装で使われています。",
+"Give that saved outfit other clothes in the game, save, then download the save again.": "ゲーム内でその保存した服装を別の服に変えてからセーブし、もう一度セーブデータをダウンロードしてください。",
+"A shop has nothing left to buy in a mission": "ミッションで店に買えるものが残っていない",
+"Stuck story missions takes the clothes or guns this mission sells out again, so the shop has something to sell.": "「進まないストーリーミッション」が、このミッションで売られる服や銃を取り除き、店が売れるようにします。",
+"Stuck at a clothes shop step that isn’t listed here, such as the one in Afternoon Delight (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "ここに載っていない服屋のステップで進めなくなっていますか？たとえば Afternoon Delight（チャプター{0}）のステップです。Save Garage はそれらの店がミッションで売る服をまだ把握していないため、ここに載せることも、二人の服をすべてアンロックから外すこともできません。"
 }

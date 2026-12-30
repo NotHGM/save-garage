@@ -9876,7 +9876,6 @@
 "Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage 无法在这次下载的文件夹中保存已移除存档的列表。没有任何更改。",
 "You get it later in the story, from this mission:": "你会在之后的剧情中从这个任务获得：",
 "You get them later in the story, from these missions:": "你会在之后的剧情中从这些任务获得：",
-"Stuck at a clothes shop step that isn’t listed here, such as buying an outfit at Nola in Watch It (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "卡在这里没有列出的服装店步骤上？例如在 Watch It（第 {0} 章）中去 Nola 买一套服装。Save Garage 还不知道这些商店在任务中卖哪些服装，所以无法在这里列出，也无法在为两人解锁全部服装时跳过它们。",
 "Remove owned clothing takes out clothes that were added, so the shop has something to sell again. The clothes the story gives stay. Then play the mission again from its start.": "移除已拥有的服装会拿走添加的服装，这样商店就又有东西可卖了。剧情给的服装会保留。然后从头重玩该任务。",
 "Open Remove owned clothing": "打开移除已拥有的服装",
 "Xbox saves need Save Garage on Windows (it uses the Xbox app).": "Xbox 存档需要在 Windows 上使用 Save Garage（它通过 Xbox 应用工作）。",
@@ -13724,5 +13723,12 @@
 "Any skin tone": "任何肤色",
 "Light skin": "浅肤色",
 "Medium skin": "中等肤色",
-"Dark skin": "深肤色"
+"Dark skin": "深肤色",
+"This mission waits until you buy one of its outfits, but every piece of one is owned already.": "此任务要等你买下其中一套服装，但有一套的所有单品你都已经拥有。",
+"Takes out {0} of these clothes, so the shop has an outfit to sell again.": "移除这些服装中的 {0} 件，让商店重新有一套可卖。",
+"{0} of them stay: a saved outfit uses them.": "其中 {0} 件保留：有一套已保存的服装在使用它们。",
+"Give that saved outfit other clothes in the game, save, then download the save again.": "请在游戏中给那套已保存的服装换上别的衣服，存档，然后重新下载存档。",
+"A shop has nothing left to buy in a mission": "任务中商店里没有东西可买",
+"Stuck story missions takes the clothes or guns this mission sells out again, so the shop has something to sell.": "“卡住的剧情任务”会把此任务出售的服装或枪械重新移除，让商店有东西可卖。",
+"Stuck at a clothes shop step that isn’t listed here, such as the one in Afternoon Delight (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "卡在这里没有列出的服装店步骤上？例如 Afternoon Delight（第 {0} 章）中的步骤。Save Garage 还不知道这些商店在任务中卖哪些服装，所以无法在这里列出，也无法在为两人解锁全部服装时跳过它们。"
 }

@@ -9873,7 +9873,6 @@
 "Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage nie mógł zachować listy usuniętych zapisów w folderze tego pobrania. Nic się nie zmieniło.",
 "You get it later in the story, from this mission:": "Dostaniesz to później w fabule, w tej misji:",
 "You get them later in the story, from these missions:": "Dostaniesz je później w fabule, w tych misjach:",
-"Stuck at a clothes shop step that isn’t listed here, such as buying an outfit at Nola in Watch It (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "Utknąłeś na kroku w sklepie z ubraniami, którego tu nie ma, na przykład przy kupnie stroju w Nola w Watch It (Rozdział {0})? Save Garage jeszcze nie wie, jakie ubrania te sklepy sprzedają w misji, więc nie może ich tu pokazać ani pominąć w Odblokuj wszystkie ubrania dla obojga.",
 "Remove owned clothing takes out clothes that were added, so the shop has something to sell again. The clothes the story gives stay. Then play the mission again from its start.": "Usuń posiadane ubrania wyjmuje dodane ubrania, więc sklep znów ma co sprzedać. Ubrania, które daje fabuła, zostają. Potem zagraj misję od jej początku.",
 "Open Remove owned clothing": "Otwórz Usuń posiadane ubrania",
 "Xbox saves need Save Garage on Windows (it uses the Xbox app).": "Zapisy z Xbox wymagają Save Garage na Windows (korzysta z aplikacji Xbox).",
@@ -13721,5 +13720,12 @@
 "Any skin tone": "Dowolny odcień skóry",
 "Light skin": "Jasna skóra",
 "Medium skin": "Średnia karnacja",
-"Dark skin": "Ciemna skóra"
+"Dark skin": "Ciemna skóra",
+"This mission waits until you buy one of its outfits, but every piece of one is owned already.": "Ta misja czeka, aż kupisz jeden z jej strojów, ale wszystkie części jednego z nich są już w posiadaniu.",
+"Takes out {0} of these clothes, so the shop has an outfit to sell again.": "Wyjmuje {0} z tych ubrań, żeby sklep znowu miał strój do sprzedania.",
+"{0} of them stay: a saved outfit uses them.": "Zostaje {0} z nich: używa ich zapisany strój.",
+"Give that saved outfit other clothes in the game, save, then download the save again.": "Zmień w grze ubrania w tym zapisanym stroju, zapisz, a potem pobierz zapis ponownie.",
+"A shop has nothing left to buy in a mission": "W misji w sklepie nie ma już nic do kupienia",
+"Stuck story missions takes the clothes or guns this mission sells out again, so the shop has something to sell.": "Zablokowane misje fabularne wyjmuje ubrania lub broń, które ta misja sprzedaje, żeby sklep miał co sprzedać.",
+"Stuck at a clothes shop step that isn’t listed here, such as the one in Afternoon Delight (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "Utknąłeś na kroku w sklepie z ubraniami, którego tu nie ma, na przykład w misji Afternoon Delight (Rozdział {0})? Save Garage jeszcze nie wie, jakie ubrania te sklepy sprzedają w misji, więc nie może ich tu pokazać ani pominąć w Odblokuj wszystkie ubrania dla obojga."
 }

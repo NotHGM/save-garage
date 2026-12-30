@@ -9873,7 +9873,6 @@
 "Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage, kaldırılan kayıtların listesini bu indirmenin klasöründe tutamadı. Hiçbir şey değişmedi.",
 "You get it later in the story, from this mission:": "Bunu hikâyede daha sonra, şu görevde alırsınız:",
 "You get them later in the story, from these missions:": "Bunları hikâyede daha sonra, şu görevlerde alırsınız:",
-"Stuck at a clothes shop step that isn’t listed here, such as buying an outfit at Nola in Watch It (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "Burada listelenmeyen bir giyim mağazası adımında mı takıldınız, örneğin Watch It’te (Bölüm {0}) Nola’dan kıyafet almak gibi? Save Garage bu mağazaların görev için hangi giysileri sattığını henüz bilmiyor, bu yüzden onları listeleyemez ve Her iki karakter için tüm giysilerin kilidini aç dışında bırakamaz.",
 "Remove owned clothing takes out clothes that were added, so the shop has something to sell again. The clothes the story gives stay. Then play the mission again from its start.": "Sahip olunan giysileri kaldır, eklenen giysileri çıkarır; böylece mağazanın yine satacak bir şeyi olur. Hikâyenin verdiği giysiler kalır. Sonra görevi başından yeniden oynayın.",
 "Open Remove owned clothing": "Sahip olunan giysileri kaldır’ı aç",
 "Xbox saves need Save Garage on Windows (it uses the Xbox app).": "Xbox kayıtları için Windows’ta Save Garage gerekir (Xbox uygulamasını kullanır).",
@@ -13721,5 +13720,12 @@
 "Any skin tone": "Tüm ten renkleri",
 "Light skin": "Açık ten",
 "Medium skin": "Orta ten",
-"Dark skin": "Koyu ten"
+"Dark skin": "Koyu ten",
+"This mission waits until you buy one of its outfits, but every piece of one is owned already.": "Bu görev, kıyafetlerinden birini satın almanızı bekler, ancak birinin tüm parçalarına zaten sahipsiniz.",
+"Takes out {0} of these clothes, so the shop has an outfit to sell again.": "Bu giysilerden {0} tanesini çıkarır; böylece mağazada yeniden satılacak bir kıyafet olur.",
+"{0} of them stay: a saved outfit uses them.": "Bunlardan {0} tanesi kalır: kayıtlı bir kıyafet onları kullanıyor.",
+"Give that saved outfit other clothes in the game, save, then download the save again.": "Oyunda o kayıtlı kıyafete başka giysiler verin, kaydedin, sonra kaydı yeniden indirin.",
+"A shop has nothing left to buy in a mission": "Bir görevde mağazada satın alınacak bir şey kalmadı",
+"Stuck story missions takes the clothes or guns this mission sells out again, so the shop has something to sell.": "Takılan hikâye görevleri, bu görevin sattığı giysileri veya silahları yeniden çıkarır; böylece mağazanın satacak bir şeyi olur.",
+"Stuck at a clothes shop step that isn’t listed here, such as the one in Afternoon Delight (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "Burada listelenmeyen bir giyim mağazası adımında mı takıldınız, örneğin Afternoon Delight’taki (Bölüm {0}) gibi? Save Garage bu mağazaların görev için hangi giysileri sattığını henüz bilmiyor, bu yüzden onları listeleyemez ve Her iki karakter için tüm giysilerin kilidini aç dışında bırakamaz."
 }

@@ -9893,7 +9893,6 @@
 "Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage không thể giữ danh sách các bản lưu đã xóa trong thư mục tải xuống này. Không có gì thay đổi.",
 "You get it later in the story, from this mission:": "Bạn sẽ nhận được nó sau trong câu chuyện, từ nhiệm vụ này:",
 "You get them later in the story, from these missions:": "Bạn sẽ nhận được chúng sau này trong câu chuyện, từ những nhiệm vụ sau:",
-"Stuck at a clothes shop step that isn’t listed here, such as buying an outfit at Nola in Watch It (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "Bạn bị kẹt ở bước cửa hàng quần áo không được liệt kê ở đây, chẳng hạn như mua một bộ trang phục tại Nola trong Watch It (Chương {0})? Save Garage vẫn chưa biết những cửa hàng đó bán quần áo nào cho nhiệm vụ nên không thể liệt kê chúng hoặc loại chúng ra khỏi Mở khóa tất cả quần áo cho cả hai.",
 "Remove owned clothing takes out clothes that were added, so the shop has something to sell again. The clothes the story gives stay. Then play the mission again from its start.": "Loại bỏ quần áo đã sở hữu, lấy ra quần áo đã được thêm vào, để cửa hàng có thứ gì đó để bán lại. Bộ quần áo mà câu chuyện để lại. Sau đó chơi lại nhiệm vụ từ đầu.",
 "Open Remove owned clothing": "Mở Xóa quần áo đã sở hữu",
 "Xbox saves need Save Garage on Windows (it uses the Xbox app).": "Để mở bản lưu Xbox, hãy dùng Save Garage trên Windows vì tính năng này cần ứng dụng Xbox.",
@@ -13721,5 +13720,12 @@
 "Any skin tone": "Mọi màu da",
 "Light skin": "Da sáng",
 "Medium skin": "Da trung bình",
-"Dark skin": "Da tối"
+"Dark skin": "Da tối",
+"This mission waits until you buy one of its outfits, but every piece of one is owned already.": "Nhiệm vụ này chờ bạn mua một trong các bộ trang phục của nó, nhưng bạn đã có đủ mọi món của một bộ.",
+"Takes out {0} of these clothes, so the shop has an outfit to sell again.": "Lấy ra {0} món trong số quần áo này, để cửa hàng lại có trang phục để bán.",
+"{0} of them stay: a saved outfit uses them.": "{0} món trong số đó vẫn còn: một bộ trang phục đã lưu đang dùng chúng.",
+"Give that saved outfit other clothes in the game, save, then download the save again.": "Hãy đổi quần áo khác cho bộ trang phục đã lưu đó trong game, lưu lại, sau đó tải lại file save về.",
+"A shop has nothing left to buy in a mission": "Trong một nhiệm vụ, cửa hàng không còn gì để mua",
+"Stuck story missions takes the clothes or guns this mission sells out again, so the shop has something to sell.": "Nhiệm vụ câu chuyện bị mắc kẹt lấy quần áo hoặc súng mà nhiệm vụ này bán ra lại, để cửa hàng có thứ để bán.",
+"Stuck at a clothes shop step that isn’t listed here, such as the one in Afternoon Delight (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "Bạn bị kẹt ở bước cửa hàng quần áo không được liệt kê ở đây, chẳng hạn như bước trong Afternoon Delight (Chương {0})? Save Garage vẫn chưa biết những cửa hàng đó bán quần áo nào cho nhiệm vụ nên không thể liệt kê chúng hoặc loại chúng ra khỏi Mở khóa tất cả quần áo cho cả hai."
 }

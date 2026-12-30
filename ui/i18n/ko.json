@@ -9873,7 +9873,6 @@
 "Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage가 뺀 세이브 목록을 이 다운로드의 폴더에 보관하지 못했어요. 아무것도 바뀌지 않았어요.",
 "You get it later in the story, from this mission:": "스토리 후반에 이 미션에서 받아요:",
 "You get them later in the story, from these missions:": "스토리 후반에 이 미션들에서 받아요:",
-"Stuck at a clothes shop step that isn’t listed here, such as buying an outfit at Nola in Watch It (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "여기에 없는 옷 가게 단계에서 막혔나요? 예를 들어 Watch It(챕터 {0})에서 Nola 옷을 사는 단계요. Save Garage는 그 가게들이 미션에서 파는 옷을 아직 몰라서, 여기에 표시하거나 두 사람의 모든 의류 잠금 해제에서 뺄 수 없어요.",
 "Remove owned clothing takes out clothes that were added, so the shop has something to sell again. The clothes the story gives stay. Then play the mission again from its start.": "보유한 옷 제거로 추가된 옷을 빼면 가게에 다시 팔 물건이 생겨요. 스토리가 주는 옷은 남아요. 그런 다음 미션을 처음부터 다시 플레이하세요.",
 "Open Remove owned clothing": "보유한 옷 제거 열기",
 "Xbox saves need Save Garage on Windows (it uses the Xbox app).": "Xbox 세이브에는 Windows용 Save Garage가 필요해요(Xbox 앱을 사용해요).",
@@ -13721,5 +13720,12 @@
 "Any skin tone": "모든 피부색",
 "Light skin": "밝은 피부",
 "Medium skin": "중간 피부",
-"Dark skin": "어두운 피부"
+"Dark skin": "어두운 피부",
+"This mission waits until you buy one of its outfits, but every piece of one is owned already.": "이 미션은 정해진 의상 중 하나를 살 때까지 기다리는데, 그중 하나의 옷을 이미 모두 가지고 있어요.",
+"Takes out {0} of these clothes, so the shop has an outfit to sell again.": "이 옷 중 {0}개를 빼내서, 가게에 다시 팔 의상이 생기게 합니다.",
+"{0} of them stay: a saved outfit uses them.": "그중 {0}개는 남습니다: 저장된 의상에서 쓰고 있어요.",
+"Give that saved outfit other clothes in the game, save, then download the save again.": "게임에서 그 저장된 의상을 다른 옷으로 바꾸고 저장한 다음, 세이브를 다시 다운로드하세요.",
+"A shop has nothing left to buy in a mission": "미션에서 가게에 살 것이 남아 있지 않음",
+"Stuck story missions takes the clothes or guns this mission sells out again, so the shop has something to sell.": "진행이 막힌 스토리 미션이 이 미션에서 파는 옷이나 총을 다시 빼내서, 가게에 팔 것이 생기게 합니다.",
+"Stuck at a clothes shop step that isn’t listed here, such as the one in Afternoon Delight (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "여기에 없는 옷 가게 단계에서 막혔나요? 예를 들어 Afternoon Delight(챕터 {0})의 단계요. Save Garage는 그 가게들이 미션에서 파는 옷을 아직 몰라서, 여기에 표시하거나 두 사람의 모든 의류 잠금 해제에서 뺄 수 없어요."
 }

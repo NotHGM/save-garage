@@ -15317,7 +15317,7 @@
   }
   // 1.61.0 (storyblock.py SHOP STEPS; Discord, echtluca: stuck in Chapter 2 at a clothes store step after unlocking all
   // clothes): the missions this save hasn't finished whose step has the player buy clothes at a shop Save Garage has no
-  // item list for (Afternoon Delight, Watch It). Nothing can be left out for them, so the page says so before a bulk
+  // item list for (Afternoon Delight; Watch It is listed since 1.71.0). Nothing can be left out for them, so the page says so before a bulk
   // clothing add (sbShopNote) and after one (sbShopToast). Said only when the save's progress shows them not finished
   const sbShops = file => (sbOf(file)?.known ? sbOf(file).shopSteps || [] : []).filter(m => !m.done);
   function sbShopNote(file, button) {
@@ -31329,7 +31329,8 @@
   // storyblock.py A GARMENT MARKED GIVEN; Discord, .stype) one whose garments nobody owns but the save still marks given
   const sbStuck = C => (C?.known ? C.missions || [] : []).filter(m => !m.done && ['lucia', 'jason'].some(w => m.owned?.[w]?.length || m.marked?.[w]?.length));
   const SB_WHAT = {guns: n => `Takes out ${nf.format(n)} of the guns this mission sells, each with its kits and parts, so the shop has one to sell again.`,
-                   clothing: n => `Takes out ${nf.format(n)} of the clothes the story gives or sells for this mission, so the game can hand them out again.`};
+                   clothing: n => `Takes out ${nf.format(n)} of the clothes the story gives or sells for this mission, so the game can hand them out again.`,
+                   outfits: n => `This mission waits until you buy one of its outfits, but every piece of one is owned already. Takes out ${nf.format(n)} of these clothes, so the shop has an outfit to sell again.`};   // 1.71.0 (#358, Watch It at Nola)
   function storyBlockFix(s) {
     const C = S.comp[s.file].storyBlock;
     if (!C) return '<p class="note">This part of the save can’t be read yet.</p>';
@@ -31338,15 +31339,18 @@
     const who = w => w === 'jason' ? 'Jason' : 'Lucia';
     const card = m => {
       const owned = ['lucia', 'jason'].flatMap(w => (m.owned[w] || []).map(o => ({...o, w})));
-      const take = owned.filter(o => !o.worn && !o.carried), keep = owned.filter(o => o.worn || o.carried);
+      const take = owned.filter(o => !o.worn && !o.carried && !o.outfit), keep = owned.filter(o => o.worn || o.carried);
+      const inFit = owned.filter(o => o.outfit && !o.worn);
       const marked = ['lucia', 'jason'].flatMap(w => (m.marked?.[w] || []).map(o => ({...o, w}))), fix = take.length + marked.length;
       const list = xs => `<ul class="note" data-no-i18n>${xs.map(o => `<li>${esc(`${who(o.w)}: ${o.name}`)}</li>`).join('')}</ul>`;
       const body = (fix ? `<label class="toggle"><input type="checkbox" role="switch" data-act="sb-pick" data-mission="${esc(m.id)}" ${picked.has(m.id) ? 'checked' : ''}><span class="track" aria-hidden="true"></span> ${take.length ? 'Remove them' : 'Fix it'}</label>
-          ${take.length ? `<span class="note">${esc(SB_WHAT[m.kind === 'guns' ? 'guns' : 'clothing'](take.length))}</span>` : ''}
+          ${take.length ? `<span class="note">${esc(SB_WHAT[m.outfits ? 'outfits' : m.kind === 'guns' ? 'guns' : 'clothing'](take.length))}</span>` : ''}
           ${marked.length ? `<span class="note">${esc(`Marks ${nf.format(marked.length)} of this mission’s clothes as not given yet. Nobody owns them, but the save still says the story gave them out, as it does after they were removed.`)}</span>` : ''}
           <details class="sb-details"><summary>Show details</summary>${list([...take, ...marked])}</details>` : '')
         + (keep.length ? cp3Problem(esc(`${nf.format(keep.length)} of them stay: they are being worn or carried.`),
             esc('Take them off or put them away in the game, save, then download the save again.')) + list(keep) : '')
+        + (inFit.length ? cp3Problem(esc(`${nf.format(inFit.length)} of them stay: a saved outfit uses them.`),
+            esc('Give that saved outfit other clothes in the game, save, then download the save again.')) + list(inFit) : '')
         + (picked.has(m.id) ? (take.length ? '<span class="note">Will be removed. Save edits to apply it. Then play the mission again from its start.</span>'
             : '<span class="note">Will be marked not given yet. Save edits to apply it. Then play the mission again from its start.</span>') : '');
       return `<div class="field"><div class="name"><span data-no-i18n>${esc(m.title)}</span>${fix ? ` ${riskTag('experimental')}` : ''}<span class="help">${esc(`Chapter ${m.chapter}, not finished in this save.`)}</span></div>
@@ -31362,10 +31366,10 @@
         <div class="fields">${unread}${list.length ? list.map(card).join('') : '<p class="note">No story mission this save hasn’t finished has its items owned already.</p>'}${sbNotListed(s.file)}</div></div>`;
   }
   // 1.61.0 (artthebum: a Chapter 2 mission stuck after every garment was added; .baby.boy: a mission that wants a new top
-  // and trousers; #358: Watch It's "Buy one of the outfits" at Nola): a mission whose shop step sells clothes Save Garage
-  // has no item list for can't be listed above. Remove owned clothing takes bought clothes out (not the story's), so
-  // the shop has something to sell again
-  const sbNotListed = file => `<div class="callout info sb-notlisted" role="note">${sbShops(file).length ? `<p><span>${esc('Not finished yet in this save, with a step that has you buy clothes at a shop:')}</span> <span data-no-i18n>${esc(sbShops(file).map(m => m.title).join(', '))}</span></p>` : ''}<p>${esc('Stuck at a clothes shop step that isn’t listed here, such as buying an outfit at Nola in Watch It (Chapter 4)? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.')}</p>
+  // and trousers): a mission whose shop step sells clothes Save Garage has no item list for can't be listed above (since
+  // 1.71.0 only Afternoon Delight). Remove owned clothing takes bought clothes out (not the story's), so the shop has
+  // something to sell again
+  const sbNotListed = file => `<div class="callout info sb-notlisted" role="note">${sbShops(file).length ? `<p><span>${esc('Not finished yet in this save, with a step that has you buy clothes at a shop:')}</span> <span data-no-i18n>${esc(sbShops(file).map(m => m.title).join(', '))}</span></p>` : ''}<p>${esc('Stuck at a clothes shop step that isn’t listed here, such as the one in Afternoon Delight (Chapter 2)? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.')}</p>
       <p>${esc('Remove owned clothing takes out clothes that were added, so the shop has something to sell again. The clothes the story gives stay. Then play the mission again from its start.')}</p>
       <div class="row"><button type="button" class="btn small" data-act="sb-rmclothes">${ic('arrow-right', true)}Open Remove owned clothing</button></div></div>`;
 
@@ -35451,7 +35455,7 @@
     ['More map controls and how to use the map', [W_EDIT, 'Teleport'], 'teleport map view 2d 3d detailed top-down legend keyboard heights', {tab: 'teleport', open: 'tpMore', find: 'More map controls and how to use the map'}],
     ['All stats', [W_EDIT], 'every stat raw stats search', {tab: 'all'}],
     ['Save data', [W_EDIT], 'json raw save data inspect read-only', {tab: 'data'}],
-    ['Stuck story missions', [W_EDIT, W_COMP], 'stuck story mission wardrobe empty wont load only exit get changed change clothes chapter 5 bird in the hand giorgio penthouse training gear up gun shop nothing to buy', {tab: 'completion', open: 'compStoryBlock', find: 'Stuck story missions'}],
+    ['Stuck story missions', [W_EDIT, W_COMP], 'stuck story mission wardrobe empty wont load only exit get changed change clothes chapter 5 bird in the hand giorgio penthouse training gear up gun shop nothing to buy watch it nola buy one of the outfits unwanted attention', {tab: 'completion', open: 'compStoryBlock', find: 'Stuck story missions'}],
     ['Missions', [W_EDIT], 'story missions chapters chapter progress mission list done not played next up story percentage load menu', {tab: 'missions'}],
     ['Trophies', [W_EDIT], 'trophy trophies platinum awards', {tab: 'trophies'}],
     ['Profile awards', [W_EDIT, 'Trophies'], 'awards profile', {tab: 'trophies', find: 'Profile awards'}],
@@ -35482,6 +35486,7 @@
     ['My modded outfits turn into default clothes in the game', 'Your outfit slots shows which clothes miss their drawing data, and adds it.', {tab: 'wardrobe', wd: 'outfits', ofv: 'slots', find: 'Clothes the game may not show'}, 'xeno outfit fit doesnt load not loading default shorts shirt jumpsuit grey sweats clothes gone missing invisible npc outfit wont show custom outfit reset yellow box 23 items limit'],
     ['A mission wants clothes I own taken off', 'Remove owned clothing takes pieces back out of the wardrobe.', {tab: 'wardrobe', wd: 'tools', find: 'Remove owned clothing'}],
     ['The wardrobe in a story mission is empty or only shows Exit', 'Stuck story missions takes the mission’s own clothes out again, so the game can hand them out.', {tab: 'completion', open: 'compStoryBlock', find: 'Stuck story missions'}],
+    ['A shop has nothing left to buy in a mission', 'Stuck story missions takes the clothes or guns this mission sells out again, so the shop has something to sell.', {tab: 'completion', open: 'compStoryBlock', find: 'Stuck story missions'}, 'watch it nola outfit buy one of the outfits chapter 4 unwanted attention gun store big shots gear up longarm sold out owned stuck cant buy'],
     ['The wardrobe or a weapon finish looks broken', 'The wardrobe shows a repair here when it finds a problem it can fix.', {tab: 'wardrobe', wd: 'clothing'}],
     ['Money I added can’t be spent', 'Make the bank money spendable, or fix the BuckMe limit.', {tab: 'money', find: 'Bank account'}],
     ['A gang hideout won’t complete', 'Remove the hideout watches it still waits for.', {tab: 'completion', find: 'Gang hideout watches'}],
