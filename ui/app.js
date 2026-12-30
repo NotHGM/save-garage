@@ -22858,6 +22858,185 @@
     try { await navigator.clipboard.writeText(cars.map(v => gaSheetText(s, v)).join('\n\n')); toast(T('Copied.'), 'ok'); }
     catch { toast(T('Couldn’t copy it. Allow this page to use the clipboard and try again.'), 'error'); }
   }
+  // ---- COLOURS OF SPECIAL VEHICLES. A window with every version of Edition & Special, its picture and its colours by name, to
+  // put on the vehicle being edited: all of its body paint, its rim colours, its wrap, or one colour in one place. The paint
+  // words are the same on every car (ST_PAINT_LAY: a colour has the same place in every layer's list), so a colour is staged
+  // by stLightPick as if picked in its list. A wrap is a livery part: on its own model it is the Mod shop's livery pick, on
+  // another model a part of another car. What the game shows of it there isn't known. EXPERIMENTAL, like the lists it fills
+  const GC = {dlg: null, back: '', q: '', set: '', sel: '', to: '', msg: '', undo: null};
+  const GC_SETS = [['', 'All'], ['wrap', 'With a wrap'], ['pearl', 'Pearl and flake paint'], ['model', 'This model']];
+  const gcHexes = x => String(x || '').match(/.{8}/g) || [];
+  // a version's picture, {src, big}: the photo from a PS5, else the render of its 3D model; or null
+  function gcPic(so) {
+    if (so.image) return {src: `art/standouts/${so.image}`, big: `art/standouts/${so.image}`};
+    const key = gaCarKey(null, so), dir = key && S.models3d.manifest.carpics.dir;
+    return key ? {src: `${dir}${key}-320.webp`, big: `${dir}${key}-640.webp`} : null;
+  }
+  const gcLays = pre => (pre === 'p' ? ST_PAINT_LAY : ST_RIM_LAY);
+  // {lay: {pP: {c, f, s: [word, name, 'rrggbb']}}, wrap: [livery words]} of a version
+  function gcOf(so) {
+    if (so._gc) return so._gc;
+    const lay = {};
+    for (const h of gcHexes(so.mmParts)) {
+      const w = parseInt(h, 16) >>> 0, k = stLightKind(w);
+      if (!k || !/^[pr].[cfs]$/.test(k) || lay[k.slice(0, 2)]?.[k[2]]) continue;
+      const o = stLightOpts(k).find(x => (x[0] >>> 0) === w);
+      if (o) (lay[k.slice(0, 2)] ||= {})[k[2]] = o;
+    }
+    return (so._gc = {lay, wrap: so.wrap || []});
+  }
+  // the word of kind `to` for an option of kind `from`: the same place in the list between paint layers, else (paint to rim
+  // and back) the same name, else the same colour. null: that list has no such option
+  function gcWord(o, from, to) {
+    if (from === to) return o[0] >>> 0;
+    const a = stLightOpts(from), b = stLightOpts(to);
+    const hit = from[0] === 'p' && to[0] === 'p' ? b[a.indexOf(o)] : (o[1] && b.find(x => x[1] === o[1])) || (o[2] && b.find(x => x[2] === o[2]));
+    return hit ? hit[0] >>> 0 : null;
+  }
+  // a version's colours, the layers that look the same as one: [{at: ['pP', 'pS'], c, f, s}]
+  function gcColours(so) {
+    const out = [], G = gcOf(so);
+    for (const pre of 'pr') for (const [l] of gcLays(pre)) {
+      const x = G.lay[pre + l], id = x?.c && [pre, x.c[1] || x.c[2], x.f?.[1], x.s?.[2]].join('|');
+      if (!id) continue;
+      const had = out.find(y => y.id === id);
+      if (had) had.at.push(pre + l); else out.push({id, at: [pre + l], ...x});
+    }
+    return out;
+  }
+  const gcName = o => (o[1] ? stOptT(o[1]) : '#' + String(o[2] || '').toUpperCase());
+  const gcLayName = at => T(gcLays(at[0]).find(x => x[0] === at[1])?.[1] || '');
+  const gcKey = so => `${so.model}:${so.preset}`;
+  // the places of the vehicle a colour can go: the layers its record has
+  function gcPlaces(s, car) {
+    const have = new Set((stLightM(s, car)?.words || []).map(w => stLightKind(w)).filter(Boolean).map(k => k.slice(0, 2)));
+    return ['p', 'r'].flatMap(pre => gcLays(pre).map(([l]) => pre + l)).filter(at => have.has(at));
+  }
+  function gcList(s, car) {
+    const X = gaIndex(S.garage[s.file]), q = GC.q.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    const text = so => (so._gcText ||= [so.name, X.byId.get(so.model)?.label, ...gcColours(so).flatMap(c => [c.c[1], gcName(c.c), c.f && stOptT(c.f[1])])].filter(Boolean).join(' ').toLowerCase());
+    const pearl = so => Object.entries(gcOf(so).lay).some(([k, x]) => k[0] === 'p' && /pearl|flake/i.test(x.f?.[1] || ''));
+    return [...X.standouts.values()].filter(so => (GC.set !== 'wrap' || gcOf(so).wrap.length) && (GC.set !== 'model' || so.model === car.model) && (GC.set !== 'pearl' || pearl(so)) && q.every(w => text(so).includes(w)))
+      .sort((a, b) => a.name.localeCompare(b.name, undefined, {numeric: true}));
+  }
+  const gcSw = c => `<i class="gc-sw" style="background:linear-gradient(135deg, #${esc(mmHex(c.c[2]) || '808080')} 45%, #${esc(mmHex(c.s?.[2]) || mmHex(c.c[2]) || '808080')})" aria-hidden="true"></i>`;
+  function gcCards(s, car) {
+    const X = gaIndex(S.garage[s.file]);
+    const card = so => { const pic = gcPic(so), on = gcKey(so) === GC.sel;
+      return `<button type="button" class="gc-card${on ? ' is-on' : ''}" data-act="ga-col-sel" data-id="${esc(gcKey(so))}" aria-pressed="${on}"><span class="gc-pic">${pic ? `<img src="${esc(pic.src)}" alt="" loading="lazy" decoding="async">` : ic(gaIcon(X.byId.get(so.model)))}</span>
+        <b data-no-i18n>${esc(so.name)}</b><small data-no-i18n>${esc(X.byId.get(so.model)?.label || '')}</small><span class="gc-sws">${gcColours(so).filter(c => c.at[0][0] === 'p').map(gcSw).join('')}${gcOf(so).wrap.length ? `<span class="gc-tag">${esc(T('Wrap'))}</span>` : ''}</span></button>`; };
+    return gcList(s, car).map(card).join('') || `<p class="note">${esc(T('No vehicles match. Clear the search.'))}</p>`;
+  }
+  function gcSide(s, car) {
+    const X = gaIndex(S.garage[s.file]), so = X.standouts.get(GC.sel);
+    if (!so) return `<p class="note">${esc(T('Pick a vehicle to see its colours.'))}</p>`;
+    const G = gcOf(so), cs = gcColours(so), pic = gcPic(so), can = mmX() && pmWrites(s.file, car), M = stLightM(s, car), at = gcPlaces(s, car);
+    const has = pre => Object.keys(G.lay).some(k => k[0] === pre && at.includes(k)), dis = can ? '' : ' disabled', n = [has('p'), has('r'), G.wrap.length].filter(Boolean).length;
+    const all = (what, label, main) => `<button type="button" class="btn small${main ? ' primary' : ''}" data-act="ga-col-all" data-what="${what}"${dis}>${esc(T(label))}</button>`;
+    const isOn = (c, to) => !!M && 'cfs'.split('').every(k => { const w = c[k] ? gcWord(c[k], c.at[0] + k, to + k) : null; return w == null || stLightNow(s, car, M, to + k)?.w === w; });
+    const chip = (c, i, to) => { const on = isOn(c, to);
+      return `<button type="button" class="gc-chip${on ? ' is-on' : ''}${to === GC.to ? ' is-to' : ''}" data-act="ga-col-put" data-i="${i}" data-to="${to}" aria-pressed="${on}"${dis}>${on ? ic('check') : ''}${esc(gcLayName(to))}</button>`; };
+    const row = (c, i) => `<li class="gc-row"><div class="gc-what">${gcSw(c)}<span><b data-no-i18n>${esc(gcName(c.c))}</b><small data-no-i18n>${esc([c.f?.[1] ? stOptT(c.f[1]) : '', c.at.map(gcLayName).join(', ')].filter(Boolean).join(' · '))}</small></span></div>
+        <div class="gc-to" role="group" aria-label="${esc(`${T('Put on:')} ${gcName(c.c)}`)}"><span>${esc(T('Put on:'))}</span>${at.filter(to => gcWord(c.c, c.at[0] + 'c', to + 'c') != null).map(to => chip(c, i, to)).join('')}</div></li>`;
+    return `${pic ? `<img class="gc-big" src="${esc(pic.big)}" alt="">` : ''}<div><h3 data-no-i18n>${esc(so.name)}</h3><p class="note" data-no-i18n>${esc(X.byId.get(so.model)?.label || '')}</p></div>
+      ${can ? '' : `<p class="callout warn">${esc(T(mmX() ? 'This car’s parts can’t be changed here.' : MM_X_OFF))}</p>`}
+      ${n ? `<div class="row">${n > 1 ? all('all', 'Everything', true) : ''}${has('p') ? all('p', 'Body paint', n === 1) : ''}${has('r') ? all('r', 'Rim colours', n === 1) : ''}${G.wrap.length ? all('wrap', 'Wrap', n === 1) : ''}</div>` : ''}
+      ${G.wrap.length ? `<p class="note">${esc(T('This version has a wrap over its paint, so the paint alone won’t look like the picture.'))}${so.model !== car.model ? ` ${esc(T('The wrap was made for another model: on yours it can look stretched, show in part or not show at all.'))}` : ''}</p>` : ''}
+      ${cs.length ? `<h4>${esc(T('One colour at a time'))}</h4><ul class="gc-rows">${cs.map(row).join('')}</ul>` : `<p class="note">${esc(T('This version comes in its model’s own colours, so there is no paint to copy.'))}</p>`}`;
+  }
+  const gcFoot = () => `<p class="gc-msg" role="status">${esc(GC.msg || T('Not tested on a PS5, so keep a backup. Nothing is written until you save your edits.'))}</p>${GC.undo ? `<button type="button" class="btn small" data-act="ga-col-undo">${ic('restore')}${esc(T('Undo'))}</button>` : ''}<button type="button" class="btn small" data-act="ga-col-close">${esc(T('Close'))}</button>`;
+  function gcDraw(list = false) {
+    const s = slotOf(S.slot), car = s && geCar(), d = GC.dlg;
+    if (!d || !car) return;
+    const f = d.contains(document.activeElement) ? document.activeElement : null;
+    const had = f?.dataset.act ? `[data-act="${f.dataset.act}"]${['i', 'to', 'what'].filter(k => f.dataset[k] != null).map(k => `[data-${k}="${CSS.escape(f.dataset[k])}"]`).join('')}` : '';
+    const mark = (c, on) => { c.classList.toggle('is-on', on); c.setAttribute('aria-pressed', on); };
+    if (list) d.querySelector('.gc-list').innerHTML = gcCards(s, car);
+    else for (const c of d.querySelectorAll('.gc-card')) mark(c, c.dataset.id === GC.sel);
+    for (const c of d.querySelectorAll('[data-act="ga-col-set"]')) mark(c, c.dataset.set === GC.set);
+    d.querySelector('.gc-side').innerHTML = gcSide(s, car);
+    d.querySelector('.gc-foot').innerHTML = gcFoot();
+    if (had && !f.isConnected) (d.querySelector(had) || d.querySelector('[data-act="ga-col-close"]'))?.focus({preventScroll: true});
+  }
+  function gcOpen(b) {
+    const s = slotOf(S.slot), car = s && geCar(), k = b.dataset.k || '';
+    if (!car) { toast(T('This car’s parts can’t be changed here.'), 'warn'); return; }
+    GC.dlg?.close();
+    Object.assign(GC, {to: k.length === 3 ? k.slice(0, 2) : '', msg: '', undo: null, back: `[data-act="ga-col-open"][data-k="${k}"]`});
+    if (GC.set === 'model') GC.set = '';
+    const d = GC.dlg = document.createElement('dialog');
+    d.className = 'dialog gc'; d.setAttribute('aria-labelledby', 'gc-title');
+    d.innerHTML = `<div class="gc-box"><header><h2 id="gc-title">${esc(T('Colours of special vehicles'))}</h2><p class="note">${esc(T('Pick a vehicle, then put its paint on yours: all of it, or one colour at a time.'))} <b data-no-i18n>${esc(car.label)}</b></p>
+      <div class="gc-find"><span class="search">${ic('search')}<input type="search" data-gc-find value="${esc(GC.q)}" placeholder="${esc(T('Search by vehicle, version or colour'))}" aria-label="${esc(T('Search by vehicle, version or colour'))}" autocomplete="off" spellcheck="false"></span>
+      ${GC_SETS.map(([v, l]) => `<button type="button" class="ga-pill small" data-act="ga-col-set" data-set="${v}">${esc(T(l))}</button>`).join('')}</div></header>
+      <div class="gc-list"></div><div class="gc-side"></div><footer class="gc-foot"></footer></div>`;
+    d.addEventListener('close', () => { d.remove(); if (GC.dlg !== d) return; GC.dlg = null; GC.undo = null; main.querySelector(GC.back)?.focus({preventScroll: true}); });
+    d.addEventListener('click', e => { if (e.target === d) d.close(); });
+    d.addEventListener('input', e => { if (e.target.matches('[data-gc-find]')) { GC.q = e.target.value; gcDraw(true); d.querySelector('.gc-list').scrollTop = 0; } });
+    document.body.append(d); d.showModal(); gcDraw(true);
+    d.querySelector('.gc-card.is-on')?.scrollIntoView({block: 'center'}); d.querySelector('[data-gc-find]').focus();
+  }
+  // one colour of a version (x, from its place `from`) into the place `to`: its finish and highlight go with it
+  function gcPut(s, car, x, from, to) {
+    for (const k of 'cfs') { const w = x[k] ? gcWord(x[k], from + k, to + k) : null; if (w != null) stLightPick(s, car, to + k, w, true); }
+  }
+  const gcWraps = file => new Set((S.garage[file]?.standouts || []).flatMap(x => x.wrap || []));
+  // the wrap: the Mod shop's own livery pick when the model has it, else a part of another car, with the car's own livery out
+  function gcWrap(s, car, so) {
+    const w = gcOf(so).wrap[0], store = pmStore(s.file, car, true), sl = (geSlots(s.file, car.model) || []).find(x => x.slot === 'livery'), own = sl?.options || [];
+    if (!w) return;
+    const wraps = gcWraps(s.file);
+    for (const [k, e] of Object.entries(store)) {             // one livery: the one picked before goes, a saved one too
+      if (!e?.put) continue;
+      if (e.saved) { e.put = e.put.filter(x => !wraps.has(x) && !own.includes(x)); if (!e.put.length && !e.drop?.length && !e.rows?.length) delete store[k]; }
+      else if (e.slot === 'livery' || e.put.some(x => own.includes(x))) delete store[k];
+    }
+    pmDropEmpty(s.file, car);
+    if (own.includes(w)) {
+      const set = gePicks(s.file, car), now = 'livery' in set ? set.livery : car.kind === 'car' ? car.v.mods?.slots?.livery?.part : null;
+      if (now !== w) geSelect({dataset: {geSlot: 'livery'}, value: w});
+      return;
+    }
+    const g = gaDraft(s.file), set = car.kind === 'car' ? g.mods[car.v.key] : car.a?.mods, rec = stRecWords(car), ws = stWordSlot();
+    if (set) { delete set.livery; if (car.kind === 'car' && !Object.keys(set).length) delete g.mods[car.v.key]; }
+    delete geSwaps(s.file, car).livery;
+    if (!rec.includes(w)) pmStore(s.file, car, true)['mg:livery'] = {from: so.model, slot: 'livery', part: w, put: [w], drop: rec.filter(x => wraps.has(x) || own.includes(x) || ws.get(x) === 'livery'), mg: true, nodraw: true};
+    pmDropEmpty(s.file, car); gaTidy(s.file);
+  }
+  function gcAct(a, b) {
+    const s = slotOf(S.slot), d = GC.dlg;
+    if (a === 'ga-col-open') { gcOpen(b); return; }
+    if (a === 'ga-col-close') { d?.close(); return; }
+    if (a === 'ga-col-sel') { GC.sel = b.dataset.id; GC.msg = ''; gcDraw(); d.querySelector('.gc-side').scrollTop = 0; return; }
+    if (a === 'ga-col-set') { GC.set = b.dataset.set; gcDraw(true); d.querySelector('.gc-list').scrollTop = 0; return; }
+    const redraw = () => { if (ST.on) geRefresh(); else gaRender(); gcDraw(); };
+    if (a === 'ga-col-undo') {
+      const u = GC.undo;
+      if (u) { if (ST.hist[ST.hist.length - 1] === u.hist) ST.hist.pop(); stRestore(u.snap); }
+      GC.undo = null; GC.msg = T('Undone.'); redraw(); return;
+    }
+    const car = geCar(), so = gaIndex(S.garage[s.file]).standouts.get(GC.sel);
+    if (!car || !so || !mmX() || !pmWrites(s.file, car)) return;
+    const snap = stSnap(s.file, car), hist = ST.hqWay ? {...stSnapHq(s.file), pm: JSON.stringify(S.ga.ge.pm?.[car.id] || {}), car: car.id} : snap, at = gcPlaces(s, car);
+    let say;
+    if (a === 'ga-col-put') {
+      const c = gcColours(so)[Number(b.dataset.i)], to = b.dataset.to;
+      if (!c || !at.includes(to)) return;
+      gcPut(s, car, c, c.at[0], to); say = `${gcLayName(to)}: ${gcName(c.c)}`;
+    } else {
+      const what = b.dataset.what, on = x => what === 'all' || what === x;
+      for (const [k, x] of Object.entries(gcOf(so).lay)) if (on(k[0]) && at.includes(k)) gcPut(s, car, x, k, k);
+      if (on('wrap')) gcWrap(s, car, so);
+      say = `${so.name}: ${T({all: 'Everything', p: 'Body paint', r: 'Rim colours', wrap: 'Wrap'}[what])}`;
+    }
+    mmKeep(s.file, car);
+    if (stSame(snap, stSnap(s.file, car))) GC.msg = T('That is on your vehicle already.');
+    else {
+      if (ST.on) { ST.hist.push(hist); if (ST.hist.length > 100) ST.hist.shift(); ST.fut = []; }
+      GC.undo = {snap, hist}; GC.msg = `${T('Put on your vehicle:')} ${say}`;
+    }
+    redraw();
+  }
   // the studio: a parked car as in the Garage, a car being added with its picks, a model tried on with its picks
   function stStatsUi(s, car) {
     if (car.kind === 'car') return stSheetUi(s, car) + gaStatsCtl(s.file, car.v);
@@ -25565,7 +25744,7 @@
     const nameOf = w => (w == null ? none : stOptT((opts.find(o => o[0] === w) || stLightOpts(k).find(o => o[0] === w))?.[1] || (stDoorIs(k) ? 'As the model comes' : `#${(w >>> 0).toString(16).padStart(8, '0')}`)));
     const list = [[null, none, null], ...opts];
     return `<div class="st-ph"><button type="button" class="st-back" data-act="st-light" data-k="" aria-label="Back">${ic('chevron-right')}</button><h3>${esc(stPaintHead(row))}</h3><span class="st-ph-n">${nf.format(opts.length)}</span></div>
-      <p class="st-note">${esc(T(grp[1]))} ${esc(T('Pick the one that is on again to go back to what your save has.'))}</p>
+      <p class="st-note">${esc(T(grp[1]))} ${esc(T('Pick the one that is on again to go back to what your save has.'))}</p>${/^[pr].[cfs]$/.test(k) ? gcBtn(k) : ''}
       ${car.kind === 'car' ? `<div class="st-was"><span>${esc(T('In your save'))}: <b data-no-i18n>${esc(nameOf(saved))}</b></span></div>` : ''}
       ${pmWrites(s.file, car) ? '' : `<p class="st-note">${esc(T('Shown only: this car isn’t parked in a garage of this save, so its parts can’t be written.'))}</p>`}
       ${(() => {
@@ -25627,6 +25806,8 @@
   // c colour | f finish | s highlight
   const ST_PAINT_LAY = [['P', 'Primary'], ['S', 'Secondary'], ['T', 'Tertiary'], ['Q', 'Fourth'], ['V', 'Fifth']];
   const ST_PAINT_ROW = [['c', 'colour'], ['f', 'finish'], ['s', 'highlight colour']];
+  // opens the colours of special vehicles (gcOpen), for one place (k) or all of them
+  const gcBtn = (k = '') => `<button type="button" class="btn small gc-open" data-act="ga-col-open" data-k="${k}">${ic('sparkles')}<span>${esc(T('Copy from a special vehicle'))}</span></button>`;
   const ST_PAINT_GRP = ['Body paint', 'The paint as the save keeps it: every layer has a colour, a finish and a highlight colour, which is what a metallic paint reflects and what a pearl turns to at a glancing angle. Picking a colour also picks the highlight of the same name, the way the game pairs them; pick another highlight after it for a two-tone pearl.',
     ST_PAINT_LAY.flatMap(([l, n]) => ST_PAINT_ROW.map(([r, t]) => ['p' + l + r, `${n} ${t}`, n, t]))];
   const ST_RIM_LAY = [['1', 'Rim 1'], ['2', 'Rim 2'], ['3', 'Rim 3']];
@@ -25691,7 +25872,7 @@
       return `<button type="button" class="st-row st-layc${now?.pending ? ' is-changed' : now ? ' is-mod' : ''}" data-act="st-light" data-k="${k}"><small>${esc(T(cap))}</small><span class="st-row-v" data-no-i18n>${val}</span></button>`;
     };
     const rim = grp === ST_RIM_GRP, lays = rim ? ST_RIM_LAY : ST_PAINT_LAY, p = rim ? 'r' : 'p';
-    return `<h4 class="st-gh">${PM_BADGE} ${esc(T(grp[0]))} <span class="st-only">${esc(T('Experimental'))}</span></h4><p class="st-note">${esc(T(grp[1]))}</p>`
+    return `<h4 class="st-gh">${PM_BADGE} ${esc(T(grp[0]))} <span class="st-only">${esc(T('Experimental'))}</span></h4><p class="st-note">${esc(T(grp[1]))}</p>${gcBtn()}`
       + lays.map(([l, n]) => `<div class="st-lay"><span class="st-lay-n">${esc(T(n))}</span>${ST_PAINT_ROW.map(([r, t]) => cell(p + l + r, t)).join('')}</div>`).join('')
       + `<p class="st-note">${esc(T('Not set: the car wears what its model comes with. Every car in a real save has these colours, so Save Garage only swaps one for another. Still, keep a backup.'))}</p>`;
   }
@@ -37139,6 +37320,7 @@
         return;
       }
       if (a.startsWith('ga-sheet-')) { gaSheetAct(a, b); return; }
+      if (a.startsWith('ga-col-')) { gcAct(a, b); return; }
       if (a.startsWith('ga-tr-')) { gaTrunkAct(b); return; }
       if (a.startsWith('ga-pol-')) { gpAct(b); return; }
       if (a === 'ga-exp-goto') { const x = $('#ga-exp'); x?.scrollIntoView({block: 'center', behavior: motionOK() ? 'smooth' : 'auto'}); x?.focus({preventScroll: true}); return; }

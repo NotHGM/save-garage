@@ -12717,5 +12717,21 @@
 "Ready-made version of the game": "ゲームに用意された完成版",
 "Ordinary car": "通常の車",
 "Use Add to my garage: it goes to a free spot of a standard garage.": "「自分のガレージに追加」を使うと、標準ガレージの空きスペースに入ります。",
-"Turn on Experimental at the top of this tab to put one of these in this spot.": "このスペースに置くには、このタブの上部で実験的機能をオンにしてください。"
+"Turn on Experimental at the top of this tab to put one of these in this spot.": "このスペースに置くには、このタブの上部で実験的機能をオンにしてください。",
+"Copy from a special vehicle": "特別な車両からコピー",
+"Colours of special vehicles": "特別な車両のカラー",
+"Pick a vehicle, then put its paint on yours: all of it, or one colour at a time.": "車両を選んで、その塗装を自分の車両に適用します。まとめてでも、1色ずつでもできます。",
+"Pearl and flake paint": "パール・フレーク塗装",
+"This model": "このモデル",
+"Search by vehicle, version or colour": "車両、バージョン、色で検索",
+"Wrap": "ラッピング",
+"One colour at a time": "1色ずつ",
+"Put on:": "適用先:",
+"Pick a vehicle to see its colours.": "車両を選ぶと色が表示されます。",
+"This version has a wrap over its paint, so the paint alone won’t look like the picture.": "このバージョンは塗装の上にラッピングがあるため、塗装だけでは画像どおりになりません。",
+"The wrap was made for another model: on yours it can look stretched, show in part or not show at all.": "このラッピングは別のモデル用です。あなたの車両では引き伸ばされたり、一部だけ表示されたり、表示されないことがあります。",
+"This version comes in its model’s own colours, so there is no paint to copy.": "このバージョンはモデル本来の色なので、コピーできる塗装はありません。",
+"Not tested on a PS5, so keep a backup. Nothing is written until you save your edits.": "PS5では未検証です。バックアップを残してください。編集を保存するまで何も書き込まれません。",
+"That is on your vehicle already.": "すでにあなたの車両に適用されています。",
+"Put on your vehicle:": "あなたの車両に適用しました:"
 }

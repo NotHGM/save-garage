@@ -12717,5 +12717,21 @@
 "Ready-made version of the game": "遊戲內建的現成版本",
 "Ordinary car": "普通車輛",
 "Use Add to my garage: it goes to a free spot of a standard garage.": "請使用「加入我的車庫」：它會停進標準車庫的空位。",
-"Turn on Experimental at the top of this tab to put one of these in this spot.": "請在此頁頂端開啟實驗功能，才能把其中一輛放到這個車位。"
+"Turn on Experimental at the top of this tab to put one of these in this spot.": "請在此頁頂端開啟實驗功能，才能把其中一輛放到這個車位。",
+"Copy from a special vehicle": "從特殊載具複製",
+"Colours of special vehicles": "特殊載具的顏色",
+"Pick a vehicle, then put its paint on yours: all of it, or one colour at a time.": "選擇一輛載具，把它的塗裝用到你的載具上：可以全部套用，也可以逐一套用顏色。",
+"Pearl and flake paint": "珠光與亮片漆",
+"This model": "此車型",
+"Search by vehicle, version or colour": "依載具、版本或顏色搜尋",
+"Wrap": "貼膜",
+"One colour at a time": "逐一套用顏色",
+"Put on:": "用到：",
+"Pick a vehicle to see its colours.": "選擇一輛載具以查看其顏色。",
+"This version has a wrap over its paint, so the paint alone won’t look like the picture.": "此版本的車漆上還有一層貼膜，因此只有車漆時看起來不會和圖片一樣。",
+"The wrap was made for another model: on yours it can look stretched, show in part or not show at all.": "這張貼膜是為另一款車型製作的：在你的車上可能會被拉伸、只顯示一部分或完全不顯示。",
+"This version comes in its model’s own colours, so there is no paint to copy.": "此版本使用車型本身的顏色，因此沒有可複製的塗裝。",
+"Not tested on a PS5, so keep a backup. Nothing is written until you save your edits.": "未在 PS5 上測試，請保留備份。儲存編輯之前不會寫入任何內容。",
+"That is on your vehicle already.": "你的載具上已經是這樣了。",
+"Put on your vehicle:": "已用到你的載具："
 }

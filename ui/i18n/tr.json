@@ -12717,5 +12717,21 @@
 "Ready-made version of the game": "Oyunun hazır sürümü",
 "Ordinary car": "Sıradan araba",
 "Use Add to my garage: it goes to a free spot of a standard garage.": "Garajıma ekle’yi kullan: standart bir garajın boş yerine gider.",
-"Turn on Experimental at the top of this tab to put one of these in this spot.": "Bunlardan birini bu yere koymak için bu sekmenin üstünde Deneysel’i aç."
+"Turn on Experimental at the top of this tab to put one of these in this spot.": "Bunlardan birini bu yere koymak için bu sekmenin üstünde Deneysel’i aç.",
+"Copy from a special vehicle": "Özel bir araçtan kopyala",
+"Colours of special vehicles": "Özel araçların renkleri",
+"Pick a vehicle, then put its paint on yours: all of it, or one colour at a time.": "Bir araç seç ve boyasını kendi aracına uygula: hepsini birden ya da renk renk.",
+"Pearl and flake paint": "Sedefli ve pullu boya",
+"This model": "Bu model",
+"Search by vehicle, version or colour": "Araç, sürüm veya renge göre ara",
+"Wrap": "Kaplama",
+"One colour at a time": "Renk renk",
+"Put on:": "Uygula:",
+"Pick a vehicle to see its colours.": "Renklerini görmek için bir araç seç.",
+"This version has a wrap over its paint, so the paint alone won’t look like the picture.": "Bu sürümde boyanın üzerinde kaplama var, bu yüzden boya tek başına resimdeki gibi görünmez.",
+"The wrap was made for another model: on yours it can look stretched, show in part or not show at all.": "Kaplama başka bir model için yapılmış: seninkinde gerilmiş görünebilir, kısmen görünebilir ya da hiç görünmeyebilir.",
+"This version comes in its model’s own colours, so there is no paint to copy.": "Bu sürüm modelinin kendi renkleriyle gelir, kopyalanacak boya yok.",
+"Not tested on a PS5, so keep a backup. Nothing is written until you save your edits.": "PS5’te test edilmedi, yedeğini sakla. Düzenlemelerini kaydedene kadar hiçbir şey yazılmaz.",
+"That is on your vehicle already.": "Bu zaten aracında var.",
+"Put on your vehicle:": "Aracına uygulandı:"
 }

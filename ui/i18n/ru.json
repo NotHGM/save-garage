@@ -12717,5 +12717,21 @@
 "Ready-made version of the game": "Готовая версия из игры",
 "Ordinary car": "Обычная машина",
 "Use Add to my garage: it goes to a free spot of a standard garage.": "Используй «Добавить в мой гараж»: она встанет на свободное место обычного гаража.",
-"Turn on Experimental at the top of this tab to put one of these in this spot.": "Включи экспериментальный режим вверху этой вкладки, чтобы поставить одну из них на это место."
+"Turn on Experimental at the top of this tab to put one of these in this spot.": "Включи экспериментальный режим вверху этой вкладки, чтобы поставить одну из них на это место.",
+"Copy from a special vehicle": "Скопировать с особого транспорта",
+"Colours of special vehicles": "Цвета особого транспорта",
+"Pick a vehicle, then put its paint on yours: all of it, or one colour at a time.": "Выберите транспорт и перенесите его окраску на свой: целиком или по одному цвету.",
+"Pearl and flake paint": "Перламутр и краска с блёстками",
+"This model": "Эта модель",
+"Search by vehicle, version or colour": "Поиск по транспорту, версии или цвету",
+"Wrap": "Плёнка",
+"One colour at a time": "По одному цвету",
+"Put on:": "Нанести на:",
+"Pick a vehicle to see its colours.": "Выберите транспорт, чтобы увидеть его цвета.",
+"This version has a wrap over its paint, so the paint alone won’t look like the picture.": "У этой версии поверх краски наклеена плёнка, поэтому одна краска не будет выглядеть как на картинке.",
+"The wrap was made for another model: on yours it can look stretched, show in part or not show at all.": "Плёнка сделана для другой модели: на вашей она может растянуться, показаться частично или не показаться.",
+"This version comes in its model’s own colours, so there is no paint to copy.": "Эта версия окрашена в собственные цвета модели, копировать нечего.",
+"Not tested on a PS5, so keep a backup. Nothing is written until you save your edits.": "Не проверено на PS5, сохраните резервную копию. Ничего не записывается, пока вы не сохраните правки.",
+"That is on your vehicle already.": "Это уже есть на вашем транспорте.",
+"Put on your vehicle:": "Нанесено на ваш транспорт:"
 }
