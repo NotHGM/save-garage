@@ -362,7 +362,7 @@ class Page(unittest.TestCase):
         for s in NEW:
             self.assertIn("'%s'" % s, block, s)
         # the tail light tint beside the headlight tint, in the Lights group the Mod shop and the studio share
-        self.assertIn("['lights', 'Lights and flames', ['light_tint_front', 'light_tint_rear', 'lights_front', 'exhaust_vfx'], 'sparkles']",
+        self.assertIn("['lights', 'Lights and flames', ['light_tint_front', 'light_tint_rear', 'lights_front', 'lights_truckbed', 'lights_truckbed2', 'exhaust_vfx'], 'sparkles']",
                       block)
         self.assertIn("['bike', 'Bike parts', [", block)
         self.assertEqual(js.count("['rear', 'Exhaust and truck bed'], ['bike', 'Bike parts']]"), 2)   # both studio layouts

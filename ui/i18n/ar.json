@@ -13581,5 +13581,6 @@
 "Don’t delete the data folder in there. Your downloads and edited saves are in it.": "لا تحذف مجلد data الموجود هناك. ففيه تنزيلاتك وملفات الحفظ المعدّلة.",
 "Start Save Garage and do the last step again.": "شغّل Save Garage وأعد الخطوة الأخيرة.",
 "How do I take a custom hash off again?": "كيف أزيل قيمة تجزئة مخصّصة؟",
-"Not saved yet? Press Remove next to it under Custom hash. Already in your save? Put the character’s own look back in NPC swap. That takes off the whole look you added.": "لم تحفظ بعد؟ اضغط «إزالة» بجانبها ضمن «قيمة تجزئة مخصّصة». موجودة في ملف الحفظ؟ أعِد مظهر الشخصية الأصلي في «تبديل NPC». هذا يزيل المظهر الذي أضفته بالكامل."
+"Not saved yet? Press Remove next to it under Custom hash. Already in your save? Put the character’s own look back in NPC swap. That takes off the whole look you added.": "لم تحفظ بعد؟ اضغط «إزالة» بجانبها ضمن «قيمة تجزئة مخصّصة». موجودة في ملف الحفظ؟ أعِد مظهر الشخصية الأصلي في «تبديل NPC». هذا يزيل المظهر الذي أضفته بالكامل.",
+"Whip lights": "مصابيح السارية"
 }

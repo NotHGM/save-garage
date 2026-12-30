@@ -64,7 +64,7 @@ class TheThreadsCode(unittest.TestCase):
         slots = g._slot_words(mh, [int(x, 16) for x in car['words']])
         self.assertEqual(slots['livery'], [])                                     # no livery in it at all
         self.assertFalse(set(int(x, 16) for x in car['words']) & set(vs._livery_owners()))
-        self.assertEqual(vs.notes(car), [])
+        self.assertEqual([n['kind'] for n in vs.notes(car)], ['drive_own'])     # 1.71.0: the code is from before the drive was in one
 
     def test_an_import_writes_every_word_and_row(self):
         car = vs.decode(CODE)
@@ -105,7 +105,7 @@ class ShareWhatThePageShows(unittest.TestCase):
         step = next(e for e in log if e.get('step') == 'shared')
         back = vs.export(out, step['key'], parking=True)['car']
         self.assertEqual(back['words'], car['words'])
-        self.assertEqual([n['kind'] for n in vs.notes(car)], ['livery_other'])
+        self.assertEqual([n['kind'] for n in vs.notes(car)], ['livery_other', 'drive_own'])
 
     def test_no_edit_and_an_edit_of_another_car(self):
         saved = vs.export(self.b, KEY)

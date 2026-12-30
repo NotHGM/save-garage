@@ -13581,5 +13581,6 @@
 "Don’t delete the data folder in there. Your downloads and edited saves are in it.": "その中の data フォルダーは削除しないでください。ダウンロードと編集したセーブデータが入っています。",
 "Start Save Garage and do the last step again.": "Save Garage を起動して、最後の手順をもう一度行ってください。",
 "How do I take a custom hash off again?": "カスタムハッシュを外すには？",
-"Not saved yet? Press Remove next to it under Custom hash. Already in your save? Put the character’s own look back in NPC swap. That takes off the whole look you added.": "まだ保存していない場合は、「カスタムハッシュ」でその横の「外す」を押してください。すでにセーブに入っている場合は、NPCスワップでキャラクター本人の外観に戻してください。追加した外観がすべて外れます。"
+"Not saved yet? Press Remove next to it under Custom hash. Already in your save? Put the character’s own look back in NPC swap. That takes off the whole look you added.": "まだ保存していない場合は、「カスタムハッシュ」でその横の「外す」を押してください。すでにセーブに入っている場合は、NPCスワップでキャラクター本人の外観に戻してください。追加した外観がすべて外れます。",
+"Whip lights": "ホイップライト"
 }

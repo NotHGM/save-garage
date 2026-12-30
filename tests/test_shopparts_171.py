@@ -44,7 +44,7 @@ class ShopParts(unittest.TestCase):
             car = vs.decode(code)
             car = dict(car, words=car['words'][:50] + words + car['words'][50:])     # as the game wrote it
             self.assertEqual(vs.other_parts(car), ([], []))
-            self.assertEqual(vs.notes(car), [])
+            self.assertEqual([n for n in vs.notes(car) if n['kind'] != 'drive_own'], [])      # (how it drives is said since 1.71.0)
             back, step = imported(car)
             self.assertEqual(step['skipped'], [])
             self.assertEqual(back['words'], car['words'])                              # in place, nothing twice

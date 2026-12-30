@@ -215,6 +215,8 @@ def build(vehicles_path, manifest_path, catalogue_path, text_dir, pso_path):
         slot_names.setdefault(J(s), s)
     for s in MORE_SLOT_NAMES + ggm.NEW_SLOTS:
         slot_names.setdefault(J(s), s)
+    for s in ggm.NEW_171:                                 # the manifest gives a slot it can't name its hash as the name
+        slot_names[J(s)] = s
     word_name = {}
     for e in ents.values():
         if e['word'] and e['name'] and e['word'] not in DROP:

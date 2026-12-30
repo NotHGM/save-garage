@@ -111,7 +111,7 @@ class PoliceSultanLivery(unittest.TestCase):
         x = vs.export(police_sultan(), '00001001')
         p = vs.preview(car_save(), x['car'])
         self.assertIsNone(p['refused'])
-        self.assertEqual(p['notes'], [{'kind': 'livery_other', 'word': '%08x' % VCPD, 'name': 'Vice City Police',
+        self.assertEqual([n for n in p['notes'] if n['kind'] != 'drive_own'], [{'kind': 'livery_other', 'word': '%08x' % VCPD, 'name': 'Vice City Police',
                                        'from': ["'19 Buffalo"]}])
         self.assertIn('Livery', p['summary']['parts'])
 
@@ -123,7 +123,7 @@ class PoliceSultanLivery(unittest.TestCase):
         for w in (own, loose):
             car = {'model': '%08x' % SULTAN, 'preset': '00000000', 'name': ['00000000', '00000000'], 'plate': 'BOB  RU ',
                    'words': ['%08x' % x for x in base + [w]], 'rows': []}
-            self.assertEqual(vs.notes(car), [], '%08x' % w)
+            self.assertEqual([n for n in vs.notes(car) if n['kind'] != 'drive_own'], [], '%08x' % w)
         # the '19 Buffalo's own police livery on a '19 Buffalo: its own
         car = {'model': '%08x' % BUFFALO, 'words': ['%08x' % VCPD]}
         self.assertEqual(vs.notes(car), [])

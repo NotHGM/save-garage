@@ -45,6 +45,15 @@ LOOSE: per slot, the words of shared shop items (listed only in d7e2d44a) whose 
 record may hold in that slot without the model's own data naming them (a rim or livery bought from the shared list).
 garage.py uses them only to tell which slot a record's word is in (and ITEMS gives their items, to recognise the row).
 
+1.71.0 ADDITIONS (EXPERIMENTAL, not tested on a console; magistratus69_09385 on Discord wanted the "glow sticks" he saw on
+a Contender at the Thrillbilly Mud Club):
+  TRUCK BED LIGHTS (lights_truckbed), a SHOP slot: the shop's light bars and spotlights for a pickup's bed (category
+    326af18e, listed only in d7e2d44a but for the Sandking XT's two), on the models whose own data has the slot. Street
+    cars in game-written saves hold one in their record (a Caracara 4x4's 7f7484f0, a Kamacho's 0f25024d).
+  WHIP LIGHTS (lights_truckbed2): the lit poles in the corners of the bed. Two kits (WHIP), neither with a shop item, so
+    they are written as a configuration's part is, the word alone, which is how a game-written record holds 56a93d06
+    (record 0f260074 of the owner's saves). Offered on the models with a mount for them in the game's files (WHIP_MODELS):
+    three of them (the '86 Rancher, the Sandking XL and the Caracara 4x4) have a kit in their own configurations.
 1.60.0 ADDITIONS (EXPERIMENTAL, not tested on a PS5; dev_scratch/research/modfinds-160/README.md):
   TAIL LIGHT TINT (light_tint_rear): the rear lamps' tint, the headlight tint's twin. Its 14 words (REAR_TINT, the names
     found by the community: light_tint_rear_none, _black_10/30/50/70/90, _blue/_cyan/_green/_orange/_pink/_red/_yellow/
@@ -214,6 +223,9 @@ SLOTS = (
     ('bike_forks', 'Forks'),
     ('fuel_tank', 'Tank cap'),
     ('sprocket', 'Sprocket'),
+    # 1.71.0 (module notes, 1.71.0 ADDITIONS): a pickup's lights in the bed
+    ('lights_truckbed', 'Truck bed lights'),
+    ('lights_truckbed2', 'Whip lights'),
 )
 NEW_155 = ('wheel_rim_size', 'plate_front_rear', 'plate_base', 'plate_position', 'respray_ext_bumper_f', 'respray_ext_bumper_r',
            'respray_ext_bonnet', 'respray_ext_mirrors', 'respray_ext_trim1', 'respray_ext_roof', 'respray_ext_spoiler_body',
@@ -224,7 +236,13 @@ NEW_157 = ('bumper_f_canards', 'roof_scoops', 'sidesteps', 'induction', 'bonnet_
 NEW_160 = ('light_tint_rear', 'lights_front', 'bike_windshield', 'bike_fairing_front', 'bike_fairing_rear',
            'bike_mudguard_f', 'bike_mudguard_r', 'bike_handlebars', 'bike_handguards', 'bike_forks', 'fuel_tank',
            'sprocket')                                                                 # 1.60.0 (module notes)
-NEW_SLOTS = NEW_155 + NEW_157 + NEW_160
+NEW_171 = ('lights_truckbed', 'lights_truckbed2')                                      # 1.71.0 (module notes)
+NEW_SLOTS = NEW_155 + NEW_157 + NEW_160 + NEW_171
+# 1.71.0 WHIP LIGHTS (module notes): the two kits of the slot, and the models the game's files have a mount for them for
+# (<model>_whiplight_offr_mnt_01_x1 and _x2 in vehicles_cars_pickup.rpf)
+WHIP = ((0xb55c9762, 'One whip light'), (0x56a93d06, 'Two whip lights'))
+WHIP_MODELS = ('bison', 'bison900', 'bison1800', 'bison3800', 'bison4', 'caracara4x4', 'contender', 'dominatorbuggy',
+               'marshall', 'outlaw', 'rancher', 'reclaimer', 'reclaimerclassic', 'sandking_4dr', 'sandkingxt')
 # the slots with no 3D part of their own: a finish, a size, a tint, flames, a stage, a level, a boost, tyre lettering
 NOT_3D = tuple(s for s in NEW_155 if s not in ('plate_front_rear', 'plate_base', 'plate_position')) + \
     ('tyres_sidewall_sticker', 'light_tint_rear')
@@ -254,6 +272,8 @@ SHOP = {
     # 1.57.0 SHOP: hood catches, steering wheels, shifter heads, interior plaques and tyre lettering
     'bonnet_catches': 0x09bc18f8, 'steering': 0xe0ae768d, 'interior_shifter_head': 0x0d0e839e, 'plaques': 0xcbd37e6c,
     'tyres_sidewall_sticker': 0xb467df79,
+    # 1.71.0 SHOP: light bars and spotlights for a pickup's bed
+    'lights_truckbed': 0x326af18e,
 }
 ENGINE_CAT, RIM_CAT = 0x5dfaf8f2, 0x2f8805ac
 PERF = ('transmission', 'boost')                         # every road model with slots (module notes)
@@ -449,6 +469,10 @@ def build(vehicles_path, liveries_path, catalogue_path, text_dir):
     if set(rear_words) & set().union(*loose.values()) or set(rear_words) & set(by_word):
         raise SystemExit('a rear tint word is already a shop item or another slot\'s word')
     loose['light_tint_rear'] = set(rear_words)
+    whip_words = dict(WHIP)                               # 1.71.0 WHIP LIGHTS: both kits, on any model
+    if set(whip_words) & set().union(*loose.values()) or set(whip_words) & set(by_word):
+        raise SystemExit('a whip light is already a shop item or another slot\'s word')
+    loose['lights_truckbed2'] = set(whip_words)
     loose_all = {w: s for s, ws in loose.items() for w in ws}
     for m in models:
         name, v = m['name'], V[m['name']]
@@ -481,6 +505,8 @@ def build(vehicles_path, liveries_path, catalogue_path, text_dir):
         if (own_words | pg_rear) & set(rear_words) or name in SEEN_REAR:
             opts['light_tint_rear'] |= set(rear_words)
             stats['rear_tint_' + ('seen' if name in SEEN_REAR else 'own')] += 1
+        if name in WHIP_MODELS:                             # 1.71.0
+            opts['lights_truckbed2'] |= set(whip_words)
         # 1.57.0 PLATES: every plate design the game has (garageplatedesigns), in the model's own plate kind (a car's
         # plate words for a car, a bike's for a bike), and the model's own configurations' plate words whatever they are
         if opts.get('plate_front_rear'):
@@ -575,6 +601,11 @@ def build(vehicles_path, liveries_path, catalogue_path, text_dir):
     lists.update({'plate_front_rear:' + k: set(gpd.words(k)) for k in ('car', 'bike')})   # 1.57.0 PLATES
     lists['light_tint_rear'] = set(rear_words)            # 1.60.0 TAIL LIGHT TINT
     names.update({w: lab for w, lab in rear_words.items() if w in offered})
+    lists['lights_truckbed2'] = set(whip_words)           # 1.71.0
+    names.update(whip_words)
+    # the game calls four of its bed lights after wheel rims ("Capped Cutout Classics", the '84 Rebel's own): a plain name
+    for k, w in enumerate(sorted(w for w in loose['lights_truckbed'] if 'Cutout' in names.get(w, '')), 1):
+        names[w] = 'Bed lights %d' % k
     lists.update({'rims:' + f: ws for f, ws in shared_rims.items()})
     lists.update({'engine:' + f: set(ws) for f, ws in families.items()})
     lists['engine:common'] = set(COMMON_ENGINE)
@@ -623,11 +654,12 @@ def render(mods, items, loose, stats, names, groups, lists):
     w('or KERS); since 1.57.0 (NEW_157) canards, roof scoop, side steps, induction, hood catches, roll cage, steering wheel,')
     w('seats, shifter, interior plaque and tyre lettering; since 1.60.0 (NEW_160) tail light tint (its words written')
     w('without a row: the game has no shop item for them), front lights and the bikes\' windshield,')
-    w('fairings, mudguards, handlebars, handguards, forks, tank cap and sprocket.')
+    w('fairings, mudguards, handlebars, handguards, forks, tank cap and sprocket; since 1.71.0 (NEW_171) truck bed lights and')
+    w('whip lights (written without a row, as the tail light tint).')
     w('SHARED: the slots whose options are the shop\'s shared items (any model with the slot may hold any of them).')
     w('NOT_3D: the slots with no 3D part of their own (the page shows no model for them).')
     w('NAMES: {name: words}: the game\'s own name of an option (its item\'s English text; for the tail light tints, which')
-    w('the game names nowhere, a plain name), for the page only.')
+    w('the game names nowhere, the whip lights and four bed lights, a plain name), for the page only.')
     w('GROUPS: {wheel type: words}: each offered rim\'s type (rim_<type>_<NNN>), for the page only.')
     w('%d models, %d slots (%d new), %d options (%d with an item, %d without)."""' % (
         stats['models'], stats['slots'], stats['new_slots'], stats['options'], stats['with_item'], stats['word_only']))
@@ -669,6 +701,7 @@ def render(mods, items, loose, stats, names, groups, lists):
     w('SHARED = %r' % (tuple(SHOP) + ('engine', 'light_tint_rear'),))
     w('NEW_157 = %r' % (NEW_157,))
     w('NEW_160 = %r' % (NEW_160,))
+    w('NEW_171 = %r' % (NEW_171,))
     w('NOT_3D = %r' % (NOT_3D,))
     by_name = defaultdict(list)
     for wd, n in names.items():

@@ -22467,7 +22467,7 @@
       'respray_ext_roof', 'respray_ext_spoiler_body', 'respray_eng_exh_tips', 'respray_int_stitching'], 'palette'],
     // 1.60.0: the tail light tint beside the headlight tint (its words written without a row: the game has no shop item
     // for them), and the front lights
-    ['lights', 'Lights and flames', ['light_tint_front', 'light_tint_rear', 'lights_front', 'exhaust_vfx'], 'sparkles'],
+    ['lights', 'Lights and flames', ['light_tint_front', 'light_tint_rear', 'lights_front', 'lights_truckbed', 'lights_truckbed2', 'exhaust_vfx'], 'sparkles'],
     ['plate', 'Plate parts', ['plate_front_rear', 'plate_base', 'plate_position'], 'tag'],
     ['perf', 'Engine and drivetrain', ['engine', 'transmission', 'boost'], 'gauge']];
   // 1.57.0 PAINT FINISH (garage.py PAINT FINISH, engine/garagepaint.py; EXPERIMENTAL, not tested on a PS5; Discord
@@ -23790,7 +23790,7 @@
     exhaust_vfx: 'Exhaust flames', flag: 'Flag', fuel_tank: 'Fuel tank', grill: 'Grille', headlights: 'Headlights', heli_body: 'Body shell',
     horn: 'Horn', induction: 'Induction', interior: 'Interior', interior_accessories: 'Interior accessories', interior_boot: 'Trunk interior',
     kits: 'Kits', lights_front: 'Front lights', lights_rims: 'Rim lights', lights_rims_rear: 'Rear rim lights', lights_roof: 'Roof lights',
-    lights_truckbed: 'Truck bed lights', livery: 'Livery', livery_roof: 'Roof livery', main_trim: 'Main trim', mudflaps_f: 'Front mud flaps',
+    lights_truckbed: 'Truck bed lights', lights_truckbed2: 'Whip lights', livery: 'Livery', livery_roof: 'Roof livery', main_trim: 'Main trim', mudflaps_f: 'Front mud flaps',
     mudflaps_r: 'Rear mud flaps', mudflaps_stickers: 'Mud flap stickers', paint_window_mounts: 'Window mount paint', plaques: 'Plaques',
     plate_front_rear: 'Plate design', respray_eng_cage: 'Cage finish', respray_ext_arch_covers: 'Arch cover finish',
     respray_ext_bedliner: 'Truck bed liner', respray_ext_boot: 'Trunk finish', respray_ext_bullbars: 'Bull bar finish',
@@ -28665,7 +28665,7 @@
   const PM_SYN = [
     [['tow', 'hook', 'winch'], ['towing', 'towing_front']],
     [['light bar', 'lightbar', 'siren', 'police', 'cop', 'emergency', 'beacon'], ['sirens_roof', 'sirens_ext', 'lights_roof', 'searchlight']],
-    [['light', 'lamp', 'spotlight', 'led'], ['lights_roof', 'lights_front', 'lights_truckbed', 'lights_rims', 'headlights', 'searchlight']],
+    [['light', 'lamp', 'spotlight', 'led', 'whip', 'glow stick'], ['lights_roof', 'lights_front', 'lights_truckbed', 'lights_truckbed2', 'lights_rims', 'headlights', 'searchlight']],
     [['wheel', 'rim'], ['rims', 'rims_front', 'rims_rear', 'tyres', 'tyres_rear']],
     [['tire', 'tyre'], ['tyres', 'tyres_rear']],
     [['bull', 'push bar', 'pushbar', 'roo', 'guard'], ['bullbars']],
@@ -28679,7 +28679,7 @@
     [['mud'], ['mudflaps_f', 'mudflaps_r']], [['spare'], ['spare_wheels']], [['gun', 'turret', 'weapon', 'rocket', 'missile'], ['turret', '9a9019bc', 'ae14c0c5', 'c057654a']],
     [['flag'], ['flag']], [['sign'], ['sign_mesh']], [['snorkel'], ['snorkel', 'snorkel_body']],
     [['exhaust', 'pipe'], ['exhaust']], [['antenna', 'aerial'], ['aerials', 'aerial_mounts']],
-    [['bed', 'cargo', 'truck bed'], ['truckbed', 'truckbed_accessories', 'lights_truckbed', 'cargo']],
+    [['bed', 'cargo', 'truck bed'], ['truckbed', 'truckbed_accessories', 'lights_truckbed', 'lights_truckbed2', 'cargo']],
     [['brake'], ['brakediscs', 'brakediscs_rear', 'calipers', 'calipers_front', 'calipers_rear']],
     [['intake', 'scoop'], ['intakes', 'roof_scoops', 'induction']], [['splitter', 'lip'], ['splitter', 'skirt_splitter']],
   ];

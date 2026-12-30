@@ -65,7 +65,7 @@ class VehicleCode(unittest.TestCase):
         self.assertEqual(car['model'], YOSEMITE)
         self.assertEqual((len(car['words']), len(car['rows'])), (179, 47))
         self.assertEqual(vs.catalogue_check(car)['label'], 'Yosemite 1500')
-        self.assertEqual(vs.notes(car), [])
+        self.assertEqual([n for n in vs.notes(car) if n['kind'] != 'drive_own'], [])
 
     def test_an_import_writes_every_word_and_row(self):
         car = vs.decode(SGV2)
