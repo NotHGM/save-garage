@@ -11031,7 +11031,6 @@
 "No hunger, tiredness or fitness loss (Lucia)": "空腹・疲労・体力低下なし (Lucia)",
 "No hunger, tiredness or fitness loss (Jason)": "空腹・疲労・体力低下なし (Jason)",
 "The game stops counting toward hungry and tired, and toward losing strength and cardio, for about ten years of game time.": "ゲーム内時間で約10年間、空腹や疲労、筋力と心肺の低下に向けたカウントが止まります。",
-"A meal starts hunger again, a night’s sleep can start tiredness again, and a finished workout starts the loss of what it trained again: turn this on once more after that.": "食事をすると空腹が、眠ると疲労が再び始まることがあり、トレーニングを終えると鍛えた能力の低下が再び始まります。その後でもう一度オンにしてください。",
 "A player tested these values on a PS5 with his own editor.": "あるプレイヤーが自作のエディターでこの値をPS5でテストしました。",
 "Save Garage’s own version isn’t tested yet, so keep a backup.": "Save Garage自体の機能はまだテストされていないので、バックアップを残してください。",
 "Will be turned on.": "オンになります。",
@@ -13590,5 +13589,11 @@
 "The colour the whip lights glow in. It needs whip lights on the car: put those on first, in the list of parts. The 3D view doesn’t show it.": "ホイップライトが光る色です。車にホイップライトが必要です。先にパーツの一覧から取り付けてください。3Dビューには表示されません。",
 "Your account isn’t here?": "自分のアカウントがここにありませんか？",
 "Then it has no GTA VI save on this PS5 now.": "その場合、このPS5には今、そのアカウントのGTA VIのセーブがありません。",
-"If you deleted it to send your edited save, you don’t need a new download: select Cancel, open your latest download and go on to Send back.": "編集したセーブを送るために削除したのなら、新しいダウンロードは不要です。「キャンセル」を選び、最新のダウンロードを開いて「送り返す」に進んでください。"
+"If you deleted it to send your edited save, you don’t need a new download: select Cancel, open your latest download and go on to Send back.": "編集したセーブを送るために削除したのなら、新しいダウンロードは不要です。「キャンセル」を選び、最新のダウンロードを開いて「送り返す」に進んでください。",
+"A player built this one in Save Garage and showed it on a PS5, lettering included.": "あるプレイヤーがSave Garageで作り、自分のPS5で文字も含めて表示されることを見せてくれた車です。",
+"No dark roots": "根元が暗くない",
+"Soft roots": "根元が少し暗い",
+"Sorted by the root and tip colours in the game’s files.": "ゲームのファイルにある根元と毛先の色で分けています。",
+"Nobody has compared them all in the game yet, and a hairstyle can still make its roots look darker.": "まだ誰もすべてをゲーム内で比べていません。髪型によっては根元が暗く見えることもあります。",
+"A meal or a night’s sleep starts hunger and tiredness again, and a finished workout starts the loss of what it trained again: turn this on once more after that.": "食事や睡眠をとると空腹と疲労が再び始まり、トレーニングを終えると鍛えた能力の低下が再び始まります。その後でもう一度オンにしてください。"
 }

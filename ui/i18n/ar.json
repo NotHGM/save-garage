@@ -11031,7 +11031,6 @@
 "No hunger, tiredness or fitness loss (Lucia)": "بلا جوع أو تعب أو فقدان لياقة (Lucia)",
 "No hunger, tiredness or fitness loss (Jason)": "بلا جوع أو تعب أو فقدان لياقة (Jason)",
 "The game stops counting toward hungry and tired, and toward losing strength and cardio, for about ten years of game time.": "تتوقف اللعبة عن العد نحو الجوع والتعب ونحو فقدان القوة واللياقة القلبية لنحو عشر سنوات من وقت اللعبة.",
-"A meal starts hunger again, a night’s sleep can start tiredness again, and a finished workout starts the loss of what it trained again: turn this on once more after that.": "تبدأ الوجبة الجوع من جديد، وقد يبدأ النوم التعب من جديد، ويبدأ التمرين المكتمل فقدان ما درّبه من جديد: شغّل هذا مرة أخرى بعد ذلك.",
 "A player tested these values on a PS5 with his own editor.": "اختبر أحد اللاعبين هذه القيم على PS5 بمحرره الخاص.",
 "Save Garage’s own version isn’t tested yet, so keep a backup.": "نسخة Save Garage نفسها لم تُختبر بعد، لذا احتفظ بنسخة احتياطية.",
 "Will be turned on.": "سيتم التشغيل.",
@@ -13590,5 +13589,11 @@
 "The colour the whip lights glow in. It needs whip lights on the car: put those on first, in the list of parts. The 3D view doesn’t show it.": "اللون الذي تضيء به مصابيح السارية. يجب أن تكون مصابيح السارية على السيارة: ركّبها أولًا من قائمة القطع. العرض ثلاثي الأبعاد لا يُظهره.",
 "Your account isn’t here?": "حسابك ليس هنا؟",
 "Then it has no GTA VI save on this PS5 now.": "إذن لا يوجد له حفظ GTA VI على جهاز PS5 هذا الآن.",
-"If you deleted it to send your edited save, you don’t need a new download: select Cancel, open your latest download and go on to Send back.": "إذا حذفته لإرسال حفظك المعدَّل، فلا تحتاج إلى تنزيل جديد: اختر إلغاء، وافتح أحدث تنزيل لديك، ثم انتقل إلى إرجاع."
+"If you deleted it to send your edited save, you don’t need a new download: select Cancel, open your latest download and go on to Send back.": "إذا حذفته لإرسال حفظك المعدَّل، فلا تحتاج إلى تنزيل جديد: اختر إلغاء، وافتح أحدث تنزيل لديك، ثم انتقل إلى إرجاع.",
+"A player built this one in Save Garage and showed it on a PS5, lettering included.": "بنى أحد اللاعبين هذه السيارة في Save Garage وعرضها على جهاز PS5 الخاص به، والكتابة ظاهرة عليها.",
+"No dark roots": "بدون جذور داكنة",
+"Soft roots": "جذور داكنة قليلًا",
+"Sorted by the root and tip colours in the game’s files.": "مرتبة حسب لون الجذور والأطراف في ملفات اللعبة.",
+"Nobody has compared them all in the game yet, and a hairstyle can still make its roots look darker.": "لم يقارنها أحد كلها داخل اللعبة بعد، وقد تجعل بعض التسريحات الجذور تبدو أغمق.",
+"A meal or a night’s sleep starts hunger and tiredness again, and a finished workout starts the loss of what it trained again: turn this on once more after that.": "تعيد الوجبة أو نوم ليلة بدء الجوع والتعب، ويعيد التمرين المكتمل بدء فقدان ما درّبه: شغّل هذا مرة أخرى بعد ذلك."
 }

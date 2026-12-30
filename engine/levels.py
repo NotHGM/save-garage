@@ -235,7 +235,8 @@ HUNGER, SLEEP AND FITNESS LOSS (1.70.0; theofficialrhett, GitHub #817, who read 
   1 or 0 is missing while 3 or 4 is there.
   'freeze': 1 writes the times of 9, 8, 1 and 0 FROZEN_FOR (about ten years of game time) after the last update, adds a
   1 or 0 that is missing and takes 3 and 4 out. His save kept the values through the game's own next save. A finished
-  workout, a meal or a night's sleep sets its own timer back to a normal one, so the choice can be made again.
+  workout, a meal or a night's sleep sets its own timer back to a normal one, so the choice can be made again. After a
+  night's sleep a player's Lucia was hungry too (GitHub #931, 30 Dec 2026).
   'freeze': 0 puts them back: just eaten and slept, and strength and cardio go down DECAY_AFTER later, as the game
   writes it. Only the timers past FROZEN_FROM are touched then.
 

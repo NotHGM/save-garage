@@ -112,6 +112,11 @@ LOOKS = (
     ('patriot3', 14, None, "Army '92 Patriot, worn",
      'the worn army paint with rusty wheels, the one parked at Mile Zero: a player registered it in the game and sent '
      'the record of his car, whose 149 parts are this configuration\'s (1.71.0)'),
+    ('patriot3', 2, J('patriot3_noose'), "N.O.O.S.E. '92 Patriot",
+     'the black Patriot with the N.O.O.S.E. livery on its doors (part 90fcad07): configuration 2 with the parts of a '
+     'player\'s car, whose letters show on his PS5 (1.71.0; GitHub #840)'),
+    ('patriot3', 9, None, "Military Police '92 Patriot",
+     'the tan army Patriot with the Military Police livery (part cd68d39e), without the roof gun (1.71.0; GitHub #840)'),
 )
 # looks that are not a body kit (no body_kit part to check): the Comet S2 hardtop's roof, the pig Impaler's roof and
 # plow, the Anime Akane's livery
@@ -120,9 +125,15 @@ NOT_KIT = ('comet7', 'impaler5', 'akane', 'patriot3')
 FEATURE = {('akane', 5): 0x31c04842}
 # looks first found through a player's own save: (model, configuration) -> where from
 FROM_SAVE = {('akane', 5): "a car share code dangar._. (Discord) took from their own save, 10 Dec 2026",
-             ('patriot3', 14): "the car file ColdRamenTPM took from his own save, 28 Dec 2026"}
+             ('patriot3', 14): "the car file ColdRamenTPM took from his own save, 28 Dec 2026",
+             ('patriot3', 2): "the car code vexxdone (Discord) shared with a picture from his PS5, 30 Dec 2026"}
 # parts of a configuration a player's own car of it doesn't have: the car goes in as the player's is
-SAVED_WITHOUT = {('patriot3', 14): {0x0af7f3ef, 0xf5688842}}
+SAVED_WITHOUT = {('patriot3', 14): {0x0af7f3ef, 0xf5688842},
+                 ('patriot3', 2): {0x1296d630, 0xafe03950, 0x0baf33d1, 0x94dd81f3, 0x008b11db, 0x5f5efe78, 0xf9c270bb,
+                                   0x94b4b4bc}}
+# parts a player's own car has beside its configuration's: every one is in the model's own data (configurations, mods or
+# part groups). His body protection (f9951ee2), which he added himself, stays out
+SAVED_WITH = {('patriot3', 2): (0x90fcad07, 0x6f2fdc35, 0x73070847, 0x16f1ee64, 0xe04db9f2, 0x2b2c47f5, 0xf3228b66)}
 BODY_KIT = J('body_kit')
 # MISSION (1.55.0): the game's mission versions offered as looks of their base model: (variant hash, base model, what it
 # is or None). The variant's display name (the '70 Reclaimer Tow) or a standout recipe of the same parts (the Speedy
@@ -233,6 +244,11 @@ def build_looks(V):
                 raise SystemExit('%s %d: part %08x is not its own' % (name, n, w))
         key = preset if preset is not None else J('%s_config_%d' % (name, n))
         parts = tuple(w for w in words_of(names) if w not in SAVED_WITHOUT.get((name, n), ()))
+        more = SAVED_WITH.get((name, n), ())
+        own = model_data(V[name]) | {part_hash(c['part']) for g in V[name].get('part_groups') or () for x in g for c in x['choices']}
+        if set(more) & set(parts) or not set(more) <= own:
+            raise SystemExit('%s %d: an added part it has already, or not in its data' % (name, n))
+        parts += more
         for (m2, p2), r2 in BASE.items():
             if m2 == mh and tuple(r2['parts']) == parts:
                 raise SystemExit('%s %d: offered already as %s' % (name, n, r2['name']))

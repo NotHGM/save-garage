@@ -8151,7 +8151,7 @@
         onCharLooks(id ? 'cl-use' : pick?.hairFrom ? 'cl-from-x' : 'cl-unpick', {dataset: {who, id: id || '', one: 'hair'}}); },
       // 1.71.0: the same panel's hair colours: what the Barber page offers the character, and a pick as that page makes it
       hairColours: who => { const R = S.items[file()]?.barber, sw = R?.swatches || {};
-        return (R?.offer?.[who]?.colour || []).filter(x => sw[x.id]?.[0]).map(x => ({id: x.id, name: x.name, own: x.source === 'story', barber: x.source === 'barber', worn: x.worn || [], a: sw[x.id][0], b: sw[x.id][1] || null, styles: R.streaks?.[who]?.[x.id]?.styles || null})); },
+        return (R?.offer?.[who]?.colour || []).filter(x => sw[x.id]?.[0]).map(x => ({id: x.id, name: x.name, own: x.source === 'story', barber: x.source === 'barber', worn: x.worn || [], a: sw[x.id][0], b: sw[x.id][1] || null, roots: x.roots || null, styles: R.streaks?.[who]?.[x.id]?.styles || null})); },
       useHairColour: (who, id) => { const f = file(); if (!f || !BB_KINDS[who]) return; if (id) bbSetPick(f, who, 'colour', id); else bbDropPick(f, who, 'colour'); wdRender(false); },
       // 1.71.0: Clothes colours: whether a piece can take one, the picked and the saved ones ({piece: preset}), and a pick
       fabricTakes: kit => { if (!GC.kits) gcLoad(); return !!GC.kits?.has(kit); },
@@ -11546,18 +11546,20 @@
   // (engine npchaircolours.py), the ones with streaks first; the search looks through all of them
   function bbNpcColours(R, who, list, pick, radio, isNow) {
     if (!list.length) return '';
-    const W = S.wd, q = (W.bbcQ || '').toLowerCase().split(/\s+/).filter(Boolean), all = W.bbcF === 'all', nS = list.filter(x => x.streaks).length;
-    let shown = list.filter(x => q.length ? q.every(w => [x.name, ...(x.worn || [])].join(' ').toLowerCase().includes(w)) : all || x.streaks);
+    const W = S.wd, q = (W.bbcQ || '').toLowerCase().split(/\s+/).filter(Boolean), has = {streaks: x => x.streaks, even: x => x.roots === 'even', soft: x => x.roots === 'soft', all: () => true},
+      f = Object.hasOwn(has, W.bbcF || '') ? W.bbcF : 'streaks', nOf = k => list.filter(has[k]).length;
+    let shown = list.filter(x => q.length ? q.every(w => [x.name, ...(x.worn || [])].join(' ').toLowerCase().includes(w)) : has[f](x));
     const total = shown.length, lim = W.bbcLimit || BB_PAGE;
     if (pick && !shown.slice(0, lim).some(x => x.id === pick)) { const p = list.find(x => x.id === pick); if (p) shown = [p, ...shown.filter(x => x !== p)]; }
-    const pill = (k, label, n) => `<button type="button" class="ga-pill${(all ? 'all' : 'streaks') === k ? ' is-on' : ''}" data-act="bb-cf" data-f="${k}" aria-pressed="${(all ? 'all' : 'streaks') === k}"><span>${esc(label)}</span><span class="n" data-no-i18n>${nf.format(n)}</span></button>`;
+    const pill = (k, label, n) => `<button type="button" class="ga-pill${f === k ? ' is-on' : ''}" data-act="bb-cf" data-f="${k}" aria-pressed="${f === k}"><span>${esc(label)}</span><span class="n" data-no-i18n>${nf.format(n)}</span></button>`;
     const row = x => `<li><label class="bb-col${pick === x.id ? ' on' : ''}">${radio(x.id, pick === x.id)}${bbSwatch(R, x.id, true)}<span class="bb-col-nm" data-no-i18n>${esc(x.name)}</span>${isNow(x) ? `<span class="sub">${esc('Has it now')}</span>`
       : x.worn?.length ? `<span class="sub" title="${esc(x.worn.join(' · '))}"><span>Worn by</span> <span data-no-i18n>${esc(x.worn.slice(0, 2).join(' · '))}</span></span>` : ''}</label></li>`;
     return `<div class="bb-npcc"><h4 id="bb-h-npcc">${esc('Colours other characters wear')}</h4>
       <p class="note">${esc('No barber sells these. They go on any hairstyle, an NPC’s too.')}</p>
       <p class="note">${riskTag('experimental')} ${esc('Vicki’s magenta streaks show in players’ saves on a PS5. The others are written the same way, but nobody has tried them in the game yet. Keep a backup of your save.')}</p>
-      <div class="bb-tools"><div class="wd-mode-bar" role="group" aria-label="${esc(T('Colours other characters wear'))}">${pill('streaks', 'With streaks', nS)}${pill('all', 'All', list.length)}</div>
+      <div class="bb-tools"><div class="wd-mode-bar" role="group" aria-label="${esc(T('Colours other characters wear'))}">${pill('streaks', 'With streaks', nOf('streaks'))}${pill('even', 'No dark roots', nOf('even'))}${pill('soft', 'Soft roots', nOf('soft'))}${pill('all', 'All', list.length)}</div>
         <div class="finder wd-tools"><span class="search">${ic('search')}<input type="search" placeholder="Search by character" aria-label="Search by character" value="${esc(W.bbcQ || '')}" data-bb-cq autocomplete="off" spellcheck="false"></span></div></div>
+      ${!q.length && (f === 'even' || f === 'soft') ? `<p class="note">${esc('Sorted by the root and tip colours in the game’s files. Nobody has compared them all in the game yet, and a hairstyle can still make its roots look darker.')}</p>` : ''}
       <ul class="bb-cols" aria-labelledby="bb-h-npcc">${shown.slice(0, lim).map(row).join('')}</ul>
       ${total > lim ? `<div class="row"><button type="button" class="btn small quiet" data-act="bb-cmore">${esc(`Show more (${nf.format(total - lim)} left)`)}</button></div>` : ''}
       ${total ? '' : `<p class="note">${esc('Nothing matches that search.')}</p>`}</div>`;
@@ -21377,7 +21379,7 @@
       : v.called ? `${gaCallPs5Only('ga-card-note')}<p class="note warn ga-card-note">${esc(GA_CALL_NOTE)}</p>`
       : v.mission && v.dropped ? `<p class="note ga-card-note">${esc(v.dropped === 1 ? GA_MISSION_DROPPED_1 : GA_MISSION_DROPPED.replace('{0}', nf.format(v.dropped)))}</p>`
       : gaTwin(v) ? `<p class="note warn ga-card-note">${esc(GA_TWIN_NOTE)}</p>`
-      : v.look && v.fromSave ? `<p class="note ga-card-note">${esc(gaIsArmyPatriot(v) ? GA_FROM_CAR : GA_FROM_SAVE)}</p>`
+      : v.look && v.fromSave ? `<p class="note ga-card-note">${esc(GA_FROM_WHOM[v.model + ':' + v.preset] || GA_FROM_SAVE)}</p>`
       : !v.look && !v.game && !v.called && !v.mission && v.note ? `<p class="note warn ga-card-note">${esc(v.note)}</p>` : '';
     // 1.70.0 (dxzq, Discord): six standouts were cars players had changed (standoutplayers.py OWN_170)
     const own = `${v.ownCar ? `<p class="note ga-card-note">${esc(GA_OWN_CAR)}</p>` : ''}${v.unshownPaint ? `<p class="note ga-card-note">${esc(GA_UNSHOWN_PAINT)}</p>` : ''}${GA_NOT_ITS_PART[v.model + ':' + v.preset] ? `<p class="note ga-card-note">${esc(GA_NOT_ITS_PART[v.model + ':' + v.preset])}</p>` : ''}`;
@@ -21405,7 +21407,9 @@
   const GA_FROM_SAVE = 'Found in a player’s own save: they shared this car as a code, and it turned out to be one of the game’s own versions of the Akane.';
   // 1.71.0: the worn army '92 Patriot (patriot3 configuration 14), proven by the car file of a player who registered one
   const GA_FROM_CAR = 'The worn army Patriot that stands at Mile Zero. A player got one into his garage, and his car has exactly these parts.';
-  const gaIsArmyPatriot = v => v.name.startsWith('Army ’92 Patriot') || v.name.startsWith("Army '92 Patriot");
+  // 1.71.0: the N.O.O.S.E. one is a car a player built with Save Garage and showed on his PS5 (GitHub #840)
+  const GA_FROM_NOOSE = 'A player built this one in Save Garage and showed it on a PS5, lettering included.';
+  const GA_FROM_WHOM = {'d80f4a44:dd1502e1': GA_FROM_CAR, 'd80f4a44:b9ae8239': GA_FROM_NOOSE};
   // a standout whose best known part is an object of the world, not of the car (silas4037, Discord)
   const GA_NOT_ITS_PART = {'52db01e0:9406b65d': 'The giant apple isn’t one of the truck’s parts in the game, so it doesn’t come with it.'};
   const GA_OWN_CAR = 'New: this is the car as the game gives it. Before, it was one a player had changed. Not loaded on a console yet.';
@@ -32838,7 +32842,7 @@
     const f = L && !L.problem ? L.characters.find(x => x.key === key)?.freeze : null;
     if (!f) return '';
     const pick = dl.freeze, btn = (to, text) => `<button type="button" class="btn small" data-act="world-fill" data-what="freeze" data-who="${key}" data-to="${to}">${text}</button>`;
-    const help = 'The game stops counting toward hungry and tired, and toward losing strength and cardio, for about ten years of game time. A meal starts hunger again, a night’s sleep can start tiredness again, and a finished workout starts the loss of what it trained again: turn this on once more after that. A player tested these values on a PS5 with his own editor. Save Garage’s own version isn’t tested yet, so keep a backup.';
+    const help = 'The game stops counting toward hungry and tired, and toward losing strength and cardio, for about ten years of game time. A meal or a night’s sleep starts hunger and tiredness again, and a finished workout starts the loss of what it trained again: turn this on once more after that. A player tested these values on a PS5 with his own editor. Save Garage’s own version isn’t tested yet, so keep a backup.';
     const ctl = pick != null ? pp3Waiting(pick ? 'Will be turned on.' : 'Will be turned off.', `data-act="world-undo" data-what="freeze" data-who="${key}"`)
       : (f.on ? '' : btn(1, 'Turn on')) + (f.some ? (f.on ? '' : ' ') + btn(0, 'Turn off') : '');
     return worldField(FREEZE_NAME, 'experimental', help, `<div class="world-acts">${ctl}</div>`,
@@ -38227,7 +38231,7 @@
       return;
     }
     if (a === 'bb-cf' || a === 'bb-cmore') {     // the Barber: the hair colours other characters wear
-      if (a === 'bb-cf') { S.wd.bbcF = b.dataset.f === 'all' ? 'all' : 'streaks'; S.wd.bbcLimit = BB_PAGE; }
+      if (a === 'bb-cf') { S.wd.bbcF = b.dataset.f; S.wd.bbcLimit = BB_PAGE; }
       else S.wd.bbcLimit = (S.wd.bbcLimit || BB_PAGE) + BB_PAGE;
       wdRender(true);
       $(a === 'bb-cf' ? `[data-act="bb-cf"][data-f="${S.wd.bbcF}"]` : '[data-act="bb-cmore"]')?.focus({preventScroll: true});

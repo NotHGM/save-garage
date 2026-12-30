@@ -11031,7 +11031,6 @@
 "No hunger, tiredness or fitness loss (Lucia)": "Không đói, mệt hay giảm thể lực (Lucia)",
 "No hunger, tiredness or fitness loss (Jason)": "Không đói, mệt hay giảm thể lực (Jason)",
 "The game stops counting toward hungry and tired, and toward losing strength and cardio, for about ten years of game time.": "Game ngừng đếm tới lúc đói và mệt, cũng như tới lúc giảm sức mạnh và sức bền, trong khoảng mười năm thời gian trong game.",
-"A meal starts hunger again, a night’s sleep can start tiredness again, and a finished workout starts the loss of what it trained again: turn this on once more after that.": "Một bữa ăn bắt đầu lại cơn đói, ngủ có thể bắt đầu lại sự mệt mỏi, và một buổi tập hoàn thành bắt đầu lại sự suy giảm của phần đã tập: hãy bật lại tùy chọn này sau đó.",
 "A player tested these values on a PS5 with his own editor.": "Một người chơi đã thử các giá trị này trên PS5 bằng trình chỉnh sửa của riêng mình.",
 "Save Garage’s own version isn’t tested yet, so keep a backup.": "Phiên bản của chính Save Garage chưa được thử, vì vậy hãy giữ một bản sao lưu.",
 "Will be turned on.": "Sẽ được bật.",
@@ -13590,5 +13589,11 @@
 "The colour the whip lights glow in. It needs whip lights on the car: put those on first, in the list of parts. The 3D view doesn’t show it.": "Màu mà đèn cột phát sáng. Xe cần có đèn cột: hãy lắp chúng trước, trong danh sách phụ tùng. Chế độ xem 3D không hiển thị màu này.",
 "Your account isn’t here?": "Không thấy tài khoản của bạn?",
 "Then it has no GTA VI save on this PS5 now.": "Vậy hiện giờ tài khoản đó không có bản lưu GTA VI nào trên PS5 này.",
-"If you deleted it to send your edited save, you don’t need a new download: select Cancel, open your latest download and go on to Send back.": "Nếu bạn đã xóa nó để gửi bản lưu đã chỉnh sửa, bạn không cần tải lại: chọn Hủy, mở lần tải mới nhất rồi đi tiếp đến Gửi lại."
+"If you deleted it to send your edited save, you don’t need a new download: select Cancel, open your latest download and go on to Send back.": "Nếu bạn đã xóa nó để gửi bản lưu đã chỉnh sửa, bạn không cần tải lại: chọn Hủy, mở lần tải mới nhất rồi đi tiếp đến Gửi lại.",
+"A player built this one in Save Garage and showed it on a PS5, lettering included.": "Một người chơi đã tạo chiếc xe này trong Save Garage và cho xem trên PS5 của mình, có cả phần chữ.",
+"No dark roots": "Không có chân tóc tối",
+"Soft roots": "Chân tóc hơi tối",
+"Sorted by the root and tip colours in the game’s files.": "Được phân loại theo màu chân tóc và ngọn tóc trong tệp của trò chơi.",
+"Nobody has compared them all in the game yet, and a hairstyle can still make its roots look darker.": "Chưa ai so sánh hết trong trò chơi, và một kiểu tóc vẫn có thể khiến chân tóc trông tối hơn.",
+"A meal or a night’s sleep starts hunger and tiredness again, and a finished workout starts the loss of what it trained again: turn this on once more after that.": "Một bữa ăn hoặc một đêm ngủ bắt đầu lại cơn đói và sự mệt mỏi, và một buổi tập hoàn thành bắt đầu lại sự suy giảm của phần đã tập: hãy bật lại tùy chọn này sau đó."
 }

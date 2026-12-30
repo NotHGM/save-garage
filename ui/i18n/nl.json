@@ -11031,7 +11031,6 @@
 "No hunger, tiredness or fitness loss (Lucia)": "Geen honger, moeheid of conditieverlies (Lucia)",
 "No hunger, tiredness or fitness loss (Jason)": "Geen honger, moeheid of conditieverlies (Jason)",
 "The game stops counting toward hungry and tired, and toward losing strength and cardio, for about ten years of game time.": "Het spel telt ongeveer tien jaar speltijd niet meer af naar hongerig en moe, en naar het verlies van kracht en cardio.",
-"A meal starts hunger again, a night’s sleep can start tiredness again, and a finished workout starts the loss of what it trained again: turn this on once more after that.": "Een maaltijd start de honger weer, slapen kan de moeheid weer starten en een afgeronde training start het verlies van wat die trainde weer: zet dit daarna nog een keer aan.",
 "A player tested these values on a PS5 with his own editor.": "Een speler heeft deze waarden met zijn eigen editor op een PS5 getest.",
 "Save Garage’s own version isn’t tested yet, so keep a backup.": "De eigen versie van Save Garage is nog niet getest, dus bewaar een back-up.",
 "Will be turned on.": "Wordt aangezet.",
@@ -13590,5 +13589,11 @@
 "The colour the whip lights glow in. It needs whip lights on the car: put those on first, in the list of parts. The 3D view doesn’t show it.": "De kleur waarin de zwieplampen branden. De auto heeft zwieplampen nodig: zet die er eerst op, in de onderdelenlijst. De 3D-weergave laat het niet zien.",
 "Your account isn’t here?": "Staat je account er niet bij?",
 "Then it has no GTA VI save on this PS5 now.": "Dan heeft het nu geen save van GTA VI op deze PS5.",
-"If you deleted it to send your edited save, you don’t need a new download: select Cancel, open your latest download and go on to Send back.": "Heb je die verwijderd om je bewerkte save te sturen? Dan heb je geen nieuwe download nodig: kies Annuleren, open je nieuwste download en ga door naar Terugsturen."
+"If you deleted it to send your edited save, you don’t need a new download: select Cancel, open your latest download and go on to Send back.": "Heb je die verwijderd om je bewerkte save te sturen? Dan heb je geen nieuwe download nodig: kies Annuleren, open je nieuwste download en ga door naar Terugsturen.",
+"A player built this one in Save Garage and showed it on a PS5, lettering included.": "Een speler heeft deze in Save Garage gebouwd en op zijn PS5 laten zien, inclusief de letters.",
+"No dark roots": "Geen donkere uitgroei",
+"Soft roots": "Lichte uitgroei",
+"Sorted by the root and tip colours in the game’s files.": "Gesorteerd op de kleuren van aanzet en punten in de bestanden van het spel.",
+"Nobody has compared them all in the game yet, and a hairstyle can still make its roots look darker.": "Nog niemand heeft ze allemaal in het spel vergeleken, en een kapsel kan de aanzet toch donkerder laten lijken.",
+"A meal or a night’s sleep starts hunger and tiredness again, and a finished workout starts the loss of what it trained again: turn this on once more after that.": "Een maaltijd of een nacht slaap start honger en moeheid weer, en een afgeronde training start het verlies van wat die trainde weer: zet dit daarna nog een keer aan."
 }

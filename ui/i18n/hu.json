@@ -11031,7 +11031,6 @@
 "No hunger, tiredness or fitness loss (Lucia)": "Nincs éhség, fáradtság és erőnlétvesztés (Lucia)",
 "No hunger, tiredness or fitness loss (Jason)": "Nincs éhség, fáradtság és erőnlétvesztés (Jason)",
 "The game stops counting toward hungry and tired, and toward losing strength and cardio, for about ten years of game time.": "A játék körülbelül tíz játékbeli évig nem számolja az éhséget és a fáradtságot, sem az erő és az állóképesség csökkenését.",
-"A meal starts hunger again, a night’s sleep can start tiredness again, and a finished workout starts the loss of what it trained again: turn this on once more after that.": "Egy étkezés újraindítja az éhséget, egy átaludt éjszaka a fáradtságot, egy befejezett edzés pedig annak a csökkenését, amit edzettél: utána kapcsold be ezt még egyszer.",
 "A player tested these values on a PS5 with his own editor.": "Egy játékos a saját szerkesztőjével PS5-ön tesztelte ezeket az értékeket.",
 "Save Garage’s own version isn’t tested yet, so keep a backup.": "A Save Garage saját változata még nincs tesztelve, ezért tarts meg egy biztonsági másolatot.",
 "Will be turned on.": "Be lesz kapcsolva.",
@@ -13590,5 +13589,11 @@
 "The colour the whip lights glow in. It needs whip lights on the car: put those on first, in the list of parts. The 3D view doesn’t show it.": "Az a szín, amelyben a világító pálcák fénylenek. Ehhez világító pálcák kellenek az autóra: előbb azokat tedd fel, az alkatrészek listájában. A 3D nézet nem mutatja.",
 "Your account isn’t here?": "Nincs itt a fiókod?",
 "Then it has no GTA VI save on this PS5 now.": "Akkor most nincs GTA VI mentése ezen a PS5-ön.",
-"If you deleted it to send your edited save, you don’t need a new download: select Cancel, open your latest download and go on to Send back.": "Ha azért törölted, hogy elküldd a szerkesztett mentésedet, nem kell új letöltés: válaszd a Mégse gombot, nyisd meg a legutóbbi letöltésedet, és menj tovább a Visszaküldés lépésre."
+"If you deleted it to send your edited save, you don’t need a new download: select Cancel, open your latest download and go on to Send back.": "Ha azért törölted, hogy elküldd a szerkesztett mentésedet, nem kell új letöltés: válaszd a Mégse gombot, nyisd meg a legutóbbi letöltésedet, és menj tovább a Visszaküldés lépésre.",
+"A player built this one in Save Garage and showed it on a PS5, lettering included.": "Egy játékos ezt a Save Garage-ben építette, és meg is mutatta a PS5-én, feliratokkal együtt.",
+"No dark roots": "Sötét tövek nélkül",
+"Soft roots": "Enyhén sötétebb tövek",
+"Sorted by the root and tip colours in the game’s files.": "A játékfájlokban lévő tő- és hajvégszínek szerint rendezve.",
+"Nobody has compared them all in the game yet, and a hairstyle can still make its roots look darker.": "Még senki sem hasonlította össze mindet a játékban, és egy frizura töve ettől még sötétebbnek tűnhet.",
+"A meal or a night’s sleep starts hunger and tiredness again, and a finished workout starts the loss of what it trained again: turn this on once more after that.": "Egy étkezés vagy egy átaludt éjszaka újraindítja az éhséget és a fáradtságot, egy befejezett edzés pedig annak a csökkenését, amit edzettél: utána kapcsold be ezt még egyszer."
 }

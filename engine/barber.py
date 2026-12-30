@@ -314,6 +314,10 @@ def _offer():
                 w, subs = BEARD_COLOUR_WORN[i]
                 o['beardColour'].append({'id': i, 'name': n, 'source': 'barber', 'row': True, 'model': None, 'wears': w,
                                          'rowItem': w, 'shades': list(subs)})
+        for x in o['colour']:                          # 1.71.0 (GitHub #947): one colour from root to tip, or softly darker roots
+            r = next((n for n, ks in NHC.ROOTS.items() if x['wears'] in ks), None)
+            if r:
+                x['roots'] = r
         out[who] = o
     return out
 

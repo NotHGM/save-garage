@@ -11031,7 +11031,6 @@
 "No hunger, tiredness or fitness loss (Lucia)": "Bez głodu, zmęczenia i utraty kondycji (Lucia)",
 "No hunger, tiredness or fitness loss (Jason)": "Bez głodu, zmęczenia i utraty kondycji (Jason)",
 "The game stops counting toward hungry and tired, and toward losing strength and cardio, for about ten years of game time.": "Gra przestaje odliczać do głodu i zmęczenia oraz do utraty siły i kondycji na około dziesięć lat czasu gry.",
-"A meal starts hunger again, a night’s sleep can start tiredness again, and a finished workout starts the loss of what it trained again: turn this on once more after that.": "Posiłek znów uruchamia głód, sen może znów uruchomić zmęczenie, a ukończony trening znów uruchamia utratę tego, co ćwiczył: włącz to potem jeszcze raz.",
 "A player tested these values on a PS5 with his own editor.": "Jeden z graczy przetestował te wartości na PS5 własnym edytorem.",
 "Save Garage’s own version isn’t tested yet, so keep a backup.": "Wersja z Save Garage nie jest jeszcze przetestowana, więc zachowaj kopię zapasową.",
 "Will be turned on.": "Zostanie włączone.",
@@ -13590,5 +13589,11 @@
 "The colour the whip lights glow in. It needs whip lights on the car: put those on first, in the list of parts. The 3D view doesn’t show it.": "Kolor, w którym świecą anteny. Samochód musi mieć świecące anteny: załóż je najpierw na liście części. Widok 3D tego nie pokazuje.",
 "Your account isn’t here?": "Nie ma tu twojego konta?",
 "Then it has no GTA VI save on this PS5 now.": "W takim razie nie ma ono teraz zapisu GTA VI na tej PS5.",
-"If you deleted it to send your edited save, you don’t need a new download: select Cancel, open your latest download and go on to Send back.": "Jeśli go usunięto, żeby wysłać edytowany zapis, nowe pobranie nie jest potrzebne: wybierz Anuluj, otwórz najnowsze pobranie i przejdź do Odeślij."
+"If you deleted it to send your edited save, you don’t need a new download: select Cancel, open your latest download and go on to Send back.": "Jeśli go usunięto, żeby wysłać edytowany zapis, nowe pobranie nie jest potrzebne: wybierz Anuluj, otwórz najnowsze pobranie i przejdź do Odeślij.",
+"A player built this one in Save Garage and showed it on a PS5, lettering included.": "Jeden z graczy zbudował ten samochód w Save Garage i pokazał go na swojej PS5, razem z napisami.",
+"No dark roots": "Bez ciemnych odrostów",
+"Soft roots": "Delikatne odrosty",
+"Sorted by the root and tip colours in the game’s files.": "Posortowane według kolorów nasady i końcówek w plikach gry.",
+"Nobody has compared them all in the game yet, and a hairstyle can still make its roots look darker.": "Nikt jeszcze nie porównał ich wszystkich w grze, a fryzura nadal może sprawić, że nasada wygląda na ciemniejszą.",
+"A meal or a night’s sleep starts hunger and tiredness again, and a finished workout starts the loss of what it trained again: turn this on once more after that.": "Posiłek lub przespana noc znów uruchamia głód i zmęczenie, a ukończony trening znów uruchamia utratę tego, co ćwiczył: włącz to potem jeszcze raz."
 }

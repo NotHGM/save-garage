@@ -13,7 +13,7 @@ export const LENGTHS = Object.freeze([['', 'Any length'], ['short', 'Short hair'
 
 const icon = n => `<svg class="icon" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const HEX = /^#[0-9a-f]{6}$/;
-export const SHADES = Object.freeze([['', 'Any colour'], ['black', 'Black'], ['brown', 'Brown'], ['blonde', 'Blonde'], ['red', 'Red'], ['grey', 'Grey and white'], ['bright', 'Bright colours'], ['streaks', 'With streaks']]);
+export const SHADES = Object.freeze([['', 'Any colour'], ['black', 'Black'], ['brown', 'Brown'], ['blonde', 'Blonde'], ['red', 'Red'], ['grey', 'Grey and white'], ['bright', 'Bright colours'], ['streaks', 'With streaks'], ['even', 'No dark roots'], ['soft', 'Soft roots']]);
 // which of SHADES a colour ('#rrggbb') is
 export function shadeOf(hex) {
   if (!HEX.test(hex || '')) return '';
@@ -39,7 +39,7 @@ export function filter(list, {q = '', long = '', kind = ''} = {}, t = s => s) {
 // the colours a search and a shade leave: found by the colour's name and the people who wear it
 export function colours(list, {cq = '', shade = ''} = {}, t = s => s) {
   const words = fold(cq).split(/\s+/).filter(Boolean);
-  return (list || []).filter(c => (!shade || (shade === 'streaks' ? !!c.b : shadeOf(c.a) === shade))
+  return (list || []).filter(c => (!shade || (shade === 'streaks' ? !!c.b : shade === 'even' || shade === 'soft' ? c.roots === shade : shadeOf(c.a) === shade))
     && (!words.length || (s => words.every(w => s.includes(w)))(fold([c.name, t(c.name), `0x${c.id}`, ...(c.worn || [])].join(' ')))));
 }
 

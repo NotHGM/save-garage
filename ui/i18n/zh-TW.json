@@ -11031,7 +11031,6 @@
 "No hunger, tiredness or fitness loss (Lucia)": "不會飢餓、疲勞或體能下降 (Lucia)",
 "No hunger, tiredness or fitness loss (Jason)": "不會飢餓、疲勞或體能下降 (Jason)",
 "The game stops counting toward hungry and tired, and toward losing strength and cardio, for about ten years of game time.": "在約十年的遊戲時間內，遊戲不再累計飢餓和疲勞，也不再累計力量和心肺的下降。",
-"A meal starts hunger again, a night’s sleep can start tiredness again, and a finished workout starts the loss of what it trained again: turn this on once more after that.": "吃一餐會重新開始飢餓計時，睡覺可能重新開始疲勞計時，完成一次鍛鍊會重新開始所練能力的下降：之後請再次開啟。",
 "A player tested these values on a PS5 with his own editor.": "一位玩家用自己的編輯器在 PS5 上測試過這些數值。",
 "Save Garage’s own version isn’t tested yet, so keep a backup.": "Save Garage 自己的版本尚未測試，請保留備份。",
 "Will be turned on.": "將會開啟。",
@@ -13590,5 +13589,11 @@
 "The colour the whip lights glow in. It needs whip lights on the car: put those on first, in the list of parts. The 3D view doesn’t show it.": "鞭燈發光的顏色。車上需要有鞭燈：請先在零件清單中裝上。3D 檢視不會顯示它。",
 "Your account isn’t here?": "這裡沒有你的帳號？",
 "Then it has no GTA VI save on this PS5 now.": "那麼它現在在這台 PS5 上沒有 GTA VI 存檔。",
-"If you deleted it to send your edited save, you don’t need a new download: select Cancel, open your latest download and go on to Send back.": "如果你是為了傳回編輯過的存檔而刪除了它，就不需要重新下載：選擇「取消」，打開最新下載，然後前往「傳回」。"
+"If you deleted it to send your edited save, you don’t need a new download: select Cancel, open your latest download and go on to Send back.": "如果你是為了傳回編輯過的存檔而刪除了它，就不需要重新下載：選擇「取消」，打開最新下載，然後前往「傳回」。",
+"A player built this one in Save Garage and showed it on a PS5, lettering included.": "一位玩家在 Save Garage 中做出了這輛車，並在自己的 PS5 上展示過，車身文字也正常顯示。",
+"No dark roots": "沒有深色髮根",
+"Soft roots": "髮根略深",
+"Sorted by the root and tip colours in the game’s files.": "依遊戲檔案中的髮根和髮梢顏色分類。",
+"Nobody has compared them all in the game yet, and a hairstyle can still make its roots look darker.": "還沒有人在遊戲裡逐一比較過，某些髮型仍可能讓髮根看起來更深。",
+"A meal or a night’s sleep starts hunger and tiredness again, and a finished workout starts the loss of what it trained again: turn this on once more after that.": "吃一餐或睡一晚會重新開始飢餓和疲勞計時，完成一次鍛鍊會重新開始所練能力的下降：之後請再次開啟。"
 }

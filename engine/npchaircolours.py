@@ -4,6 +4,7 @@
 HEAD: every head hair colour kit of the game (331), the barber's too.
 SHOP: the ones a barber or salon sells: the game shows them without drawing data.
 COLOURS: {kit: (family, name, also worn by, [most of the hair, its streaks or None] or None)} for the 175 no barber sells that a look of NPC swap wears.
+ROOTS: of every head hair colour, the ones with one colour from root to tip (even) and with softly darker roots (soft), 1.71.0.
 OTHER: kits named like a hair colour that colour brows, lashes, beards or the hair of the body instead.
 """
 
@@ -97,7 +98,6 @@ COLOURS = {
     '465e2f0d': ('brunette', 'Chris Cranford', ['EMT (F)', 'Home Slice (F)', 'Bouncer Low (M)'], ['#60422b', None]),
     'c47d7538': ('dyed', 'Clip Fade SY (M)', ['Tattoo Artist PG (F), Straight pixie'], ['#8d2d53', None]),
     'b43fb402': ('brunette', 'Clothing Shop Low (M)', ['Hotel Staff Frontdesk Low (F)'], ['#925234', None]),
-    'ad5d8095': ('dyed', 'Club Gay Casual Nightlife (M, young)', ['Tattoo Artist DT (F), Wavy top knot'], ['#bf72b8', None]),
     '23f90b61': ('dyed', 'Club Gay Nightlife (M, young)', [], ['#bf8585', None]),
     '981acecb': ('blonde', 'Connie Gardner', ['Brinley', 'Police Boat MC (F)'], ['#b28666', None]),
     '6fb62f8b': ('blonde', 'Courtney', ['Kyle', 'Bank Teller Low (F)', 'Shopkeeper Car Sales (F) #2'], ['#b2997c', None]),
@@ -134,7 +134,7 @@ COLOURS = {
     '213712d7': ('blonde', 'Isabella', ['Li Chong', 'Janet', 'Beach (F, old)'], ['#bfa38f', None]),
     '8d081316': ('blonde', 'Jaylah', ['Prison Guard (F)', 'Gym Staff High (M)', 'Hospital Patients (M)'], ['#835841', None]),
     'd66b4ccc': ('grey', 'Jeff', ['Daywear Casual (M)', 'Gladesmen Casual (M)', 'Tourist Swim (F, old) #2'], ['#a58a75', None]),
-    '663d49e2': ('dyed', 'Jess', ['Tattoo Artist KL (F), Straight ponytail', 'Tattoo Artist PG (M), Wavy curtains'], ['#4b95bf', None]),
+    '663d49e2': ('dyed', 'Jess', ['Tattoo Artist PG (M), Wavy curtains', 'Tattoo Artist KL (F), Straight ponytail'], ['#4b95bf', None]),
     'f34625b2': ('dyed', 'Junkie (F)', ['PG Tattoo Artist', 'Tattoo Artist PG (F)', 'Barista Hip Staff (F)'], ['#001e4a', None]),
     '20c79673': ('bleached', 'Junkie (M)', ['Leisure KL (M)', 'Unstable Pop KL (F)', 'Sara’s Unisex Salon HA (F)'], ['#cca37a', None]),
     '223e94e7': ('black', 'Kamal', ['Bar Aviator 1', 'Dealergoon Joe', 'Herbert Watson'], ['#382d2a', None]),
@@ -176,10 +176,10 @@ COLOURS = {
     'dc2633ca': ('grey', 'Postal Worker (M)', ['Sugar Daddy (M, old)', 'Genpop Rural Retiree (M, old)'], ['#251f19', '#ccbeb7']),
     'dfc13f8f': ('platinum', 'PTT Youngin$ (F) #2', ['PTT Youngin$ (F), Braided knot', 'PTT Youngin$ (F) #2, Braided knot'], ['#d2b7a8', None]),
     '91c471b2': ('dyed', 'PTT Youngin$ (F) #2, Straight locs', [], ['#3a2519', '#72adbf']),
+    'c91115e6': ('dyed', 'PTT Youngin$ (F) #2, Wavy bob', ['PTT Youngin$ (M), messy bun locs', 'PTT Youngin$ (F), Braided half bun', 'Tourist Glam Twerk Sexy (F, young)'], ['#bf6c88', None]),
     'f91a95a3': ('dyed', 'PTT Youngin$ (F), Braided locs', ['PTT Youngin$ (F) #2, Braided locs'], ['#48196c', None]),
+    '1941b0f1': ('own', 'PTT Youngin$ (F), Straight locs', ['Street Artist Casual (F, young)'], ['#ce186b', '#39af4d']),
     'ca8e05c5': ('dyed', 'PTT Youngin$ (M) #2', ['Watersports Tourist Glam Swim (F)', 'PTT Youngin$ (M), hightop freeforms'], ['#b7bf13', None]),
-    'f1a15fd4': ('dyed', 'PTT Youngin$ (M) #2, Box braids', ['Tattoo Artist AB (F), Wavy bun'], ['#bc6cff', None]),
-    'c91115e6': ('dyed', 'PTT Youngin$ (M), messy bun locs', ['PTT Youngin$ (F) #2, Wavy bob', 'PTT Youngin$ (F), Braided half bun', 'Tourist Glam Twerk Sexy (F, young)'], ['#bf6c88', None]),
     '33b76c1a': ('own', 'Raina', [], ['#6f053e', None]),
     '87ffd12c': ('own', 'Raul', [], ['#664a2f', None]),
     '2dffdc9b': ('dyed', 'Restaurant Staff Beach Club (F)', [], ['#60422b', '#d8a666']),
@@ -201,15 +201,16 @@ COLOURS = {
     'e45f6f64': ('blonde', 'Shannon Long', ['Vagrant (M)', 'Park Ranger (M)', 'Golfer Sport (F)'], ['#7f6246', None]),
     '9a9e055a': ('blonde', 'Speedway Crowd Casual (F)', [], ['#c69f8b', None]),
     'cf62d2dc': ('redhead', 'Speedway Staff (F)', ['Crosstown Cutz CT (F)', 'Tourist Vacation Shopping (M)', 'Tattoo Artist KL (F), Straight French braids'], ['#6e3424', None]),
-    '1941b0f1': ('own', 'Street Artist Casual (F, young)', ['PTT Youngin$ (F), Straight locs'], ['#ce186b', '#39af4d']),
     '8ddad513': ('dyed', 'Strip Club Bar Staff PG (F)', [], ['#939eff', None]),
     'b5256ed9': ('brunette', 'Tal Bu', ['Santino', 'Felixtheten', 'Sweat Juicy'], ['#4c3c2d', '#997c5a']),
+    'f1a15fd4': ('dyed', 'Tattoo Artist AB (F), Wavy bun', ['PTT Youngin$ (M) #2, Box braids'], ['#bc6cff', None]),
     '36d28c41': ('dyed', 'Tattoo Artist CT (M)', ['Bar Staff the Vault (F)', 'Tattoo Artist DT (F), Wavy bun'], ['#cc6b91', None]),
     '8d42bb15': ('dyed', 'Tattoo Artist CT (M), Asap Rocky Braids', [], ['#3a2519', '#5f9767']),
     'ee24370c': ('dyed', 'Tattoo Artist DT (F), Wavy pigtails', [], ['#c9bed3', None]),
+    'ad5d8095': ('dyed', 'Tattoo Artist DT (F), Wavy top knot', ['Club Gay Casual Nightlife (M, young)'], ['#bf72b8', None]),
     '21c034d4': ('dyed', 'Tattoo Artist DT (M)', [], ['#1fbfb7', None]),
-    '011b0bde': ('dyed', 'Tattoo Artist DT (M), Wavy mullet', ['Tourist Hipster Swim (M, young)', 'Tattoo Artist PG (F), Wavy bob', 'Tattoo Artist OB (M), Straight spiky'], ['#bf7163', None]),
     'ed02160c': ('dyed', 'Tattoo Artist OB (M), Braided locs', [], ['#bf7513', None]),
+    '011b0bde': ('dyed', 'Tattoo Artist PG (F), Wavy bob', ['Tourist Hipster Swim (M, young)', 'Tattoo Artist DT (M), Wavy mullet', 'Tattoo Artist OB (M), Straight spiky'], ['#bf7163', None]),
     '6b456c20': ('dyed', 'Tattoo Artist PG (F), Wavy flow', [], ['#cb8e62', None]),
     'ca713fce': ('dyed', 'Tattoo Patron AB (F)', ['Pearl House Salon PG (F)'], ['#35c8e5', None]),
     '768dc4ac': ('dyed', 'Tattoo Patron CT (F)', [], ['#bf134d', None]),
@@ -234,4 +235,21 @@ COLOURS = {
     'e064abca': ('blonde', 'Yvonne', ['Catfish', 'Spa Staff (F)', 'Dodos Rising (M)'], ['#bf9f7c', None]),
     '873b7657': ('platinum', 'Zaria Luckett', [], ['#ccbeb7', None]),
     '0e9aabbe': ('brunette', 'Zeek', ['Kingfishers (F)', 'Genpop Cuban (F, old)', 'Attraction Staff Zoo Keeper (F)'], ['#261c1a', None]),
+}
+
+ROOTS = {
+    'even': frozenset("""
+        01982780 09002d44 0a453651 0e4734dc 0e9ef11f 0f5a6f23 1184d696 1c778978 1d99930f 223e94e7 22d3d80e 263707e6
+        265597cc 2aa2a962 2df8576d 2e6aa4a0 31726cd6 38667aa0 38e0f1cd 3e226ee9 4ad582bc 4b38b7d1 51d3c597 58013b10
+        58493b33 5b45bebb 5e3feadc 5f9c6128 62cf44c4 65e69be0 687b2021 6c826435 6f07b827 6fce18c7 7559f45a 7b8e3ec7
+        7cd918d8 8975fffc 964ad0e3 9a1ed62c 9ab27691 9d80c5a5 9d9791a5 9f67912c a2f0aae5 a8f64e35 a9c3587e ab69479f
+        afa8b4c2 b19ea6aa b607cbc5 b9691420 bc9c05a7 bf66e44a cf62d2dc db61a55a e3cd27d1 ec17ada7 ee0c5860 f1739e53
+        f1aa142b f34625b2 f5167a93 f747aead f91a95a3
+    """.split()),
+    'soft': frozenset("""
+        027fd085 088f6611 0df39a5b 0e9aabbe 23f90b61 2a47de63 2ad6cf0d 33b76c1a 36b094f3 3c862825 430a865c 465e2f0d
+        474b29d9 58ee7555 5d43dcd8 65a78aeb 6701f054 7c5d25b8 7cd3cdc7 87ffd12c 8ddad513 9697ae25 9a9e055a 9ceefe09
+        a660ad78 afc035f6 c18dbc21 c41fc145 c9dca028 cc88212f d8813590 dc286886 e45f6f64 e6fd66bd e761aee4 f9848852
+        fe407d9c
+    """.split()),
 }

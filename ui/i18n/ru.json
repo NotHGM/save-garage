@@ -11031,7 +11031,6 @@
 "No hunger, tiredness or fitness loss (Lucia)": "Без голода, усталости и потери формы (Lucia)",
 "No hunger, tiredness or fitness loss (Jason)": "Без голода, усталости и потери формы (Jason)",
 "The game stops counting toward hungry and tired, and toward losing strength and cardio, for about ten years of game time.": "Игра примерно на десять лет игрового времени перестаёт отсчитывать время до голода и усталости и до потери силы и выносливости.",
-"A meal starts hunger again, a night’s sleep can start tiredness again, and a finished workout starts the loss of what it trained again: turn this on once more after that.": "Еда снова запускает голод, сон может снова запустить усталость, а законченная тренировка снова запускает потерю того, что она тренировала: после этого включите это ещё раз.",
 "A player tested these values on a PS5 with his own editor.": "Один игрок проверил эти значения на PS5 в собственном редакторе.",
 "Save Garage’s own version isn’t tested yet, so keep a backup.": "Версия самого Save Garage ещё не проверена, поэтому сохраните резервную копию.",
 "Will be turned on.": "Будет включено.",
@@ -13590,5 +13589,11 @@
 "The colour the whip lights glow in. It needs whip lights on the car: put those on first, in the list of parts. The 3D view doesn’t show it.": "Цвет, которым светятся антенны. На машине должны быть светящиеся антенны: сначала поставьте их в списке деталей. В 3D-виде это не показывается.",
 "Your account isn’t here?": "Вашего аккаунта здесь нет?",
 "Then it has no GTA VI save on this PS5 now.": "Значит, сейчас на этой PS5 у него нет сохранения GTA VI.",
-"If you deleted it to send your edited save, you don’t need a new download: select Cancel, open your latest download and go on to Send back.": "Если вы удалили его, чтобы отправить изменённое сохранение, новая загрузка не нужна: выберите «Отмена», откройте последнюю загрузку и перейдите к шагу «Отправить обратно»."
+"If you deleted it to send your edited save, you don’t need a new download: select Cancel, open your latest download and go on to Send back.": "Если вы удалили его, чтобы отправить изменённое сохранение, новая загрузка не нужна: выберите «Отмена», откройте последнюю загрузку и перейдите к шагу «Отправить обратно».",
+"A player built this one in Save Garage and showed it on a PS5, lettering included.": "Один игрок собрал эту машину в Save Garage и показал её на своей PS5 вместе с надписями.",
+"No dark roots": "Без тёмных корней",
+"Soft roots": "Слегка тёмные корни",
+"Sorted by the root and tip colours in the game’s files.": "Отсортировано по цветам корней и кончиков в файлах игры.",
+"Nobody has compared them all in the game yet, and a hairstyle can still make its roots look darker.": "Никто ещё не сравнил их все в игре, и причёска всё равно может делать корни темнее на вид.",
+"A meal or a night’s sleep starts hunger and tiredness again, and a finished workout starts the loss of what it trained again: turn this on once more after that.": "Еда или ночной сон снова запускают голод и усталость, а законченная тренировка снова запускает потерю того, что она тренировала: после этого включите это ещё раз."
 }

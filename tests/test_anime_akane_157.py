@@ -61,7 +61,8 @@ class TheLook(unittest.TestCase):
         self.assertEqual((gvar.CONFIG[AKANE, ANIME], standout.kind(AKANE, ANIME), standout.config(AKANE, ANIME)), (5, 'look', 5))
         self.assertIn((AKANE, ANIME), standout.CONFIG_LOOKS)
         self.assertIn((AKANE, ANIME), gvar.FROM_SAVE)
-        self.assertEqual(set(gvar.FROM_SAVE), {(AKANE, ANIME), (J('patriot3'), J('patriot3_config_14'))})     # 1.71.0: the army Patriot
+        self.assertEqual(set(gvar.FROM_SAVE), {(AKANE, ANIME), (J('patriot3'), J('patriot3_config_14')),
+                                               (J('patriot3'), J('patriot3_noose'))})     # 1.71.0
         for w in (ANIME_LIVERY, STREET_RIMS):
             self.assertIn(w, r['parts'])
         self.assertFalse(g.OMITTED_PARTS.intersection(r['parts']) or standout.TRACKER_PARTS.intersection(r['parts']))

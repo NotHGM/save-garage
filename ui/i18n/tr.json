@@ -11031,7 +11031,6 @@
 "No hunger, tiredness or fitness loss (Lucia)": "Açlık, yorgunluk ve form kaybı yok (Lucia)",
 "No hunger, tiredness or fitness loss (Jason)": "Açlık, yorgunluk ve form kaybı yok (Jason)",
 "The game stops counting toward hungry and tired, and toward losing strength and cardio, for about ten years of game time.": "Oyun, yaklaşık on yıllık oyun süresi boyunca açlığa ve yorgunluğa, güç ve kardiyo kaybına doğru saymayı bırakır.",
-"A meal starts hunger again, a night’s sleep can start tiredness again, and a finished workout starts the loss of what it trained again: turn this on once more after that.": "Bir öğün açlığı yeniden başlatır, uyumak yorgunluğu yeniden başlatabilir ve biten bir antrenman çalıştırdığı şeyin kaybını yeniden başlatır: bundan sonra bunu bir kez daha aç.",
 "A player tested these values on a PS5 with his own editor.": "Bir oyuncu bu değerleri kendi düzenleyicisiyle bir PS5’te denedi.",
 "Save Garage’s own version isn’t tested yet, so keep a backup.": "Save Garage’ın kendi sürümü henüz denenmedi, bu yüzden bir yedek sakla.",
 "Will be turned on.": "Açılacak.",
@@ -13590,5 +13589,11 @@
 "The colour the whip lights glow in. It needs whip lights on the car: put those on first, in the list of parts. The 3D view doesn’t show it.": "Çubuk ışıkların yandığı renk. Araçta çubuk ışıklar olmalı: önce onları parça listesinden takın. 3D görünüm bunu göstermez.",
 "Your account isn’t here?": "Hesabınız burada yok mu?",
 "Then it has no GTA VI save on this PS5 now.": "O zaman bu PS5’te şu anda GTA VI kaydı yok.",
-"If you deleted it to send your edited save, you don’t need a new download: select Cancel, open your latest download and go on to Send back.": "Düzenlediğiniz kaydı göndermek için sildiyseniz yeni bir indirme gerekmez: İptal’i seçin, son indirmenizi açın ve Geri gönder adımına geçin."
+"If you deleted it to send your edited save, you don’t need a new download: select Cancel, open your latest download and go on to Send back.": "Düzenlediğiniz kaydı göndermek için sildiyseniz yeni bir indirme gerekmez: İptal’i seçin, son indirmenizi açın ve Geri gönder adımına geçin.",
+"A player built this one in Save Garage and showed it on a PS5, lettering included.": "Bir oyuncu bu aracı Save Garage’da yaptı ve yazılarıyla birlikte PS5’inde gösterdi.",
+"No dark roots": "Koyu dip yok",
+"Soft roots": "Hafif koyu dip",
+"Sorted by the root and tip colours in the game’s files.": "Oyun dosyalarındaki dip ve uç renklerine göre ayrıldı.",
+"Nobody has compared them all in the game yet, and a hairstyle can still make its roots look darker.": "Henüz kimse hepsini oyunda karşılaştırmadı ve bir saç modeli diplerini yine de daha koyu gösterebilir.",
+"A meal or a night’s sleep starts hunger and tiredness again, and a finished workout starts the loss of what it trained again: turn this on once more after that.": "Bir öğün ya da bir gece uykusu açlığı ve yorgunluğu yeniden başlatır, biten bir antrenman da çalıştırdığı şeyin kaybını yeniden başlatır: bundan sonra bunu bir kez daha açın."
 }

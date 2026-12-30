@@ -11031,7 +11031,6 @@
 "No hunger, tiredness or fitness loss (Lucia)": "Niente fame, stanchezza o perdita di forma (Lucia)",
 "No hunger, tiredness or fitness loss (Jason)": "Niente fame, stanchezza o perdita di forma (Jason)",
 "The game stops counting toward hungry and tired, and toward losing strength and cardio, for about ten years of game time.": "Il gioco smette di contare verso la fame e la stanchezza, e verso la perdita di forza e cardio, per circa dieci anni di tempo di gioco.",
-"A meal starts hunger again, a night’s sleep can start tiredness again, and a finished workout starts the loss of what it trained again: turn this on once more after that.": "Un pasto fa ripartire la fame, una dormita può far ripartire la stanchezza e un allenamento finito fa ripartire la perdita di ciò che ha allenato: riattiva l’opzione dopo.",
 "A player tested these values on a PS5 with his own editor.": "Un giocatore ha provato questi valori su una PS5 con il suo editor.",
 "Save Garage’s own version isn’t tested yet, so keep a backup.": "La versione di Save Garage non è ancora provata, quindi conserva un backup.",
 "Will be turned on.": "Verrà attivato.",
@@ -13590,5 +13589,11 @@
 "The colour the whip lights glow in. It needs whip lights on the car: put those on first, in the list of parts. The 3D view doesn’t show it.": "Il colore con cui brillano le antenne luminose. L’auto deve avere le antenne luminose: montale prima, nell’elenco dei pezzi. La vista 3D non lo mostra.",
 "Your account isn’t here?": "Il tuo account non c’è?",
 "Then it has no GTA VI save on this PS5 now.": "Allora al momento non ha nessun salvataggio di GTA VI su questa PS5.",
-"If you deleted it to send your edited save, you don’t need a new download: select Cancel, open your latest download and go on to Send back.": "Se l’hai eliminato per inviare il salvataggio modificato, non ti serve un nuovo download: scegli Annulla, apri il tuo ultimo download e vai a Reinvia."
+"If you deleted it to send your edited save, you don’t need a new download: select Cancel, open your latest download and go on to Send back.": "Se l’hai eliminato per inviare il salvataggio modificato, non ti serve un nuovo download: scegli Annulla, apri il tuo ultimo download e vai a Reinvia.",
+"A player built this one in Save Garage and showed it on a PS5, lettering included.": "Un giocatore l’ha costruito in Save Garage e l’ha mostrato sulla sua PS5, scritte comprese.",
+"No dark roots": "Senza radici scure",
+"Soft roots": "Radici leggere",
+"Sorted by the root and tip colours in the game’s files.": "Ordinati in base ai colori di radici e punte nei file del gioco.",
+"Nobody has compared them all in the game yet, and a hairstyle can still make its roots look darker.": "Nessuno li ha ancora confrontati tutti nel gioco e un’acconciatura può comunque far sembrare le radici più scure.",
+"A meal or a night’s sleep starts hunger and tiredness again, and a finished workout starts the loss of what it trained again: turn this on once more after that.": "Un pasto o una notte di sonno fa ripartire fame e stanchezza, e un allenamento finito fa ripartire la perdita di ciò che ha allenato: riattiva l’opzione dopo."
 }

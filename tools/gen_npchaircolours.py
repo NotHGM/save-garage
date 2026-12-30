@@ -24,6 +24,8 @@ CATEGORY, COLOURS, FAMILY, HAIR = 0x83bc550a, 0xb28c2b3f, 0x7b0e292d, 0x864b03ae
 FAMILIES = ('dyed', 'brunette', 'blonde', 'grey', 'redhead', 'bleached', 'black')
 PLATINUM = 0x6c7b4060                  # the shop's Platinum colours (hairdata) are the ones with this family
 STREAK = 90                            # two strand colours further apart than this read as streaks (of 441)
+EVEN, SOFT = 56, 100                   # 1.71.0 (GitHub #947): a strand's root and tip up to this far apart read as one
+                                       # colour, and as a soft change (of 441); further with the root darker: dark roots
 
 
 def joaat(s):
@@ -80,6 +82,18 @@ def shades(ramps):
     return [main, other if far(main, other) >= STREAK else None]
 
 
+def roots(ramps):
+    """'even' when every strand has one colour from root to tip, 'soft' when the darker roots are only a soft change,
+    None for anything else (dark roots, or grey ones under dyed hair) and for a set that isn't in the tables."""
+    if not ramps:
+        return None
+    apart = max(far(r, t) for r, t in ramps)
+    if apart <= EVEN:
+        return 'even'
+    light = lambda c: sum(int(c[i:i + 2], 16) * w for i, w in ((1, .299), (3, .587), (5, .114)))
+    return 'soft' if apart <= SOFT and all(far(r, t) <= EVEN or light(r) < light(t) for r, t in ramps) else None
+
+
 def build(recs, tables):
     import barberdata as BD
     import charlooks as L
@@ -114,6 +128,7 @@ def build(recs, tables):
              'SHOP: the ones a barber or salon sells: the game shows them without drawing data.',
              'COLOURS: {kit: (family, name, also worn by, [most of the hair, its streaks or None] or None)} for the %d no barber sells that a look of NPC swap wears.'
              % len(rows),
+             'ROOTS: of every head hair colour, the ones with one colour from root to tip (even) and with softly darker roots (soft), 1.71.0.',
              'OTHER: kits named like a hair colour that colour brows, lashes, beards or the hair of the body instead.',
              '"""', '', 'HEAD = frozenset("""']
     ks = sorted(head)
@@ -127,6 +142,12 @@ def build(recs, tables):
     lines += ['""".split())', '', 'COLOURS = {']
     for k in order:
         lines.append('    %r: %s,' % (k, repr(rows[k])))
+    lines += ['}', '', 'ROOTS = {']
+    for kind in ('even', 'soft'):
+        ks = sorted(k for k in head if roots((tables or {}).get(head[k][0])) == kind)
+        lines.append('    %r: frozenset("""' % kind)
+        lines += ['        ' + ' '.join(ks[i:i + 12]) for i in range(0, len(ks), 12)]
+        lines.append('    """.split()),')
     return '\n'.join(lines + ['}', '']), len(rows)
 
 
