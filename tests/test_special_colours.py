@@ -59,6 +59,7 @@ class SpecialColours(unittest.TestCase):
     def test_the_wrap_is_named_by_the_engine(self):
         self.assertEqual(version('Big Cat Furia')['wrap'], ['4b7746bf'])
         self.assertEqual(version('Royal Ruby Emerus')['wrap'], ['7ac84eb7'])
+        self.assertEqual(version('Gold Rush Tempesta')['wrap'], ['71500625'])                # its gold (#958)
         self.assertEqual(version('Purple Drank Emerus')['wrap'], [])                         # its purple is paint
         self.assertTrue(all(len(version(r['name'])['wrap']) <= 1 for _, r in standout.offered()))
         self.assertIn("'wrap': [fl.hexid(w)", (ROOT / 'engine' / 'garage.py').read_text('utf-8'))

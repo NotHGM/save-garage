@@ -15,6 +15,9 @@ import standout
 from test_garage_mods import FREE, GAME, car, view
 
 M32 = 0xffffffff
+# 1.71.0 (#958): a sample of the liveries no shop sells; they have no item and are written as the word alone
+ONLY_WORN = {'%08x' % w for ws in standout.LIVERIES.values() for w in ws if not gm.ITEM.get(w)}
+TEMPESTA, GOLD = 0x1044926f, 0x71500625
 TOROS, CHARRED, CHARRED_ITEM = 0xba5334ac, 0x23c81d59, 0x0aac271c
 
 
@@ -42,11 +45,23 @@ class Lists(unittest.TestCase):
                 with self.subTest(name):
                     self.assertIn(w, shared)
                     self.assertNotIn(w, own)
-                    self.assertTrue(gm.ITEM.get(w))              # bought in the shop: written with its row
+                    if '%08x' % w not in ONLY_WORN:
+                        self.assertTrue(gm.ITEM.get(w))          # bought in the shop: written with its row
                     self.assertNotIn(w, garage.TRACKER_WORDS)
                     wearers = [r for m, r in cars if m == model and w in r['parts']]
                     self.assertEqual([r['spec'] for r in wearers], [spec])
                     self.assertIn(wearers[0]['name'], name.split(' / '))
+
+    def test_the_liveries_no_shop_sells_are_there_too(self):
+        self.assertGreater(len(ONLY_WORN), 35)
+        r = garage.mod_catalogue(['%08x' % TEMPESTA])
+        self.assertIn('%08x' % GOLD, livery(r['models']['%08x' % TEMPESTA])['options'])
+        self.assertEqual(r['names']['%08x' % GOLD], 'Gold Rush Tempesta')
+        self.assertEqual(garage._check_mods(TEMPESTA, [('livery', GOLD)]), {'livery': (GOLD, 0)})
+
+    def test_the_gold_is_read_as_the_livery_it_is(self):
+        gold = next(r for k, r in standout.offered() if r['name'] == 'Gold Rush Tempesta')
+        self.assertEqual(garage._slot_words(TEMPESTA, gold['parts'])['livery'], [GOLD])   # another one takes its place
 
     def test_a_word_two_standouts_of_one_model_share_is_offered_nowhere(self):
         self.assertFalse([m for m, ws in standout.LIVERIES.items() if 0x0d191472 in ws])
@@ -72,6 +87,19 @@ class Check(unittest.TestCase):
 
 @unittest.skipUnless(os.path.exists(GAME), "the sample save isn't on this machine")
 class Written(unittest.TestCase):
+    def test_a_tempesta_takes_the_gold_and_gives_it_back(self):
+        b = open(GAME, 'rb').read()
+        with_car, _ = garage.apply(b, {'add': [{'model': '%08x' % TEMPESTA, 'spot': FREE}]})
+        old = {c['key'] for c in garage.read(b)['vehicles']}
+        key = next(c['key'] for c in garage.read(with_car)['vehicles'] if c['key'] not in old)
+        before = car(with_car, int(key, 16))['mods']['slots']['livery']['part']
+        out, _ = garage.apply(with_car, {'mods': [{'key': key, 'set': {'livery': '%08x' % GOLD}}], 'experimental': True})
+        self.assertEqual(car(out, int(key, 16))['mods']['slots']['livery'], {'part': '%08x' % GOLD, 'item': None, 'locked': False})
+        words = lambda x: [garage.record_words(garage._record_raw(r)) or () for r in view(x)[1] if garage._record_raw(r)]
+        self.assertEqual([sum(GOLD in w for w in words(x)) for x in (with_car, out)], [0, 1])
+        back, _ = garage.apply(out, {'mods': [{'key': key, 'set': {'livery': before}}], 'experimental': True})
+        self.assertEqual(sorted(map(sorted, words(back))), sorted(map(sorted, words(with_car))))
+
     def test_a_toros_takes_the_livery_and_gives_it_back(self):
         b = open(GAME, 'rb').read()
         with_car, _ = garage.apply(b, {'add': [{'model': '%08x' % TOROS, 'spot': FREE}]})

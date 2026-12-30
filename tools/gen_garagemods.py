@@ -50,6 +50,11 @@ listed it as "Option 2"): the game names only the liveries its shop sells. The l
 company vehicles in LIVERY_NAMES are named after what is written on them, read from their pictures one by one.
 A police car's livery that engine/garagepolicekit.py knows a department for (the game's own configurations) has that
 department's name.
+CONFIGURATION LIVERIES (1.71.0; lantis87, GitHub #958: the gold of the Gold Rush Tempesta is a livery, and the Euro mod shop
+takes it off when a stripe is previewed): 247 liveries only the game's own configurations wear, 49 of them on a Standout
+Vehicle. The vehicle library (data.rpf@1c396010, checked with --library) has each in the livery slot, the shop has an item
+for none, so they are written as a configuration's part is, the word alone. In LOOSE, so a record's livery is read and
+another one takes its place instead of standing beside it.
 1.71.0 ADDITIONS (EXPERIMENTAL, not tested on a console; magistratus69_09385 on Discord wanted the "glow sticks" he saw on
 a Contender at the Thrillbilly Mud Club):
   TRUCK BED LIGHTS (lights_truckbed), a SHOP slot: the shop's light bars and spotlights for a pickup's bed (category
@@ -353,6 +358,29 @@ NEW_171 = ('lights_truckbed', 'lights_truckbed2')                               
 NEW_SLOTS = NEW_155 + NEW_157 + NEW_160 + NEW_171
 # 1.71.0 WHIP LIGHTS (module notes): the two kits of the slot, and the models the game's files have a mount for them for
 # (<model>_whiplight_offr_mnt_01_x1 and _x2 in vehicles_cars_pickup.rpf)
+# 1.71.0 (module notes, CONFIGURATION LIVERIES)
+CONFIG_LIVERIES = (
+    '001a315500222e4500f32e7d03316b0e0893f26709503b0209d4efe70a2eb0900ae539860b9d44610dadbec70dd1a716'
+    '0ed54d140edb1ac50f8b8a0111688c7c126aefa6151738681541f5781988962f1b7521ba1c295e231c73557d1d437697'
+    '1e0cedb81ed7e67720debc9722942d12234e1d4f26e7da30274e0af42aa248042ad7b7e42b72cd022c3e4ef02c4763f6'
+    '2d37b43a2dd634192ed21fc22f8db131302b9aa032985942339344d333eaeb893480117a348fe07538ec58ff3b016380'
+    '3cc200e23da659223dd8f81c3df2e8fb401ed632404f93174084ded3408fbe41424b212c429ff2fc42ae8f1442c49d2b'
+    '4392d4ae43f7848744a35c7045b1b20f4655333b48b87c48495edd3e4c978c0c4cc8d2e751ec62af5308ecb15316e1e6'
+    '531f7dac538bb369539d5a2953aa5d6b5601607a58362ca4584d753d59fcd4ca5bd32f3b5f18bac95fa20d9161fa71c4'
+    '650b14546617314f66a4a16c67cf78d16841e3d06880679d699cde276dcea5026dfc60116e1389386e35fa836fa96164'
+    '6fb0584f7083a2cf715006257154148e71c425637240850174be64e07809e6e67817b09378507c8c785a294a797530da'
+    '7bd7ede47c78722d7d2118ed7f2ba0037fa17810820ac81083a4154083be888584d15cbf8545e2f5859fcf6f860667ab'
+    '86e3937487108218876c099f87f5cc40889f915e88ec336389f580ed8af5defe8c5add948c9032078f2cc9948fa671ee'
+    '90dc70679173150e9245454793418b9a93f086d898259d19991b55d899fa802a9a7141299bccec039be524679de17db5'
+    '9f460e3c9f679bb8a0dc65b2a0f1a68ca23f1172a56f7f55a5c4f11ea6d03b80a87bb59ca94f30d7a9c02b8da9ff1f9a'
+    'aa898457aa8fd187ab4982bfabc58d2aae8b8706b26aff06b427dda8b461449cb5344a43b55dddeeb6ae2a65b6c97c7f'
+    'b76c4734b78d204bb9e3590dba5e6456bab23fd2bab34477bac444a5bb3e2212bc5a0c62bd53ba88be025493bf4c4cea'
+    'bfaa7da1c00e039fc0440425c09d21bec2292d63c2593f40c2eb1a2bc30a73fec3cac7bfc6b49523c8f4e0fac94952aa'
+    'c9855459c9c697c0caa8a8ffcaa8cbafcaaeae52cc02d6cfce6fb3ecd022a245d0a283f8d0e12c84d1c7d0ced211534e'
+    'd4a8805dd5148eadd5948fd5d5fe58d4d80343e7d9c7c73dda815ea1dad4857edbc3d395df0b8545e042e6b4e116767d'
+    'e29fff88e2baa373e306d22ee34f2154e414acb9e5b6bf16e60b410ae9bd04bdea6f2317ec01aa9eec15ba59ec5d3e10'
+    'edbead27ee2abec1ee627967efbbec57f27d8f0ff48a0521f4dbc56ff65d6a60f6e838c8f7cefa42f85974f2f89fc728'
+    'fad500c7fbc96f6ffbf9a090fc1d125efc9a0e67fd2e1974ff1caae0')
 WHIP = ((0xb55c9762, 'One whip light'), (0x56a93d06, 'Two whip lights'))
 WHIP_MODELS = ('bison', 'bison900', 'bison1800', 'bison3800', 'bison4', 'caracara4x4', 'contender', 'dominatorbuggy',
                'marshall', 'outlaw', 'rancher', 'reclaimer', 'reclaimerclassic', 'sandking_4dr', 'sandkingxt')
@@ -700,6 +728,10 @@ def build(vehicles_path, liveries_path, catalogue_path, text_dir):
             stats['models'] += 1
             stats['slots'] += len(entry)
             stats['options'] += sum(len(x[0]) for x in entry.values())
+    conf_liv = {int(CONFIG_LIVERIES[i:i + 8], 16) for i in range(0, len(CONFIG_LIVERIES), 8)}   # 1.71.0 (last: a slot can be left empty as before)
+    if conf_liv & set().union(*loose.values()) or conf_liv & set(by_word):
+        raise SystemExit('a configuration livery is already a shop item or another slot\'s word')
+    loose['livery'] |= conf_liv
     for s, ws in loose.items():                         # a shared part's item too, so a bought one is recognised
         for w in ws:
             it = item_for(w, SHARED_SLOT)
@@ -878,6 +910,9 @@ def check_rear_tint(library_path):
     want = {J(n) for n, _ in REAR_TINT}
     if in_slot != want or any(parts[w].get('itemId', 0) for w in want):
         raise SystemExit('the library\'s rear light tint words are not REAR_TINT: %s' % sorted('%08x' % w for w in in_slot ^ want))
+    liveries = {int(CONFIG_LIVERIES[i:i + 8], 16) for i in range(0, len(CONFIG_LIVERIES), 8)}
+    if any(w not in parts or parts[w]['slot'] & M32 != LIVERY_SLOT for w in liveries):
+        raise SystemExit('a configuration livery is not in the library\'s livery slot')
     return len(want)
 
 
