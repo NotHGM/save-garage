@@ -60,6 +60,7 @@ const env = {
   running: () => false, mustSignIn: () => false, goSignIn: () => log.push(['signin']), otherPlatform: () => false,
   pendingDec: s => !!s?.decrypt, slotOf: f => (env.S.state?.slots || []).find(s => s.file === f),
   sortedSlots: st => [...(st.slots || [])].sort((a, b) => (b.file === 'sdimg_sce_sdmemory') - (a.file === 'sdimg_sce_sdmemory') || b.file.localeCompare(a.file)),
+  openOrder: st => env.sortedSlots(st),
   slotLabel: n => n === 'memory.dat' ? 'Autosave' : `Manual save ${Number(n.slice(4)) + 1}`,
   isAuto: s => s.inner === 'memory.dat', label: s => s.inner,
   slotTag: s => `<span class="slot-tag">${env.slotLabel(s.inner)}</span>`, slotIdTag: s => `<span class="slot-id">${s.inner}</span>`,
@@ -192,7 +193,7 @@ log.length = 0; api_.click('attach-local', btn()); out.log = log.slice();
         self.assertNotIn('rf-offer', panel)
         self.assertIn('disabled', attach_button(panel))
         # the Autosave first, then the manual saves, as the save row orders them
-        self.assertLess(panel.index('data-file="%s"' % AUTO), panel.index('data-file="sdimg_SAVEDATASARC0002"'))
+        self.assertGreater(panel.index('data-file="%s"' % AUTO), panel.index('data-file="sdimg_SAVEDATASARC0002"'))   # 1.71.0: the Autosave last
         self.assertEqual((o['target'], o['slot']), ('sdimg_SAVEDATASARC0002', 'sdimg_SAVEDATASARC0002'))
         self.assertIn('data-file="sdimg_SAVEDATASARC0002" aria-pressed="true"', o['picked'])
         self.assertNotIn('disabled', attach_button(o['picked']))

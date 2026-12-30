@@ -47,6 +47,12 @@ def checked(value):
     return value if iso(t) == value else None
 
 
+def seconds(value):
+    """A savedAt as a Unix time in seconds, or None when it isn't one."""
+    value = checked(value)
+    return None if value is None else calendar.timegm(datetime.datetime.strptime(value, ISO).timetuple())
+
+
 def from_params(params):
     """The save time in param.sfo's PARAMS value (bytes, as app.sfo_fields gives it), or None."""
     if not isinstance(params, (bytes, bytearray)) or len(params) < PARAMS_MTIME + 8:

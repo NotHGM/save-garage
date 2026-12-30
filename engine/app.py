@@ -5285,10 +5285,21 @@ def pending_decrypt_public():
     return {'date': p['date'], 'user': p['userName'], 'slotCount': len(p['slotImgs']), 'decryptedCount': p['decryptedCount']}
 
 
-def page_order(names):
-    """Story slot files in the order the page lists them (ui/app.js sortedSlots): the Autosave first, then the manual
-    saves from the highest number down. The first is the save the page opens after a download."""
-    return sorted(sorted(names, reverse=True), key=lambda n: n != savedit.AUTOSAVE_FILE)
+AUTOSAVE_AHEAD = 2 * 3600                    # seconds: an Autosave this much newer than every manual save holds the progress
+
+
+def page_order(names, times=None):
+    """Story slot files in the order the page opens them: the first is the save it opens after a download. 1.71.0 (the
+    owner: "people find it confusing"; players edited the Autosave the page opened, and the game wrote over it): the
+    manual save the player made last, then the older ones, the Autosave at the end. The Autosave comes first when it is
+    the only one, when it is much newer than every manual save (AUTOSAVE_AHEAD: the progress is only there), and when
+    the times (times: {name: savedAt}, from the PS5's headers) don't tell which manual save is the last one."""
+    when = {n: t for n, t in ((n, savetimes.seconds((times or {}).get(n))) for n in names) if t is not None}
+    manual = sorted((n for n in names if n != savedit.AUTOSAVE_FILE), key=lambda n: (when.get(n, 0), n), reverse=True)
+    auto = [n for n in names if n == savedit.AUTOSAVE_FILE]
+    if auto and (not manual or manual[0] not in when or when.get(auto[0], 0) - when[manual[0]] > AUTOSAVE_AHEAD):
+        return auto + manual
+    return manual + auto
 
 
 def waiting_slot(name):
@@ -5355,7 +5366,7 @@ def prefetch_choice(slots):
     waiting = [s for s in slots if s.get('decrypt') == 'waiting']
     if not waiting:
         return None
-    order = page_order([s['file'] for s in slots])
+    order = page_order([s['file'] for s in slots], {s['file']: s.get('savedAt') for s in slots})
     first = next(s for s in slots if s['file'] == order[0])
     if first.get('decrypt') == 'waiting':
         return first['file']
@@ -5372,17 +5383,18 @@ def _left_out(f_name, u):
         log('%s: left out, it can\'t be read (%s)' % (f_name, u))
 
 
-def _decrypt_first(sess, imgs, owner, title, cdir, want=None):
+def _decrypt_first(sess, imgs, owner, title, cdir, want=None, times=None):
     """The decrypt of a download's story saves that _decrypt_download does (stage 'decrypting'): each save with a copy
     decrypted before (this download's dec/, or the slot cache's under cdir, the PS5's folder) is read at no cost; when
     none can be, the save the page opens first (page_order), else the next one that can be read, is decrypted now.
     want (retrydec-161, a download decrypted from Open a save on this computer): that save is decrypted now when it
     has no copy yet, whatever the others have. (order, ready: {name: slot}, skipped, reused). Fail when nothing could be
-    read (want: when that save couldn't), with the code a download ends with."""
+    read (want: when that save couldn't), with the code a download ends with. times: {name: savedAt}, when the PS5 wrote
+    each save (page_order)."""
     reused = 0
     stage('decrypting')
     by_name = {f.name: f for f in imgs if SLOT_RE.fullmatch(f.name)}
-    order = page_order(by_name)
+    order = page_order(by_name, times)
     ready, skipped = {}, []
     backup_bad = False                          # Save Garage's backup service sent back a damaged copy of one too
     cache_of = {n: slotreuse.scope(cdir, owner, title, n) for n in order}
@@ -5430,8 +5442,8 @@ def _decrypt_download(sess, lib, entry_id, owner, uname, title, imgs, reuse_sour
     the Autosave), 8 to 20 MiB uploaded for each, while most players edit one save. Now:
       * a slot with a copy decrypted before (this download's dec/, or the slot cache's for the same image) is read at
         no cost, as before;
-      * when none can be read that way, the save the page opens first (page_order: the Autosave, else the highest manual
-        save) is decrypted now, and the next one in that order when it can't be read, until one can;
+      * when none can be read that way, the save the page opens first (page_order: the manual save made last, or
+        the Autosave) is decrypted now, and the next one in that order when it can't be read, until one can;
       * every other slot is listed as waiting (waiting_slot), with the time the PS5's header gives, and is decrypted when
         the player opens it (request_decrypt); one of them, the save the player is likely to open next
         (prefetch_choice), is decrypted in the background right away.
@@ -5439,7 +5451,12 @@ def _decrypt_download(sess, lib, entry_id, owner, uname, title, imgs, reuse_sour
     that can't be read is left out (state.skipped) as before; the download fails only when no slot can be read.
     Refusals, a GarlicSaves that is down and no connection still end the job (they would fail every slot the same
     way), and the download can then be decrypted again without the PS5 (job_retry_decrypt)."""
-    order, ready, skipped, reused = _decrypt_first(sess, imgs, owner, title, console_dir())
+    try:                                        # which save is the newest decides which one opens (page_order)
+        times = savetimes.header_times(lib, entry_id)
+    except Exception as exc:
+        log('Could not read when the saves were written: %r' % exc)
+        times = {}
+    order, ready, skipped, reused = _decrypt_first(sess, imgs, owner, title, console_dir(), times=times)
     left_out = {x['file'] for x in skipped}
     slots = list(ready.values()) + [waiting_slot(n) for n in order if n not in ready and n not in left_out]
     slots.sort(key=lambda s: s['file'])
@@ -9810,6 +9827,8 @@ def public_state(polling=False):
         mono = time.monotonic()
         dec_info = {sl['file']: decrypt_info(sl, mono) for sl in STATE['slots']}
         notes = note_store()
+        if len(s['slots']) > 1:                 # 1.71.0: the save the page opens and recommends (page_order)
+            s['openFirst'] = page_order([sl['file'] for sl in s['slots']], {sl['file']: sl.get('savedAt') for sl in s['slots']})[0]
         for sl in s['slots']:
             sl.pop('dir', None); sl.pop('account', None); sl.pop('decryptRun', None); sl.pop('decryptSince', None)
             sl.pop('decryptInfo', None); sl.pop('decryptAsked', None)

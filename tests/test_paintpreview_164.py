@@ -69,7 +69,7 @@ class StillPreviewOnly(unittest.TestCase):
 class RealWriteUnchanged(unittest.TestCase):
     def test_the_paint_finish_write_line_is_intact(self):
         # the experimental Paint finish write (ge-finish handler): the one real paint write, untouched by this fix
-        self.assertIn("if (it === car.v.paintFinish.item) delete g.finish[car.v.key]; else g.finish[car.v.key] = it;", APP)
+        self.assertIn("if (it === car.v.paintFinish.item && !gaLayerFinish(g, car.v.key, true)) delete g.finish[car.v.key]; else g.finish[car.v.key] = it;", APP)
         self.assertIn("if (a === 'ge-finish') {", APP)
 
 

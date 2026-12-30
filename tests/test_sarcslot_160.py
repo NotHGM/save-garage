@@ -217,7 +217,7 @@ class EveryList(unittest.TestCase):
     def test_edit_picker_and_head(self):
         view = block('  function viewEdit() {', '  function taskHub(s)')
         self.assertIn('<div class="sh-meta">${noTitle(s) ? \'\' : slotTag(s)}${slotIdTag(s)}${saved(s.savedAt, newest)}', view)
-        self.assertIn('<span class="k">${pickTag(x)}${slotIdTag(x)}</span>', view)      # 1.61.0: the Autosave's badge says Continue
+        self.assertIn('<span class="k">${pickTag(x)}${slotIdTag(x)}${choose &&', view)      # 1.61.0: the Autosave's badge says Continue
         self.assertIn('saved(x.savedAt, newest)', view)
 
     def test_a_downloads_saves(self):

@@ -176,7 +176,7 @@ console.log(JSON.stringify({order: manualFirst(list).map(x => x.file), auto: pic
         self.assertEqual(out['order'], ['sdimg_SAVEDATASARC0004', 'sdimg_SAVEDATASARC0001', 'sdimg_sce_sdmemory'])
         self.assertEqual(out['auto'], '<span class="slot-tag is-auto">Autosave: loaded with Continue</span>')
         self.assertEqual(out['manual'], '<span class="slot-tag">Manual save 5</span>')
-        self.assertIn('${manualFirst(sortedSlots(st)).map(x => `', JS)                                  # the Edit step's row
+        self.assertIn('${manualFirst(openOrder(st)).map(x => `', JS)                                  # the Edit step's row
         # a download's list (retrydec-161 moved it into autoLast, used for its decrypted and waiting saves alike)
         self.assertIn("const autoLast = list => [...list.filter(n => n !== 'memory.dat'), ...list.filter(n => n === 'memory.dat')];", JS)
         self.assertIn("const names = autoLast(Object.keys(slots || {}))", JS)

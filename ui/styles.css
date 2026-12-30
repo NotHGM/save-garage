@@ -6697,3 +6697,15 @@ details.cp3-details pre { max-width: 100%; overflow-x: auto; }
 .cl-sl-quick .row { gap: .5rem; }
 .cl-sl-quick .note { margin: 0; }
 .tabs-expert { align-self: center; inline-size: 1px; block-size: 1.25rem; background: var(--sg-line-2); }
+
+/* 1.71.0: which save to change, the way of a file to the PS5, and How do saves work? */
+.pick-head { display: grid; gap: .3rem; margin: var(--sg-space-6) 0 var(--sg-space-4); }
+.how-saves { margin-block: var(--sg-space-3) 0; }
+.pick-head h2, .pick-head p { margin: 0; }
+.pick-head p { max-width: 46rem; }
+.slot-tag.is-best { border-color: var(--sg-ok); color: var(--sg-text-1); font-weight: 600; }
+.return-note > .send-way { flex: 1 1 100%; margin: var(--sg-space-2) 0 0; }
+.saves-qa { display: grid; gap: var(--sg-space-4); margin: 0; max-width: 46rem; }
+.saves-qa dt { font-weight: 650; color: var(--sg-text-1); }
+.saves-qa dd { margin: .2rem 0 0; color: var(--sg-text-2); }
+.more-later > * { margin: 0; }

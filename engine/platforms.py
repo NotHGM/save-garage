@@ -978,7 +978,7 @@ def clean_title(name, slot):
 def retitle(asav, name, keys):
     """A container (Xbox format) with another name for the game's Load Game list. Only the title, the header checksum
     and the integrity trailer change: the encrypted save, the time, the slot and the percentage stay, so the list keeps
-    its order. The result is decoded again and must give the same save back. The same container when it has that name."""
+    its order. The result is decoded again and must hold the same encrypted save. The same container when it has that name."""
     h = X.parse_header(asav)
     X.check_story_header(h, len(asav))
     if h.version != X.XBOX or len(asav) != h.end:
@@ -989,8 +989,8 @@ def retitle(asav, name, keys):
     head = bytearray(asav[:X.HDR])
     head[X.OFF_TITLE:X.OFF_SLOT] = title.encode('utf-16-le').ljust(X.OFF_SLOT - X.OFF_TITLE, b'\0')
     out = X._seal(head, asav[X.HDR:h.end - X.TAG], X._need(keys))
-    (was, _), (back, bh) = X.decode(asav, keys), X.decode(out, keys)
-    if back != was or bh._replace(checksum=0) != h._replace(title=title, checksum=0, checksum_ok=True):
+    _, bh = X.decode(out, keys)                 # reads, and holds the same encrypted bytes, whose key no header value changes
+    if out[X.HDR:h.end - X.TAG] != asav[X.HDR:h.end - X.TAG] or bh._replace(checksum=0) != h._replace(title=title, checksum=0, checksum_ok=True):
         raise PlatformError('xbox_verify_failed', 'the renamed container does not give the save back')
     return out
 

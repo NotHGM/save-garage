@@ -77,8 +77,8 @@ class WriteSheetWiring(unittest.TestCase):
         self.assertIn('${xboxDropWarning(host.platform?.(), counts)}', INDEX)
         self.assertIn('export function xboxDropWarning(platform, counts)', INDEX)
         self.assertIn("if (platform !== 'xbox' || !(counts && counts.experimental)) return '';", INDEX)
-        # the write button's gate is still slots + no refused pieces, not the Xbox warning
-        self.assertIn('const ok = slots.length && !counts.refused;', INDEX)
+        # the write button's gate is still slots + no piece that stops it, not the Xbox warning
+        self.assertIn('ok = slots.length && !closed;', INDEX)
 
     def test_the_host_knows_the_platform(self):
         """app.js nw3Host exposes platform(), 'xbox' from either the Xbox cloud choice or an opened Xbox save."""

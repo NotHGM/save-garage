@@ -119,6 +119,7 @@ console.log(JSON.stringify(out));""")
         self.assertIn('data-act="pc-name-undo"', out['renamed'])
         self.assertIn('data-pc-name="local" value="Gear Up"', out['field'])
         self.assertIn('data-pc-name="local" value="Mine"', out['typed'])
+        self.assertIn('id="pcn-back"', out['typed'])                    # the full panel, on the same page, has pcn-local
         self.assertIn('data-pc-name="local" value=""', out['fileOnly'])
         self.assertIn('“Mine”', out['doneNamed'])
         self.assertEqual(out['body'], [{}, {'name': 'A'}, {}])

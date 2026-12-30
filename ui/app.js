@@ -130,7 +130,7 @@
       <li><strong>${USER_DATA_ONLY}</strong> <span class="why">${USER_DATA_WHY}</span></li>
       <li><strong>Close GTA VI first.</strong> <span class="why">Close the game on the PS5 before you delete its save and send. A game left open or in rest mode still has the old save, and can save it again over your edits.</span></li>
       <li><strong>${esc(`Stopped at 0 of ${total} files?`)}</strong> <span>Your GTA VI saves are still on the PS5. Delete them on the PS5 first, then send again.</span></li></ul>
-    <p class="note send-musts-count">${esc(`The transfer counts ${total} files because that is every save slot inside your one GTA VI save. It does not mean ${total} saves are changed: only the save you edited is changed, the rest go back exactly as they were, and you delete the one GTA VI save on the PS5, not each slot.`)}</p>
+    <p class="note why send-musts-count">${esc(`The transfer counts ${total} files because that is every save slot inside your one GTA VI save. It does not mean ${total} saves are changed: only the save you edited is changed, the rest go back exactly as they were, and you delete the one GTA VI save on the PS5, not each slot.`)}</p>
     ${gsPrio() ? '' : '<p class="note send-once">Make all your edits first, then send once: a test send uses up GarlicSaves’ limit just like a real one.</p>'}
     ${keysNear()}
     <button class="link musts-why" type="button" data-act="musts-why" aria-expanded="${!!S.mustsWhy}">${S.mustsWhy ? 'Less help' : 'Why?'}</button></div>`;
@@ -175,8 +175,9 @@
         : 'Your original save and a backup stay on this computer. The PS5 only takes your edited save once its old one is gone, so you delete it right before you send, not earlier. If sending fails, your save is still here and you can send it again.'}</p>
       ${over ? '' : `<p><strong>Don’t delete your only copy of this save unless you are sure you can send the edited one back.</strong></p>
       <p>The free transfer through GarlicSaves can be busy and slow right now, so sending back may not be straight away. Keep a backup of your current save first, for example to PS Plus cloud, as well as the original Save Garage keeps on this computer.</p>
+      <details class="cp3-details" data-keep="safeMore" ${S.keep.safeMore ? 'open' : ''}><summary>More about backups and waiting</summary>
       <p>A PS Plus cloud copy of a save you already edited may not download again (CE-107174-0). Don’t make it your only backup.</p>
-      <p>To avoid waiting on GarlicSaves’ free queue, turn on “Use the Save Garage pool for transfer keys” under Advanced options on the Sign in step. It sends only the pairing handshake to community volunteers’ PS5s, not your save.</p>`}
+      <p>To avoid waiting on GarlicSaves’ free queue, turn on “Use the Save Garage pool for transfer keys” under Advanced options on the Sign in step. It sends only the pairing handshake to community volunteers’ PS5s, not your save.</p></details>`}
       ${onThisComputer() ? `<div class="row">${folderButton('open')}</div>` : ''}
       <label class="check"><input type="checkbox" data-act="send-safe" ${S.sendSafe ? 'checked' : ''}><span>${over ? 'I understand. My original and a backup stay on this computer.'
         : 'I understand. I delete the save on my PS5 only at the step below, right before I send.'}</span></label></div>`;
@@ -2341,12 +2342,12 @@
       eqForget(); oeForget();                  // Equip by hash and Outfit editor caches: an old save's slots must never seed a new one
       dkForget();                              // the kept drafts: asked for again for what is open now, never dropped for it unasked
       const slots = sortedSlots(st);
-      S.slot = recovered && slots.some(x => x.file === st.recoveredSlot) ? st.recoveredSlot : firstOpen(slots)?.file || null;
+      S.slot = recovered && slots.some(x => x.file === st.recoveredSlot) ? st.recoveredSlot : firstOpen(openOrder(st))?.file || null;
       S.revs = {};
     }
     S.revs = {...S.revs, ...revs};
     // the save open is no longer in the list (1.56.0: it couldn't be read when it was decrypted, and is in state.skipped now)
-    if (S.slot && st.slots?.length && !st.localEdit && !st.slots.some(x => x.file === S.slot)) S.slot = firstOpen(sortedSlots(st))?.file || null;
+    if (S.slot && st.slots?.length && !st.localEdit && !st.slots.some(x => x.file === S.slot)) S.slot = firstOpen(openOrder(st))?.file || null;
     if (S.restartDrafts && st.hasSession && !st.update?.restarting && !S.restarting) {
       if (S.restartDrafts.sig === sig || S.restartDrafts.sig === legacySig(st)) {
         S.drafts = draftsFix(S.restartDrafts.drafts);     // a page from an older version: drafts in its shapes
@@ -3209,6 +3210,9 @@
   // the picker, also as a plain button beside the step's main action (1.53.0): under 1.52.0's fold alone, players didn't
   // find where to open a VIctory, Xbox or Whiplash save any more. It opens the fold and brings it into view.
   const localButton = () => onThisComputer() ? `<button type="button" class="btn" data-act="open-local-pick" aria-describedby="olp-d">${ic('pc')}Open a save on this computer</button><span class="note olp-d" id="olp-d">A save file somebody sent you, one from a PC or Xbox, or one you downloaded before.</span>` : '';
+  // 1.71.0 (adiy0505, humble_picker, .instel on Discord: "how do I send a save someone sent me"): straight to the PS5, one
+  // press, beside the button that opens a file to change it. It was the last box inside the picker
+  const sendFileButton = () => onThisComputer() && !returnFile ? `<label class="btn file-btn">${ic('send', 1)}<span>Put a save file on my PS5</span><input type="file" data-send-open ${running() ? 'disabled' : ''} aria-describedby="sfb-d"></label><span class="note olp-d" id="sfb-d">A save file you edited or got from somebody. Save Garage asks which of your saves it replaces.</span>` : '';
   // an edited file waiting for a download of its PS5 to go back in (Send to PS5, with no download open)
   // 1.60.0 (importsend-160): what the file lacks, and that the download it needs keeps the edits. A decrypted file (one
   // from the GarlicSaves website, Export the file, another platform's) is the save alone: the PS5 takes a save back only
@@ -3216,10 +3220,10 @@
   // from that save's own folder (sce_sys/param.sfo, chives.dat) for the PS5 account. No file can bring that copy along.
   const returnNote = () => `<div class="callout info return-note"><div class="rn-text"><h2 class="h3 rn-h">Send your save to your PS5</h2>
       <p><strong><span>${slotLabel(returnFile.name)}</span>: <span>Your edited save is safe on this computer.</span></strong></p>
-      <p><span>First Save Garage copies the saves from your PS5.</span> <span>Then your edited save goes in and back to the PS5.</span></p>
       <p>${S.state?.console ? 'Download from your PS5 below, or open an earlier download. Your file then replaces the same save there, or one you choose.' : 'Find your PS5 below. A recent download from it that wasn’t sent back opens by itself, and your file then replaces the same save there.'}</p>
       <details class="cp3-details"><summary>Why is a download needed?</summary><p class="note">A decrypted save file, such as one from the GarlicSaves website, has only the save: the PS5 takes a save back only inside its own copy of your saves, which a download gives. The download doesn’t change your edits.</p></details></div>
-      <button class="link" type="button" data-act="return-cancel">Cancel</button></div>${journey('pick', otherPlatform(returnFrom) ? returnFrom : 'ps5', true)}`;
+      <button class="link" type="button" data-act="return-cancel">Cancel</button>
+      <ol class="how journey compact send-way">${['Copy the saves from your PS5', 'Choose which save your file replaces', 'Send it to the PS5'].map((t, i) => `<li class="${i ? '' : 'now'}"${i ? '' : ' aria-current="step"'}><strong>${t}</strong></li>`).join('')}</ol></div>`;
 
   // Check access only on request. The service decides eligibility and quota.
   async function showCloudBackups(panel, cloud) {
@@ -4236,7 +4240,7 @@
     const cross = !!into && (returnFile.name === 'memory.dat') !== (into.inner === 'memory.dat');
     const first = !editCount(draftOf(s.file), s.file) && !s.modified;      // else the bar's Save or Go to send back is the one
     const from = otherPlatform(returnFrom) ? returnFrom : null;
-    const pick = slots.length ? `<div class="saves rf-saves" role="group" aria-label="Choose the save your file replaces">${slots.map(x => `
+    const pick = slots.length ? `<div class="saves rf-saves" role="group" aria-label="Choose the save your file replaces">${manualFirst(slots).map(x => `
         <button class="save" type="button" data-act="return-pick" data-file="${esc(x.file)}" aria-pressed="${x.file === target?.file}">
           <span class="k">${slotTag(x)}${slotIdTag(x)}</span>${pendingDec(x) && !missionName(x) ? '<span class="t dec-name">name shows once decrypted</span>' : `<span class="t" data-no-i18n>${esc(missionName(x))}</span>`}</button>`).join('')}</div>` : '';
     const saveLine = x => `<span>${slotLabel(x.inner)}</span>${slotIdTag(x)}${missionName(x) ? `: <span data-no-i18n>${esc(missionName(x))}</span>` : ''}${noteTag(x)}`;
@@ -4326,9 +4330,9 @@
   // the name the game's own Load Game list shows, written into the save's header (engine platforms.retitle). PC ports
   // only: on a PS5 the name is sealed in the save image. Left alone, nothing is sent and the save keeps its name.
   const nameNote = 'You see this name in the game under Load Game. If you save over this slot in the game, the mission’s name comes back.';
-  const pcNameField = (where, P, s, p) => `<div class="pc-name"><label for="pcn-${where}">Name in the game</label>
-      <input id="pcn-${where}" type="text" maxlength="60" spellcheck="false" autocomplete="off" data-no-i18n data-pc-name="${where}" value="${esc(P.name ?? pcTitle(s, p))}" ${P.busy || running() ? 'disabled' : ''} aria-describedby="pcn-${where}-d">
-      <p class="note" id="pcn-${where}-d">${nameNote}</p></div>`;
+  const pcNameField = (where, P, s, p, id = where) => `<div class="pc-name"><label for="pcn-${id}">Name in the game</label>
+      <input id="pcn-${id}" type="text" maxlength="60" spellcheck="false" autocomplete="off" data-no-i18n data-pc-name="${where}" value="${esc(P.name ?? pcTitle(s, p))}" ${P.busy || running() ? 'disabled' : ''} aria-describedby="pcn-${id}-d">
+      <p class="note" id="pcn-${id}-d">${nameNote}</p></div>`;
   const pcTitle = (s, p) => { const t = String(p?.title || s?.subtitle || '').replace(/^\(Autosave\)\s*/, ''); return /^(sdimg_)?(SAVEDATA)?(SARC\d{4}|memory\.dat|sce_sdmemory)/i.test(t) ? '' : t; };
   const pcNamed = (P, body) => { if (P.name != null && P.name.trim()) body.name = P.name; };
   // the save being renamed on Your PC saves ({key, name}), and the last one renamed, to say so and take it back
@@ -4437,7 +4441,7 @@
         <div class="row"><button class="btn" type="button" data-act="pc-again">${ic('pc')}Change another save</button>${r.backup && !r.undone ? `<button class="btn quiet" type="button" data-act="pc-undo" ${P.busy ? 'disabled' : ''}>${ic('restore')}Put my old save back</button>` : ''}</div></div>`;
     }
     const err = P.error && P.dest === 'vodka' && !S.keep.pcElse ? problemCard(P.error, {level: 3, ctx: {errText: platErr, perm: false}}) : '';
-    return `<div class="pc-put">${dirty(s) ? '<p class="detail">First press Save edits at the bottom of the page.</p>' : `${pcNameField('local', P, s, S.state.platform)}<div class="row">${pcPutButton('local')}</div>`}
+    return `<div class="pc-put">${dirty(s) ? '<p class="detail">First press Save edits at the bottom of the page.</p>' : `${pcNameField('local', P, s, S.state.platform, 'back')}<div class="row">${pcPutButton('local')}</div>`}
       ${pcRunning() ? `<p class="note" role="status">${VK('This page notices by itself when VODKA is closed.', vodka.runningPort || pcPort())}</p>` : ''}${err}</div>`;
   }
   // while the player closes the game, or makes a first save, the page looks again by itself
@@ -4610,7 +4614,7 @@
             <input id="ip" class="ip" inputmode="decimal" autocomplete="off" placeholder="192.168.1.50" value="${esc(S.ipTyped || '')}">
             <button class="btn" type="submit">Use this address</button></form>
             <p class="note">The PS5 shows its IP address here:</p>${st3Menu(['Settings', 'Network', 'Connection Status', 'View Connection Status'])}</div></details>
-        ${returnFile ? '' : `<div class="st3-other"><p class="st3-other-h">No PS5 with you, or a save from somewhere else?</p><div class="row">${localButton()}</div>${localFold()}${vodkaConnect(true)}</div>`}
+        ${returnFile ? '' : `<div class="st3-other"><p class="st3-other-h">No PS5 with you, or a save from somewhere else?</p><div class="row">${localButton()}</div><div class="row">${sendFileButton()}</div>${localFold()}${vodkaConnect(true)}</div>`}
       </div>
       <details class="caps" data-keep="caps" ${S.keep.caps ? 'open' : ''}><summary><h2 id="caps-h">What you can change</h2>${ic('chevron-down')}</summary>
         <p class="note">Story mode only. Every edit is made on a copy, checked against the value it replaces, and can be put back.</p>
@@ -5330,7 +5334,8 @@
         ${jobBox('download')}
         ${advanced('dlAdvanced', S.reuse, `<div class="opt"><label class="toggle small"><input type="checkbox" role="switch" data-reuse-download aria-describedby="reuse-help" ${S.reuse ? 'checked' : ''} ${running() ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> Use an earlier download again if the saves on the PS5 look unchanged</label>
           <p class="help" id="reuse-help">This skips copying the saves from the PS5. It goes only by the dates and sizes the PS5 reports, so it can’t see saves sent to the PS5 from another computer, another data folder or an older Save Garage. If you sent saves that way, leave this off: it would give you the older copy.</p></div>`)}
-        ${onThisComputer() ? `<div class="st3-other"><p class="st3-other-h">A save from somewhere else, or an earlier download?</p><div class="row">${localButton()}</div>${localFold()}</div>` : ''}
+        ${onThisComputer() ? `<div class="st3-other"><p class="st3-other-h">A save from somewhere else, or an earlier download?</p><div class="row">${localButton()}</div><div class="row">${sendFileButton()}</div>${localFold()}</div>` : ''}
+        ${howSaves()}
       </div>`;
   }
 
@@ -5352,6 +5357,13 @@
 
   function sortedSlots(st) {
     return [...(st.slots || [])].sort((a, b) => (b.file === 'sdimg_sce_sdmemory') - (a.file === 'sdimg_sce_sdmemory') || b.file.localeCompare(a.file));
+  }
+
+  // 1.71.0: the save the page opens and marks Recommended is the engine's (state.openFirst, app.py page_order): the manual
+  // save made last, or the Autosave when the progress is only there. The lists keep their order.
+  function openOrder(st) {
+    const l = sortedSlots(st), f = l.find(x => x.file === st.openFirst);
+    return f ? [f, ...l.filter(x => x !== f)] : l;
   }
 
   // 1.60.0: the open save's own facts the app has already read, as one short line on the Edit home. Its mission is the
@@ -5624,31 +5636,39 @@
         ${st.titleCopy?.several ? `<p>Game copy: <strong>${gtaCopy(st.titleCopy.title, st.titleCopy.region)}</strong></p>` : ''}
         ${pendingDec(s) ? '' : `<p>${moneySummary(s) || 'No money balances in this save'}.${overallOf(s) != null ? ` 100% completion: <strong>${nf2.format(afterOf(s) != null && !dirty(s) ? afterOf(s) : overallOf(s))}%</strong>${afterOf(s) != null && dirty(s) ? `, <strong class="gold">${nf2.format(afterOf(s))}%</strong> after your edits` : ''}.` : ''}${isAuto(s) ? ' Continue in the game loads this save.' : ''}${s.modified && !st.localEdit ? ' This save has edits waiting to be sent.' : ''}</p>`}` : ''}</section>`;
     // the Autosave, said plainly where it is chosen: edits to it were the ones players lost (1.52.0), a manual save keeps them
-    const autoNote = isAuto(s) && !st.localEdit && home ? `<div class="callout autosave-head" role="note"><strong>This is the Autosave.</strong>
+    const autoNote = isAuto(s) && !st.localEdit && home && st.openFirst === AUTOSAVE && (st.slots || []).some(x => !isAuto(x) && x.savedAt) ? `<div class="callout autosave-head" role="note"><strong>Your newest progress is only in the Autosave.</strong>
         <span>The game writes over the Autosave as soon as it saves again, so edits to it are easy to lose.</span>
-        <span>${(st.slots || []).some(x => !isAuto(x)) ? 'For edits that stick, pick one of your manual saves under Choose a save below, then make your edits on that one.' : 'For edits that stick, save to a manual slot in the game (pause menu, then Game, then Save), download again and edit that save.'}</span></div>` : '';
+        <span>For edits that stick, save to a manual slot in the game, download again and edit that save.</span></div>`
+      : isAuto(s) && !st.localEdit && home ? `<div class="callout autosave-head" role="note"><strong>This is the Autosave.</strong>
+        <span>The game writes over the Autosave as soon as it saves again, so edits to it are easy to lose.</span>
+        <span>${(st.slots || []).some(x => !isAuto(x)) ? 'For edits that stick, pick one of your manual saves under Choose a save below, then make your edits on that one.' : 'For edits that stick, save to a manual slot in the game, download again and edit that save.'}</span></div>` : '';
     const otherWays = !st.localEdit && onThisComputer() ? `<details class="other-save" data-keep="otherSave" ${S.keep.otherSave ? 'open' : ''}><summary>${ic('chevron-down')}Open another save</summary>${openLocal()}</details>${downloadOut()}` : '';
     const multi = (st.slots || []).length > 1;     // a file opened on its own is the only save: no row to choose from
-    const row = `<div class="saves" role="group" aria-label="Choose a save">${manualFirst(sortedSlots(st)).map(x => `
+    const choose = multi && !st.localEdit && !st.webEdit;
+    const row = `<div class="saves" role="group" aria-label="Choose a save">${manualFirst(openOrder(st)).map(x => `
         <button class="save" data-act="slot" data-file="${esc(x.file)}" aria-pressed="${x.file === s.file}">
-          <span class="k">${pickTag(x)}${slotIdTag(x)}</span>${decInfo(x) && !missionName(x) ? '<span class="t dec-name">name shows once decrypted</span>' : `<span class="t" data-no-i18n>${esc(missionName(x))}</span>`}${noteTag(x, true)}${x.xboxContainer && x.percent != null ? `<span>${nf2.format(x.percent)}%</span>` : ''}${saved(x.savedAt, newest)}${x.modified ? '<span class="m">Edited</span>' : ''}${decState(x)}</button>`).join('')}</div>`;
-    // 1.68.0 (data-loss surge): the page opens the Autosave by default, so people who do not see their named save first
-    // think their progress is gone. A one-line hint above the picker marks the real/latest save against the Autosave,
-    // shown only when the list has both so it is never noise. The per-save Autosave warning (autoNote) still stands.
-    const pickHint = !st.localEdit && (st.slots || []).some(isAuto) && (st.slots || []).some(x => !isAuto(x))
-      ? `<p class="note pick-hint" role="note">${esc('Your progress is in your manual saves, Newest being the one you played last. The Autosave is the one the game writes automatically and loads with Continue; editing it is easy to lose. Nothing here is gone: pick the save you want below.')}</p>` : '';
+          <span class="k">${pickTag(x)}${slotIdTag(x)}${choose && x.file === st.openFirst && !isAuto(x) ? '<span class="slot-tag is-best">Recommended</span>' : ''}</span>${decInfo(x) && !missionName(x) ? '<span class="t dec-name">name shows once decrypted</span>' : `<span class="t" data-no-i18n>${esc(missionName(x))}</span>`}${noteTag(x, true)}${x.xboxContainer && x.percent != null ? `<span>${nf2.format(x.percent)}%</span>` : ''}${saved(x.savedAt, newest)}${x.modified ? '<span class="m">Edited</span>' : ''}${decState(x)}</button>`).join('')}</div>`;
+    // 1.71.0 (the owner: "people find it confusing"): the choice as a question, one short line on which save to take and
+    // what happens to the others, and Recommended on the manual save made last (it took the place of 1.68.0's long hint)
+    const hasAuto = (st.slots || []).some(isAuto), hasManual = (st.slots || []).some(x => !isAuto(x));
+    const pickHead = choose ? `<div class="pick-head"><h2 class="h3" id="pick-h">Which save do you want to change?</h2>
+        <p class="note pick-hint" data-whole>${hasManual && st.openFirst !== AUTOSAVE ? '<span>Pick the manual save you played last.</span> ' : ''}${hasManual && hasAuto && !isAuto(s) ? '<span>The game writes over the Autosave as soon as it saves again, so edits to it are easy to lose.</span> ' : ''}<span>All your other saves go back to the PS5 unchanged.</span></p></div>` : '';
     // 1.71.0 (tobi_xiii, jay047776: "my newer saves don't show up"): the list is the last download's, said where the saves
     // are, with the way to the newer ones; not while saved edits wait to be sent, which a new download would drop
     const newerHint = !st.localEdit && !st.webEdit && !st.readyToUpload
       ? `<p class="note newer-hint"><span>Played since this download? Newer saves show up here after you download again.</span> <button type="button" class="link" data-act="go" data-view="download">Download again</button></p>` : '';
+    // 1.71.0 (.instel on Discord: pressed Send and "landed on Download again"): with a file on its way to the PS5 the step
+    // is only that. The save picker and every task stood around the panel, with two lists of saves to choose from
+    if (returnFile && !st.localEdit && home) return `<section class="title-card st3-head"><h1>Which save should your file replace?</h1></section>
+      <div class="stack st3-body">${returnPanel(s)}${howSaves()}</div>`;
     // 1.56.0: a save not decrypted yet is decrypted when it is opened; until then its state takes the place of the tasks
-    if (pendingDec(s) && !st.localEdit) return `${home ? head : sectionNav(sel)}${multi ? pickHint + row : ''}${home ? newerHint + removedList(st) : ''}
+    if (pendingDec(s) && !st.localEdit) return `${home ? head : sectionNav(sel)}${multi ? pickHead + row : ''}${home ? newerHint + removedList(st) : ''}
       ${returnFile ? returnPanel(s) : ''}
       <section id="panel" class="dec-panel" aria-live="polite">${decPanel(s)}</section>`;
     // in a section the slim bar names the save (its h1), and the other saves wait one click away under Change save
     return `
       ${st.webEdit ? webEditBar() : ''}
-      ${home ? head + (st.localEdit || st.webEdit ? '' : '<div data-pending-decrypt="edit"></div>') + stepGuide('edit') + autoNote + (multi ? pickHint + row : '') + newerHint + removedList(st) : sectionNav(sel) + (multi ? `<details class="other-save change-save" data-keep="changeSave" ${S.keep.changeSave ? 'open' : ''}><summary>${ic('chevron-down')}Change save</summary>${row}</details>` : '')}
+      ${home ? head + (st.localEdit || st.webEdit ? '' : '<div data-pending-decrypt="edit"></div>') + stepGuide('edit') + autoNote + (multi ? pickHead + row : '') + newerHint + removedList(st) + howSaves() : sectionNav(sel) + (multi ? `<details class="other-save change-save" data-keep="changeSave" ${S.keep.changeSave ? 'open' : ''}><summary>${ic('chevron-down')}Change save</summary>${row}</details>` : '')}
       ${st.reuseSummary?.localGroup ? `<div class="callout info reused">Save Garage used an earlier download again instead of copying the saves from the PS5.${st.reuseSummary.sourceDate ? ` Download date: ${when(st.reuseSummary.sourceDate)}` : ''}</div>` : ''}
       ${snapshotNote(st)}
       ${st.localEdit ? '' : `${WDC_HOST}
@@ -34068,7 +34088,10 @@
           <p>Start GTA VI and load the save you edited. Check the values in the game before you play on.</p></section>
         <div class="stack st3-body">
           ${loadGuide(st)}
-          <div class="row"><button class="btn" data-act="go" data-view="edit">Edit more</button></div>
+          <div class="panel stack more-later"><h2 class="h3">Want to change more later?</h2>
+            <p>Save in the game, close the game, then download again here. You can use the same save slot every time.</p>
+            <div class="row"><button class="btn" data-act="go" data-view="download">${ic('download')}Download again</button><button class="btn quiet" data-act="go" data-view="edit">Edit more</button></div></div>
+          ${howSaves()}
           <p class="note no-sound-hint">No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio. ${helpLink('send', 'no-sound')}</p>
           <details class="other-save adv st3-fold" data-keep="sendWontLoad" ${S.keep.sendWontLoad || running() ? 'open' : ''}><summary>${ic('chevron-down')}If the save won’t load</summary>
             <div class="adv-body stack"><div class="st3-steps"><ol class="how"><li><strong>Delete the GTA VI save on the PS5 again.</strong>${st3Screen(st3Menu(PS5_MENU_DELETE))}</li>
@@ -34088,9 +34111,11 @@
     return `
       <section class="title-card st3-head">${stepChip('send', st)}<h1>Send your save back</h1>
         <p>Your edits are ready. The PS5 only takes a save once its old one is gone, so you delete it right before you send, in the steps below.</p>
+        <p><strong>All your other saves go back to the PS5 unchanged.</strong></p>
         ${stepGuide('send')}</section>
       <div class="stack st3-body">
         ${uploading ? '' : ipv6PathCard(st)}
+        ${uploading ? '' : howSaves()}
         ${uploading || NO_FILES.includes(job.hint) ? '' : sendMusts(total)}
         ${uploading ? '' : sendSlots(st, edited)}
         ${uploading ? '' : removedSend(st)}
@@ -34480,6 +34505,7 @@
         para('A save slot can be on the PS5 with nothing in it yet, such as the Autosave of a PS5 account that opened GTA VI but hasn’t saved. Save Garage leaves an empty save out, and it stays on the PS5 as it is.',
           'In the game, make a manual save, close the game fully, then download again. If you play on another PS5 account, choose that account when you download.')]]],
     ['edit', 'Editing', 'gauge', 0, [
+      ['how-saves', 'How do saves work?', () => savesQA()],
       ['which-save', 'Which save should I edit?',
         para('A manual save. In the game, open the pause menu, then Game, then Save, and save to a slot right before you download.',
           'The Autosave works too, but the game writes over it as soon as it saves again, so its edits are easy to lose.',
@@ -34754,6 +34780,19 @@
   // 1.70.0: and, beside it, what happens to the save (the Safety page), where people hand something over
   const safeLink = topic => ['signin', 'pair', 'download', 'send'].includes(topic) && !S.state?.webEdit
     ? ` <button class="link help-link safe-link" type="button" data-act="go" data-view="safety">${ic('lock')}Is this safe?</button>` : '';
+  // 1.71.0 (the owner: "make the process of sending saves or using manual saves easier to understand since people find it
+  // confusing"): the questions players ask on Discord about saves, each with one short answer, folded on every step
+  // that deals with them (howSaves) and in Help
+  const SAVES_QA = [
+    ['Which save should I change?', 'A manual save. In the game, open the pause menu, then Game, then Save. The game writes over the Autosave as soon as it saves again, so edits to it are easy to lose.'],
+    ['What happens to my other saves?', 'Nothing. They go back to the PS5 exactly as they were. Only the save you changed is different.'],
+    ['I saved again in the game. Why doesn’t it show here?', 'Save Garage shows your saves as they were when you downloaded them. Download again to see newer ones.'],
+    ['Can I change the same save again later?', 'Yes, as often as you like, and you don’t need a new slot for it. Save in the game, close the game, download again, change the save and send it.'],
+    ['When do I delete the save on my PS5?', 'Only when the Send back step asks for it, right before you send. Never before you download, because then there is nothing left to copy.'],
+    ['Somebody gave me a save file. How do I play it?', 'Click Put a save file on my PS5 and choose the file. Save Garage asks which of your saves it replaces.'],
+    ['Which save do I load in the game?', 'Choose Load Game, then the save you changed. Continue loads the newest save, which is often the Autosave.']];
+  const savesQA = () => `<dl class="saves-qa">${SAVES_QA.map(([q, a]) => `<div><dt>${q}</dt><dd>${a}</dd></div>`).join('')}</dl>`;
+  const howSaves = () => S.state?.localEdit || S.state?.webEdit ? '' : `<details class="other-save adv st3-fold how-saves" data-keep="howSaves" ${S.keep.howSaves ? 'open' : ''}><summary>${ic('chevron-down')}How do saves work?</summary><div class="adv-body">${savesQA()}</div></details>`;
   const stepGuide = topic => guideUrl(topic) ? `<p class="st3-guide">${guideLink(topic, 'See this step on savegarage.dev')}${safeLink(topic)}</p>` : '';
   // the Help an error has: [group, answer], by its code (a permission error on Linux has its own)
   const HELP_ERR = {

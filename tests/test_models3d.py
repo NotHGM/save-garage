@@ -224,7 +224,7 @@ class Endpoints(unittest.TestCase):
             for gone in ('.submit(', 'requestSubmit', 'formAction', 'formaction'):
                 self.assertNotIn(gone, src, f.name)
             listeners += ''.join(re.findall(r"addEventListener\('submit', (?:async )?e => \{.*?\n  \}\);|function onSubmit\(e\) \{.*?\n  \}", src, re.S))
-        self.assertEqual(len(forms), 10)
+        self.assertEqual(len(forms), 11)
         marks = set()
         for tag in forms:
             self.assertIsNone(re.search(r'\s(action|method)=', tag), tag)

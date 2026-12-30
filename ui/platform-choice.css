@@ -35,7 +35,9 @@
 /* the name the game's Load Game list shows, on a row and where a save is put back (1.71.0) */
 .pc-name { display: grid; gap: .4rem; flex: 1 1 100%; max-width: 34rem; }
 .pc-name label { font-weight: 600; }
-.pc-name input { width: 100%; min-height: 2.75rem; }
+.pc-name input { width: 100%; min-height: 2.75rem; box-sizing: border-box; padding: .5rem .8rem; border-radius: var(--sg-radius-sm); border: 1px solid var(--sg-input-border);
+  background: var(--sg-surface-1); color: var(--sg-text-1); font: inherit; }
+.pc-name input:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 1px; }
 .pc-name .note, .pc-name .row { margin: 0; }
 .pc-renamed { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; color: var(--sg-text-1); font-size: var(--sg-text-small); }
 .pc-renamed .icon { flex: none; color: var(--sg-ok); }
