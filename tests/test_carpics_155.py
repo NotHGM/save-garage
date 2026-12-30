@@ -157,8 +157,8 @@ class Wiring(unittest.TestCase):
         # shop's cards and the garage cards' first car
         self.assertIn("gaPic(c?.pick ? gaPickModel(m, c.pick) : m, 'ga-vcard-pic', so, c?.v)", APP)
         self.assertIn("gaPic(X.byId.get(v.model), 'ga-vcard-pic', null, v)", APP)
-        self.assertIn("gaPic(gaPickModel(m, a), 'ga-thumb', so?.look || so?.game || so?.called || so?.mission ? null : so)", APP)
-        self.assertIn("gaPic(m || {model: v.model}, 'ga-card-pic', v.look || v.game || v.called || v.mission ? null : v)", APP)
+        self.assertIn("gaPic(gaPickModel(m, a), 'ga-thumb', (so?.look || so?.game || so?.called || so?.mission) && !(S.outfitArt?.items && gaShownPhoto(so.model, so.preset)) ? null : so)", APP)
+        self.assertIn("gaPic(m || {model: v.model}, 'ga-card-pic', (v.look || v.game || v.called || v.mission) && !(S.outfitArt?.items && gaShownPhoto(v.model, v.preset)) ? null : v)", APP)
         self.assertIn("gaPic(m && {...m, pid: look.id}, 'ga-card-pic')", APP)
         self.assertIn("gaPicImg(c.kind === 'add' ? gaPickModel(X.byId.get(c.model), c.a) : X.byId.get(c.model), c.v)", APP)
         self.assertIn("gaCarImg(key, 'ga3-gcard-pic'", APP)

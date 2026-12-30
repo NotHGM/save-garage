@@ -7502,6 +7502,28 @@ def apply(b, choice):
     return out, log
 
 
+def _variant_view(mh, preset, words):
+    """The game version a vehicle's row names (its preset column): {id, name (None: not one Save Garage knows), kind
+    (standout.kind), same (percent of the version's parts its record still holds; None without a record)}, or None when the
+    row names none. Read only."""
+    preset = (preset or 0) & M32
+    if not preset or mh is None:
+        return None
+    recipe = standout.recipe(mh, preset)
+    if recipe is None:
+        return {'id': fl.hexid(preset), 'name': None, 'kind': None, 'same': None}
+    parts, held = {w & M32 for w in recipe['parts']}, {w & M32 for w in words or ()}
+    return {'id': fl.hexid(preset), 'name': recipe['name'], 'kind': standout.kind(mh, preset),
+            'same': round(100 * len(parts & held) / len(parts)) if held and parts else None}
+
+
+def _specs_view(vehicles):
+    """The numbers of the handling sets and models read()'s vehicles name, from the game's data (garagedrive.SETS): {id: {top
+    (km/h), torque (Nm), mass (kg), tyre (peak grip x100), share (drive to the front, thousandths)}}, those it covers."""
+    ids = {int(x, 16) for v in vehicles for x in (v.get('driveSet'), v['model']) if x}
+    return {fl.hexid(x): {k: gdr.info(x)[k] for k in ('top', 'torque', 'mass', 'tyre', 'share')} for x in sorted(ids) if x in gdr.SETS}
+
+
 def _trunk_view(v, r):
     """Read a vehicle's trunk row, capacity (0/2/4/6/10/16), slot items, and stash-bag contents."""
     tr = next((k for k in v['kids'].get(r['guid'], ()) if k['slot'] == S_TRUNK), None)
@@ -8471,6 +8493,8 @@ def read(b):
                              # a police variant (POLICE VARIANTS): its key and its name
                              'policeVariant': fl.hexid(pvar['key']) if pvar else None,
                              'policeVariantLabel': pvar['label'] if pvar else None,
+                             # the game version its row names (the vehicle sheets)
+                             'variant': _variant_view(mh, r['cols'][V_PRESET], words_r),
                              # its tracker (TRACKERS): 'advanced', 'integrated' or None, and whether "untrack" can take it
                              # out (a parked car) or why not (REMOVE TRACKER)
                              'trackerKind': (trackers.get(r['guid']) or {}).get('kind'),
@@ -8556,6 +8580,7 @@ def read(b):
             if mh is not None:
                 mod_models.add(mh)
         out['vehicles'] = vehicles
+        out['specs'] = _specs_view(vehicles)             # the vehicle sheets' numbers
         out['untag'] = {'count': sum(1 for x in tags.values() if x is None), 'experimental': True, 'tested': False}
         # RECORD NUMBERS (1.58.0): cars whose record number another record of the save has, and which "renumber" changes
         try:
@@ -8688,6 +8713,7 @@ def read(b):
                               'weapons': [fl.hexid(w) for w in garm.ARMED[mh]['weapons']]}
                              if mh in garm.ARMED and mh in CALLABLE and d is not None else None})
     out['catalogue'] = cat
+    out['specs'] = {**_specs_view(cat), **(out.get('specs') or {})}   # the sheets of the vehicles the save doesn't have
     out['slotDefault'] = fl.hexid(SLOT_DEFAULT)
     # the mod editor's slots and options (MODS; EXPERIMENTAL): for the models of the save's cars, and which models Add a
     # car can add with a record
