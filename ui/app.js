@@ -28629,6 +28629,7 @@
     return `<div class="ga-homes" id="ga-homes"><h5>Open the other story homes too</h5>
         <p class="note">Once Jason’s house is back, these can be entered and slept in again as well. Players on PS5 and Xbox had all of them open in one save. For one Xbox player they stayed shut.</p>
         <p class="note">Not everything in them works: the coffee machine at the Y Hotel and the radio at the Starlet Motel do nothing, and you can’t call your own car from the homes. The car service at the Y Hotel works. After you sleep there, Rent a car can be missing.</p>
+        <p class="note">One player’s Ultimate Edition boat was gone from the docks at the Y Hotel after opening the homes. If you use that boat, keep your save from before.</p>
         ${exp && !ready && !r?.undo ? '<p class="note">Select “Restore Jason’s house” first. The other homes only work together with it.</p>' : ''}
         <ul class="ga-prop-grid">${GA_HOMES.map(card).join('')}</ul></div>`;
   }

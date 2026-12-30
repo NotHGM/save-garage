@@ -86,6 +86,8 @@ HONESTY (what players still saw after it)
   tool, the same changes): Lucia no longer does things on her own around the homes, and the Workout Wear and Swimwear
   outfits can't be changed in the wardrobe; he suspects the tag 98175b29 or the step b1392fe7. 22sdv9phnm-bit
   (GitHub #624, PS5, 28 Dec 2026): inside the homes the character not played only follows, and love scenes don't start.
+  mynameis.45 (Discord, 30 Dec 2026, 1.70.0): the Ultimate Edition boat no longer shows at the Y Hotel's docks after
+  opening the other homes; it is there in his save from before. Which of the tags does it is not known.
   drunkbynoon and menezesphc (Discord, 29 Dec 2026): Call to Meetup doesn't work with the other one anymore. Finishing the
   chapter 5 step may keep story content a later game update adds from starting: nobody knows. The way back is the
   download from before the edit. Players' reports from PS5 and Xbox, not verified on a console here.
