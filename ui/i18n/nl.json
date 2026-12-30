@@ -13707,5 +13707,14 @@
 "Put on your vehicle:": "Op je voertuig gezet:",
 "Undone.": "Ongedaan gemaakt.",
 "Standout": "Standout",
-"Game configuration": "Spelconfiguratie"
+"Game configuration": "Spelconfiguratie",
+"Music": "Muziek",
+"Car radio": "Autoradio",
+"Emergency services": "Hulpdiensten",
+"Music on the car radio": "Muziek op de autoradio",
+"Police cars have a radio part for emergency services, and ordinary cars don’t.": "Politieauto’s hebben een radio-onderdeel voor hulpdiensten, gewone auto’s niet.",
+"On takes that part out, so the car should play music again.": "Aan haalt dat onderdeel eruit, dus de auto zou weer muziek moeten spelen.",
+"Keep Police spec off for it: a player had no music with it on.": "Laat “Politiespec” daarvoor uit: een speler had geen muziek met die aan.",
+"No music in a police car": "Geen muziek in een politieauto",
+"Under Your garages, turn on Experimental, press Change this car and switch on Music on the car radio.": "Zet onder “Je garages” “Experimenteel” aan, druk op “Deze auto wijzigen” en zet “Muziek op de autoradio” aan."
 }

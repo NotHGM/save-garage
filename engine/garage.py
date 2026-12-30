@@ -574,7 +574,7 @@ MAP BLIP / PERSONAL VEHICLE (GitHub #202, MartinXJason, 1.56.0: a police Valiant
   nothing here adds one. The map blip is a separate, runtime-only thing, and no fix here re-adds the tracker that feature
   removes.
 
-LIGHTS AND SIREN ("sirens": [{"key", "bar", "livery", "lights", "sound"}] for a parked car, any of the four, or "siren":
+LIGHTS AND SIREN ("sirens": [{"key", "bar", "livery", "lights", "sound", "music"}] for a parked car, any of the five, or "siren":
   {...} on a police add; pull request #132 by NexusRisen, 1.52.0, the roof light bar; the livery, light pattern set and
   siren sound part since 1.54.0; EXPERIMENTAL, NOT TESTED ON A PS5: only with "experimental": true)
   Each one is a part word in its slot, swapped in its place among the record's words (else added at the end), every
@@ -600,6 +600,11 @@ LIGHTS AND SIREN ("sirens": [{"key", "bar", "livery", "lights", "sound"}] for a 
     address the lamps of the cars that use it).
   * "sound": true: the model's siren sound part (slot 6bb95519, garagepolicekit.SIREN_SOUNDS), added when the record
     holds none (some configurations, the Tempesta slicktop among them, list none). Nothing else is offered for it.
+  * "music" (1.71.0; .gov_, xanthium and el_chic0c0 on Discord: no music on the radio of police cars, also with the police
+    spec off): true takes out the part 4fd248b1, false puts it back. Its name is radio_emergency_services, in the slot
+    "radio" (each hash is joaat of that name; the slot's third part is radio_none). In the game's configurations only
+    police, ambulance, coast guard and armoured vehicles have it, and an ordinary car has no part in that slot at all.
+    What the game does with a police car without it hasn't been seen.
   THE SIREN SOUND (Discord T2: no siren sound on added police cars; the Police Montagne "no sirens or light bar" report).
   What the game data shows: the siren sound is a part (e98f6ca0 on most cars; the second of POLICE_MARKERS, which
   Save Garage has named patrol cars by since 1.45.0; the first, bae6a806, is the police scanner), and every
@@ -3859,13 +3864,15 @@ def _spot_counts(v):
     return n
 
 
-SIREN_KEYS = ('bar', 'livery', 'lights', 'sound')
+SIREN_KEYS = ('bar', 'livery', 'lights', 'sound', 'music')
+SERVICE_RADIO = 0x4fd248b1                               # joaat('radio_emergency_services'), slot 'radio' (LIGHTS AND SIREN, music)
 
 
 def _siren_spec(raw):
     """A LIGHTS AND SIREN choice (module notes), any of: 'bar': one of gp.ROOF_BARS as 8 hex digits, or None for no bar;
     'livery': a police livery part (gpk.ALL_LIVERIES; the model's own is checked when written); 'lights': a light set
-    part (gpk.ALL_LIGHTS); 'sound': True (the model's siren sound part, when the record has none). At least one."""
+    part (gpk.ALL_LIGHTS); 'sound': True (the model's siren sound part, when the record has none); 'music': True
+    (the emergency services' radio out) or False (back in). At least one."""
     if not isinstance(raw, dict) or not raw or set(raw) - set(SIREN_KEYS):
         raise fl.FeatureError('bad_request')
     out = {}
@@ -3888,6 +3895,10 @@ def _siren_spec(raw):
         if raw['sound'] is not True:
             raise fl.FeatureError('bad_request')
         out['sound'] = True
+    if 'music' in raw:
+        if not isinstance(raw['music'], bool):
+            raise fl.FeatureError('bad_request')
+        out['music'] = raw['music']
     return out
 
 
@@ -3907,12 +3918,14 @@ def _livery_words(mh):
 
 def _siren_ok(mh, words):
     """True when a record may have its roof light bar changed (LIGHTS AND SIREN): a model with a police spec whose
-    record is already a patrol car's (both POLICE_MARKERS, or a roof light bar part). Never a civilian build."""
+    record is already a patrol car's (both POLICE_MARKERS, a roof light bar part, or the emergency services' radio).
+    Never a civilian build."""
     w = set(words or ())
     kit = _police_kit(mh)
     return mh in gp.POLICE_MODEL_HASHES and (set(gp.POLICE_MARKERS) <= w or bool(w & set(gp.ROOF_BAR_BY_HASH))
                                               or bool(w & {x[0] for x in kit['lights']})
-                                              or bool(w & {x for x, _ in kit['liveries']}))
+                                              or bool(w & {x for x, _ in kit['liveries']})
+                                              or SERVICE_RADIO in w)
 
 
 def _slot_swap(words, slot_words, new_word):
@@ -3946,6 +3959,8 @@ def _siren_words(words, spec, mh):
         if not kit['sound']:
             raise fl.FeatureError('police_kit_none')
         new.append(kit['sound'][0])
+    if 'music' in spec and spec['music'] == (SERVICE_RADIO in new):
+        new = [w for w in new if w != SERVICE_RADIO] if spec['music'] else new + [SERVICE_RADIO]
     if set(new) & set(TRACKER_WORDS) - set(words):
         raise fl.FeatureError('verify_failed')
     return new
@@ -3968,6 +3983,8 @@ def _siren_what(spec, mh):
         out.append('light pattern set %s (%s)' % (fl.hexid(spec['lights']), _dept_names(x[3]) if x else '?'))
     if spec.get('sound'):
         out.append('siren sound part')
+    if 'music' in spec:
+        out.append('music on the car radio' if spec['music'] else 'emergency services radio')
     return 'Lights and siren: ' + '; '.join(out)
 
 
@@ -4000,7 +4017,7 @@ def _car_sirens(v, recs, cars=None):
         m = ITEM_MODEL.get(r['item'])
         why = None if car['why'] in (None, 'no_plate') else car['why']
         st = {'key': car['key'], 'index': car['index'], 'model': m['hash'] if m else None, 'why': why, 'words': None,
-              'bar': None, 'livery': None, 'lights': None, 'sound': None}
+              'bar': None, 'livery': None, 'lights': None, 'sound': None, 'music': None}
         out[r['guid']] = st
         if why is not None:
             continue
@@ -4017,6 +4034,7 @@ def _car_sirens(v, recs, cars=None):
         st['livery'] = next((w for w in words if w in _livery_words(st['model'])), None)
         st['lights'] = next((w for w in words if w in gpk.ALL_LIGHTS), None)
         st['sound'] = next((w for w in words if w in gpk.SIREN_SOUNDS), None)
+        st['music'] = SERVICE_RADIO not in words
     return out
 
 
@@ -4027,7 +4045,8 @@ def _siren_view(st):
     bar = st['bar']
     hx = lambda w: fl.hexid(w) if w is not None else None
     return {'bar': hx(bar), 'barName': gp.ROOF_BAR_BY_HASH[bar] if bar is not None else None,
-            'livery': hx(st.get('livery')), 'lights': hx(st.get('lights')), 'sound': hx(st.get('sound'))}
+            'livery': hx(st.get('livery')), 'lights': hx(st.get('lights')), 'sound': hx(st.get('sound')),
+            'music': st.get('music')}
 
 
 def _apply_sirens(b, req):
@@ -5571,7 +5590,8 @@ def _kit_state(mh, words):
     hx = lambda x: fl.hexid(x) if x is not None else None
     return {'livery': hx(next((x for x in w if x in _livery_words(mh)), None)),
             'lights': hx(next((x for x in w if x in gpk.ALL_LIGHTS), None)),
-            'sound': hx(next((x for x in w if x in gpk.SIREN_SOUNDS), None))}
+            'sound': hx(next((x for x in w if x in gpk.SIREN_SOUNDS), None)),
+            'music': SERVICE_RADIO not in set(w)}
 
 
 def police_looks():
@@ -7440,7 +7460,7 @@ def apply(b, choice):
     'plates': [{'key': record id, 'from': the plate read() gave, 'to': text}], 'upgrades': [{'key': record id,
     'add': ['turbo' | 'transmission' | 'nitrous']}], 'mods': [{'key': record id, 'set': {slot: part hex | None}}]
     (optional, experimental only: MODS; an add takes 'mods': {slot: part hex | None} too), 'sirens': [{'key': record id,
-    'bar': roof light bar hex | None, 'livery', 'lights': hex, 'sound': true; any of them}] (optional, experimental only:
+    'bar': roof light bar hex | None, 'livery', 'lights': hex, 'sound': true, 'music': bool; any of them}] (optional, experimental only:
     LIGHTS AND SIREN; a police add takes 'siren': {...} the same),
     'owners': [{'key': record id or 'guid:<16 hex>', 'owner': 'jason' | 'lucia' | None}] (optional, experimental only:
     OWNERS; an add takes 'owner' too), 'moves': [{'key': record id or 'guid:<16 hex>', 'to': spot id}] (optional,

@@ -17794,6 +17794,7 @@
     if ('bar' in x) { if (x.bar === null || x.bar === '' || /^[0-9a-f]{8}$/i.test(String(x.bar))) o.bar = x.bar ? String(x.bar).toLowerCase() : null; else return null; }
     for (const f of ['livery', 'lights']) if (f in x) { if (/^[0-9a-f]{8}$/i.test(String(x[f]))) o[f] = String(x[f]).toLowerCase(); else return null; }
     if (x.sound === true) o.sound = true;
+    if (typeof x.music === 'boolean') o.music = x.music;
     return Object.keys(o).length ? o : null;
   };
   const gaOwnerOk = x => x === 'jason' || x === 'lucia' ? x : '';
@@ -18023,10 +18024,10 @@
   const gaSig = e => e ? JSON.stringify([(e.add || []).map(a => [a.model, a.spotAuto ? '' : a.spot || '', a.record || '', !!a.edition, gaPlateNorm(a.plate), !!a.police, a.variant || '', a.standout || '']).sort(), [...(e.properties?.give || [])].sort(),
     (e.plates || []).map(p => [p.key, gaPlateNorm(p.to)]).sort(), (e.upgrades || []).map(u => [u.key, [...(u.add || [])].sort()]).sort(),
     [...(e.remove || [])].sort(), (e.replace || []).map(r => [r.key, r.model, !!r.police, r.variant || '', r.standout || '', !!r.policeSpec]).sort(), [...(Array.isArray(e.untag) ? e.untag : [])].sort(), !!e.tracker, [...(e.untrack || [])].sort(), String(e.renumber || ''),
-    (e.mods || []).map(m => [m.key, Object.entries(m.set || {}).sort(), !!m.force]).sort(), (e.partSwaps || []).map(m => [m.key, Object.entries(m.set || {}).sort()]).sort(), (e.mmSwaps || []).map(m => [m.key, [...(m.put || [])].sort(), [...(m.drop || [])].sort()]).sort(), (e.finishes || []).map(x => [x.key, x.finish]).sort(), (e.sirens || []).map(x => [x.key, x.bar ?? '', x.livery ?? '', x.lights ?? '', !!x.sound]).sort(),
+    (e.mods || []).map(m => [m.key, Object.entries(m.set || {}).sort(), !!m.force]).sort(), (e.partSwaps || []).map(m => [m.key, Object.entries(m.set || {}).sort()]).sort(), (e.mmSwaps || []).map(m => [m.key, [...(m.put || [])].sort(), [...(m.drop || [])].sort()]).sort(), (e.finishes || []).map(x => [x.key, x.finish]).sort(), (e.sirens || []).map(x => [x.key, x.bar ?? '', x.livery ?? '', x.lights ?? '', !!x.sound, x.music ?? '']).sort(),
     (e.owners || []).map(x => [x.key, x.owner ?? '']).sort(), (e.moves || []).map(x => [x.key, x.to]),
     (e.shared || []).map(x => [JSON.stringify(x.car || {}), x.spot || '', x.replace || '', x.plate || '', (x.name || []).join(',')]).sort(),
-    (e.add || []).map(a => [Object.entries(a.mods || {}).sort(), a.siren?.bar ?? '', a.siren?.livery ?? '', a.siren?.lights ?? '', !!a.siren?.sound, a.owner ?? '', a.slotModel ?? '', !!a.policeSpec, !!a.armed, JSON.stringify(a.trunkEdit ?? null), a.bulletproof ?? null, JSON.stringify(a.mmswap || null)]),
+    (e.add || []).map(a => [Object.entries(a.mods || {}).sort(), a.siren?.bar ?? '', a.siren?.livery ?? '', a.siren?.lights ?? '', !!a.siren?.sound, a.siren?.music ?? '', a.owner ?? '', a.slotModel ?? '', !!a.policeSpec, !!a.armed, JSON.stringify(a.trunkEdit ?? null), a.bulletproof ?? null, JSON.stringify(a.mmswap || null)]),
     (e.specs || []).map(x => [x.key, !!x.police]).sort(), (e.drives || []).map(x => [x.key, x.set || '']).sort(),
     (e.trunks || []).map(t => [t.guid, t.size ?? -1, (t.slots || []).map(sl => [sl.slotIndex, sl.item, sl.qty || 1, (sl.contents || []).map(c => [c.item, c.qty || 1])])]).sort(),
     (e.bulletproof || []).map(x => [x.key, x.on]).sort(), (e.guns || []).map(x => [x.key, Object.entries(x.set || {}).sort()]).sort(),
@@ -19959,6 +19960,7 @@
     if (sk?.livery) row('<span>Livery</span>', kitName(kit.liveries, v.siren?.livery, gaLiveryName), kitName(kit.liveries, sk.livery, gaLiveryName));
     if (sk?.lights) row('<span>Light pattern</span>', kitName(kit.lights, v.siren?.lights, gaLightsName), kitName(kit.lights, sk.lights, gaLightsName));
     if (sk?.sound) row('<span>Siren sound part</span>', '<span>None</span>', '<span>Added</span>');
+    if (sk && 'music' in sk) row('<span>Car radio</span>', `<span>${sk.music ? 'Emergency services' : 'Music'}</span>`, `<span>${sk.music ? 'Music' : 'Emergency services'}</span>`);
     if (id in (g.owners || {})) row('<span>Registered to</span>', `<span>${esc(gaOwnerLabel(gaOwnerOk(v.owner)))}</span>`, `<span>${esc(gaOwnerLabel(gaOwnerOk(g.owners[id])))}</span>`);
     if (k && k in (g.drives || {})) row('<span>Drive</span>', `<span>${esc(gaDriveSay(gaDriveSet(file, v.driveSet)))}</span>`, `<span>${esc(gaDriveSay(gaDriveSet(file, gaDriveNow(file, v))))}</span>`);
     if (k && g.untrack[k]) row('<span>Tracker</span>', '<span>In the car</span>', '<span>Taken out</span>');
@@ -21022,6 +21024,11 @@
     if (kit.sound && !base.sound) {
       parts.push(`<label class="toggle" for="${id}-snd"><input type="checkbox" role="switch" id="${id}-snd" ${pre}-sound=${tgt} ${st.sound ? 'checked' : ''}><span class="track" aria-hidden="true"></span> Siren sound part</label>
       <p class="ga-mod-note">This car’s parts have no siren sound part. Adds the one the game’s police cars of this model carry. Not tested on a PS5.</p>`);
+    }
+    if (base.music === false || (!isAdd && base.music === true)) {        // 1.71.0: the emergency services' radio part out, or back in
+      const on = st.music ?? base.music;
+      parts.push(`<label class="toggle" for="${id}-mus"><input type="checkbox" role="switch" id="${id}-mus" ${pre}-music=${tgt} ${on ? 'checked' : ''}><span class="track" aria-hidden="true"></span> Music on the car radio</label>
+      <p class="ga-mod-note">Police cars have a radio part for emergency services, and ordinary cars don’t. On takes that part out, so the car should play music again. Not tested in the game yet. Keep Police spec off for it: a player had no music with it on.</p>`);
     }
     if (!parts.length) return '';
     return `<div class="ga-mod-sec ga-siren-sec"><div class="ga-mod-sec-head"><span class="ga-mod-sec-title">Lights and siren ${riskTag('experimental')}</span>
@@ -29352,7 +29359,7 @@
     if (d.geSel === 'cfg') { E.cfg[E.sel] = el.value; delete E.paint[E.sel]; }
     else if (d.geSel === 'pattern' && GE.viewer) { GE.viewer.setSirenPattern(el.value); geRefresh(); return; }
     else if (d.geSel === 'audio' && GE.viewer) { GE.viewer.setSirenAudio(el.value); geRefresh(); return; }
-    else if (d.geSirenBar !== undefined || d.geSirenLivery !== undefined || d.geSirenLights !== undefined || d.geSirenSound !== undefined) {
+    else if (d.geSirenBar !== undefined || d.geSirenLivery !== undefined || d.geSirenLights !== undefined || d.geSirenSound !== undefined || d.geSirenMusic !== undefined) {
       // the lights and siren of a police car being added (LIGHTS AND SIREN)
       const car = geCar();
       if (!car || car.kind !== 'add' || !car.a.police || !gaExpOn(s.file)) return;
@@ -29360,6 +29367,7 @@
       if (d.geSirenBar !== undefined) cur.bar = hex;
       else if (d.geSirenLivery !== undefined) { if (hex) cur.livery = hex; else delete cur.livery; }
       else if (d.geSirenLights !== undefined) { if (hex) cur.lights = hex; else delete cur.lights; }
+      else if (d.geSirenMusic !== undefined) { if (el.checked) cur.music = true; else delete cur.music; }
       else if (el.checked) cur.sound = true; else delete cur.sound;
       if (Object.keys(cur).length) car.a.siren = cur; else delete car.a.siren;
       gaTidy(s.file); gaRender(); return;
@@ -29745,15 +29753,16 @@
       const k = d.gaUp, id = d.gaUpId, cur = new Set(g.upgrades[k] || []);
       if (el.checked) cur.add(id); else cur.delete(id);
       if (cur.size) g.upgrades[k] = [...cur]; else delete g.upgrades[k];
-    } else if (d.gaSirenBar !== undefined || d.gaSirenLivery !== undefined || d.gaSirenLights !== undefined || d.gaSirenSound !== undefined) {
+    } else if (d.gaSirenBar !== undefined || d.gaSirenLivery !== undefined || d.gaSirenLights !== undefined || d.gaSirenSound !== undefined || d.gaSirenMusic !== undefined) {
       // a parked police car's lights and siren (LIGHTS AND SIREN; experimental): each field kept only when it differs
       if (!gaExpOn(s.file)) return;
-      const k = d.gaSirenBar ?? d.gaSirenLivery ?? d.gaSirenLights ?? d.gaSirenSound, v = (G.vehicles || []).find(x => x.key === k);
+      const k = d.gaSirenBar ?? d.gaSirenLivery ?? d.gaSirenLights ?? d.gaSirenSound ?? d.gaSirenMusic, v = (G.vehicles || []).find(x => x.key === k);
       if (!v?.sirenEdit) return;
       const cur = {...(g.sirens[k] || {})}, hex = /^[0-9a-f]{8}$/.test(el.value) ? el.value : null;
       if (d.gaSirenBar !== undefined) { if (hex === (v.siren?.bar || null)) delete cur.bar; else cur.bar = hex; }
       else if (d.gaSirenLivery !== undefined) { if (!hex || hex === v.siren?.livery) delete cur.livery; else cur.livery = hex; }
       else if (d.gaSirenLights !== undefined) { if (!hex || hex === v.siren?.lights) delete cur.lights; else cur.lights = hex; }
+      else if (d.gaSirenMusic !== undefined) { if (el.checked === v.siren?.music) delete cur.music; else cur.music = el.checked; }
       else { if (el.checked && !v.siren?.sound) cur.sound = true; else delete cur.sound; }
       if (Object.keys(cur).length) g.sirens[k] = cur; else delete g.sirens[k];
     } else if (d.gaOwner !== undefined) {            // the character a parked car is registered to (OWNERS; experimental)
@@ -35443,6 +35452,7 @@
     ['The hair, make-up or tattoo shop is stuck', 'Take out the hair, make-up and tattoos an older edit filled the save with.', {tab: 'wardrobe', wd: 'tools', find: 'Why the salon may be stuck'}],
     ['Lucia’s look broke after a story hairstyle', 'Put back the piercings and make-up the game expects.', {tab: 'wardrobe', wd: 'tools', find: 'Fix Lucia’s look after a story hairstyle'}],
     ['Stunt challenges are stuck at 129 of 130', 'Open Stunt challenges on the map, with Experimental on. It ticks a challenge that is missing. If all are ticked and the game still counts one less, press Set the game’s count right.', {tab: 'completion'}, 'stunt jumps stuck 129/130 128/130 stunt jump missing 12/13 leonard county kelly county 28/29 stunts bugged'],
+    ['No music in a police car', 'Police cars have a radio part for emergency services, and ordinary cars don’t. Under Your garages, turn on Experimental, press Change this car and switch on Music on the car radio.', {tab: 'garage', ga: 'mine', find: 'Change this car'}, 'car radio no radio station music police car cop car undercover radio stations dont work radio broken no songs'],
     ['Legs are invisible with high boots', 'The game hides the skin under high boots. When the boots themselves are not drawn yet, the legs are missing too. Load the changed save twice without closing the game. If it stays, wear fewer special pieces at once.', {tab: 'wardrobe'}, 'invisible legs no legs missing legs thigh high boots tall boots knee high boots legs gone legs dont render legs disappear'],
     ['A look from NPC swap is sunburnt in the game', 'Put the look on again with Update this look and keep the box Leave out the skin marks ticked: these marks turned the skin red. If it is still red, tick Keep Jason’s own skin (or Lucia’s).', {tab: 'npcswap'}, 'sunburn sunburned burnt burned red skin darker tanned wrong skin tone raul vicki mandy drequan cal kat'],
     // trev.swervin on Discord (30 Dec 2026), GitHub #400
@@ -39898,14 +39908,14 @@
     }
     if (el.dataset.gpSel !== undefined) gpSelect(el);
     if (el.dataset.geSel !== undefined || el.dataset.geSlot !== undefined || el.dataset.geSirenBar !== undefined || el.dataset.geSirenLivery !== undefined
-        || el.dataset.geSirenLights !== undefined || el.dataset.geSirenSound !== undefined) geSelect(el);
+        || el.dataset.geSirenLights !== undefined || el.dataset.geSirenSound !== undefined || el.dataset.geSirenMusic !== undefined) geSelect(el);
     if (el.dataset.pmDonor !== undefined || el.dataset.pmSlot !== undefined || el.dataset.pmKit !== undefined) pmSelect(el);   // EXPCODES' FORK: PART MERGE
     if (el.dataset.gaTrb !== undefined) { gaTrunkBulkChange(el); return; }
     if (el.dataset.gshPhoto !== undefined) { const f = el.files?.[0]; el.value = ''; gaPhotoSave(el.dataset.gshPhoto, f); return; }
     if (el.dataset.gaTrSize !== undefined || el.dataset.gaTrCqty !== undefined || el.dataset.gaTrCval !== undefined || el.dataset.gaTrSqty !== undefined || el.dataset.gaTrAqty !== undefined || el.dataset.gaTrIqty !== undefined || el.dataset.gaTrItem !== undefined || el.dataset.gaTrAddc !== undefined) gaTrunkChange(el);
     if (el.dataset.gaSpot !== undefined || el.dataset.gaRecord !== undefined || el.dataset.gaPolice !== undefined || el.dataset.gaGive !== undefined || el.dataset.gaExp !== undefined
         || el.dataset.gaSeen !== undefined || el.dataset.gaUp !== undefined || el.dataset.gaEng !== undefined || el.dataset.gaBulletproof !== undefined || el.dataset.gaGun !== undefined || el.dataset.gaCond !== undefined || el.dataset.gaTracker !== undefined || el.dataset.gaSirenBar !== undefined || el.dataset.gaSirenLivery !== undefined
-        || el.dataset.gaSirenLights !== undefined || el.dataset.gaSirenSound !== undefined || el.dataset.gaOwner !== undefined || el.dataset.gaPickOwner !== undefined
+        || el.dataset.gaSirenLights !== undefined || el.dataset.gaSirenSound !== undefined || el.dataset.gaSirenMusic !== undefined || el.dataset.gaOwner !== undefined || el.dataset.gaPickOwner !== undefined
         || el.dataset.gaCall !== undefined || el.dataset.gaCallSlot !== undefined || el.dataset.gaArmed !== undefined || el.dataset.gaMove !== undefined || el.dataset.gaPspec !== undefined || el.dataset.gaDrive !== undefined
         || el.dataset.gaUnown !== undefined || el.dataset.gaUntrackBox !== undefined
         || el.dataset.gaGiveStory !== undefined || el.dataset.gaRecover !== undefined || el.dataset.gaHome !== undefined || el.dataset.gaRoutine !== undefined || el.dataset.gaPickPspec !== undefined || el.dataset.gaFuel !== undefined) onGarage(el);   // 1.60.0: Remove a garage's and Also remove its tracker's boxes reached nothing; 1.67.0: the story-safehouse give (#544) and the out-of-order-give recovery boxes reached nothing either, so ticking a safehouse never staged (menezesphc, .ve.), and the police-spec pick on an added car (#523) was unreachable the same way

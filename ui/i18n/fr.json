@@ -13707,5 +13707,14 @@
 "Put on your vehicle:": "Mis sur votre véhicule :",
 "Undone.": "Annulé.",
 "Standout": "Standout",
-"Game configuration": "Configuration du jeu"
+"Game configuration": "Configuration du jeu",
+"Music": "Musique",
+"Car radio": "Autoradio",
+"Emergency services": "Services d’urgence",
+"Music on the car radio": "Musique sur l’autoradio",
+"Police cars have a radio part for emergency services, and ordinary cars don’t.": "Les voitures de police ont une pièce radio pour les services d’urgence, pas les voitures ordinaires.",
+"On takes that part out, so the car should play music again.": "Activé, cette pièce est retirée, et la voiture devrait de nouveau jouer de la musique.",
+"Keep Police spec off for it: a player had no music with it on.": "Laisse « Spec police » désactivé pour ça : un joueur n’avait pas de musique avec.",
+"No music in a police car": "Pas de musique dans une voiture de police",
+"Under Your garages, turn on Experimental, press Change this car and switch on Music on the car radio.": "Dans « Tes garages », active « Expérimental », clique sur « Modifier cette voiture » et active « Musique sur l’autoradio »."
 }

@@ -13707,5 +13707,14 @@
 "Put on your vehicle:": "あなたの車両に適用しました:",
 "Undone.": "元に戻しました。",
 "Standout": "スタンドアウト",
-"Game configuration": "ゲーム内構成"
+"Game configuration": "ゲーム内構成",
+"Music": "音楽",
+"Car radio": "カーラジオ",
+"Emergency services": "緊急車両",
+"Music on the car radio": "カーラジオで音楽を流す",
+"Police cars have a radio part for emergency services, and ordinary cars don’t.": "パトカーには緊急車両用の無線パーツがあり、普通の車にはありません。",
+"On takes that part out, so the car should play music again.": "オンにするとそのパーツを外すので、また音楽が流れるはずです。",
+"Keep Police spec off for it: a player had no music with it on.": "そのためには「警察スペック」をオフのままにしてください。オンにしたプレイヤーは音楽が流れませんでした。",
+"No music in a police car": "パトカーで音楽が流れない",
+"Under Your garages, turn on Experimental, press Change this car and switch on Music on the car radio.": "「あなたのガレージ」で「実験的」をオンにし、「この車を変更」を押して「カーラジオで音楽を流す」をオンにしてください。"
 }

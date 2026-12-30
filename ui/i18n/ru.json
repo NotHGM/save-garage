@@ -13707,5 +13707,14 @@
 "Put on your vehicle:": "Нанесено на ваш транспорт:",
 "Undone.": "Отменено.",
 "Standout": "Standout",
-"Game configuration": "Игровая конфигурация"
+"Game configuration": "Игровая конфигурация",
+"Music": "Музыка",
+"Car radio": "Радио в машине",
+"Emergency services": "Экстренные службы",
+"Music on the car radio": "Музыка по радио в машине",
+"Police cars have a radio part for emergency services, and ordinary cars don’t.": "В полицейских машинах есть деталь рации для экстренных служб, а в обычных её нет.",
+"On takes that part out, so the car should play music again.": "Если включить, эта деталь убирается, и в машине снова должна играть музыка.",
+"Keep Police spec off for it: a player had no music with it on.": "Для этого оставь «Полицейская спецификация» выключенной: у одного игрока с ней не было музыки.",
+"No music in a police car": "Нет музыки в полицейской машине",
+"Under Your garages, turn on Experimental, press Change this car and switch on Music on the car radio.": "В разделе «Твои гаражи» включи «Экспериментально», нажми «Изменить эту машину» и включи «Музыка по радио в машине»."
 }

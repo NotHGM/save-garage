@@ -13707,5 +13707,14 @@
 "Put on your vehicle:": "وُضع على مركبتك:",
 "Undone.": "تم التراجع.",
 "Standout": "مميزة (Standout)",
-"Game configuration": "تكوين من اللعبة"
+"Game configuration": "تكوين من اللعبة",
+"Music": "الموسيقى",
+"Car radio": "راديو السيارة",
+"Emergency services": "خدمات الطوارئ",
+"Music on the car radio": "موسيقى في راديو السيارة",
+"Police cars have a radio part for emergency services, and ordinary cars don’t.": "سيارات الشرطة فيها قطعة راديو خاصة بخدمات الطوارئ، والسيارات العادية ليست فيها.",
+"On takes that part out, so the car should play music again.": "التشغيل يزيل هذه القطعة، لذا من المفترض أن تشغّل السيارة الموسيقى من جديد.",
+"Keep Police spec off for it: a player had no music with it on.": "اترك «مواصفات الشرطة» متوقفة من أجل ذلك: أحد اللاعبين لم يسمع موسيقى عندما كانت مفعّلة.",
+"No music in a police car": "لا موسيقى في سيارة الشرطة",
+"Under Your garages, turn on Experimental, press Change this car and switch on Music on the car radio.": "ضمن «مرائبك» شغّل «تجريبي»، ثم اضغط «غيّر هذه السيارة» وشغّل «موسيقى في راديو السيارة»."
 }

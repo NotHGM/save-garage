@@ -13710,5 +13710,14 @@
 "Put on your vehicle:": "已用到你的载具：",
 "Undone.": "已撤销。",
 "Standout": "特色（Standout）",
-"Game configuration": "游戏配置"
+"Game configuration": "游戏配置",
+"Music": "音乐",
+"Car radio": "车载收音机",
+"Emergency services": "应急部门",
+"Music on the car radio": "车载收音机播放音乐",
+"Police cars have a radio part for emergency services, and ordinary cars don’t.": "警车有一个应急部门用的电台部件，普通汽车没有。",
+"On takes that part out, so the car should play music again.": "开启后会拆掉这个部件，汽车应该就能重新播放音乐。",
+"Keep Police spec off for it: a player had no music with it on.": "为此请保持“警用规格”关闭：有玩家开启后没有音乐。",
+"No music in a police car": "警车里没有音乐",
+"Under Your garages, turn on Experimental, press Change this car and switch on Music on the car radio.": "在“你的车库”里开启“实验性”，点击“更改这辆车”，然后开启“车载收音机播放音乐”。"
 }

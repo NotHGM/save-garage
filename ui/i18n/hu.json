@@ -13707,5 +13707,14 @@
 "Put on your vehicle:": "A járművedre került:",
 "Undone.": "Visszavonva.",
 "Standout": "Kiemelt (Standout)",
-"Game configuration": "Játékbeli konfiguráció"
+"Game configuration": "Játékbeli konfiguráció",
+"Music": "Zene",
+"Car radio": "Autórádió",
+"Emergency services": "Készenléti szervek",
+"Music on the car radio": "Zene az autórádióban",
+"Police cars have a radio part for emergency services, and ordinary cars don’t.": "A rendőrautókban van egy készenléti rádió alkatrész, a hétköznapi autókban nincs.",
+"On takes that part out, so the car should play music again.": "Bekapcsolva ez az alkatrész kikerül, így az autóban elvileg újra szól a zene.",
+"Keep Police spec off for it: a player had no music with it on.": "Ehhez hagyd kikapcsolva a „Rendőrségi kivitel” kapcsolót: egy játékosnál bekapcsolva nem szólt zene.",
+"No music in a police car": "Nincs zene a rendőrautóban",
+"Under Your garages, turn on Experimental, press Change this car and switch on Music on the car radio.": "A „Garázsaid” alatt kapcsold be: „Kísérleti”, nyomd meg: „Autó módosítása”, majd kapcsold be: „Zene az autórádióban”."
 }

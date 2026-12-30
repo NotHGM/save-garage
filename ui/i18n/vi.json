@@ -13707,5 +13707,14 @@
 "Put on your vehicle:": "Đã đưa lên xe của bạn:",
 "Undone.": "Đã hoàn tác.",
 "Standout": "Nổi bật (Standout)",
-"Game configuration": "Cấu hình của game"
+"Game configuration": "Cấu hình của game",
+"Music": "Nhạc",
+"Car radio": "Radio trên xe",
+"Emergency services": "Dịch vụ khẩn cấp",
+"Music on the car radio": "Nhạc trên radio xe",
+"Police cars have a radio part for emergency services, and ordinary cars don’t.": "Xe cảnh sát có bộ phận radio cho dịch vụ khẩn cấp, còn xe thường thì không.",
+"On takes that part out, so the car should play music again.": "Khi bật, bộ phận đó bị tháo ra, nên xe sẽ phát nhạc trở lại.",
+"Keep Police spec off for it: a player had no music with it on.": "Hãy để “Cấu hình cảnh sát” tắt: một người chơi bật nó thì không có nhạc.",
+"No music in a police car": "Xe cảnh sát không có nhạc",
+"Under Your garages, turn on Experimental, press Change this car and switch on Music on the car radio.": "Trong “Nhà để xe của bạn”, bật “Thử nghiệm”, nhấn “Đổi chiếc xe này” rồi bật “Nhạc trên radio xe”."
 }

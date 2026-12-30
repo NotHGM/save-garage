@@ -13707,5 +13707,14 @@
 "Put on your vehicle:": "Aracına uygulandı:",
 "Undone.": "Geri alındı.",
 "Standout": "Öne çıkan (Standout)",
-"Game configuration": "Oyun yapılandırması"
+"Game configuration": "Oyun yapılandırması",
+"Music": "Müzik",
+"Car radio": "Araba radyosu",
+"Emergency services": "Acil servisler",
+"Music on the car radio": "Araba radyosunda müzik",
+"Police cars have a radio part for emergency services, and ordinary cars don’t.": "Polis arabalarında acil servisler için bir telsiz parçası vardır, sıradan arabalarda yoktur.",
+"On takes that part out, so the car should play music again.": "Açıkken bu parça çıkarılır, böylece arabada yeniden müzik çalması beklenir.",
+"Keep Police spec off for it: a player had no music with it on.": "Bunun için “Polis özelliği” kapalı kalsın: açık olan bir oyuncuda müzik çalmadı.",
+"No music in a police car": "Polis arabasında müzik yok",
+"Under Your garages, turn on Experimental, press Change this car and switch on Music on the car radio.": "“Garajlarınız” altında “Deneysel” seçeneğini açın, “Bu arabayı değiştir” düğmesine basın ve “Araba radyosunda müzik” seçeneğini açın."
 }

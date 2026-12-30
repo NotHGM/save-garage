@@ -61,7 +61,8 @@ class Data(unittest.TestCase):
 
     def test_saved_looks_read_as_the_game_names_them(self):
         looks = {x['id']: x for x in garage.police_looks()}
-        self.assertEqual(looks['%08x' % BUFFALO6]['kit'], {'livery': '%08x' % VBPD, 'lights': '%08x' % LIGHTS_VB, 'sound': '%08x' % SOUND})
+        self.assertEqual(looks['%08x' % BUFFALO6]['kit'], {'livery': '%08x' % VBPD, 'lights': '%08x' % LIGHTS_VB, 'sound': '%08x' % SOUND,
+                                                              'music': False})
         slick = next(v for v in gpv.VARIANTS if v['model_name'] == 'tempesta' and v['config'] == 22)
         self.assertIsNone(looks['%08x' % slick['key']]['kit']['sound'])        # the Tempesta slicktop lists no siren sound
 
@@ -106,6 +107,25 @@ class Edits(unittest.TestCase):
         self.assertIn('siren sound part', log[0]['label'])
         self.assertEqual(garage.apply(out, {'experimental': True, 'sirens': [{'key': '00001002', 'sound': True}]}), (out, []))
         self.assertEqual(garage.apply(self.b, {'experimental': True, 'sirens': [{'key': '00001001', 'sound': True}]}), (self.b, []))
+
+    def test_music_radio(self):
+        # .gov_ and xanthium on Discord: no music in a police car. Its radio part is the emergency services' one
+        self.assertEqual((garage.SERVICE_RADIO, len(POLICE_WORDS)), (J('radio_emergency_services'), 7))
+        b = tu._make_garage_save([{'model': 'buffalo6', 'spot': 0, 'key': 0x1001, 'words': POLICE_WORDS[:3] + (garage.SERVICE_RADIO,) + POLICE_WORDS[3:]},
+                                  {'model': 'buffalo6', 'spot': 1, 'key': 0x1002, 'words': (0x33333333, garage.SERVICE_RADIO)}])
+        self.assertEqual([self.car(b, k)['siren']['music'] for k in ('00001001', '00001002')], [False, False])   # an unmarked one too
+        out, log = garage.apply(b, {'experimental': True, 'sirens': [{'key': '00001001', 'music': True}]})
+        self.assertEqual((tuple(words_of(out)), words_of(out, 1)), (POLICE_WORDS, words_of(b, 1)))
+        self.assertIn('music on the car radio', log[0]['label'])
+        self.assertTrue(self.car(out, '00001001')['siren']['music'])
+        self.assertEqual(garage.apply(out, {'experimental': True, 'sirens': [{'key': '00001001', 'music': True}]}), (out, []))
+        back, _ = garage.apply(out, {'experimental': True, 'sirens': [{'key': '00001001', 'music': False}]})
+        self.assertEqual(sorted(words_of(back)), sorted(words_of(b)))
+        with self.assertRaises(fl.FeatureError):
+            garage.apply(b, {'experimental': True, 'sirens': [{'key': '00001001', 'music': 'yes'}]})
+        js = (ROOT / 'ui' / 'app.js').read_text('utf-8')
+        self.assertIn('gaSirenMusic ', js); self.assertIn("if (typeof x.music === 'boolean') o.music = x.music;", js)
+        self.assertEqual(len(js.split("x.lights ?? '', !!x.sound, x.music ?? ''")), 2)                      # an unsaved change
 
     def test_refusals(self):
         other = next(w for w, _ in gpk.MODELS[J('stanierg2')]['liveries'] if w not in dict(gpk.MODELS[BUFFALO6]['liveries']))
