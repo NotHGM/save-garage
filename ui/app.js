@@ -10483,6 +10483,9 @@
   // them again (rc.shop.mudstall), and "Remove the Mud Club merch" ticks just those (TempleKa's idea). The rc- actions
   // have their own branch in the click handler (onRemoveClothes): inside the wd- one they were never reached.
   const RC_PAGE = 120;
+  // .instel on Discord (30 Dec 2026): "there's no button to press to delete it". Ticks are edits like any other, so both
+  // lists say it under the ticks and have the Save button right there
+  const rcSaveRow = () => `<div class="row rc-save"><span class="note">Save edits to apply them.</span><button class="btn small primary" type="button" data-act="save" ${running() || S.saving ? 'disabled' : ''}>${ic('save')}Save edits to this save</button></div>`;
   function wdRemoveClothes(s, who) {
     const rc = S.items[s.file]?.removableClothing?.[who];
     if (!rc || rc.problem || !rc.count) return '';
@@ -10506,6 +10509,7 @@
           ? 'Keep the Mud Club merch' : `Remove the Mud Club merch (${nf.format(mud.length)})`}</button></div>
         <p class="note">The Mud Club merch is what the merch stall in Thrillbillies sells, and nothing else in the game gives it. Remove it before that mission so the stall has an outfit to sell you. After that mission, it takes out the ones you bought there too.</p>` : ''}
         ${rows}
+        ${all || picked ? rcSaveRow() : ''}
         <p class="note">${keptN ? `${keptN === 1 ? '1 garment stays' : `${nf.format(keptN)} garments stay`}: ` : ''}Save Garage never removes clothing the story gives you, because the game won’t give it again and a later mission may need it. It also keeps garments being worn and garments in a saved outfit. Not tested on a PS5 yet.</p></div>`;
   }
   // "Remove weapons" (1.70.0, GitHub #858, engine removeclothes.py WEAPONS; experimental): the weapons a character keeps in
@@ -10526,7 +10530,7 @@
         <p class="note">${esc(who === 'jason' ? T('Takes weapons Jason keeps in the car and the lockers out of the save, with their kits and parts. Ones he carries that have no place in a locker, like the Coil Shocker, are in the list too.') : T('Takes weapons Lucia keeps in the car and the lockers out of the save, with their kits and parts. Ones she carries that have no place in a locker, like the Coil Shocker, are in the list too.'))}</p>
         ${melee.length > 1 ? `<div class="row"><button class="btn small${all ? ' quiet' : ''}" type="button" data-act="rc-melee" data-who="${who}" aria-pressed="${!!all}">${ic(all ? 'restore' : 'trash')}${all ? 'Keep the melee weapons' : 'Pick all melee weapons'}</button></div>` : ''}
         ${wd3Fold('wd3-rmguns', T('Weapons to remove'), `<ul class="rc-list">${list.map(row).join('')}</ul>`)}
-        ${n ? `<p class="note"><span>${esc(T('Weapons picked:'))}</span> ${nf.format(n)}. <span>${esc(T('Inventory slots this frees:'))}</span> ${nf.format(rows)}.</p>` : ''}
+        ${n ? `<p class="note"><span>${esc(T('Weapons picked:'))}</span> ${nf.format(n)}. <span>${esc(T('Inventory slots this frees:'))}</span> ${nf.format(rows)}.</p>${rcSaveRow()}` : ''}
         <p class="note">${G.carried.length ? `<span>${esc(T('A weapon in the character’s hand or on the body stays, and so do grenades and other thrown weapons. To take a gun out too, put it in the locker in the game first, then save.'))}</span> ` : ''}<span>${esc(T('Reward weapons and the ones from an edition may not be for sale in the game, so keep the save from before.'))}</span></p></div>`;
   }
   // 1.58.0 (olireed, PS5: after "add all clothes" the game's wardrobe ticked a T-shirt as worn under a Hawaiian shirt, and
