@@ -20842,6 +20842,11 @@
   // picks the word. The studio's Car tab shows the same pick (stArmorUi, after PR #395 by RH-J3)
   const GA_BP_WHAT = 'Bullets don’t break the windows, and a window let down or shot open can’t be put up again, as on the game’s own bulletproof cars. Shot tyres go flat but the car keeps rolling on them, and spike strips still deflate them. The body stops bullets, but explosions can still wreck the car.';
   const GA_BP_TESTED = 'Tested on an Xbox by players, not yet on a PS5. Keep a backup of your save.';
+  // BULLETPROOF on a motorcycle (GitHub #810): a bike has no windows, so the glass part does nothing on it and nothing
+  // in the save protects the rider. The game has no separate motorcycle armour part for Save Garage to fit.
+  const GA_BP_BIKE = 'A motorcycle has no windows, so the bulletproof windows part does nothing on it, and nothing in the save protects the rider. The game has no separate motorcycle armour part for Save Garage to fit.';
+  const gaProtectionBike = (file, model) => !!model && S.garage[file] &&
+    gaIndex(S.garage[file]).byId.get(model)?.class === 'Bikes';
   // BODY ARMOUR GRADES (garage.py): the car's own body armour is a grade players saw bullets go through (protectionWeak)
   const GA_BP_WEAK = 'In players’ tests, bullets went through the body armour grade this car has. Make Bulletproof fits the grade that stops them.';
   // WHEEL EDIT KEEPS BULLETPROOF (garage.py, protectionTyresDropped): the car kept its glass and body armour but lost
@@ -20866,6 +20871,7 @@
     const parts = a ? (edit ? gaBuildProtection(file, a) : null) : v.protection;
     const target = esc(a ? 'add-' + a.uid : 'car-' + v.guid);
     const on = a ? a.bulletproof : gaDraft(file).bulletproof?.[v.key];
+    const bike = edit && gaProtectionBike(file, a ? a.model : v.model);
     const changed = gaProtectionChoice(on);
     const wasStacked = !!v?.protectionStacked;
     const stacked = changed ? on === 'stack' : wasStacked;
@@ -20899,7 +20905,7 @@
         <p class="ga-mod-note note">${esc(T(detail) + stackHelp)}</p>
         ${edit && v?.protectionWeak ? `<p class="ga-mod-note note">${esc(T(GA_BP_WEAK))}</p>` : ''}
         ${edit && v?.protectionTyresDropped ? `<p class="ga-mod-note note">${esc(T(GA_BP_DROPPED))}</p>` : ''}
-        ${edit ? `<p class="ga-mod-note note">${esc(T(GA_BP_WHAT))}</p><p class="ga-mod-note note">${esc(T(GA_BP_TESTED))}</p>` : ''}</div>
+        ${edit ? `<p class="ga-mod-note note">${esc(T(GA_BP_WHAT))}</p>${bike ? `<p class="ga-mod-note note">${esc(T(GA_BP_BIKE))}</p>` : ''}<p class="ga-mod-note note">${esc(T(GA_BP_TESTED))}</p>` : ''}</div>
     </div>`;
   }
   function gaBulletproofPick(file, target, on) {
@@ -20941,8 +20947,10 @@
       : x.v?.protectionStacked ? gaProtectionSummary(x.v) : parts.map(k => T(GA_PROTECTION[k])).join(', ') || T('None');
     const why = !exp ? 'Turn on Experimental at the top of the Garage tab to make this car bulletproof.'
       : !x.edit ? (x.a ? 'Choose a car record to edit protection.' : 'This record cannot be edited safely.') : '';
+    const bike = gaProtectionBike(s.file, x.a ? x.a.model : x.v.model);
     return `<h4 class="st-gh">${esc(T('Bulletproof'))} <span class="st-only">${esc(T('Experimental'))}</span></h4>
       <p class="st-note">${esc(T(GA_BP_WHAT))} ${esc(T(GA_BP_TESTED))}</p>
+      ${bike ? `<p class="st-note">${esc(T(GA_BP_BIKE))}</p>` : ''}
       <button type="button" class="st-row st-row-wide${pending ? ' is-changed' : n ? ' is-mod' : ''}" data-act="st-armor" aria-pressed="${n >= 3}"${why ? ' disabled' : ''}><span class="st-row-n">${esc(T('Make Bulletproof'))}</span><span class="st-row-v" data-no-i18n>${esc(val)}</span></button>
       <p class="st-note">${esc(T(why || 'Both grades of tyres and armour can be stacked from this car in Your garages.'))}${!why && x.v?.protectionWeak ? ' ' + esc(T(GA_BP_WEAK)) : ''}${!why && x.v?.protectionTyresDropped ? ' ' + esc(T(GA_BP_DROPPED)) : ''}</p>`;
   }
