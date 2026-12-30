@@ -13727,5 +13727,7 @@
 "Give that saved outfit other clothes in the game, save, then download the save again.": "ゲーム内でその保存した服装を別の服に変えてからセーブし、もう一度セーブデータをダウンロードしてください。",
 "A shop has nothing left to buy in a mission": "ミッションで店に買えるものが残っていない",
 "Stuck story missions takes the clothes or guns this mission sells out again, so the shop has something to sell.": "「進まないストーリーミッション」が、このミッションで売られる服や銃を取り除き、店が売れるようにします。",
-"Stuck at a clothes shop step that isn’t listed here, such as the one in Afternoon Delight (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "ここに載っていない服屋のステップで進めなくなっていますか？たとえば Afternoon Delight（チャプター{0}）のステップです。Save Garage はそれらの店がミッションで売る服をまだ把握していないため、ここに載せることも、二人の服をすべてアンロックから外すこともできません。"
+"Stuck at a clothes shop step that isn’t listed here, such as the one in Afternoon Delight (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "ここに載っていない服屋のステップで進めなくなっていますか？たとえば Afternoon Delight（チャプター{0}）のステップです。Save Garage はそれらの店がミッションで売る服をまだ把握していないため、ここに載せることも、二人の服をすべてアンロックから外すこともできません。",
+"Artist wraps": "アーティストのラッピング",
+"Wraps artists made for the game, such as Felipe Pantone’s on the Emerus. Each is added on the vehicle its mod shop has it for, into the first free spot. The pictures don’t show the wrap.": "アーティストがゲームのために制作したラッピングです（EmerusのFelipe Pantoneなど）。それぞれ、ゲームの改造ショップで用意されている車両に付けて、最初の空きスペースに追加します。画像にラッピングは表示されません。"
 }

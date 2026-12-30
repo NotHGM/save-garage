@@ -13730,5 +13730,7 @@
 "Give that saved outfit other clothes in the game, save, then download the save again.": "请在游戏中给那套已保存的服装换上别的衣服，存档，然后重新下载存档。",
 "A shop has nothing left to buy in a mission": "任务中商店里没有东西可买",
 "Stuck story missions takes the clothes or guns this mission sells out again, so the shop has something to sell.": "“卡住的剧情任务”会把此任务出售的服装或枪械重新移除，让商店有东西可卖。",
-"Stuck at a clothes shop step that isn’t listed here, such as the one in Afternoon Delight (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "卡在这里没有列出的服装店步骤上？例如 Afternoon Delight（第 {0} 章）中的步骤。Save Garage 还不知道这些商店在任务中卖哪些服装，所以无法在这里列出，也无法在为两人解锁全部服装时跳过它们。"
+"Stuck at a clothes shop step that isn’t listed here, such as the one in Afternoon Delight (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "卡在这里没有列出的服装店步骤上？例如 Afternoon Delight（第 {0} 章）中的步骤。Save Garage 还不知道这些商店在任务中卖哪些服装，所以无法在这里列出，也无法在为两人解锁全部服装时跳过它们。",
+"Artist wraps": "艺术家贴膜",
+"Wraps artists made for the game, such as Felipe Pantone’s on the Emerus. Each is added on the vehicle its mod shop has it for, into the first free spot. The pictures don’t show the wrap.": "艺术家为游戏制作的贴膜，例如 Emerus 上的 Felipe Pantone 贴膜。每款都会加在游戏改装店提供该贴膜的载具上，并放入第一个空位。图片不会显示贴膜。"
 }

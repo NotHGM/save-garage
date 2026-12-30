@@ -3146,6 +3146,15 @@ def _finish_view(fs):
             'why': fs['why'] if fs else 'layout'}
 
 
+@functools.lru_cache(maxsize=1)
+def art_wraps():
+    """The wraps artists made for the game's mod shop ("Artist Felipe Pantone" on the Emerus): [{model, word, name}], by name.
+    Each is an option of its model's livery slot with a shop item (garagemods), so it is added as that slot's mod."""
+    names = {w: n for n, ws in gmods.NAMES.items() if n.startswith(('Artist ', 'Artists ')) for w in gmods.words(ws)}
+    return sorted(({'model': fl.hexid(mh), 'word': fl.hexid(w), 'name': names[w]} for mh in gmods.MODS if mh in MODELS and mh not in HELD_BACK
+                   for w in (gmods.slots(mh).get('livery') or {}).get('options', ()) if w in names and gmods.ITEM.get(w)), key=lambda x: x['name'])
+
+
 def paint_finishes():
     """The page's paint finishes (PAINT FINISH), in their order: item, the game's name (None for a finish the shop
     doesn't sell), shift (a colour shift: a thin film), shop, film (its thickness), flakes, and seenOn (the game's own
@@ -8362,6 +8371,7 @@ def read(b):
          'driver': 0 in seats, 'offered': w in cg.OFFERED} for w, sl, mh, fires, seats in cg.GUNS + cg.OTHERS] + [
         {'id': fl.hexid(w), 'slot': cg.CABIN, 'model': fl.hexid(mh), 'from': model_label(mh), 'fires': [], 'sides': what,
          'driver': False, 'offered': False} for w, mh, what in cg.PANELS]}
+    out['artWraps'] = art_wraps()
     out['standouts'] = []
     for (mh, preset), recipe in standout.offered():
         try:
