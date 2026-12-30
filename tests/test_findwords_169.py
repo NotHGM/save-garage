@@ -38,6 +38,7 @@ WANT = {
         'wardrobe won’t load': 'Stuck story missions', "wardrobe won't load": 'Stuck story missions', 'chapter 5 wardrobe': 'Stuck story missions',
         'get changed at the wardrobe': 'Stuck story missions', 'wardrobe empty': 'Stuck story missions',
         # shadowdreams_, Discord, 30 Dec 2026, and GitHub #358
+        'raymond too dark': 'A look from NPC swap is sunburnt in the game', 'skin too dark': 'A look from NPC swap is sunburnt in the game',   # yvngxsid
         'buy one of the outfits': 'A shop has nothing left to buy in a mission', 'nola outfit': 'A shop has nothing left to buy in a mission'}
 
 
