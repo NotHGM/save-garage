@@ -367,7 +367,8 @@ class Page(unittest.TestCase):
 
     def test_only_the_users_press_asks_for_a_code(self):
         self.assertEqual(JS.count("'/api/signin'"), 1)
-        self.assertEqual(len(re.findall(r'goSignIn\([^)]*, true\)', JS)), 1)
+        # two buttons ask: "Sign in", and "Cancel and sign in again" on a job that waits for the sign-in (1.71.0)
+        self.assertEqual(re.findall(r'goSignIn\([^)]*, true\)', JS), ['goSignIn(b.dataset.back, true)', 'goSignIn(back, true)'])
         self.assertIn("if (a === 'signin') { goSignIn(b.dataset.back, true); return; }", JS)
         engine = (ROOT / 'engine' / 'app.py').read_text('utf-8')
         self.assertEqual(re.findall(r'(?<!def )signin_start\(\)', engine), ['signin_start()'])   # the route only

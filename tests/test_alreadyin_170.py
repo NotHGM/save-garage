@@ -16,7 +16,8 @@ SCRIPT = r'''
 const js = require('node:fs').readFileSync(process.argv[1], 'utf8');
 const i = js.indexOf('  function patchError('), fn = js.slice(i, js.indexOf('\n  }\n', i) + 4);
 const S = {localError: null, state: {}}, AUTOSAVE = 'auto';
-const patchError = new Function('S', 'AUTOSAVE', 'tooBig', 'canUndoSaved', 'problemCard', 'pbCtx', 'oeErrHtml', 'oeFixButton', 'closeOk', 'esc', 'ic', fn + '; return patchError;')(
+const c = js.indexOf('  const canTakeOut = '), can = js.slice(c, js.indexOf('\n', c) + 1);
+const patchError = new Function('S', 'AUTOSAVE', 'tooBig', 'canUndoSaved', 'problemCard', 'pbCtx', 'oeErrHtml', 'oeFixButton', 'closeOk', 'esc', 'ic', can + fn + '; return patchError;')(
   S, AUTOSAVE, () => false, s => !!s.modified && !s.xbox, (e, o) => JSON.stringify({code: e.code, title: o.title || '', why: o.whyHtml || '', fix: o.fixHtml || '', steps: o.steps || []}),
   () => ({}), () => '', () => '', () => '', x => x, () => '');
 const err = {code: 'no_change', detail: ''}, out = {};
