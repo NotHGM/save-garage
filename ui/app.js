@@ -5591,14 +5591,18 @@
     // shown only when the list has both so it is never noise. The per-save Autosave warning (autoNote) still stands.
     const pickHint = !st.localEdit && (st.slots || []).some(isAuto) && (st.slots || []).some(x => !isAuto(x))
       ? `<p class="note pick-hint" role="note">${esc('Your progress is in your manual saves, Newest being the one you played last. The Autosave is the one the game writes automatically and loads with Continue; editing it is easy to lose. Nothing here is gone: pick the save you want below.')}</p>` : '';
+    // 1.71.0 (tobi_xiii, jay047776: "my newer saves don't show up"): the list is the last download's, said where the saves
+    // are, with the way to the newer ones; not while saved edits wait to be sent, which a new download would drop
+    const newerHint = !st.localEdit && !st.webEdit && !st.readyToUpload
+      ? `<p class="note newer-hint"><span>Played since this download? Newer saves show up here after you download again.</span> <button type="button" class="link" data-act="go" data-view="download">Download again</button></p>` : '';
     // 1.56.0: a save not decrypted yet is decrypted when it is opened; until then its state takes the place of the tasks
-    if (pendingDec(s) && !st.localEdit) return `${home ? head : sectionNav(sel)}${multi ? pickHint + row : ''}${home ? removedList(st) : ''}
+    if (pendingDec(s) && !st.localEdit) return `${home ? head : sectionNav(sel)}${multi ? pickHint + row : ''}${home ? newerHint + removedList(st) : ''}
       ${returnFile ? returnPanel(s) : ''}
       <section id="panel" class="dec-panel" aria-live="polite">${decPanel(s)}</section>`;
     // in a section the slim bar names the save (its h1), and the other saves wait one click away under Change save
     return `
       ${st.webEdit ? webEditBar() : ''}
-      ${home ? head + (st.localEdit || st.webEdit ? '' : '<div data-pending-decrypt="edit"></div>') + stepGuide('edit') + autoNote + (multi ? pickHint + row : '') + removedList(st) : sectionNav(sel) + (multi ? `<details class="other-save change-save" data-keep="changeSave" ${S.keep.changeSave ? 'open' : ''}><summary>${ic('chevron-down')}Change save</summary>${row}</details>` : '')}
+      ${home ? head + (st.localEdit || st.webEdit ? '' : '<div data-pending-decrypt="edit"></div>') + stepGuide('edit') + autoNote + (multi ? pickHint + row : '') + newerHint + removedList(st) : sectionNav(sel) + (multi ? `<details class="other-save change-save" data-keep="changeSave" ${S.keep.changeSave ? 'open' : ''}><summary>${ic('chevron-down')}Change save</summary>${row}</details>` : '')}
       ${st.reuseSummary?.localGroup ? `<div class="callout info reused">Save Garage used an earlier download again instead of copying the saves from the PS5.${st.reuseSummary.sourceDate ? ` Download date: ${when(st.reuseSummary.sourceDate)}` : ''}</div>` : ''}
       ${snapshotNote(st)}
       ${st.localEdit ? '' : `${WDC_HOST}

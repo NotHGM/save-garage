@@ -13405,5 +13405,6 @@
 "In one player’s test, the same edit failed without this and worked with it.": "あるプレイヤーのテストでは、同じ編集がこの設定なしでは失敗し、ありでは成功しました。",
 "Or turn on “Renew the PS5’s save details when I edit a save”, under “Check my saves for cloud problems” on the “Send back” step.": "または「編集したときにPS5側のセーブデータ情報を更新する」をオンにしてください（「セーブにクラウドの問題がないか確認」、「送り返す」のステップ）。",
 "Then edit the save and send it back.": "そのあとセーブを編集して送り返してください。",
-"Some pictures show the head without its hair. Picking the look still brings the hair.": "髪のない頭だけが写っている画像もあります。その見た目を選べば、髪もちゃんと付いてきます。"
+"Some pictures show the head without its hair. Picking the look still brings the hair.": "髪のない頭だけが写っている画像もあります。その見た目を選べば、髪もちゃんと付いてきます。",
+"Played since this download? Newer saves show up here after you download again.": "このダウンロードのあとにプレイしましたか？新しいセーブは、もう一度ダウンロードするとここに表示されます。"
 }
