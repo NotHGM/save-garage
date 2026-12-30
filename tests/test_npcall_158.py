@@ -298,7 +298,8 @@ class Api(unittest.TestCase):
         # a few KB over the hand-made looks here; budget raised to match.
         # 1.69.0: with the outfits of the looks sent here (npcoutfits); 1.70.0: + Lucia's 82 nails (customnails), 4.5 KB
         # and every other outfit of the story characters sent here (npcoutfitsdata), 22 KB
-        self.assertLess(len(json.dumps(lazy)), 84_000)
+        # 1.71.0: and with the shirts, trousers and coats of those outfits (charlookscachem.py), 280 more outfits, 13 KB
+        self.assertLess(len(json.dumps(lazy)), 98_000)
         g = L.generated()
         for w in L.WHO:
             self.assertEqual([p for p in full['presets'][w] if p.get('gen')], g[w])

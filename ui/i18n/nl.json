@@ -10152,7 +10152,6 @@
 "CAN’T BE SAVED on this vehicle: it is parked as a ScooterBrothers call, and Save Garage can’t change the parts of a called vehicle yet. What you pick is only shown in 3D.": "KAN NIET WORDEN OPGESLAGEN op dit voertuig: het staat geparkeerd als oproep via ScooterBrothers, en Save Garage kan de onderdelen van een opgeroepen voertuig nog niet veranderen. Wat je kiest, wordt alleen in 3D getoond.",
 "This vehicle is parked as a ScooterBrothers call: its garage spot holds the road car it is called as, and only its record is this vehicle’s. Save Garage can’t change the plate of a called vehicle yet, so it leaves it alone.": "Dit voertuig staat geparkeerd als oproep via ScooterBrothers: zijn plek in de garage bevat de straatauto waaronder het wordt opgeroepen, en alleen zijn record is van dit voertuig. Save Garage kan het kenteken van een opgeroepen voertuig nog niet veranderen, dus laat het zoals het is.",
 "Add Niko’s chain, watch and tank top from his Operation Savage Glory outfit": "Nikos ketting, horloge en tanktop uit zijn outfit van Operation Savage Glory toevoegen",
-"They go into the outfit Jason has on, the tank top in place of his T-shirt. Niko’s open shirt from that outfit can’t go on: the game fills in part of its drawing data while it runs, so Save Garage can’t build it. Experimental, not tested on a PS5 yet.": "Ze gaan in de outfit die Jason draagt, de tanktop in plaats van zijn T-shirt. Nikos open overhemd uit die outfit kan er niet bij: de game vult een deel van de tekengegevens pas in terwijl hij draait, dus Save Garage kan het niet bouwen. Experimenteel, nog niet getest op een PS5.",
 "Don’t download: the PS5 has no save left to give, so a download finds nothing. Your file can go into a download Save Garage kept on this computer instead.": "Niet downloaden: de PS5 heeft geen savegame meer om te geven, dus een download vindt niets. Je bestand kan in plaats daarvan in een download die Save Garage op deze computer heeft bewaard.",
 "Your file replaces the same save in it. The other saves go back as they are in that download.": "Je bestand vervangt daarin dezelfde savegame. De andere savegames gaan terug zoals ze in die download staan.",
 "Put your file in this download": "Je bestand in deze download zetten",
@@ -13685,5 +13684,8 @@
 "If all are ticked and the game still counts one less, press Set the game’s count right.": "Zijn ze allemaal afgevinkt en telt het spel er nog steeds één minder, druk dan op ‘De telling van het spel rechtzetten’.",
 "You don’t need every WAiNK place: the game is done at {0}.": "Je hebt niet elke WAiNK-plek nodig: voor het spel is {0} genoeg.",
 "After the No Flusher mission, the No Flusher Tags you haven’t scanned are gone, as one player found.": "Na de No Flusher-missie zijn de No Flusher Tags die je niet hebt gescand weg, merkte een speler.",
-"In a test on a PC, a switch still ended at the penthouse.": "Bij een test op een pc kwam je na het wisselen nog steeds in het penthouse uit."
+"In a test on a PC, a switch still ended at the penthouse.": "Bij een test op een pc kwam je na het wisselen nog steeds in het penthouse uit.",
+"They go into the outfit Jason has on, the tank top in place of his T-shirt.": "Ze komen in de outfit die Jason aanheeft, de tanktop in plaats van zijn T-shirt.",
+"Niko’s open shirt from that outfit doesn’t come with them, but Custom hash can add it: bc9e8ce4.": "Niko’s open overhemd uit die outfit zit er niet bij, maar Eigen hash kan het toevoegen: bc9e8ce4.",
+"Bravo Security": "Bravo Security"
 }

@@ -10152,7 +10152,6 @@
 "CAN’T BE SAVED on this vehicle: it is parked as a ScooterBrothers call, and Save Garage can’t change the parts of a called vehicle yet. What you pick is only shown in 3D.": "لا يمكن حفظه على هذه المركبة: إنها مركونة كاستدعاء عبر ScooterBrothers، ولا يستطيع Save Garage بعدُ تغيير قطع مركبة مستدعاة. ما تختاره يظهر في العرض ثلاثي الأبعاد فقط.",
 "This vehicle is parked as a ScooterBrothers call: its garage spot holds the road car it is called as, and only its record is this vehicle’s. Save Garage can’t change the plate of a called vehicle yet, so it leaves it alone.": "هذه المركبة مركونة كاستدعاء عبر ScooterBrothers: مكانها في المرآب يحمل السيارة التي تُستدعى باسمها، وسجلها وحده هو سجل هذه المركبة. لا يستطيع Save Garage بعدُ تغيير لوحة مركبة مستدعاة، لذا يتركها كما هي.",
 "Add Niko’s chain, watch and tank top from his Operation Savage Glory outfit": "أضف سلسلة Niko وساعته وقميصه الداخلي بلا أكمام من زيّه في Operation Savage Glory",
-"They go into the outfit Jason has on, the tank top in place of his T-shirt. Niko’s open shirt from that outfit can’t go on: the game fills in part of its drawing data while it runs, so Save Garage can’t build it. Experimental, not tested on a PS5 yet.": "تدخل في الزي الذي يرتديه Jason، والقميص بلا أكمام مكان قميصه. قميص Niko المفتوح من ذلك الزي لا يمكن إضافته: اللعبة تملأ جزءًا من بيانات رسمه أثناء تشغيلها، لذلك لا يستطيع Save Garage بناءه. تجريبي، لم يُختبر على PS5 بعد.",
 "Don’t download: the PS5 has no save left to give, so a download finds nothing. Your file can go into a download Save Garage kept on this computer instead.": "لا تنزّل: لم يبقَ على PS5 ملف حفظ يعطيه، فلن يجد التنزيل شيئًا. يمكن أن يدخل ملفك بدلًا من ذلك في تنزيل احتفظ به Save Garage على هذا الكمبيوتر.",
 "Your file replaces the same save in it. The other saves go back as they are in that download.": "يحل ملفك محل ملف الحفظ نفسه فيه. وتعود ملفات الحفظ الأخرى كما هي في ذلك التنزيل.",
 "Put your file in this download": "ضع ملفك في هذا التنزيل",
@@ -13685,5 +13684,8 @@
 "If all are ticked and the game still counts one less, press Set the game’s count right.": "إذا كانت كلها محددة وما زالت اللعبة تحسب أقل بواحد، فاضغط «تصحيح عدّ اللعبة».",
 "You don’t need every WAiNK place: the game is done at {0}.": "لا تحتاج إلى كل أماكن WAiNK: يكفي اللعبة {0}.",
 "After the No Flusher mission, the No Flusher Tags you haven’t scanned are gone, as one player found.": "بعد مهمة No Flusher تختفي علامات No Flusher Tags التي لم تمسحها، كما اكتشف أحد اللاعبين.",
-"In a test on a PC, a switch still ended at the penthouse.": "في اختبار على الحاسوب، انتهى التبديل في البنتهاوس كما كان."
+"In a test on a PC, a switch still ended at the penthouse.": "في اختبار على الحاسوب، انتهى التبديل في البنتهاوس كما كان.",
+"They go into the outfit Jason has on, the tank top in place of his T-shirt.": "تدخل في الزي الذي يرتديه Jason، والقميص بلا أكمام بدل قميصه.",
+"Niko’s open shirt from that outfit doesn’t come with them, but Custom hash can add it: bc9e8ce4.": "قميص Niko المفتوح من ذلك الزي لا يأتي معها، لكن يمكن لـ قيمة تجزئة مخصّصة إضافته: bc9e8ce4.",
+"Bravo Security": "Bravo Security"
 }

@@ -10172,7 +10172,6 @@
 "CAN’T BE SAVED on this vehicle: it is parked as a ScooterBrothers call, and Save Garage can’t change the parts of a called vehicle yet. What you pick is only shown in 3D.": "CAN’T BE SAVED trên phương tiện này: nó được đỗ theo lệnh gọi ScooterBrothers và Save Garage chưa thể thay đổi các bộ phận của phương tiện được gọi. Những gì bạn chọn chỉ được hiển thị ở dạng 3D.",
 "This vehicle is parked as a ScooterBrothers call: its garage spot holds the road car it is called as, and only its record is this vehicle’s. Save Garage can’t change the plate of a called vehicle yet, so it leaves it alone.": "Chiếc xe này được đỗ theo tên gọi của ScooterBrothers: gara của nó giữ chiếc xe đường bộ mà nó được gọi và chỉ có hồ sơ của nó là chiếc xe này. Save Garage chưa thể đổi biển số xe được gọi nên để yên.",
 "Add Niko’s chain, watch and tank top from his Operation Savage Glory outfit": "Thêm dây chuyền, đồng hồ và áo ba lỗ của Niko từ trang phục Operation Savage Glory của anh ấy",
-"They go into the outfit Jason has on, the tank top in place of his T-shirt. Niko’s open shirt from that outfit can’t go on: the game fills in part of its drawing data while it runs, so Save Garage can’t build it. Experimental, not tested on a PS5 yet.": "Họ mặc bộ trang phục mà Jason đang mặc, áo ba lỗ thay cho áo phông. Chiếc áo sơ mi mở của Niko từ bộ trang phục đó không thể tiếp tục: trò chơi sẽ lấp đầy một phần dữ liệu vẽ trong khi chạy, vì vậy Save Garage không thể xây dựng nó. Đang thử nghiệm, chưa được thử nghiệm trên PS5.",
 "Don’t download: the PS5 has no save left to give, so a download finds nothing. Your file can go into a download Save Garage kept on this computer instead.": "Không tải xuống: PS5 không còn bản lưu nào để cung cấp, vì vậy tải xuống không tìm thấy gì. Thay vào đó, tệp của bạn có thể được tải xuống Save Garage được lưu giữ trên máy tính này.",
 "Your file replaces the same save in it. The other saves go back as they are in that download.": "Tệp của bạn thay thế cùng một tệp lưu trong đó. Các tệp lưu khác sẽ quay trở lại như trong bản tải xuống đó.",
 "Put your file in this download": "Đặt tệp của bạn vào bản tải xuống này",
@@ -13685,5 +13684,8 @@
 "If all are ticked and the game still counts one less, press Set the game’s count right.": "Nếu tất cả đã được đánh dấu mà trò chơi vẫn tính thiếu một, hãy nhấn “Sửa lại số đếm của trò chơi”.",
 "You don’t need every WAiNK place: the game is done at {0}.": "Không cần đủ mọi địa điểm WAiNK: trò chơi chỉ cần {0}.",
 "After the No Flusher mission, the No Flusher Tags you haven’t scanned are gone, as one player found.": "Theo một người chơi, sau nhiệm vụ No Flusher, các No Flusher Tags chưa quét sẽ biến mất.",
-"In a test on a PC, a switch still ended at the penthouse.": "Trong một lần thử trên PC, khi đổi nhân vật vẫn về căn penthouse."
+"In a test on a PC, a switch still ended at the penthouse.": "Trong một lần thử trên PC, khi đổi nhân vật vẫn về căn penthouse.",
+"They go into the outfit Jason has on, the tank top in place of his T-shirt.": "Chúng vào bộ đồ Jason đang mặc, áo ba lỗ thay cho áo thun của anh.",
+"Niko’s open shirt from that outfit doesn’t come with them, but Custom hash can add it: bc9e8ce4.": "Áo sơ mi mở của Niko trong bộ đó không đi kèm, nhưng Băm tùy chỉnh có thể thêm nó: bc9e8ce4.",
+"Bravo Security": "Bravo Security"
 }

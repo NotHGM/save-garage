@@ -52,7 +52,7 @@ class VersionNames(unittest.TestCase):
             st = re.findall(rb'"\$0x3eaddcd7":\{"\$data":"0x([0-9a-f]{8})"', entry)
             if len(st) > 1:
                 total, named = total + len(st), named + sum(s in know for s in st)
-        self.assertGreater(named / total, 0.6)
+        self.assertGreater(named / total, 0.55)            # (the NPC clothes of charlookscachem.py have rarer ones)
 
 
 if __name__ == '__main__':

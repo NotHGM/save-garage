@@ -10152,7 +10152,6 @@
 "CAN’T BE SAVED on this vehicle: it is parked as a ScooterBrothers call, and Save Garage can’t change the parts of a called vehicle yet. What you pick is only shown in 3D.": "BU ARAÇTA KAYDEDİLEMEZ: bir ScooterBrothers çağrısı olarak park edilmiş ve Save Garage çağrılan bir aracın parçalarını henüz değiştiremez. Seçtiklerin yalnızca 3D’de gösterilir.",
 "This vehicle is parked as a ScooterBrothers call: its garage spot holds the road car it is called as, and only its record is this vehicle’s. Save Garage can’t change the plate of a called vehicle yet, so it leaves it alone.": "Bu araç bir ScooterBrothers çağrısı olarak park edilmiş: garajdaki yerinde, adıyla çağrıldığı yol arabası durur ve yalnızca kaydı bu araca aittir. Save Garage çağrılan bir aracın plakasını henüz değiştiremez, bu yüzden olduğu gibi bırakır.",
 "Add Niko’s chain, watch and tank top from his Operation Savage Glory outfit": "Niko’nun Operation Savage Glory kıyafetinden zincir, saat ve atleti ekle",
-"They go into the outfit Jason has on, the tank top in place of his T-shirt. Niko’s open shirt from that outfit can’t go on: the game fills in part of its drawing data while it runs, so Save Garage can’t build it. Experimental, not tested on a PS5 yet.": "Jason’ın giydiği kıyafete girerler, atlet onun tişörtünün yerine. Niko’nun o kıyafetteki açık gömleği eklenemez: oyun çizim verilerinin bir kısmını çalışırken doldurur, bu yüzden Save Garage onu oluşturamaz. Deneysel, henüz bir PS5’te denenmedi.",
 "Don’t download: the PS5 has no save left to give, so a download finds nothing. Your file can go into a download Save Garage kept on this computer instead.": "İndirmeyin: PS5’te verecek kayıt kalmadı, bu yüzden bir indirme hiçbir şey bulamaz. Dosyanız bunun yerine Save Garage’ın bu bilgisayarda sakladığı bir indirmeye girebilir.",
 "Your file replaces the same save in it. The other saves go back as they are in that download.": "Dosyanız içindeki aynı kaydın yerini alır. Diğer kayıtlar o indirmede oldukları gibi geri gider.",
 "Put your file in this download": "Dosyanızı bu indirmeye koyun",
@@ -13685,5 +13684,8 @@
 "If all are ticked and the game still counts one less, press Set the game’s count right.": "Hepsi işaretliyse ve oyun yine de bir eksik sayıyorsa “Oyunun sayacını düzelt”e basın.",
 "You don’t need every WAiNK place: the game is done at {0}.": "Tüm WAiNK yerleri gerekmez: oyun için {0} yeterli.",
 "After the No Flusher mission, the No Flusher Tags you haven’t scanned are gone, as one player found.": "Bir oyuncunun gördüğüne göre No Flusher görevinden sonra taranmamış No Flusher Tags kayboluyor.",
-"In a test on a PC, a switch still ended at the penthouse.": "PC’deki bir denemede geçiş yine çatı katında bitti."
+"In a test on a PC, a switch still ended at the penthouse.": "PC’deki bir denemede geçiş yine çatı katında bitti.",
+"They go into the outfit Jason has on, the tank top in place of his T-shirt.": "Jason’ın üzerindeki kıyafete girerler, atlet tişörtünün yerine geçer.",
+"Niko’s open shirt from that outfit doesn’t come with them, but Custom hash can add it: bc9e8ce4.": "Niko’nun o kıyafetteki açık gömleği bunlarla gelmez, ama Özel hash ekleyebilir: bc9e8ce4.",
+"Bravo Security": "Bravo Security"
 }

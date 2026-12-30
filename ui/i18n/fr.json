@@ -10152,7 +10152,6 @@
 "CAN’T BE SAVED on this vehicle: it is parked as a ScooterBrothers call, and Save Garage can’t change the parts of a called vehicle yet. What you pick is only shown in 3D.": "IMPOSSIBLE À ENREGISTRER sur ce véhicule : il est garé comme un appel ScooterBrothers, et Save Garage ne peut pas encore changer les pièces d’un véhicule appelé. Ce que tu choisis n’est montré qu’en 3D.",
 "This vehicle is parked as a ScooterBrothers call: its garage spot holds the road car it is called as, and only its record is this vehicle’s. Save Garage can’t change the plate of a called vehicle yet, so it leaves it alone.": "Ce véhicule est garé comme un appel ScooterBrothers : sa place de garage contient la voiture sous le nom de laquelle il est appelé, et seule sa fiche est celle de ce véhicule. Save Garage ne peut pas encore changer la plaque d’un véhicule appelé : il la laisse telle quelle.",
 "Add Niko’s chain, watch and tank top from his Operation Savage Glory outfit": "Ajouter la chaîne, la montre et le débardeur de Niko de sa tenue d’Operation Savage Glory",
-"They go into the outfit Jason has on, the tank top in place of his T-shirt. Niko’s open shirt from that outfit can’t go on: the game fills in part of its drawing data while it runs, so Save Garage can’t build it. Experimental, not tested on a PS5 yet.": "Ils vont dans la tenue que porte Jason, le débardeur à la place de son t-shirt. La chemise ouverte de Niko de cette tenue ne peut pas être ajoutée : le jeu remplit une partie de ses données d’affichage pendant qu’il tourne, donc Save Garage ne peut pas la construire. Expérimental, pas encore testé sur une PS5.",
 "Don’t download: the PS5 has no save left to give, so a download finds nothing. Your file can go into a download Save Garage kept on this computer instead.": "Ne télécharge pas : la PS5 n’a plus de sauvegarde à donner, donc un téléchargement ne trouve rien. Ton fichier peut aller à la place dans un téléchargement que Save Garage a gardé sur cet ordinateur.",
 "Your file replaces the same save in it. The other saves go back as they are in that download.": "Ton fichier remplace la même sauvegarde dedans. Les autres sauvegardes repartent telles qu’elles sont dans ce téléchargement.",
 "Put your file in this download": "Mettre ton fichier dans ce téléchargement",
@@ -13685,5 +13684,8 @@
 "If all are ticked and the game still counts one less, press Set the game’s count right.": "Si tout est coché et que le jeu en compte toujours un de moins, appuie sur « Corriger le compte du jeu ».",
 "You don’t need every WAiNK place: the game is done at {0}.": "Tu n’as pas besoin de tous les lieux WAiNK : {0} suffisent au jeu.",
 "After the No Flusher mission, the No Flusher Tags you haven’t scanned are gone, as one player found.": "Après la mission No Flusher, les No Flusher Tags non scannés disparaissent, comme l’a constaté un joueur.",
-"In a test on a PC, a switch still ended at the penthouse.": "Lors d’un test sur PC, le changement menait toujours au penthouse."
+"In a test on a PC, a switch still ended at the penthouse.": "Lors d’un test sur PC, le changement menait toujours au penthouse.",
+"They go into the outfit Jason has on, the tank top in place of his T-shirt.": "Ils vont dans la tenue que porte Jason, le débardeur à la place de son T-shirt.",
+"Niko’s open shirt from that outfit doesn’t come with them, but Custom hash can add it: bc9e8ce4.": "La chemise ouverte de Niko de cette tenue n’est pas incluse, mais Hash personnalisé peut l’ajouter : bc9e8ce4.",
+"Bravo Security": "Bravo Security"
 }

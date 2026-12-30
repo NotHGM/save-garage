@@ -59,7 +59,7 @@ class Data(unittest.TestCase):
         self.assertLessEqual({'a392aad2', '9489247f'}, {k for k, _ in p['face']})
         self.assertLessEqual({k for k, _ in p['worn']}, set(L.ALL_CACHE))
         own, = N.of(p)
-        self.assertEqual(own['missing'], ['lower'])            # the skirt: its drawing data is made by the game only
+        self.assertEqual(own['missing'], [])                   # the skirt too, since 1.71.0 (charlookscachem.py)
         self.assertIn('e8f0c5e0', {e['hash'] for e in own['custom']})
 
 

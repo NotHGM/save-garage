@@ -10152,7 +10152,6 @@
 "CAN’T BE SAVED on this vehicle: it is parked as a ScooterBrothers call, and Save Garage can’t change the parts of a called vehicle yet. What you pick is only shown in 3D.": "無法儲存到這輛載具：它是作為 ScooterBrothers 呼叫停放的，而 Save Garage 暫時無法更改被呼叫載具的零件。你的選擇只在 3D 中顯示。",
 "This vehicle is parked as a ScooterBrothers call: its garage spot holds the road car it is called as, and only its record is this vehicle’s. Save Garage can’t change the plate of a called vehicle yet, so it leaves it alone.": "這輛載具是作為 ScooterBrothers 呼叫停放的：它在車庫裡的車位放的是它借用名字的公路車，只有記錄屬於這輛載具。Save Garage 暫時無法更改被呼叫載具的車牌，因此保持不變。",
 "Add Niko’s chain, watch and tank top from his Operation Savage Glory outfit": "加入 Niko 在 Operation Savage Glory 中那套服裝的鍊子、手錶和背心",
-"They go into the outfit Jason has on, the tank top in place of his T-shirt. Niko’s open shirt from that outfit can’t go on: the game fills in part of its drawing data while it runs, so Save Garage can’t build it. Experimental, not tested on a PS5 yet.": "它們會放進 Jason 身上穿的服裝，背心取代他的 T 恤。那套服裝中 Niko 敞開的襯衫無法加上：遊戲會在執行時填入它的一部分繪製資料，所以 Save Garage 無法產生它。實驗性，尚未在 PS5 上測試。",
 "Don’t download: the PS5 has no save left to give, so a download finds nothing. Your file can go into a download Save Garage kept on this computer instead.": "不要下載：PS5 上已經沒有可以給出的存檔，所以下載什麼也找不到。你的檔案可以改為放進 Save Garage 保存在這台電腦上的一次下載裡。",
 "Your file replaces the same save in it. The other saves go back as they are in that download.": "你的檔案會取代其中的同一個存檔。其他存檔按那次下載中的樣子傳回。",
 "Put your file in this download": "把你的檔案放進這次下載",
@@ -13685,5 +13684,8 @@
 "If all are ticked and the game still counts one less, press Set the game’s count right.": "如果全部已勾選，遊戲仍少計一個，請按「修正遊戲的計數」。",
 "You don’t need every WAiNK place: the game is done at {0}.": "不需要找齊所有 WAiNK 地點：遊戲只要 {0} 個。",
 "After the No Flusher mission, the No Flusher Tags you haven’t scanned are gone, as one player found.": "有玩家發現，完成 No Flusher 任務後，未掃描的 No Flusher Tags 會消失。",
-"In a test on a PC, a switch still ended at the penthouse.": "在一次 PC 測試中，切換後仍然回到頂層公寓。"
+"In a test on a PC, a switch still ended at the penthouse.": "在一次 PC 測試中，切換後仍然回到頂層公寓。",
+"They go into the outfit Jason has on, the tank top in place of his T-shirt.": "它們會放進 Jason 目前穿的服裝，背心取代他的 T 恤。",
+"Niko’s open shirt from that outfit doesn’t come with them, but Custom hash can add it: bc9e8ce4.": "那套服裝裡 Niko 的敞開襯衫不包含在內，但「自訂雜湊」可以加入：bc9e8ce4。",
+"Bravo Security": "Bravo Security"
 }

@@ -540,6 +540,7 @@ import re
 import barber as BB
 import barberdata as BD
 import charlookscache as CC
+import charlookscachem as CCM
 import charlookscachex as CCX                              # Boyley1996 (local change): extra Custom-hash drawing data
 import charlooksdata as C
 import charlooksnpc as NPC
@@ -850,8 +851,8 @@ RECIPE_PIECES = {
                           'slots': {'708d30f7': 'a94cdcc3', 'e9b04016': '025dd593', 'e6303fc8': '01add2ee'},
                           'label': 'Add Niko’s chain, watch and tank top from his Operation Savage Glory outfit',
                           'note': 'They go into the outfit Jason has on, the tank top in place of his T-shirt. Niko’s '
-                                  'open shirt from that outfit can’t go on: the game fills in part of its drawing data '
-                                  'while it runs, so Save Garage can’t build it. Experimental, not tested on a PS5 yet.'},
+                                  'open shirt from that outfit doesn’t come with them, but Custom hash can add it: bc9e8ce4. '
+                                  'Experimental, not tested on a PS5 yet.'},
 }
 PIECE_KITS = frozenset(k for d in list(LOOK_PIECES.values()) + list(RECIPE_PIECES.values()) for k, _ in d['kits'])
 # 1.66.0 (npcrender, EXPERIMENTAL, NOT console tested): NPC-only wardrobe pieces a player can wear now on the outfit they
@@ -1061,7 +1062,9 @@ ALL_CACHE = {**GEN_CACHE, **SAVE_CACHE, **COMMUNITY_CACHE, **CW_CACHE}   # a wor
 # entries into ALL_CACHE reintroduces the render-cache bloat 1.67.0 fixed, as the NPC_WEAR_KITS note records). Only the
 # Custom hash checker/version/where reads (charlookshash.py) and the Custom hash write (custom_extras, scoped per write
 # like a community look's look['cache']) ever use it. ALL_CACHE's bytes win where a kit is in both.
-CUSTOM_CACHE = {**{k: v.encode() for k, v in CCX.entries().items()}, **ALL_CACHE}
+# 1.71.0: and the 8,203 pieces charlookscachem.py holds without their cell masks (nearly all NPC tops, trousers and coats)
+CUSTOM_CACHE = {**{k: v.encode() for m in (CCM, CCX) for k, v in m.entries().items()}, **ALL_CACHE}
+CCX._E = None                                              # its 156 MB as text aren't needed a second time
 # 1.71.0 (npctone; GitHub #841, mangemutati-cmd: "her skin is black but the original Viper has skin similar to Lucia";
 # many the same on Discord): the skin tone of the looks made from the game's data, with its own entry. Until now these
 # looks wrote the tone's kit without one, as the Mandy and Sexyy Red saves do. Vicki has shown since what that does: her

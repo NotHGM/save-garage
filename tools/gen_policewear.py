@@ -117,6 +117,8 @@ EXTRA = {
         '42f9dfd2': ('SWAT leg armor, black', 'e5b8a1a9'), '762c7338': ('SWAT leg armor, olive', 'e5b8a1a9'), '136880b0': ('SWAT leg armor, plain black',), 'e06ef212': ('SWAT leg armor, dark olive',),
         'c20b4f33': ('Vice City Police badge',), '18ab3bd3': ('Highway patrol trooper badge, for a T-shirt',),
         '9a7c4618': ('Sheriff star badge, pale gold',),
+        # 1.71.0: the Bravo Security uniform, worn whole on the PC version (30 December 2026)
+        'ce9d15af': ('Security guard cap',), '796e7d0e': ('Security guard shirt', '2b21d9eb'), '4c10e248': ('BRAVO SECURITY vest, black',),
         'c1bab0e5': ('Leg holster, brown',), 'b6040d4f': ('Leg holster, olive',), '06a85376': ('Leg pouch, olive belt',)},
     'lucia': {
         '8820ed70': ('Security guard cap, navy',), '6d9f056e': ('Security guard cap, black',),
@@ -149,6 +151,7 @@ EXTRA = {
         '0f4b5b7b': ('SHERIFF vest, olive',), 'ea59d65e': ('Police STF vest, heavy',), 'b0ba1d17': ('SWAT vest, green camo',), 'b9845101': ('Light vest, black',),
         '8996ba56': ('SECURITY vest, black',), '7bd81ed9': ('BRAVO SECURITY vest, black',),
         '68125c25': ('Vice City Police badge',), '35b4aff7': ('Watson Bay Police badge',), '6efb7834': ('Vice-Dale Police badge',), '42f8f0de': ('Corrections badge, gold',),
+        'f65ec9e6': ('Security guard cap',), 'd8f10aa9': ('Duty pants',),
         '4d64dcd4': ('Police badge on a neck chain',), '6f3b6b69': ('Leg holster, olive',), '4eb6ce4d': ('Leg holster, brown',)}}
 SETS = (('j-ca6379ea-ps5', 'Police, cap and vest'), ('j-fd375f91', 'Police, uniform hat'), ('j-b8a05664', 'SWAT'),
         ('l-police-ps5', 'Police, cap and vest'), ('l-fefd631d', 'Police, uniform hat'), ('j-a1205245', 'Soldier'), ('j-9c0b9d3b', 'Officer XXX'))
@@ -175,6 +178,7 @@ MADE = (
     ('m-j-swat-olive', 'jason', 'SWAT, olive', ('6eb54563', '199a2846', '03fc7fc1', 'f7c1f31b', '2341b9a8', '39b90033', '75a0666c', '1aca4373', '3023c5cd')),
     ('m-j-swat-tan', 'jason', 'SWAT, desert', ('7f0107e5', '86a8f594', '7be93d71', 'f7c1f31b', 'e636a054', 'cb6f3efa', 'bd0b1d92', '1aca4373', '3023c5cd')),
     ('m-j-swat-gas', 'jason', 'SWAT, gas mask', ('098e4f2d', 'c961c1de', '5599fb5b', 'f6343f87', '7824ca27', 'c3cfb786', 'fffc9516', '7b3dc03d', '4efa7dce')),
+    ('m-j-bravo', 'jason', 'Bravo Security', ('ce9d15af', '796e7d0e', '4c10e248', '9f3f7545', '03b49e0f', '4efa7dce')),
     ('m-j-guard', 'jason', 'Security guard', ('7660646d', 'c1596508', '1d320b58', '03b49e0f', '4efa7dce', '3023c5cd')),
     ('m-l-patrol', 'lucia', 'Patrol officer', ('a7f9a1af', 'acc840bd', 'fd0fe8a4', 'ccffceef', '30184e05', 'bc3515b9', '46c38801')),
     ('m-l-vicecity', 'lucia', 'Vice City police', ('1b0d5ef6', 'd91f5274', '41bf8869', 'ccffceef', '68125c25', '30184e05', 'bc3515b9', '46c38801')),
@@ -189,6 +193,7 @@ MADE = (
     ('m-l-raid', 'lucia', 'Police raid, body armor', ('a7f9a1af', 'afd8aa88', '86094201', '62aa5568', '13939910', '572496a3', 'a10f972c', '46c38801')),
     ('m-l-swat-olive', 'lucia', 'SWAT, olive', ('165f6e1d', 'a6e45ac6', 'cba8f54a', '86094201', '5071bd4a', '7e013faf', '07ade72b', 'a10f972c', '46c38801')),
     ('m-l-swat-gas', 'lucia', 'SWAT, gas mask', ('f402de5f', 'aa9decef', '86094201', '62aa5568', '13939910', '572496a3', 'a10f972c', '46c38801')),
+    ('m-l-bravo', 'lucia', 'Bravo Security', ('f65ec9e6', '3b217548', '7bd81ed9', 'd8f10aa9', 'ccffceef', 'e5783f10')),
     ('m-l-guard', 'lucia', 'Security guard', ('8820ed70', '65601d69', '62aa5568', '1cd3b40f', '30184e05', '46c38801')))
 KIT_SETS = (('j-md-swat-tactical', 'SWAT, full gear'), ('l-md-swat-tactical', 'SWAT, full gear'))      # Save Garage's own (moddedlooks.py)
 FIRST = ['Vice City police', 'Vice Beach police', 'Vice-Dale police', 'Port Gellhorn police', 'Watson Bay police', 'State trooper', 'Sheriff', 'Patrol officer',

@@ -19,6 +19,7 @@ import subprocess
 import unittest
 
 import synth  # noqa: F401  (puts engine on sys.path)
+from i18nlook import look
 import charlooks as L
 import charlookscache as CC
 import featurelib as fl
@@ -38,7 +39,7 @@ PIECES = [(CHAIN, CHAIN_STATE), (TANK, L.BASE), (WATCH, L.BASE)]
 TEE = 'afec22c6'                               # the recipe's T-shirt of Jason's (slot 025dd593, the tank top's)
 LABEL = 'Add Niko’s chain, watch and tank top from his Operation Savage Glory outfit'
 NOTE = ('They go into the outfit Jason has on, the tank top in place of his T-shirt. Niko’s open shirt from that outfit '
-        'can’t go on: the game fills in part of its drawing data while it runs, so Save Garage can’t build it. '
+        'doesn’t come with them, but Custom hash can add it: bc9e8ce4. '
         'Experimental, not tested on a PS5 yet.')
 RESEARCH = pathlib.Path('/home/helm/projects/gta-6-save/GTA6-Wardrobe-Research-Developer-Handoff/data/derived')
 RECORDS = pathlib.Path('/home/helm/sandbox/gamefiles/work/playaswrite158/records.pkl')
@@ -264,8 +265,8 @@ class Page(unittest.TestCase):
     def test_words(self):
         for code in LANGS:
             d = json.loads((ROOT / 'ui' / 'i18n' / ('%s.json' % code)).read_text(encoding='utf-8'))
+            d = {LABEL: d.get(LABEL), NOTE: look(d, NOTE)}         # 1.71.0: the note is looked up sentence by sentence
             for k in (LABEL, NOTE):
-                self.assertIn(k, d, code)
                 self.assertTrue(d[k] and d[k] != k, code)
                 self.assertNotIn(chr(0x2014), d[k], code)
                 self.assertNotIn(chr(0x2013), d[k], code)

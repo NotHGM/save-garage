@@ -15,6 +15,7 @@ import charlooksadd as A
 import charlookshash as H
 import featurelib as fl
 import npcoutfits as N
+import savedit
 
 JS = (pathlib.Path(__file__).resolve().parents[1] / 'ui' / 'app.js').read_text('utf-8')
 SAVE = pathlib.Path('/home/helm/projects/gta-6-save/saves/SARC0000 (3)')     # leggings, socks, bra and shoes on
@@ -105,7 +106,7 @@ class OnASaveInOrdinaryClothes(unittest.TestCase):
         self.assertNotIn('daf6ac13', L.CUSTOM_CACHE)
         self.assertTrue(N.drawn('lucia', 'daf6ac13'))
         self.assertFalse(N.drawn('jason', 'daf6ac13'))
-        self.assertFalse(N.drawn('lucia', 'f7b47268'))                        # an NPC's own piece without data stays out
+        self.assertTrue(N.drawn('lucia', 'f7b47268'))                         # an NPC's own shorts: charlookscachem.py's data
         for extra in ({}, {'bare': True}, {'bare': True, 'preset': 'mandy', 'parts': ['face', 'hair', 'body']}):
             out, _ = L.apply(self.b, {'experimental': True, 'lucia': {'custom': o['custom'], **extra}})
             self.assertTrue({e['hash'] for e in o['custom']} <= set(self.worn(out)))
@@ -180,7 +181,7 @@ class OnASaveInOrdinaryClothes(unittest.TestCase):
         # the clothes first and the look after them, which a PS5 drew (GitHub #636): the same pieces inside the 23
         # (1.70.0, npchair: the look's hair colour is one more, so its lashes go to the first zone and no clothes fall out)
         one, _ = L.apply(self.b, {'experimental': True, 'lucia': {'custom': o['custom'], 'bare': True}})
-        two, _ = L.apply(one, {'experimental': True, 'lucia': {'preset': 'bailey', 'parts': ['face', 'hair', 'body']}})
+        two, _ = savedit.apply(one, {'charLooks': {'experimental': True, 'lucia': {'preset': 'bailey', 'parts': ['face', 'hair', 'body']}}})
         n = L.CACHE_N
         self.assertEqual(set(ids[:n]), set(self.cached(two)[:n]))
         self.assertTrue({e['hash'] for e in o['custom']} <= set(self.cached(two)[:n]))
