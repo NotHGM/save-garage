@@ -313,7 +313,12 @@ class Page(unittest.TestCase):
         yet; the filters show exactly their looks."""
         cards = self.r['cards']
         by = {x[0]: x for x in cards['all']}
-        self.assertEqual(len(by), self.r['chips']['all'][1])
+        # 1.71.0: numbered looks of one person ("Vicki (look 11)") are behind that person's card (tests/test_npckin_171.py)
+        names = [p['name'] for (who, i), p in {**L.library(), **L.PRESETS}.items() if who == 'lucia' and i != 'own']
+        base = [re.sub(r' \(look \d+\)$| #\d+(?: \([0-9a-f]{8}\))?$', '', n) for n in names]
+        behind = sum(max(0, base.count(b) - max(1, names.count(b))) for b in set(base))
+        self.assertEqual(len(by) + behind, self.r['chips']['all'][1])
+        self.assertGreater(behind, 50)
         for pid, cls, proven, players, untested, _ in cards['all']:
             want = 'proven' if pid in PROVEN else 'players' if pid in ('andrea', 'alicia') else 'untested'
             self.assertEqual((proven, players, untested), (want == 'proven', want == 'players', want == 'untested'), pid)

@@ -14157,7 +14157,7 @@
     return miss.join('');
   }
   // one look as a card: its initial, name, where it comes from, its status and Select (or Picked and Remove pick)
-  function nsCard(p, who, pick, nowId, on) {
+  function nsCard(p, who, pick, nowId, on, kin = 0, out = false) {
     const picked = pick?.preset === p.id, st = clStatus(p), gives = Object.keys(CL_FROM).filter(g => pick?.[CL_FROM[g]] === p.id);
     // 1.69.0: with another look picked, this one can give its face or its hair alone (clCombine)
     // 1.70.0 (highkeyred, Discord: "i only want to change her hair"): Only the hair from the first look on, not only next to a pick
@@ -14176,18 +14176,38 @@
     return `<li class="ns-card is-${st}${picked || gives.length ? ' is-picked' : ''}" data-nsid="${esc(p.id)}">${npcfFace(p, paAv(p.id, p.name))}
         <span class="ns-card-txt"><b class="ns-card-n" data-no-i18n>${esc(p.name)}</b>${nowId === p.id ? ` <span class="ns-card-now">${esc('Look now')}</span>${picked ? '' : `<span class="ns-card-note">${esc(bbStreakLook(slotOf(S.slot)?.file, who) === p.id ? 'Another hairstyle is on, so the coloured streaks may not show. This puts the look’s own hair back.' : 'Puts in the newest fixes for this look.')}</span>`}` : ''}
           ${from1 ? `<span class="ns-card-place">${esc(from1)}</span>` : ''}<span class="ns-card-from">${nsFrom(p, who)}</span><span class="ns-card-tag">${CL_TAG[st](p)}</span>${pc}${clSkinU(p) ? `<span class="ns-card-skin">${esc(CL_SKIN)}</span>` : ''}${clNote(p) ? `<span class="ns-card-note">${esc(clNote(p))}</span>` : ''}${nsCov(p)}</span>
-        <span class="ns-card-act">${act}</span></li>`;
+        <span class="ns-card-act">${act}${kin ? `<button type="button" class="btn small quiet" data-act="ns-kin" data-who="${who}" data-id="${esc(p.id)}" aria-expanded="${out}">${ic('chevron-down')}<span>${esc(T(out ? 'Hide the other looks' : kin === 1 ? '1 more look' : `${nf.format(kin)} more looks`))}</span></button>` : ''}</span></li>`;
   }
   // 1.70.0: a character's code (npc.1=...|look:2,=KIT:CAT,...) pasted into the search: it belongs in Add a character
   const nsIsCode = q => /\bnpc\.\d+\s*=/i.test(q) || /=[0-9a-f]{8}:[0-9a-f]{8}/i.test(q);
   const NS_CODE = 'That’s a character’s code, not a name. It goes in the Add a character box further down this page.';
   // the search, the filters (with their counts) and the cards, a page at a time; a picked look always shows, at the top
+  // 1.71.0: "Vicki (look 11)", "Strip Club Dancers PG (F) #2": numbered looks of one person sit behind that person's card
+  // (its button "5 more looks"), not as a card each somewhere down the list. The card is the look without a number, else
+  // the first of them. A look that is picked, on now or searched for by its number keeps its own card.
+  const nsBase = p => p.custom ? '' : /^(.+?)(?: \(look \d+\)| #\d+(?: \([0-9a-f]{8}\))?)$/.exec(p.name)?.[1] || '';
+  function nsFolded(shown, q, keep) {
+    const more = new Map(), lead = new Map();
+    if (/#|\blook\b|\d/.test(q)) return {rows: shown, more};
+    for (const p of shown) if (!nsBase(p)) lead.set(p.name, p);
+    for (const p of shown) { const b = nsBase(p); if (b && !lead.has(b)) lead.set(b, p); }
+    const rows = [];
+    for (const p of shown) {
+      const l = lead.get(nsBase(p) || p.name);
+      if (l === p || keep.includes(p)) rows.push(p);
+      else if (nsBase(p)) more.set(l.id, [...(more.get(l.id) || []), p]);
+      else rows.push(p);                               // two people with one name stay two cards
+    }
+    return {rows, more};
+  }
   function nsList(s, who, list, pick, nowId, on) {
     const W = S.wd, f = NS_FILTERS.some(([k]) => k === W.nsF) ? W.nsF : 'all', q = W.nsQ || '', lim = W.nsLimit || NS_PAGE;
     const pl = CL_GROUPS.some(([k]) => k === W.nsP) ? W.nsP : 'all';
-    const shown = nsShown(list, f, q, pl), total = shown.length, base = shown.slice(0, lim);
-    const pk = pick?.preset && list.find(p => p.id === pick.preset), extra = pk && !base.includes(pk) ? pk : null;
-    const others = [...new Set(Object.values(CL_FROM).map(k => pick?.[k] && list.find(p => p.id === pick[k])))].filter(p => p && !base.includes(p));   // 1.69.0: the looks the face and hair are from too
+    const all = nsShown(list, f, q, pl), total = all.length;
+    const pk = pick?.preset && list.find(p => p.id === pick.preset), froms = [...new Set(Object.values(CL_FROM).map(k => pick?.[k] && list.find(p => p.id === pick[k])))].filter(Boolean);
+    const {rows: shown, more: folded} = nsFolded(all, q, [pk, ...froms, list.find(p => p.id === nowId)].filter(Boolean)), base = shown.slice(0, lim);
+    const extra = pk && !base.includes(pk) ? pk : null;
+    const others = froms.filter(p => p !== pk && !base.includes(p));   // 1.69.0: the looks the face and hair are from too
     const on2 = [extra, ...others].filter(Boolean);
     const page = [...on2, ...base];
     const chip = ([k, label]) => `<button type="button" class="ga-pill${f === k ? ' is-on' : ''}" data-act="ns-f" data-f="${k}" data-who="${who}" aria-pressed="${f === k}"><span>${esc(label)}</span><span class="n" data-no-i18n>${nf.format(list.filter(p => nsMatch(p, k, pl)).length)}</span></button>`;
@@ -14204,11 +14224,13 @@
         html += `${open ? '</ul>' : ''}${g === 'picked' ? '' : `<h4 class="ns-group-h">${esc(heads[g] || NPL.label(g))}</h4>`}<ul class="ns-grid" role="list">`;
         open = g;
       }
-      html += nsCard(p, who, pick, nowId, on);
+      const kin = folded.get(p.id) || [], out = kin.length > 0 && W.nsKin === p.id;
+      html += nsCard(p, who, pick, nowId, on, kin.length, out);
+      if (out) html += kin.map(x => nsCard(x, who, pick, nowId, on)).join('');
     }
     if (open) html += '</ul>';
     const empty = f === 'players' && !q.trim() ? 'No player reports yet. Looks players confirm working in the game show here.' : 'No character matches that search.';
-    const more = total > lim ? `<div class="row"><button type="button" class="btn small quiet" data-act="ns-more" data-who="${who}">${esc(`Show more (${nf.format(total - lim)} left)`)}</button></div>` : '';
+    const more = shown.length > lim ? `<div class="row"><button type="button" class="btn small quiet" data-act="ns-more" data-who="${who}">${esc(`Show more (${nf.format(shown.length - lim)} left)`)}</button></div>` : '';
     const hairs = `<p class="ns-hairs"><span>${esc(who === 'jason' ? 'Only want a hairstyle for Jason?' : 'Only want a hairstyle for Lucia?')}</span> <button type="button" class="btn small" data-act="nh-open" data-who="${who}">${ic('scissors')}<span>${esc('See all NPC hairstyles')}</span></button></p>`;
     // 1.71.0: the box for a character's code is near the end of a long page, and its folded row didn't look like one
     const code = `<p class="ns-hairs"><span>${esc('Got a character’s code from another player?')}</span> <button type="button" class="btn small" data-act="ns-paste" data-who="${who}">${ic('upload')}<span>${esc('Paste a code')}</span></button></p>`;
@@ -14508,6 +14530,12 @@
       S.keep.nsAddcFold = true; wdRender(true);
       const box = $('#ns-addc');
       if (box) { box.open = true; box.scrollIntoView({block: 'start'}); ($('[data-addc-text]:not([disabled])', box) || $('summary', box))?.focus({preventScroll: true}); }
+      return;
+    }
+    if (a === 'ns-kin') {                            // 1.71.0: the other looks of this person (nsFolded)
+      W.nsKin = W.nsKin === b.dataset.id ? '' : b.dataset.id;
+      wdRender(true);
+      $(`[data-act="ns-kin"][data-id="${CSS.escape(b.dataset.id)}"]`)?.focus({preventScroll: true});
       return;
     }
     if (a === 'ns-f' || a === 'ns-p' || a === 'ns-more') {
