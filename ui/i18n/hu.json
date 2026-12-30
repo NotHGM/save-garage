@@ -10546,7 +10546,6 @@
 "Front brakes": "Első fékek",
 "Front-wheel drive": "Elsőkerék-hajtás",
 "How much of the drive goes to the rear wheels": "A hajtóerő hátsó kerekekre jutó aránya",
-"In brackets: this car’s own. A share code for this car doesn’t carry its drive.": "Zárójelben az autó saját értéke látható. Az autó megosztási kódja nem tartalmazza a hajtásbeállítását.",
 "It also unlocks the reward for gold on all of them, the red LED headlights. Players saw them unlock and stay unlocked on an Xbox.": "Ezzel az összes ilyen elem arany fokozatú jutalma is feloldható: a piros LED-es fényszórók. Játékosok látták, hogy Xboxon feloldódtak, és úgy is maradtak.",
 "No outfit matches that search.": "Egyetlen öltözék sem felel meg ennek a keresésnek.",
 "Not every course reads gold with these picks, so they change the progress menu and the trophy count only. The map and the ranges keep their medals until all {0} read gold.": "Nem minden pálya jelzi aranyként ezeket a kiválasztásokat, ezért csak a haladás menüjét és a trófeák számát módosítják. A térképen és a lőtereken a medálok addig megmaradnak, amíg mind a {0} aranyként nem jelenik meg.",
@@ -13560,5 +13559,8 @@
 "Open your saves in the editor first, then come back to this step.": "Előbb nyisd meg a mentéseidet a szerkesztőben, majd térj vissza ehhez a lépéshez.",
 "Nothing is sent to your Xbox.": "Az Xboxodra semmi nem kerül.",
 "Your saves there stay as they are.": "Az ottani mentéseid változatlanok maradnak.",
-"Other PC versions": "Más PC-s változatok"
+"Other PC versions": "Más PC-s változatok",
+"In brackets: this car’s own. A share code for this car keeps the changed drive.": "Zárójelben az autó saját értéke látható. Az autó megosztási kódja megőrzi a módosított hajtást.",
+"It drives as this car normally does:": "Az autó a szokásos hajtásával megy:",
+"If you expected another drive, the code may come from an older version of Save Garage, which left a changed drive out. Ask for a new code, or change the drive under Your garages once the car is in.": "Ha más hajtásra számítottál, a kód talán a Save Garage egy régebbi verziójából való, amely kihagyta a módosított hajtást. Kérj új kódot, vagy módosítsd a hajtást a(z) „Garázsaid” részben, amikor az autó már bent van."
 }

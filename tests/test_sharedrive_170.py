@@ -74,6 +74,19 @@ class DriveInACode(unittest.TestCase):
         self.assertTrue(n['label'])
         self.assertFalse([n for n in vs.notes(vs.export(self.plain, KEY)['car']) if n['kind'] == 'drive'])
 
+    def test_the_card_names_the_cars_own_drive_when_the_code_has_none(self):
+        """1.71.0 (isayweee, 30 Dec 2026): a rear-wheel drive '85 Blista shared from 1.69.1 came in front-wheel drive."""
+        blista = 0x3dee5eda
+        own = gdr.OWN[blista]['share']
+        self.assertEqual(own, 1000)
+        car = {'model': '%08x' % blista, 'words': [], 'rows': []}
+        self.assertEqual([n for n in vs.notes(car) if n['kind'].startswith('drive')], [{'kind': 'drive_own', 'share': own}])
+        rear = next(w for w in gdr.choices(blista) if gdr.info(w)['share'] == 0)
+        self.assertEqual([n['kind'] for n in vs.notes(dict(car, drive='%08x' % rear)) if n['kind'].startswith('drive')], ['drive'])
+        # rear-wheel drive as almost every road car is: nothing to say; nor on a police spec
+        self.assertFalse([n for n in vs.notes(vs.export(self.plain, KEY)['car']) if n['kind'] == 'drive_own'])
+        self.assertFalse([n for n in vs.notes(dict(car, spec='police')) if n['kind'] == 'drive_own'])
+
     def test_a_set_that_may_not_go_on_the_model_is_refused(self):
         car = vs.export(self.plain, KEY)['car']
         tall = next(w for w, x in gdr.SETS.items() if gdr.BODY.get(gdr.CLASS.get(x[0])) == 'tall')
@@ -98,9 +111,15 @@ class Page(unittest.TestCase):
         out = subprocess.run(['node', '-e', js], capture_output=True, text=True, check=True, timeout=30).stdout
         self.assertIn('It comes with its changed drive:', out)
         self.assertIn('All-wheel drive, 60% rear / 40% front (Banshee GTS)', out)
+        js = js.replace("kind: 'drive', share: 400, label: 'Banshee GTS'", "kind: 'drive_own', share: 1000")
+        out = subprocess.run(['node', '-e', js], capture_output=True, text=True, check=True, timeout=30).stdout
+        self.assertIn('It drives as this car normally does:', out)
+        self.assertIn('Front-wheel drive', out)
+        self.assertIn('Ask for a new code, or change the drive under Your garages once the car is in.', out)
         for path in (ROOT / 'ui/i18n').glob('*.json'):
             words = json.loads(path.read_text('utf-8'))
             self.assertTrue(words.get('It comes with its changed drive:'), path.stem)
+            self.assertTrue(words.get('It drives as this car normally does:'), path.stem)
             self.assertTrue(words.get('Weight, engine and grip come from that car too. Experimental.'), path.stem)
 
 

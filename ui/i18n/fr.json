@@ -10546,7 +10546,6 @@
 "Front brakes": "Freins avant",
 "Front-wheel drive": "Traction avant",
 "How much of the drive goes to the rear wheels": "Part de la transmission envoyée aux roues arrière",
-"In brackets: this car’s own. A share code for this car doesn’t carry its drive.": "Entre parenthèses : les valeurs propres à cette voiture. Un code de partage de cette voiture ne transmet pas sa transmission.",
 "It also unlocks the reward for gold on all of them, the red LED headlights. Players saw them unlock and stay unlocked on an Xbox.": "Cela débloque aussi la récompense pour l’or partout, les phares LED rouges. Des joueurs les ont vus se débloquer et le rester sur une Xbox.",
 "No outfit matches that search.": "Aucune tenue ne correspond à cette recherche.",
 "Not every course reads gold with these picks, so they change the progress menu and the trophy count only. The map and the ranges keep their medals until all {0} read gold.": "Avec ces choix, tous les parcours ne sont pas à l’or, donc ils ne changent que le menu de progression et le compteur de trophées. La carte et les stands gardent leurs médailles jusqu’à ce que les {0} soient à l’or.",
@@ -13560,5 +13559,8 @@
 "Open your saves in the editor first, then come back to this step.": "Ouvre d’abord tes sauvegardes dans l’éditeur, puis reviens à cette étape.",
 "Nothing is sent to your Xbox.": "Rien n’est envoyé à ta Xbox.",
 "Your saves there stay as they are.": "Tes sauvegardes là-bas restent telles quelles.",
-"Other PC versions": "Autres versions PC"
+"Other PC versions": "Autres versions PC",
+"In brackets: this car’s own. A share code for this car keeps the changed drive.": "Entre parenthèses : les valeurs propres à cette voiture. Un code de partage de cette voiture garde la transmission modifiée.",
+"It drives as this car normally does:": "Elle roule avec la transmission normale de cette voiture :",
+"If you expected another drive, the code may come from an older version of Save Garage, which left a changed drive out. Ask for a new code, or change the drive under Your garages once the car is in.": "Si tu attendais une autre transmission, le code vient peut-être d’une ancienne version de Save Garage, qui ne gardait pas une transmission modifiée. Demande un nouveau code, ou change la transmission sous « Tes garages » une fois la voiture ajoutée."
 }

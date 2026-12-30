@@ -10546,7 +10546,6 @@
 "Front brakes": "Vorderbremsen",
 "Front-wheel drive": "Vorderradantrieb",
 "How much of the drive goes to the rear wheels": "Wie viel vom Antrieb an die Hinterräder geht",
-"In brackets: this car’s own. A share code for this car doesn’t carry its drive.": "In Klammern: die eigenen Werte dieses Autos. Ein Code zum Teilen dieses Autos enthält seinen Antrieb nicht.",
 "It also unlocks the reward for gold on all of them, the red LED headlights. Players saw them unlock and stay unlocked on an Xbox.": "Es schaltet auch die Belohnung für Gold bei allen frei, die roten LED-Scheinwerfer. Spieler haben gesehen, dass sie auf einer Xbox freigeschaltet wurden und es blieben.",
 "No outfit matches that search.": "Kein Outfit passt zu dieser Suche.",
 "Not every course reads gold with these picks, so they change the progress menu and the trophy count only. The map and the ranges keep their medals until all {0} read gold.": "Mit dieser Auswahl steht nicht jeder Parcours auf Gold, deshalb ändert sie nur das Fortschrittsmenü und die Trophäenzählung. Die Karte und die Schießstände behalten ihre Medaillen, bis alle {0} auf Gold stehen.",
@@ -13560,5 +13559,8 @@
 "Open your saves in the editor first, then come back to this step.": "Öffne deine Spielstände zuerst im Editor und komm dann zu diesem Schritt zurück.",
 "Nothing is sent to your Xbox.": "An deine Xbox wird nichts gesendet.",
 "Your saves there stay as they are.": "Deine Spielstände dort bleiben, wie sie sind.",
-"Other PC versions": "Andere PC-Versionen"
+"Other PC versions": "Andere PC-Versionen",
+"In brackets: this car’s own. A share code for this car keeps the changed drive.": "In Klammern: die eigenen Werte dieses Autos. Ein Code zum Teilen dieses Autos behält den geänderten Antrieb.",
+"It drives as this car normally does:": "Es fährt mit dem normalen Antrieb dieses Autos:",
+"If you expected another drive, the code may come from an older version of Save Garage, which left a changed drive out. Ask for a new code, or change the drive under Your garages once the car is in.": "Wenn du einen anderen Antrieb erwartet hast, stammt der Code vielleicht aus einer älteren Version von Save Garage, die einen geänderten Antrieb wegließ. Bitte um einen neuen Code oder ändere den Antrieb unter „Deine Garagen“, sobald das Auto drin ist."
 }

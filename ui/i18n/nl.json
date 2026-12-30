@@ -10546,7 +10546,6 @@
 "Front brakes": "Voorremmen",
 "Front-wheel drive": "Voorwielaandrijving",
 "How much of the drive goes to the rear wheels": "Hoeveel van de aandrijving naar de achterwielen gaat",
-"In brackets: this car’s own. A share code for this car doesn’t carry its drive.": "Tussen haakjes: die van deze auto zelf. Een deelcode voor deze auto neemt de aandrijving niet mee.",
 "It also unlocks the reward for gold on all of them, the red LED headlights. Players saw them unlock and stay unlocked on an Xbox.": "Het ontgrendelt ook de beloning voor goud op allemaal, de rode ledkoplampen. Spelers zagen ze ontgrendelen en ontgrendeld blijven op een Xbox.",
 "No outfit matches that search.": "Geen outfit past bij die zoekopdracht.",
 "Not every course reads gold with these picks, so they change the progress menu and the trophy count only. The map and the ranges keep their medals until all {0} read gold.": "Met deze keuzes staat niet elk parcours op goud, dus ze veranderen alleen het voortgangsmenu en de trofeeteller. De kaart en de schietbanen houden hun medailles tot alle {0} op goud staan.",
@@ -13560,5 +13559,8 @@
 "Open your saves in the editor first, then come back to this step.": "Open je saves eerst in de editor en kom dan terug naar deze stap.",
 "Nothing is sent to your Xbox.": "Er wordt niets naar je Xbox gestuurd.",
 "Your saves there stay as they are.": "Je saves daar blijven zoals ze zijn.",
-"Other PC versions": "Andere pc-versies"
+"Other PC versions": "Andere pc-versies",
+"In brackets: this car’s own. A share code for this car keeps the changed drive.": "Tussen haakjes: die van deze auto zelf. Een deelcode voor deze auto houdt de gewijzigde aandrijving.",
+"It drives as this car normally does:": "Hij rijdt met de normale aandrijving van deze auto:",
+"If you expected another drive, the code may come from an older version of Save Garage, which left a changed drive out. Ask for a new code, or change the drive under Your garages once the car is in.": "Had je een andere aandrijving verwacht, dan komt de code misschien uit een oudere versie van Save Garage, die een gewijzigde aandrijving wegliet. Vraag om een nieuwe code, of wijzig de aandrijving onder ‘Je garages’ zodra de auto erin staat."
 }

@@ -10546,7 +10546,6 @@
 "Front brakes": "앞 브레이크",
 "Front-wheel drive": "전륜구동",
 "How much of the drive goes to the rear wheels": "뒷바퀴로 가는 구동력의 비율",
-"In brackets: this car’s own. A share code for this car doesn’t carry its drive.": "괄호 안: 이 차 본래의 값. 이 차의 공유 코드에는 구동 방식이 포함되지 않습니다.",
 "It also unlocks the reward for gold on all of them, the red LED headlights. Players saw them unlock and stay unlocked on an Xbox.": "모두 금메달을 딴 보상인 빨간 LED 헤드라이트도 잠금 해제합니다. 플레이어들이 Xbox에서 잠금 해제되어 그대로 유지되는 것을 확인했습니다.",
 "No outfit matches that search.": "검색과 일치하는 의상이 없습니다.",
 "Not every course reads gold with these picks, so they change the progress menu and the trophy count only. The map and the ranges keep their medals until all {0} read gold.": "이 선택으로는 모든 코스가 금메달이 되지 않으므로 진행 메뉴와 트로피 수만 바뀝니다. {0}개 코스가 모두 금메달이 될 때까지 지도와 사격장의 메달은 그대로입니다.",
@@ -13560,5 +13559,8 @@
 "Open your saves in the editor first, then come back to this step.": "먼저 편집기에서 세이브를 연 다음 이 단계로 돌아오세요.",
 "Nothing is sent to your Xbox.": "Xbox로는 아무것도 보내지 않습니다.",
 "Your saves there stay as they are.": "Xbox에 있는 세이브는 그대로 유지됩니다.",
-"Other PC versions": "다른 PC 버전"
+"Other PC versions": "다른 PC 버전",
+"In brackets: this car’s own. A share code for this car keeps the changed drive.": "괄호 안: 이 차 본래의 값. 이 차의 공유 코드에는 변경한 구동 방식도 포함됩니다.",
+"It drives as this car normally does:": "이 차의 원래 구동 방식으로 달립니다:",
+"If you expected another drive, the code may come from an older version of Save Garage, which left a changed drive out. Ask for a new code, or change the drive under Your garages once the car is in.": "다른 구동 방식을 기대했다면, 변경한 구동 방식을 담지 않던 이전 버전의 Save Garage에서 만든 코드일 수 있습니다. 새 코드를 요청하거나, 차를 넣은 뒤 “내 차고”에서 구동 방식을 바꾸세요."
 }

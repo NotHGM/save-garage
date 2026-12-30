@@ -1424,6 +1424,10 @@ def notes(car):
     if car.get('drive'):                                # 1.70.0: the driven wheels and the rest of that set come with it
         x = g.gdr.info(int(car['drive'], 16))
         out.append({'kind': 'drive', 'share': x['share'], 'label': x['name'] or g.model_label(J(x['base']) & M32)})
+    elif car.get('spec') != 'police' and mh in g.gdr.OWN and g.gdr.OWN[mh]['share'] > 0 and g.gdr.choices(mh):
+        # 1.71.0 (isayweee, themanjayyy1): a code from before 1.70.0 left a changed drive out, so a rear-wheel drive '85
+        # Blista came in front-wheel drive and nothing said why. The card names the drive a car comes in with.
+        out.append({'kind': 'drive_own', 'share': g.gdr.OWN[mh]['share']})
     kept, skipped = other_parts(car)                    # PARTS FROM OTHER CARS IN A CODE: kept, and left out with why
     if kept:
         out.append({'kind': 'parts_other', 'count': len(kept), 'slots': _slot_labels(kept)})

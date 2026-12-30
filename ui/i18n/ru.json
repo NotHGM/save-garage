@@ -10546,7 +10546,6 @@
 "Front brakes": "Передние тормоза",
 "Front-wheel drive": "Передний привод",
 "How much of the drive goes to the rear wheels": "Сколько привода идёт на задние колёса",
-"In brackets: this car’s own. A share code for this car doesn’t carry its drive.": "В скобках: собственные значения машины. Код для обмена этой машиной не передаёт её привод.",
 "It also unlocks the reward for gold on all of them, the red LED headlights. Players saw them unlock and stay unlocked on an Xbox.": "Также открывает награду за золото во всех испытаниях: красные светодиодные фары. Игроки видели на Xbox, что они открылись и остались открытыми.",
 "No outfit matches that search.": "По этому запросу нет нарядов.",
 "Not every course reads gold with these picks, so they change the progress menu and the trophy count only. The map and the ranges keep their medals until all {0} read gold.": "С этим выбором не на всех трассах золото, поэтому изменятся только меню прогресса и счётчик трофеев. Карта и стрельбища сохранят свои медали, пока все {0} не будут с золотом.",
@@ -13560,5 +13559,8 @@
 "Open your saves in the editor first, then come back to this step.": "Сначала откройте сохранения в редакторе, затем вернитесь к этому шагу.",
 "Nothing is sent to your Xbox.": "На ваш Xbox ничего не отправляется.",
 "Your saves there stay as they are.": "Ваши сохранения там остаются без изменений.",
-"Other PC versions": "Другие версии для ПК"
+"Other PC versions": "Другие версии для ПК",
+"In brackets: this car’s own. A share code for this car keeps the changed drive.": "В скобках: собственные значения машины. Код для обмена этой машиной сохраняет изменённый привод.",
+"It drives as this car normally does:": "Машина едет со своим обычным приводом:",
+"If you expected another drive, the code may come from an older version of Save Garage, which left a changed drive out. Ask for a new code, or change the drive under Your garages once the car is in.": "Если вы ожидали другой привод, код мог быть создан в старой версии Save Garage, которая не сохраняла изменённый привод. Попросите новый код или измените привод в разделе «Твои гаражи», когда машина уже будет добавлена."
 }

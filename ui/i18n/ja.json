@@ -10546,7 +10546,6 @@
 "Front brakes": "フロントブレーキ",
 "Front-wheel drive": "前輪駆動",
 "How much of the drive goes to the rear wheels": "後輪に送られる駆動力の割合",
-"In brackets: this car’s own. A share code for this car doesn’t carry its drive.": "かっこ内はこの車本来の値です。この車の共有コードには駆動方式は含まれません。",
 "It also unlocks the reward for gold on all of them, the red LED headlights. Players saw them unlock and stay unlocked on an Xbox.": "すべてでゴールドを取った報酬の赤いLEDヘッドライトもアンロックします。Xboxでアンロックされ、そのまま維持されたことをプレイヤーが確認しています。",
 "No outfit matches that search.": "検索に一致する服装はありません。",
 "Not every course reads gold with these picks, so they change the progress menu and the trophy count only. The map and the ranges keep their medals until all {0} read gold.": "この選択ではすべてのコースがゴールドにならないため、変わるのは進行状況メニューとトロフィーの数だけです。{0}コースすべてがゴールドになるまで、マップと射撃場のメダルは変わりません。",
@@ -13560,5 +13559,8 @@
 "Open your saves in the editor first, then come back to this step.": "先にエディターでセーブを開いてから、このステップに戻ってください。",
 "Nothing is sent to your Xbox.": "Xbox には何も送られません。",
 "Your saves there stay as they are.": "Xbox にあるセーブはそのまま残ります。",
-"Other PC versions": "ほかの PC 版"
+"Other PC versions": "ほかの PC 版",
+"In brackets: this car’s own. A share code for this car keeps the changed drive.": "かっこ内はこの車本来の値です。この車の共有コードには変更した駆動方式も含まれます。",
+"It drives as this car normally does:": "この車の通常の駆動方式で走ります：",
+"If you expected another drive, the code may come from an older version of Save Garage, which left a changed drive out. Ask for a new code, or change the drive under Your garages once the car is in.": "別の駆動方式を期待していた場合、このコードは古いバージョンの Save Garage で作られ、変更した駆動方式が含まれていない可能性があります。新しいコードをもらうか、車を入れたあとに「あなたのガレージ」で駆動方式を変更してください。"
 }

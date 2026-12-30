@@ -10546,7 +10546,6 @@
 "Front brakes": "Przednie hamulce",
 "Front-wheel drive": "Napęd na przód",
 "How much of the drive goes to the rear wheels": "Ile napędu idzie na tylne koła",
-"In brackets: this car’s own. A share code for this car doesn’t carry its drive.": "W nawiasach: wartości własne tego auta. Kod udostępniania tego auta nie przenosi napędu.",
 "It also unlocks the reward for gold on all of them, the red LED headlights. Players saw them unlock and stay unlocked on an Xbox.": "Odblokowuje też nagrodę za złoto we wszystkich, czerwone reflektory LED. Gracze widzieli na Xboksie, że się odblokowały i takie pozostały.",
 "No outfit matches that search.": "Żaden strój nie pasuje do wyszukiwania.",
 "Not every course reads gold with these picks, so they change the progress menu and the trophy count only. The map and the ranges keep their medals until all {0} read gold.": "Przy tym wyborze nie każdy tor ma złoto, więc zmieni się tylko menu postępu i licznik trofeów. Mapa i strzelnice zachowają swoje medale, dopóki wszystkie {0} nie będą miały złota.",
@@ -13560,5 +13559,8 @@
 "Open your saves in the editor first, then come back to this step.": "Najpierw otwórz zapisy w edytorze, a potem wróć do tego kroku.",
 "Nothing is sent to your Xbox.": "Na twojego Xboxa nic nie jest wysyłane.",
 "Your saves there stay as they are.": "Zapisy na nim zostają bez zmian.",
-"Other PC versions": "Inne wersje na PC"
+"Other PC versions": "Inne wersje na PC",
+"In brackets: this car’s own. A share code for this car keeps the changed drive.": "W nawiasach: wartości własne tego auta. Kod udostępniania tego auta zachowuje zmieniony napęd.",
+"It drives as this car normally does:": "Jeździ ze zwykłym napędem tego auta:",
+"If you expected another drive, the code may come from an older version of Save Garage, which left a changed drive out. Ask for a new code, or change the drive under Your garages once the car is in.": "Jeśli spodziewasz się innego napędu, kod może pochodzić ze starszej wersji Save Garage, która pomijała zmieniony napęd. Poproś o nowy kod albo zmień napęd w „Twoje garaże”, gdy auto już tam będzie."
 }

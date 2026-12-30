@@ -10546,7 +10546,6 @@
 "Front brakes": "Phanh trước",
 "Front-wheel drive": "Dẫn động cầu trước",
 "How much of the drive goes to the rear wheels": "Phần lực dẫn động truyền đến bánh sau",
-"In brackets: this car’s own. A share code for this car doesn’t carry its drive.": "Trong ngoặc: giá trị gốc của xe này. Mã chia sẻ của xe này không mang theo hệ dẫn động.",
 "It also unlocks the reward for gold on all of them, the red LED headlights. Players saw them unlock and stay unlocked on an Xbox.": "Cũng mở khóa phần thưởng khi đạt vàng ở tất cả, đèn pha LED đỏ. Người chơi đã thấy đèn được mở khóa và giữ nguyên trên Xbox.",
 "No outfit matches that search.": "Không có trang phục nào khớp với tìm kiếm.",
 "Not every course reads gold with these picks, so they change the progress menu and the trophy count only. The map and the ranges keep their medals until all {0} read gold.": "Với lựa chọn này, chưa phải mọi bãi đều đạt vàng, nên chỉ menu tiến trình và số danh hiệu thay đổi. Bản đồ và các trường bắn giữ huy chương cũ cho đến khi cả {0} đều đạt vàng.",
@@ -13560,5 +13559,8 @@
 "Open your saves in the editor first, then come back to this step.": "Hãy mở các bản lưu trong trình chỉnh sửa trước, rồi quay lại bước này.",
 "Nothing is sent to your Xbox.": "Không có gì được gửi đến Xbox của bạn.",
 "Your saves there stay as they are.": "Các bản lưu của bạn ở đó vẫn giữ nguyên.",
-"Other PC versions": "Các phiên bản PC khác"
+"Other PC versions": "Các phiên bản PC khác",
+"In brackets: this car’s own. A share code for this car keeps the changed drive.": "Trong ngoặc: giá trị gốc của xe này. Mã chia sẻ của xe này giữ lại hệ dẫn động đã đổi.",
+"It drives as this car normally does:": "Xe chạy với hệ dẫn động bình thường của nó:",
+"If you expected another drive, the code may come from an older version of Save Garage, which left a changed drive out. Ask for a new code, or change the drive under Your garages once the car is in.": "Nếu bạn mong đợi hệ dẫn động khác, có thể mã được tạo bằng phiên bản Save Garage cũ hơn, vốn bỏ qua hệ dẫn động đã đổi. Hãy xin mã mới, hoặc đổi hệ dẫn động trong “Nhà để xe của bạn” sau khi xe đã vào."
 }

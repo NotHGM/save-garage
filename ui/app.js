@@ -18645,6 +18645,9 @@
       // 1.70.0 (dtrappleyea): the handling set the car was shared on goes with it (GA_DRIVE)
       if (n.kind === 'drive') return `<div class="w3e-note vsh-park vsh-drive">${ic('info')}<div><p><span>${esc(T('It comes with its changed drive:'))}</span> <span data-no-i18n>${esc(`${gaDriveSay(n)} (${n.label})`)}</span></p>
           <p>${esc(T('Weight, engine and grip come from that car too. Experimental.'))}</p></div></div>`;
+      // 1.71.0 (isayweee, themanjayyy1): codes from before 1.70.0 left a changed drive out
+      if (n.kind === 'drive_own') return `<div class="w3e-note vsh-park vsh-drive">${ic('info')}<div><p><span>${esc(T('It drives as this car normally does:'))}</span> <span data-no-i18n>${esc(gaDriveSay(n))}</span></p>
+          <p>${esc(T('If you expected another drive, the code may come from an older version of Save Garage, which left a changed drive out. Ask for a new code, or change the drive under Your garages once the car is in.'))}</p></div></div>`;
       // UNSAVED STATE (sharecodemodel-164): the code's record is exactly the model's stock build, so it comes in as the
       // plain base car. A car built in the game but never parked and saved first shares this way. Said honestly, so a
       // player whose build "looks fine" in the code knows why the car looks stock.
@@ -21031,7 +21034,7 @@
       ${gaExpOn(file) ? '' : `<p class="ga-mod-note ga-drive-exp">${esc(T('Turn on Experimental at the top of this tab.'))}</p>`}
       ${on && own && now !== v.model ? `<div class="ga-parts-list">${num('Weight', 'mass', ' kg')}${num('Engine', 'torque', ' Nm')}${num('Top speed', 'top', ' km/h')}${num('Front brakes', 'brakes', '%', 10)}${num('Tyre grip', 'tyre', '', 100)}</div>
       <p class="ga-mod-note ga-drive-feel">${esc(T('It will drive like the car this setup comes from. A car you built for drifting can end up with a lot more grip.'))}</p>
-      <p class="ga-mod-note">${esc(T('In brackets: this car’s own. A share code for this car doesn’t carry its drive.'))}</p>` : ''}
+      <p class="ga-mod-note">${esc(T('In brackets: this car’s own. A share code for this car keeps the changed drive.'))}</p>` : ''}
       <dl class="ga-drive-how" id="${sid}-n">${GA_DRIVE_HOW.map(([q, a]) => `<div><dt>${esc(T(q))}</dt><dd>${esc(T(a))}</dd></div>`).join('')}</dl>
       <p class="ga-mod-note">${esc(T(GA_DRIVE_TEST))}</p></div>`;
   }

@@ -176,7 +176,7 @@ class EveryLanguage(unittest.TestCase):
             'Front brakes',
             'Front-wheel drive',
             'How much of the drive goes to the rear wheels',
-            'In brackets: this car’s own. A share code for this car doesn’t carry its drive.',
+            'In brackets: this car’s own. A share code for this car keeps the changed drive.',
             ('It also unlocks the reward for gold on all of them, the red LED headlights. Players saw them unlock '
              'and stay unlocked on an Xbox.'),
             'No outfit matches that search.',

@@ -10546,7 +10546,6 @@
 "Front brakes": "Freni anteriori",
 "Front-wheel drive": "Trazione anteriore",
 "How much of the drive goes to the rear wheels": "Quanta trazione va alle ruote posteriori",
-"In brackets: this car’s own. A share code for this car doesn’t carry its drive.": "Tra parentesi: i valori propri di quest’auto. Un codice di condivisione di quest’auto non porta con sé la trazione.",
 "It also unlocks the reward for gold on all of them, the red LED headlights. Players saw them unlock and stay unlocked on an Xbox.": "Sblocca anche la ricompensa per l’oro in tutte, i fari LED rossi. Alcuni giocatori li hanno visti sbloccarsi e restare sbloccati su una Xbox.",
 "No outfit matches that search.": "Nessun outfit corrisponde alla ricerca.",
 "Not every course reads gold with these picks, so they change the progress menu and the trophy count only. The map and the ranges keep their medals until all {0} read gold.": "Con queste scelte non tutti i percorsi sono in oro, quindi cambiano solo il menu dei progressi e il conteggio dei trofei. La mappa e i poligoni tengono le loro medaglie finché tutti i {0} non sono in oro.",
@@ -13560,5 +13559,8 @@
 "Open your saves in the editor first, then come back to this step.": "Apri prima i salvataggi nell’editor, poi torna a questo passaggio.",
 "Nothing is sent to your Xbox.": "Alla tua Xbox non viene inviato nulla.",
 "Your saves there stay as they are.": "I salvataggi che hai lì restano come sono.",
-"Other PC versions": "Altre versioni PC"
+"Other PC versions": "Altre versioni PC",
+"In brackets: this car’s own. A share code for this car keeps the changed drive.": "Tra parentesi: i valori propri di quest’auto. Un codice di condivisione di quest’auto mantiene la trazione modificata.",
+"It drives as this car normally does:": "Ha la trazione normale di quest’auto:",
+"If you expected another drive, the code may come from an older version of Save Garage, which left a changed drive out. Ask for a new code, or change the drive under Your garages once the car is in.": "Se ti aspettavi un’altra trazione, il codice forse viene da una versione precedente di Save Garage, che non includeva la trazione modificata. Chiedi un nuovo codice, oppure cambia la trazione in «I tuoi garage» quando l’auto è dentro."
 }

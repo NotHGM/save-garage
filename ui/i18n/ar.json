@@ -10546,7 +10546,6 @@
 "Front brakes": "المكابح الأمامية",
 "Front-wheel drive": "دفع أمامي",
 "How much of the drive goes to the rear wheels": "مقدار الدفع الذاهب إلى العجلات الخلفية",
-"In brackets: this car’s own. A share code for this car doesn’t carry its drive.": "بين القوسين: قيم هذه السيارة الأصلية. رمز مشاركة هذه السيارة لا ينقل دفعها.",
 "It also unlocks the reward for gold on all of them, the red LED headlights. Players saw them unlock and stay unlocked on an Xbox.": "يفتح أيضاً مكافأة الذهب في كل التحديات، وهي مصابيح LED الحمراء. رأى اللاعبون أنها فُتحت وبقيت مفتوحة على Xbox.",
 "No outfit matches that search.": "لا توجد أزياء تطابق هذا البحث.",
 "Not every course reads gold with these picks, so they change the progress menu and the trophy count only. The map and the ranges keep their medals until all {0} read gold.": "بهذه الاختيارات لا تصبح كل المسارات ذهبية، لذلك لا يتغير إلا قائمة التقدم وعدد الجوائز. تحتفظ الخريطة وميادين الرماية بميدالياتها حتى تصبح المسارات كلها ({0}) ذهبية.",
@@ -13560,5 +13559,8 @@
 "Open your saves in the editor first, then come back to this step.": "افتح ملفات الحفظ في المحرر أولًا، ثم عد إلى هذه الخطوة.",
 "Nothing is sent to your Xbox.": "لا يُرسل أي شيء إلى جهاز Xbox.",
 "Your saves there stay as they are.": "تبقى ملفات الحفظ هناك كما هي.",
-"Other PC versions": "إصدارات أخرى للكمبيوتر"
+"Other PC versions": "إصدارات أخرى للكمبيوتر",
+"In brackets: this car’s own. A share code for this car keeps the changed drive.": "بين القوسين: قيم هذه السيارة الأصلية. رمز مشاركة هذه السيارة يحتفظ بالدفع الذي غيّرته.",
+"It drives as this car normally does:": "تسير بالدفع المعتاد لهذه السيارة:",
+"If you expected another drive, the code may come from an older version of Save Garage, which left a changed drive out. Ask for a new code, or change the drive under Your garages once the car is in.": "إذا كنت تتوقع دفعًا آخر، فقد يكون الرمز من إصدار أقدم من Save Garage كان لا يحفظ الدفع المُغيَّر. اطلب رمزًا جديدًا، أو غيّر الدفع ضمن «مرائبك» بعد إضافة السيارة."
 }

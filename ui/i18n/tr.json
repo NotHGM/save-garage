@@ -10546,7 +10546,6 @@
 "Front brakes": "Ön frenler",
 "Front-wheel drive": "Önden çekiş",
 "How much of the drive goes to the rear wheels": "Çekişin ne kadarı arka tekerleklere gidiyor",
-"In brackets: this car’s own. A share code for this car doesn’t carry its drive.": "Parantez içinde: bu arabanın kendi değerleri. Bu arabanın paylaşım kodu çekişini taşımaz.",
 "It also unlocks the reward for gold on all of them, the red LED headlights. Players saw them unlock and stay unlocked on an Xbox.": "Hepsinde altın almanın ödülünü, kırmızı LED farları da açar. Oyuncular bunların Xbox’ta açıldığını ve açık kaldığını gördü.",
 "No outfit matches that search.": "Bu aramayla eşleşen kıyafet yok.",
 "Not every course reads gold with these picks, so they change the progress menu and the trophy count only. The map and the ranges keep their medals until all {0} read gold.": "Bu seçimlerle her parkur altın olmuyor, bu yüzden yalnızca ilerleme menüsü ve kupa sayısı değişir. Harita ve poligonlar, {0} parkurun hepsi altın olana kadar madalyalarını korur.",
@@ -13560,5 +13559,8 @@
 "Open your saves in the editor first, then come back to this step.": "Önce kayıtlarınızı düzenleyicide açın, sonra bu adıma geri dönün.",
 "Nothing is sent to your Xbox.": "Xbox’ınıza hiçbir şey gönderilmez.",
 "Your saves there stay as they are.": "Oradaki kayıtlarınız olduğu gibi kalır.",
-"Other PC versions": "Diğer PC sürümleri"
+"Other PC versions": "Diğer PC sürümleri",
+"In brackets: this car’s own. A share code for this car keeps the changed drive.": "Parantez içinde: bu arabanın kendi değerleri. Bu arabanın paylaşım kodu değiştirilen çekişi korur.",
+"It drives as this car normally does:": "Bu arabanın normal çekişiyle gider:",
+"If you expected another drive, the code may come from an older version of Save Garage, which left a changed drive out. Ask for a new code, or change the drive under Your garages once the car is in.": "Başka bir çekiş bekliyorsanız kod, değiştirilen çekişi dışarıda bırakan eski bir Save Garage sürümünden gelmiş olabilir. Yeni bir kod isteyin veya araba eklendikten sonra çekişi “Garajlarınız” bölümünde değiştirin."
 }

@@ -10546,7 +10546,6 @@
 "Front brakes": "Frenos delanteros",
 "Front-wheel drive": "Tracción delantera",
 "How much of the drive goes to the rear wheels": "Cuánta tracción va a las ruedas traseras",
-"In brackets: this car’s own. A share code for this car doesn’t carry its drive.": "Entre paréntesis: los valores propios de este coche. Un código para compartir de este coche no incluye su tracción.",
 "It also unlocks the reward for gold on all of them, the red LED headlights. Players saw them unlock and stay unlocked on an Xbox.": "También desbloquea la recompensa por el oro en todos, los faros LED rojos. Los jugadores vieron que se desbloqueaban y seguían así en una Xbox.",
 "No outfit matches that search.": "Ningún conjunto coincide con esa búsqueda.",
 "Not every course reads gold with these picks, so they change the progress menu and the trophy count only. The map and the ranges keep their medals until all {0} read gold.": "Con esta selección no todos los recorridos están en oro, así que solo cambia el menú de progreso y el contador de trofeos. El mapa y los campos de tiro mantienen sus medallas hasta que los {0} estén en oro.",
@@ -13560,5 +13559,8 @@
 "Open your saves in the editor first, then come back to this step.": "Abre primero tus partidas en el editor y luego vuelve a este paso.",
 "Nothing is sent to your Xbox.": "No se envía nada a tu Xbox.",
 "Your saves there stay as they are.": "Tus partidas de allí se quedan como están.",
-"Other PC versions": "Otras versiones para PC"
+"Other PC versions": "Otras versiones para PC",
+"In brackets: this car’s own. A share code for this car keeps the changed drive.": "Entre paréntesis: los valores propios de este coche. Un código para compartir de este coche conserva la tracción cambiada.",
+"It drives as this car normally does:": "Lleva la tracción normal de este coche:",
+"If you expected another drive, the code may come from an older version of Save Garage, which left a changed drive out. Ask for a new code, or change the drive under Your garages once the car is in.": "Si esperabas otra tracción, puede que el código venga de una versión anterior de Save Garage, que no incluía la tracción cambiada. Pide un código nuevo o cambia la tracción en «Tus garajes» cuando el coche esté dentro."
 }

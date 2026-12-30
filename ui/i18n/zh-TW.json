@@ -10546,7 +10546,6 @@
 "Front brakes": "前煞車",
 "Front-wheel drive": "前輪驅動",
 "How much of the drive goes to the rear wheels": "送到後輪的驅動力比例",
-"In brackets: this car’s own. A share code for this car doesn’t carry its drive.": "括號內是這輛車自己的數值。這輛車的分享代碼不包含它的驅動。",
 "It also unlocks the reward for gold on all of them, the red LED headlights. Players saw them unlock and stay unlocked on an Xbox.": "還會解鎖全部金牌的獎勵：紅色 LED 大燈。玩家在 Xbox 上看到它解鎖後一直保持解鎖。",
 "No outfit matches that search.": "沒有符合搜尋的服裝。",
 "Not every course reads gold with these picks, so they change the progress menu and the trophy count only. The map and the ranges keep their medals until all {0} read gold.": "按這些選擇，並非每個場地都是金牌，所以只會改變進度選單和獎盃計數。在全部 {0} 個場地都是金牌之前，地圖和靶場會保留原來的獎牌。",
@@ -13560,5 +13559,8 @@
 "Open your saves in the editor first, then come back to this step.": "請先在編輯器中開啟你的存檔，再回到這一步。",
 "Nothing is sent to your Xbox.": "不會向你的 Xbox 傳送任何內容。",
 "Your saves there stay as they are.": "那裡的存檔保持不變。",
-"Other PC versions": "其他 PC 版本"
+"Other PC versions": "其他 PC 版本",
+"In brackets: this car’s own. A share code for this car keeps the changed drive.": "括號內是這輛車自己的數值。這輛車的分享代碼會保留更改過的驅動。",
+"It drives as this car normally does:": "它使用這輛車平常的驅動：",
+"If you expected another drive, the code may come from an older version of Save Garage, which left a changed drive out. Ask for a new code, or change the drive under Your garages once the car is in.": "如果你期待的是另一種驅動，這個代碼可能來自舊版 Save Garage，舊版不會保存更改過的驅動。請索取新的代碼，或在車輛放入後到「你的車庫」中更改驅動。"
 }
