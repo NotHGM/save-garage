@@ -20197,7 +20197,7 @@
       <div class="ga-mine-bar">
         <span class="search ga-mine-search">${ic('search')}<input type="search" id="ga-mine-q" placeholder="Search your vehicles, plates or garages" aria-label="Search your vehicles" value="${esc(S.ga.mineQ || '')}" data-ga-mine-q><kbd class="kbd" data-no-i18n aria-hidden="true">/</kbd></span>
         <h4 class="ga3-h" id="ga3-gpick-h"><span class="ga3-h-n" aria-hidden="true">1</span>Pick a garage</h4>
-        <p class="ga-takes-key">${esc(T('Takes every car: ordinary and police cars, standouts and game configurations. No standouts: ordinary and police cars only.'))} ${esc(T('This is what Save Garage can put there. The game may have limits of its own, such as the size of a car, that aren’t known yet.'))}</p>${gaStandoutWhat()}
+        <p class="ga-takes-key">${esc(T('Takes every car: Save Garage adds any car here, standouts and game configurations too. No standouts added: it adds only ordinary and police cars, and a standout that is there already can stay.'))} ${esc(T('This is what Save Garage can put there. The game may have limits of its own, such as the size of a car, that aren’t known yet.'))}</p>${gaStandoutWhat()}
         <ul class="ga3-gpick ga-loc-pills" aria-labelledby="ga3-gpick-h">${cards}</ul>
       </div>
       <h4 class="ga3-h" id="ga3-cars-h"><span class="ga3-h-n" aria-hidden="true">2</span>Pick a car, or a free spot</h4>
@@ -21611,14 +21611,14 @@
   function gaTakes(x) {
     if (!x || x.kind === 'impound') return null;
     if (gaStandoutGarage(x)) return {all: true, why: 'This garage takes ordinary and police cars, standouts and game configurations.'};
-    return {all: false, why: x.ambient ? 'Parking outside takes ordinary and police cars, only with Experimental on. Standouts and game configurations go only inside a standard garage.'
+    return {all: false, why: x.ambient ? 'Save Garage adds ordinary and police cars to parking outside, only with Experimental on. It adds standouts and game configurations only inside a standard garage.'
       : x.kind === 'garage' ? 'This garage is given in this edit. It takes standouts and game configurations once it is in the save: send the save to your console, then download it again.'
-        : 'This garage takes ordinary and police cars. Standouts and game configurations go only in a standard garage.'};
+        : 'Save Garage adds ordinary and police cars here, but standouts and game configurations only to a standard garage. That is Save Garage’s own rule: a standout that is here already can stay.'};
   }
   // Atlantic Court Garage (garage.py MOVING CARS): the one garage a car put there by a save edit is known to have gone from
   const GA_LOST_THERE = '25797657';
   const gaTakesMore = x => (x.pid === GA_LOST_THERE && !x.ambient ? `<p>${esc(T('On one player’s PS5, a pickup moved into this garage was gone after loading. The game may not take large vehicles here.'))}</p>` : '');
-  const gaTakesTag = x => { const t = gaTakes(x); return t ? `<span class="ga-flag${t.all ? ' free' : ' warn'}"${t.why ? ` title="${esc(T(t.why))}"` : ''}>${esc(T(t.all ? 'Takes every car' : 'No standouts'))}</span>` : ''; };
+  const gaTakesTag = x => { const t = gaTakes(x); return t ? `<span class="ga-flag${t.all ? ' free' : ''}"${t.why ? ` title="${esc(T(t.why))}"` : ''}>${esc(T(t.all ? 'Takes every car' : 'No standouts added'))}</span>` : ''; };
   const gaTakesNote = x => { const t = gaTakes(x); return t && !t.all ? `<p class="ga-takes">${ic('info')}<span>${esc(T(t.why))}</span></p>` : ''; };
   // what a standout is, folded: beside every place that says a garage takes none
   const gaStandoutWhat = () => `<details class="ga-what"><summary>${esc(T('What is a standout?'))}</summary><p>${esc(T('A standout is a special version the game makes of an ordinary car, with its own name, paint, parts and wheels: the Red Hot Hustler is a standout of the ’32 Hustler. Game configurations are the game’s other ready-made versions of a car.'))}</p></details>`;
@@ -21629,7 +21629,7 @@
   function gaRepWhy(file, plan) {
     const rep = S.ga?.replaceFor?.file === file ? S.ga.replaceFor : null, spot = rep && (plan || gaPlan(file)).spots.get(rep.spot);
     if (!rep || (spot && gaStandoutGarage(spot.garage))) return '';
-    return ga3Problem(esc(gaFill('{0} is in {1}, which doesn’t take standouts or game configurations.', rep.label || rep.ident, spot ? gaPropText(spot.garage.prop) : '')),
+    return ga3Problem(esc(gaFill('{0} is in {1}. Save Garage doesn’t add standouts or game configurations there.', rep.label || rep.ident, spot ? gaPropText(spot.garage.prop) : '')),
       esc(T('Replace it with an ordinary or police car, or pick a car in a standard garage instead.')),
       `<button type="button" class="btn small" data-act="ga-sub" data-sub="add">${ic('arrow-right', true)}${esc(T('Add a car'))}</button><button type="button" class="btn small" data-act="ga-repl-cancel">${esc(T('Pick another car'))}</button>`, '', gaStandoutWhat());
   }
