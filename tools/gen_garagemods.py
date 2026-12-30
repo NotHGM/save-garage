@@ -103,8 +103,10 @@ game-written saves on 7 Dec 2026, dev_scratch/findings/vehicles-weapons.md items
   ENGINE: the four stage items of the model's engine family (<family>_statmod_engine<N>, hiend, sport, street, muscle,
     retro, offroad, donk, lowrider, and the bikes' four, named by no data here but used together by the bikes'
     configurations), only where the family is known: the one family the model's configurations use, or SEEN_ENGINE
-    (a game-written save showed a stage of it on that model). cmn_statmod_engine<N> (no shop name) and the motor
-    stages (no model) are recognised only.
+    (a game-written save showed a stage of it on that model). A model with no known family whose own configurations
+    hold a cmn_statmod_engine<N> gets those four (1.71.0, COMMON_ENGINE: 55 models, the '92 Patriot, '72 Tulip, Stanier
+    and Baller ST-D among them): the game's item catalogue has an item for each, and it
+    is written with it as every bought part is. The motor stages (no model) are recognised only.
   TRANSMISSION, BOOST: cmn_statmod_transmission1 to 3 (Level 3 is UPGRADES' PS5-tested one) and nitrous or KERS, on
     every road model with slots (not aircraft, boats, trains, trailers or bicycles).
   NAMES: the game's own name of each option (its English text in the item database: relations 50b297c8, kind
@@ -275,6 +277,7 @@ TURBO = garage.UPGRADES['turbo']['word']
 # stage 1 and the '85 Sentinel's stage 2 (retro), the Schafter V12's stage 4 (sport), the Yosemite 1500's (offroad)
 ENGINE_FAMILIES = ('hiend', 'sport', 'street', 'muscle', 'retro', 'offroad', 'donk', 'lowrider')
 BIKE_ENGINE = (0xd11fcc53, 0xdf3a6888, 0x78871b1f, 0x86e837e1)
+COMMON_ENGINE = tuple(J('cmn_statmod_engine%d' % k) for k in range(1, 5))          # 1.71.0: see ENGINE in the notes
 SEEN_ENGINE = {'ganado': 'retro', 'sentinelclassic2': 'retro', 'schafter3': 'sport', 'yosemite1500': 'offroad'}
 # RIMS: a rim's type by its name rim_<type>_<NNN>; the wheel family each type belongs to (None: never offered to
 # another model: police, industrial, quad and odd rims); the page's name for a type is in ui/app.js
@@ -514,6 +517,9 @@ def build(vehicles_path, liveries_path, catalogue_path, text_dir):
         if fam:
             opts['engine'] |= set(families[fam])
             stats['engine_' + fam] += 1
+        elif not fs and any(w in COMMON_ENGINE for c in configs for w in c):      # 1.71.0: the stages its own cars have
+            opts['engine'] |= set(COMMON_ENGINE)
+            stats['engine_common'] += 1
         for s in opts:
             opts[s] -= DROP_WORDS
         if any(opts.values()) and m['class'] not in PERF_NOT_CLASSES and m['gameClass'] not in PERF_NOT_GAME_CLASSES:
@@ -571,6 +577,8 @@ def build(vehicles_path, liveries_path, catalogue_path, text_dir):
     names.update({w: lab for w, lab in rear_words.items() if w in offered})
     lists.update({'rims:' + f: ws for f, ws in shared_rims.items()})
     lists.update({'engine:' + f: set(ws) for f, ws in families.items()})
+    lists['engine:common'] = set(COMMON_ENGINE)
+    names.update({w: 'Engine Upgrade Stage %d' % k for k, w in enumerate(COMMON_ENGINE, 1) if w in offered})
     return out, items, {s: sorted(ws) for s, ws in loose.items()}, stats, \
         {w: n for w, n in names.items() if w in offered}, {g: sorted(ws) for g, ws in groups.items()}, \
         {k: sorted(ws - DROP_WORDS) for k, ws in lists.items()}

@@ -20651,6 +20651,23 @@
     return gaPlateField({id: `ga-plate-${k}`, data: `data-ga-plate="${k}"`, l: h.l, r: h.r, pic: p && !h.error ? h.p8 : v.plate || '',
       x: x8, exact: !!(p ? (h.exact || h.blank) : cur && !cur.error && (cur.exact || cur.blank)), describe: desc}) + gaPlateErr('ga-plate-err-' + k) + warn;
   }
+  // 1.71.0: the best engine a parked car can take, one tick beside the three upgrades instead of a search in the Car Editor
+  // Studio. It is the studio's own engine pick (the garage draft's mods), so it needs Experimental on as the studio does
+  function gaBestEngine(file, v) {
+    if (!v?.key || !v.modEdit || !gaExpOn(file)) return null;
+    const G = S.garage[file], W = G?.perfWords || {}, sl = (G?.mods?.models?.[v.model] || []).find(x => x.slot === 'engine');
+    const part = (sl?.options || []).find(w => W[w]?.[0] === 'engine' && W[w][1] === 4);
+    return part ? {part, have: v.mods?.slots?.engine?.part === part || v.perf?.engine === 4, locked: !!v.mods?.slots?.engine?.locked} : null;
+  }
+  function gaEngineTile(file, v) {
+    const b = gaBestEngine(file, v);
+    if (!b) return '';
+    const k = esc(v.key), on = !b.have && gaDraft(file).mods?.[v.key]?.engine === b.part, off = b.have || b.locked;
+    return `<label class="ga-mod-tile ${b.have ? 'is-have' : b.locked ? 'is-blocked' : on ? 'is-on' : ''}">
+        <input type="checkbox" id="ga-eng-${k}" data-ga-eng="${k}" ${b.have || on ? 'checked' : ''} ${off ? 'disabled' : ''}>
+        <span class="ga-mod-tile-top"><span class="ga-mod-name">Engine stage 4</span><span class="ga-mod-st">${b.have ? `${ic('check')}Installed` : b.locked ? 'Slot in use' : on ? 'Will add' : 'Add'}</span></span>
+        <span class="ga-mod-desc">Experimental, not tested on a PS5 yet</span></label>`;
+  }
   function gaUpgradeCtl(file, v, sid) {
     const G = S.garage[file], items = G?.upgrades?.items;
     if (!v.upgradeEdit || !v.key || !v.upgrades || !items?.length) return '';
@@ -20673,7 +20690,7 @@
         <input type="checkbox" id="ga-up-${k}-${esc(it.id)}" data-ga-up="${k}" data-ga-up-id="${esc(it.id)}" ${isHave || on ? 'checked' : ''} ${isHave || isBlk ? 'disabled' : ''}>
         <span class="ga-mod-tile-top"><span class="ga-mod-name">${esc(it.label)}</span><span class="ga-mod-st">${state}</span></span>
         ${desc ? `<span class="ga-mod-desc">${esc(desc)}</span>` : ''}</label>`;
-    }).join('');
+    }).join('') + gaEngineTile(file, v);
     return `<div class="ga-mod-sec"><div class="ga-mod-sec-head"><span class="ga-mod-sec-title" id="ga-up-${k}-lbl">Performance upgrades</span>${headAct}</div>
       <div class="ga-mod-grid" role="group" aria-labelledby="ga-up-${k}-lbl">${tiles}</div>
       <p class="ga-mod-note">Confirmed on a PS5. Engine stages, other transmission levels, KERS and visual parts are in the Car Editor Studio: experimental, not tested on a PS5.</p></div>`;
@@ -28817,6 +28834,12 @@
       const cur = {...(g.condition[k] || {})};
       if (el.checked) cur[f] = true; else delete cur[f];
       if (gaCondOk(cur)) g.condition[k] = cur; else delete g.condition[k];
+    } else if (d.gaEng !== undefined) {         // the best engine, one tick (gaEngineTile)
+      const k = d.gaEng, b = gaBestEngine(s.file, (G.vehicles || []).find(x => x.key === k));
+      if (!b || b.have || b.locked) return;
+      const set = {...(g.mods[k] || {})};
+      if (el.checked) set.engine = b.part; else delete set.engine;
+      if (Object.keys(set).length) g.mods[k] = set; else delete g.mods[k];
     } else if (d.gaUp !== undefined) {
       const k = d.gaUp, id = d.gaUpId, cur = new Set(g.upgrades[k] || []);
       if (el.checked) cur.add(id); else cur.delete(id);
@@ -38849,7 +38872,7 @@
     if (el.dataset.gaTrb !== undefined) { gaTrunkBulkChange(el); return; }
     if (el.dataset.gaTrSize !== undefined || el.dataset.gaTrCqty !== undefined || el.dataset.gaTrCval !== undefined || el.dataset.gaTrSqty !== undefined || el.dataset.gaTrAqty !== undefined || el.dataset.gaTrIqty !== undefined || el.dataset.gaTrItem !== undefined || el.dataset.gaTrAddc !== undefined) gaTrunkChange(el);
     if (el.dataset.gaSpot !== undefined || el.dataset.gaRecord !== undefined || el.dataset.gaPolice !== undefined || el.dataset.gaGive !== undefined || el.dataset.gaExp !== undefined
-        || el.dataset.gaSeen !== undefined || el.dataset.gaUp !== undefined || el.dataset.gaBulletproof !== undefined || el.dataset.gaGun !== undefined || el.dataset.gaCond !== undefined || el.dataset.gaTracker !== undefined || el.dataset.gaSirenBar !== undefined || el.dataset.gaSirenLivery !== undefined
+        || el.dataset.gaSeen !== undefined || el.dataset.gaUp !== undefined || el.dataset.gaEng !== undefined || el.dataset.gaBulletproof !== undefined || el.dataset.gaGun !== undefined || el.dataset.gaCond !== undefined || el.dataset.gaTracker !== undefined || el.dataset.gaSirenBar !== undefined || el.dataset.gaSirenLivery !== undefined
         || el.dataset.gaSirenLights !== undefined || el.dataset.gaSirenSound !== undefined || el.dataset.gaOwner !== undefined || el.dataset.gaPickOwner !== undefined
         || el.dataset.gaCall !== undefined || el.dataset.gaCallSlot !== undefined || el.dataset.gaArmed !== undefined || el.dataset.gaMove !== undefined || el.dataset.gaPspec !== undefined || el.dataset.gaDrive !== undefined
         || el.dataset.gaUnown !== undefined || el.dataset.gaUntrackBox !== undefined

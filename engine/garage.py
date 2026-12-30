@@ -1019,7 +1019,8 @@ MODS ("mods": [{"key": record id, "set": {slot: part | null}}], and "mods": {slo
     _spoiler_body, _bedliner, respray_eng_exh_tips, respray_int_stitching, respray_wheel_brake_caliper: the shop's
     shared items of the slot's category, on the models whose own data (or a game-written save) has the slot.
   * engine: Engine Upgrade Stage 1 to 4 of the model's engine family (<family>_statmod_engine<N>), only where the
-    family is known from the game's configurations or a game-written save of that model; transmission: Levels 1 to 3
+    family is known from the game's configurations or a game-written save of that model, and since 1.71.0 the common
+    stages (cmn_statmod_engine<N>) on the 55 models whose own configurations hold one of them; transmission: Levels 1 to 3
     (Level 3 is UPGRADES' PS5-tested transmission); boost: nitrous or KERS (one slot: the game holds one of them).
     A car with Level 1 here shows UPGRADES' transmission as blocked (another item in the slot), as before.
   Left out, though the findings list them: factory paint (manufacturer_paint), its finish (manufacturer_paint_type),

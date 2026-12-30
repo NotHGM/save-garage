@@ -84,8 +84,19 @@ class Tables(unittest.TestCase):
         self.assertEqual(set(gm.slots(J('ganado'))['engine']['options']), {J('retro_statmod_engine%d' % k) for k in (1, 2, 3, 4)})
         # the bikes' family, by their configurations
         self.assertEqual(set(gm.slots(J('sanchez'))['engine']['options']), {0xd11fcc53, 0xdf3a6888, 0x78871b1f, 0x86e837e1})
-        # a model whose family isn't known has no engine slot ('72 Tulip: cmn only)
-        self.assertNotIn('engine', gm.slots(J('tulip')))
+        # 1.71.0: no family known, but its own configurations hold the common stages ('72 Tulip, '92 Patriot): those four,
+        # each with its item in the game's catalogue
+        common = {J('cmn_statmod_engine%d' % k) for k in (1, 2, 3, 4)}
+        for name in ('tulip', 'patriot3', 'stanier', 'baller8'):
+            e = gm.slots(J(name))['engine']
+            self.assertEqual(set(e['options']), common, name)
+            self.assertTrue(set(e['stock']) and set(e['stock']) <= common, name)
+        self.assertEqual({gm.NAME[w]: gm.ITEM[w] for w in common},
+                         {'Engine Upgrade Stage %d' % k: J('vehiclemod_cmn_statmod_engine%d' % k) for k in (1, 2, 3, 4)})
+        self.assertEqual(sum('engine' in m and '|engine:common' in m['engine'][0] for m in gm.MODS.values()), 55)
+        # neither known: no engine slot
+        for name in ('asterope2', 'apc', 'rhino'):
+            self.assertNotIn('engine', gm.slots(J(name)))
         # every engine word is recognised in the record, offered or not
         for w in (J('cmn_statmod_engine3'), J('cmn_statmod_motor1'), J('donk_statmod_engine4')):
             self.assertEqual(gm.LOOSE_SLOT[w], 'engine')
@@ -192,7 +203,7 @@ class OnARealSave(unittest.TestCase):
         self.refused(self.mods(COMET, {'engine': fl.hexid(J('sport_statmod_engine2'))}, exp=False), 'experimental_only')
         self.refused(self.mods(COMET, {'engine': fl.hexid(J('hiend_statmod_engine4'))}), 'mod_unknown_part')   # another family
         self.refused(self.mods(COMET, {'engine': fl.hexid(J('cmn_statmod_engine2'))}), 'mod_unknown_part')    # never offered
-        self.refused(self.mods(TULIP, {'engine': None}), 'mod_wrong_slot')                                   # no family known
+        self.refused(self.mods(TULIP, {'engine': fl.hexid(J('sport_statmod_engine2'))}), 'mod_unknown_part')   # another family
         self.refused(self.mods(COMET, {'engine': fl.hexid(J('cmn_statmod_transmission2'))}), 'mod_wrong_slot')
         self.refused(self.mods(COMET, {'rims': fl.hexid(next(w for w in gm.slots(J('sanchez'))['rims']['options']))}),
                      'mod_unknown_part')                                                                     # a bike rim
