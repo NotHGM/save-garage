@@ -31961,6 +31961,9 @@
       <stop offset="0" stop-color="var(--sg-vice-magenta)"/><stop offset=".55" stop-color="var(--sg-coral)"/><stop offset="1" stop-color="var(--sg-tangerine)"/></linearGradient></defs>
       <circle class="ms-ring-glass" cx="60" cy="60" r="52"/><circle class="ms-ring-lit" cx="60" cy="60" r="52" stroke="url(#ms-ring-g)" style="--ms-c:${C.toFixed(2)};--ms-off:${(C * (1 - p / 100)).toFixed(2)}"/></svg>`;
   }
+  // a mission's text in the page's language where the engine has it (missions.read 'about'), else the English one
+  const msBio = m => (typeof document !== 'undefined' && m.about?.[document.documentElement?.lang]) || m.bio || m.about?.en || '';
+  const msChName = (d, n) => d.chapterTitles?.[n] ? ` <span class="ms-ch-name" data-no-i18n>${esc(d.chapterTitles[n])}</span>` : '';
   // the missions of chapter n as the filter, search and sort show them
   function msList(d, n) {
     const q = MS.q.trim().toLowerCase();
@@ -31976,8 +31979,8 @@
     const next = d.upNext === m.id && !m.optional, state = m.done ? 'is-done' : next ? 'is-next' : 'is-left';
     const pill = m.done ? `<span class="ms-pill is-done">${ic('check')}<span>Done</span></span>`
       : next ? `<span class="ms-pill is-next">${ic('flag')}<span>Up next</span></span>` : `<span class="ms-pill">${ic('lock')}<span>Not played yet</span></span>`;
-    const open = MS.open.has(m.id), long = (m.bio || '').length > 160;
-    const bio = m.bio && (m.done || MS.spoil) ? `<p class="ms-bio${long && !open ? ' is-clamped' : ''}" id="ms-bio-${esc(m.id)}" data-bio-src="${esc(m.bioSource || 'game')}" data-no-i18n>${esc(m.bio)}</p>${long
+    const text = msBio(m), open = MS.open.has(m.id), long = text.length > 160;
+    const bio = text && (m.done || MS.spoil) ? `<p class="ms-bio${long && !open ? ' is-clamped' : ''}" id="ms-bio-${esc(m.id)}" data-bio-src="${esc(m.bioSource || (m.bio ? 'game' : 'guides'))}" data-no-i18n>${esc(text)}</p>${long
       ? `<button type="button" class="ms-more" data-ms-act="more" data-id="${esc(m.id)}" aria-expanded="${open}" aria-controls="ms-bio-${esc(m.id)}">${open ? 'Less' : 'More'}</button>` : ''}` : '';
     const meta = [m.optional ? '<span class="ms-side">Side mission, counts for the story</span>' : '',
       m.parts > 1 && !m.done && m.partsDone ? `<span>${esc(`${m.partsDone} of ${m.parts} parts done`)}</span>` : '',
@@ -32011,10 +32014,10 @@
     const next = d.known ? d.missions.find(m => m.id === d.upNext && !m.optional) : null;
     const heroN = next ? next.chapter : cur, curC = d.chapters.find(c => c.n === heroN) || C;
     const pct = msPct(d);
-    const head = next ? `<p class="ms-hero-k"><span class="ms-hero-ch">${esc(`Chapter ${next.chapter}`)}</span><span>The chapter you’re in</span></p>
+    const head = next ? `<p class="ms-hero-k"><span class="ms-hero-ch">${esc(`Chapter ${next.chapter}`)}</span>${msChName(d, next.chapter)}<span>The chapter you’re in</span></p>
         <h3 class="ms-hero-t" id="ms-hero-h"><span class="ms-hero-lbl">Up next:</span> <span data-no-i18n>${esc(next.title)}</span></h3>
         <p class="ms-hero-sub"><span>${esc(`${curC.done} of ${curC.of} story missions done in this chapter`)}</span><span>${esc(`${totalDone} of ${total.length} in the whole story`)}</span></p>
-        ${next.bio && MS.spoil ? `<p class="ms-hero-bio" data-no-i18n>${esc(next.bio)}</p>` : ''}`
+        ${msBio(next) && MS.spoil ? `<p class="ms-hero-bio" data-no-i18n>${esc(msBio(next))}</p>` : ''}`
       : d.known ? `<p class="ms-hero-k"><span class="ms-hero-ch">${esc(`Chapter ${cur}`)}</span></p><h3 class="ms-hero-t" id="ms-hero-h">Story finished</h3>
         <p class="ms-hero-sub"><span>${esc(`All ${total.length} story missions are done.`)}</span></p>`
       : `<p class="ms-hero-k"><span class="ms-hero-ch">${esc(`Chapter ${cur}`)}</span></p><h3 class="ms-hero-t" id="ms-hero-h">Missions</h3>`;
@@ -32027,7 +32030,7 @@
     const road = `<div class="ms-road" role="tablist" aria-label="Chapters">${d.chapters.map(c => `
         <button type="button" role="tab" class="ms-stop${c.n === cur ? ' is-here' : ''}${c.done >= c.of ? ' is-done' : ''}" id="ms-tab-${c.n}" aria-selected="${c.n === sel}" aria-controls="ms-ch" tabindex="${c.n === sel ? 0 : -1}" data-ms-act="ch" data-ch="${c.n}">
           <span class="ms-stop-art" aria-hidden="true">${msArt(c.n, false)}</span>
-          <span class="ms-stop-t">${esc(`Chapter ${c.n}`)}</span>
+          <span class="ms-stop-t">${esc(`Chapter ${c.n}`)}</span>${msChName(d, c.n)}
           <span class="ms-stop-c fig"><b>${c.done}</b>/${c.of}</span>
           ${c.n === cur && d.upNext ? '<span class="ms-here">You’re here</span>' : c.done >= c.of ? `<span class="ms-ok">${ic('check')}<span>Done</span></span>` : ''}
           <span class="ms-stop-bar" aria-hidden="true"><i style="width:${c.of ? Math.round(c.done / c.of * 100) : 0}%"></i></span></button>`).join('')}</div>`;
@@ -32090,9 +32093,9 @@
     if (!e.target.matches?.('[data-ms-spoil]')) return;
     MS.spoil = e.target.checked;
     const s = slotOf(S.slot), d = s && msOf(s.file), h = main.querySelector('.ms-hero-b'), next = d?.missions.find(m => m.id === d.upNext);
-    if (h && next?.bio) {                                // the hero's bio follows the switch too
+    if (h && next && msBio(next)) {                                // the hero's bio follows the switch too
       h.querySelector('.ms-hero-bio')?.remove();
-      if (MS.spoil) h.insertAdjacentHTML('beforeend', `<p class="ms-hero-bio" data-no-i18n>${esc(next.bio)}</p>`);
+      if (MS.spoil) h.insertAdjacentHTML('beforeend', `<p class="ms-hero-bio" data-no-i18n>${esc(msBio(next))}</p>`);
     }
     msRefresh(true);
   });
