@@ -267,7 +267,7 @@ const ctx = {
   api: async () => null, setTimeout: f => { ctx.pending = f(); }, confirm: () => false,
   JSON, Object, Array, Number, console, Promise,
 };
-ctx.wdExp = () => ctx.EXP;
+ctx.wdExp = () => ctx.EXP; ctx.wdExpSet = () => { ctx.EXP = true; };
 vm.runInNewContext(src + '\nthis.EXPORTS = {wdCharLooksStage, onCharLooks, lpReview};', ctx);
 const A = ctx.EXPORTS, out = {};
 (async () => {
@@ -281,7 +281,7 @@ const A = ctx.EXPORTS, out = {};
   ctx.EXP = false;
   out.offCard = A.wdCharLooksStage({file: 'f'}, 'lucia');
   await A.onCharLooks('cl-pierce', {dataset: {who: 'lucia'}});
-  out.offStaged = JSON.stringify(ctx.D.lookPiercings || null);
+  out.offStaged = JSON.stringify(ctx.D.lookPiercings || null); out.expAfter = ctx.EXP; delete ctx.D.lookPiercings;
   ctx.EXP = true;
   ctx.S.items.f.charLooks = O;
   out.ownCard = A.wdCharLooksStage({file: 'f'}, 'lucia');
@@ -323,8 +323,9 @@ class Page(unittest.TestCase):
         self.assertEqual(self.r['bad'], [1, 0])
 
     def test_experimental_gate(self):
-        self.assertRegex(self.r['offCard'], r'data-act="cl-pierce"[^>]*disabled')
-        self.assertEqual(self.r['offStaged'], 'null')
+        # 1.71.0: the button isn't locked; pressing it turns Experimental on (Discord, trev.swervin and others)
+        self.assertNotRegex(self.r['offCard'], r'data-act="cl-pierce"[^>]*disabled')
+        self.assertEqual((self.r['offStaged'], self.r['expAfter']), ('{"lucia":true}', True))
 
     def test_wiring(self):
         self.assertIn("'ns-pierce': 'cl-pierce'", APP)

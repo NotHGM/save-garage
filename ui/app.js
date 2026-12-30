@@ -12686,11 +12686,10 @@
   function clPierceFixHtml(s, who, c, pre) {
     const staged = lpOn(draftOf(s.file).lookPiercings, who), n = c?.lookPiercings || 0;
     if (!staged && (!n || !c || c.now === 'own')) return '';
-    const on = wdExp() || staged;
     return `<div class="callout info cl-pierce-fix"><div><strong>${esc('Piercings come back after you take them off?')}</strong> ${riskTag('experimental')}</div>
         <p>${esc('With another character’s face on, a piercing bought in the game and taken off again in the game’s studio can come back after every save and reload.')}</p>
         <p class="note">${esc('This takes every piercing out of the look records, and the shop’s face piercings out of the outfits too. Hair, make-up and tattoos stay. The piercings stay bought, so you can put one on again in the game.')}</p>
-        <div class="row">${staged ? `<span class="of-srow-state is-on">${esc('The piercings come out of every look record when you save.')}</span>` : ''}<button type="button" class="btn small${staged ? ' quiet' : ''}" data-act="${pre}-pierce" data-who="${who}" aria-pressed="${staged}" ${on ? '' : 'disabled'}>${ic(staged ? 'restore' : 'wrench')}<span>${esc(staged ? 'Keep the piercings' : `Take the piercings out of every look record (${nf.format(n)})`)}</span></button></div></div>`;
+        <div class="row">${staged ? `<span class="of-srow-state is-on">${esc('The piercings come out of every look record when you save.')}</span>` : ''}<button type="button" class="btn small${staged ? ' quiet' : ''}" data-act="${pre}-pierce" data-who="${who}" aria-pressed="${staged}">${ic(staged ? 'restore' : 'wrench')}<span>${esc(staged ? 'Keep the piercings' : `Take the piercings out of every look record (${nf.format(n)})`)}</span></button></div></div>`;
   }
   const CL_HAIR_NOTE = 'With Hair, her barber hairstyle comes out of her inventory, as in saves where she wears hair the barber doesn’t sell. Putting her own look back returns it. Not tested on a console yet: if piercings show or the hair changes back after a save in the game, write the look again without Hair.';
   // "Put back the own look": the kept copy of it (cl-restore), else the look the game gives the character (cl-own), or
@@ -13157,7 +13156,7 @@
     if (['cl-unpick', 'cl-restore', 'cl-own', 'cl-anyway'].includes(a) && S.wd.clParts) delete S.wd.clParts[who];
     if (a === 'cl-pierce') {                                 // 1.62.0 (piercebuy): every piercing out of the look records
       const lp = Object.fromEntries(['lucia', 'jason'].filter(w => lpOn(d.lookPiercings, w)).map(w => [w, true]));
-      if (lp[who]) delete lp[who]; else if (wdExp()) lp[who] = true; else return;
+      if (lp[who]) delete lp[who]; else { if (!wdExp()) wdExpSet(); lp[who] = true; }   // 1.71.0: a locked button said nothing about why (Discord, trev.swervin)
       if (Object.keys(lp).length) d.lookPiercings = lp; else delete d.lookPiercings;
     }
     else if (a === 'cl-unpick') set(shapeNow ? {shape: shapeNow} : null);
@@ -34424,6 +34423,8 @@
     ['The hair, make-up or tattoo shop is stuck', 'Take out the hair, make-up and tattoos an older edit filled the save with.', {tab: 'wardrobe', wd: 'tools', find: 'Why the salon may be stuck'}],
     ['Lucia’s look broke after a story hairstyle', 'Put back the piercings and make-up the game expects.', {tab: 'wardrobe', wd: 'tools', find: 'Fix Lucia’s look after a story hairstyle'}],
     ['A look from NPC swap is sunburnt in the game', 'Pick the look again and tick Keep Jason’s own skin (or Lucia’s). Two players say it fixed Raul. To keep the skin of the look, try Leave out the skin marks instead.', {tab: 'npcswap'}, 'sunburn sunburned burnt burned red skin darker tanned wrong skin tone raul vicki mandy drequan cal kat'],
+    // trev.swervin on Discord (30 Dec 2026), GitHub #400
+    ['Piercings come back after you take them off?', 'With another character’s face on, a piercing bought in the game and taken off again in the game’s studio can come back after every save and reload.', {tab: 'npcswap', find: 'Piercings come back after you take them off?'}, 'remove piercings eyebrow lip nose coming back again npc swap'],
     // lennover, miles324565950, xoti2, bona, badspender on Discord (28 Dec 2026)
     ['A skin tone code doesn’t show, or face and body have different skin', 'Skin tone has the game’s own tones to pick from, and the order that worked for players.', {tab: 'npcswap', open: 'nsToneFold', find: 'Skin tone'}, 'skin tone hash not applying complexion body skin and face skin different tanned lighter mandy valentina vicki deselect body and skin head body mismatch'],
     // apocv. and koi.leray on Discord (28 Dec 2026), jdpc-dev on GitHub #771: right after the game starts only hair, teeth and clothes show
