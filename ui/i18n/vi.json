@@ -13503,5 +13503,11 @@
 "The game’s own count is lower than the labs marked as destroyed in this save, so the mission Spin on This may never start here.": "Trò chơi đếm được ít phòng thí nghiệm hơn số được đánh dấu đã phá hủy trong tệp lưu này, nên nhiệm vụ Spin on This có thể không bao giờ bắt đầu ở đây.",
 "This happens when an editor marked labs or the mission as done.": "Điều này xảy ra khi một trình chỉnh sửa đánh dấu phòng thí nghiệm hoặc nhiệm vụ là đã xong.",
 "Go back to a save from before that and destroy the labs in the game.": "Hãy quay lại tệp lưu trước đó và tự phá hủy các phòng thí nghiệm trong trò chơi.",
-"Still to destroy": "Còn phải phá hủy"
+"Still to destroy": "Còn phải phá hủy",
+"Take off what Lucia is wearing first": "Cởi đồ Lucia đang mặc trước",
+"Take off what Jason is wearing first": "Cởi đồ Jason đang mặc trước",
+"The clothes stay in the wardrobe. Where the outfit has nothing for a part of the body, what’s worn there stays on.": "Quần áo vẫn ở trong tủ đồ. Phần cơ thể nào trang phục không có món thì giữ nguyên đồ đang mặc.",
+"Left out, because it may not show in the game:": "Đã bỏ qua vì có thể không hiện trong game:",
+"one more top": "thêm một chiếc áo",
+"The giant apple isn’t one of the truck’s parts in the game, so it doesn’t come with it.": "Quả táo khổng lồ không phải là bộ phận của chiếc bán tải trong game, nên nó không đi kèm."
 }

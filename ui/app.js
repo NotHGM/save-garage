@@ -14274,7 +14274,8 @@
   // Custom hash lists its pieces, Save writes them and "Put back" takes them off. 'bare': the character's own garments
   // off where the outfit has one for that part of the body (engine npcoutfits.bare).
   const NSW_KIND = {top: 'top', lower: 'trousers, shorts or skirt', full: 'dress or one-piece', under: 'underwear', feet: 'shoes', other: 'other pieces'};
-  const NSW_BARE = {lucia: 'Take off Lucia’s own clothes where the outfit has its own', jason: 'Take off Jason’s own clothes where the outfit has its own'};
+  const NSW_TOPS = new Set(['025dd593', 'f3c4b861', '022bd537', '106d71ba']);   // AH_SLOTS: Top, Shirt, Jacket, Sweater or hoodie
+  const NSW_BARE = {lucia: 'Take off what Lucia is wearing first', jason: 'Take off what Jason is wearing first'};
   const NSW_MAX = 24, NSW_FEW = 3;                    // 1.71.0: three at first, so the characters below are not pushed off the page
   function nsWears(p) {
     if (!Array.isArray(p?.wears)) return [];
@@ -14296,7 +14297,9 @@
   function nsWearRow(o, who, pick, on) {
     const worn = nsWearOn(o, pick), title = o.title;
     const what = ahKinds(o.custom.map(e => e.slot));
-    const miss = o.missing.length ? `<span class="ns-wear-miss">${sign('caution')}<span>${esc(T('Not included, Save Garage has no drawing data for it:'))} ${o.missing.map(k => esc(T(NSW_KIND[k]))).join(', ')}</span></span>` : '';
+    // a layered outfit brings one top and misses another: "one more top", or the row says it has a top and has none
+    const kind = k => k === 'top' && o.custom.some(e => NSW_TOPS.has(e.slot)) ? 'one more top' : NSW_KIND[k];
+    const miss = o.missing.length ? `<span class="ns-wear-miss">${sign('caution')}<span>${esc(T('Left out, because it may not show in the game:'))} ${o.missing.map(k => esc(T(kind(k)))).join(', ')}</span></span>` : '';
     return `<li class="ns-wear-row${worn ? ' is-on' : ''}"><div class="ns-wear-txt"><strong><span data-no-i18n>${esc(o.p.name)}</span>: <span>${esc(title)}</span></strong><span class="ns-wear-what" data-no-i18n>${what}</span>${miss}${o.by ? `<span class="ns-wear-by"><span>${esc('Pieces found by')}</span> <span data-no-i18n>${esc(o.by)}</span></span>` : ''}</div>
       <button type="button" class="btn small${worn ? '' : ' primary'}" data-act="${worn ? 'ns-wear-x' : 'ns-wear'}" data-who="${who}" data-key="${esc(o.key)}" aria-label="${esc(`${T(worn ? 'Take off' : 'Put it on')}: ${o.p.name}, ${T(title)}`)}" ${on || worn ? '' : 'disabled'}>${esc(worn ? 'Take off' : 'Put it on')}</button>
       <span class="ns-wear-more"><button type="button" class="btn small quiet" data-act="ns-wear-slot" data-who="${who}" data-key="${esc(o.key)}" aria-label="${esc(`${T('Put in an outfit slot')}: ${o.p.name}, ${T(title)}`)}" ${on ? '' : 'disabled'}>${ic('plus')}<span>Put in an outfit slot</span></button>
@@ -14326,7 +14329,7 @@
         <p class="note">${esc('Want several in one save? Press Put in an outfit slot for each one, then change between them at a wardrobe in the game. About seven fit for each character, fewer with an NPC’s look on.')}</p>
         <div class="finder wd-tools"><span class="search">${ic('search')}<input type="search" placeholder="${esc(T('Search outfits by character, like “Mandy”'))}" aria-label="${esc(T('Search outfits'))}" value="${esc(q)}" id="ns-wear-q" data-ns-wear-q data-who="${who}" autocomplete="off" spellcheck="false"></span></div>
         <label class="check"><input type="checkbox" id="ns-bare" data-ns-bare data-who="${who}" ${bare ? 'checked' : ''} ${on ? '' : 'disabled'} aria-describedby="ns-bare-n"><span>${esc(NSW_BARE[who])}</span></label>
-        <p class="note" id="ns-bare-n">${esc('Nothing leaves the wardrobe. A part of the body the outfit has nothing for keeps what it has on.')}</p>
+        <p class="note" id="ns-bare-n">${esc('The clothes stay in the wardrobe. Where the outfit has nothing for a part of the body, what’s worn there stays on.')}</p>
         ${on || !rows.length ? '' : wdExpLine()}
         ${rows.length ? `<ul class="ns-wear-list" role="list">${rows.slice(0, most).map(o => nsWearRow(o, who, pick, on)).join('')}</ul>` : `<p class="note" role="status">${esc('No outfit matches that search.')}</p>`}
         ${brief ? `<button type="button" class="btn small" data-act="ns-wear-all" data-who="${who}">${ic('chevron-down')}<span>${esc(T(`Show all ${nf.format(Math.min(full, rows.length))} outfits`))}</span></button>` : ''}
@@ -21239,7 +21242,7 @@
       : v.look && v.fromSave ? `<p class="note ga-card-note">${esc(gaIsArmyPatriot(v) ? GA_FROM_CAR : GA_FROM_SAVE)}</p>`
       : !v.look && !v.game && !v.called && !v.mission && v.note ? `<p class="note warn ga-card-note">${esc(v.note)}</p>` : '';
     // 1.70.0 (dxzq, Discord): six standouts were cars players had changed (standoutplayers.py OWN_170)
-    const own = `${v.ownCar ? `<p class="note ga-card-note">${esc(GA_OWN_CAR)}</p>` : ''}${v.unshownPaint ? `<p class="note ga-card-note">${esc(GA_UNSHOWN_PAINT)}</p>` : ''}`;
+    const own = `${v.ownCar ? `<p class="note ga-card-note">${esc(GA_OWN_CAR)}</p>` : ''}${v.unshownPaint ? `<p class="note ga-card-note">${esc(GA_UNSHOWN_PAINT)}</p>` : ''}${GA_NOT_ITS_PART[v.model + ':' + v.preset] ? `<p class="note ga-card-note">${esc(GA_NOT_ITS_PART[v.model + ':' + v.preset])}</p>` : ''}`;
     // a mission look's configuration number is the mission version's: its 3D view is that version's model, if there is one
     const m3 = v.mission ? (m ? gaM3d({...m, model: v.mission}, v.config) : '') : gaM3d(m, v.config);
     return `<li class="ga-card${picked ? ' on' : ''}">
@@ -21265,6 +21268,8 @@
   // 1.71.0: the worn army '92 Patriot (patriot3 configuration 14), proven by the car file of a player who registered one
   const GA_FROM_CAR = 'The worn army Patriot that stands at Mile Zero. A player got one into his garage, and his car has exactly these parts.';
   const gaIsArmyPatriot = v => v.name.startsWith('Army ’92 Patriot') || v.name.startsWith("Army '92 Patriot");
+  // a standout whose best known part is an object of the world, not of the car (silas4037, Discord)
+  const GA_NOT_ITS_PART = {'52db01e0:9406b65d': 'The giant apple isn’t one of the truck’s parts in the game, so it doesn’t come with it.'};
   const GA_OWN_CAR = 'New: this is the car as the game gives it. Before, it was one a player had changed. Not loaded on a console yet.';
   const GA_UNSHOWN_PAINT = 'The picture can’t show its paint: in the game it is pink with a blue fade.';
   // a list of standouts with nothing the search finds: its place stays in the page, for when the search changes

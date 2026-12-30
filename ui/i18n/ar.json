@@ -13503,5 +13503,11 @@
 "The game’s own count is lower than the labs marked as destroyed in this save, so the mission Spin on This may never start here.": "عدد المختبرات التي عدّتها اللعبة أقل من المعلَّمة كمدمّرة في هذا الحفظ، لذا قد لا تبدأ مهمة Spin on This هنا أبدًا.",
 "This happens when an editor marked labs or the mission as done.": "يحدث هذا عندما يعلّم محرّر المختبرات أو المهمة على أنها منجزة.",
 "Go back to a save from before that and destroy the labs in the game.": "ارجع إلى حفظ أقدم من ذلك ودمّر المختبرات داخل اللعبة.",
-"Still to destroy": "المتبقي للتدمير"
+"Still to destroy": "المتبقي للتدمير",
+"Take off what Lucia is wearing first": "انزع أولًا ما ترتديه Lucia",
+"Take off what Jason is wearing first": "انزع أولًا ما يرتديه Jason",
+"The clothes stay in the wardrobe. Where the outfit has nothing for a part of the body, what’s worn there stays on.": "تبقى الملابس في الخزانة. وإذا لم يكن في الزي قطعة لجزء من الجسم، يبقى ما هو ملبوس هناك.",
+"Left out, because it may not show in the game:": "تُركت لأنها قد لا تظهر في اللعبة:",
+"one more top": "قطعة علوية أخرى",
+"The giant apple isn’t one of the truck’s parts in the game, so it doesn’t come with it.": "التفاحة العملاقة ليست من أجزاء الشاحنة في اللعبة، لذلك لا تأتي معها."
 }

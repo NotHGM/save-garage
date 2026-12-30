@@ -182,8 +182,8 @@ class EveryLanguage(unittest.TestCase):
             'No outfit matches that search.',
             ('Not every course reads gold with these picks, so they change the progress menu and the trophy count '
              'only. The map and the ranges keep their medals until all {0} read gold.'),
-            'Not included, Save Garage has no drawing data for it:',
-            'Nothing leaves the wardrobe. A part of the body the outfit has nothing for keeps what it has on.',
+            'Left out, because it may not show in the game:',
+            'The clothes stay in the wardrobe. Where the outfit has nothing for a part of the body, what’s worn there stays on.',
             ('Only one car has been tested, on a PC and a PS5: a Sugoi on the setup of its own rally version. A se'
              'tup from another car has not been tested, and nothing has been tested on an Xbox. Keep a backup, and'
              ' check that the car still stands in its garage and drives.'),
@@ -199,8 +199,8 @@ class EveryLanguage(unittest.TestCase):
             'Show its clothes',
             ('So Save Garage can’t tell whether the PS5 is let in. If pairing fails with CE-{0}-{1}, allow Save Ga'
              'rage in Windows Firewall by hand.'),
-            'Take off Jason’s own clothes where the outfit has its own',
-            'Take off Lucia’s own clothes where the outfit has its own',
+            'Take off what Jason is wearing first',
+            'Take off what Lucia is wearing first',
             'That drive isn’t one Save Garage offers for that car. Pick another one in the Garage.',
             'The game has no other drive that fits that car.',
             ('The game’s cars either drive the front wheels only ({0}) or send at least half of the power to the r'

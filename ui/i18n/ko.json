@@ -13503,5 +13503,11 @@
 "The game’s own count is lower than the labs marked as destroyed in this save, so the mission Spin on This may never start here.": "이 세이브에 파괴된 것으로 표시된 실험실보다 게임이 센 수가 적어서, 미션 Spin on This가 여기서는 시작되지 않을 수 있어요.",
 "This happens when an editor marked labs or the mission as done.": "에디터가 실험실이나 미션을 완료로 표시하면 이렇게 돼요.",
 "Go back to a save from before that and destroy the labs in the game.": "그 이전 세이브로 돌아가 게임에서 실험실을 직접 파괴하세요.",
-"Still to destroy": "아직 파괴할 곳"
+"Still to destroy": "아직 파괴할 곳",
+"Take off what Lucia is wearing first": "Lucia가 입고 있는 옷 먼저 벗기기",
+"Take off what Jason is wearing first": "Jason이 입고 있는 옷 먼저 벗기기",
+"The clothes stay in the wardrobe. Where the outfit has nothing for a part of the body, what’s worn there stays on.": "옷은 옷장에 그대로 남아요. 의상에 해당 부위의 옷이 없으면 입고 있던 옷이 그대로 남아요.",
+"Left out, because it may not show in the game:": "게임에서 보이지 않을 수 있어 뺀 항목:",
+"one more top": "상의 하나 더",
+"The giant apple isn’t one of the truck’s parts in the game, so it doesn’t come with it.": "거대한 사과는 게임에서 트럭의 부품이 아니어서 함께 오지 않아요."
 }

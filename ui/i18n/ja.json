@@ -13503,5 +13503,11 @@
 "The game’s own count is lower than the labs marked as destroyed in this save, so the mission Spin on This may never start here.": "このセーブで破壊済みになっているラボの数より、ゲームが数えた数のほうが少ないため、ミッション「Spin on This」が始まらない可能性があります。",
 "This happens when an editor marked labs or the mission as done.": "エディターでラボやミッションを完了済みにすると、こうなります。",
 "Go back to a save from before that and destroy the labs in the game.": "それより前のセーブに戻って、ゲーム内でラボを破壊してください。",
-"Still to destroy": "まだ破壊していないラボ"
+"Still to destroy": "まだ破壊していないラボ",
+"Take off what Lucia is wearing first": "先にLuciaが着ているものを脱がせる",
+"Take off what Jason is wearing first": "先にJasonが着ているものを脱がせる",
+"The clothes stay in the wardrobe. Where the outfit has nothing for a part of the body, what’s worn there stays on.": "服はワードローブに残ります。服装に該当する部位の服がなければ、着ているものがそのまま残ります。",
+"Left out, because it may not show in the game:": "ゲームで表示されない可能性があるため、除外したもの：",
+"one more top": "トップスもう1枚",
+"The giant apple isn’t one of the truck’s parts in the game, so it doesn’t come with it.": "巨大なリンゴはゲーム内ではトラックのパーツではないため、付属しません。"
 }

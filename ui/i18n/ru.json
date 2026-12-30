@@ -13503,5 +13503,11 @@
 "The game’s own count is lower than the labs marked as destroyed in this save, so the mission Spin on This may never start here.": "Игра насчитала меньше лабораторий, чем отмечено уничтоженными в этом сохранении, поэтому миссия Spin on This здесь может так и не начаться.",
 "This happens when an editor marked labs or the mission as done.": "Так бывает, если редактор отметил лаборатории или миссию как выполненные.",
 "Go back to a save from before that and destroy the labs in the game.": "Вернитесь к более раннему сохранению и уничтожьте лаборатории в игре.",
-"Still to destroy": "Осталось уничтожить"
+"Still to destroy": "Осталось уничтожить",
+"Take off what Lucia is wearing first": "Сначала снять то, что сейчас надето на Lucia",
+"Take off what Jason is wearing first": "Сначала снять то, что сейчас надето на Jason",
+"The clothes stay in the wardrobe. Where the outfit has nothing for a part of the body, what’s worn there stays on.": "Одежда остаётся в гардеробе. Если в наряде нет вещи для какой-то части тела, там остаётся то, что надето.",
+"Left out, because it may not show in the game:": "Пропущено, потому что может не отображаться в игре:",
+"one more top": "ещё один верх",
+"The giant apple isn’t one of the truck’s parts in the game, so it doesn’t come with it.": "Гигантское яблоко в игре не входит в детали пикапа, поэтому его с ним нет."
 }

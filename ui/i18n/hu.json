@@ -13503,5 +13503,11 @@
 "The game’s own count is lower than the labs marked as destroyed in this save, so the mission Spin on This may never start here.": "A játék kevesebb labort számolt meg, mint amennyi ebben a mentésben elpusztítottként szerepel, ezért a Spin on This küldetés itt talán sosem indul el.",
 "This happens when an editor marked labs or the mission as done.": "Ez akkor fordul elő, ha egy szerkesztő késznek jelölte a laborokat vagy a küldetést.",
 "Go back to a save from before that and destroy the labs in the game.": "Térj vissza egy korábbi mentéshez, és a játékban pusztítsd el a laborokat.",
-"Still to destroy": "Még elpusztítandó"
+"Still to destroy": "Még elpusztítandó",
+"Take off what Lucia is wearing first": "Először vedd le, amit Lucia most visel",
+"Take off what Jason is wearing first": "Először vedd le, amit Jason most visel",
+"The clothes stay in the wardrobe. Where the outfit has nothing for a part of the body, what’s worn there stays on.": "A ruhák a gardróbban maradnak. Ahol az öltözéknek nincs darabja egy testrészre, ott marad, amit a szereplő visel.",
+"Left out, because it may not show in the game:": "Kihagyva, mert lehet, hogy nem látszik a játékban:",
+"one more top": "még egy felső",
+"The giant apple isn’t one of the truck’s parts in the game, so it doesn’t come with it.": "Az óriásalma a játékban nem a pickup alkatrésze, ezért nem jár hozzá."
 }

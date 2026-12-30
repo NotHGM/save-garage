@@ -13503,5 +13503,11 @@
 "The game’s own count is lower than the labs marked as destroyed in this save, so the mission Spin on This may never start here.": "遊戲自己統計的數量少於此存檔中標記為已摧毀的實驗室，所以任務 Spin on This 在這裡可能永遠不會開始。",
 "This happens when an editor marked labs or the mission as done.": "當編輯器把實驗室或該任務標記為已完成時，就會出現這種情況。",
 "Go back to a save from before that and destroy the labs in the game.": "請回到在那之前的存檔，並在遊戲中摧毀實驗室。",
-"Still to destroy": "尚未摧毀"
+"Still to destroy": "尚未摧毀",
+"Take off what Lucia is wearing first": "先脫下 Lucia 身上的衣服",
+"Take off what Jason is wearing first": "先脫下 Jason 身上的衣服",
+"The clothes stay in the wardrobe. Where the outfit has nothing for a part of the body, what’s worn there stays on.": "衣服會留在衣櫃裡。如果服裝沒有某個身體部位的衣物，那裡原本穿的會保留。",
+"Left out, because it may not show in the game:": "已省略，因為在遊戲中可能不會顯示：",
+"one more top": "另一件上衣",
+"The giant apple isn’t one of the truck’s parts in the game, so it doesn’t come with it.": "巨大的蘋果在遊戲中不是皮卡的零件，所以不會隨車附帶。"
 }

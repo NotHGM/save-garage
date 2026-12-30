@@ -13503,5 +13503,11 @@
 "The game’s own count is lower than the labs marked as destroyed in this save, so the mission Spin on This may never start here.": "Oyunun kendi sayımı, bu kayıtta yok edilmiş olarak işaretli laboratuvarlardan az, bu yüzden Spin on This görevi burada hiç başlamayabilir.",
 "This happens when an editor marked labs or the mission as done.": "Bu, bir düzenleyici laboratuvarları veya görevi tamamlandı olarak işaretlediğinde olur.",
 "Go back to a save from before that and destroy the labs in the game.": "Bundan önceki bir kayda dönün ve laboratuvarları oyunda yok edin.",
-"Still to destroy": "Yok edilecekler"
+"Still to destroy": "Yok edilecekler",
+"Take off what Lucia is wearing first": "Önce Lucia’nın üzerindekileri çıkar",
+"Take off what Jason is wearing first": "Önce Jason’ın üzerindekileri çıkar",
+"The clothes stay in the wardrobe. Where the outfit has nothing for a part of the body, what’s worn there stays on.": "Kıyafetler gardıropta kalır. Kıyafette vücudun bir bölümü için parça yoksa orada giyilen şey kalır.",
+"Left out, because it may not show in the game:": "Oyunda görünmeyebileceği için eklenmedi:",
+"one more top": "bir üst daha",
+"The giant apple isn’t one of the truck’s parts in the game, so it doesn’t come with it.": "Dev elma oyunda kamyonetin parçalarından biri değildir, bu yüzden onunla birlikte gelmez."
 }

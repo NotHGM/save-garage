@@ -13503,5 +13503,11 @@
 "The game’s own count is lower than the labs marked as destroyed in this save, so the mission Spin on This may never start here.": "Gra naliczyła mniej laboratoriów, niż w tym zapisie oznaczono jako zniszczone, więc misja Spin on This może się tu nigdy nie zacząć.",
 "This happens when an editor marked labs or the mission as done.": "Tak się dzieje, gdy edytor oznaczył laboratoria lub misję jako ukończone.",
 "Go back to a save from before that and destroy the labs in the game.": "Wróć do zapisu sprzed tej zmiany i zniszcz laboratoria w grze.",
-"Still to destroy": "Do zniszczenia"
+"Still to destroy": "Do zniszczenia",
+"Take off what Lucia is wearing first": "Najpierw zdejmij to, co ma na sobie Lucia",
+"Take off what Jason is wearing first": "Najpierw zdejmij to, co ma na sobie Jason",
+"The clothes stay in the wardrobe. Where the outfit has nothing for a part of the body, what’s worn there stays on.": "Ubrania zostają w szafie. Jeśli strój nie ma nic na daną część ciała, zostaje to, co jest tam noszone.",
+"Left out, because it may not show in the game:": "Pominięte, bo może nie być widoczne w grze:",
+"one more top": "jeszcze jedna góra",
+"The giant apple isn’t one of the truck’s parts in the game, so it doesn’t come with it.": "Wielkie jabłko nie jest w grze częścią pickupa, więc nie jest do niego dołączone."
 }
