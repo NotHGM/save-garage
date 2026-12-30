@@ -189,3 +189,6 @@
 .ga3-page .ga-vcard-pic.is-fallback {
   background: radial-gradient(75% 75% at 50% 45%, rgb(255 255 255 / .06), transparent 76%), var(--sg-surface-sunken);
 }
+/* a standout or a game configuration, on the lists of vehicles */
+.ga-flag.is-so { gap: .25rem; width: fit-content; color: var(--sg-orchid); border-color: rgb(199 151 253 / .45); }
+.ga-flag.is-so .icon { flex: none; width: .8rem; height: .8rem; }
