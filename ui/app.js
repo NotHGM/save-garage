@@ -31011,11 +31011,17 @@
   // place in the category's menu
   // the goal in the page's language where the engine has it (challenges.GOALS), else in English
   const chalGoal = c => (typeof document !== 'undefined' && c.goals?.[document.documentElement.lang]) || c.description;
+  // the goals on the page follow the language picked (they aren't in ui/i18n, so its translator leaves them as they were drawn)
+  const CHAL_SHOWN = new Map();
+  if (typeof MutationObserver === 'function' && typeof document !== 'undefined' && document.documentElement) {
+    new MutationObserver(() => { for (const el of document.querySelectorAll('[data-chal-goal]')) { const c = CHAL_SHOWN.get(el.dataset.chalGoal); if (c) el.textContent = chalGoal(c); } })
+      .observe(document.documentElement, {attributes: true, attributeFilter: ['lang']});
+  }
   function chalPicker(s, x, whole, pick) {
     if (!x.challenges?.length) return '';
     const picked = whole ? 0 : x.challenges.filter(c => !c.done && pick.has(c.id)).length;
     const rows = x.challenges.map(c => spBox('chal-pick', c.id, c.description ? `${c.n}. ${c.title}` : `Challenge ${c.n}`, !!c.description, !!c.done, !!c.done || whole || pick.has(c.id), !!c.done || whole,
-      c.description ? `<small data-no-i18n>${esc(chalGoal(c))}</small>` : '')).join('');
+      c.description ? (CHAL_SHOWN.set(String(c.id), c), `<small data-no-i18n data-chal-goal="${esc(c.id)}">${esc(chalGoal(c))}</small>`) : '')).join('');
     return spFold('chal-' + x.key, picked, `${whole ? '<p class="note">Will be completed.</p>' : ''}<ul class="sp-list">${rows}</ul>`);
   }
   // the challenges pick: whole categories ('all' or keys) and single challenges, either left out when empty
