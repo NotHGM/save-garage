@@ -12026,7 +12026,6 @@
 "Underglow and window tint": "Alvázfény és ablaksötétítés",
 "In the Car Editor Studio, under Lights: a colour for each side, a tint for each window.": "A Car Editor Studio részben, a Világítás alatt: minden oldalhoz külön szín, minden ablakhoz külön sötétítés.",
 "Rim colours": "Felniszínek",
-"A rim has up to three colours. Which part wears which one depends on the rim, so try Rim 1 first.": "Egy felninek legfeljebb három színe van. Hogy melyik része melyiket viseli, a felnitől függ, ezért kezdd az 1. felniszínnel.",
 "Rim 1": "1. felniszín",
 "Rim 2": "2. felniszín",
 "Rim 3": "3. felniszín",
@@ -13717,5 +13716,6 @@
 "Keep Police spec off for it: a player had no music with it on.": "Ehhez hagyd kikapcsolva a „Rendőrségi kivitel” kapcsolót: egy játékosnál bekapcsolva nem szólt zene.",
 "No music in a police car": "Nincs zene a rendőrautóban",
 "Under Your garages, turn on Experimental, press Change this car and switch on Music on the car radio.": "A „Garázsaid” alatt kapcsold be: „Kísérleti”, nyomd meg: „Autó módosítása”, majd kapcsold be: „Zene az autórádióban”.",
-"GarlicSaves also has one free limit for a whole network, so another player at home or on the same VPN can use it up.": "A GarlicSavesnek egy egész hálózatra is van egy közös ingyenes korlátja, így egy másik játékos otthon vagy ugyanazon a VPN-en is elhasználhatja."
+"GarlicSaves also has one free limit for a whole network, so another player at home or on the same VPN can use it up.": "A GarlicSavesnek egy egész hálózatra is van egy közös ingyenes korlátja, így egy másik játékos otthon vagy ugyanazon a VPN-en is elhasználhatja.",
+"Rim 1, 2 and 3 are the three colours of one rim, not three wheels. All four wheels get them. Which part of the rim wears which colour depends on the rim, so try Rim 1 first.": "Az 1., 2. és 3. felniszín egyetlen felni három színe, nem három kerék. Mind a négy kerék megkapja őket. Hogy a felni melyik része melyik színt viseli, a felnitől függ, ezért kezdd az 1. felniszínnel."
 }

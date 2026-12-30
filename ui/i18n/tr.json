@@ -12026,7 +12026,6 @@
 "Underglow and window tint": "Araç altı ışığı ve cam filmi",
 "In the Car Editor Studio, under Lights: a colour for each side, a tint for each window.": "Car Editor Studio’da, Işıklar altında: her kenar için bir renk, her cam için bir film.",
 "Rim colours": "Jant renkleri",
-"A rim has up to three colours. Which part wears which one depends on the rim, so try Rim 1 first.": "Bir jantta en fazla üç renk vardır. Hangi parçanın hangisini aldığı janta bağlıdır, bu yüzden önce Jant 1’i dene.",
 "Rim 1": "Jant 1",
 "Rim 2": "Jant 2",
 "Rim 3": "Jant 3",
@@ -13717,5 +13716,6 @@
 "Keep Police spec off for it: a player had no music with it on.": "Bunun için “Polis özelliği” kapalı kalsın: açık olan bir oyuncuda müzik çalmadı.",
 "No music in a police car": "Polis arabasında müzik yok",
 "Under Your garages, turn on Experimental, press Change this car and switch on Music on the car radio.": "“Garajlarınız” altında “Deneysel” seçeneğini açın, “Bu arabayı değiştir” düğmesine basın ve “Araba radyosunda müzik” seçeneğini açın.",
-"GarlicSaves also has one free limit for a whole network, so another player at home or on the same VPN can use it up.": "GarlicSaves’in bütün bir ağ için de tek bir ücretsiz sınırı vardır; evdeki veya aynı VPN’deki başka bir oyuncu bunu tüketebilir."
+"GarlicSaves also has one free limit for a whole network, so another player at home or on the same VPN can use it up.": "GarlicSaves’in bütün bir ağ için de tek bir ücretsiz sınırı vardır; evdeki veya aynı VPN’deki başka bir oyuncu bunu tüketebilir.",
+"Rim 1, 2 and 3 are the three colours of one rim, not three wheels. All four wheels get them. Which part of the rim wears which colour depends on the rim, so try Rim 1 first.": "Jant 1, 2 ve 3 tek bir jantın üç rengidir, üç tekerlek değildir. Dört tekerlek de bu renkleri alır. Jantın hangi parçasının hangi rengi aldığı janta bağlıdır, bu yüzden önce Jant 1’i deneyin."
 }

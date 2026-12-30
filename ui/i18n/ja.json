@@ -12026,7 +12026,6 @@
 "Underglow and window tint": "アンダーグローとウインドウスモーク",
 "In the Car Editor Studio, under Lights: a colour for each side, a tint for each window.": "Car Editor Studioの「ライト」で、面ごとに色、ウインドウごとにスモークを選べます。",
 "Rim colours": "ホイールの色",
-"A rim has up to three colours. Which part wears which one depends on the rim, so try Rim 1 first.": "ホイールには最大3色あります。どの部分がどの色になるかはホイール次第なので、まずホイール1を試してください。",
 "Rim 1": "ホイール1",
 "Rim 2": "ホイール2",
 "Rim 3": "ホイール3",
@@ -13717,5 +13716,6 @@
 "Keep Police spec off for it: a player had no music with it on.": "そのためには「警察スペック」をオフのままにしてください。オンにしたプレイヤーは音楽が流れませんでした。",
 "No music in a police car": "パトカーで音楽が流れない",
 "Under Your garages, turn on Experimental, press Change this car and switch on Music on the car radio.": "「あなたのガレージ」で「実験的」をオンにし、「この車を変更」を押して「カーラジオで音楽を流す」をオンにしてください。",
-"GarlicSaves also has one free limit for a whole network, so another player at home or on the same VPN can use it up.": "GarlicSavesにはネットワーク全体で共有する無料枠もあるため、家にいる別のプレイヤーや同じVPNのプレイヤーが使い切ることもあります。"
+"GarlicSaves also has one free limit for a whole network, so another player at home or on the same VPN can use it up.": "GarlicSavesにはネットワーク全体で共有する無料枠もあるため、家にいる別のプレイヤーや同じVPNのプレイヤーが使い切ることもあります。",
+"Rim 1, 2 and 3 are the three colours of one rim, not three wheels. All four wheels get them. Which part of the rim wears which colour depends on the rim, so try Rim 1 first.": "ホイール1、2、3は1つのホイールの3つの色で、3本のタイヤのことではありません。四輪すべてに付きます。ホイールのどの部分がどの色になるかはホイール次第なので、まずホイール1を試してください。"
 }

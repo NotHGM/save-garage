@@ -12026,7 +12026,6 @@
 "Underglow and window tint": "Подсветка днища и тонировка стёкол",
 "In the Car Editor Studio, under Lights: a colour for each side, a tint for each window.": "В Car Editor Studio, раздел «Свет»: цвет для каждой стороны, тонировка для каждого стекла.",
 "Rim colours": "Цвета дисков",
-"A rim has up to three colours. Which part wears which one depends on the rim, so try Rim 1 first.": "У диска до трёх цветов. Какая часть какой носит, зависит от диска, поэтому сначала попробуй Диск 1.",
 "Rim 1": "Диск 1",
 "Rim 2": "Диск 2",
 "Rim 3": "Диск 3",
@@ -13717,5 +13716,6 @@
 "Keep Police spec off for it: a player had no music with it on.": "Для этого оставь «Полицейская спецификация» выключенной: у одного игрока с ней не было музыки.",
 "No music in a police car": "Нет музыки в полицейской машине",
 "Under Your garages, turn on Experimental, press Change this car and switch on Music on the car radio.": "В разделе «Твои гаражи» включи «Экспериментально», нажми «Изменить эту машину» и включи «Музыка по радио в машине».",
-"GarlicSaves also has one free limit for a whole network, so another player at home or on the same VPN can use it up.": "У GarlicSaves есть и общий бесплатный лимит на всю сеть, поэтому его может израсходовать другой игрок у тебя дома или в том же VPN."
+"GarlicSaves also has one free limit for a whole network, so another player at home or on the same VPN can use it up.": "У GarlicSaves есть и общий бесплатный лимит на всю сеть, поэтому его может израсходовать другой игрок у тебя дома или в том же VPN.",
+"Rim 1, 2 and 3 are the three colours of one rim, not three wheels. All four wheels get them. Which part of the rim wears which colour depends on the rim, so try Rim 1 first.": "Диск 1, 2 и 3 это три цвета одного диска, а не три колеса. Их получают все четыре колеса. Какая часть диска носит какой цвет, зависит от диска, поэтому сначала попробуй Диск 1."
 }

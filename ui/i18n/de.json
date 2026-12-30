@@ -12026,7 +12026,6 @@
 "Underglow and window tint": "Unterbodenbeleuchtung und Scheibentönung",
 "In the Car Editor Studio, under Lights: a colour for each side, a tint for each window.": "Im Car Editor Studio unter Licht: eine Farbe für jede Seite, eine Tönung für jede Scheibe.",
 "Rim colours": "Felgenfarben",
-"A rim has up to three colours. Which part wears which one depends on the rim, so try Rim 1 first.": "Eine Felge hat bis zu drei Farben. Welcher Teil welche trägt, hängt von der Felge ab, also probiere zuerst Felge 1.",
 "Rim 1": "Felge 1",
 "Rim 2": "Felge 2",
 "Rim 3": "Felge 3",
@@ -13717,5 +13716,6 @@
 "Keep Police spec off for it: a player had no music with it on.": "Lass „Polizei-Spec“ dafür aus: Ein Spieler hatte damit keine Musik.",
 "No music in a police car": "Keine Musik im Polizeiauto",
 "Under Your garages, turn on Experimental, press Change this car and switch on Music on the car radio.": "Schalte unter „Deine Garagen“ „Experimentell“ ein, drücke „Dieses Auto ändern“ und schalte „Musik im Autoradio“ ein.",
-"GarlicSaves also has one free limit for a whole network, so another player at home or on the same VPN can use it up.": "GarlicSaves hat auch ein gemeinsames kostenloses Limit für ein ganzes Netzwerk. Ein anderer Spieler bei dir zu Hause oder im selben VPN kann es also aufbrauchen."
+"GarlicSaves also has one free limit for a whole network, so another player at home or on the same VPN can use it up.": "GarlicSaves hat auch ein gemeinsames kostenloses Limit für ein ganzes Netzwerk. Ein anderer Spieler bei dir zu Hause oder im selben VPN kann es also aufbrauchen.",
+"Rim 1, 2 and 3 are the three colours of one rim, not three wheels. All four wheels get them. Which part of the rim wears which colour depends on the rim, so try Rim 1 first.": "Felge 1, 2 und 3 sind die drei Farben einer Felge, nicht drei Räder. Alle vier Räder bekommen sie. Welcher Teil der Felge welche Farbe trägt, hängt von der Felge ab, also probiere zuerst Felge 1."
 }

@@ -12026,7 +12026,6 @@
 "Underglow and window tint": "Onderverlichting en raamtint",
 "In the Car Editor Studio, under Lights: a colour for each side, a tint for each window.": "In de Car Editor Studio, onder Lichten: een kleur voor elke kant, een tint voor elke ruit.",
 "Rim colours": "Velgkleuren",
-"A rim has up to three colours. Which part wears which one depends on the rim, so try Rim 1 first.": "Een velg heeft tot drie kleuren. Welk deel welke kleur krijgt, hangt van de velg af, dus probeer eerst Velg 1.",
 "Rim 1": "Velg 1",
 "Rim 2": "Velg 2",
 "Rim 3": "Velg 3",
@@ -13717,5 +13716,6 @@
 "Keep Police spec off for it: a player had no music with it on.": "Laat “Politiespec” daarvoor uit: een speler had geen muziek met die aan.",
 "No music in a police car": "Geen muziek in een politieauto",
 "Under Your garages, turn on Experimental, press Change this car and switch on Music on the car radio.": "Zet onder “Je garages” “Experimenteel” aan, druk op “Deze auto wijzigen” en zet “Muziek op de autoradio” aan.",
-"GarlicSaves also has one free limit for a whole network, so another player at home or on the same VPN can use it up.": "GarlicSaves heeft ook één gratis limiet voor een heel netwerk, dus een andere speler thuis of op dezelfde VPN kan die opmaken."
+"GarlicSaves also has one free limit for a whole network, so another player at home or on the same VPN can use it up.": "GarlicSaves heeft ook één gratis limiet voor een heel netwerk, dus een andere speler thuis of op dezelfde VPN kan die opmaken.",
+"Rim 1, 2 and 3 are the three colours of one rim, not three wheels. All four wheels get them. Which part of the rim wears which colour depends on the rim, so try Rim 1 first.": "Velg 1, 2 en 3 zijn de drie kleuren van één velg, niet drie wielen. Alle vier wielen krijgen ze. Welk deel van de velg welke kleur krijgt, hangt van de velg af, dus probeer eerst Velg 1."
 }

@@ -12026,7 +12026,6 @@
 "Underglow and window tint": "Luci sottoscocca e vetri oscurati",
 "In the Car Editor Studio, under Lights: a colour for each side, a tint for each window.": "Nel Car Editor Studio, sotto Luci: un colore per ogni lato, una tinta per ogni vetro.",
 "Rim colours": "Colori dei cerchi",
-"A rim has up to three colours. Which part wears which one depends on the rim, so try Rim 1 first.": "Un cerchio ha fino a tre colori. Quale parte prende quale dipende dal cerchio, quindi prova prima Cerchio 1.",
 "Rim 1": "Cerchio 1",
 "Rim 2": "Cerchio 2",
 "Rim 3": "Cerchio 3",
@@ -13717,5 +13716,6 @@
 "Keep Police spec off for it: a player had no music with it on.": "Per questo lascia «Specifica della polizia» disattivata: un giocatore con quella attiva non aveva musica.",
 "No music in a police car": "Niente musica in un’auto della polizia",
 "Under Your garages, turn on Experimental, press Change this car and switch on Music on the car radio.": "In «I tuoi garage» attiva «Sperimentale», premi «Cambia quest’auto» e attiva «Musica dall’autoradio».",
-"GarlicSaves also has one free limit for a whole network, so another player at home or on the same VPN can use it up.": "GarlicSaves ha anche un limite gratuito per un’intera rete, quindi un altro giocatore in casa o sulla stessa VPN può esaurirlo."
+"GarlicSaves also has one free limit for a whole network, so another player at home or on the same VPN can use it up.": "GarlicSaves ha anche un limite gratuito per un’intera rete, quindi un altro giocatore in casa o sulla stessa VPN può esaurirlo.",
+"Rim 1, 2 and 3 are the three colours of one rim, not three wheels. All four wheels get them. Which part of the rim wears which colour depends on the rim, so try Rim 1 first.": "Cerchio 1, 2 e 3 sono i tre colori di un solo cerchio, non tre ruote. Li prendono tutte e quattro le ruote. Quale parte del cerchio prende quale colore dipende dal cerchio, quindi prova prima Cerchio 1."
 }

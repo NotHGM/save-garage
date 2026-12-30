@@ -12026,7 +12026,6 @@
 "Underglow and window tint": "الإضاءة السفلية وتظليل النوافذ",
 "In the Car Editor Studio, under Lights: a colour for each side, a tint for each window.": "في Car Editor Studio تحت الأضواء: لون لكل جانب، وتظليل لكل نافذة.",
 "Rim colours": "ألوان الجنوط",
-"A rim has up to three colours. Which part wears which one depends on the rim, so try Rim 1 first.": "للجنط حتى ثلاثة ألوان. أي جزء يأخذ أي لون يعتمد على الجنط نفسه، لذا جرّب الجنط 1 أولًا.",
 "Rim 1": "الجنط 1",
 "Rim 2": "الجنط 2",
 "Rim 3": "الجنط 3",
@@ -13717,5 +13716,6 @@
 "Keep Police spec off for it: a player had no music with it on.": "اترك «مواصفات الشرطة» متوقفة من أجل ذلك: أحد اللاعبين لم يسمع موسيقى عندما كانت مفعّلة.",
 "No music in a police car": "لا موسيقى في سيارة الشرطة",
 "Under Your garages, turn on Experimental, press Change this car and switch on Music on the car radio.": "ضمن «مرائبك» شغّل «تجريبي»، ثم اضغط «غيّر هذه السيارة» وشغّل «موسيقى في راديو السيارة».",
-"GarlicSaves also has one free limit for a whole network, so another player at home or on the same VPN can use it up.": "لدى GarlicSaves أيضًا حد مجاني واحد للشبكة كلها، لذا قد يستهلكه لاعب آخر في منزلك أو على نفس الـ VPN."
+"GarlicSaves also has one free limit for a whole network, so another player at home or on the same VPN can use it up.": "لدى GarlicSaves أيضًا حد مجاني واحد للشبكة كلها، لذا قد يستهلكه لاعب آخر في منزلك أو على نفس الـ VPN.",
+"Rim 1, 2 and 3 are the three colours of one rim, not three wheels. All four wheels get them. Which part of the rim wears which colour depends on the rim, so try Rim 1 first.": "الجنط 1 و2 و3 هي الألوان الثلاثة لجنط واحد، وليست ثلاث عجلات. تأخذها العجلات الأربع كلها. أي جزء من الجنط يأخذ أي لون يعتمد على الجنط نفسه، لذا جرّب الجنط 1 أولًا."
 }

@@ -12026,7 +12026,6 @@
 "Underglow and window tint": "언더글로와 윈도 틴트",
 "In the Car Editor Studio, under Lights: a colour for each side, a tint for each window.": "Car Editor Studio의 조명에서 면마다 색을, 창문마다 틴트를 고릅니다.",
 "Rim colours": "림 색",
-"A rim has up to three colours. Which part wears which one depends on the rim, so try Rim 1 first.": "림에는 색이 최대 세 개 있습니다. 어느 부분에 어떤 색이 들어가는지는 림마다 다르니 림 1부터 시도해 보세요.",
 "Rim 1": "림 1",
 "Rim 2": "림 2",
 "Rim 3": "림 3",
@@ -13717,5 +13716,6 @@
 "Keep Police spec off for it: a player had no music with it on.": "이를 위해 \"경찰 사양\"은 꺼 두세요. 켜 둔 한 플레이어는 음악이 나오지 않았습니다.",
 "No music in a police car": "경찰차에서 음악이 안 나옴",
 "Under Your garages, turn on Experimental, press Change this car and switch on Music on the car radio.": "\"내 차고\"에서 \"실험적\"을(를) 켜고 \"이 차 바꾸기\"을(를) 누른 다음 \"자동차 라디오에서 음악 재생\"을(를) 켜세요.",
-"GarlicSaves also has one free limit for a whole network, so another player at home or on the same VPN can use it up.": "GarlicSaves에는 네트워크 전체가 함께 쓰는 무료 한도도 있어서, 집에 있는 다른 플레이어나 같은 VPN의 플레이어가 다 써 버릴 수 있습니다."
+"GarlicSaves also has one free limit for a whole network, so another player at home or on the same VPN can use it up.": "GarlicSaves에는 네트워크 전체가 함께 쓰는 무료 한도도 있어서, 집에 있는 다른 플레이어나 같은 VPN의 플레이어가 다 써 버릴 수 있습니다.",
+"Rim 1, 2 and 3 are the three colours of one rim, not three wheels. All four wheels get them. Which part of the rim wears which colour depends on the rim, so try Rim 1 first.": "림 1, 2, 3은 바퀴 세 개가 아니라 림 하나의 세 가지 색입니다. 네 바퀴 모두에 적용됩니다. 림의 어느 부분에 어떤 색이 들어가는지는 림마다 다르니 림 1부터 시도해 보세요."
 }

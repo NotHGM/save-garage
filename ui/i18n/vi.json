@@ -12026,7 +12026,6 @@
 "Underglow and window tint": "Đèn gầm xe và màu cửa sổ",
 "In the Car Editor Studio, under Lights: a colour for each side, a tint for each window.": "Trong Car Editor Studio, mục Đèn: một màu cho mỗi phía, một màu kính cho mỗi cửa sổ.",
 "Rim colours": "Màu vành xe",
-"A rim has up to three colours. Which part wears which one depends on the rim, so try Rim 1 first.": "Một vành xe có tối đa ba màu. Phần nào mang màu nào tùy vào vành, nên hãy thử Vành 1 trước.",
 "Rim 1": "Vành 1",
 "Rim 2": "Vành 2",
 "Rim 3": "Vành 3",
@@ -13717,5 +13716,6 @@
 "Keep Police spec off for it: a player had no music with it on.": "Hãy để “Cấu hình cảnh sát” tắt: một người chơi bật nó thì không có nhạc.",
 "No music in a police car": "Xe cảnh sát không có nhạc",
 "Under Your garages, turn on Experimental, press Change this car and switch on Music on the car radio.": "Trong “Nhà để xe của bạn”, bật “Thử nghiệm”, nhấn “Đổi chiếc xe này” rồi bật “Nhạc trên radio xe”.",
-"GarlicSaves also has one free limit for a whole network, so another player at home or on the same VPN can use it up.": "GarlicSaves cũng có một giới hạn miễn phí chung cho cả mạng, nên người chơi khác trong nhà hoặc dùng cùng VPN có thể dùng hết."
+"GarlicSaves also has one free limit for a whole network, so another player at home or on the same VPN can use it up.": "GarlicSaves cũng có một giới hạn miễn phí chung cho cả mạng, nên người chơi khác trong nhà hoặc dùng cùng VPN có thể dùng hết.",
+"Rim 1, 2 and 3 are the three colours of one rim, not three wheels. All four wheels get them. Which part of the rim wears which colour depends on the rim, so try Rim 1 first.": "Vành 1, 2 và 3 là ba màu của cùng một vành, không phải ba bánh xe. Cả bốn bánh đều nhận các màu này. Phần nào của vành mang màu nào tùy vào vành, nên hãy thử Vành 1 trước."
 }

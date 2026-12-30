@@ -12029,7 +12029,6 @@
 "Underglow and window tint": "底盘灯和车窗膜",
 "In the Car Editor Studio, under Lights: a colour for each side, a tint for each window.": "在 Car Editor Studio 的“灯光”中：每一侧一种颜色，每扇车窗一种膜。",
 "Rim colours": "轮毂颜色",
-"A rim has up to three colours. Which part wears which one depends on the rim, so try Rim 1 first.": "一个轮毂最多有三种颜色。哪个部分用哪种颜色取决于轮毂，所以先试轮毂 1。",
 "Rim 1": "轮毂 1",
 "Rim 2": "轮毂 2",
 "Rim 3": "轮毂 3",
@@ -13720,5 +13719,6 @@
 "Keep Police spec off for it: a player had no music with it on.": "为此请保持“警用规格”关闭：有玩家开启后没有音乐。",
 "No music in a police car": "警车里没有音乐",
 "Under Your garages, turn on Experimental, press Change this car and switch on Music on the car radio.": "在“你的车库”里开启“实验性”，点击“更改这辆车”，然后开启“车载收音机播放音乐”。",
-"GarlicSaves also has one free limit for a whole network, so another player at home or on the same VPN can use it up.": "GarlicSaves 对整个网络还有一个共用的免费额度，所以家里或同一个 VPN 上的其他玩家也可能把它用完。"
+"GarlicSaves also has one free limit for a whole network, so another player at home or on the same VPN can use it up.": "GarlicSaves 对整个网络还有一个共用的免费额度，所以家里或同一个 VPN 上的其他玩家也可能把它用完。",
+"Rim 1, 2 and 3 are the three colours of one rim, not three wheels. All four wheels get them. Which part of the rim wears which colour depends on the rim, so try Rim 1 first.": "轮毂 1、2、3 是同一个轮毂的三种颜色，不是三个车轮。四个车轮都会用上。轮毂的哪个部分用哪种颜色取决于轮毂，所以先试轮毂 1。"
 }

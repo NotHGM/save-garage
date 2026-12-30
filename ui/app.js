@@ -25864,7 +25864,7 @@
         const hidNote = g => g === ST_HID ? ` <span class="st-only">${esc(T('Experimental'))}</span></h4><p class="st-note">${esc(T('Lists the game keeps out of its own tuning menus, as its data names them. What a pick does in the game is not tested: keep a backup.'))}</p><h4 hidden>` : '';
         const by2 = new Map();
         for (const [g, xs] of by) { const h = g === ST_HID ? g : stChHead(g); if (!by2.has(h)) by2.set(h, [g, []]); by2.get(h)[1].push(...xs); }
-        return [...by2.values()].sort((a, b) => (rank(a[0]) - rank(b[0])) || stChHead(a[0]).localeCompare(stChHead(b[0]))).map(([g, xs]) => `<h4 class="st-gh">${esc(stChHead(g))} <span class="st-only">${nf.format(xs.length)}</span>${exp(g)}${hidNote(g)}</h4>${[...xs].sort((a, b) => String(a.label).localeCompare(String(b.label), undefined, {numeric: true})).map(x => (x.dec ? stDecRow(s, car, CH, X) : chRow(x))).join('')}`).join('');
+        return [...by2.values()].sort((a, b) => (rank(a[0]) - rank(b[0])) || stChHead(a[0]).localeCompare(stChHead(b[0]))).map(([g, xs]) => `<h4 class="st-gh">${esc(stChHead(g))} <span class="st-only">${nf.format(xs.length)}</span>${exp(g)}${hidNote(g)}</h4>${xs.some(x => /^Wheel Rim \d/i.test(x.c?.label || '')) ? `<p class="st-note">${esc(T(ST_RIM_SAY))}</p>` : ''}${[...xs].sort((a, b) => String(a.label).localeCompare(String(b.label), undefined, {numeric: true})).map(x => (x.dec ? stDecRow(s, car, CH, X) : chRow(x))).join('')}`).join('');
       })() : (ST_GROUPS_HQ[k] || []).map(([g, h]) => {
         const sls = (byCat[k] || []).filter(([x]) => x === g).map(([, sl]) => sl);
         return sls.length ? `<h4 class="st-gh">${esc(T(h))}</h4>${sls.map(row).join('')}` : '';
@@ -26815,7 +26815,9 @@
   const ST_PAINT_GRP = ['Body paint', 'The paint as the save keeps it: every layer has a colour, a finish and a highlight colour, which is what a metallic paint reflects and what a pearl turns to at a glancing angle. Picking a colour also picks the highlight of the same name, the way the game pairs them; pick another highlight after it for a two-tone pearl.',
     ST_PAINT_LAY.flatMap(([l, n]) => ST_PAINT_ROW.map(([r, t]) => ['p' + l + r, `${n} ${t}`, n, t]))];
   const ST_RIM_LAY = [['1', 'Rim 1'], ['2', 'Rim 2'], ['3', 'Rim 3']];
-  const ST_RIM_GRP = ['Rim colours', 'A rim has up to three colours. Which part wears which one depends on the rim, so try Rim 1 first.',
+  // nkhowell93 on Discord (30 Dec 2026): "where is rim/tire 4? why is there only 3 options". Rim 1 to 3 read like wheels
+  const ST_RIM_SAY = 'Rim 1, 2 and 3 are the three colours of one rim, not three wheels. All four wheels get them. Which part of the rim wears which colour depends on the rim, so try Rim 1 first.';
+  const ST_RIM_GRP = ['Rim colours', ST_RIM_SAY,
     ST_RIM_LAY.flatMap(([l, n]) => ST_PAINT_ROW.map(([r, t]) => ['r' + l + r, `${n} ${t}`, n, t]))];
   // 1.70.0 (messwavei, a French screenshot): the finishes and door options in the player's language. Their names are put
   // together ("Pearl shift 0.25, large flake", "Coated metal, rough, second pattern · 1 (2)"), so each part is looked

@@ -12026,7 +12026,6 @@
 "Underglow and window tint": "Luzes embaixo do carro e película dos vidros",
 "In the Car Editor Studio, under Lights: a colour for each side, a tint for each window.": "No Car Editor Studio, em Luzes: uma cor para cada lado, uma película para cada vidro.",
 "Rim colours": "Cores das rodas",
-"A rim has up to three colours. Which part wears which one depends on the rim, so try Rim 1 first.": "Uma roda tem até três cores. Qual parte usa qual depende da roda, então teste primeiro a Roda 1.",
 "Rim 1": "Roda 1",
 "Rim 2": "Roda 2",
 "Rim 3": "Roda 3",
@@ -13717,5 +13716,6 @@
 "Keep Police spec off for it: a player had no music with it on.": "Deixe “Especificação policial” desligada para isso: um jogador ficou sem música com ela ligada.",
 "No music in a police car": "Sem música em um carro de polícia",
 "Under Your garages, turn on Experimental, press Change this car and switch on Music on the car radio.": "Em “Suas garagens”, ligue “Experimental”, pressione “Mudar este carro” e ligue “Música no rádio do carro”.",
-"GarlicSaves also has one free limit for a whole network, so another player at home or on the same VPN can use it up.": "O GarlicSaves também tem um limite gratuito para uma rede inteira, então outro jogador em casa ou na mesma VPN pode gastá-lo."
+"GarlicSaves also has one free limit for a whole network, so another player at home or on the same VPN can use it up.": "O GarlicSaves também tem um limite gratuito para uma rede inteira, então outro jogador em casa ou na mesma VPN pode gastá-lo.",
+"Rim 1, 2 and 3 are the three colours of one rim, not three wheels. All four wheels get them. Which part of the rim wears which colour depends on the rim, so try Rim 1 first.": "Roda 1, 2 e 3 são as três cores de uma mesma roda, não três rodas. As quatro rodas recebem essas cores. Qual parte da roda usa qual cor depende da roda, então teste primeiro a Roda 1."
 }

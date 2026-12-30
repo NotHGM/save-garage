@@ -12026,7 +12026,6 @@
 "Underglow and window tint": "Luces bajo el coche y tintado de lunas",
 "In the Car Editor Studio, under Lights: a colour for each side, a tint for each window.": "En el Car Editor Studio, en Luces: un color para cada lado, un tintado para cada luna.",
 "Rim colours": "Colores de las llantas",
-"A rim has up to three colours. Which part wears which one depends on the rim, so try Rim 1 first.": "Una llanta tiene hasta tres colores. Qué parte lleva cada uno depende de la llanta, así que prueba primero Llanta 1.",
 "Rim 1": "Llanta 1",
 "Rim 2": "Llanta 2",
 "Rim 3": "Llanta 3",
@@ -13717,5 +13716,6 @@
 "Keep Police spec off for it: a player had no music with it on.": "Deja «Especificación policial» desactivada: un jugador no tenía música con ella activada.",
 "No music in a police car": "Sin música en un coche de policía",
 "Under Your garages, turn on Experimental, press Change this car and switch on Music on the car radio.": "En «Tus garajes», activa «Experimental», pulsa «Cambiar este coche» y activa «Música en la radio del coche».",
-"GarlicSaves also has one free limit for a whole network, so another player at home or on the same VPN can use it up.": "GarlicSaves también tiene un límite gratuito para toda una red, así que otro jugador en tu casa o en la misma VPN puede agotarlo."
+"GarlicSaves also has one free limit for a whole network, so another player at home or on the same VPN can use it up.": "GarlicSaves también tiene un límite gratuito para toda una red, así que otro jugador en tu casa o en la misma VPN puede agotarlo.",
+"Rim 1, 2 and 3 are the three colours of one rim, not three wheels. All four wheels get them. Which part of the rim wears which colour depends on the rim, so try Rim 1 first.": "Llanta 1, 2 y 3 son los tres colores de una misma llanta, no tres ruedas. Las cuatro ruedas los llevan. Qué parte de la llanta lleva cada color depende de la llanta, así que prueba primero Llanta 1."
 }
