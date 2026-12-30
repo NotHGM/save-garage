@@ -76,8 +76,8 @@ class Page(unittest.TestCase):
         src = JS[i:JS.index('      const body = mainItems.length', i)]
         for car, want in ((None, True), ({'key': 'x'}, False)):
             got = self.run_js("const T = x => x, esc = x => x, ic = () => '', exp = true, qWords = [], main = {kind: 'garage'};"
-                              "const grp = {main, parkLists: [[{ambient: true}, [{car: %s}]]]};\n%s\nconsole.log(JSON.stringify(lists(main, [{car: {}}], ['car'])))"
-                              % (json.dumps(car), src))
+                              "const grp = {main, parkLists: [[{ambient: true}, [{car: %s, open: %s}]]]};\n%s\nconsole.log(JSON.stringify(lists(main, [{car: {}}], ['car'])))"
+                              % (json.dumps(car), json.dumps(car is None), src))
             self.assertIn('This garage is full.', got)
             self.assertEqual('Or use one of its free parking spots below.' in got, want)
 

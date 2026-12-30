@@ -12617,5 +12617,19 @@
 "This isn’t tested on PS5 and Xbox yet.": "Bu henüz PS5 ve Xbox’ta test edilmedi.",
 "There are ramps at these places already.": "Bu yerlerde zaten rampa var.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, yalnızca “GarlicSaves’e yedekle” düğmesine basarsanız:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "o indirmenin özgün, kilitli kayıtları. Bu kopya, yedek olarak GarlicSaves hesabınızda kalır."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "o indirmenin özgün, kilitli kayıtları. Bu kopya, yedek olarak GarlicSaves hesabınızda kalır.",
+"Takes every car": "Her arabayı alır",
+"No standouts": "Öne çıkan araç almaz",
+"Takes every car: ordinary and police cars, standouts and game configurations. No standouts: ordinary and police cars only.": "Her arabayı alır: sıradan ve polis arabaları, öne çıkan araçlar ve oyun yapılandırmaları. Öne çıkan araç almaz: yalnızca sıradan ve polis arabaları.",
+"This garage takes ordinary and police cars. Standouts and game configurations go only in a standard garage.": "Bu garaj sıradan ve polis arabalarını alır. Öne çıkan araçlar ve oyun yapılandırmaları yalnızca standart bir garaja konabilir.",
+"Parking outside takes ordinary and police cars, only with Experimental on. Standouts and game configurations go only inside a standard garage.": "Dışarıdaki otopark, yalnızca Deneysel açıkken sıradan ve polis arabalarını alır. Öne çıkan araçlar ve oyun yapılandırmaları yalnızca standart bir garaja konabilir.",
+"This garage is given in this edit. It takes standouts and game configurations once it is in the save: send the save to your console, then download it again.": "Bu garaj bu düzenlemede veriliyor. Kayda girdikten sonra öne çıkan araç ve oyun yapılandırması alır: kaydı konsoluna gönder, sonra yeniden indir.",
+"{0} is in {1}, which doesn’t take standouts or game configurations.": "{0}, {1} içinde ve orası öne çıkan araç ya da oyun yapılandırması almaz.",
+"Replace it with an ordinary or police car, or pick a car in a standard garage instead.": "Onu sıradan bir arabayla veya polis arabasıyla değiştir ya da standart bir garajdaki bir arabayı seç.",
+"This garage takes ordinary and police cars, standouts and game configurations.": "Bu garaj sıradan ve polis arabalarını, öne çıkan araçları ve oyun yapılandırmalarını alır.",
+"Standard garage": "Standart garaj",
+"What is a standout?": "Öne çıkan araç (Standout) nedir?",
+"A standout is a special version the game makes of an ordinary car, with its own name, paint, parts and wheels: the Red Hot Hustler is a standout of the ’32 Hustler. Game configurations are the game’s other ready-made versions of a car.": "Öne çıkan araç, oyunun sıradan bir arabadan yaptığı özel bir sürümdür; kendi adı, boyası, parçaları ve jantları vardır: Red Hot Hustler, ’32 Hustler’ın öne çıkan sürümüdür. Oyun yapılandırmaları, bir arabanın oyundaki diğer hazır sürümleridir.",
+"This is what Save Garage can put there. The game may have limits of its own, such as the size of a car, that aren’t known yet.": "Save Garage oraya bunları koyabilir. Oyunun, arabanın boyutu gibi henüz bilinmeyen kendi sınırları olabilir.",
+"On one player’s PS5, a pickup moved into this garage was gone after loading. The game may not take large vehicles here.": "Bir oyuncunun PS5’inde bu garaja taşınan bir pikap, yüklemeden sonra kaybolmuştu. Oyun burada büyük araçları kabul etmiyor olabilir."
 }

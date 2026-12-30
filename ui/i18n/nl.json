@@ -12617,5 +12617,19 @@
 "This isn’t tested on PS5 and Xbox yet.": "Op PS5 en Xbox is dit nog niet getest.",
 "There are ramps at these places already.": "Op deze plekken staan al hellingen.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, alleen als je op ‘Back-up maken op GarlicSaves’ klikt:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "de originele, vergrendelde savegames van die download. Deze kopie blijft als back-up in je GarlicSaves-account staan."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "de originele, vergrendelde savegames van die download. Deze kopie blijft als back-up in je GarlicSaves-account staan.",
+"Takes every car": "Voor elke auto",
+"No standouts": "Geen standout-voertuigen",
+"Takes every car: ordinary and police cars, standouts and game configurations. No standouts: ordinary and police cars only.": "Voor elke auto: gewone auto’s, politieauto’s, standout-voertuigen en spelconfiguraties. Geen standout-voertuigen: alleen gewone auto’s en politieauto’s.",
+"This garage takes ordinary and police cars. Standouts and game configurations go only in a standard garage.": "In deze garage passen gewone auto’s en politieauto’s. Standout-voertuigen en spelconfiguraties kunnen alleen in een gewone garage.",
+"Parking outside takes ordinary and police cars, only with Experimental on. Standouts and game configurations go only inside a standard garage.": "Op de parkeerplaats buiten passen gewone auto’s en politieauto’s, alleen met Experimenteel aan. Standout-voertuigen en spelconfiguraties kunnen alleen in een gewone garage.",
+"This garage is given in this edit. It takes standouts and game configurations once it is in the save: send the save to your console, then download it again.": "Deze garage wordt in deze bewerking gegeven. Standout-voertuigen en spelconfiguraties kunnen erin zodra hij in de save staat: stuur de save naar je console en download hem daarna opnieuw.",
+"{0} is in {1}, which doesn’t take standouts or game configurations.": "{0} staat in {1}. Daar kunnen geen standout-voertuigen of spelconfiguraties in.",
+"Replace it with an ordinary or police car, or pick a car in a standard garage instead.": "Vervang hem door een gewone auto of politieauto, of kies een auto die in een gewone garage staat.",
+"This garage takes ordinary and police cars, standouts and game configurations.": "In deze garage passen gewone auto’s, politieauto’s, standout-voertuigen en spelconfiguraties.",
+"Standard garage": "Gewone garage",
+"What is a standout?": "Wat is een standout-voertuig?",
+"A standout is a special version the game makes of an ordinary car, with its own name, paint, parts and wheels: the Red Hot Hustler is a standout of the ’32 Hustler. Game configurations are the game’s other ready-made versions of a car.": "Een standout-voertuig is een speciale versie die het spel van een gewone auto maakt, met een eigen naam, lak, onderdelen en velgen: de Red Hot Hustler is een standout van de ’32 Hustler. Spelconfiguraties zijn de andere kant-en-klare versies van een auto in het spel.",
+"This is what Save Garage can put there. The game may have limits of its own, such as the size of a car, that aren’t known yet.": "Dit kan Save Garage daar neerzetten. Het spel kan eigen grenzen hebben, zoals de grootte van een auto, die nog niet bekend zijn.",
+"On one player’s PS5, a pickup moved into this garage was gone after loading. The game may not take large vehicles here.": "Op de PS5 van een speler was een pick-up die naar deze garage was verplaatst na het laden weg. Misschien staat het spel hier geen grote voertuigen toe."
 }
