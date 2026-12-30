@@ -492,7 +492,7 @@ WHERE IT WRITES (PlayerAppearance 9653b39d, the character's entry, like storyhai
   other ways back (an earlier download, the Barber, the body sliders).
 
 WHAT IT CHANGES ({'experimental': True, 'lucia': {'preset': id, 'parts': ['face', 'hair', 'body', 'outfit'],
-                  'omitMarks': True (1.70.0: the look without its skin overlays, skin_marks),
+                  'omitMarks': True or False (1.70.0: the look without its skin overlays; left away: marks_out),
                   'omitTattoos': True (1.71.0: a look of TATTOO_BOX without the tattoos it brings),
                   'omitMakeup': True (1.71.0: the look without its make-up, look_makeup),
                   'ownSkin': True (any look that brings another character's skin, own_skin_strips: 1.60.0 for an
@@ -1208,10 +1208,18 @@ def skin_marks(p):
     """The skin overlays a look's face brings (freckles, shading, scars of that character's own skin). 1.70.0: on the
     player's skin they can turn it red. Bailey's did on a PS5 (SKIN_FIX), a face with two of them did for
     sir_galahad172, and Raul, who has two, comes up burnt for ridiona and seven5178 (Discord). 'omitMarks' with a preset
-    leaves them out, off by default: which of the other looks need it nobody has shown. 1.71.0: Valentina has the box
-    too. 1.70.0 moved her two overlays inside the entries the game draws (past them
-    before), and players who had her clean with 1.69.1 saw her bronze after it (GitHub #926, havenzs, whorish)."""
+    leaves them out. 1.71.0: they stay out by default (marks_out), for Vicki and Valentina too, whose two overlays 1.70.0
+    moved inside the entries the game draws (past them before): players who had both clean with 1.69.1 saw them bronze
+    after it (GitHub #926, havenzs, whorish, dari.anis). On the PC version Vicki with her marks and her own skin tone
+    drawn was burnt, Valentina without the marks wasn't (29 Dec 2026). The game draws a kit for everybody who wears it
+    once it has its entry: Niko, who wears 8989f992 without one, was burnt in a save with Valentina's and clean without."""
     return [k for k, _ in p.get('face') or [] if ROLES.get(k) == 'overlay']
+
+
+def marks_out(p):
+    """Whether a pick that says nothing about 'omitMarks' leaves the look's skin marks out: all but the players' own faces
+    of the story (their scars are why somebody picks them) and a look written whole."""
+    return bool(skin_marks(p)) and p.get('src') not in ('own', 'story') and not p.get('whole') and not p.get('rawworn')
 
 
 def without_marks(p):
@@ -1245,11 +1253,11 @@ def without_makeup(p):
 
 
 def marks_entry(p):
-    """read()'s 'marks': how many skin marks the box would leave out; none for a look proven on a console or written whole.
-    'makeup': the same for its make-up (1.71.0), for a proven look too."""
-    n = 0 if (proven(p) and p['id'] != 'valentina') or p.get('whole') or p.get('rawworn') else len(skin_marks(p))
+    """read()'s 'marks': how many skin marks the box leaves out; none for a look written whole. 'marksOut': the box is ticked
+    from the start (marks_out). 'makeup': the same for its make-up (1.71.0), off by default."""
+    n = 0 if p.get('whole') or p.get('rawworn') else len(skin_marks(p))
     m = len(look_makeup(p))
-    return {**({'marks': n} if n else {}), **({'makeup': m} if m else {}), **({'tattooBox': True} if (p.get('who'), p['id']) in TATTOO_BOX else {})}
+    return {**({'marks': n} if n else {}), **({'marksOut': True} if marks_out(p) else {}), **({'makeup': m} if m else {}), **({'tattooBox': True} if (p.get('who'), p['id']) in TATTOO_BOX else {})}
 
 
 def own_skin(p):
@@ -2149,7 +2157,8 @@ def _choice(who, c):
                                           for g in ('face', 'hair', 'body', 'worn')}}
     if c.get('omitMakeup') and look_makeup(p):   # 1.71.0: from every group, like the tattoos; nothing to leave out, nothing done
         p = without_makeup(p)
-    if c.get('omitMarks') and 'face' in parts and skin_marks(p) and not p.get('whole'):   # 1.70.0: nothing to leave out, nothing done
+    # 1.70.0: nothing to leave out, nothing done; 1.71.0: out unless the pick says False
+    if c.get('omitMarks', marks_out(p)) and 'face' in parts and skin_marks(p) and not p.get('whole'):
         p = without_marks(p)
     if c.get('addPieces'):            # 1.62.0 (nikoraid): a recipe look's other pieces too, for a look with them only
         if not recipe_of(p) or (who, pid) not in RECIPE_PIECES:
@@ -4052,7 +4061,7 @@ def _apply_from(b, choice):
             # 1.70.0 (GitHub #771: a line at the neck): with the player's own skin kept, the other look's face leaves its
             # skin tone out too. Before, it still came with the face, over the body the box had kept the own skin on.
             skin = {'ownSkin': True} if c.get('ownSkin') is True and own_skin_strips(q) else {}
-            marks = {'omitMarks': True} if g == 'face' and c.get('omitMarks') is True else {}
+            marks = {'omitMarks': c['omitMarks']} if g == 'face' and 'omitMarks' in c else {}
             more[g][w] = {'preset': pid, 'parts': [g], **skin, **marks, **({'hashes': c['hashes']} if 'hashes' in c else {})}
         first[w] = {k: v for k, v in c.items() if k not in (*FROM.values(), 'custom', 'bare')}
         # the box for the second look's skin alone: the first look has none to leave out, so nothing is asked of it

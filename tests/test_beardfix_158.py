@@ -18,6 +18,7 @@ import zipfile
 
 import synth  # noqa: F401  (puts engine on sys.path)
 import charlooks as L
+from withmarks import setUpModule, tearDownModule  # noqa: E402,F401  (1.71.0: the looks with their marks)
 import money
 import test_mandysave_157 as MS
 import test_outfits as T

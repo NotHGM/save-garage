@@ -12016,8 +12016,6 @@
 "Takes the place of:": "Заменяет:",
 "The new car’s parts can be changed after you send this save back and download it again.": "Детали новой машины можно изменить после того, как ты отправишь это сохранение обратно и скачаешь его снова.",
 "One PS5 player also reports that the character you aren’t playing only follows you around inside the homes, and that the love scenes there don’t start.": "Один игрок на PS5 также сообщает, что персонаж, за которого ты не играешь, в домах просто ходит за тобой, а любовные сцены там не начинаются.",
-"Leave out the skin marks (experimental)": "Убрать отметины на коже (экспериментально)",
-"Tick this if the skin looks sunburnt in the game. This face brings skin marks of its own, such as freckles, scars or shading, and on another skin they can turn it red. It fixed Bailey on a PS5. For this look it isn’t tested.": "Включи это, если в игре кожа выглядит обгоревшей на солнце. У этого лица есть свои отметины на коже, например веснушки, шрамы или тени, и на другой коже они могут стать красными. С Bailey это помогло на PS5. Для этого образа не проверено.",
 "A look from NPC swap is sunburnt in the game": "Образ из раздела «Замена на NPC» в игре выглядит обгоревшим",
 "Take the restored homes out again": "Снова убрать восстановленные дома",
 "Closes Jason’s house, the Starlet Motel, the Bayside Apartment and the Y Hotel, and opens the Chapter 5 step again: the way the game leaves a save after the story. Your cars, money and everything else stay.": "Закрывает дом Jason, Starlet Motel, Bayside Apartment и Y Hotel и снова открывает шаг главы 5: так игра оставляет сохранение после сюжета. Твои машины, деньги и всё остальное остаются.",
@@ -12029,7 +12027,6 @@
 "In the game, load another save, then the edited one again, two or three times. It can be needed after each start of the game.": "В игре загрузи другое сохранение, затем снова изменённое, два или три раза. Это может понадобиться после каждого запуска игры.",
 "Duplicate a car": "Дублировать машину",
 "Press Share on the car, then Duplicate, and pick a free spot.": "Нажми «Поделиться» у машины, затем «Дублировать» и выбери свободное место.",
-"Pick the look again and tick Keep Jason’s own skin (or Lucia’s). Two players say it fixed Raul. To keep the skin of the look, try Leave out the skin marks instead.": "Выбери образ ещё раз и включи «Оставить кожу Jason» (или Lucia). Два игрока говорят, что это исправило Raul. Чтобы сохранить кожу образа, попробуй вместо этого «Убрать отметины на коже».",
 "These change the 3D preview only; they are not saved. To save a tint, open a car of your garages in the Car Editor Studio: Lights has the game’s own window tints, the windscreen’s too.": "Это меняет только 3D-просмотр и не сохраняется. Чтобы сохранить тонировку, открой машину из своих гаражей в Car Editor Studio: в разделе «Свет» есть тонировка самой игры, в том числе для лобового стекла.",
 "This 3D view shows one tint on all the glass, the front windows’. It doesn’t show the underglow or the indicator tints.": "Этот 3D-просмотр показывает на всех стёклах одну тонировку, передних боковых. Подсветку днища и тонировку поворотников он не показывает.",
 "Underglow and window tint": "Подсветка днища и тонировка стёкол",
@@ -13617,5 +13614,10 @@
 "Or connect both to your phone’s hotspot.": "Или подключи оба устройства к точке доступа на телефоне.",
 "Then find your PS5 again on the Connect step, because its address can change.": "Затем снова найди PS5 на шаге «Подключить», потому что её адрес может измениться.",
 "This computer": "Этот компьютер",
-"This computer can reach the PS5, but the PS5 usually can’t reach this computer. Pairing and sending back often fail that way, even with the firewall off.": "Этот компьютер может подключиться к PS5, а PS5 к нему обычно не может. Так сопряжение и отправка обратно часто не удаются, даже с выключенным брандмауэром."
+"This computer can reach the PS5, but the PS5 usually can’t reach this computer. Pairing and sending back often fail that way, even with the firewall off.": "Этот компьютер может подключиться к PS5, а PS5 к нему обычно не может. Так сопряжение и отправка обратно часто не удаются, даже с выключенным брандмауэром.",
+"Leave out the skin marks": "Убрать отметины на коже",
+"This face brings skin marks of its own, such as freckles, scars or shading.": "У этого лица есть свои отметины на коже, например веснушки, шрамы или тени.",
+"In the game they often turn the whole skin red or bronze, so they stay out while this is ticked.": "В игре вся кожа из-за них часто становится красной или бронзовой, поэтому они убраны, пока стоит эта галочка.",
+"Put the look on again with Update this look and keep the box Leave out the skin marks ticked: these marks turned the skin red.": "Поставь образ ещё раз кнопкой «Обновить этот образ» и не снимай галочку «Убрать отметины на коже»: кожа покраснела из-за этих отметин.",
+"If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "Если кожа всё ещё красная, включи сохранение кожи Jason (или Lucia)."
 }

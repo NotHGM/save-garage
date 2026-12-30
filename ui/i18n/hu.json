@@ -12016,8 +12016,6 @@
 "Takes the place of:": "Ennek a helyére kerül:",
 "The new car’s parts can be changed after you send this save back and download it again.": "Az új autó alkatrészeit azután módosíthatod, hogy visszaküldted ezt a mentést, és újra letöltötted.",
 "One PS5 player also reports that the character you aren’t playing only follows you around inside the homes, and that the love scenes there don’t start.": "Egy PS5-ös játékos arról is beszámolt, hogy az a karakter, akivel éppen nem játszol, az otthonokban csak követ téged, és ott nem indulnak el a szerelmi jelenetek.",
-"Leave out the skin marks (experimental)": "Bőrnyomok kihagyása (kísérleti)",
-"Tick this if the skin looks sunburnt in the game. This face brings skin marks of its own, such as freckles, scars or shading, and on another skin they can turn it red. It fixed Bailey on a PS5. For this look it isn’t tested.": "Jelöld be, ha a bőr a játékban leégettnek tűnik. Ez az arc saját bőrnyomokat hoz magával, például szeplőket, hegeket vagy árnyékolást, és más bőrön ezek pirosra színezhetik. Baileynél PS5-ön ez segített. Ennél a külsőnél nincs tesztelve.",
 "A look from NPC swap is sunburnt in the game": "Egy NPC-cseréből származó külső leégett a játékban",
 "Take the restored homes out again": "Visszaállított otthonok ismételt kivétele",
 "Closes Jason’s house, the Starlet Motel, the Bayside Apartment and the Y Hotel, and opens the Chapter 5 step again: the way the game leaves a save after the story. Your cars, money and everything else stay.": "Bezárja Jason házát, a Starlet Motelt, a Bayside Apartmentet és a Y Hotelt, és újra megnyitja az 5. fejezet lépését: úgy, ahogy a játék a történet után hagyja a mentést. Az autóid, a pénzed és minden más megmarad.",
@@ -12029,7 +12027,6 @@
 "In the game, load another save, then the edited one again, two or three times. It can be needed after each start of the game.": "A játékban tölts be egy másik mentést, majd újra a szerkesztettet, kétszer-háromszor. A játék minden indítása után szükség lehet rá.",
 "Duplicate a car": "Autó megkettőzése",
 "Press Share on the car, then Duplicate, and pick a free spot.": "Nyomd meg az autónál a Megosztás, majd a Másolat készítése gombot, és válassz egy szabad helyet.",
-"Pick the look again and tick Keep Jason’s own skin (or Lucia’s). Two players say it fixed Raul. To keep the skin of the look, try Leave out the skin marks instead.": "Válaszd ki újra a külsőt, és jelöld be a Jason saját bőrének megtartása lehetőséget (vagy Luciáét). Két játékos szerint ez megoldotta Raulnál. Ha a külső bőrét szeretnéd megtartani, próbáld inkább a Bőrnyomok kihagyása lehetőséget.",
 "These change the 3D preview only; they are not saved. To save a tint, open a car of your garages in the Car Editor Studio: Lights has the game’s own window tints, the windscreen’s too.": "Ezek csak a 3D-előnézetet módosítják, nem kerülnek mentésre. Sötétítés mentéséhez nyisd meg a garázsaid egyik autóját a Car Editor Studio részben: a Világítás alatt megtalálod a játék saját ablaksötétítéseit, a szélvédőét is.",
 "This 3D view shows one tint on all the glass, the front windows’. It doesn’t show the underglow or the indicator tints.": "Ez a 3D-nézet minden üvegen egyetlen sötétítést mutat, az első ablakokét. Az alvázfényt és az irányjelzők színezését nem mutatja.",
 "Underglow and window tint": "Alvázfény és ablaksötétítés",
@@ -13617,5 +13614,10 @@
 "Or connect both to your phone’s hotspot.": "Vagy csatlakoztasd mindkettőt a telefonod hotspotjához.",
 "Then find your PS5 again on the Connect step, because its address can change.": "Ezután keresd meg újra a PS5-öt a Csatlakozás lépésben, mert megváltozhat a címe.",
 "This computer": "Ez a számítógép",
-"This computer can reach the PS5, but the PS5 usually can’t reach this computer. Pairing and sending back often fail that way, even with the firewall off.": "Ez a számítógép eléri a PS5-öt, de a PS5 általában nem éri el ezt a számítógépet. Így a párosítás és a visszaküldés gyakran nem sikerül, még kikapcsolt tűzfallal sem."
+"This computer can reach the PS5, but the PS5 usually can’t reach this computer. Pairing and sending back often fail that way, even with the firewall off.": "Ez a számítógép eléri a PS5-öt, de a PS5 általában nem éri el ezt a számítógépet. Így a párosítás és a visszaküldés gyakran nem sikerül, még kikapcsolt tűzfallal sem.",
+"Leave out the skin marks": "Bőrnyomok kihagyása",
+"This face brings skin marks of its own, such as freckles, scars or shading.": "Ez az arc saját bőrnyomokat hoz magával, például szeplőket, hegeket vagy árnyékolást.",
+"In the game they often turn the whole skin red or bronze, so they stay out while this is ticked.": "A játékban ezek gyakran az egész bőrt vörösre vagy bronzszínűre festik, ezért kimaradnak, amíg ez be van jelölve.",
+"Put the look on again with Update this look and keep the box Leave out the skin marks ticked: these marks turned the skin red.": "Tedd fel újra a külsőt a(z) „Megjelenés frissítése” gombbal, és hagyd bejelölve ezt: „Bőrnyomok kihagyása”. Ezek a nyomok festették vörösre a bőrt.",
+"If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "Ha még mindig vörös, jelöld be, hogy Jason (vagy Lucia) saját bőre maradjon."
 }

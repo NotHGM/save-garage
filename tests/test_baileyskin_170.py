@@ -10,6 +10,7 @@ import unittest
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import synth  # noqa: F401,E402  (puts engine on sys.path)
 import charlooks as L  # noqa: E402
+from withmarks import setUpModule, tearDownModule  # noqa: E402,F401  (1.71.0: the looks with their marks)
 import charlooksdata as C  # noqa: E402
 import featurelib as fl  # noqa: E402
 import test_mandysave_157 as MS  # noqa: E402

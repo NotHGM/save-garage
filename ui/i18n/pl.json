@@ -12016,8 +12016,6 @@
 "Takes the place of:": "Zastępuje:",
 "The new car’s parts can be changed after you send this save back and download it again.": "Części nowego samochodu można zmienić po odesłaniu tego zapisu i pobraniu go ponownie.",
 "One PS5 player also reports that the character you aren’t playing only follows you around inside the homes, and that the love scenes there don’t start.": "Jeden gracz na PS5 zgłasza też, że postać, którą nie grasz, w domach tylko chodzi za tobą, a sceny miłosne się tam nie zaczynają.",
-"Leave out the skin marks (experimental)": "Pomiń ślady na skórze (eksperymentalne)",
-"Tick this if the skin looks sunburnt in the game. This face brings skin marks of its own, such as freckles, scars or shading, and on another skin they can turn it red. It fixed Bailey on a PS5. For this look it isn’t tested.": "Zaznacz to, jeśli skóra w grze wygląda na spaloną słońcem. Ta twarz ma własne ślady na skórze, na przykład piegi, blizny lub cieniowanie, a na innej skórze mogą ją zaczerwienić. U Bailey pomogło to na PS5. Dla tego wyglądu nie jest to przetestowane.",
 "A look from NPC swap is sunburnt in the game": "Wygląd z karty Zamiana na NPC jest w grze spalony słońcem",
 "Take the restored homes out again": "Usuń przywrócone domy",
 "Closes Jason’s house, the Starlet Motel, the Bayside Apartment and the Y Hotel, and opens the Chapter 5 step again: the way the game leaves a save after the story. Your cars, money and everything else stay.": "Zamyka dom Jasona, Starlet Motel, Bayside Apartment i Y Hotel oraz ponownie otwiera krok rozdziału 5: tak gra zostawia zapis po zakończeniu fabuły. Twoje auta, pieniądze i cała reszta zostają.",
@@ -12029,7 +12027,6 @@
 "In the game, load another save, then the edited one again, two or three times. It can be needed after each start of the game.": "W grze wczytaj inny zapis, a potem znowu ten edytowany, dwa lub trzy razy. Może to być potrzebne po każdym uruchomieniu gry.",
 "Duplicate a car": "Duplikuj samochód",
 "Press Share on the car, then Duplicate, and pick a free spot.": "Przy samochodzie naciśnij Udostępnij, potem Duplikuj, i wybierz wolne miejsce.",
-"Pick the look again and tick Keep Jason’s own skin (or Lucia’s). Two players say it fixed Raul. To keep the skin of the look, try Leave out the skin marks instead.": "Wybierz wygląd jeszcze raz i zaznacz Zachowaj skórę Jasona (albo Lucii). Dwóch graczy mówi, że to naprawiło Raula. Jeśli chcesz zostawić skórę z wyglądu, wypróbuj zamiast tego Pomiń ślady na skórze.",
 "These change the 3D preview only; they are not saved. To save a tint, open a car of your garages in the Car Editor Studio: Lights has the game’s own window tints, the windscreen’s too.": "To zmienia tylko podgląd 3D i nie jest zapisywane. Aby zapisać przyciemnienie, otwórz auto ze swoich garaży w Car Editor Studio: w sekcji Światła są przyciemnienia szyb z samej gry, także przedniej szyby.",
 "This 3D view shows one tint on all the glass, the front windows’. It doesn’t show the underglow or the indicator tints.": "Ten widok 3D pokazuje jedno przyciemnienie na wszystkich szybach, to z przednich szyb bocznych. Nie pokazuje podświetlenia podwozia ani przyciemnienia kierunkowskazów.",
 "Underglow and window tint": "Podświetlenie podwozia i przyciemnienie szyb",
@@ -13617,5 +13614,10 @@
 "Or connect both to your phone’s hotspot.": "Albo połącz oba z hotspotem w telefonie.",
 "Then find your PS5 again on the Connect step, because its address can change.": "Potem znajdź PS5 ponownie w kroku Połącz, bo jej adres może się zmienić.",
 "This computer": "Ten komputer",
-"This computer can reach the PS5, but the PS5 usually can’t reach this computer. Pairing and sending back often fail that way, even with the firewall off.": "Ten komputer może połączyć się z PS5, ale PS5 zwykle nie może połączyć się z tym komputerem. Parowanie i odsyłanie często się wtedy nie udają, nawet przy wyłączonej zaporze."
+"This computer can reach the PS5, but the PS5 usually can’t reach this computer. Pairing and sending back often fail that way, even with the firewall off.": "Ten komputer może połączyć się z PS5, ale PS5 zwykle nie może połączyć się z tym komputerem. Parowanie i odsyłanie często się wtedy nie udają, nawet przy wyłączonej zaporze.",
+"Leave out the skin marks": "Pomiń ślady na skórze",
+"This face brings skin marks of its own, such as freckles, scars or shading.": "Ta twarz ma własne znaki na skórze, na przykład piegi, blizny lub cienie.",
+"In the game they often turn the whole skin red or bronze, so they stay out while this is ticked.": "W grze często barwią całą skórę na czerwono lub brązowo, dlatego są pomijane, dopóki to pole jest zaznaczone.",
+"Put the look on again with Update this look and keep the box Leave out the skin marks ticked: these marks turned the skin red.": "Nałóż wygląd ponownie przyciskiem „Zaktualizuj ten wygląd” i zostaw zaznaczone pole „Pomiń ślady na skórze”: to te znaki zabarwiły skórę na czerwono.",
+"If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "Jeśli nadal jest czerwona, zaznacz pole, które zachowuje skórę Jasona (lub Lucii)."
 }

@@ -12016,8 +12016,6 @@
 "Takes the place of:": "取代的車：",
 "The new car’s parts can be changed after you send this save back and download it again.": "把這個存檔傳送回去並重新下載後，就可以更改新車的零件。",
 "One PS5 player also reports that the character you aren’t playing only follows you around inside the homes, and that the love scenes there don’t start.": "一位 PS5 玩家還反映，你沒有操控的角色在住處裡只會跟著你走，那裡的親密場景也不會觸發。",
-"Leave out the skin marks (experimental)": "去掉皮膚痕跡（實驗性）",
-"Tick this if the skin looks sunburnt in the game. This face brings skin marks of its own, such as freckles, scars or shading, and on another skin they can turn it red. It fixed Bailey on a PS5. For this look it isn’t tested.": "如果遊戲裡皮膚看起來像曬傷，就勾選這一項。這張臉帶有自己的皮膚痕跡，例如雀斑、傷疤或陰影，放在別的皮膚上可能會讓皮膚發紅。在 PS5 上，這樣做修好了 Bailey。這個外觀還沒有測試過。",
 "A look from NPC swap is sunburnt in the game": "「NPC 換裝」的外觀在遊戲裡像曬傷",
 "Take the restored homes out again": "重新移除已復原的住所",
 "Closes Jason’s house, the Starlet Motel, the Bayside Apartment and the Y Hotel, and opens the Chapter 5 step again: the way the game leaves a save after the story. Your cars, money and everything else stay.": "關閉 Jason 的房子、Starlet Motel、Bayside Apartment 和 Y Hotel，並重新開啟第 5 章的步驟：與劇情結束後遊戲留下的存檔狀態相同。你的車輛、金錢和其他一切都會保留。",
@@ -12029,7 +12027,6 @@
 "In the game, load another save, then the edited one again, two or three times. It can be needed after each start of the game.": "在遊戲中先載入另一個存檔，再載入編輯過的存檔，重複兩三次。每次啟動遊戲後可能都需要這樣做。",
 "Duplicate a car": "複製一輛車",
 "Press Share on the car, then Duplicate, and pick a free spot.": "在車輛上點「分享」，再點「建立副本」，然後選一個空車位。",
-"Pick the look again and tick Keep Jason’s own skin (or Lucia’s). Two players say it fixed Raul. To keep the skin of the look, try Leave out the skin marks instead.": "重新選擇這個外觀，勾選「保留 Jason 本身的皮膚」（或 Lucia 的）。兩位玩家說這樣修好了 Raul。想保留外觀的皮膚，可以改試「去掉皮膚痕跡」。",
 "These change the 3D preview only; they are not saved. To save a tint, open a car of your garages in the Car Editor Studio: Lights has the game’s own window tints, the windscreen’s too.": "這裡只改變 3D 預覽，不會儲存。要儲存車窗膜，請在 Car Editor Studio 中開啟你車庫裡的一輛車：「燈光」裡有遊戲內建的車窗膜，前擋風玻璃也有。",
 "This 3D view shows one tint on all the glass, the front windows’. It doesn’t show the underglow or the indicator tints.": "此 3D 檢視在所有玻璃上只顯示一種膜，即前車窗的膜。它不顯示底盤燈和方向燈顏色。",
 "Underglow and window tint": "底盤燈和車窗膜",
@@ -13617,5 +13614,10 @@
 "Or connect both to your phone’s hotspot.": "或者把兩者都連接到手機熱點。",
 "Then find your PS5 again on the Connect step, because its address can change.": "然後在「連線」步驟中重新尋找 PS5，因為它的位址可能會變。",
 "This computer": "這台電腦",
-"This computer can reach the PS5, but the PS5 usually can’t reach this computer. Pairing and sending back often fail that way, even with the firewall off.": "這台電腦連得到 PS5，但 PS5 通常連不到這台電腦。這種情況下，即使關閉防火牆，配對和傳回也經常失敗。"
+"This computer can reach the PS5, but the PS5 usually can’t reach this computer. Pairing and sending back often fail that way, even with the firewall off.": "這台電腦連得到 PS5，但 PS5 通常連不到這台電腦。這種情況下，即使關閉防火牆，配對和傳回也經常失敗。",
+"Leave out the skin marks": "去掉皮膚痕跡",
+"This face brings skin marks of its own, such as freckles, scars or shading.": "這張臉帶有自己的皮膚印記，例如雀斑、疤痕或陰影。",
+"In the game they often turn the whole skin red or bronze, so they stay out while this is ticked.": "在遊戲裡，它們常常讓整個皮膚變紅或變成古銅色，所以勾選時不會加上。",
+"Put the look on again with Update this look and keep the box Leave out the skin marks ticked: these marks turned the skin red.": "用「更新這個造型」重新換上這個外觀，並保持勾選「去掉皮膚痕跡」：皮膚變紅就是這些印記造成的。",
+"If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "如果還是發紅，請勾選保留 Jason（或 Lucia）自己皮膚的選項。"
 }

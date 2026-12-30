@@ -12016,8 +12016,6 @@
 "Takes the place of:": "Thay cho:",
 "The new car’s parts can be changed after you send this save back and download it again.": "Có thể đổi phụ tùng của chiếc xe mới sau khi bạn gửi bản lưu này trở lại và tải xuống lại.",
 "One PS5 player also reports that the character you aren’t playing only follows you around inside the homes, and that the love scenes there don’t start.": "Một người chơi PS5 cũng cho biết nhân vật bạn không điều khiển chỉ đi theo bạn trong các ngôi nhà, và các cảnh tình cảm ở đó không bắt đầu.",
-"Leave out the skin marks (experimental)": "Bỏ các vết trên da (thử nghiệm)",
-"Tick this if the skin looks sunburnt in the game. This face brings skin marks of its own, such as freckles, scars or shading, and on another skin they can turn it red. It fixed Bailey on a PS5. For this look it isn’t tested.": "Chọn mục này nếu da trông như bị cháy nắng trong trò chơi. Khuôn mặt này mang theo các vết da riêng, như tàn nhang, sẹo hoặc mảng tối, và trên làn da khác chúng có thể làm da đỏ lên. Cách này đã sửa được Bailey trên PS5. Với ngoại hình này thì chưa được thử nghiệm.",
 "A look from NPC swap is sunburnt in the game": "Ngoại hình từ Đổi nhân vật NPC bị cháy nắng trong trò chơi",
 "Take the restored homes out again": "Gỡ lại những căn nhà đã khôi phục",
 "Closes Jason’s house, the Starlet Motel, the Bayside Apartment and the Y Hotel, and opens the Chapter 5 step again: the way the game leaves a save after the story. Your cars, money and everything else stay.": "Đóng nhà của Jason, Starlet Motel, Bayside Apartment và Y Hotel, và mở lại bước của Chương 5: đúng như trò chơi để lại bản lưu sau cốt truyện. Xe, tiền và mọi thứ khác của bạn vẫn giữ nguyên.",
@@ -12029,7 +12027,6 @@
 "In the game, load another save, then the edited one again, two or three times. It can be needed after each start of the game.": "Trong trò chơi, hãy tải một bản lưu khác rồi tải lại bản đã chỉnh sửa, hai hoặc ba lần. Có thể cần làm vậy sau mỗi lần khởi động trò chơi.",
 "Duplicate a car": "Nhân đôi một chiếc xe",
 "Press Share on the car, then Duplicate, and pick a free spot.": "Nhấn Chia sẻ ở chiếc xe, rồi Nhân đôi, và chọn một chỗ trống.",
-"Pick the look again and tick Keep Jason’s own skin (or Lucia’s). Two players say it fixed Raul. To keep the skin of the look, try Leave out the skin marks instead.": "Chọn lại ngoại hình và đánh dấu Giữ làn da của riêng Jason (hoặc của Lucia). Hai người chơi nói cách này đã sửa được Raul. Muốn giữ làn da của ngoại hình thì hãy thử Bỏ các vết trên da.",
 "These change the 3D preview only; they are not saved. To save a tint, open a car of your garages in the Car Editor Studio: Lights has the game’s own window tints, the windscreen’s too.": "Những mục này chỉ đổi bản xem trước 3D và không được lưu. Để lưu màu kính, hãy mở một xe trong gara của bạn ở Car Editor Studio: mục Đèn có các màu cửa sổ của chính trò chơi, kể cả kính chắn gió.",
 "This 3D view shows one tint on all the glass, the front windows’. It doesn’t show the underglow or the indicator tints.": "Chế độ xem 3D này hiển thị một màu cho mọi kính, là màu của cửa sổ phía trước. Nó không hiển thị đèn gầm xe hay màu đèn báo rẽ.",
 "Underglow and window tint": "Đèn gầm xe và màu cửa sổ",
@@ -13617,5 +13614,10 @@
 "Or connect both to your phone’s hotspot.": "Hoặc kết nối cả hai với điểm phát sóng của điện thoại.",
 "Then find your PS5 again on the Connect step, because its address can change.": "Sau đó tìm lại PS5 ở bước Kết nối, vì địa chỉ của nó có thể thay đổi.",
 "This computer": "Máy tính này",
-"This computer can reach the PS5, but the PS5 usually can’t reach this computer. Pairing and sending back often fail that way, even with the firewall off.": "Máy tính này kết nối được tới PS5, nhưng PS5 thường không kết nối được tới máy tính này. Như vậy, ghép nối và gửi trả hay thất bại, kể cả khi đã tắt tường lửa."
+"This computer can reach the PS5, but the PS5 usually can’t reach this computer. Pairing and sending back often fail that way, even with the firewall off.": "Máy tính này kết nối được tới PS5, nhưng PS5 thường không kết nối được tới máy tính này. Như vậy, ghép nối và gửi trả hay thất bại, kể cả khi đã tắt tường lửa.",
+"Leave out the skin marks": "Bỏ các vết trên da",
+"This face brings skin marks of its own, such as freckles, scars or shading.": "Khuôn mặt này có các dấu trên da riêng, như tàn nhang, sẹo hoặc mảng tối.",
+"In the game they often turn the whole skin red or bronze, so they stay out while this is ticked.": "Trong game, chúng thường làm cả làn da đỏ hoặc nâu đồng, nên chúng được bỏ ra khi ô này được đánh dấu.",
+"Put the look on again with Update this look and keep the box Leave out the skin marks ticked: these marks turned the skin red.": "Hãy áp dụng lại ngoại hình bằng nút “Cập nhật ngoại hình này” và để nguyên dấu chọn ở “Bỏ các vết trên da”: chính các dấu này làm da bị đỏ.",
+"If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "Nếu da vẫn đỏ, hãy đánh dấu mục giữ làn da của Jason (hoặc Lucia)."
 }

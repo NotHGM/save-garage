@@ -12016,8 +12016,6 @@
 "Takes the place of:": "تحل محل:",
 "The new car’s parts can be changed after you send this save back and download it again.": "يمكن تغيير قطع السيارة الجديدة بعد أن ترسل هذا الحفظ وتنزّله من جديد.",
 "One PS5 player also reports that the character you aren’t playing only follows you around inside the homes, and that the love scenes there don’t start.": "يذكر لاعب على PS5 أيضًا أن الشخصية التي لا تلعب بها تكتفي بالسير خلفك داخل المنازل، وأن المشاهد الحميمة هناك لا تبدأ.",
-"Leave out the skin marks (experimental)": "استبعاد علامات البشرة (تجريبي)",
-"Tick this if the skin looks sunburnt in the game. This face brings skin marks of its own, such as freckles, scars or shading, and on another skin they can turn it red. It fixed Bailey on a PS5. For this look it isn’t tested.": "فعّل هذا الخيار إذا بدت البشرة محروقة من الشمس في اللعبة. هذا الوجه يجلب علامات بشرة خاصة به، مثل النمش أو الندوب أو التظليل، وقد تجعل بشرة أخرى حمراء. هذا أصلح Bailey على PS5. ولم يُختبر مع هذا المظهر.",
 "A look from NPC swap is sunburnt in the game": "مظهر من «تبديل NPC» يبدو محروقًا من الشمس في اللعبة",
 "Take the restored homes out again": "إزالة المنازل المستعادة مجددًا",
 "Closes Jason’s house, the Starlet Motel, the Bayside Apartment and the Y Hotel, and opens the Chapter 5 step again: the way the game leaves a save after the story. Your cars, money and everything else stay.": "يغلق منزل Jason وStarlet Motel وBayside Apartment وY Hotel، ويفتح خطوة الفصل 5 من جديد: كما تترك اللعبة ملف الحفظ بعد القصة. تبقى سياراتك وأموالك وكل شيء آخر.",
@@ -12029,7 +12027,6 @@
 "In the game, load another save, then the edited one again, two or three times. It can be needed after each start of the game.": "في اللعبة، حمّل ملف حفظ آخر ثم الملف المعدّل من جديد، مرتين أو ثلاث مرات. قد تحتاج إلى ذلك بعد كل تشغيل للعبة.",
 "Duplicate a car": "تكرار سيارة",
 "Press Share on the car, then Duplicate, and pick a free spot.": "اضغط على مشاركة عند السيارة، ثم تكرار، واختر مكانًا فارغًا.",
-"Pick the look again and tick Keep Jason’s own skin (or Lucia’s). Two players say it fixed Raul. To keep the skin of the look, try Leave out the skin marks instead.": "اختر المظهر من جديد وفعّل «إبقاء بشرة Jason نفسها» (أو بشرة Lucia). يقول لاعبان إن هذا أصلح Raul. وللاحتفاظ ببشرة المظهر، جرّب «استبعاد علامات البشرة» بدلًا من ذلك.",
 "These change the 3D preview only; they are not saved. To save a tint, open a car of your garages in the Car Editor Studio: Lights has the game’s own window tints, the windscreen’s too.": "هذه تغيّر المعاينة ثلاثية الأبعاد فقط ولا تُحفظ. لحفظ تظليل، افتح سيارة من مرائبك في Car Editor Studio: تجد تحت الأضواء تظليلات النوافذ الخاصة باللعبة، ومنها تظليل الزجاج الأمامي.",
 "This 3D view shows one tint on all the glass, the front windows’. It doesn’t show the underglow or the indicator tints.": "يعرض هذا العرض ثلاثي الأبعاد تظليلًا واحدًا على كل الزجاج، وهو تظليل النوافذ الأمامية. ولا يعرض الإضاءة السفلية ولا تظليل الإشارات.",
 "Underglow and window tint": "الإضاءة السفلية وتظليل النوافذ",
@@ -13617,5 +13614,10 @@
 "Or connect both to your phone’s hotspot.": "أو وصّل كليهما بنقطة اتصال هاتفك.",
 "Then find your PS5 again on the Connect step, because its address can change.": "ثم ابحث عن PS5 مرة أخرى في خطوة «اتصال»، لأن عنوانه قد يتغير.",
 "This computer": "هذا الكمبيوتر",
-"This computer can reach the PS5, but the PS5 usually can’t reach this computer. Pairing and sending back often fail that way, even with the firewall off.": "يستطيع هذا الكمبيوتر الوصول إلى PS5، لكن PS5 لا يستطيع عادةً الوصول إليه. كثيرًا ما يفشل الإقران والإرسال في هذه الحالة، حتى مع إيقاف جدار الحماية."
+"This computer can reach the PS5, but the PS5 usually can’t reach this computer. Pairing and sending back often fail that way, even with the firewall off.": "يستطيع هذا الكمبيوتر الوصول إلى PS5، لكن PS5 لا يستطيع عادةً الوصول إليه. كثيرًا ما يفشل الإقران والإرسال في هذه الحالة، حتى مع إيقاف جدار الحماية.",
+"Leave out the skin marks": "استبعاد علامات البشرة",
+"This face brings skin marks of its own, such as freckles, scars or shading.": "يجلب هذا الوجه علامات بشرة خاصة به، مثل النمش أو الندوب أو التظليل.",
+"In the game they often turn the whole skin red or bronze, so they stay out while this is ticked.": "كثيرًا ما تجعل البشرة كلها حمراء أو برونزية في اللعبة، لذلك تبقى مستبعدة ما دام هذا الخيار مفعّلًا.",
+"Put the look on again with Update this look and keep the box Leave out the skin marks ticked: these marks turned the skin red.": "ضع المظهر من جديد بزر «تحديث هذا المظهر» واترك «استبعاد علامات البشرة» مفعّلًا: هذه العلامات هي التي جعلت البشرة حمراء.",
+"If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "إذا بقيت حمراء، ففعّل خيار الاحتفاظ ببشرة Jason (أو Lucia)."
 }

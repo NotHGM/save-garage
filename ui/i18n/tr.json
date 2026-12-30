@@ -12016,8 +12016,6 @@
 "Takes the place of:": "Yerine geçtiği araç:",
 "The new car’s parts can be changed after you send this save back and download it again.": "Yeni arabanın parçaları, bu kaydı geri gönderip yeniden indirdikten sonra değiştirilebilir.",
 "One PS5 player also reports that the character you aren’t playing only follows you around inside the homes, and that the love scenes there don’t start.": "Bir PS5 oyuncusu, oynamadığınız karakterin evlerin içinde yalnızca sizi takip ettiğini ve oradaki aşk sahnelerinin başlamadığını da bildiriyor.",
-"Leave out the skin marks (experimental)": "Cilt izlerini dışarıda bırak (deneysel)",
-"Tick this if the skin looks sunburnt in the game. This face brings skin marks of its own, such as freckles, scars or shading, and on another skin they can turn it red. It fixed Bailey on a PS5. For this look it isn’t tested.": "Oyunda cilt güneş yanığı gibi görünüyorsa bunu işaretleyin. Bu yüz çil, yara izi veya gölge gibi kendi cilt izlerini getirir ve başka bir ciltte bunlar kızarıklığa yol açabilir. Bailey’de bir PS5’te işe yaradı. Bu görünüm için test edilmedi.",
 "A look from NPC swap is sunburnt in the game": "NPC değişimi’nden bir görünüm oyunda güneş yanığı gibi",
 "Take the restored homes out again": "Geri getirilen evleri yeniden çıkar",
 "Closes Jason’s house, the Starlet Motel, the Bayside Apartment and the Y Hotel, and opens the Chapter 5 step again: the way the game leaves a save after the story. Your cars, money and everything else stay.": "Jason’ın evini, Starlet Motel’i, Bayside Apartment’ı ve Y Hotel’i kapatır ve Bölüm 5 adımını yeniden açar: oyunun hikâyeden sonra kaydı bıraktığı hâl. Arabaların, paran ve diğer her şey kalır.",
@@ -12029,7 +12027,6 @@
 "In the game, load another save, then the edited one again, two or three times. It can be needed after each start of the game.": "Oyunda başka bir kayıt yükle, sonra yeniden düzenlenen kaydı yükle; bunu iki üç kez yap. Oyunu her başlattığında gerekebilir.",
 "Duplicate a car": "Bir arabayı çoğalt",
 "Press Share on the car, then Duplicate, and pick a free spot.": "Arabada Paylaş’a, sonra Çoğalt’a bas ve boş bir yer seç.",
-"Pick the look again and tick Keep Jason’s own skin (or Lucia’s). Two players say it fixed Raul. To keep the skin of the look, try Leave out the skin marks instead.": "Görünümü yeniden seçip Jason’ın kendi tenini koru’yu (veya Lucia’nınkini) işaretleyin. İki oyuncu bunun Raul’u düzelttiğini söylüyor. Görünümün cildini korumak için bunun yerine Cilt izlerini dışarıda bırak’ı deneyin.",
 "These change the 3D preview only; they are not saved. To save a tint, open a car of your garages in the Car Editor Studio: Lights has the game’s own window tints, the windscreen’s too.": "Bunlar yalnızca 3D önizlemeyi değiştirir, kaydedilmez. Bir cam filmini kaydetmek için garajlarındaki bir arabayı Car Editor Studio’da aç: Işıklar bölümünde oyunun kendi cam filmleri var, ön cam filmi de dahil.",
 "This 3D view shows one tint on all the glass, the front windows’. It doesn’t show the underglow or the indicator tints.": "Bu 3D görünüm bütün camlarda tek bir film gösterir, ön yan camlarınkini. Araç altı ışığını ve sinyal rengini göstermez.",
 "Underglow and window tint": "Araç altı ışığı ve cam filmi",
@@ -13617,5 +13614,10 @@
 "Or connect both to your phone’s hotspot.": "Ya da ikisini de telefonunuzun hotspot’una bağlayın.",
 "Then find your PS5 again on the Connect step, because its address can change.": "Ardından Bağlan adımında PS5’inizi yeniden bulun, çünkü adresi değişebilir.",
 "This computer": "Bu bilgisayar",
-"This computer can reach the PS5, but the PS5 usually can’t reach this computer. Pairing and sending back often fail that way, even with the firewall off.": "Bu bilgisayar PS5’e ulaşabiliyor, ancak PS5 genellikle bu bilgisayara ulaşamıyor. Bu durumda güvenlik duvarı kapalı olsa bile eşleştirme ve geri gönderme çoğu zaman başarısız olur."
+"This computer can reach the PS5, but the PS5 usually can’t reach this computer. Pairing and sending back often fail that way, even with the firewall off.": "Bu bilgisayar PS5’e ulaşabiliyor, ancak PS5 genellikle bu bilgisayara ulaşamıyor. Bu durumda güvenlik duvarı kapalı olsa bile eşleştirme ve geri gönderme çoğu zaman başarısız olur.",
+"Leave out the skin marks": "Cilt izlerini dışarıda bırak",
+"This face brings skin marks of its own, such as freckles, scars or shading.": "Bu yüz çil, yara izi veya gölge gibi kendi cilt izlerini getirir.",
+"In the game they often turn the whole skin red or bronze, so they stay out while this is ticked.": "Oyunda bunlar çoğu zaman tüm cildi kırmızı ya da bronz yapar, bu yüzden bu seçenek işaretliyken dışarıda kalırlar.",
+"Put the look on again with Update this look and keep the box Leave out the skin marks ticked: these marks turned the skin red.": "Görünümü “Bu görünümü güncelle” düğmesiyle yeniden uygulayın ve “Cilt izlerini dışarıda bırak” seçeneğini işaretli bırakın: cildi kızartan bu izlerdi.",
+"If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "Cilt hâlâ kırmızıysa Jason’ın (veya Lucia’nın) kendi cildini koruyan seçeneği işaretleyin."
 }

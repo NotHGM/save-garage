@@ -19,6 +19,7 @@ from unittest import mock
 
 import synth  # noqa: F401  (puts engine on sys.path)
 import charlooks as L
+from withmarks import setUpModule, tearDownModule  # noqa: E402,F401  (1.71.0: the looks with their marks)
 import test_beardfix_158 as BF
 import test_mandysave_157 as MS
 

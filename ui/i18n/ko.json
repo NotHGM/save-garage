@@ -12016,8 +12016,6 @@
 "Takes the place of:": "대신하는 차:",
 "The new car’s parts can be changed after you send this save back and download it again.": "새 차의 부품은 이 저장을 다시 보내고 새로 다운로드한 뒤에 바꿀 수 있습니다.",
 "One PS5 player also reports that the character you aren’t playing only follows you around inside the homes, and that the love scenes there don’t start.": "PS5 플레이어 한 명은 플레이하지 않는 캐릭터가 집 안에서 따라다니기만 하고, 그곳의 러브신도 시작되지 않는다고 합니다.",
-"Leave out the skin marks (experimental)": "피부 자국 제외 (실험적)",
-"Tick this if the skin looks sunburnt in the game. This face brings skin marks of its own, such as freckles, scars or shading, and on another skin they can turn it red. It fixed Bailey on a PS5. For this look it isn’t tested.": "게임에서 피부가 햇볕에 탄 것처럼 보이면 선택하세요. 이 얼굴에는 주근깨, 흉터, 음영 같은 고유한 피부 자국이 있고, 다른 피부에서는 붉게 보일 수 있습니다. Bailey는 PS5에서 이 방법으로 해결되었습니다. 이 외형에서는 테스트되지 않았습니다.",
 "A look from NPC swap is sunburnt in the game": "NPC 교체 외형이 게임에서 햇볕에 탄 것처럼 보임",
 "Take the restored homes out again": "복원한 집 다시 빼기",
 "Closes Jason’s house, the Starlet Motel, the Bayside Apartment and the Y Hotel, and opens the Chapter 5 step again: the way the game leaves a save after the story. Your cars, money and everything else stay.": "Jason의 집, Starlet Motel, Bayside Apartment, Y Hotel을 닫고 챕터 5 단계를 다시 엽니다. 스토리가 끝난 뒤 게임이 남기는 상태와 같습니다. 차, 돈, 나머지는 모두 그대로입니다.",
@@ -12029,7 +12027,6 @@
 "In the game, load another save, then the edited one again, two or three times. It can be needed after each start of the game.": "게임에서 다른 세이브를 불러온 다음 편집한 세이브를 다시 불러오세요. 두세 번 반복하세요. 게임을 시작할 때마다 필요할 수 있어요.",
 "Duplicate a car": "차 복제하기",
 "Press Share on the car, then Duplicate, and pick a free spot.": "차의 공유를 누른 다음 복제를 누르고 빈자리를 고르세요.",
-"Pick the look again and tick Keep Jason’s own skin (or Lucia’s). Two players say it fixed Raul. To keep the skin of the look, try Leave out the skin marks instead.": "외형을 다시 선택하고 ‘Jason 자신의 피부 유지’(또는 Lucia)를 선택하세요. 플레이어 두 명이 이 방법으로 Raul이 고쳐졌다고 했습니다. 외형의 피부를 유지하려면 대신 ‘피부 자국 제외’를 써 보세요.",
 "These change the 3D preview only; they are not saved. To save a tint, open a car of your garages in the Car Editor Studio: Lights has the game’s own window tints, the windscreen’s too.": "이 설정은 3D 미리보기만 바꾸며 저장되지 않습니다. 틴트를 저장하려면 차고의 차를 Car Editor Studio에서 여세요. 조명에 게임의 윈도 틴트가 있으며 앞유리도 고를 수 있습니다.",
 "This 3D view shows one tint on all the glass, the front windows’. It doesn’t show the underglow or the indicator tints.": "이 3D 화면은 모든 유리에 앞 창문 틴트 하나만 보여 줍니다. 언더글로와 방향지시등 틴트는 보이지 않습니다.",
 "Underglow and window tint": "언더글로와 윈도 틴트",
@@ -13617,5 +13614,10 @@
 "Or connect both to your phone’s hotspot.": "또는 둘 다 휴대전화 핫스팟에 연결하세요.",
 "Then find your PS5 again on the Connect step, because its address can change.": "그런 다음 연결 단계에서 PS5를 다시 찾으세요. 주소가 바뀔 수 있습니다.",
 "This computer": "이 컴퓨터",
-"This computer can reach the PS5, but the PS5 usually can’t reach this computer. Pairing and sending back often fail that way, even with the firewall off.": "이 컴퓨터는 PS5에 연결할 수 있지만 PS5는 보통 이 컴퓨터에 연결할 수 없습니다. 이 상태에서는 방화벽을 꺼도 페어링과 되돌려 보내기가 자주 실패합니다."
+"This computer can reach the PS5, but the PS5 usually can’t reach this computer. Pairing and sending back often fail that way, even with the firewall off.": "이 컴퓨터는 PS5에 연결할 수 있지만 PS5는 보통 이 컴퓨터에 연결할 수 없습니다. 이 상태에서는 방화벽을 꺼도 페어링과 되돌려 보내기가 자주 실패합니다.",
+"Leave out the skin marks": "피부 자국 제외",
+"This face brings skin marks of its own, such as freckles, scars or shading.": "이 얼굴에는 주근깨, 흉터, 음영 같은 고유한 피부 자국이 있습니다.",
+"In the game they often turn the whole skin red or bronze, so they stay out while this is ticked.": "게임에서는 이 자국 때문에 피부 전체가 붉은색이나 구릿빛이 되는 일이 많아서, 켜 두는 동안에는 넣지 않습니다.",
+"Put the look on again with Update this look and keep the box Leave out the skin marks ticked: these marks turned the skin red.": "‘이 룩 업데이트’ 버튼으로 외모를 다시 적용하고 ‘피부 자국 제외’ 항목은 켜 두세요. 이 자국 때문에 피부가 붉어졌습니다.",
+"If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "그래도 붉다면 Jason(또는 Lucia)의 원래 피부를 유지하는 항목을 켜세요."
 }

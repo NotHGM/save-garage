@@ -12016,8 +12016,6 @@
 "Takes the place of:": "Sustituye a:",
 "The new car’s parts can be changed after you send this save back and download it again.": "Las piezas del coche nuevo se pueden cambiar después de enviar esta partida de vuelta y descargarla otra vez.",
 "One PS5 player also reports that the character you aren’t playing only follows you around inside the homes, and that the love scenes there don’t start.": "Un jugador de PS5 cuenta también que el personaje que no llevas solo te sigue por dentro de las casas y que las escenas de amor no empiezan allí.",
-"Leave out the skin marks (experimental)": "Dejar fuera las marcas de la piel (experimental)",
-"Tick this if the skin looks sunburnt in the game. This face brings skin marks of its own, such as freckles, scars or shading, and on another skin they can turn it red. It fixed Bailey on a PS5. For this look it isn’t tested.": "Marca esto si la piel parece quemada por el sol en el juego. Esta cara trae sus propias marcas de piel, como pecas, cicatrices o sombreados, y en otra piel pueden volverla roja. Con Bailey funcionó en una PS5. Con este aspecto no está probado.",
 "A look from NPC swap is sunburnt in the game": "Un aspecto de Cambio de NPC sale quemado por el sol en el juego",
 "Take the restored homes out again": "Volver a quitar las casas restauradas",
 "Closes Jason’s house, the Starlet Motel, the Bayside Apartment and the Y Hotel, and opens the Chapter 5 step again: the way the game leaves a save after the story. Your cars, money and everything else stay.": "Cierra la casa de Jason, el Starlet Motel, el Bayside Apartment y el Y Hotel, y vuelve a abrir el paso del capítulo 5: tal como el juego deja una partida después de la historia. Tus coches, tu dinero y todo lo demás se quedan.",
@@ -12029,7 +12027,6 @@
 "In the game, load another save, then the edited one again, two or three times. It can be needed after each start of the game.": "En el juego, carga otra partida y luego otra vez la editada, dos o tres veces. Puede hacer falta cada vez que inicies el juego.",
 "Duplicate a car": "Duplicar un coche",
 "Press Share on the car, then Duplicate, and pick a free spot.": "Pulsa Compartir en el coche, luego Duplicar, y elige una plaza libre.",
-"Pick the look again and tick Keep Jason’s own skin (or Lucia’s). Two players say it fixed Raul. To keep the skin of the look, try Leave out the skin marks instead.": "Elige el aspecto otra vez y marca Mantener la piel de Jason (o la de Lucia). Dos jugadores dicen que eso arregló a Raul. Para conservar la piel del aspecto, prueba Dejar fuera las marcas de la piel.",
 "These change the 3D preview only; they are not saved. To save a tint, open a car of your garages in the Car Editor Studio: Lights has the game’s own window tints, the windscreen’s too.": "Esto solo cambia la vista previa en 3D; no se guarda. Para guardar un tintado, abre un coche de tus garajes en el Car Editor Studio: en Luces están los tintados de lunas del propio juego, también el del parabrisas.",
 "This 3D view shows one tint on all the glass, the front windows’. It doesn’t show the underglow or the indicator tints.": "Esta vista 3D muestra un solo tintado en todas las lunas, el de las ventanillas delanteras. No muestra las luces bajo el coche ni el tinte de los intermitentes.",
 "Underglow and window tint": "Luces bajo el coche y tintado de lunas",
@@ -13617,5 +13614,10 @@
 "Or connect both to your phone’s hotspot.": "O conecta ambos al punto de acceso de tu móvil.",
 "Then find your PS5 again on the Connect step, because its address can change.": "Después busca otra vez tu PS5 en el paso Conectar, porque su dirección puede cambiar.",
 "This computer": "Este equipo",
-"This computer can reach the PS5, but the PS5 usually can’t reach this computer. Pairing and sending back often fail that way, even with the firewall off.": "Este equipo llega a la PS5, pero la PS5 normalmente no llega a este equipo. Así suelen fallar el emparejamiento y el envío, incluso con el cortafuegos apagado."
+"This computer can reach the PS5, but the PS5 usually can’t reach this computer. Pairing and sending back often fail that way, even with the firewall off.": "Este equipo llega a la PS5, pero la PS5 normalmente no llega a este equipo. Así suelen fallar el emparejamiento y el envío, incluso con el cortafuegos apagado.",
+"Leave out the skin marks": "Dejar fuera las marcas de la piel",
+"This face brings skin marks of its own, such as freckles, scars or shading.": "Esta cara trae sus propias marcas en la piel, como pecas, cicatrices o sombras.",
+"In the game they often turn the whole skin red or bronze, so they stay out while this is ticked.": "En el juego suelen volver toda la piel roja o bronceada, así que se quedan fuera mientras esto esté marcado.",
+"Put the look on again with Update this look and keep the box Leave out the skin marks ticked: these marks turned the skin red.": "Vuelve a poner el aspecto con «Actualizar este aspecto» y deja marcada la casilla «Dejar fuera las marcas de la piel»: esas marcas ponían la piel roja.",
+"If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "Si sigue roja, marca la opción de conservar la piel de Jason (o la de Lucia)."
 }

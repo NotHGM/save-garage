@@ -12463,7 +12463,7 @@
     && typeof r.guid === 'string' && /^-?\d{1,20}$/.test(r.guid);
   const CL_TATTOO_BOX = ['valentina', 'tal_sr'];
   function clMandyOption(who, pick, parts) {
-    return {...clMandyOnly(who, pick, parts), ...(pick?.omitMarks === true && (parts.includes('face') || pick.faceFrom) ? {omitMarks: true} : {}),
+    return {...clMandyOnly(who, pick, parts), ...(typeof pick?.omitMarks === 'boolean' && (parts.includes('face') || pick.faceFrom) ? {omitMarks: pick.omitMarks} : {}),
       ...(pick?.omitMakeup === true && pick.preset !== 'own' && parts.includes('body') ? {omitMakeup: true} : {})};   // 1.70.0 (charlooks.skin_marks), 1.71.0 (charlooks.look_makeup)
   }
   function clMandyOnly(who, pick, parts) {
@@ -12759,13 +12759,13 @@
       ${pick.omitMakeup ? 'checked' : ''} ${on && pick.parts.includes('body') ? '' : 'disabled'} aria-describedby="cl-makeup-note-${who}">
       <span>${esc('Leave out the make-up of this look (experimental)')}</span></label>
       <p id="cl-makeup-note-${who}" class="note cl-ownskin-note">${esc('The make-up is part of this look, so washing doesn’t take it off. If you have this look on already, pick it again with this ticked. This hasn’t been tried in the game yet. Needs Body and skin.')}</p>` : '';
-    // 1.70.0 (Discord: "why is Raul sunburnt every time"): the skin marks of the look the face comes from (the engine's
+    // 1.70.0 (Discord: "why is Raul sunburnt every time"), ticked from the start since 1.71.0: the skin marks of the look the face comes from (the engine's
     // 'marks'); not needed with the player's own skin kept, which leaves them out already
     const faceOf = pick?.faceFrom ? list.find(p => p.id === pick.faceFrom) : pick?.parts?.includes('face') ? picked : null;
     const burn = faceOf?.marks ? `<label class="check"><input type="checkbox" data-cl-marks data-who="${who}"
-      ${pick.omitMarks ? 'checked' : ''} ${on && !pick.ownSkin ? '' : 'disabled'} aria-describedby="cl-marks-note-${who}">
-      <span>${esc('Leave out the skin marks (experimental)')}</span></label>
-      <p id="cl-marks-note-${who}" class="note cl-ownskin-note">${esc('Tick this if the skin looks sunburnt in the game. This face brings skin marks of its own, such as freckles, scars or shading, and on another skin they can turn it red. It fixed Bailey on a PS5. For this look it isn’t tested.')}</p>` : '';
+      ${(pick.omitMarks ?? !!faceOf.marksOut) ? 'checked' : ''} ${on && !pick.ownSkin ? '' : 'disabled'} aria-describedby="cl-marks-note-${who}">
+      <span>${esc('Leave out the skin marks')}</span></label>
+      <p id="cl-marks-note-${who}" class="note cl-ownskin-note">${esc('This face brings skin marks of its own, such as freckles, scars or shading. In the game they often turn the whole skin red or bronze, so they stay out while this is ticked.')}</p>` : '';
     return `<fieldset class="cl-parts"><legend>${esc('What to change')}</legend>${offered.map(p => `<label class="check">${box(p)}<span>${esc(partName(p))}</span>${covMark(p)}</label>`).join('')}${picked && !whole && !clBody(picked) ? `<p class="note cl-nobody-note">${esc(CL_NOBODY[who])}</p>` : ''}${picked && S.tab === 'npcswap' && pick.preset !== 'own' && !whole && !(pick.hairFrom && pick.faceFrom) ? `<p class="note cl-hairmix-note">${esc(CL_HAIR_MIX)}</p>` : ''}${marks}${scars}${inked}${bare}${burn}${whyNote}${hairNote}${wholeNote}${clAddPiecesHtml(who, picked, pick, on)}${clOwnSkinHtml(who, list, pick, on)}${clRedrawHtml(who, list, pick, on)}<p class="note cl-pickups-note">${esc(CL_PICKUPS[who])}</p></fieldset>`;
   }
   // why a picked look's clothes part is off (kodakoutfit): every generated look's outfit holds pieces only NPCs wear
@@ -35013,7 +35013,7 @@
     // 1.62.0 (anyhash-162): any hash on a part of the character's look (nsHashHtml)
     ['Clothes made for a character', [W_EDIT, 'NPC swap'], 'npc outfit npc clothes mission outfit mandy pipeworks bikini slippers wear npc outfit character clothes costume swap', {tab: 'npcswap', find: 'Clothes made for a character'}],
     ['Nails', [W_EDIT, 'NPC swap'], 'nails nail fingernails toenails long nails acrylic nails manicure pedicure polish toes zebra white lucia', {tab: 'npcswap', open: 'nsNailsFold', find: 'Nails'}],
-    ['Leave out the skin marks (experimental)', [W_EDIT, 'NPC swap'], 'sunburn sunburnt sunburned burnt burned red skin face freckles scars marks spots raul bailey npc swap', {tab: 'npcswap'}],
+    ['Leave out the skin marks', [W_EDIT, 'NPC swap'], 'sunburn sunburnt sunburned burnt burned red skin face freckles scars marks spots raul bailey npc swap', {tab: 'npcswap'}],
     ['Skin tone', [W_EDIT, 'NPC swap'], 'skin tone skin colour skin color complexion lighter darker pale tan fair white black brown light dark body colour neck line lucia jason', {tab: 'npcswap', open: 'nsToneFold', find: 'Skin tone'}],
     ['Body piercings', [W_EDIT, 'NPC swap'], 'piercing piercings nipple ring bar stud belly navel lucia', {tab: 'npcswap', find: 'Body piercings'}],
     ['Custom hash', [W_EDIT, 'NPC swap'], 'hash custom hash any hash code on character model hash put a hash on lucia jason raw hash kit id 0x head face hair hairstyle hair colour brows beard make-up makeup overlay skin tone tattoo piece npc value underneath', {tab: 'npcswap', find: 'Custom hash'}],
@@ -35128,7 +35128,7 @@
     ['I still see my old look or old hair in the game', 'In the game open Load Game and pick the save you changed. Still old? Load another save, then this one again, two or three times.', {help: ['edit', 'old-look']}, 'old look old hair still lucia still jason not changed npc swap doesnt show didnt work same face vicki not showing load twice reload'],
     ['The hair, make-up or tattoo shop is stuck', 'Take out the hair, make-up and tattoos an older edit filled the save with.', {tab: 'wardrobe', wd: 'tools', find: 'Why the salon may be stuck'}],
     ['Lucia’s look broke after a story hairstyle', 'Put back the piercings and make-up the game expects.', {tab: 'wardrobe', wd: 'tools', find: 'Fix Lucia’s look after a story hairstyle'}],
-    ['A look from NPC swap is sunburnt in the game', 'Pick the look again and tick Keep Jason’s own skin (or Lucia’s). Two players say it fixed Raul. To keep the skin of the look, try Leave out the skin marks instead.', {tab: 'npcswap'}, 'sunburn sunburned burnt burned red skin darker tanned wrong skin tone raul vicki mandy drequan cal kat'],
+    ['A look from NPC swap is sunburnt in the game', 'Put the look on again with Update this look and keep the box Leave out the skin marks ticked: these marks turned the skin red. If it is still red, tick Keep Jason’s own skin (or Lucia’s).', {tab: 'npcswap'}, 'sunburn sunburned burnt burned red skin darker tanned wrong skin tone raul vicki mandy drequan cal kat'],
     // trev.swervin on Discord (30 Dec 2026), GitHub #400
     ['Piercings come back after you take them off?', 'With another character’s face on, a piercing bought in the game and taken off again in the game’s studio can come back after every save and reload.', {tab: 'npcswap', find: 'Piercings come back after you take them off?'}, 'remove piercings eyebrow lip nose coming back again npc swap'],
     // imakecitizenapp on Discord (30 Dec 2026)
@@ -39438,8 +39438,7 @@
     if (el.dataset.clMarks !== undefined && el.type === 'checkbox') {
       const s = slotOf(S.slot), who = el.dataset.who, pick = s && draftOf(s.file).charLooks?.[who];
       if (!pick?.preset) return;
-      if (el.checked) pick.omitMarks = true;
-      else delete pick.omitMarks;
+      pick.omitMarks = el.checked;               // 1.71.0: ticked from the start (the engine's marks_out)
       wdRender(true);
       $(`[data-cl-marks][data-who="${CSS.escape(who)}"]`)?.focus({preventScroll: true});
     }

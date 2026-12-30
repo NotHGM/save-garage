@@ -27,6 +27,7 @@ import zipfile
 import synth  # noqa: F401  (puts engine on sys.path)
 import barber as BB
 import charlooks as L
+from withmarks import setUpModule, tearDownModule  # noqa: E402,F401  (1.71.0: the looks with their marks)
 import charlooksdata as C
 import charlookscache as CC
 import charlooksworn as CW

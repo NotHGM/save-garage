@@ -15,6 +15,7 @@ import unittest
 
 import synth  # noqa: F401  (puts engine on sys.path)
 import charlooks as L
+from withmarks import setUpModule, tearDownModule  # noqa: E402,F401  (1.71.0: the looks with their marks)
 import charlooksdata as C
 import charlooksworn as CW
 import mmchar
