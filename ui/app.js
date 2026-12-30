@@ -18586,7 +18586,7 @@
       : sub === 'share' ? vshTab(s, plan)
       : sub === 'police' ? gaPolice(s, plan)
       : sub === 'merge' ? mmEditor(s, plan)                // EXPCODES' FORK: Car Editor Studio (ST.on), else Merge Cars' Workbench
-      : sub === 'special' ? gaEditions(s, plan) + gaStandouts(s, plan) + gaSpecials(s, plan, true)
+      : sub === 'special' ? gaEditions(s, plan) + gaArtWraps(s, plan) + gaStandouts(s, plan) + gaSpecials(s, plan, true)
       : sub === 'props' ? gaProperties(s)
       : gaCarsOut(s) + gaGarages(s, plan) + gaNumberClash(s) + gaTracker(s);
     // the Experimental switch (1.51.0: at the top of the tab, where it is seen; Garages and properties points here)
@@ -20590,6 +20590,21 @@
     if (!names.length) return '';
     const count = names.length === 1 ? 'The vehicle count below leaves out this one:' : `The vehicle count below leaves out these ${nf.format(names.length)}:`;
     return `<div class="callout info ga-target so-police-note"><span>The police standouts (Law & Order) are under Police & emergency.</span> <span>${esc(count)}</span> <span data-no-i18n>${esc(names.join(', '))}.</span><button type="button" class="btn small" data-act="ga-sub" data-sub="police">${ic('arrow-right', true)}Police & emergency</button></div>`;
+  }
+  // ARTIST WRAPS: the wraps artists made for the game (garage.py art_wraps), each on the vehicle its mod shop has it for. Adding one
+  // is Add a car's own add with the wrap as its livery mod, into the first free spot
+  const gaArt16 = file => { const G = S.garage[file]; return (G._art ||= (G.artWraps || []).map(x => ({model: x.model, preset: 'art-' + x.word, name: x.name, mmParts: '', wrap: [x.word], art: true}))); };
+  function gaArtWraps(s, plan) {
+    const list = gaArt16(s.file), X = gaIndex(S.garage[s.file]), exp = gaExpOn(s.file), why = gaAddBlock(s.file, plan), adds = Object.values(gaDraft(s.file).add);
+    if (!list.length) return '';
+    const card = x => { const m = X.byId.get(x.model), on = adds.filter(a => a.model === x.model && a.mods?.livery === x.wrap[0]).length, dis = !exp || why || !m || m.editionMissing || S.ga.replaceFor;
+      return `<li class="ga-card${on ? ' on' : ''}"><div class="ga-card-media">${gaPic(m || {model: x.model}, 'ga-card-pic')}${on ? `<div class="ga-card-badges"><span class="wd-tag ga-tag--picked">${esc(`${nf.format(on)} picked`)}</span></div>` : ''}</div>
+        <div class="ga-card-body"><span class="nm" data-no-i18n>${esc(x.name)}</span><span class="sub" data-no-i18n>${esc(m?.label || x.model)}</span></div>
+        <div class="ga-card-foot"><button type="button" class="btn small" data-act="ga-art-add" data-id="${esc(x.preset)}" aria-label="${esc(`${T('Add')}: ${x.name}, ${m?.label || ''}`)}"${dis ? ' disabled' : ''}>${ic('plus')}${esc(T('Add'))}</button></div></li>`; };
+    return `<div class="group ga-art" id="ga-art"><div class="section-head"><h3>${esc(T('Artist wraps'))}</h3>${riskTag('experimental')}
+        <p>${esc(T('Wraps artists made for the game, such as Felipe Pantone’s on the Emerus. Each is added on the vehicle its mod shop has it for, into the first free spot. The pictures don’t show the wrap.'))}</p></div>
+      ${exp ? '' : ga3Problem(esc(T('Standout vehicles are added only with Experimental on.')), esc(T('Turn on Experimental at the top of this tab.')), ga3ExpBtn())}${exp && why ? gaBlockNote(s.file, plan, why, false, 'ga-art-limit') : ''}
+      <ul class="ga-grid so-grid">${list.map(card).join('')}</ul></div>`;
   }
   function gaStandouts(s, plan) {
     const G = S.garage[s.file], X = gaIndex(G), W = S.ga, g = gaDraft(s.file);
@@ -36650,6 +36665,13 @@
         S.ga.standoutGarage = ''; S.ga.standoutSpot = '';
         gaRender(); toast(T('Moved a picked car to another free spot. Its old spot is free for a standout now.'), 'ok');
         $('#ga-standout-garage')?.focus({preventScroll: true});
+        return;
+      }
+      if (a === 'ga-art-add') {                // an artist's wrap on its vehicle (gaArtWraps), into the first free spot
+        const x = gaArt16(s.file).find(x => x.preset === b.dataset.id), plan = gaPlan(s.file), o = x && !gaAddBlock(s.file, plan) && gaSpotFor(s.file, plan);
+        if (!o || !gaExpOn(s.file)) return;
+        gaPut(g, {model: x.model, spot: o.id, record: 'donor', mods: {livery: x.wrap[0]}});
+        gaTidy(s.file); gaRender(); $(`[data-act="ga-art-add"][data-id="${CSS.escape(x.preset)}"]`)?.focus({preventScroll: true});
         return;
       }
       if (a === 'ga-standout-add') {           // a Standout Vehicle, into the garage and spot picked above its cards
