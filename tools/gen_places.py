@@ -19,7 +19,7 @@ THE FORMAT ('sg-places/1', JSON):
   pts {cat id: {p: [x, y, z, ...] (whole metres, world x east, y north, z up, as in a save), id: [place id],
         t: {i: name}, s: {i: subtitle}, h: {i: hint or note}, c: {i: door code}, k: {i: the save's key}}}
   A place id is base 36 of FNV-1a 32 of GTAVIMap's marker key: stable while GTAVIMap keeps the key, used in links.
-  track: 'hoops' (k: hoop number 0..99, engine/hoops.py), 'doubloons' (k: 1..99, golddoubloonlocation%03d),
+  track: 'labs' (k: the lab's content id, engine/kittylabs.py), 'hoops' (k: hoop number 0..99, engine/hoops.py), 'doubloons' (k: 1..99, golddoubloonlocation%03d),
   'stunts' (k: the stunt's hash, hex, engine/completiondata.py). Only markers whose GTAVIMap key carries the very hash
   the save uses get a k: nothing is matched by number or by position. A stunt jump's marker key has no hash, but its
   challenge's key does (checklist item stunt_challenge_<the jump's hash>, 1.58.0, GitHub #308); base jumps have none.
@@ -35,6 +35,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'engine'))
 import featurelib as fl            # noqa: E402  (joaat)
 import completiondata as cd        # noqa: E402
+import kittylabs                   # noqa: E402
 
 SOURCE = {'name': 'GTAVIMap', 'author': 'jeanropke', 'url': 'https://jeanropke.github.io/GTAVIMap/',
           'terms': "You may reuse the data collected by GTAVIMap, subject to the rights of the game's owners. "
@@ -175,7 +176,8 @@ HOOPS = {fl.joaat('basketballhoop%d' % n): n for n in range(100)}
 DOUBLOONS = {fl.joaat('golddoubloonlocation%03d' % n): n for n in range(1, 100)}
 STUNTS = set(cd.BRIDGES_AND_KNIFE_FLIGHTS)
 JUMPS = set(cd.STUNT_JUMPS)
-TRACK = {'hoops': 'hoops', 'doubloons': 'doubloons', 'under-bridges': 'stunts', 'knife-flights': 'stunts', 'stunt-jumps': 'stunts'}
+TRACK = {'hoops': 'hoops', 'doubloons': 'doubloons', 'under-bridges': 'stunts', 'knife-flights': 'stunts', 'stunt-jumps': 'stunts', 'labs': 'labs'}
+LABS = {place: '%08x' % h for h, (_, place) in kittylabs.LABS.items()}      # by GTAVIMap's place id (kittylabs.py)
 
 
 def main():
@@ -252,7 +254,7 @@ def main():
                 if m.get('doorCode'):
                     P['c'][i] = str(m['doorCode'])
                 if not veh:
-                    k = track_of(cid, m['key'], m)
+                    k = LABS.get(pid) if cid == 'labs' else track_of(cid, m['key'], m)
                     if k is not None:
                         P['k'][i] = k
                 cat['n'] += 1

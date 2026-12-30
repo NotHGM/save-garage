@@ -31236,7 +31236,7 @@
         ${cp3Fold('compMore', S.keep.compMore, 'Every option, part by part', 'The same edits in finer steps, and extras',
           `<p class="note">The same edits in finer steps, plus extras the checklist doesn’t count: map discoveries, gym memberships, convenience-store robberies, single challenge categories, and the experiments.</p>${stuntGroups(s)}${compParts(s)}`,
           !!(d.discovery || d.gyms || d.robberies?.lines?.includes('convenience') || (d.challenges && d.challenges.categories !== 'all') || S.stuntPick[s.file]?.size))}
-        ${cp3Fold('compLeft', S.keep.compLeft, 'What’s left to play in the game', '', (houseRepairs(s) + leftToPlay(s)) || '<p class="note">Not available for this save.</p>')}
+        ${cp3Fold('compLeft', S.keep.compLeft, 'What’s left to play in the game', '', (kittyLabs(s) + houseRepairs(s) + leftToPlay(s)) || '<p class="note">Not available for this save.</p>')}
         ${cp3Fold('compExport', S.keep.compExport, 'Export progress', 'For map and checklist trackers', progressExportPart())}
         </div></section>`;
   }
@@ -31882,6 +31882,25 @@
     return `<div class="group" id="house-repairs"><div class="section-head"><h3>Repairs at Jason’s Key Lento house</h3><p><span>${h.done} of ${h.total} done.</span> <span>Done in the game, at the house itself. The five repairs together count as one optional task.</span></p></div>
       <table class="raw"><thead><tr><th>Job</th><th>State</th></tr></thead><tbody>${rows.map(([n, st], i) => `<tr><td${i < h.repairs.length ? ' data-no-i18n' : ''}>${esc(n)}</td><td>${esc(st)}</td></tr>`).join('')}</tbody></table></div>`;
   }
+  // 1.71.0 (sicwan): the Kitty Litter labs still standing, each with its place on the Teleport map, and whether the game
+  // counted the destroyed ones (engine/kittylabs.py): read only
+  function kittyLabs(s) {
+    const L = S.comp[s.file].kittyLabs;
+    if (!L || L.problem || !L.labs) return '';
+    const left = L.labs.filter(x => !x.done);
+    const lead = L.done === L.of ? '<span>All of them are destroyed.</span>' : `<span>${esc(`${nf.format(L.done)} of ${nf.format(L.of)} destroyed.`)}</span>`;
+    const warn = !L.behind ? '' : cp3Problem(esc('The game’s own count is lower than the labs marked as destroyed in this save, so the mission Spin on This may never start here.'),
+      esc('This happens when an editor marked labs or the mission as done. Go back to a save from before that and destroy the labs in the game.'));
+    return `<div class="group" id="kitty-labs"><div class="section-head"><h3>Kitty Litter labs</h3><p>${lead} <span>The mission Spin on This comes once the game has counted enough of them.</span></p></div>
+      ${warn}${left.length ? `<table class="raw"><thead><tr><th>Still to destroy</th><th><span class="vh">Show on the map</span></th></tr></thead><tbody>${left.map(x => `<tr><td data-no-i18n>${esc(x.name)}</td>
+        <td><button type="button" class="btn small" data-act="map-place" data-place="${esc(x.place)}">${ic('pin')}<span>Show on the map</span></button></td></tr>`).join('')}</tbody></table>` : ''}</div>`;
+  }
+  // the Teleport tab with one of its places picked; the map may still have to load (S.tpGoto, taken once it is there)
+  function mapPlace(id) {
+    S.tpGoto = id; S.tab = 'teleport'; S.tpReveal = true; S.mainKey = '';
+    renderMain();
+    if (S.tpMap?.select) { S.tpGoto = null; requestAnimationFrame(() => S.tpMap?.select?.(id)); }
+  }
   function leftToPlay(s) {
     const C = S.comp[s.file], t = C.tasks, g = C.gangs;
     if (!t || !g) return '';
@@ -32388,6 +32407,7 @@
       try {
         S.tpMap = await made;
         S.tpMap.spotsFor = s0?.file;
+        if (S.tpGoto) { const id = S.tpGoto; S.tpGoto = null; S.tpMap.select(id); }      // 1.71.0: Show on the map
       } catch (e) {
         console.error('Teleport map', e); S.tpMap?.el?.remove(); S.tpMap = null; S.tpMapFailed = true;
       }
@@ -32531,10 +32551,11 @@
     const hoops = new Set((C.hoops?.hoops || []).filter(h => h.scored).map(h => h.n));
     const dbl = new Set(C.collectibles?.other?.goldDoubloons?.foundNumbers || []);
     const stunts = new Set((C.stunts?.groups || []).flatMap(g => g.doneKeys || []));   // the flights and (1.58.0) the stunt jumps
-    const known = {hoops: !!C.hoops?.hoops, doubloons: !!C.collectibles?.other?.goldDoubloons?.foundNumbers, stunts: !!C.stunts?.groups?.find(g => g.id === 'bridges')?.doneKeys};
+    const labs = new Set((C.kittyLabs?.labs || []).filter(x => x.done).map(x => x.id));       // 1.71.0 (engine/kittylabs.py)
+    const known = {labs: !!C.kittyLabs?.labs, hoops: !!C.hoops?.hoops, doubloons: !!C.collectibles?.other?.goldDoubloons?.foundNumbers, stunts: !!C.stunts?.groups?.find(g => g.id === 'bridges')?.doneKeys};
     for (const cat of D.cats) {
       if (!cat.track || !known[cat.track]) continue;
-      const P = D.pts[cat.id], set = new Set(), has = cat.track === 'hoops' ? hoops : cat.track === 'doubloons' ? dbl : stunts;
+      const P = D.pts[cat.id], set = new Set(), has = cat.track === 'hoops' ? hoops : cat.track === 'doubloons' ? dbl : cat.track === 'labs' ? labs : stunts;
       for (const [i, k] of Object.entries(P.k || {})) if (has.has(k)) set.add(+i);
       out.set(cat.id, set);
     }
@@ -34838,6 +34859,7 @@
     ['Gym memberships', [W_EDIT, W_COMP], 'gym', {tab: 'completion', find: 'Gym memberships'}],
     ['Robberies', [W_EDIT, W_COMP], 'robbery heist', {tab: 'completion', find: 'Robberies'}],
     ['Activities', [W_EDIT, W_COMP], 'races shooting range drone golds medals hit n run', {tab: 'completion', find: 'Activities'}],
+    ['Kitty Litter labs', [W_EDIT, W_COMP], 'kitty litter synthetics lab labs missing left map tyrone spin on this mission not starting', {tab: 'completion', find: 'Kitty Litter labs'}],
     ['Shooting range rewards', [W_EDIT, W_COMP], 'gold camo gold plating gold gun skin gold design range rewards medals tmr pocketblast nightmare', {tab: 'completion', find: 'Shooting range rewards'}],
     ['Race trials', [W_EDIT, W_COMP], 'race trials time trial drag strip hill climb bmx downhill medal gold silver bronze best time score', {tab: 'completion', find: 'Trials one at a time'}],
     ['Races won at a track', [W_EDIT, W_COMP], 'race track gellhorn raceway boone speedway mud club ambrosia animal crackers won first place superbikes supercars lap time', {tab: 'completion', find: 'Gellhorn Raceway'}],
@@ -37112,6 +37134,7 @@
       S.mainKey = ''; renderMain(); $('[data-act="pick-exp"]')?.focus({preventScroll: true});   // the bar lights, and Complete everything says what it picks
       return;
     }
+    if (a === 'map-place') { mapPlace(b.dataset.place); return; }
     if (a === 'comp-exp-goto') { const x = $('#comp-exp'); x?.scrollIntoView({block: 'center', behavior: motionOK() ? 'smooth' : 'auto'}); x?.focus({preventScroll: true}); return; }
     // GitHub #253: waiting in GarlicSaves' queue, on or off, and how long (saved in data/config.json as queueWait)
     if (a === 'queue-wait' || a === 'queue-cap') {

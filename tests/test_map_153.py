@@ -58,7 +58,8 @@ class Places(unittest.TestCase):
     def test_tracked_keys_are_the_engines(self):
         P, tracked = self.D['pts'], {c['id']: c.get('track') for c in self.D['cats']}
         self.assertEqual({k: v for k, v in tracked.items() if v},
-                         {'doubloons': 'doubloons', 'stunt-jumps': 'stunts', 'under-bridges': 'stunts', 'knife-flights': 'stunts', 'hoops': 'hoops'})
+                         {'doubloons': 'doubloons', 'stunt-jumps': 'stunts', 'under-bridges': 'stunts', 'knife-flights': 'stunts', 'hoops': 'hoops',
+                          'labs': 'labs'})                                     # 1.71.0: tests/test_kittylabs_171.py
         self.assertTrue(all(0 <= k <= 99 for k in P['hoops']['k'].values()))
         self.assertEqual(sorted(P['doubloons']['k'].values()), list(range(1, 100)))
         stunts = {'%08x' % h for h in cd.BRIDGES_AND_KNIFE_FLIGHTS}

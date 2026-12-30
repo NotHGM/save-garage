@@ -1016,8 +1016,8 @@ export async function createMap3d(host, opts = {}) {
         let k = 0;
         for (const id of ids || []) if (!found.has(id)) { found.add(id); k++; }
         saveFound(); updateStates(); tree(); if (sel !== null) card();
-        note.textContent = ids?.size ? t('{0} places ticked from your save ({1} new). Only hoops, gold doubloons and the bridge and knife flight stunts can be read so far.', ids.size, k)
-          : t('Your save has none of the places this can read yet (hoops, gold doubloons and the bridge and knife flight stunts).');
+        note.textContent = (ids?.size ? t('{0} places ticked from your save ({1} new).', ids.size, k) : t('Your save has none of the places this can read yet.'))
+          + ' ' + t('Hoops, gold doubloons, stunt jumps, the bridge and knife flights and the Kitty Litter labs can be read so far.');
       } catch (err) { note.textContent = t('Your save couldn’t be read.'); console.warn(err); } finally { b.disabled = false; }
       return;
     }
