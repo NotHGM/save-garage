@@ -13579,5 +13579,7 @@
 "Did you use the installer? Run it again.": "Você usou o instalador? Execute-o de novo.",
 "Did you unzip it? Unzip it over the same folder and replace the files.": "Você descompactou o zip? Descompacte na mesma pasta e substitua os arquivos.",
 "Don’t delete the data folder in there. Your downloads and edited saves are in it.": "Não apague a pasta data que está lá. Seus downloads e saves editados ficam nela.",
-"Start Save Garage and do the last step again.": "Abra o Save Garage e repita a última etapa."
+"Start Save Garage and do the last step again.": "Abra o Save Garage e repita a última etapa.",
+"How do I take a custom hash off again?": "Como tiro um hash personalizado?",
+"Not saved yet? Press Remove next to it under Custom hash. Already in your save? Put the character’s own look back in NPC swap. That takes off the whole look you added.": "Ainda não salvou? Toque em “Remover” ao lado dele, em “Hash personalizado”. Já está no seu save? Devolva o visual próprio do personagem em Troca de NPC. Isso tira todo o visual que você adicionou."
 }

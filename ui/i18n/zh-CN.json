@@ -13582,5 +13582,7 @@
 "Did you use the installer? Run it again.": "你用的是安装程序吗？请再运行一次。",
 "Did you unzip it? Unzip it over the same folder and replace the files.": "你是解压使用的吗？请解压到同一个文件夹并替换文件。",
 "Don’t delete the data folder in there. Your downloads and edited saves are in it.": "不要删除里面的 data 文件夹。你的下载和编辑过的存档都在里面。",
-"Start Save Garage and do the last step again.": "启动 Save Garage，然后重做最后一步。"
+"Start Save Garage and do the last step again.": "启动 Save Garage，然后重做最后一步。",
+"How do I take a custom hash off again?": "怎样去掉自定义哈希？",
+"Not saved yet? Press Remove next to it under Custom hash. Already in your save? Put the character’s own look back in NPC swap. That takes off the whole look you added.": "还没保存？在“自定义哈希”里点它旁边的“移除”。已经在存档里？在 NPC 换装里恢复角色自己的外观。这会去掉你添加的整个外观。"
 }

@@ -13579,5 +13579,7 @@
 "Did you use the installer? Run it again.": "你用的是安裝程式嗎？請再執行一次。",
 "Did you unzip it? Unzip it over the same folder and replace the files.": "你是解壓縮使用的嗎？請解壓縮到同一個資料夾並取代檔案。",
 "Don’t delete the data folder in there. Your downloads and edited saves are in it.": "不要刪除裡面的 data 資料夾。你的下載和編輯過的存檔都在裡面。",
-"Start Save Garage and do the last step again.": "啟動 Save Garage，然後重做最後一步。"
+"Start Save Garage and do the last step again.": "啟動 Save Garage，然後重做最後一步。",
+"How do I take a custom hash off again?": "要怎麼拿掉自訂雜湊？",
+"Not saved yet? Press Remove next to it under Custom hash. Already in your save? Put the character’s own look back in NPC swap. That takes off the whole look you added.": "還沒儲存？在「自訂雜湊」裡按它旁邊的「移除」。已經在存檔裡？在 NPC 換裝裡換回角色原本的造型。這會拿掉你加上的整個造型。"
 }

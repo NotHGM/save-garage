@@ -30,6 +30,7 @@ WANT = {
         'max health': 'Lucia', 'maxed stats': 'Jason', 'turret truck': 'Edition & Special', 'liveries': 'Car Editor Studio',
         'fitment': 'Car Editor Studio', 'drift': 'Car Editor Studio', 'where to input outfit code': 'Outfit editor',
         'slider not working': 'Body sliders', 'thigh high boots': 'Clothing & style',
+        'how do i remove custom hashes': 'How do I take a custom hash off again?', 'remove a tattoo code': 'How do I take a custom hash off again?',
         # the wardrobe of Bird in the Hand (about ten players): the tool was there, but none of these words found it
         'wardrobe won’t load': 'Stuck story missions', "wardrobe won't load": 'Stuck story missions', 'chapter 5 wardrobe': 'Stuck story missions',
         'get changed at the wardrobe': 'Stuck story missions', 'wardrobe empty': 'Stuck story missions'}

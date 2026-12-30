@@ -35085,6 +35085,8 @@
     ['A look from NPC swap is sunburnt in the game', 'Pick the look again and tick Keep Jason’s own skin (or Lucia’s). Two players say it fixed Raul. To keep the skin of the look, try Leave out the skin marks instead.', {tab: 'npcswap'}, 'sunburn sunburned burnt burned red skin darker tanned wrong skin tone raul vicki mandy drequan cal kat'],
     // trev.swervin on Discord (30 Dec 2026), GitHub #400
     ['Piercings come back after you take them off?', 'With another character’s face on, a piercing bought in the game and taken off again in the game’s studio can come back after every save and reload.', {tab: 'npcswap', find: 'Piercings come back after you take them off?'}, 'remove piercings eyebrow lip nose coming back again npc swap'],
+    // imakecitizenapp on Discord (30 Dec 2026)
+    ['How do I take a custom hash off again?', 'Not saved yet? Press Remove next to it under Custom hash. Already in your save? Put the character’s own look back in NPC swap. That takes off the whole look you added.', {tab: 'npcswap'}, 'remove delete undo custom hash hashes code codes npc tattoo look put back'],
     // lennover, miles324565950, xoti2, bona, badspender on Discord (28 Dec 2026)
     ['A skin tone code doesn’t show, or face and body have different skin', 'Skin tone has the game’s own tones to pick from, and the order that worked for players.', {tab: 'npcswap', open: 'nsToneFold', find: 'Skin tone'}, 'skin tone hash not applying complexion body skin and face skin different tanned lighter mandy valentina vicki deselect body and skin head body mismatch'],
     // apocv. and koi.leray on Discord (28 Dec 2026), jdpc-dev on GitHub #771: right after the game starts only hair, teeth and clothes show

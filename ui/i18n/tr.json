@@ -13579,5 +13579,7 @@
 "Did you use the installer? Run it again.": "Yükleyiciyi mi kullandınız? Yeniden çalıştırın.",
 "Did you unzip it? Unzip it over the same folder and replace the files.": "Zip dosyasından mı çıkardınız? Aynı klasörün üzerine çıkarın ve dosyaları değiştirin.",
 "Don’t delete the data folder in there. Your downloads and edited saves are in it.": "Oradaki data klasörünü silmeyin. İndirdikleriniz ve düzenlenmiş kayıtlarınız onun içinde.",
-"Start Save Garage and do the last step again.": "Save Garage’ı başlatın ve son adımı yeniden yapın."
+"Start Save Garage and do the last step again.": "Save Garage’ı başlatın ve son adımı yeniden yapın.",
+"How do I take a custom hash off again?": "Özel bir hash’i nasıl geri çıkarırım?",
+"Not saved yet? Press Remove next to it under Custom hash. Already in your save? Put the character’s own look back in NPC swap. That takes off the whole look you added.": "Henüz kaydetmediniz mi? “Özel hash” bölümünde yanındaki “Kaldır” düğmesine basın. Kaydınızda zaten var mı? NPC değişimi bölümünde karakterin kendi görünümünü geri koyun. Bu, eklediğiniz görünümün tamamını çıkarır."
 }

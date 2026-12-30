@@ -13579,5 +13579,7 @@
 "Did you use the installer? Run it again.": "설치 프로그램을 사용했나요? 다시 실행하세요.",
 "Did you unzip it? Unzip it over the same folder and replace the files.": "압축을 풀어서 쓰고 있나요? 같은 폴더에 압축을 풀고 파일을 바꾸세요.",
 "Don’t delete the data folder in there. Your downloads and edited saves are in it.": "그 안의 data 폴더는 삭제하지 마세요. 다운로드와 편집한 세이브가 들어 있습니다.",
-"Start Save Garage and do the last step again.": "Save Garage를 시작하고 마지막 단계를 다시 하세요."
+"Start Save Garage and do the last step again.": "Save Garage를 시작하고 마지막 단계를 다시 하세요.",
+"How do I take a custom hash off again?": "사용자 지정 해시는 어떻게 빼나요?",
+"Not saved yet? Press Remove next to it under Custom hash. Already in your save? Put the character’s own look back in NPC swap. That takes off the whole look you added.": "아직 저장하지 않았다면 ‘사용자 지정 해시’에서 옆에 있는 ‘빼기’를 누르세요. 이미 세이브에 들어 있다면 NPC 교체에서 캐릭터 본인의 외형으로 되돌리세요. 추가한 외형 전체가 빠집니다."
 }

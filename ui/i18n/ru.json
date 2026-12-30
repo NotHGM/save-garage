@@ -13579,5 +13579,7 @@
 "Did you use the installer? Run it again.": "Вы пользовались установщиком? Запустите его ещё раз.",
 "Did you unzip it? Unzip it over the same folder and replace the files.": "Вы распаковывали архив? Распакуйте его в ту же папку и замените файлы.",
 "Don’t delete the data folder in there. Your downloads and edited saves are in it.": "Не удаляйте там папку data. В ней лежат ваши загрузки и изменённые сохранения.",
-"Start Save Garage and do the last step again.": "Запустите Save Garage и повторите последний шаг."
+"Start Save Garage and do the last step again.": "Запустите Save Garage и повторите последний шаг.",
+"How do I take a custom hash off again?": "Как убрать пользовательский хеш?",
+"Not saved yet? Press Remove next to it under Custom hash. Already in your save? Put the character’s own look back in NPC swap. That takes off the whole look you added.": "Ещё не сохранено? Нажмите «Убрать» рядом с ним в разделе «Пользовательский хеш». Уже в сохранении? Верните персонажу собственную внешность в разделе «Замена на NPC». Это уберёт всю добавленную внешность."
 }
