@@ -50,19 +50,24 @@ def main(out):
     for v in vehicles:
         mh, configs = word(v['model']), [{word(p) for p in c['parts']} for c in v.get('configurations', [])]
         for m in v.get('mods', []):
-            if int(m['slot'], 16) in slot_name:
+            if int(m['slot'], 16) in slot_name and (int(m['slot'], 16) != cg.SLOTS[cg.CABIN] or mh == cg.VALKYRIE):
                 seen[word(m['name'])] = (slot_name[int(m['slot'], 16)], mh)
         if any(cg.LAUNCHER in c and any(cg.SLOT_OF.get(w) == cg.TURRET for w in c) for c in configs):
             bad.append('%s: a configuration with the launcher and a turret' % v['model'])
         guns = {w for c in configs for w in c if cg.SLOT_OF.get(w) in (cg.TURRET, cg.SIDES) and w in cg.OFFERED}
         own = {w for ws, _none, _go in cg.OWN.get(mh, {}).values() for w in ws}
-        if guns != own and v['model'] != 'buzzard':
+        if guns != own and mh not in cg.AIRCRAFT:
             bad.append('%s: its own guns %s, here %s' % (v['model'], sorted(map(hex, guns)), sorted(map(hex, own))))
         for slot, (ws, none, go) in cg.OWN.get(mh, {}).items():
             if not go and not all(set(ws) & c for c in configs):
                 bad.append('%s: a configuration without its own gun' % v['model'])
     if set(seen) != set(cg.SLOT_OF):
         bad.append('parts of the gun slots that differ: %s' % sorted(map(hex, set(seen) ^ set(cg.SLOT_OF))))
+    for mh, places in cg.AIRCRAFT.items():
+        for slot, ws in places.items():
+            for w in ws:
+                if seen.get(w) != (slot, mh):
+                    bad.append('%08x: offered on %08x, the game has it at %s' % (w, mh, seen.get(w)))
     for w, slot, mh, fires, seats in cg.GUNS + cg.OTHERS:
         if seen.get(w) != (slot, mh):
             bad.append('%08x: slot and model %s' % (w, seen.get(w)))

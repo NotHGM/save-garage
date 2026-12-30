@@ -24,16 +24,26 @@ and a set on its sides. The APC's launcher stands where a roof turret goes: no c
 neither has an edit.
 A CAR WITH THE GAME'S OWN GUNS (OWN) keeps to its own in that slot: the '92 Patriot, the Ridgway, the Brigade, the Rhino
 Tank and the APC. A Ridgway without its turret has the closed hatch, and a Rhino is never without its own.
-WHO CAN'T: aircraft and boats (ScooterBrothers doesn't deliver an aircraft with a part of another vehicle), trains and
-trailers.
+THREE HELICOPTERS KEEP TO THEIR OWN (AIRCRAFT; AlaskanGrizzz, GitHub #952, who put a Valkyrie's parts on a parked one by
+hand and flew it on a PS5): each place of theirs is picked by itself, from the parts the game made for that helicopter.
+The game's configurations only have a few of the mixes, and one with less is what the player asked for.
+  Valkyrie     nose gun, guns and missiles on the sides, door guns, and what closes the sides of the cabin (PANELS)
+  Buzzard      a gun in the left or the right door, and one of the five sets on the sides
+  Sea Sparrow  machine guns on the right and missiles on the left. No configuration of the game has either on. The floats
+               with a door gun (configuration 1) are more than a gun, so they stay as they are.
+PANELS shoot nothing. They are here because the Valkyrie's door guns come with open sides or sliding doors in the game's
+part groups, never with the closed ones; the page keeps those two apart.
+WHO CAN'T: other aircraft and boats (ScooterBrothers doesn't deliver an aircraft with a part of another vehicle), trains
+and trailers.
 
 What the record can't say: whether the game draws the part where one expects on a car without the mount, or lets a seat
 fire it there. Players on a PS5 put the '92 Patriot's turret and the Buzzard's sets on cars, and called them.
 """
 
 TURRET, SIDES = 'turret', 'sides'
-# our name of a slot -> the game's (joaat('turret'); the other three have no known name)
-SLOTS = {TURRET: 0xf77d2a3e, SIDES: 0x9a9019bc, 'wing': 0xae14c0c5, 'doors': 0xc057654a}
+# our name of a slot -> the game's (joaat('turret'); the others have no known name)
+WING, DOORS, CABIN = 'wing', 'doors', 'panels'
+SLOTS = {TURRET: 0xf77d2a3e, SIDES: 0x9a9019bc, WING: 0xae14c0c5, DOORS: 0xc057654a, CABIN: 0x87c4912b}
 MG, ROCKETS, MISSILES = 'gun', 'rockets', 'missiles'
 LAUNCHER = 0x7d49571e
 
@@ -51,22 +61,38 @@ GUNS = (
     (0xd0675fd2, SIDES, 0x2f03547b, (MG, MISSILES), (0, 1)),
     (LAUNCHER, SIDES, 0x2189d250, (MG, MISSILES, ROCKETS), (0,)),        # apc
 )
-# the other parts of the four slots: shown on a car that has one, never offered
+# the other parts of the four gun slots: shown on a car that has one, offered on their own helicopter only (AIRCRAFT)
 OTHERS = (
     (0x52122fc6, TURRET, 0x2f03547b, (MG,), (4,)),                       # buzzard, left door
     (0xcef41ea2, TURRET, 0x2f03547b, (MG,), (4,)),                       # buzzard, right door
     (0xf412faf2, TURRET, 0xf0e46aee, (), ()),                            # coastguard
     (0x42def39b, SIDES, 0xa09e15fd, (MG,), (0, 1)),                      # valkyrie, nose
     (0xae115261, SIDES, 0xd4ae63d9, (MG,), (3,)),                        # seasparrow, its floats with a door gun
-    (0xf41b5611, 'wing', 0xa09e15fd, (MG, MISSILES), (0, 1)),            # valkyrie
-    (0x9cb0e25f, 'wing', 0xd4ae63d9, (MG,), (0, 1)),                     # seasparrow
-    (0x34cd5778, 'doors', 0xa09e15fd, (MG,), (4, 5)),                    # valkyrie
-    (0xc2b52987, 'doors', 0xd4ae63d9, (MISSILES,), (0, 1)),              # seasparrow
+    (0xf41b5611, WING, 0xa09e15fd, (MG, MISSILES), (0, 1)),            # valkyrie
+    (0x9cb0e25f, WING, 0xd4ae63d9, (MG,), (0, 1)),                     # seasparrow
+    (0x34cd5778, DOORS, 0xa09e15fd, (MG,), (4, 5)),                    # valkyrie
+    (0xc2b52987, DOORS, 0xd4ae63d9, (MISSILES,), (0, 1)),              # seasparrow
 )
 HATCH = 0xdf4d406f                                                       # the Ridgway's closed hatch: no gun
 WORDS = {x[0]: x for x in GUNS + OTHERS}
 SLOT_OF = {w: x[1] for w, x in WORDS.items()}
 SLOT_OF[HATCH] = TURRET
+VALKYRIE, BUZZARD, SEASPARROW = 0xa09e15fd, 0x2f03547b, 0xd4ae63d9
+# (part word, model, what it is): what closes the sides of the Valkyrie's cabin; the last two are never offered
+PANELS = (
+    (0xdc7e0002, VALKYRIE, 'sliding'),                                   # two sliding doors
+    (0xcccb0126, VALKYRIE, 'open'),                                      # no doors (valkyrie_armor_panel_r_open)
+    (0xbcde08fe, VALKYRIE, 'closed'),                                    # fixed sides (configuration 4, N.O.O.S.E.)
+    (0xee33ef7d, VALKYRIE, 'sliding2'),                                  # the sliding doors with other plates inside
+    (0x2074e412, VALKYRIE, 'sliding2'),
+)
+SLOT_OF.update((w, CABIN) for w, _, _ in PANELS)
+# the helicopters whose own parts can be picked one by one: {model: {slot: words}}; any of them can go
+AIRCRAFT = {
+    VALKYRIE: {SIDES: (0x42def39b,), WING: (0xf41b5611,), DOORS: (0x34cd5778,), CABIN: (0xdc7e0002, 0xcccb0126, 0xbcde08fe)},
+    BUZZARD: {TURRET: (0x52122fc6, 0xcef41ea2), SIDES: tuple(x[0] for x in GUNS if x[2] == BUZZARD)},
+    SEASPARROW: {WING: (0x9cb0e25f,), DOORS: (0xc2b52987,)},
+}
 OFFERED = frozenset(x[0] for x in GUNS)
 # the models with their own parts in a slot that is offered: {model: {slot: (their guns, the word without one, can go)}}
 OWN = {
@@ -86,11 +112,14 @@ class Refused(Exception):
 
 def takes(m):
     """Whether a model (a garage.MODELS row, or None) can have a gun at all."""
-    return bool(m and m['name']) and m['name'] != 'lazer' and not {m['class'], m['gameClass']} & NO_CLASSES
+    return bool(m and m['name']) and (m['hash'] in AIRCRAFT or
+                                      m['name'] != 'lazer' and not {m['class'], m['gameClass']} & NO_CLASSES)
 
 
 def offers(mh):
     """{slot: the gun words a car of model mh can get there}."""
+    if mh in AIRCRAFT:
+        return {s: list(ws) for s, ws in AIRCRAFT[mh].items()}
     own = OWN.get(mh, {})
     out = {s: list(own[s][0]) if s in own else [x[0] for x in GUNS if x[1] == s] for s in (TURRET, SIDES)}
     if own.get(TURRET, (None, None, True))[2] is False:                  # the Rhino's turret never makes room for it
@@ -98,11 +127,18 @@ def offers(mh):
     return out
 
 
+def fixed(mh, words):
+    """The slots whose part can't go: a tank's cannon, and on a helicopter (AIRCRAFT) what it has beside its own list."""
+    if mh in AIRCRAFT:
+        return [s for s in held(words) if s not in AIRCRAFT[mh]]
+    return [s for s, x in OWN.get(mh, {}).items() if not x[2]]
+
+
 def held(words):
     """{slot: its gun words in a record's word list, in order}; a slot without a gun is left out."""
     out = {}
     for w in words or ():
-        if w in WORDS:
+        if w in SLOT_OF and w != HATCH:
             out.setdefault(SLOT_OF[w], []).append(w)
     return out
 
@@ -115,6 +151,8 @@ def changed(mh, words, want):
     out, can, top = list(words), offers(mh), False
     for slot, new in want.items():
         old = [w for w in out if SLOT_OF.get(w) == slot]
+        if mh in AIRCRAFT and old and slot not in can:
+            raise Refused('guns_fixed')
         if new is None:
             _guns, empty, can_go = OWN.get(mh, {}).get(slot, (None, None, True))
             if not can_go and old == [empty]:

@@ -23311,7 +23311,12 @@
   // GUNS ON A CAR (engine/carguns.py, garage.py's "guns"; experimental, not tried by Save Garage): one list per place a gun
   // goes. read() names the guns (carGuns), what a car has (guns.on) and what it can get (guns.offer); the draft keeps
   // g.guns[key] = {place: gun, or null for none}, only where it differs from the save
-  const GA_GUN_PLACES = {turret: 'Roof turret', sides: 'Guns, rockets and missiles', wing: 'More guns', doors: 'Door guns'};
+  const GA_GUN_PLACES = {turret: 'Roof turret', sides: 'Guns, rockets and missiles', wing: 'More guns', doors: 'Door guns', panels: 'Sides of the cabin'};
+  // the helicopters whose own parts are picked one by one (carguns.py AIRCRAFT; #952): what each place is on them
+  const GA_GUN_AIR = {'a09e15fd': {sides: 'Nose gun', wing: 'Guns on the sides', doors: 'Door guns', panels: 'Sides of the cabin'},
+    '2f03547b': {turret: 'Door gun', sides: 'Guns, rockets and missiles'}, 'd4ae63d9': {wing: 'On the right side', doors: 'On the left side', sides: 'Floats with a door gun'}};
+  const GA_GUN_SIDES = {sliding: 'Sliding doors', open: 'Open sides', closed: 'Closed sides', sliding2: 'Sliding doors, another kind'}, GA_GUN_DOOR = {'52122fc6': 'Left door', cef41ea2: 'Right door'};
+  const GA_GUN_AIR_TRIED = 'A player mixed the parts of a Valkyrie by hand and flew it on a PS5. We haven’t tried it ourselves.';
   const GA_GUN_FIRES = {gun: 'Machine guns', rockets: 'Rockets', missiles: 'Missiles', 'gun+rockets': 'Machine guns and rockets', 'gun+missiles': 'Machine guns and missiles',
     'gun+missiles+rockets': 'Big launcher: machine gun, rockets and missiles', '': 'Doesn’t shoot'};
   const GA_GUN_HOW = [['How do I use it?', 'Get in and hold L1 (LB on an Xbox): players say a crosshair shows. Or open the weapon wheel in the car: players say the car’s guns are in it.'],
@@ -23326,11 +23331,14 @@
     for (const [sl, w] of Object.entries((pending && gaDraft(file).guns[v.key]) || {})) if (w) out[sl] = w; else delete out[sl];
     return out;
   }
-  function gaGunName(file, w) {
+  function gaGunName(file, w, own = false) {
     const x = gaGun(file, w), what = T(GA_GUN_FIRES[(x?.fires || []).join('+')] || GA_GUN_FIRES['']);
+    if (x?.sides) return T(GA_GUN_SIDES[x.sides]);
+    if (own && x) return GA_GUN_DOOR[w] ? T(GA_GUN_DOOR[w]) : what;
     return x ? `${x.slot === 'turret' && x.fires.length ? T('Turret') : what} (${x.from})` : w;
   }
-  const gaGunsSay = (file, v, pending) => Object.values(gaGunsNow(file, v, pending)).map(w => gaGunName(file, w)).join(', ') || T('None');
+  const gaGunsSay = (file, v, pending) => Object.entries(gaGunsNow(file, v, pending)).map(([sl, w]) => GA_GUN_AIR[v.model]?.[sl]
+    ? `${T(GA_GUN_AIR[v.model][sl])} (${gaGunName(file, w, true)})` : gaGunName(file, w)).join(', ') || T('None');
   // what is left of a draft's picks for one car once the ones it can't have and the ones it has already are out
   function gaGunsTidy(file, g, k, v) {
     const set = g.guns[k], on = v?.guns?.on || {};
@@ -23348,10 +23356,14 @@
     const big = x => gaGun(file, x)?.fires.length === 3, now = gaGunsNow(file, v);
     if (w && sl === 'sides' && big(w) && now.turret) set.turret = null;
     if (w && sl === 'turret' && big(now.sides)) set.sides = null;
+    // the Valkyrie's door guns shoot out of its sides: they don't go with the closed ones
+    const shut = x => gaGun(file, x)?.sides === 'closed';
+    if (w && sl === 'doors' && shut(now.panels)) set.panels = v.guns.offer.panels?.find(x => gaGun(file, x)?.sides === 'open') || null;
+    if (sl === 'panels' && shut(w) && now.doors) set.doors = null;
     gaGunsTidy(file, g, k, v);
   }
   function gaGunsCtl(file, v) {
-    const G = S.garage[file], x = v?.guns, head = x2 => `<div class="ga-mod-sec-head"><span class="ga-mod-sec-title">${esc(T('Guns on this car'))} ${riskTag('experimental')}</span>${x2}</div>`;
+    const G = S.garage[file], x = v?.guns, air = GA_GUN_AIR[v?.model], head = x2 => `<div class="ga-mod-sec-head"><span class="ga-mod-sec-title">${esc(T(air ? 'Guns on this helicopter' : 'Guns on this car'))} ${riskTag('experimental')}</span>${x2}</div>`;
     if (!G?.carGuns || !x || !v.key) return '';
     const say = t => `<div class="ga-mod-sec ga-guns">${head('')}<p class="ga-mod-note">${esc(T(t))}</p></div>`;
     if (!x.edit) return x.why === 'vehicle' ? say('Aircraft and boats can’t get these guns.') : '';
@@ -23360,17 +23372,17 @@
     const list = sl => {
       const had = (x.on[sl] || [])[0], can = x.offer[sl] || [], all = had && !can.includes(had) ? [had, ...can] : can, fixed = x.fixed.includes(sl);
       if (!all.length) return '';
-      return `<label class="ga-sel"><span>${esc(T(GA_GUN_PLACES[sl]))}</span><select id="${id}-${sl}" data-ga-gun="${k}" data-place="${sl}" aria-describedby="${id}-note"${fixed ? ' disabled' : ''}>
-        ${fixed ? '' : `<option value="">${esc(T('None'))}</option>`}${all.map(w => `<option value="${w}"${now[sl] === w ? ' selected' : ''}>${esc(gaGunName(file, w))}</option>`).join('')}</select></label>`;
+      return `<label class="ga-sel"><span>${esc(T(air?.[sl] || GA_GUN_PLACES[sl]))}</span><select id="${id}-${sl}" data-ga-gun="${k}" data-place="${sl}" aria-describedby="${id}-note"${fixed ? ' disabled' : ''}>
+        ${fixed ? '' : `<option value="">${esc(T('None'))}</option>`}${all.map(w => `<option value="${w}"${now[sl] === w ? ' selected' : ''}>${esc(gaGunName(file, w, !!air))}</option>`).join('')}</select></label>`;
     };
-    const notes = [picked.some(p => p.fires.length && !p.driver && p.model !== v.model) ? 'In the game somebody in another seat fires this turret, not the driver. On your car it may sit too low, or only be for looks.' : '',
+    const notes = air ? [now.doors && v.model === 'a09e15fd' || now.turret ? 'Somebody in the back fires a door gun, not the pilot.' : ''].filter(Boolean) : [picked.some(p => p.fires.length && !p.driver && p.model !== v.model) ? 'In the game somebody in another seat fires this turret, not the driver. On your car it may sit too low, or only be for looks.' : '',
       picked.some(p => p.fires.length === 3 && p.model !== v.model) ? 'The big launcher is wider than most cars and stands high above the back. It takes the place of a roof turret.' : '',
       picked.some(p => p.slot === 'sides' && p.driver && p.fires.length < 3 && p.fires.includes('gun')) ? 'This one brings an ammo box with it, which can stick out inside the car.' : ''].filter(Boolean);
     return `<div class="ga-mod-sec ga-guns">${head(`${edited ? `<button type="button" class="btn small quiet" data-act="ga-guns-reset" data-key="${k}">${ic('restore')}Reset</button>` : ''}`)}
       <div class="ga-guns-pick">${Object.keys(GA_GUN_PLACES).map(list).join('')}</div>
-      <div id="${id}-note"><p class="ga-mod-note">${esc(T('Puts a gun of the game’s armed vehicles on this car. We haven’t tried it in the game ourselves. Keep a copy of your save.'))}</p>
+      <div id="${id}-note"><p class="ga-mod-note">${esc(T(air ? 'Pick each of this helicopter’s own parts by itself. We haven’t tried it in the game ourselves. Keep a copy of your save.' : 'Puts a gun of the game’s armed vehicles on this car. We haven’t tried it in the game ourselves. Keep a copy of your save.'))}</p>
         ${notes.map(t => `<p class="ga-mod-note">${esc(T(t))}</p>`).join('')}</div>
-      <details class="cp3-details"><summary>${esc(T('How it works'))}</summary>${GA_GUN_HOW.map(([q, a]) => `<p class="ga-mod-note"><b>${esc(T(q))}</b> ${esc(T(a))}</p>`).join('')}</details></div>`;
+      <details class="cp3-details"><summary>${esc(T('How it works'))}</summary>${(air ? [GA_GUN_HOW[0], [GA_GUN_HOW[1][0], GA_GUN_AIR_TRIED], [GA_GUN_HOW[2][0], 'Pick None here and save again.']] : GA_GUN_HOW).map(([q, a]) => `<p class="ga-mod-note"><b>${esc(T(q))}</b> ${esc(T(a))}</p>`).join('')}</details></div>`;
   }
   // for the 3D view: the guns of other vehicles a parked car has or gets, drawn from the vehicle they are from
   const gaGunsDraw = (file, car) => car?.kind === 'car' && car.v?.guns?.edit && pmGarage() ? Object.values(gaGunsNow(file, car.v)).map(w => mmFind(car, w)).filter(Boolean).map(m => ({...m, gun: true})) : [];
@@ -35108,7 +35120,7 @@
     ['Restore Jason’s house', [W_EDIT, W_GA, 'Garages and properties'], 'key lento keys house burnt burned fire safehouse rebuild whole after chapter 1 motel starlet bayside apartment y hotel all safehouses experimental', {tab: 'garage', ga: 'props', find: 'Restore Jason’s house'}],
     ['Take the restored homes out again', [W_EDIT, W_GA, 'Garages and properties'], 'remove undo reverse delete get rid of jasons house key lento motel bayside y hotel hotel apartment restored safehouse permanently burnt again experimental', {tab: 'garage', ga: 'props', find: 'Restore Jason’s house'}],
     ['Make Bulletproof', [W_EDIT, W_GA, 'Your garages'], 'bulletproof windows glass run flat tires tyres body armor armour protection experimental', {tab: 'garage', ga: 'mine', find: 'Experimental'}],
-    ['Guns on this car', [W_EDIT, W_GA, 'Your garages'], 'gun guns turret machine gun rockets missiles rocket launcher weapon weapons armed mounted roof buzzard patriot experimental', {tab: 'garage', ga: 'mine', find: 'Change this car'}],
+    ['Guns on this car', [W_EDIT, W_GA, 'Your garages'], 'gun guns turret machine gun rockets missiles rocket launcher weapon weapons armed mounted roof buzzard patriot helicopter valkyrie sea sparrow door gun nose experimental', {tab: 'garage', ga: 'mine', find: 'Change this car'}],
     ['Drive: front, all or rear', [W_EDIT, W_GA, 'Your garages'], 'awd fwd rwd 4wd drivetrain drive bias front rear all wheel handling experimental', {tab: 'garage', ga: 'mine', find: 'Change this car'}],
     ['Change a car: plate, upgrades, remove or replace', [W_EDIT, W_GA, 'Your garages'], 'customize customise plate licence license turbo nitrous transmission upgrade remove replace delete car sell get rid of dominator buggy paradise garage stanier ultimate edition car', {tab: 'garage', ga: 'mine', find: 'Change this car'}],
     ['Add a car to a free spot', [W_EDIT, W_GA, 'Your garages'], 'empty spot free spot park add car here', {tab: 'garage', ga: 'mine', find: 'Add a car here'}],

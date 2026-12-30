@@ -79,11 +79,13 @@ class Table(unittest.TestCase):
         by = {m['name']: m for m in g.MODELS.values()}
         for name in ('chavosxs', 'patriot3', 'rhino', 'apc'):
             self.assertTrue(cg.takes(by[name]), name)
-        for name in ('buzzard', 'valkyrie', 'seasparrow', 'coastguard', 'lazer'):
+        for name in ('buzzard', 'valkyrie', 'seasparrow'):               # their own parts only (AIRCRAFT)
+            self.assertTrue(cg.takes(by[name]), name)
+        for name in ('coastguard', 'lazer', 'cargobob', 'maverick'):
             if name in by:
                 self.assertFalse(cg.takes(by[name]), name)
         for m in g.MODELS.values():
-            if m['class'] in ('Aircraft', 'Watercraft'):
+            if m['class'] in ('Aircraft', 'Watercraft') and m['hash'] not in cg.AIRCRAFT:
                 self.assertFalse(cg.takes(m), m['name'])
         self.assertFalse(cg.takes(None))
 
@@ -177,7 +179,7 @@ class TheEdit(unittest.TestCase):
         self.assertEqual(self.refused(edit(turret=A)), 'guns_not_offered')
         self.assertEqual(self.refused(edit(turret=ROCKETS)), 'guns_not_offered')      # not a turret
         self.assertEqual(self.refused(edit(key=0x7777, turret=PATRIOT)), 'stale_item')
-        for name in ('buzzard', 'coastguard'):
+        for name in ('maverick', 'coastguard'):
             b = cars(name)
             self.assertEqual((car(b)['guns']['edit'], car(b)['guns']['why'], car(b)['guns']['offer']), (False, 'vehicle', {}))
             self.assertEqual(self.refused(edit(turret=PATRIOT), b), 'guns_no_vehicle')
@@ -195,10 +197,56 @@ class TheEdit(unittest.TestCase):
 
     def test_read_and_copies(self):
         r = g.read(self.b)['carGuns']
-        self.assertEqual((r['experimental'], r['tested'], len(r['items'])), (True, False, len(cg.WORDS)))
+        self.assertEqual((r['experimental'], r['tested'], len(r['items'])), (True, False, len(cg.WORDS) + len(cg.PANELS)))
         self.assertEqual({x['id'] for x in r['items'] if x['offered']}, {hx(w) for w in cg.OFFERED})
         # a gun is on one save's own car: an edit copied to another save leaves it out
         self.assertEqual(copyedits._garage(self.b, edit(turret=PATRIOT), []), {})
+
+
+class AHelicopter(unittest.TestCase):
+    """AlaskanGrizzz (#952): a Valkyrie with the nose gun and the door guns, but nothing on its sides."""
+    NOSE, WING, DOOR, SLIDING, OPEN, CLOSED = 0x42def39b, 0xf41b5611, 0x34cd5778, 0xdc7e0002, 0xcccb0126, 0xbcde08fe
+
+    def setUp(self):
+        self.b = cars('valkyrie', words=(A, self.WING, self.NOSE, B, self.SLIDING))    # as configuration 8
+
+    def refused(self, e, b):
+        with self.assertRaises(fl.FeatureError) as cm:
+            g.apply(b, e)
+        return str(cm.exception)
+
+    def test_each_place_by_itself(self):
+        v = car(self.b)['guns']
+        self.assertEqual((v['edit'], v['why'], v['fixed']), (True, None, []))
+        self.assertEqual(v['on'], {'wing': [hx(self.WING)], 'sides': [hx(self.NOSE)], 'panels': [hx(self.SLIDING)]})
+        self.assertEqual(set(v['offer']), {'sides', 'wing', 'doors', 'panels'})
+        out, log = g.apply(self.b, edit(wing=None, doors=self.DOOR, panels=self.OPEN))
+        self.assertEqual(words(out), (A, self.NOSE, B, self.OPEN, self.DOOR))
+        self.assertIn('cabin sides cccb0126', str(log))
+        back, _ = g.apply(out, edit(wing=self.WING, doors=None, panels=self.SLIDING))
+        self.assertEqual(sorted(words(back)), sorted(words(self.b)))
+        self.assertEqual(words(g.apply(self.b, edit(panels=None))[0]), (A, self.WING, self.NOSE, B))
+
+    def test_nothing_of_another_vehicle(self):
+        for e in (edit(turret=PATRIOT), edit(sides=MISSILES), edit(sides=cg.LAUNCHER), edit(panels=0xee33ef7d), edit(doors=0xc2b52987)):
+            self.assertEqual(self.refused(e, self.b), 'guns_not_offered', e)
+        b = cars('chavosxs')                                             # and nothing of theirs on a car
+        for e in (edit(sides=self.NOSE), edit(doors=self.DOOR), edit(panels=self.OPEN)):
+            self.assertEqual(self.refused(e, b), 'guns_not_offered', e)
+
+    def test_the_buzzard(self):
+        b = cars('buzzard')
+        self.assertEqual(car(b)['guns']['offer'], {'turret': ['52122fc6', 'cef41ea2'], 'sides': ['0f8dde1e', 'f988b214', 'ebcb1699', 'de2dfb5f', 'd0675fd2']})
+        out, _ = g.apply(b, edit(turret=DOORS, sides=MISSILES))
+        self.assertEqual(words(out), (A, B, DOORS, MISSILES))
+        self.assertEqual(words(g.apply(out, edit(turret=0xcef41ea2, sides=None))[0]), (A, B, 0xcef41ea2))
+
+    def test_the_sea_sparrows_floats_stay(self):
+        b = cars('seasparrow', words=(A, 0xae115261))
+        v = car(b)['guns']
+        self.assertEqual((set(v['offer']), v['fixed']), ({'wing', 'doors'}, ['sides']))
+        self.assertEqual(self.refused(edit(sides=None), b), 'guns_fixed')
+        self.assertEqual(words(g.apply(b, edit(wing=0x9cb0e25f, doors=0xc2b52987))[0]), (A, 0xae115261, 0x9cb0e25f, 0xc2b52987))
 
 
 class TheShareCode(unittest.TestCase):
@@ -211,7 +259,7 @@ class TheShareCode(unittest.TestCase):
 
 PAGE = r"""
 const assert = require('node:assert/strict');
-const js = require('node:fs').readFileSync(process.argv[1], 'utf8'), {G, k, tank} = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));
+const js = require('node:fs').readFileSync(process.argv[1], 'utf8'), {G, k, tank, heli} = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));
 const take = (a, b) => { const i = js.indexOf(a); assert.ok(i >= 0, a); const j = js.indexOf(b, i); assert.ok(j > i, b); return js.slice(i, j).replace(/^  const /gm, '  var '); };
 var S = {garage: {f: G}}, D = {guns: {}};
 var exp = true, gaDraft = () => D, gaExpOn = () => exp, T = x => x, esc = x => String(x), ic = () => '', riskTag = x => `[${x}]`, pmGarage = () => null, mmFind = () => null;
@@ -225,6 +273,9 @@ gaGunsPick('f', k, 'turret', '341de5d4'); out.back = JSON.parse(JSON.stringify(D
 gaGunsPick('f', k, 'turret', ''); out.empty = JSON.parse(JSON.stringify(D.guns));
 gaGunsPick('f', k, 'turret', '52122fc6'); out.never = JSON.parse(JSON.stringify(D.guns));
 gaGunsPick('f', tank, 'turret', ''); out.fixed = JSON.parse(JSON.stringify(D.guns)); out.tank = gaGunsCtl('f', t);
+D.guns = {}; const h = G.vehicles.find(x => x.key === heli); out.heli = gaGunsCtl('f', h); out.heliSay = gaGunsSay('f', h, false);
+gaGunsPick('f', heli, 'doors', '34cd5778'); out.doors = JSON.parse(JSON.stringify(D.guns));
+gaGunsPick('f', heli, 'panels', 'bcde08fe'); out.shut = JSON.parse(JSON.stringify(D.guns));
 console.log(JSON.stringify(out));
 """
 
@@ -238,11 +289,12 @@ def js_between(js, a, b):
 class ThePage(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        b = cars('chavosxs', 'rhino', words=(A,))
+        b = cars('chavosxs', 'rhino', 'valkyrie', words=(A,))
+        b, _ = g.apply(b, edit(K3, sides=0x42def39b, panels=0xbcde08fe))
         b, _ = g.apply(b, {'experimental': True, 'mmSwaps': [{'key': hx(K2), 'put': ['c94ce5e2'], 'drop': []}]})
         r = g.read(b)
         r = {'carGuns': r['carGuns'], 'vehicles': [{k: v.get(k) for k in ('key', 'model', 'guns')} for v in r['vehicles']]}
-        p = nodescript.run(['node', '-e', PAGE, str(UI)], input=json.dumps({'G': r, 'k': hx(K1), 'tank': hx(K2)}),
+        p = nodescript.run(['node', '-e', PAGE, str(UI)], input=json.dumps({'G': r, 'k': hx(K1), 'tank': hx(K2), 'heli': hx(K3)}),
                            capture_output=True, text=True, encoding='utf-8')
         assert p.returncode == 0, p.stderr
         cls.o = json.loads(p.stdout)
@@ -272,6 +324,17 @@ class ThePage(unittest.TestCase):
         self.assertEqual(self.o['never'], {})
         self.assertEqual(self.o['fixed'], {})
 
+    def test_a_helicopter(self):
+        o, k = self.o, hx(K3)
+        self.assertIn('Guns on this helicopter', o['heli'])
+        self.assertNotIn('on this car', o['heli'])
+        for place in ('Nose gun', 'Guns on the sides', 'Door guns', 'Sides of the cabin'):
+            self.assertIn('<span>%s</span>' % place, o['heli'])
+        self.assertNotIn('(Valkyrie)', o['heli'])
+        self.assertEqual(o['heliSay'], 'Nose gun (Machine guns), Sides of the cabin (Closed sides)')
+        self.assertEqual(o['doors'], {k: {'doors': '34cd5778', 'panels': 'cccb0126'}})     # they shoot out of its sides
+        self.assertEqual(o['shut'], {})                                  # closed again: no door guns, as the save has it
+
     def test_wired_in(self):
         for x in ("...(guns.length ? {guns, experimental: true} : {})", "['Guns on this car', [W_EDIT, W_GA, 'Your garages']", 'g.bulletproof = {}; g.guns = {};',
                   'el.dataset.gaGun !== undefined', "a === 'ga-guns-reset'", '(e.guns || []).map(x => [x.key', 'Guns on this car (experimental)'):
@@ -281,8 +344,9 @@ class ThePage(unittest.TestCase):
 
     def test_every_language(self):
         texts = re.findall(r"'([^'\n]*)'", js_between(self.js, '  const GA_GUN_PLACES =', '  const gaGunsOk ='))
+        texts += re.findall(r"air \? '([^']+)'", js_between(self.js, '  function gaGunsCtl(', '  const gaGunsDraw =')) + ['Pick None here and save again.']
         texts = [t for t in texts if t[:1].isupper()] + ['Guns on this car', 'Condition, performance and guns']
-        texts += re.findall(r"    save_guns_(?:no_vehicle|not_offered|fixed|one_top): '([^']+)'", self.js) + re.findall(r"\? '([^']+)'", js_between(self.js, '    const notes = [picked', '.filter(Boolean);'))
+        texts += re.findall(r"    save_guns_(?:no_vehicle|not_offered|fixed|one_top): '([^']+)'", self.js) + re.findall(r"\? '([^']+)'", js_between(self.js, '    const notes = air ?', '.filter(Boolean);\n'))
         self.assertGreaterEqual(len(texts), 28)
         for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json')):
             d = json.loads(f.read_text('utf-8'))

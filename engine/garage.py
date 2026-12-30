@@ -3310,8 +3310,8 @@ def _apply_mods(b, req):
 
 def _guns_label(words):
     """The guns of a word list for the log: the vehicles they are from, or 'none'."""
-    names = ['%s: %s' % (model_label(cg.WORDS[w][2]), ' and '.join(cg.WORDS[w][3]) or 'no weapon')
-             for ws in cg.held(words).values() for w in ws]
+    names = ['%s: %s' % (model_label(cg.WORDS[w][2]), ' and '.join(cg.WORDS[w][3]) or 'no weapon') if w in cg.WORDS else
+             'cabin sides %s' % fl.hexid(w) for ws in cg.held(words).values() for w in ws]
     return ', '.join(names) or 'none'
 
 
@@ -3325,7 +3325,7 @@ def _guns_view(st):
         'layout' if st['model'] in HELD_BACK else None
     return {'edit': why is None, 'why': why, 'on': on,
             'offer': {s: [fl.hexid(w) for w in ws] for s, ws in cg.offers(st['model']).items()} if why is None else {},
-            'fixed': [s for s, x in cg.OWN.get(st['model'], {}).items() if not x[2]]}
+            'fixed': cg.fixed(st['model'], st['words'])}
 
 
 def _mods_view(st):
@@ -4741,7 +4741,7 @@ def _choice(choice):
         if not key or any(e['key'] == key for e in guns):
             raise fl.FeatureError('bad_request')
         want = {sl: None if w is None else _hexid(w, 'guns_not_offered') for sl, w in x['set'].items()}
-        if any(w is not None and (w not in cg.WORDS or cg.SLOT_OF[w] != sl) for sl, w in want.items()):
+        if any(w is not None and (w == cg.HATCH or cg.SLOT_OF.get(w) != sl) for sl, w in want.items()):
             raise fl.FeatureError('guns_not_offered')
         guns.append({'key': key, 'guns': want})
     if guns and not exp:
@@ -7455,7 +7455,7 @@ def apply(b, choice):
     True fits one grade per category (first fitted grade wins). 'stack' fits glass plus both tyre and body grades.
     PS5 tests showed higher vehicle strength with all five parts. False removes all protection.
     Omit to keep the original parts.
-    'guns': [{'key': record id, 'set': {'turret' | 'sides' | 'wing' | 'doors': gun word hex | None}}] (experimental only:
+    'guns': [{'key': record id, 'set': {'turret' | 'sides' | 'wing' | 'doors' | 'panels': gun word hex | None}}] (experimental only:
     carguns.py): the gun in each slot named, None for no gun; the slots not named stay as they are.
     'drives': [{'key': record id, 'set': a handling read() offers for the car | None}] (optional, experimental only but for
     None, the car's own: DRIVE SETS),
@@ -8339,7 +8339,9 @@ def read(b):
     # GUNS ON A CAR (1.71.0; EXPERIMENTAL, not tested on a console by Save Garage): the guns the page can name
     out['carGuns'] = {'experimental': True, 'tested': False, 'items': [
         {'id': fl.hexid(w), 'slot': sl, 'model': fl.hexid(mh), 'from': model_label(mh), 'fires': list(fires),
-         'driver': 0 in seats, 'offered': w in cg.OFFERED} for w, sl, mh, fires, seats in cg.GUNS + cg.OTHERS]}
+         'driver': 0 in seats, 'offered': w in cg.OFFERED} for w, sl, mh, fires, seats in cg.GUNS + cg.OTHERS] + [
+        {'id': fl.hexid(w), 'slot': cg.CABIN, 'model': fl.hexid(mh), 'from': model_label(mh), 'fires': [], 'sides': what,
+         'driver': False, 'offered': False} for w, mh, what in cg.PANELS]}
     out['standouts'] = []
     for (mh, preset), recipe in standout.offered():
         try:
