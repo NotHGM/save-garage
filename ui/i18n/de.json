@@ -12657,5 +12657,22 @@
 "Roof and hood": "Dach und Motorhaube",
 "Rear and cargo": "Heck und Ladung",
 "Model and version": "Modell und Version",
-"Livery design": "Folierungsdesign"
+"Livery design": "Folierungsdesign",
+"Turn on Experimental to change parts here.": "Schalte Experimentell ein, um hier Teile zu ändern.",
+"Filter these options": "Diese Optionen filtern",
+"Your photo": "Dein Foto",
+"Photo from a PS5": "Foto von einer PS5",
+"3D render: a wrap may be missing": "3D-Bild: Eine Folierung kann fehlen",
+"No picture of this version yet": "Noch kein Bild dieser Version",
+"Use my photo": "Mein Foto verwenden",
+"Remove my photo": "Mein Foto entfernen",
+"Versions of this model": "Versionen dieses Modells",
+"Every version the game has of this model. Few wraps exist as 3D models, so a photo shows them best.": "Jede Version, die das Spiel von diesem Modell hat. Nur wenige Folierungen gibt es als 3D-Modell, daher zeigt ein Foto sie am besten.",
+"Put it in this spot": "Auf diesen Platz stellen",
+"Factory configurations": "Werkskonfigurationen",
+"Configuration {0}": "Konfiguration {0}",
+"Save Garage is still running an older engine. Close it and start it again to see each version and its top speed.": "Save Garage läuft noch mit einer älteren Engine. Schließe es und starte es neu, um jede Version und ihre Höchstgeschwindigkeit zu sehen.",
+"Click a value to change it. Nothing is written until you save your edits.": "Klicke auf einen Wert, um ihn zu ändern. Es wird nichts geschrieben, bis du deine Änderungen speicherst.",
+"This car’s parts can’t be changed here.": "Die Teile dieses Autos können hier nicht geändert werden.",
+"That picture couldn’t be used. Try a smaller JPG, PNG or WebP.": "Dieses Bild konnte nicht verwendet werden. Versuche ein kleineres JPG, PNG oder WebP."
 }

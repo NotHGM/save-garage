@@ -12657,5 +12657,22 @@
 "Roof and hood": "Tető és motorháztető",
 "Rear and cargo": "Hátsó rész és rakomány",
 "Model and version": "Modell és változat",
-"Livery design": "Matrica mintája"
+"Livery design": "Matrica mintája",
+"Turn on Experimental to change parts here.": "Kapcsold be a Kísérleti módot, hogy itt alkatrészt cserélj.",
+"Filter these options": "Lehetőségek szűrése",
+"Your photo": "A te fotód",
+"Photo from a PS5": "PS5-ön készült fotó",
+"3D render: a wrap may be missing": "3D kép: a fóliázás hiányozhat",
+"No picture of this version yet": "Ehhez a változathoz még nincs kép",
+"Use my photo": "Saját fotó használata",
+"Remove my photo": "Saját fotó eltávolítása",
+"Versions of this model": "A modell változatai",
+"Every version the game has of this model. Few wraps exist as 3D models, so a photo shows them best.": "A játék összes változata ebből a modellből. Kevés fóliázás létezik 3D-ben, ezért fotón látszanak a legjobban.",
+"Put it in this spot": "Tedd erre a helyre",
+"Factory configurations": "Gyári konfigurációk",
+"Configuration {0}": "{0}. konfiguráció",
+"Save Garage is still running an older engine. Close it and start it again to see each version and its top speed.": "A Save Garage még egy régebbi motorral fut. Zárd be és indítsd újra, hogy lásd a változatokat és a végsebességüket.",
+"Click a value to change it. Nothing is written until you save your edits.": "Kattints egy értékre a módosításához. Semmi sem íródik ki, amíg nem mented a módosításaidat.",
+"This car’s parts can’t be changed here.": "Ennek az autónak az alkatrészei itt nem módosíthatók.",
+"That picture couldn’t be used. Try a smaller JPG, PNG or WebP.": "Ez a kép nem használható. Próbálj kisebb JPG, PNG vagy WebP fájlt."
 }

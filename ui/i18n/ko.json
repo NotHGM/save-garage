@@ -12657,5 +12657,22 @@
 "Roof and hood": "지붕과 보닛",
 "Rear and cargo": "후면과 적재",
 "Model and version": "모델과 버전",
-"Livery design": "리버리 디자인"
+"Livery design": "리버리 디자인",
+"Turn on Experimental to change parts here.": "여기서 부품을 바꾸려면 실험 기능을 켜세요.",
+"Filter these options": "이 옵션 거르기",
+"Your photo": "내 사진",
+"Photo from a PS5": "PS5에서 찍은 사진",
+"3D render: a wrap may be missing": "3D 이미지: 랩핑이 빠져 있을 수 있음",
+"No picture of this version yet": "이 버전의 이미지가 아직 없음",
+"Use my photo": "내 사진 사용",
+"Remove my photo": "내 사진 제거",
+"Versions of this model": "이 모델의 버전",
+"Every version the game has of this model. Few wraps exist as 3D models, so a photo shows them best.": "게임에 있는 이 모델의 모든 버전입니다. 3D로 있는 랩핑은 적어서 사진이 가장 잘 보여 줍니다.",
+"Put it in this spot": "이 자리에 넣기",
+"Factory configurations": "출고 구성",
+"Configuration {0}": "구성 {0}",
+"Save Garage is still running an older engine. Close it and start it again to see each version and its top speed.": "Save Garage가 아직 이전 엔진으로 실행 중입니다. 닫았다가 다시 시작하면 각 버전과 최고 속도가 보입니다.",
+"Click a value to change it. Nothing is written until you save your edits.": "값을 클릭하면 바꿀 수 있습니다. 편집을 저장하기 전에는 아무것도 기록되지 않습니다.",
+"This car’s parts can’t be changed here.": "이 차의 부품은 여기서 바꿀 수 없습니다.",
+"That picture couldn’t be used. Try a smaller JPG, PNG or WebP.": "그 이미지를 사용할 수 없습니다. 더 작은 JPG, PNG 또는 WebP를 사용해 보세요."
 }

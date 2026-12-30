@@ -217,3 +217,44 @@
 .gsh-sw { display: inline-block; width: .85rem; height: .85rem; margin-inline-end: .4rem; vertical-align: -.1rem; border-radius: 3px; border: 1px solid var(--sg-line-control); }
 .gsh-fold .gsh-body { columns: auto; margin-top: var(--sg-space-3); }
 @media (max-width: 900px) { .gsh { grid-template-columns: minmax(0, 1fr); } .gsh-rail { max-height: 16rem; } }
+/* the picture, the versions, and the rows that can be changed */
+.gsh-hero { display: grid; grid-template-columns: minmax(0, 34rem) minmax(0, 1fr); gap: var(--sg-space-4); align-items: end; margin: 0; }
+.gsh-hero figcaption { display: grid; gap: var(--sg-space-2); }
+.gsh-how { color: var(--sg-text-2); font-size: var(--sg-text-small); }
+.gsh-shot { display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; overflow: hidden; border: 1px solid var(--sg-line-2); border-radius: var(--sg-radius-md); background: var(--sg-night-950); cursor: zoom-in; }
+.gsh-shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gsh-shot.is-none { display: grid; place-items: center; cursor: default; color: var(--sg-text-3); }
+.gsh-shot:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 2px; }
+.gsh-file { position: relative; cursor: pointer; }
+.gsh-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
+.gsh-file:focus-within { outline: 2px solid var(--sg-focus); outline-offset: 2px; }
+.gsh-vers { display: grid; gap: var(--sg-space-2); padding-top: var(--sg-space-3); border-top: 1px solid var(--sg-line-1); }
+.gsh-vers h4, .gsh-vers .note { margin: 0; }
+.gsh-vers summary { cursor: pointer; padding: .4rem 0; font-weight: 600; font-size: var(--sg-text-small); }
+.gsh-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--sg-space-3); }
+.gsh-grid.is-small { grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); margin-top: var(--sg-space-2); }
+.gsh-ver { display: grid; gap: .3rem; align-content: start; padding: .5rem; border: 1px solid var(--sg-line-1); border-radius: var(--sg-radius-md); font-size: var(--sg-text-small); }
+.gsh-ver.is-on { border-color: var(--sg-accent-solid); }
+.gsh-ver small { color: var(--sg-text-3); }
+.gsh-v { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; width: 100%; padding: .1rem .35rem; margin: -.1rem -.35rem; color: inherit; font: inherit; text-align: start; background: none; border: 1px solid transparent; border-radius: var(--sg-radius-sm); cursor: pointer; }
+.gsh-v:hover, .gsh-v[aria-expanded="true"] { background: var(--sg-surface-2); border-color: var(--sg-line-2); }
+.gsh-v:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 1px; }
+.gsh-v .icon { flex: none; width: .85rem; height: .85rem; margin-top: .2rem; color: var(--sg-text-3); }
+.gsh-vt { min-width: 0; }
+.gsh-r.is-stock dd { color: var(--sg-text-3); }
+.gsh-r.is-waiting b { color: var(--sg-sun-gold); }
+.gsh-ed { grid-column: 1 / -1; min-width: 0; display: grid; gap: .5rem; padding: .6rem; border-radius: var(--sg-radius-md); background: var(--sg-night-950); }
+.gsh-q { width: 100%; min-height: 36px; box-sizing: border-box; }
+.gsh-opts { display: grid; grid-auto-rows: max-content; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: .3rem; max-height: 18rem; overflow-y: auto; }
+.gsh-opt { display: flex; align-items: center; min-width: 0; height: auto; min-height: 2rem; padding: .3rem .5rem; color: var(--sg-text-1); font: inherit; font-size: var(--sg-text-small); text-align: start; background: var(--sg-surface-1); border: 1px solid var(--sg-line-1); border-radius: var(--sg-radius-sm); cursor: pointer; }
+.gsh-opt[hidden] { display: none; }
+.gsh-opt span { min-width: 0; overflow-wrap: anywhere; }
+.gsh-opt img { flex: none; margin-inline-end: .5rem; }
+.gsh-opt .gsh-sw { flex: none; }
+.gsh-opt:hover { background: var(--sg-surface-2); }
+.gsh-opt.is-on { border-color: var(--sg-accent-solid); }
+.gsh-opt:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 1px; }
+.m3d-photo { margin: var(--sg-space-3) 0 0; }
+.m3d-photo img { width: 100%; border-radius: var(--sg-radius-md); display: block; }
+.m3d-photo figcaption { margin-top: .3rem; color: var(--sg-text-2); font-size: var(--sg-text-small); }
+@media (max-width: 1100px) { .gsh-hero { grid-template-columns: minmax(0, 1fr); } }

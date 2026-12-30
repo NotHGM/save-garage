@@ -12657,5 +12657,22 @@
 "Roof and hood": "Nóc và nắp ca-pô",
 "Rear and cargo": "Đuôi xe và hàng",
 "Model and version": "Mẫu xe và phiên bản",
-"Livery design": "Thiết kế tem xe"
+"Livery design": "Thiết kế tem xe",
+"Turn on Experimental to change parts here.": "Bật Thử nghiệm để đổi bộ phận tại đây.",
+"Filter these options": "Lọc các tùy chọn này",
+"Your photo": "Ảnh của bạn",
+"Photo from a PS5": "Ảnh chụp từ PS5",
+"3D render: a wrap may be missing": "Hình 3D: có thể thiếu lớp dán",
+"No picture of this version yet": "Chưa có hình của phiên bản này",
+"Use my photo": "Dùng ảnh của tôi",
+"Remove my photo": "Gỡ ảnh của tôi",
+"Versions of this model": "Các phiên bản của mẫu xe này",
+"Every version the game has of this model. Few wraps exist as 3D models, so a photo shows them best.": "Mọi phiên bản của mẫu xe này trong trò chơi. Ít lớp dán có mô hình 3D, nên ảnh chụp thể hiện rõ nhất.",
+"Put it in this spot": "Đặt vào chỗ này",
+"Factory configurations": "Cấu hình xuất xưởng",
+"Configuration {0}": "Cấu hình {0}",
+"Save Garage is still running an older engine. Close it and start it again to see each version and its top speed.": "Save Garage vẫn đang chạy bộ máy cũ. Hãy đóng và mở lại để xem từng phiên bản và tốc độ tối đa.",
+"Click a value to change it. Nothing is written until you save your edits.": "Nhấp vào một giá trị để đổi. Không có gì được ghi cho đến khi bạn lưu chỉnh sửa.",
+"This car’s parts can’t be changed here.": "Không thể đổi bộ phận của xe này tại đây.",
+"That picture couldn’t be used. Try a smaller JPG, PNG or WebP.": "Không dùng được hình đó. Hãy thử tệp JPG, PNG hoặc WebP nhỏ hơn."
 }

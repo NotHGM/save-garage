@@ -12657,5 +12657,22 @@
 "Roof and hood": "السقف وغطاء المحرك",
 "Rear and cargo": "الخلف والحمولة",
 "Model and version": "الطراز والنسخة",
-"Livery design": "تصميم الرسوم"
+"Livery design": "تصميم الرسوم",
+"Turn on Experimental to change parts here.": "فعّل الوضع التجريبي لتغيير القطع هنا.",
+"Filter these options": "صفِّ هذه الخيارات",
+"Your photo": "صورتك",
+"Photo from a PS5": "صورة من جهاز PS5",
+"3D render: a wrap may be missing": "صورة ثلاثية الأبعاد: قد لا يظهر التغليف",
+"No picture of this version yet": "لا توجد صورة لهذه النسخة بعد",
+"Use my photo": "استخدم صورتي",
+"Remove my photo": "أزل صورتي",
+"Versions of this model": "نسخ هذا الطراز",
+"Every version the game has of this model. Few wraps exist as 3D models, so a photo shows them best.": "كل النسخ الموجودة في اللعبة من هذا الطراز. قليل من التغليفات متوفر كنموذج ثلاثي الأبعاد، لذا تُظهرها الصورة أفضل.",
+"Put it in this spot": "ضعها في هذا الموقف",
+"Factory configurations": "تكوينات المصنع",
+"Configuration {0}": "التكوين {0}",
+"Save Garage is still running an older engine. Close it and start it again to see each version and its top speed.": "ما زال Save Garage يعمل بمحرك أقدم. أغلقه وشغّله من جديد لرؤية كل نسخة وسرعتها القصوى.",
+"Click a value to change it. Nothing is written until you save your edits.": "انقر على قيمة لتغييرها. لا يُكتب شيء حتى تحفظ تعديلاتك.",
+"This car’s parts can’t be changed here.": "لا يمكن تغيير قطع هذه السيارة هنا.",
+"That picture couldn’t be used. Try a smaller JPG, PNG or WebP.": "تعذر استخدام هذه الصورة. جرّب ملف JPG أو PNG أو WebP أصغر."
 }

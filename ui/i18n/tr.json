@@ -12657,5 +12657,22 @@
 "Roof and hood": "Tavan ve kaput",
 "Rear and cargo": "Arka ve yük",
 "Model and version": "Model ve sürüm",
-"Livery design": "Kaplama tasarımı"
+"Livery design": "Kaplama tasarımı",
+"Turn on Experimental to change parts here.": "Burada parça değiştirmek için Deneysel’i aç.",
+"Filter these options": "Bu seçenekleri filtrele",
+"Your photo": "Senin fotoğrafın",
+"Photo from a PS5": "PS5’ten fotoğraf",
+"3D render: a wrap may be missing": "3D görüntü: kaplama eksik olabilir",
+"No picture of this version yet": "Bu sürümün henüz görseli yok",
+"Use my photo": "Fotoğrafımı kullan",
+"Remove my photo": "Fotoğrafımı kaldır",
+"Versions of this model": "Bu modelin sürümleri",
+"Every version the game has of this model. Few wraps exist as 3D models, so a photo shows them best.": "Oyundaki bu modelin tüm sürümleri. Az sayıda kaplamanın 3D modeli var, bu yüzden en iyi fotoğraf gösterir.",
+"Put it in this spot": "Bu yere koy",
+"Factory configurations": "Fabrika yapılandırmaları",
+"Configuration {0}": "Yapılandırma {0}",
+"Save Garage is still running an older engine. Close it and start it again to see each version and its top speed.": "Save Garage hâlâ eski bir motorla çalışıyor. Her sürümü ve azami hızını görmek için kapatıp yeniden başlat.",
+"Click a value to change it. Nothing is written until you save your edits.": "Değiştirmek için bir değere tıkla. Düzenlemelerini kaydedene kadar hiçbir şey yazılmaz.",
+"This car’s parts can’t be changed here.": "Bu aracın parçaları burada değiştirilemez.",
+"That picture couldn’t be used. Try a smaller JPG, PNG or WebP.": "Bu görsel kullanılamadı. Daha küçük bir JPG, PNG veya WebP dene."
 }

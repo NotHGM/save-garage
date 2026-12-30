@@ -12657,5 +12657,22 @@
 "Roof and hood": "Крыша и капот",
 "Rear and cargo": "Задняя часть и груз",
 "Model and version": "Модель и версия",
-"Livery design": "Рисунок ливреи"
+"Livery design": "Рисунок ливреи",
+"Turn on Experimental to change parts here.": "Включите экспериментальный режим, чтобы менять детали здесь.",
+"Filter these options": "Фильтр по вариантам",
+"Your photo": "Ваше фото",
+"Photo from a PS5": "Фото с PS5",
+"3D render: a wrap may be missing": "3D-изображение: оклейки может не быть",
+"No picture of this version yet": "Изображения этой версии пока нет",
+"Use my photo": "Использовать моё фото",
+"Remove my photo": "Удалить моё фото",
+"Versions of this model": "Версии этой модели",
+"Every version the game has of this model. Few wraps exist as 3D models, so a photo shows them best.": "Все версии этой модели в игре. Оклеек в 3D мало, поэтому лучше всего их показывает фото.",
+"Put it in this spot": "Поставить на это место",
+"Factory configurations": "Заводские конфигурации",
+"Configuration {0}": "Конфигурация {0}",
+"Save Garage is still running an older engine. Close it and start it again to see each version and its top speed.": "Save Garage всё ещё работает на старом движке. Закройте и запустите его снова, чтобы увидеть версии и максимальную скорость.",
+"Click a value to change it. Nothing is written until you save your edits.": "Нажмите на значение, чтобы изменить его. Ничего не записывается, пока вы не сохраните изменения.",
+"This car’s parts can’t be changed here.": "Детали этой машины здесь изменить нельзя.",
+"That picture couldn’t be used. Try a smaller JPG, PNG or WebP.": "Не удалось использовать это изображение. Попробуйте JPG, PNG или WebP меньшего размера."
 }

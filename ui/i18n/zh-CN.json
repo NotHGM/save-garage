@@ -12660,5 +12660,22 @@
 "Roof and hood": "车顶和引擎盖",
 "Rear and cargo": "车尾和载货",
 "Model and version": "型号和版本",
-"Livery design": "涂装图案"
+"Livery design": "涂装图案",
+"Turn on Experimental to change parts here.": "开启实验功能后才能在这里更换部件。",
+"Filter these options": "筛选这些选项",
+"Your photo": "你的照片",
+"Photo from a PS5": "PS5 上的照片",
+"3D render: a wrap may be missing": "3D 图像：可能缺少贴膜",
+"No picture of this version yet": "此版本暂无图片",
+"Use my photo": "使用我的照片",
+"Remove my photo": "移除我的照片",
+"Versions of this model": "此型号的版本",
+"Every version the game has of this model. Few wraps exist as 3D models, so a photo shows them best.": "游戏中此型号的所有版本。只有少数贴膜有 3D 模型，因此照片最能展示它们。",
+"Put it in this spot": "放到此车位",
+"Factory configurations": "出厂配置",
+"Configuration {0}": "配置 {0}",
+"Save Garage is still running an older engine. Close it and start it again to see each version and its top speed.": "Save Garage 仍在运行旧引擎。请关闭并重新启动，以查看各版本及其最高速度。",
+"Click a value to change it. Nothing is written until you save your edits.": "点击数值即可更改。保存修改之前不会写入任何内容。",
+"This car’s parts can’t be changed here.": "此车的部件无法在这里更改。",
+"That picture couldn’t be used. Try a smaller JPG, PNG or WebP.": "无法使用该图片。请尝试更小的 JPG、PNG 或 WebP。"
 }

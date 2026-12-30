@@ -12657,5 +12657,22 @@
 "Roof and hood": "Dak en motorkap",
 "Rear and cargo": "Achterkant en lading",
 "Model and version": "Model en versie",
-"Livery design": "Beletteringsontwerp"
+"Livery design": "Beletteringsontwerp",
+"Turn on Experimental to change parts here.": "Zet Experimenteel aan om hier onderdelen te wijzigen.",
+"Filter these options": "Deze opties filteren",
+"Your photo": "Jouw foto",
+"Photo from a PS5": "Foto van een PS5",
+"3D render: a wrap may be missing": "3D-beeld: een wrap kan ontbreken",
+"No picture of this version yet": "Nog geen afbeelding van deze versie",
+"Use my photo": "Mijn foto gebruiken",
+"Remove my photo": "Mijn foto verwijderen",
+"Versions of this model": "Versies van dit model",
+"Every version the game has of this model. Few wraps exist as 3D models, so a photo shows them best.": "Elke versie die het spel van dit model heeft. Er bestaan maar weinig wraps als 3D-model, dus een foto toont ze het best.",
+"Put it in this spot": "Op deze plek zetten",
+"Factory configurations": "Fabrieksconfiguraties",
+"Configuration {0}": "Configuratie {0}",
+"Save Garage is still running an older engine. Close it and start it again to see each version and its top speed.": "Save Garage draait nog op een oudere engine. Sluit het en start het opnieuw om elke versie en de topsnelheid te zien.",
+"Click a value to change it. Nothing is written until you save your edits.": "Klik op een waarde om die te wijzigen. Er wordt niets geschreven tot je je wijzigingen opslaat.",
+"This car’s parts can’t be changed here.": "De onderdelen van deze auto kunnen hier niet worden gewijzigd.",
+"That picture couldn’t be used. Try a smaller JPG, PNG or WebP.": "Die afbeelding kon niet worden gebruikt. Probeer een kleinere JPG, PNG of WebP."
 }

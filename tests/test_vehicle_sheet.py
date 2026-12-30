@@ -66,5 +66,43 @@ class Page(unittest.TestCase):
         self.assertEqual(json.loads(r.stdout), ['Stage 3 of 4', 821, None, None], r.stderr)
 
 
+GRAB = r"""
+const src = require('fs').readFileSync(process.argv[1], 'utf8');
+const fn = n => { const i = src.indexOf('  function ' + n + '('); return src.slice(i, src.indexOf('\n  }\n', i) + 4); };
+const line = a => { const i = src.indexOf(a); return src.slice(i, src.indexOf('\n', i) + 1).replace(/^\s*const /, 'var '); };
+"""
+
+
+@unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')
+class PicturesAndPicks(unittest.TestCase):
+    def run_js(self, js):
+        r = nodescript.run(['node', '-e', GRAB + js, str(ROOT / 'ui' / 'app.js')], capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return json.loads(r.stdout)
+
+    def test_the_best_picture_and_the_configuration_of_a_version(self):
+        out = self.run_js("""
+          var store = {}, localStorage = {getItem: k => store[k] ?? null};
+          var S = {models3d: {manifest: {carpics: {dir: 'D/', standouts: {'aa:01': 'aa/19', 'aa:02': 'aa/s02'}}}}}, gaCarKey = () => 'aa/4';
+          eval(line('  const GA_PHOTO =') + line('  const gaPhotoOf =') + fn('gaVerPic') + fn('gaVerConfig'));
+          const how = so => gaVerPic('aa', so, {variant: null})?.how, out = [how({preset: '01', image: 'p.webp'}), how({preset: '01'}), how({preset: '09'}), how(null)];
+          store['save-garage-carphoto:aa:01'] = 'data:image/jpeg;base64,AAAA'; out.push(how({preset: '01', image: 'p.webp'}));
+          store['save-garage-carphoto:aa:01'] = 'javascript:alert(1)'; out.push(how({preset: '01', image: 'p.webp'}));
+          out.push(gaVerConfig('aa', {preset: '01'}), gaVerConfig('aa', {preset: '02', config: null}), gaVerConfig('aa', null, {}));
+          console.log(JSON.stringify(out));""")
+        self.assertEqual(out, ['ps5', 'render', None, 'render', 'own', 'ps5', 19, None, 4])
+
+    def test_a_pick_goes_through_the_mod_shops_own_functions(self):
+        out = self.run_js("""
+          var S = {ga: {ge: {}}}, exp = false, calls = [], gaExpOn = () => exp, T = x => x, toast = m => calls.push(m), geCar = () => ({id: S.ga.ge.sel});
+          var geSelect = e => calls.push(['slot', e.dataset.geSlot, e.value]), stLightPick = (s, c, k, w) => calls.push(['kind', c.id, k, w]);
+          eval(fn('gaSheetPick'));
+          const v = {key: 'k1', modEdit: true}, s = {file: 'f'};
+          gaSheetPick(s, v, 's:spoiler', 'ab'); exp = true; gaSheetPick(s, {...v, modEdit: false}, 's:spoiler', 'ab');
+          gaSheetPick(s, v, 's:spoiler', 'ab'); gaSheetPick(s, v, 'k:pPc', '7'); gaSheetPick(s, v, 'k:nf', '');
+          console.log(JSON.stringify(calls));""")
+        self.assertEqual(out, [['slot', 'spoiler', 'ab'], ['kind', 'v:k1', 'pPc', 7], ['kind', 'v:k1', 'nf', None]])   # nothing without Experimental
+
+
 if __name__ == '__main__':
     unittest.main()

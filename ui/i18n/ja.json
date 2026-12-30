@@ -12657,5 +12657,22 @@
 "Roof and hood": "ルーフとボンネット",
 "Rear and cargo": "リアと積載",
 "Model and version": "モデルとバージョン",
-"Livery design": "リバリーのデザイン"
+"Livery design": "リバリーのデザイン",
+"Turn on Experimental to change parts here.": "ここでパーツを変更するには実験的機能をオンにしてください。",
+"Filter these options": "オプションを絞り込む",
+"Your photo": "あなたの写真",
+"Photo from a PS5": "PS5で撮った写真",
+"3D render: a wrap may be missing": "3D画像：ラッピングが表示されないことがあります",
+"No picture of this version yet": "このバージョンの画像はまだありません",
+"Use my photo": "自分の写真を使う",
+"Remove my photo": "自分の写真を削除",
+"Versions of this model": "このモデルのバージョン",
+"Every version the game has of this model. Few wraps exist as 3D models, so a photo shows them best.": "ゲーム内にあるこのモデルの全バージョンです。3Dになっているラッピングは少ないため、写真が一番よく分かります。",
+"Put it in this spot": "このスポットに入れる",
+"Factory configurations": "工場出荷時の構成",
+"Configuration {0}": "構成{0}",
+"Save Garage is still running an older engine. Close it and start it again to see each version and its top speed.": "Save Garageはまだ古いエンジンで動いています。一度閉じて起動し直すと、各バージョンと最高速度が表示されます。",
+"Click a value to change it. Nothing is written until you save your edits.": "値をクリックすると変更できます。編集を保存するまで何も書き込まれません。",
+"This car’s parts can’t be changed here.": "この車のパーツはここでは変更できません。",
+"That picture couldn’t be used. Try a smaller JPG, PNG or WebP.": "その画像は使えませんでした。もっと小さいJPG、PNG、WebPをお試しください。"
 }
