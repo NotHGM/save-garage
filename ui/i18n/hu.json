@@ -13486,5 +13486,13 @@
 "Where Lucia and Jason live (experimental)": "Hol lakik Lucia és Jason (kísérleti)",
 "at the Y Hotel": "a Y Hotelben",
 "at the penthouse": "a penthouse-ban",
-"Lucia and Jason can only live at the Y Hotel when it is open. Tick the Y Hotel under Open the other story homes too, or turn this off.": "Lucia és Jason csak akkor lakhat a Y Hotelben, ha nyitva van. Jelöld be a Y Hotelt a történet többi lakása között, vagy kapcsold ki ezt."
+"Lucia and Jason can only live at the Y Hotel when it is open. Tick the Y Hotel under Open the other story homes too, or turn this off.": "Lucia és Jason csak akkor lakhat a Y Hotelben, ha nyitva van. Jelöld be a Y Hotelt a történet többi lakása között, vagy kapcsold ki ezt.",
+"Velocity is working on it": "A Velocity dolgozik rajta",
+"Trying Velocity": "A Velocity kipróbálása",
+"Velocity is trying too, alongside GarlicSaves": "A GarlicSaves mellett a Velocity is próbálkozik",
+"GarlicSaves couldn’t do it, so Velocity is trying": "A GarlicSaves nem tudta elvégezni, ezért a Velocity próbálkozik",
+"Velocity trying too": "a Velocity is próbálkozik",
+"Velocity trying": "a Velocity próbálkozik",
+"Velocity has it": "a Velocitynél van",
+"Velocity is busy, checking again in {0} s": "A Velocity foglalt, újraellenőrzés {0} másodperc múlva"
 }

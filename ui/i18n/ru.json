@@ -13486,5 +13486,13 @@
 "Where Lucia and Jason live (experimental)": "Где живут Lucia и Jason (экспериментально)",
 "at the Y Hotel": "в Y Hotel",
 "at the penthouse": "в пентхаусе",
-"Lucia and Jason can only live at the Y Hotel when it is open. Tick the Y Hotel under Open the other story homes too, or turn this off.": "Lucia и Jason могут жить в Y Hotel, только если он открыт. Отметьте Y Hotel в списке других сюжетных домов или выключите эту настройку."
+"Lucia and Jason can only live at the Y Hotel when it is open. Tick the Y Hotel under Open the other story homes too, or turn this off.": "Lucia и Jason могут жить в Y Hotel, только если он открыт. Отметьте Y Hotel в списке других сюжетных домов или выключите эту настройку.",
+"Velocity is working on it": "Над этим работает Velocity",
+"Trying Velocity": "Пробуем Velocity",
+"Velocity is trying too, alongside GarlicSaves": "Velocity тоже пробует, параллельно с GarlicSaves",
+"GarlicSaves couldn’t do it, so Velocity is trying": "GarlicSaves не справился, поэтому пробует Velocity",
+"Velocity trying too": "Velocity тоже пробует",
+"Velocity trying": "пробует Velocity",
+"Velocity has it": "сейчас у Velocity",
+"Velocity is busy, checking again in {0} s": "Velocity занят, проверим снова через {0} с"
 }

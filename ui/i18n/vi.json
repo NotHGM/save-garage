@@ -13486,5 +13486,13 @@
 "Where Lucia and Jason live (experimental)": "Nơi Lucia và Jason sống (thử nghiệm)",
 "at the Y Hotel": "ở Y Hotel",
 "at the penthouse": "ở căn penthouse",
-"Lucia and Jason can only live at the Y Hotel when it is open. Tick the Y Hotel under Open the other story homes too, or turn this off.": "Lucia và Jason chỉ có thể sống ở Y Hotel khi nơi đó đang mở. Hãy chọn Y Hotel trong danh sách những ngôi nhà khác của cốt truyện, hoặc tắt mục này."
+"Lucia and Jason can only live at the Y Hotel when it is open. Tick the Y Hotel under Open the other story homes too, or turn this off.": "Lucia và Jason chỉ có thể sống ở Y Hotel khi nơi đó đang mở. Hãy chọn Y Hotel trong danh sách những ngôi nhà khác của cốt truyện, hoặc tắt mục này.",
+"Velocity is working on it": "Velocity đang xử lý",
+"Trying Velocity": "Đang thử Velocity",
+"Velocity is trying too, alongside GarlicSaves": "Velocity cũng đang thử, song song với GarlicSaves",
+"GarlicSaves couldn’t do it, so Velocity is trying": "GarlicSaves không làm được nên Velocity đang thử",
+"Velocity trying too": "Velocity cũng đang thử",
+"Velocity trying": "Velocity đang thử",
+"Velocity has it": "Velocity đang giữ",
+"Velocity is busy, checking again in {0} s": "Velocity đang bận, kiểm tra lại sau {0} giây"
 }

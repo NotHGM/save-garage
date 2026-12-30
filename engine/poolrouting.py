@@ -17,6 +17,10 @@ consent. A chain with no gate open behaves as if there were no fallback at all, 
 configured the behaviour is byte-for-byte today's (a single-member chain just forwards to that member).
 
 Order is the list order (engine/app.py builds it: own worker, then pool, then the maintainer backup, by default)."""
+import contextlib
+import threading
+import time
+
 import garlic
 
 
@@ -52,6 +56,9 @@ class _Chain:
         self.members = list(members)
         self._default = default_service
         self._active = None
+        self._count = threading.Lock()
+        self._working = 0                       # jobs a member has right now
+        self._ended = None                      # when the last one ended (time.monotonic)
 
     def any_allowed(self):
         return any(m.ok() for m in self.members)
@@ -60,13 +67,33 @@ class _Chain:
     def SERVICE(self):
         """The service name to show now: the member working (or that just worked) when one is set, else the first
         open-gate member (the one that will be tried first), else the default. So a log line written before the job
-        runs still names the right service, not a gated-off one."""
-        if self._active:
+        runs still names the right service, not a gated-off one.
+
+        1.71.0: a member of an earlier job whose gate is closed now (a service switched off since) no longer counts, so
+        the page doesn't go on naming it. One that is still working when it is switched off keeps its name until its
+        result has been noted (NAME_KEEPS seconds after the end)."""
+        if self._active and (self._working or self._just_ended() or self._active in self.SERVICES):
             return self._active
         for m in self.members:
             if m.ok():
                 return getattr(m.service, 'SERVICE', self._default)
         return self._default
+
+    NAME_KEEPS = 5.0
+
+    def _just_ended(self):
+        return self._ended is not None and time.monotonic() - self._ended < self.NAME_KEEPS
+
+    @contextlib.contextmanager
+    def _at_work(self):
+        with self._count:
+            self._working += 1
+        try:
+            yield
+        finally:
+            with self._count:
+                self._working -= 1
+                self._ended = time.monotonic()
 
     def available(self):
         return any(m.service is not None for m in self.members)
@@ -114,8 +141,9 @@ class KeyChain(_Chain):
                 continue
             self._active = getattr(m.service, 'SERVICE', self._default)
             try:
-                return m.service.derive(client_hex, server_hex, timeout=timeout, on_request=on_request,
-                                        on_status=on_status, wanted=wanted)
+                with self._at_work():
+                    return m.service.derive(client_hex, server_hex, timeout=timeout, on_request=on_request,
+                                            on_status=on_status, wanted=wanted)
             except garlic.ClockRefused:
                 raise
             except self.PASS_ON as e:
@@ -194,7 +222,8 @@ class CryptChain(_Chain):
                 except Exception:               # a note must never change the job's outcome
                     pass
             try:
-                return getattr(m.service, op)(*args, **self._member_kw(m.service, kw))
+                with self._at_work():
+                    return getattr(m.service, op)(*args, **self._member_kw(m.service, kw))
             except self.PASS_ON as e:
                 last = e
                 continue

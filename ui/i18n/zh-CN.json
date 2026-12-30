@@ -13489,5 +13489,13 @@
 "Where Lucia and Jason live (experimental)": "Lucia 和 Jason住在哪里（实验性）",
 "at the Y Hotel": "Y Hotel",
 "at the penthouse": "顶层公寓",
-"Lucia and Jason can only live at the Y Hotel when it is open. Tick the Y Hotel under Open the other story homes too, or turn this off.": "只有 Y Hotel 开放时，Lucia 和 Jason才能住在那里。请在其他剧情住所的列表中勾选 Y Hotel，或关闭此选项。"
+"Lucia and Jason can only live at the Y Hotel when it is open. Tick the Y Hotel under Open the other story homes too, or turn this off.": "只有 Y Hotel 开放时，Lucia 和 Jason才能住在那里。请在其他剧情住所的列表中勾选 Y Hotel，或关闭此选项。",
+"Velocity is working on it": "Velocity 正在处理",
+"Trying Velocity": "正在尝试 Velocity",
+"Velocity is trying too, alongside GarlicSaves": "Velocity 也在尝试，与 GarlicSaves 同时进行",
+"GarlicSaves couldn’t do it, so Velocity is trying": "GarlicSaves 没能完成，所以 Velocity 正在尝试",
+"Velocity trying too": "Velocity 也在尝试",
+"Velocity trying": "Velocity 正在尝试",
+"Velocity has it": "Velocity 正在处理",
+"Velocity is busy, checking again in {0} s": "Velocity 正忙，{0} 秒后再次检查"
 }

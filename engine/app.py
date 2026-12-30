@@ -5572,7 +5572,7 @@ def decrypt_note(info, news):
     waiting for GarlicSaves' free queue to reopen (waiting: how many wait in it, when its stats say) or its limit to pass,
     with the backup service busy too, both tried. 'garlic' is True once GarlicSaves itself had the save (the first 'sending' is Save Garage's own)."""
     if 'try' in news:
-        info.update(attempt=news['try'], tries=news.get('tries'), stage=None, position=None, pool=False,
+        info.update(attempt=news['try'], tries=news.get('tries'), stage=None, position=None, pool=False, velocity=False,
                     garlic=False if news['try'] == 1 else info.get('garlic', False), said=False)
         return
     if news.get('stage') == 'opening':
@@ -5602,13 +5602,14 @@ def decrypt_note(info, news):
     svcs = wait.get('services') if wait is not None else None
     info.update(stage=stage, position=pos if stage == 'queue' and isinstance(pos, int) and pos > 0 else None,
                 pool=bool(news.get('by')) and 'pool' in str(news.get('by')),
+                velocity=news.get('by') == velocity.VelocityCrypt.SERVICE,     # 1.71.0: named as what it is on the page
                 waiting=wait.get('waiting') if wait is not None and isinstance(wait.get('waiting'), int) else None,
                 services=[str(s) for s in svcs if s] if isinstance(svcs, (list, tuple)) and len(svcs) > 1 else None)
 
 
 def decrypt_info(slot, now=None):
     """The page's view of a save being decrypted in the background (state.slots[].decryptInfo, 1.59.0), or None when it
-    isn't: {stage, position, pool, try, tries, waited, garlic}, and (1.59.4) in a free wait 'waiting', the free queue's
+    isn't: {stage, position, pool, try, tries, waited, garlic}, 'velocity' True while Velocity has it (1.71.0), and (1.59.4) in a free wait 'waiting', the free queue's
     count. stage: 'turn' (queued behind the saves being decrypted, at most DECRYPT_AT_ONCE at a time), 'hold' (queued
     while a recovery copies the download), else decrypt_note's, or None when the decrypt hasn't said yet. waited: whole seconds since the page has shown it decrypting. Under LOCK."""
     state = slot.get('decrypt')
@@ -5622,7 +5623,8 @@ def decrypt_info(slot, now=None):
         stage, pos, pool = ('hold' if hold else 'turn'), None, False
     else:
         stage, pos, pool = info.get('stage'), info.get('position'), bool(info.get('pool'))
-    return {'stage': stage, 'position': pos, 'pool': pool, 'try': info.get('attempt') or 1,
+    return {'stage': stage, 'position': pos, 'pool': pool,
+            **({'velocity': True} if state == 'running' and info.get('velocity') else {}), 'try': info.get('attempt') or 1,
             'tries': info.get('tries') or DECRYPT_TRIES, 'garlic': bool(info.get('garlic')),
             'waited': max(0, int(now - asked)) if asked is not None else None,
             **({'waiting': info.get('waiting')} if state == 'running' and stage in ('waitClosed', 'waitLimited') else {}),

@@ -13486,5 +13486,13 @@
 "Where Lucia and Jason live (experimental)": "Dove vivono Lucia e Jason (sperimentale)",
 "at the Y Hotel": "allo Y Hotel",
 "at the penthouse": "all’attico",
-"Lucia and Jason can only live at the Y Hotel when it is open. Tick the Y Hotel under Open the other story homes too, or turn this off.": "Lucia e Jason possono vivere allo Y Hotel solo se è aperto. Seleziona lo Y Hotel nell’elenco delle altre case della storia, oppure disattiva questa opzione."
+"Lucia and Jason can only live at the Y Hotel when it is open. Tick the Y Hotel under Open the other story homes too, or turn this off.": "Lucia e Jason possono vivere allo Y Hotel solo se è aperto. Seleziona lo Y Hotel nell’elenco delle altre case della storia, oppure disattiva questa opzione.",
+"Velocity is working on it": "Ci sta lavorando Velocity",
+"Trying Velocity": "Provo Velocity",
+"Velocity is trying too, alongside GarlicSaves": "Ci prova anche Velocity, insieme a GarlicSaves",
+"GarlicSaves couldn’t do it, so Velocity is trying": "GarlicSaves non ce l’ha fatta, quindi ci prova Velocity",
+"Velocity trying too": "ci prova anche Velocity",
+"Velocity trying": "ci prova Velocity",
+"Velocity has it": "ce l’ha Velocity",
+"Velocity is busy, checking again in {0} s": "Velocity è occupato, nuovo controllo tra {0} s"
 }

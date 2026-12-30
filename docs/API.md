@@ -276,7 +276,7 @@ limit), `working` (a GarlicSaves worker has it), `both` (the backup service trie
 read), `waitClosed` / `waitLimited` (1.59.4: waiting for GarlicSaves' free queue to reopen, or its rate limit to pass,
 with the backup service busy too, both tried; `waiting`: how many wait in the free queue, when its stats say), or `null`
 before the decrypt has said anything. `pool`: a community console in the Save Garage pool is the
-backup. `try` of `tries`: a damaged copy is asked for again, up to three tries. `garlic`: GarlicSaves itself had the
+backup. `velocity` (1.71.0, only when true): Velocity is the one that has it. `try` of `tries`: a damaged copy is asked for again, up to three tries. `garlic`: GarlicSaves itself had the
 save. `waited`: whole seconds since the save was first shown decrypting (a Try again or a recovery keeps it). It comes
 with the state the page already polls; there is no route of its own.
 

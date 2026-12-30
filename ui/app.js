@@ -5399,11 +5399,16 @@
     both: ['A community console in the Save Garage pool is trying too, alongside GarlicSaves', 'pool console trying too'],
     fallback: ['GarlicSaves couldn’t do it, so a community console in the Save Garage pool is trying', 'pool console trying'],
     backup: ['A community console in the Save Garage pool is working on it', 'pool console has it']};
+  // 1.71.0 (phheruhl, 30 Dec): Velocity had the save, and the page called it Save Garage's backup service
+  const DEC_VELOCITY = {
+    both: ['Velocity is trying too, alongside GarlicSaves', 'Velocity trying too'],
+    fallback: ['GarlicSaves couldn’t do it, so Velocity is trying', 'Velocity trying'],
+    backup: ['Velocity is working on it', 'Velocity has it']};
   // the stages GarlicSaves has a hand in: only these get GarlicSaves right now, and its words when it is slow
   const DEC_GARLIC = ['turn', 'hold', 'sending', 'queue', 'limited', 'working', 'both', 'bothWorker', 'back', 'backPrio', 'backWorkers'];
   DEC_GARLIC.push('waitClosed', 'waitLimited');      // 1.59.4: the free wait is GarlicSaves' too
   const decWords = i => i && (i.stage === 'waitClosed' ? [freeWait('closed', i.waiting), DEC_STAGE.waitClosed[1]]
-    : (i.pool && DEC_POOL[i.stage]) || DEC_STAGE[i.stage]) || null;
+    : (i.velocity && DEC_VELOCITY[i.stage]) || (i.pool && DEC_POOL[i.stage]) || DEC_STAGE[i.stage]) || null;
   const decInfo = x => (x.decrypt === 'queued' || x.decrypt === 'running') && x.decryptInfo && typeof x.decryptInfo === 'object' ? x.decryptInfo : null;
   // whole minutes, never a time to come: '' under a minute in the row
   const decMin = n => n >= 3600 ? `${Math.floor(n / 3600)} h ${Math.floor(n % 3600 / 60)} min` : `${Math.floor(n / 60)} min`;
@@ -36364,14 +36369,15 @@
       // state.job.crypto[key].by names which off-device service is working, so a community console in the pool reads
       // as such and not as the maintainer's own backup service (app.py crypto_kw)
       const pool = c.by && /pool/.test(c.by);
-      const backupWho = pool ? 'A community console in the Save Garage pool is working on it' : 'Save Garage’s backup service is working on it';
-      const tryingWho = pool ? 'Trying a community console in the Save Garage pool' : 'Trying the backup service';
+      const velo = c.at === 'velocity';      // 1.71.0: Velocity isn't Save Garage's backup service (phheruhl)
+      const backupWho = velo ? 'Velocity is working on it' : pool ? 'A community console in the Save Garage pool is working on it' : 'Save Garage’s backup service is working on it';
+      const tryingWho = velo ? 'Trying Velocity' : pool ? 'Trying a community console in the Save Garage pool' : 'Trying the backup service';
       // 1.59.4, the free wait: GarlicSaves' free queue closed (or its limit on) and the backup service busy too
       const waiting = c.wait && (c.wait.why === 'closed' || c.wait.why === 'limited');
       // 1.62.0 (backoff-162): in a free wait, between two looks at the busy backup service (its status, a few bytes; the
       // save goes only once it has a free place), when it is asked again (state.job.crypto[key].backupIn, app.py)
       const againIn = Number.isInteger(c.backupIn) && c.backupIn >= 0 && (waiting || c.service === 'backup') ? c.backupIn : null;
-      const busyAgain = againIn == null ? '' : pool ? `The Save Garage pool is busy, checking again in ${againIn} s`
+      const busyAgain = againIn == null ? '' : velo ? `Velocity is busy, checking again in ${againIn} s` : pool ? `The Save Garage pool is busy, checking again in ${againIn} s`
         : `Save Garage’s backup service is busy, checking again in ${againIn} s`;
       const who = waiting ? freeWait(c.wait.why, c.wait.waiting)
         : busyAgain && c.service === 'backup' ? busyAgain

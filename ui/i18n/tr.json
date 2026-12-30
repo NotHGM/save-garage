@@ -13486,5 +13486,13 @@
 "Where Lucia and Jason live (experimental)": "Lucia ve Jason nerede yaşıyor (deneysel)",
 "at the Y Hotel": "Y Hotel’de",
 "at the penthouse": "çatı katı dairesinde",
-"Lucia and Jason can only live at the Y Hotel when it is open. Tick the Y Hotel under Open the other story homes too, or turn this off.": "Lucia ve Jason yalnızca Y Hotel açıkken orada yaşayabilir. Hikâyedeki diğer evler listesinde Y Hotel’i işaretleyin veya bunu kapatın."
+"Lucia and Jason can only live at the Y Hotel when it is open. Tick the Y Hotel under Open the other story homes too, or turn this off.": "Lucia ve Jason yalnızca Y Hotel açıkken orada yaşayabilir. Hikâyedeki diğer evler listesinde Y Hotel’i işaretleyin veya bunu kapatın.",
+"Velocity is working on it": "Velocity bunun üzerinde çalışıyor",
+"Trying Velocity": "Velocity deneniyor",
+"Velocity is trying too, alongside GarlicSaves": "GarlicSaves ile birlikte Velocity de deniyor",
+"GarlicSaves couldn’t do it, so Velocity is trying": "GarlicSaves yapamadı, bu yüzden Velocity deniyor",
+"Velocity trying too": "Velocity de deniyor",
+"Velocity trying": "Velocity deniyor",
+"Velocity has it": "Velocity’de",
+"Velocity is busy, checking again in {0} s": "Velocity meşgul, {0} sn sonra tekrar bakılacak"
 }

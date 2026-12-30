@@ -13486,5 +13486,13 @@
 "Where Lucia and Jason live (experimental)": "Lucia와 Jason이 지내는 곳 (실험적)",
 "at the Y Hotel": "Y Hotel",
 "at the penthouse": "펜트하우스",
-"Lucia and Jason can only live at the Y Hotel when it is open. Tick the Y Hotel under Open the other story homes too, or turn this off.": "Lucia와 Jason은 Y Hotel이 열려 있을 때만 거기서 지낼 수 있어요. 다른 스토리 집 목록에서 Y Hotel을 선택하거나 이 옵션을 끄세요."
+"Lucia and Jason can only live at the Y Hotel when it is open. Tick the Y Hotel under Open the other story homes too, or turn this off.": "Lucia와 Jason은 Y Hotel이 열려 있을 때만 거기서 지낼 수 있어요. 다른 스토리 집 목록에서 Y Hotel을 선택하거나 이 옵션을 끄세요.",
+"Velocity is working on it": "Velocity가 처리하고 있어요",
+"Trying Velocity": "Velocity를 시도하는 중",
+"Velocity is trying too, alongside GarlicSaves": "GarlicSaves와 함께 Velocity도 시도하고 있어요",
+"GarlicSaves couldn’t do it, so Velocity is trying": "GarlicSaves가 처리하지 못해서 Velocity가 시도하고 있어요",
+"Velocity trying too": "Velocity도 시도 중",
+"Velocity trying": "Velocity가 시도 중",
+"Velocity has it": "Velocity가 처리 중",
+"Velocity is busy, checking again in {0} s": "Velocity가 바빠요. {0}초 후에 다시 확인해요"
 }

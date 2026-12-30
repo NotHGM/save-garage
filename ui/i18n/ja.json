@@ -13486,5 +13486,13 @@
 "Where Lucia and Jason live (experimental)": "LuciaとJasonの住む場所（実験的）",
 "at the Y Hotel": "Y Hotel",
 "at the penthouse": "ペントハウス",
-"Lucia and Jason can only live at the Y Hotel when it is open. Tick the Y Hotel under Open the other story homes too, or turn this off.": "LuciaとJasonがY Hotelで暮らせるのは、そこが開いているときだけです。ほかのストーリーの家の一覧でY Hotelにチェックを入れるか、これをオフにしてください。"
+"Lucia and Jason can only live at the Y Hotel when it is open. Tick the Y Hotel under Open the other story homes too, or turn this off.": "LuciaとJasonがY Hotelで暮らせるのは、そこが開いているときだけです。ほかのストーリーの家の一覧でY Hotelにチェックを入れるか、これをオフにしてください。",
+"Velocity is working on it": "Velocityが処理しています",
+"Trying Velocity": "Velocityを試しています",
+"Velocity is trying too, alongside GarlicSaves": "GarlicSavesと並行してVelocityも試しています",
+"GarlicSaves couldn’t do it, so Velocity is trying": "GarlicSavesでは処理できなかったため、Velocityが試しています",
+"Velocity trying too": "Velocityも試行中",
+"Velocity trying": "Velocityが試行中",
+"Velocity has it": "Velocityが処理中",
+"Velocity is busy, checking again in {0} s": "Velocityは混雑しています。{0}秒後にもう一度確認します"
 }
