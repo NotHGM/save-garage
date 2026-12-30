@@ -13716,5 +13716,6 @@
 "On takes that part out, so the car should play music again.": "オンにするとそのパーツを外すので、また音楽が流れるはずです。",
 "Keep Police spec off for it: a player had no music with it on.": "そのためには「警察スペック」をオフのままにしてください。オンにしたプレイヤーは音楽が流れませんでした。",
 "No music in a police car": "パトカーで音楽が流れない",
-"Under Your garages, turn on Experimental, press Change this car and switch on Music on the car radio.": "「あなたのガレージ」で「実験的」をオンにし、「この車を変更」を押して「カーラジオで音楽を流す」をオンにしてください。"
+"Under Your garages, turn on Experimental, press Change this car and switch on Music on the car radio.": "「あなたのガレージ」で「実験的」をオンにし、「この車を変更」を押して「カーラジオで音楽を流す」をオンにしてください。",
+"GarlicSaves also has one free limit for a whole network, so another player at home or on the same VPN can use it up.": "GarlicSavesにはネットワーク全体で共有する無料枠もあるため、家にいる別のプレイヤーや同じVPNのプレイヤーが使い切ることもあります。"
 }
