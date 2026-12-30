@@ -18580,9 +18580,10 @@
     // 1.57.0 (studiomerge): the Mod shop ('studio', from a search result or a link of before) opens the Car Editor Studio,
     // the one car editor now; Done goes back to Your garages
     if (S.ga.sub === 'studio') { if (!ST.on) stOpen('mine'); else S.ga.sub = 'merge'; }
-    const plan = gaPlan(s.file), sub = ['mine', 'merge', 'trunks', 'add', 'police', 'special', 'props', 'share'].includes(S.ga.sub) ? S.ga.sub : 'mine';
+    const plan = gaPlan(s.file), sub = ['mine', 'merge', 'trunks', 'sheet', 'add', 'police', 'special', 'props', 'share'].includes(S.ga.sub) ? S.ga.sub : 'mine';
     const body = sub === 'add' ? gaAddCar(s, plan)
       : sub === 'trunks' ? gaTrunks(s)
+      : sub === 'sheet' ? gaSheets(s)
       : sub === 'share' ? vshTab(s, plan)
       : sub === 'police' ? gaPolice(s, plan)
       : sub === 'merge' ? mmEditor(s, plan)                // EXPCODES' FORK: Car Editor Studio (ST.on), else Merge Cars' Workbench
@@ -18626,6 +18627,7 @@
       ['merge', 'Car Editor Studio', 'wrench', nf.format(geCars(s, plan).length), new Set([...Object.keys(g.mods || {}), ...Object.keys(g.swaps || {}), ...Object.keys(g.finish || {}), ...Object.keys(g.mm || {}).filter(k => Object.keys(g.mm[k] || {}).length)]).size
         + Object.values(g.add).filter(a => (a.mods && Object.keys(a.mods).length) || gaSirenOk(a.siren)).length],   // EXPCODES' FORK
       ['trunks', 'Trunks', 'trunk', nf.format((G.vehicles || []).filter(v => (v.trunk?.size || 0) > 0).length), Object.keys(g.trunks || {}).length + Object.values(g.add || {}).filter(a => a?.trunkEdit).length],
+      ['sheet', 'Vehicle sheets', 'list', nf.format(totalCars), 0],
       ['add', 'Add a car', 'plus', nf.format(visCatalog), addPicks, addActive],
       ['police', 'Police & emergency', 'wanted', nf.format((G.policeLooks || []).length), polPicks],
       ['special', 'Edition & Special', 'trophy', nf.format(edSpecCount), specPicks],
@@ -18930,6 +18932,7 @@
     mine: ['Change the cars you have, or fill an empty spot with a new one.', ['Pick a garage', 'Pick a car, or a free spot', 'Change it', GA3_SAVE]],
     merge: ['Merge Cars: put parts from any GTA VI vehicle on your car, in 3D.', ['Pick a car', 'Pick parts in the Workbench', GA3_SAVE]],
     trunks: ['Edit vehicle trunk capacity (2/4/6/10 slots), stash bags, commodity quantities, or test raw items in any trunk.', ['Pick a vehicle', 'Resize trunk or edit slots & quantities', GA3_SAVE]],
+    sheet: ['Everything about each vehicle: its version, paint, parts, wheels, numbers and protection.', ['Pick a vehicle', 'Read or copy its sheet']],
     add: ['Put a new car in one of your free spots.', ['Find a car', 'Select Add', 'Check its spot under Cars to add', GA3_SAVE]],
     police: ['Add police cars, fire trucks and ambulances.', ['Pick a look', 'Select Add', GA3_SAVE]],
     special: ['Add edition cars, standout looks and special vehicles.', ['Pick a car', 'Select Add', GA3_SAVE]],
@@ -22317,9 +22320,133 @@
     const g = gaDraft(file);
     return vsUi(v.model, vsLevels(file, v.perf, g.mods[v.key], g.upgrades[v.key]), 'ga-mod-sec', v.driveSet ? gaDriveStats(file, v) : undefined, v.driveEdit ? VS_NOTE_DRIVE : VS_NOTE);
   }
+  // ---- VEHICLE SHEETS: everything the save and the game's data say about one vehicle, as a list to read (and to copy as
+  // text). Read only. What a save holds: the version (garage.py 'variant'), the part words of its record, its paint, its
+  // bulletproof parts. What the game's data holds for the model: weight, torque, revs, top speed ('spec', garagedrive.py)
+  // and the damage it takes. Power isn't in either: it is worked out from torque and revs, and says so.
+  const GA_SHEET_GROUPS = [['wheels', 'Wheels and tires'], ['lights', 'Lights and glass'], ['sides', 'Body'], ['top', 'Roof and hood'], ['rear', 'Rear and cargo'],
+    ['finish', 'Part finishes'], ['interior', 'Interior'], ['plate', 'Plate']];
+  const GA_SHEET_SKIP = /^(wear|dirt|chassis|engine_wear|engine$|transmission$|induction$|boost$)/;
+  const gaFill = (t, ...x) => T(t.replace(/\{(\d)\}/g, (_, d) => x[d]));      // the numbers go in first: a short text is looked up with them
+  const gaSheetHp = h => (h?.torque > 0 && h.rpm > 0 ? Math.round(h.torque * h.rpm / 7127) : null);   // Nm at revs, as metric horsepower
+  // [{h, note, rows: [[label, value, {sw: 'rrggbb', sub, game}]]}]; game: a value in the game's own words, not translated
+  function gaSheetData(s, v) {
+    const file = s.file, G = S.garage[file], X = gaIndex(G), m = X.byId.get(v.model), out = [], words = (v.mods?.words || []).map(w => String(w).toLowerCase());
+    const sec = (h, rows, note = '') => { const R = rows.filter(Boolean); if (R.length) out.push({h, rows: R, note}); };
+    const row = (label, value, o = {}) => (value == null || value === '' ? null : [label, String(value), o]);
+    const var_ = v.variant, seen = new Set();
+    sec('Model and version', [
+      row('Model', m?.label || v.label, {game: true}), row('Class', m?.class ? T(gaClass(m.class)) : ''),
+      row('Version', v.policeVariantLabel || var_?.name || T(var_ ? 'A game version with no known name' : 'Regular, no special version'),
+        {game: !!(v.policeVariantLabel || var_?.name), strong: true, sub: var_?.name ? gaFill('{0}% of the parts of this version are still on it', nf.format(var_.same)) : var_ ? var_.id : ''}),
+      row('Plate', v.plate, {game: true}), row('Name in the phone app', v.appName, {game: true}),
+      row('Owner', v.owner === 'jason' ? 'Jason' : v.owner === 'lucia' ? 'Lucia' : '', {game: true}),
+      row('Trunk', v.trunk?.size ? gaFill('{0} of {1} slots used', nf.format(v.trunk.slots.length), nf.format(v.trunk.size)) : T('None'))]);
+
+    const h = stCarData(v.model)?.h, sp = G.specs?.[v.driveSet] || G.specs?.[v.model], p = v.perf || {}, hp = gaSheetHp(h && {...h, torque: sp?.torque || h.torque}), bars = vsBars(v.model, vsLevels(file, v.perf, null, null)) || [];
+    sec('Performance', [
+      row('Top speed', sp?.top ? `${nf.format(sp.top)} km/h` : '', {game: true, sub: T('From the game’s data, without upgrades')}),
+      row('Power', hp ? `≈ ${nf.format(hp)} hp` : '', {game: true, sub: T('Factory, worked out from torque and revs')}),
+      row('Torque', h?.torque ? `${nf.format(Math.round(sp?.torque || h.torque))} Nm` : '', {game: true}),
+      row('Weight', h?.mass ? `${nf.format(Math.round(sp?.mass || h.mass))} kg` : '', {game: true}),
+      row('Engine revs to', h?.rpm ? `${nf.format(h.rpm)} rpm` : '', {game: true}), row('Forward gears', h?.gears || '', {game: true}),
+      row('Drive', h && typeof h.drive === 'number' ? T(VS_DRIVE(sp ? sp.share / 1000 : h.drive)) : ''),
+      row('Tire grip', sp?.tyre ? nf2.format(sp.tyre / 100) : '', {game: true}),
+      ...(v.perf ? [row('Engine upgrade', p.engine ? gaFill('Stage {0} of {1}', p.engine, 4) : T('None')),
+        row('Transmission upgrade', p.transmission ? gaFill('Level {0} of {1}', p.transmission, 3) : T('None')),
+        row('Induction', p.induction ? T(p.induction === 'turbo' ? 'Turbo' : 'Supercharger') : T('None')), row('Boost', p.boost ? (p.boost === 'kers' ? 'KERS' : T('Nitrous')) : T('None'))] : []),
+      ...bars.map(b => row(b.label, `${nf.format(b.now)} / 100`, {game: true, sub: T('Save Garage’s estimate, with the upgrades')}))]);
+
+    const P = v.protection, lvl = !P ? null : v.protectionStacked ? T('Level 2, stacked (5 parts)') : P.length === 3 ? T('Level 1 (3 parts)') : P.length ? T('Partial') : T('None');
+    const grade = k => (!P.includes(k) ? T('None') : k !== 'glass' && v.protectionStacked ? T('Both grades') : k === 'body' && v.protectionWeak ? T('Weak grade: bullets go through') : T('Fitted'));
+    const dmg = k => (typeof h?.[k] === 'number' ? `×${nf2.format(h[k])}` : '');
+    sec('Protection and resistance', [
+      ...(P ? [row('Bulletproof', lvl, {strong: true}), ...Object.keys(GA_PROTECTION).map(k => row(GA_PROTECTION[k], grade(k)))] : []),
+      row('Gunfire damage taken', dmg('dmgWeapon'), {game: true}), row('Crash damage taken', dmg('dmgCollision'), {game: true}),
+      row('Dents taken', dmg('dmgDeform'), {game: true}), row('Engine damage taken', dmg('dmgEngine'), {game: true})], h ? 'Damage taken: a lower number is a tougher vehicle.' : '');
+
+    // the words with a kind of their own: paint, rim colours, tints, neon, bulbs
+    const kinds = new Map();
+    for (const w of words) { const k = stLightKind(parseInt(w, 16) >>> 0); if (k && !kinds.has(k)) kinds.set(k, w); if (k) seen.add(w); }
+    const kindRow = (k, label) => {
+      const w = kinds.get(k); if (!w) return null;
+      const o = stLightOpts(k).find(x => (x[0] >>> 0) === (parseInt(w, 16) >>> 0));
+      return row(label, o?.[1] ? stOptT(o[1]) : '#' + w, {game: true, sw: o?.[2] || ''});
+    };
+    const layers = (lays, pre) => lays.flatMap(([l, n]) => ST_PAINT_ROW.map(([r, t]) => { const x = kindRow(pre + l + r, ''); return x && [`${T(n)}: ${T(t)}`, x[1], {...x[2], own: true}]; }));
+    const fin = v.paintFinish;
+    const paint = [row('Paint type', fin?.name ? stOptT(fin.name) : words.length ? '' : T('Not known: no parts record'), {strong: true}), ...layers(ST_PAINT_LAY, 'p')], paintNote = 'Every layer has a colour, a finish and a highlight colour. Many vehicles show only the first ones.';
+
+    // the parts: the Mod shop's slots, then the other lists the game's data has for the model
+    const by = {}, list = stCarData(v.model)?.o || {}, slots = geSlots(file, v.model) || [], at = new Map();
+    for (const [sl, ws] of Object.entries(list)) for (const w of ws) if (!at.has(w)) at.set(w, sl);
+    let unnamed = 0;
+    const part = (slot, label, w, opts) => {
+      seen.add(w);
+      if (GA_SHEET_SKIP.test(slot)) return;
+      const i = opts.indexOf(w), n = slot === 'plate_front_rear' ? gePlate(file, w)?.name || stName(file, w) : stName(file, w);
+      const g = (ST_EXTRA_GROUP.find(([re]) => re.test(slot)) || [null, 'sides'])[1];
+      const type = slot === 'rims' ? GE_WHEEL_TYPES.find(x => x[0] === geWheelType(geGroup(file, w)))?.[1] || '' : '';
+      (by[g] ||= []).push(row(label, n || gaFill('Option {0}', nf.format(i + 1)), {game: true,
+        sub: [type ? T(type) : '', opts.length > 1 && i >= 0 ? gaFill('option {0} of {1}', nf.format(i + 1), nf.format(opts.length)) : ''].filter(Boolean).join(' · ')}));
+    };
+    for (const sl of slots) { const w = v.mods?.slots?.[sl.slot]?.part; if (w && !seen.has(w)) part(sl.slot, geSlotLabel(sl), w, sl.options || []); }
+    for (const w of words) {
+      if (seen.has(w)) continue;
+      const sl = at.get(w), label = sl && !/^[0-9a-f]{8}$/.test(sl) ? ST_SLOT_NAMES[sl] || GE_SLOT[sl] : '';
+      if (label || (sl && GA_SHEET_SKIP.test(sl))) part(sl, label, w, list[sl]); else unnamed++;
+    }
+    sec('Paint', [...paint, ...(by.livery || []).map(([, val, o]) => ['Livery design', val, o])], paintNote);
+    const lamps = [...ST_LIGHT, ST_DOOR_GRP].flatMap(g => g[2]).map(([k, label]) => kindRow(k, label));
+    for (const [g, title] of GA_SHEET_GROUPS) sec(title, [...(by[g] || []), ...(g === 'wheels' ? layers(ST_RIM_LAY, 'r') : g === 'lights' ? lamps : [])]);
+    if (words.length) out.push({h: '', rows: [], note: gaFill('{0} more codes in this vehicle’s record have no known name.', nf.format(unnamed)), own: true});
+    return out;
+  }
+  const gaSheetRowT = ([label, value, o]) => [o.own ? label : T(label), value, o];
+  function gaSheetHtml(s, v) {
+    if (!stData()) return `<p class="note">${esc(T(SD.state === 'none' ? 'The list of parts couldn’t be loaded. Reload the page to try again.' : 'Loading the list of parts…'))}</p>`;
+    return gaSheetData(s, v).map(x => `<section class="gsh-sec">${x.h ? `<h4>${esc(T(x.h))}</h4>` : ''}${x.rows.length ? `<dl>${x.rows.map(gaSheetRowT).map(([l, val, o]) => `<div class="gsh-r${o.strong ? ' is-strong' : ''}"><dt data-no-i18n>${esc(l)}</dt>
+        <dd data-no-i18n>${o.sw ? `<i class="gsh-sw" style="background:#${esc(mmHex(o.sw))}" aria-hidden="true"></i>` : ''}<span>${esc(val)}</span>${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</dd></div>`).join('')}</dl>` : ''}${x.note ? `<p class="note"${x.own ? ' data-no-i18n' : ''}>${esc(x.own ? x.note : T(x.note))}</p>` : ''}</section>`).join('');
+  }
+  function gaSheetText(s, v) {
+    const m = gaIndex(S.garage[s.file]).byId.get(v.model);
+    return [`=== ${m?.label || v.label}${v.variant?.name ? ` (${v.variant.name})` : ''} ===`, ...gaSheetData(s, v).flatMap(x => ['', ...(x.h ? [T(x.h).toUpperCase()] : []),
+      ...x.rows.map(gaSheetRowT).map(([l, val, o]) => `- ${l}: ${val}${o.sw ? ` #${mmHex(o.sw)}` : ''}${o.sub ? ` (${o.sub})` : ''}`), ...(x.own ? [x.note] : [])])].join('\n');
+  }
+  const gaSheetCars = s => [...(S.garage[s.file]?.vehicles || [])].sort((a, b) => String(a.label || '').localeCompare(String(b.label || '')));
+  function gaSheets(s) {
+    const G = S.garage[s.file], X = gaIndex(G), cars = gaSheetCars(s);
+    if (!cars.length) return '<p class="note">This save has no vehicles yet.</p>';
+    const v = cars.find(x => x.guid === S.ga.sheetGuid) || cars[0];
+    return `<div class="gsh"><aside class="gsh-rail" aria-label="Vehicles">${cars.map(c => `<button type="button" class="gsh-car${c === v ? ' is-on' : ''}" data-act="ga-sheet-sel" data-guid="${esc(c.guid)}" aria-pressed="${c === v}">
+        <span class="gsh-pic">${gaPicImg(X.byId.get(c.model), c)}</span><span class="gsh-t"><b data-no-i18n>${esc(c.label)}</b>${c.policeVariantLabel || c.variant?.name ? `<small data-no-i18n>${esc(c.policeVariantLabel || c.variant.name)}</small>` : ''}</span></button>`).join('')}</aside>
+      <div class="gsh-main"><header class="gsh-head"><div><h3 data-no-i18n>${esc(v.label)}</h3>${v.policeVariantLabel || v.variant?.name ? `<p data-no-i18n>${esc(v.policeVariantLabel || v.variant.name)}</p>` : ''}</div>
+        <div class="row">${gaM3d(X.byId.get(v.model))}<button type="button" class="btn small" data-act="ga-sheet-copy" data-guid="${esc(v.guid)}">${ic('copy')}<span>Copy as text</span></button><button type="button" class="btn small quiet" data-act="ga-sheet-copy">${ic('copy')}<span>Copy all vehicles</span></button></div></header>
+        <p class="note">What your save holds now. Changes you haven’t saved aren’t shown here.</p>
+        <div class="gsh-body">${gaSheetHtml(s, v)}</div></div></div>`;
+  }
+  // the same sheet in the Car Editor Studio, folded, on a vehicle of the save
+  const stSheetUi = (s, car) => { const on = !!S.ga.stSheet;        // built only while it is open: the studio draws often
+    return car.kind !== 'car' ? '' : `<div class="st-card gsh-fold"><button type="button" class="st-row" data-act="ga-sheet-fold" aria-expanded="${on}"><span class="st-row-n">${esc(T('Vehicle sheet: every part, colour and number'))}</span>${ic(on ? 'chevron-up' : 'chevron-down')}</button>${on ? `<div class="gsh-body">${gaSheetHtml(s, car.v)}</div>` : ''}</div>`; };
+  async function gaSheetAct(a, b) {
+    const s = slotOf(S.slot);
+    if (!s || !S.garage[s.file]?.vehicles) return;
+    if (a === 'ga-sheet-fold') { S.ga.stSheet = !S.ga.stSheet; geRefresh(); $('[data-act="ga-sheet-fold"]')?.focus({preventScroll: true}); return; }
+    if (a === 'ga-sheet-sel') {
+      const top = $('.gsh-rail')?.scrollTop || 0, y = window.scrollY;
+      S.ga.sheetGuid = b.dataset.guid; gaRender(); window.scrollTo(0, y);
+      if ($('.gsh-rail')) $('.gsh-rail').scrollTop = top;
+      $(`.gsh-car[data-guid="${CSS.escape(b.dataset.guid)}"]`)?.focus({preventScroll: true});
+      return;
+    }
+    if (!stData()) return;
+    const cars = gaSheetCars(s).filter(v => !b.dataset.guid || v.guid === b.dataset.guid);
+    try { await navigator.clipboard.writeText(cars.map(v => gaSheetText(s, v)).join('\n\n')); toast(T('Copied.'), 'ok'); }
+    catch { toast(T('Couldn’t copy it. Allow this page to use the clipboard and try again.'), 'error'); }
+  }
   // the studio: a parked car as in the Garage, a car being added with its picks, a model tried on with its picks
   function stStatsUi(s, car) {
-    if (car.kind === 'car') return gaStatsCtl(s.file, car.v);
+    if (car.kind === 'car') return stSheetUi(s, car) + gaStatsCtl(s.file, car.v);
     return vsUi(car.model, vsLevels(s.file, null, gePicks(s.file, car)));
   }
   // CONDITION (garage.py; engine/vehstats.py; EXPERIMENTAL, not tested on a PS5): the fuel, dirt and damage the save
@@ -22975,7 +23102,7 @@
     return true;
   }
   // the tab Done goes back to: the one the studio was opened from (Your garages, Trunks, the Merge Cars Workbench...)
-  const ST_BACK = ['mine', 'merge', 'trunks', 'add', 'police', 'special', 'props', 'share'];
+  const ST_BACK = ['mine', 'merge', 'trunks', 'sheet', 'add', 'police', 'special', 'props', 'share'];
   function stOpen(sub, carId) {
     if (!ST.on) ST.from = ST_BACK.includes(sub) ? sub : 'mine';
     ST.on = true; ST.slot = ''; ST.q = ''; ST.all = false; S.ga.ge.want = true;
@@ -24698,7 +24825,7 @@
         v = any ? `${ons.map(o => { const g = G.of.get(o.w); return g ? stHShort(k, g) : T('On'); }).join(', ')} · ${T(pend ? 'not saved yet' : 'in the save')}`
           : k === 'h_brakes' ? `${T('Factory')} · ${T('no option here changes anything')}` : `${T('Factory')}${fac}`;
       } else { const now = stHandNow(s, car, M, k); pend = !!now?.pending; any = !!now; v = now ? stHandName(X, now.w) || T('On') : T('Factory'); }
-      return `<button type="button" class="st-row st-row-wide${pend ? ' is-changed' : any ? ' is-mod' : ''}" data-act="st-hand" data-k="${k}" title="${esc(T(ST_HAND_WHAT[k]))}"><span class="st-row-n">${esc(T(ST_HAND_HQ[k]))}</span><span class="st-row-v" data-no-i18n>${esc(v)}</span>${ic('chevron-right')}</button>`;
+      return stSheetUi(s, car) + `<button type="button" class="st-row st-row-wide${pend ? ' is-changed' : any ? ' is-mod' : ''}" data-act="st-hand" data-k="${k}" title="${esc(T(ST_HAND_WHAT[k]))}"><span class="st-row-n">${esc(T(ST_HAND_HQ[k]))}</span><span class="st-row-v" data-no-i18n>${esc(v)}</span>${ic('chevron-right')}</button>`;
     }).join('');
     return rows ? `<h4 class="st-gh">${PM_BADGE} ${esc(T('Handling from other cars'))} <span class="st-only">${esc(T('Experimental'))}</span></h4>
       <p class="st-note">${esc(T(stHNew() ? 'The game’s own handling options, borrowed from the cars that have them. One row per effect; options that change nothing are folded at the bottom of each list. Only the steering lock is tested on a PS5 on another car; the rest is untested. A save can’t hold a number of your own. Not shown in 3D, except ride height. Keep a backup.' : 'The game’s own handling options, borrowed from the cars that have them. Only the steering lock is tested on a PS5 on another car; the rest is untested. A save can’t hold a number of your own. Not shown in 3D, except ride height. Keep a backup.'))}</p>${rows}` : '';
@@ -36593,9 +36720,10 @@
         // EXPCODES' FORK 1.57.0 (update 2): the Car Editor Studio tab opens the studio; Done goes back to Your
         // garages, and the Merge Cars Workbench is a link under the studio's More
         if ((sub === 'merge' || sub === 'studio') && !ST.on) { stOpen(S.ga.sub); gaRender(); return; }   // 1.57.0: the Mod shop's way in too
-        if (['mine', 'merge', 'trunks', 'add', 'police', 'special', 'props', 'share'].includes(sub)) { if (ST.on) { ST.on = false; document.body.classList.remove('st-open'); } S.ga.sub = sub; gaRender(); $(`#ga-tab-${sub}`)?.focus({preventScroll: true}); }
+        if (['mine', 'merge', 'trunks', 'sheet', 'add', 'police', 'special', 'props', 'share'].includes(sub)) { if (ST.on) { ST.on = false; document.body.classList.remove('st-open'); } S.ga.sub = sub; gaRender(); $(`#ga-tab-${sub}`)?.focus({preventScroll: true}); }
         return;
       }
+      if (a.startsWith('ga-sheet-')) { gaSheetAct(a, b); return; }
       if (a.startsWith('ga-tr-')) { gaTrunkAct(b); return; }
       if (a.startsWith('ga-pol-')) { gpAct(b); return; }
       if (a === 'ga-exp-goto') { const x = $('#ga-exp'); x?.scrollIntoView({block: 'center', behavior: motionOK() ? 'smooth' : 'auto'}); x?.focus({preventScroll: true}); return; }
