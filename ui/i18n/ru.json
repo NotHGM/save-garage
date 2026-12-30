@@ -13562,5 +13562,9 @@
 "Other PC versions": "Другие версии для ПК",
 "In brackets: this car’s own. A share code for this car keeps the changed drive.": "В скобках: собственные значения машины. Код для обмена этой машиной сохраняет изменённый привод.",
 "It drives as this car normally does:": "Машина едет со своим обычным приводом:",
-"If you expected another drive, the code may come from an older version of Save Garage, which left a changed drive out. Ask for a new code, or change the drive under Your garages once the car is in.": "Если вы ожидали другой привод, код мог быть создан в старой версии Save Garage, которая не сохраняла изменённый привод. Попросите новый код или измените привод в разделе «Твои гаражи», когда машина уже будет добавлена."
+"If you expected another drive, the code may come from an older version of Save Garage, which left a changed drive out. Ask for a new code, or change the drive under Your garages once the car is in.": "Если вы ожидали другой привод, код мог быть создан в старой версии Save Garage, которая не сохраняла изменённый привод. Попросите новый код или измените привод в разделе «Твои гаражи», когда машина уже будет добавлена.",
+"With a military tracker": "С военным трекером",
+"On a PS5, a placed Valkyrie and a placed Cargobob brought five stars as soon as the engine ran.": "На PS5 размещённые Valkyrie и Cargobob дали пять звёзд, как только завёлся двигатель.",
+"The tracker can’t be taken out of a placed vehicle.": "Из размещённого транспорта трекер убрать нельзя.",
+"To use one in peace, keep it in a garage and choose Remove tracker there.": "Чтобы спокойно пользоваться таким транспортом, держите его в гараже и выберите там «Снять трекер»."
 }

@@ -14,6 +14,7 @@ import money
 import placed
 import placeddata
 import savedit
+from i18nlook import look
 import teleport
 import test_teleport as tt
 
@@ -143,6 +144,20 @@ class Builder(unittest.TestCase):
             self.assertTrue(all(0.1 < z - a < 75 for a, z in zip(box[:3], box[3:])), v[1])
             self.assertTrue(all(a < 0 < z for a, z in zip(box[:3], box[3:])), v[1])
         json.dumps(placed.catalogue())
+
+    def test_military_trackers_are_named(self):
+        """1.71.0 (GitHub #945): a placed Valkyrie, Cargobob or LAZER brings the game's tracker and five stars."""
+        names = {v['name'] for v in placed.catalogue()['vehicles'] if v.get('tracked')}
+        self.assertEqual(names, {'APC', "'92 Patriot", 'Rhino Tank', 'Brigade', 'Buzzard', 'Cargobob', 'Valkyrie', 'P-996 LAZER', 'Police Riot'})
+        self.assertFalse([o for o in placed.catalogue()['objects'] if 'tracked' in o])
+        ui = pathlib.Path(__file__).resolve().parents[1] / 'ui'
+        js = (ui / 'builder.js').read_text('utf-8')
+        self.assertIn('thing.get(x.k)?.tracked', js)
+        for lang in (ui / 'i18n').glob('*.json'):
+            d = json.loads(lang.read_text('utf-8'))
+            for text in ('With a military tracker', 'The tracker can’t be taken out of a placed vehicle.'):
+                self.assertIn(text, js)
+                self.assertTrue(look(d, text), (lang.stem, text))
 
 
 if __name__ == '__main__':

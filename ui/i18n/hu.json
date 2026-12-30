@@ -13562,5 +13562,9 @@
 "Other PC versions": "Más PC-s változatok",
 "In brackets: this car’s own. A share code for this car keeps the changed drive.": "Zárójelben az autó saját értéke látható. Az autó megosztási kódja megőrzi a módosított hajtást.",
 "It drives as this car normally does:": "Az autó a szokásos hajtásával megy:",
-"If you expected another drive, the code may come from an older version of Save Garage, which left a changed drive out. Ask for a new code, or change the drive under Your garages once the car is in.": "Ha más hajtásra számítottál, a kód talán a Save Garage egy régebbi verziójából való, amely kihagyta a módosított hajtást. Kérj új kódot, vagy módosítsd a hajtást a(z) „Garázsaid” részben, amikor az autó már bent van."
+"If you expected another drive, the code may come from an older version of Save Garage, which left a changed drive out. Ask for a new code, or change the drive under Your garages once the car is in.": "Ha más hajtásra számítottál, a kód talán a Save Garage egy régebbi verziójából való, amely kihagyta a módosított hajtást. Kérj új kódot, vagy módosítsd a hajtást a(z) „Garázsaid” részben, amikor az autó már bent van.",
+"With a military tracker": "Katonai nyomkövetővel",
+"On a PS5, a placed Valkyrie and a placed Cargobob brought five stars as soon as the engine ran.": "PS5-ön egy lerakott Valkyrie és egy lerakott Cargobob is öt csillagot hozott, amint beindult a motor.",
+"The tracker can’t be taken out of a placed vehicle.": "A nyomkövető nem vehető ki egy lerakott járműből.",
+"To use one in peace, keep it in a garage and choose Remove tracker there.": "Ha nyugodtan használnád, tartsd garázsban, és válaszd ott ezt: „Nyomkövető eltávolítása”."
 }

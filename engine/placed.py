@@ -52,6 +52,11 @@ Z_RANGE = (-50.0, 1500.0)
 
 OBJECTS = {o[0]: o for o in D.OBJECTS}
 VEHICLES = {'v:%08x' % v[3]: v for v in D.VEHICLES}
+# 1.71.0 (GitHub #945, AlaskanGrizzz on a PS5): a row holds no parts, so a placed vehicle comes with the game's own. For
+# these the game's first configuration has the military tracker among them: a placed Valkyrie, Cargobob and P-996 LAZER
+# each brought five stars as soon as the engine ran. The page says so.
+TRACKED = frozenset({0x2189d250, 0xd80f4a44, 0x2ea68690, 0x5a9ec131, 0x2f03547b, 0xfcfcb68b, 0xa09e15fd, 0xb39b0ae6,
+                     0xb822a1aa})
 _BY_MODEL = {o[2]: k for k, o in OBJECTS.items()}
 _BY_MODEL.update({v[4]: k for k, v in VEHICLES.items()})
 
@@ -104,7 +109,8 @@ def catalogue():
             'objects': [{'k': o[0], 'group': o[1], 'name': o[3], 'shape': o[4], 'colour': o[5], 'box': list(o[6]), 'far': o[7]}
                         for o in D.OBJECTS],
             'kinds': [list(k) for k in D.VEHICLE_KINDS],
-            'vehicles': [{'k': k, 'kind': v[0], 'name': v[1], 'make': v[2], 'box': list(v[5])} for k, v in VEHICLES.items()]}
+            'vehicles': [dict({'k': k, 'kind': v[0], 'name': v[1], 'make': v[2], 'box': list(v[5])}, **({'tracked': True} if v[3] in TRACKED else {}))
+                         for k, v in VEHICLES.items()]}
 
 
 def _sunk(k):
