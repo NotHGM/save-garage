@@ -13568,5 +13568,9 @@
 "The tracker can’t be taken out of a placed vehicle.": "لا يمكن إزالة جهاز التتبّع من مركبة موضوعة.",
 "To use one in peace, keep it in a garage and choose Remove tracker there.": "لاستخدام واحدة بهدوء، احتفظ بها في مرأب واختر هناك «إزالة جهاز التتبّع».",
 "What you changed under {0} didn’t read back the way it was written, so Save Garage saved nothing.": "ما غيّرته ضمن {0} لم يُقرأ كما كُتب، لذلك لم يحفظ Save Garage أي شيء.",
-"Take out what you changed under {0}, then make fewer changes there at a time.": "أخرج ما غيّرته ضمن {0}، ثم أجرِ هناك تغييرات أقل في كل مرة."
+"Take out what you changed under {0}, then make fewer changes there at a time.": "أخرج ما غيّرته ضمن {0}، ثم أجرِ هناك تغييرات أقل في كل مرة.",
+"Windows blocked something Save Garage needs": "حظر Windows شيئًا يحتاجه Save Garage",
+"Windows didn’t let Save Garage open a file or start one of its own small programs.": "لم يسمح Windows لـ Save Garage بفتح ملف أو بتشغيل أحد برامجه الصغيرة.",
+"An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "السبب المعتاد هو برنامج مضاد للفيروسات أو ميزة Controlled folder access أو برنامج آخر يستخدم الملف.",
+"Windows didn’t let Save Garage open a file or start one of its own small programs. An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "لم يسمح Windows لـ Save Garage بفتح ملف أو بتشغيل أحد برامجه الصغيرة. السبب المعتاد هو برنامج مضاد للفيروسات أو ميزة Controlled folder access أو برنامج آخر يستخدم الملف."
 }

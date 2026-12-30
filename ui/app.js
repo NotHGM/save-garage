@@ -1600,6 +1600,10 @@
     const perm = !xbox && !PERM_NAMED.includes(raw) && (ctx.perm ?? /PermissionError/.test(e.detail || ''));
     const code = perm ? 'permission' : pbCode(raw, e.detail);
     let base = PB[code], fam = null;
+    // 1.71.0 (Discord, halluci__nate: "internal: PermissionError(13, 'Access is denied')"): Windows refused a file or a program
+    // outside the data folder, and the card spoke of Linux and gave a terminal command
+    if (!base && code === 'permission' && ctx.os === 'win') base = {title: 'Windows blocked something Save Garage needs', why: 'Windows didn’t let Save Garage open a file or start one of its own small programs. An antivirus, Controlled folder access or another program that is using the file is the usual reason.',
+      steps: [...PB.data_folder_denied.steps]};
     if (!base && code === 'permission') base = {title: 'This computer blocked the PS5 connection', why: 'Linux lets programs use the connection Save Garage needs only when you allow it.',
       steps: [...LINUX_PORT_STEPS.slice(0, 2), 'Try again.'], help: ['connect', 'permission'], cmd: true};
     if (!base) fam = (PB_FAMILY.find(([re]) => re.test(code)) || [])[1];

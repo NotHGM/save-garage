@@ -13568,5 +13568,9 @@
 "The tracker can’t be taken out of a placed vehicle.": "Yerleştirilen bir araçtan izleyici çıkarılamaz.",
 "To use one in peace, keep it in a garage and choose Remove tracker there.": "Birini rahatça kullanmak için onu garajda tutun ve orada “İzleyiciyi kaldır” seçeneğini seçin.",
 "What you changed under {0} didn’t read back the way it was written, so Save Garage saved nothing.": "{0} bölümünde değiştirdikleriniz yazıldığı gibi geri okunmadı, bu yüzden Save Garage hiçbir şey kaydetmedi.",
-"Take out what you changed under {0}, then make fewer changes there at a time.": "{0} bölümünde değiştirdiklerinizi çıkarın, sonra orada bir seferde daha az değişiklik yapın."
+"Take out what you changed under {0}, then make fewer changes there at a time.": "{0} bölümünde değiştirdiklerinizi çıkarın, sonra orada bir seferde daha az değişiklik yapın.",
+"Windows blocked something Save Garage needs": "Windows, Save Garage’ın ihtiyaç duyduğu bir şeyi engelledi",
+"Windows didn’t let Save Garage open a file or start one of its own small programs.": "Windows, Save Garage’ın bir dosyayı açmasına veya kendi küçük programlarından birini başlatmasına izin vermedi.",
+"An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "Bunun nedeni genellikle bir antivirüs, denetimli klasör erişimi veya dosyayı kullanan başka bir programdır.",
+"Windows didn’t let Save Garage open a file or start one of its own small programs. An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "Windows, Save Garage’ın bir dosyayı açmasına veya kendi küçük programlarından birini başlatmasına izin vermedi. Bunun nedeni genellikle bir antivirüs, denetimli klasör erişimi veya dosyayı kullanan başka bir programdır."
 }

@@ -13571,5 +13571,9 @@
 "The tracker can’t be taken out of a placed vehicle.": "放置的载具无法取下追踪器。",
 "To use one in peace, keep it in a garage and choose Remove tracker there.": "想安心使用，请把它放在车库里，并在那里选择“取下追踪器”。",
 "What you changed under {0} didn’t read back the way it was written, so Save Garage saved nothing.": "你在 {0} 中更改的内容读回后与写入时不一致，因此 Save Garage 什么也没有保存。",
-"Take out what you changed under {0}, then make fewer changes there at a time.": "撤掉你在 {0} 中更改的内容，然后每次在那里少改一些。"
+"Take out what you changed under {0}, then make fewer changes there at a time.": "撤掉你在 {0} 中更改的内容，然后每次在那里少改一些。",
+"Windows blocked something Save Garage needs": "Windows 阻止了 Save Garage 需要的内容",
+"Windows didn’t let Save Garage open a file or start one of its own small programs.": "Windows 不允许 Save Garage 打开某个文件或启动它自带的小程序。",
+"An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "原因通常是杀毒软件、受控文件夹访问，或正在使用该文件的其他程序。",
+"Windows didn’t let Save Garage open a file or start one of its own small programs. An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "Windows 不允许 Save Garage 打开某个文件或启动它自带的小程序。原因通常是杀毒软件、受控文件夹访问，或正在使用该文件的其他程序。"
 }

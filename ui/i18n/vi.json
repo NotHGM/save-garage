@@ -13568,5 +13568,9 @@
 "The tracker can’t be taken out of a placed vehicle.": "Không thể gỡ thiết bị theo dõi khỏi phương tiện đã đặt.",
 "To use one in peace, keep it in a garage and choose Remove tracker there.": "Để dùng yên ổn, hãy giữ nó trong nhà để xe và chọn “Xóa trình theo dõi” ở đó.",
 "What you changed under {0} didn’t read back the way it was written, so Save Garage saved nothing.": "Những gì bạn đổi trong {0} không đọc lại đúng như đã ghi, nên Save Garage không lưu gì cả.",
-"Take out what you changed under {0}, then make fewer changes there at a time.": "Bỏ những gì bạn đã đổi trong {0}, rồi mỗi lần thay đổi ít hơn ở đó."
+"Take out what you changed under {0}, then make fewer changes there at a time.": "Bỏ những gì bạn đã đổi trong {0}, rồi mỗi lần thay đổi ít hơn ở đó.",
+"Windows blocked something Save Garage needs": "Windows đã chặn thứ mà Save Garage cần",
+"Windows didn’t let Save Garage open a file or start one of its own small programs.": "Windows không cho Save Garage mở một tệp hoặc chạy một trong các chương trình nhỏ của nó.",
+"An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "Nguyên nhân thường là phần mềm diệt vi-rút, tính năng Controlled folder access hoặc một chương trình khác đang dùng tệp đó.",
+"Windows didn’t let Save Garage open a file or start one of its own small programs. An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "Windows không cho Save Garage mở một tệp hoặc chạy một trong các chương trình nhỏ của nó. Nguyên nhân thường là phần mềm diệt vi-rút, tính năng Controlled folder access hoặc một chương trình khác đang dùng tệp đó."
 }

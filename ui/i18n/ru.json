@@ -13568,5 +13568,9 @@
 "The tracker can’t be taken out of a placed vehicle.": "Из размещённого транспорта трекер убрать нельзя.",
 "To use one in peace, keep it in a garage and choose Remove tracker there.": "Чтобы спокойно пользоваться таким транспортом, держите его в гараже и выберите там «Снять трекер».",
 "What you changed under {0} didn’t read back the way it was written, so Save Garage saved nothing.": "То, что вы изменили в разделе {0}, прочиталось не так, как было записано, поэтому Save Garage ничего не сохранил.",
-"Take out what you changed under {0}, then make fewer changes there at a time.": "Уберите то, что изменили в разделе {0}, а затем вносите там меньше изменений за раз."
+"Take out what you changed under {0}, then make fewer changes there at a time.": "Уберите то, что изменили в разделе {0}, а затем вносите там меньше изменений за раз.",
+"Windows blocked something Save Garage needs": "Windows заблокировала то, что нужно Save Garage",
+"Windows didn’t let Save Garage open a file or start one of its own small programs.": "Windows не дала Save Garage открыть файл или запустить одну из его небольших программ.",
+"An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "Обычно причина в антивирусе, контролируемом доступе к папкам или другой программе, которая использует этот файл.",
+"Windows didn’t let Save Garage open a file or start one of its own small programs. An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "Windows не дала Save Garage открыть файл или запустить одну из его небольших программ. Обычно причина в антивирусе, контролируемом доступе к папкам или другой программе, которая использует этот файл."
 }

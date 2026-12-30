@@ -13568,5 +13568,9 @@
 "The tracker can’t be taken out of a placed vehicle.": "De tracker kan niet uit een geplaatst voertuig worden gehaald.",
 "To use one in peace, keep it in a garage and choose Remove tracker there.": "Wil je er rustig een gebruiken, zet hem dan in een garage en kies daar ‘Tracker verwijderen’.",
 "What you changed under {0} didn’t read back the way it was written, so Save Garage saved nothing.": "Wat je onder {0} hebt gewijzigd, werd niet teruggelezen zoals het geschreven was. Daarom heeft Save Garage niets opgeslagen.",
-"Take out what you changed under {0}, then make fewer changes there at a time.": "Haal weg wat je onder {0} hebt gewijzigd en maak daar dan minder wijzigingen tegelijk."
+"Take out what you changed under {0}, then make fewer changes there at a time.": "Haal weg wat je onder {0} hebt gewijzigd en maak daar dan minder wijzigingen tegelijk.",
+"Windows blocked something Save Garage needs": "Windows heeft iets geblokkeerd dat Save Garage nodig heeft",
+"Windows didn’t let Save Garage open a file or start one of its own small programs.": "Windows liet Save Garage een bestand niet openen of een van zijn eigen kleine programma’s niet starten.",
+"An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "Meestal komt dat door een virusscanner, door Controlled folder access of door een ander programma dat het bestand gebruikt.",
+"Windows didn’t let Save Garage open a file or start one of its own small programs. An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "Windows liet Save Garage een bestand niet openen of een van zijn eigen kleine programma’s niet starten. Meestal komt dat door een virusscanner, door Controlled folder access of door een ander programma dat het bestand gebruikt."
 }

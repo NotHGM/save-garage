@@ -13568,5 +13568,9 @@
 "The tracker can’t be taken out of a placed vehicle.": "Il localizzatore non si può togliere da un veicolo piazzato.",
 "To use one in peace, keep it in a garage and choose Remove tracker there.": "Per usarne uno in pace, tienilo in un garage e scegli lì «Rimuovi localizzatore».",
 "What you changed under {0} didn’t read back the way it was written, so Save Garage saved nothing.": "Quello che hai cambiato in {0} non è stato riletto com’era stato scritto, quindi Save Garage non ha salvato nulla.",
-"Take out what you changed under {0}, then make fewer changes there at a time.": "Togli quello che hai cambiato in {0}, poi fai lì meno modifiche alla volta."
+"Take out what you changed under {0}, then make fewer changes there at a time.": "Togli quello che hai cambiato in {0}, poi fai lì meno modifiche alla volta.",
+"Windows blocked something Save Garage needs": "Windows ha bloccato qualcosa che serve a Save Garage",
+"Windows didn’t let Save Garage open a file or start one of its own small programs.": "Windows non ha permesso a Save Garage di aprire un file o di avviare uno dei suoi piccoli programmi.",
+"An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "Di solito dipende da un antivirus, dall’accesso controllato alle cartelle o da un altro programma che sta usando il file.",
+"Windows didn’t let Save Garage open a file or start one of its own small programs. An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "Windows non ha permesso a Save Garage di aprire un file o di avviare uno dei suoi piccoli programmi. Di solito dipende da un antivirus, dall’accesso controllato alle cartelle o da un altro programma che sta usando il file."
 }

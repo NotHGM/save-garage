@@ -72,6 +72,18 @@ class Mapping(unittest.TestCase):
         for p in out:
             self.assertNotRegex(p['title'], HEX)
 
+    def test_windows_refusing_a_file_is_not_the_linux_card(self):                # 1.71.0 (halluci__nate, 30 Dec 2026)
+        for kind in ('download', 'patch', 'upload'):
+            out = node("""const d = "PermissionError(13, 'Access is denied', None, 5, None)";
+              console.log(JSON.stringify(['win', 'linux'].map(os => problemOf({code: 'internal', detail: d}, {kind: '%s', os}))));""" % kind)
+            win, linux = out
+            self.assertEqual(win['title'], 'Windows blocked something Save Garage needs')
+            self.assertNotIn('sysctl', json.dumps(win))
+            self.assertNotIn('Linux', json.dumps(win))
+            self.assertIn('antivirus', json.dumps(win['steps']))
+            self.assertIn('Access is denied', win['raw'])
+            self.assertIn('sysctl', json.dumps(linux['steps']))
+
     def test_no_way_to_the_ps5_is_not_a_ps5_that_stopped_sending(self):          # 1.71.0
         out = node("""const d = 'OSError: [Errno 65] No route to host';
           console.log(JSON.stringify([

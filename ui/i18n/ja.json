@@ -13568,5 +13568,9 @@
 "The tracker can’t be taken out of a placed vehicle.": "配置した乗り物からトラッカーを外すことはできません。",
 "To use one in peace, keep it in a garage and choose Remove tracker there.": "落ち着いて使いたい場合は、ガレージに置いて、そこで「トラッカーを外す」を選んでください。",
 "What you changed under {0} didn’t read back the way it was written, so Save Garage saved nothing.": "{0} で変更した内容が書き込んだとおりに読み戻せなかったため、Save Garage は何も保存しませんでした。",
-"Take out what you changed under {0}, then make fewer changes there at a time.": "{0} で変更した内容を取り消し、そこでは一度に行う変更を減らしてください。"
+"Take out what you changed under {0}, then make fewer changes there at a time.": "{0} で変更した内容を取り消し、そこでは一度に行う変更を減らしてください。",
+"Windows blocked something Save Garage needs": "Windows が Save Garage に必要なものをブロックしました",
+"Windows didn’t let Save Garage open a file or start one of its own small programs.": "Windows が、Save Garage によるファイルを開く操作か、付属の小さなプログラムの起動を許可しませんでした。",
+"An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "たいていは、ウイルス対策ソフト、コントロールされたフォルダー アクセス、またはそのファイルを使用中の別のプログラムが原因です。",
+"Windows didn’t let Save Garage open a file or start one of its own small programs. An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "Windows が、Save Garage によるファイルを開く操作か、付属の小さなプログラムの起動を許可しませんでした。たいていは、ウイルス対策ソフト、コントロールされたフォルダー アクセス、またはそのファイルを使用中の別のプログラムが原因です。"
 }

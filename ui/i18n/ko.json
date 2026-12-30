@@ -13568,5 +13568,9 @@
 "The tracker can’t be taken out of a placed vehicle.": "배치한 탈것에서는 추적기를 뺄 수 없습니다.",
 "To use one in peace, keep it in a garage and choose Remove tracker there.": "편하게 쓰려면 차고에 두고 거기서 “추적기 빼기”를 선택하세요.",
 "What you changed under {0} didn’t read back the way it was written, so Save Garage saved nothing.": "{0}에서 바꾼 내용이 기록한 대로 다시 읽히지 않아 Save Garage가 아무것도 저장하지 않았습니다.",
-"Take out what you changed under {0}, then make fewer changes there at a time.": "{0}에서 바꾼 내용을 빼고, 거기서는 한 번에 더 적게 바꾸세요."
+"Take out what you changed under {0}, then make fewer changes there at a time.": "{0}에서 바꾼 내용을 빼고, 거기서는 한 번에 더 적게 바꾸세요.",
+"Windows blocked something Save Garage needs": "Windows가 Save Garage에 필요한 것을 차단했습니다",
+"Windows didn’t let Save Garage open a file or start one of its own small programs.": "Windows가 Save Garage의 파일 열기 또는 자체 소형 프로그램 실행을 허용하지 않았습니다.",
+"An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "보통 백신 프로그램, 제어된 폴더 액세스 또는 그 파일을 사용 중인 다른 프로그램이 원인입니다.",
+"Windows didn’t let Save Garage open a file or start one of its own small programs. An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "Windows가 Save Garage의 파일 열기 또는 자체 소형 프로그램 실행을 허용하지 않았습니다. 보통 백신 프로그램, 제어된 폴더 액세스 또는 그 파일을 사용 중인 다른 프로그램이 원인입니다."
 }
