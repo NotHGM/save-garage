@@ -101,6 +101,32 @@ class PicturesAndPicks(unittest.TestCase):
             of({key: '00000001', variant: null}), of({key: '00000002', variant: null}), of({key: '00000001'})]));""")
         self.assertEqual(out, ['/api/outfit-art/a.jpg', '', '/api/outfit-art/b.jpg', '', ''])   # the last: an older engine, version not known
 
+    def test_the_catalogue_lists_every_vehicle_once_and_reads_its_own_parts(self):
+        out = self.run_js("""
+          var T = x => x, nf = {format: String}, gaClass = x => x, slotOf = () => null, GA_SHEET_PAGE = 100;
+          var models = [{model: 'aa', label: 'Alpha', class: 'Coupes', trunk: 6, text: 'alpha'}, {model: 'bb', label: 'Tank', class: 'Military', text: 'tank'}], byId = new Map(models.map(m => [m.model, m]));
+          var so = {model: 'aa', preset: '01', name: 'Pop Alpha', mmParts: '0000000100000002'};
+          var G = {vehicles: [{guid: 'g1', model: 'aa', label: 'Alpha', where: 'garage', plate: 'X 1'}, {guid: 'g2', model: 'aa', label: 'Alpha', where: 'impound', variant: {id: '01', name: 'Pop Alpha'}}],
+            editionCars: [], special: [{model: 'bb'}], policeLooks: [{id: 'p1', model: 'aa', label: 'Police Alpha', modelLabel: 'Alpha', config: 3}], perfWords: {'00000002': ['engine', 4]}};
+          var S = {garage: {f: G}, ga: {}, models3d: {manifest: {carpics: {models: {aa: 'aa/5'}}, garage: {aa: {configs: {0: {parts: ['0a']}, 3: {parts: ['0b']}, 5: {parts: ['0c']}}}}}}};
+          var gaIndex = () => ({models, byId, standouts: new Map([['aa:01', so]])}), gpLooks = g => g.policeLooks, gpRowOf = () => ({policeRow: true});
+          eval(line('  const gaHexes =') + line('  const gaSheetCars =') + line('  const gaSheetSet =') + fn('gaSheetAll') + fn('gaSheetCar') + fn('gaSheetList'));
+          const s = {file: 'f'}, ids = set => { S.ga.sheetSet = set; return gaSheetList(s).map(x => x.id); }, out = {first: gaSheetSet(s)};
+          for (const k of ['', 'mine', 'garage', 'add', 'police', 'special']) out[k || 'all'] = ids(k);
+          S.ga.sheetQ = 'pop alpha'; out.found = ids(''); S.ga.sheetQ = '';
+          const car = id => { const v = gaSheetCar(s, gaSheetAll(s).find(x => x.id === id)); return [v.cfg, v.mods.words, v.variant?.name ?? null, v.perf?.engine ?? null, !!v.key, !!v.modEdit]; };
+          out.cars = [car('cat:add:aa'), car('cat:police:p1'), car('cat:special:aa:01'), car('cat:add:bb')];
+          S.ga.sheetCfg = {'cat:add:aa': '0'}; out.picked = car('cat:add:aa')[1];
+          console.log(JSON.stringify(out));""")
+        self.assertEqual(out['first'], 'mine')
+        self.assertEqual((out['mine'], out['garage'], out['add']), (['g1', 'g2'], ['g1'], ['cat:add:aa', 'cat:add:bb']))
+        self.assertEqual((out['police'], out['special']), (['cat:police:p1'], ['cat:add:bb', 'cat:special:aa:01']))
+        self.assertEqual(out['all'], ['g1', 'g2', 'cat:add:aa', 'cat:add:bb', 'cat:police:p1', 'cat:special:aa:01'])     # the tank once
+        self.assertEqual(out['found'], ['g2', 'cat:special:aa:01'])
+        self.assertEqual(out['cars'], [['5', ['0c'], None, 0, False, False], [3, ['0b'], None, 0, False, False],
+                                       [None, ['00000001', '00000002'], 'Pop Alpha', 4, False, False], [None, [], None, None, False, False]])
+        self.assertEqual(out['picked'], ['0a'])
+
     def test_a_pick_goes_through_the_mod_shops_own_functions(self):
         out = self.run_js("""
           var S = {ga: {ge: {}}}, exp = false, calls = [], gaExpOn = () => exp, T = x => x, toast = m => calls.push(m), geCar = () => ({id: S.ga.ge.sel});

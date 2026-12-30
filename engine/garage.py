@@ -7434,7 +7434,7 @@ def _variant_view(mh, preset, words):
 def _specs_view(vehicles):
     """The numbers of the handling sets and models read()'s vehicles name, from the game's data (garagedrive.SETS): {id: {top
     (km/h), torque (Nm), mass (kg), tyre (peak grip x100), share (drive to the front, thousandths)}}, those it covers."""
-    ids = {int(x, 16) for v in vehicles for x in (v['driveSet'], v['model']) if x}
+    ids = {int(x, 16) for v in vehicles for x in (v.get('driveSet'), v['model']) if x}
     return {fl.hexid(x): {k: gdr.info(x)[k] for k in ('top', 'torque', 'mass', 'tyre', 'share')} for x in sorted(ids) if x in gdr.SETS}
 
 
@@ -8617,6 +8617,7 @@ def read(b):
                               'weapons': [fl.hexid(w) for w in garm.ARMED[mh]['weapons']]}
                              if mh in garm.ARMED and mh in CALLABLE and d is not None else None})
     out['catalogue'] = cat
+    out['specs'] = {**_specs_view(cat), **(out.get('specs') or {})}   # the sheets of the vehicles the save doesn't have
     out['slotDefault'] = fl.hexid(SLOT_DEFAULT)
     # the mod editor's slots and options (MODS; EXPERIMENTAL): for the models of the save's cars, and which models Add a
     # car can add with a record

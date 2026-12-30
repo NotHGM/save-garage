@@ -262,3 +262,8 @@
 .gsh-t small.gsh-plate { color: var(--sg-text-3); font-family: var(--sg-font-mono); white-space: pre; }
 .gsh-ver .row { gap: .35rem; }
 .gsh-ver .btn { padding-inline: .5rem; }
+.gsh-side { display: grid; gap: var(--sg-space-2); min-width: 0; }
+.gsh-side .search, .gsh-side .search input { width: 100%; box-sizing: border-box; }
+.gsh-side .search input { padding-inline-start: 2.6rem; }
+.gsh-rail { align-content: start; }
+.gsh-main { scroll-margin-top: 9rem; }
