@@ -8,7 +8,8 @@ WHICH CODES
   Every garment of an outfit of a look Save Garage offers for another character (charlooks.PRESETS: the 37 hand-made
   looks of charlooksdata.py and the 1,271 of charlooksnpc.py, the 'outfit' of each; Lucia's and Jason's own story looks
   left out), and every garment of the story cast's outfits in the wardrobe research's outfit-kits.json (models cs_*,
-  appearance False: clothes, not faces or hair). A look's face, hair and body kits are never pieces here.
+  appearance False: clothes, not faces or hair). 1.71.0 (GitHub #480: a gilet with no name): the garments of the story
+  characters' other outfits (npcoutfitsdata.OUTFITS), too. A look's face, hair and body kits are never pieces here.
 --kits   GTA6-Wardrobe-Research-Developer-Handoff/data/derived/outfit-kits.json (optional): per outfit kit of 181 cast
          models its drawable, its wardrobe category ('slot': Tops & Jackets, Shoes, ...) and its body (rig).
 --vars   folders of SixNG `ped-variations` outputs (*.json, {"packs.rpf@<resource>": [variations]}), as
@@ -23,7 +24,7 @@ WHAT EACH CODE GETS
          -> tanktopcropped_fr1_000); the fit is the body it is made for (fr1 Lucia's, mr1 Jason's, others other bodies)
   group  where the page files it: tops, bottoms, full, feet, acc, under or other, from the wardrobe category outfit-kits.json
          gives the code, else the category most of that type's kits there have, else the item catalogue's category of
-         that type's catalogue garments, else other
+         that type's catalogue garments, else by how the type's name starts (STARTS), else other
   by     the looks (and cast models) whose outfit holds it
 """
 import argparse
@@ -40,6 +41,7 @@ OUT = ROOT / 'engine' / 'npcpiecedata.py'
 sys.path.insert(0, str(ROOT / 'engine'))
 import charlooks as L  # noqa: E402
 import items  # noqa: E402
+import npcoutfitsdata  # noqa: E402
 
 MODEL = re.compile(r'([a-z]+)_([a-z]{2}\d)_(\d{3})')
 # outfit-kits.json's wardrobe categories -> the page's picker groups (ui/app.js w3eCatOf1: tops, bottoms, full, feet,
@@ -52,6 +54,10 @@ GROUP = {'Tops & Jackets': 'tops', 'T-shirts & Undershirts': 'tops', 'Pants, Sho
 # the item catalogue's categories -> the same groups
 CAT_GROUP = {'tops': 'tops', 'bottoms': 'bottoms', 'shoes': 'feet', 'hats': 'acc', 'glasses': 'acc', 'jewellery': 'acc',
              'piercings': 'acc', 'underwear': 'under', 'bags': 'acc', 'other': 'other'}
+# 1.71.0: a type neither of those knows, by how its name starts
+STARTS = (('vest', 'tops'), ('coat', 'tops'), ('tshirt', 'tops'), ('pants', 'bottoms'), ('dress', 'full'), ('fullbody', 'full'),
+          ('undies', 'under'), ('boots', 'feet'), ('shoes', 'feet'), ('hat', 'acc'), ('helmet', 'acc'), ('necklace', 'acc'),
+          ('earrings', 'acc'), ('gloves', 'acc'), ('belt', 'acc'), ('badge', 'acc'), ('anklets', 'acc'), ('armor', 'acc'))
 FIT = {'fr1': 'lucia', 'mr1': 'jason'}
 GROUPS = ('tops', 'bottoms', 'full', 'feet', 'acc', 'under', 'other')
 
@@ -87,6 +93,9 @@ def _looks():
             own.update(k for k, _ in p.get(g) or [])
         for k, _ in p.get('outfit') or []:
             by[k].add(p['name'])
+        for row in npcoutfitsdata.OUTFITS.get((p['who'], p['id']), ()):
+            for k in row.split()[1:]:
+                by[k.split('.')[0]].add(p['name'])
     return by, own, names, body
 
 
@@ -143,7 +152,8 @@ def build(kits_path=None, var_dirs=()):
         if k in own or not re.fullmatch(r'[0-9a-f]{8}', k):
             continue
         mo = model_of(drawable.get(k))
-        g = group.get(k) or (types.get(mo.split('_')[0]) if mo else None) or 'other'
+        t = mo.split('_')[0] if mo else ''
+        g = group.get(k) or types.get(t) or next((v for w, v in STARTS if t.startswith(w)), 'other')
         pieces[k] = (mo or '', g, tuple(sorted(idx[n] for n in by[k])))
     people = [(n, '/'.join(sorted(body.get(n, ())))) for n in people]
     return people, pieces

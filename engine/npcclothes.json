@@ -13,7 +13,7 @@
   "under",
   "unknown"
  ],
- "count": 4802,
+ "count": 5034,
  "entries": [
   {
    "hash": "000e4270",
@@ -40,6 +40,14 @@
    "source": "charlooksnpc:s_f_x_ha_kurtsbarber_00"
   },
   {
+   "hash": "0033d0ab",
+   "state": "44e21c90",
+   "slot": "feet",
+   "body": "female",
+   "name": "shoessneakers_fr1_027",
+   "source": "charlooksnpc:ped_0036febb_hair2"
+  },
+  {
    "hash": "003c72f8",
    "state": "44e21c90",
    "slot": "bottoms",
@@ -54,6 +62,14 @@
    "body": "male",
    "name": "shoessneakers_mr1_050",
    "source": "charlooksnpc:g_m_y_pttyoungins_00_hair6"
+  },
+  {
+   "hash": "003de2ae",
+   "state": "44e21c90",
+   "slot": "feet",
+   "body": "male",
+   "name": "shoessneakers_mr1_050",
+   "source": "charlooksnpc:ped_cef235b2_hair4"
   },
   {
    "hash": "004ff6c4",
@@ -186,9 +202,9 @@
   {
    "hash": "00f906ae",
    "state": "44e21c90",
-   "slot": "unknown",
+   "slot": "tops",
    "body": "female",
-   "name": null,
+   "name": "tanktopcropped_fr1_004",
    "source": "charlooksdata:mandy"
   },
   {
@@ -256,12 +272,28 @@
    "source": "charlooksnpc:ped_6effcb44"
   },
   {
+   "hash": "0160eef9",
+   "state": "209251c0",
+   "slot": "feet",
+   "body": "male",
+   "name": "shoessneakers_mr1_008",
+   "source": "charlooksnpc:ped_5351367f_hair2"
+  },
+  {
    "hash": "019945b3",
    "state": "44e21c90",
    "slot": "acc",
    "body": "female",
    "name": "necklacebead_fr1_007",
    "source": "charlooksnpc:shirley_baker"
+  },
+  {
+   "hash": "01a15a46",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "male",
+   "name": "tshirtcrewneck_mr1_041",
+   "source": "charlooksnpc:ped_e042b5c7_hair2"
   },
   {
    "hash": "01a5bb8d",
@@ -536,6 +568,14 @@
    "source": "charlooksnpc:wax"
   },
   {
+   "hash": "039f593e",
+   "state": "44e21c90",
+   "slot": "feet",
+   "body": "male",
+   "name": "shoessneakers_mr1_018",
+   "source": "charlooksnpc:ped_5351367f_hair5"
+  },
+  {
    "hash": "03ae045e",
    "state": "44e21c90",
    "slot": "acc",
@@ -693,7 +733,7 @@
    "slot": "bottoms",
    "body": "male",
    "name": "shortssports_mr1_000",
-   "source": "charlooksnpc:g_m_y_pttyoungins_00_hair12"
+   "source": "charlooksnpc:g_m_y_pttyoungins_00_hair15"
   },
   {
    "hash": "048340d8",
@@ -993,6 +1033,14 @@
   },
   {
    "hash": "06d294b7",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "male",
+   "name": "pantsjeans_mr1_001",
+   "source": "charlooksnpc:ped_9f75ab9a_hair2"
+  },
+  {
+   "hash": "06d294b7",
    "state": "ccddac6e",
    "slot": "bottoms",
    "body": "male",
@@ -1006,6 +1054,14 @@
    "body": "female",
    "name": "necklaceriviere_fr1_001",
    "source": "charlooksnpc:janice"
+  },
+  {
+   "hash": "06e74645",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "male",
+   "name": "tanktopsports_mr1_001",
+   "source": "charlooksnpc:ped_d5cd49bd_hair4"
   },
   {
    "hash": "06ee67f9",
@@ -1161,11 +1217,27 @@
   },
   {
    "hash": "07f2fb5a",
+   "state": "1e2f0834",
+   "slot": "feet",
+   "body": "male",
+   "name": "shoescanvas_mr1_000",
+   "source": "charlooksnpc:ped_5351367f_hair11"
+  },
+  {
+   "hash": "07f2fb5a",
    "state": "209251c0",
    "slot": "feet",
    "body": "male",
    "name": "shoescanvas_mr1_000",
    "source": "charlooksnpc:s_m_x_aa_barstaffcasual_00"
+  },
+  {
+   "hash": "07f2fb5a",
+   "state": "44e21c90",
+   "slot": "feet",
+   "body": "male",
+   "name": "shoescanvas_mr1_000",
+   "source": "charlooksnpc:ped_d5cd49bd_hair6"
   },
   {
    "hash": "07f375f7",
@@ -1198,6 +1270,14 @@
    "body": "female",
    "name": "shoescanvas_fr1_002",
    "source": "charlooksnpc:s_f_x_aa_pawnshopstaffmid_00"
+  },
+  {
+   "hash": "081b3b77",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "male",
+   "name": "shortssports_mr1_002",
+   "source": "charlooksnpc:ped_cef235b2_hair4"
   },
   {
    "hash": "081f73de",
@@ -1568,6 +1648,14 @@
    "source": "charlooksnpc:s_m_x_dt_tattoopatron_00"
   },
   {
+   "hash": "09f55e3f",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "male",
+   "name": "tshirtvneck_mr1_000",
+   "source": "charlooksnpc:ped_bbe363bc_hair2"
+  },
+  {
    "hash": "09fb6c30",
    "state": "44e21c90",
    "slot": "acc",
@@ -1582,6 +1670,14 @@
    "body": "female",
    "name": "ringsice_fr1_002",
    "source": "charlooksnpc:maryam_ansari"
+  },
+  {
+   "hash": "0a2e960f",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "male",
+   "name": "pantsjeans_mr1_002",
+   "source": "charlooksnpc:ped_d5cd49bd_hair5"
   },
   {
    "hash": "0a305033",
@@ -1736,6 +1832,14 @@
    "source": "charlooksnpc:ped_a0159619"
   },
   {
+   "hash": "0b1cc2f1",
+   "state": "f656c40f",
+   "slot": "tops",
+   "body": "male",
+   "name": "shirtcasual_mr1_017",
+   "source": "charlooksnpc:ped_5351367f_hair11"
+  },
+  {
    "hash": "0b1eabba",
    "state": "1465a09b",
    "slot": "acc",
@@ -1840,6 +1944,14 @@
    "source": "charlooksnpc:a_m_x_aa_activewear_casual_mixed_low_00"
   },
   {
+   "hash": "0bba729a",
+   "state": "f656c40f",
+   "slot": "tops",
+   "body": "male",
+   "name": "shirtcasual_mr1_009",
+   "source": "charlooksnpc:ped_08850bb7_hair5"
+  },
+  {
    "hash": "0bc0d941",
    "state": "44e21c90",
    "slot": "feet",
@@ -1934,6 +2046,14 @@
    "body": "female",
    "name": "shoessneakers_fr1_025",
    "source": "charlooksnpc:s_f_x_aa_industrialcleaner_00"
+  },
+  {
+   "hash": "0cc13d3e",
+   "state": "1e2f0834",
+   "slot": "feet",
+   "body": "female",
+   "name": "shoessneakers_fr1_000",
+   "source": "charlooksnpc:ped_4f9272ef_hair5"
   },
   {
    "hash": "0cc13d3e",
@@ -2174,6 +2294,14 @@
    "body": "male",
    "name": "neckweartie_mr1_001",
    "source": "charlooksnpc:brian_bradley"
+  },
+  {
+   "hash": "0ee12870",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "male",
+   "name": "pantscargo_mr1_019",
+   "source": "charlooksnpc:ped_f80fe78c_hair5"
   },
   {
    "hash": "0f005c67",
@@ -2488,6 +2616,14 @@
    "source": "charlooksnpc:a_m_x_aa_hiker_casual_mixed_mid_00"
   },
   {
+   "hash": "10470c36",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "male",
+   "name": "pantscargo_mr1_003",
+   "source": "charlooksnpc:ped_d5cd49bd_hair7"
+  },
+  {
    "hash": "104cbd3d",
    "state": "44e21c90",
    "slot": "feet",
@@ -2536,6 +2672,14 @@
    "source": "charlooksnpc:ped_96d0df5d"
   },
   {
+   "hash": "10a7419b",
+   "state": "3e73c25e",
+   "slot": "tops",
+   "body": "male",
+   "name": "shirtcasual_mr1_038",
+   "source": "charlooksnpc:ped_f80fe78c_hair5"
+  },
+  {
    "hash": "10cfc182",
    "state": "44e21c90",
    "slot": "acc",
@@ -2558,6 +2702,14 @@
    "body": "female",
    "name": "shortsjeans_fr1_009",
    "source": "charlooksnpc:janet"
+  },
+  {
+   "hash": "10f45e4b",
+   "state": "44e21c90",
+   "slot": "acc",
+   "body": "male",
+   "name": "necklacependant_mr1_000",
+   "source": "charlooksnpc:ped_d5cd49bd_hair7"
   },
   {
    "hash": "1100af93",
@@ -2633,6 +2785,14 @@
   },
   {
    "hash": "1154c0a0",
+   "state": "07b2e66b",
+   "slot": "acc",
+   "body": "male",
+   "name": "ringsmulti_mr1_000",
+   "source": "charlooksnpc:ped_5351367f_hair4"
+  },
+  {
+   "hash": "1154c0a0",
    "state": "13627dc6",
    "slot": "acc",
    "body": "male",
@@ -2645,7 +2805,7 @@
    "slot": "acc",
    "body": "male",
    "name": "ringsmulti_mr1_000",
-   "source": "charlooksnpc:ped_d4887b29"
+   "source": "charlooksnpc:ped_5351367f_hair5"
   },
   {
    "hash": "1154c0a0",
@@ -2806,6 +2966,14 @@
    "body": "female",
    "name": "ringsassort_fr1_004",
    "source": "charlooksnpc:g_f_m_san4san_00_hair10"
+  },
+  {
+   "hash": "123e172c",
+   "state": "efe9e5e4",
+   "slot": "tops",
+   "body": "female",
+   "name": "jackettrack_fr1_010",
+   "source": "charlooksnpc:ped_7dbf1ca9_hair6"
   },
   {
    "hash": "125c2edc",
@@ -3064,6 +3232,14 @@
    "source": "charlooksnpc:ped_df6ef5a4"
   },
   {
+   "hash": "147233ca",
+   "state": "1e2f0834",
+   "slot": "feet",
+   "body": "male",
+   "name": "shoessneakers_mr1_050",
+   "source": "charlooksnpc:ped_d5cd49bd_hair3"
+  },
+  {
    "hash": "1489db07",
    "state": "fb4bee45",
    "slot": "tops",
@@ -3288,6 +3464,22 @@
    "source": "charlooksnpc:s_f_x_aa_spastaff_00"
   },
   {
+   "hash": "165079eb",
+   "state": "67be405f",
+   "slot": "tops",
+   "body": "male",
+   "name": "shirtcasual_mr1_018",
+   "source": "charlooksnpc:ped_f80fe78c_hair3"
+  },
+  {
+   "hash": "165b944f",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "female",
+   "name": "bodicebustier_fr1_002",
+   "source": "charlooksnpc:ped_7dbf1ca9_hair5"
+  },
+  {
    "hash": "16668b9f",
    "state": "44e21c90",
    "slot": "acc",
@@ -3358,6 +3550,14 @@
    "body": "female",
    "name": "necklaceriviere_fr1_000",
    "source": "charlooksnpc:ped_c7844e1d"
+  },
+  {
+   "hash": "16c5d25c",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "male",
+   "name": "pantsjeans_mr1_027",
+   "source": "charlooksnpc:ped_bbe363bc_hair3"
   },
   {
    "hash": "16cb890f",
@@ -3461,7 +3661,7 @@
    "slot": "bottoms",
    "body": "male",
    "name": "pantschinos_mr1_004",
-   "source": "charlooksnpc:s_m_x_yh_yhotelstaffvaletsupervisor_00"
+   "source": "charlooksnpc:ped_bbe363bc_hair4"
   },
   {
    "hash": "173b0841",
@@ -3480,6 +3680,14 @@
    "source": "charlooksnpc:sam_billysgang"
   },
   {
+   "hash": "17548d96",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "male",
+   "name": "tshirtcrewneck_mr1_012",
+   "source": "charlooksnpc:ped_5351367f_hair5"
+  },
+  {
    "hash": "176a9288",
    "state": "44e21c90",
    "slot": "tops",
@@ -3494,6 +3702,22 @@
    "body": "male",
    "name": "pantscargo_mr1_000",
    "source": "charlooksnpc:pool_shark"
+  },
+  {
+   "hash": "1798dd45",
+   "state": "1e2f0834",
+   "slot": "feet",
+   "body": "male",
+   "name": "bootslogger_mr1_000",
+   "source": "charlooksnpc:ped_5351367f_hair8"
+  },
+  {
+   "hash": "1798dd45",
+   "state": "44e21c90",
+   "slot": "feet",
+   "body": "male",
+   "name": "bootslogger_mr1_000",
+   "source": "charlooksnpc:ped_9f75ab9a_hair2"
   },
   {
    "hash": "1799f22c",
@@ -3928,6 +4152,14 @@
    "source": "charlooksnpc:g_m_y_pttyoungins_00_hair6"
   },
   {
+   "hash": "1a4c5ed4",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "female",
+   "name": "tanktopcasual_fr1_028",
+   "source": "charlooksnpc:ped_0036febb_hair6"
+  },
+  {
    "hash": "1a573e42",
    "state": "44e21c90",
    "slot": "under",
@@ -4000,6 +4232,14 @@
    "source": "charlooksnpc:florencio"
   },
   {
+   "hash": "1aff51bd",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "female",
+   "name": "pantsleggings_fr1_004",
+   "source": "charlooksnpc:ped_7f22a59c_hair4"
+  },
+  {
    "hash": "1b0d5ef6",
    "state": "44e21c90",
    "slot": "acc",
@@ -4038,6 +4278,14 @@
    "body": "male",
    "name": "tanktopcasual_mr1_030",
    "source": "charlooksnpc:jackson_strap"
+  },
+  {
+   "hash": "1b407c29",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "female",
+   "name": "pantsjeans_fr1_025",
+   "source": "charlooksnpc:ped_7f22a59c_hair2"
   },
   {
    "hash": "1b47d8ac",
@@ -4262,6 +4510,14 @@
    "body": "female",
    "name": "skirttube_fr1_004",
    "source": "charlooksnpc:ped_6c336446"
+  },
+  {
+   "hash": "1d2ef534",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "male",
+   "name": "tshirtcrewneck_mr1_006",
+   "source": "charlooksnpc:ped_d5cd49bd_hair3"
   },
   {
    "hash": "1d320b58",
@@ -4533,7 +4789,7 @@
    "slot": "acc",
    "body": "female",
    "name": "necklacependant_fr1_053",
-   "source": "charlooksnpc:ped_7dbf1ca9"
+   "source": "charlooksnpc:ped_c7844e1d_hair5"
   },
   {
    "hash": "1ef0fa0c",
@@ -4614,6 +4870,14 @@
    "body": "female",
    "name": "braceletdiamond_fr1_002",
    "source": "charlooksnpc:s_f_x_pg_stripclubbarstaff_00"
+  },
+  {
+   "hash": "1f7a774c",
+   "state": "cf0f312f",
+   "slot": "tops",
+   "body": "male",
+   "name": "tshirtcrewneck_mr1_003",
+   "source": "charlooksnpc:ped_f80fe78c_hair3"
   },
   {
    "hash": "1f7e1ff9",
@@ -4709,7 +4973,7 @@
    "slot": "acc",
    "body": "female",
    "name": "necklaceriviere_fr1_000",
-   "source": "charlooksnpc:ped_76c4fd07"
+   "source": "charlooksnpc:ped_7f22a59c_hair4"
   },
   {
    "hash": "2054fa1f",
@@ -4736,9 +5000,17 @@
    "source": "charlooksnpc:ped_54005baa"
   },
   {
+   "hash": "2054fa1f",
+   "state": "f193d402",
+   "slot": "acc",
+   "body": "female",
+   "name": "necklaceriviere_fr1_000",
+   "source": "charlooksnpc:ped_7f22a59c_hair2"
+  },
+  {
    "hash": "206dfdc1",
    "state": "44e21c90",
-   "slot": "other",
+   "slot": "acc",
    "body": "female",
    "name": "hatcampaign_fr1_000",
    "source": "charlooksnpc:s_f_x_aa_parkranger_00"
@@ -4750,6 +5022,22 @@
    "body": "male",
    "name": "hatbucket_mr1_002",
    "source": "charlooksnpc:g_m_m_fro_exotc_00"
+  },
+  {
+   "hash": "2089824a",
+   "state": "44e21c90",
+   "slot": "acc",
+   "body": "male",
+   "name": "specsround_mr1_002",
+   "source": "charlooksnpc:ped_f80fe78c_hair2"
+  },
+  {
+   "hash": "208f8a01",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "female",
+   "name": "tanktopcasual_fr1_026",
+   "source": "charlooksnpc:ped_7f22a59c_hair2"
   },
   {
    "hash": "2092cf86",
@@ -4802,7 +5090,7 @@
   {
    "hash": "20cd03a6",
    "state": "44e21c90",
-   "slot": "other",
+   "slot": "feet",
    "body": "female",
    "name": "bootsbiker_fr1_002",
    "source": "charlooksnpc:ped_26f83f69"
@@ -5198,6 +5486,14 @@
    "body": "female",
    "name": "shoesboat_fr1_001",
    "source": "charlooksnpc:s_f_x_aa_spastaff_00"
+  },
+  {
+   "hash": "230052af",
+   "state": "44e21c90",
+   "slot": "acc",
+   "body": "male",
+   "name": "hatbeanie_mr1_002",
+   "source": "charlooksnpc:ped_f80fe78c_hair3"
   },
   {
    "hash": "232c9932",
@@ -5729,11 +6025,27 @@
   },
   {
    "hash": "272fa9e3",
+   "state": "9dbbfb97",
+   "slot": "other",
+   "body": "male",
+   "name": "bodypiercingsmulti_mr1_000",
+   "source": "charlooksnpc:ped_2d087147_hair2"
+  },
+  {
+   "hash": "272fa9e3",
    "state": "af819f22",
    "slot": "other",
    "body": "male",
    "name": "bodypiercingsmulti_mr1_000",
    "source": "charlooksnpc:g_m_y_pttyoungins_00_hair19"
+  },
+  {
+   "hash": "272fa9e3",
+   "state": "f94ab2b3",
+   "slot": "other",
+   "body": "male",
+   "name": "bodypiercingsmulti_mr1_000",
+   "source": "charlooksnpc:ped_5351367f_hair7"
   },
   {
    "hash": "2736e688",
@@ -5974,6 +6286,14 @@
    "body": "male",
    "name": "pantsjeans_mr1_014",
    "source": "charlooksnpc:s_m_x_aa_delicafe_00"
+  },
+  {
+   "hash": "28ba1730",
+   "state": "1e2f0834",
+   "slot": "feet",
+   "body": "female",
+   "name": "shoescanvas_fr1_001",
+   "source": "charlooksnpc:ped_7dbf1ca9_hair5"
   },
   {
    "hash": "28db7eed",
@@ -6520,6 +6840,22 @@
    "source": "charlooksnpc:a_m_x_aa_activewear_sport_mixed_mid_00"
   },
   {
+   "hash": "2c986907",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "female",
+   "name": "tanktopcropped_fr1_013",
+   "source": "charlooksnpc:ped_8c2fce63_hair2"
+  },
+  {
+   "hash": "2cbb56ce",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "male",
+   "name": "pantsjeans_mr1_011",
+   "source": "charlooksnpc:ped_d5cd49bd_hair4"
+  },
+  {
    "hash": "2cbc3b62",
    "state": "44e21c90",
    "slot": "full",
@@ -6721,6 +7057,22 @@
   },
   {
    "hash": "2e08e739",
+   "state": "01ec8936",
+   "slot": "acc",
+   "body": "female",
+   "name": "piercingsmulti_fr1_019",
+   "source": "charlooksnpc:ped_7f22a59c_hair2"
+  },
+  {
+   "hash": "2e08e739",
+   "state": "0af35604",
+   "slot": "acc",
+   "body": "female",
+   "name": "piercingsmulti_fr1_019",
+   "source": "charlooksnpc:ped_7f22a59c_hair4"
+  },
+  {
+   "hash": "2e08e739",
    "state": "0fbcdf8b",
    "slot": "acc",
    "body": "female",
@@ -6737,6 +7089,14 @@
   },
   {
    "hash": "2e08e739",
+   "state": "af819f22",
+   "slot": "acc",
+   "body": "female",
+   "name": "piercingsmulti_fr1_019",
+   "source": "charlooksnpc:ped_8c2fce63_hair3"
+  },
+  {
+   "hash": "2e08e739",
    "state": "c259c4d2",
    "slot": "acc",
    "body": "female",
@@ -6750,6 +7110,22 @@
    "body": "female",
    "name": "piercingsmulti_fr1_019",
    "source": "charlooksnpc:s_f_x_ct_crosstowncutz_00"
+  },
+  {
+   "hash": "2e0d462c",
+   "state": "1e2f0834",
+   "slot": "feet",
+   "body": "male",
+   "name": "shoescanvas_mr1_001",
+   "source": "charlooksnpc:ped_5351367f_hair12"
+  },
+  {
+   "hash": "2e0d462c",
+   "state": "44e21c90",
+   "slot": "feet",
+   "body": "male",
+   "name": "shoescanvas_mr1_001",
+   "source": "charlooksnpc:ped_d5cd49bd_hair9"
   },
   {
    "hash": "2e15a0c3",
@@ -6786,7 +7162,7 @@
   {
    "hash": "2e37a72a",
    "state": "44e21c90",
-   "slot": "other",
+   "slot": "bottoms",
    "body": "female",
    "name": "pantsturnout_fr1_000",
    "source": "charlooksnpc:s_f_x_pg_firefighterstation_00"
@@ -6838,6 +7214,14 @@
    "body": "male",
    "name": "giletbiker_mr1_001",
    "source": "charlooksnpc:s_m_x_ab_tattoopatron_00"
+  },
+  {
+   "hash": "2ed6a3de",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "male",
+   "name": "pantsjeans_mr1_011",
+   "source": "charlooksnpc:ped_e042b5c7_hair4"
   },
   {
    "hash": "2f1227c7",
@@ -7768,6 +8152,14 @@
    "source": "charlooksnpc:s_m_x_aa_municipalworker_00"
   },
   {
+   "hash": "343d34e9",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "male",
+   "name": "pantschinos_mr1_001",
+   "source": "charlooksnpc:ped_bbe363bc_hair2"
+  },
+  {
    "hash": "3448d4cb",
    "state": "44e21c90",
    "slot": "acc",
@@ -7870,6 +8262,14 @@
    "body": "male",
    "name": "ringsmulti_mr1_000",
    "source": "charlooksnpc:ped_e4661427"
+  },
+  {
+   "hash": "346f2170",
+   "state": "44e21c90",
+   "slot": "feet",
+   "body": "female",
+   "name": "shoessneakers_fr1_027",
+   "source": "charlooksnpc:ped_7dbf1ca9_hair2"
   },
   {
    "hash": "3471984f",
@@ -8272,6 +8672,14 @@
    "source": "charlooksnpc:mendez"
   },
   {
+   "hash": "37129bba",
+   "state": "d0e9dcbf",
+   "slot": "tops",
+   "body": "male",
+   "name": "shirtcasual_mr1_017",
+   "source": "charlooksnpc:ped_5351367f_hair5"
+  },
+  {
    "hash": "37236ab1",
    "state": "44e21c90",
    "slot": "bottoms",
@@ -8290,7 +8698,7 @@
   {
    "hash": "376de8e1",
    "state": "44e21c90",
-   "slot": "other",
+   "slot": "acc",
    "body": "female",
    "name": "necklacechoker_fr1_001",
    "source": "charlooksnpc:s_f_x_pg_stripclubdancers_00"
@@ -8302,6 +8710,14 @@
    "body": "male",
    "name": "armortorsoswat_mr1_001",
    "source": "charlooksnpc:g_m_m_coa_cartel_00"
+  },
+  {
+   "hash": "37726b16",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "female",
+   "name": "skirttube_fr1_003",
+   "source": "charlooksnpc:ped_7dbf1ca9_hair2"
   },
   {
    "hash": "377a1ee3",
@@ -8769,6 +9185,22 @@
   },
   {
    "hash": "3aaaaf9a",
+   "state": "04958e84",
+   "slot": "acc",
+   "body": "male",
+   "name": "piercingsmulti_mr1_013",
+   "source": "charlooksnpc:ped_5351367f_hair10"
+  },
+  {
+   "hash": "3aaaaf9a",
+   "state": "12772a4b",
+   "slot": "acc",
+   "body": "male",
+   "name": "piercingsmulti_mr1_013",
+   "source": "charlooksnpc:ped_d5cd49bd_hair6"
+  },
+  {
+   "hash": "3aaaaf9a",
    "state": "44e21c90",
    "slot": "acc",
    "body": "male",
@@ -8777,11 +9209,27 @@
   },
   {
    "hash": "3aaaaf9a",
+   "state": "7b98fc8d",
+   "slot": "acc",
+   "body": "male",
+   "name": "piercingsmulti_mr1_013",
+   "source": "charlooksnpc:ped_d5cd49bd_hair5"
+  },
+  {
+   "hash": "3aaaaf9a",
+   "state": "9dbbfb97",
+   "slot": "acc",
+   "body": "male",
+   "name": "piercingsmulti_mr1_013",
+   "source": "charlooksnpc:ped_f80fe78c_hair2"
+  },
+  {
+   "hash": "3aaaaf9a",
    "state": "af819f22",
    "slot": "acc",
    "body": "male",
    "name": "piercingsmulti_mr1_013",
-   "source": "charlooksnpc:s_m_x_ob_tattoopatron_00"
+   "source": "charlooksnpc:ped_5351367f_hair6"
   },
   {
    "hash": "3aaaaf9a",
@@ -8814,6 +9262,22 @@
    "body": "male",
    "name": "piercingsmulti_mr1_013",
    "source": "charlooksnpc:theo"
+  },
+  {
+   "hash": "3aaaaf9a",
+   "state": "f94ab2b3",
+   "slot": "acc",
+   "body": "male",
+   "name": "piercingsmulti_mr1_013",
+   "source": "charlooksnpc:ped_5351367f_hair9"
+  },
+  {
+   "hash": "3aaaaf9a",
+   "state": "fd873b20",
+   "slot": "acc",
+   "body": "male",
+   "name": "piercingsmulti_mr1_013",
+   "source": "charlooksnpc:ped_f80fe78c_hair5"
   },
   {
    "hash": "3abcade3",
@@ -8918,6 +9382,14 @@
    "body": "male",
    "name": "tshirtcrewneck_mr1_004",
    "source": "charlooksnpc:harvey_adams"
+  },
+  {
+   "hash": "3b465d54",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "male",
+   "name": "shortssports_mr1_000",
+   "source": "charlooksnpc:ped_5351367f_hair8"
   },
   {
    "hash": "3bb3dfd7",
@@ -9190,6 +9662,14 @@
    "body": "male",
    "name": "glovesdisposable_mr1_000",
    "source": "charlooksnpc:pisswasser_nein"
+  },
+  {
+   "hash": "3d0acc47",
+   "state": "0fbcdf8b",
+   "slot": "other",
+   "body": "male",
+   "name": "bodypiercingsmulti_mr1_000",
+   "source": "charlooksnpc:ped_c9124e8b_hair3"
   },
   {
    "hash": "3d106098",
@@ -9600,6 +10080,14 @@
    "source": "charlooksnpc:a_f_x_aa_tourist_mixed_mixed_mid_00"
   },
   {
+   "hash": "40179fd1",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "female",
+   "name": "tanktopcropped_fr1_000",
+   "source": "charlooksnpc:ped_0036febb_hair2"
+  },
+  {
    "hash": "4017d75c",
    "state": "44e21c90",
    "slot": "feet",
@@ -9662,6 +10150,14 @@
    "body": "male",
    "name": "pantsjeans_mr1_014",
    "source": "charlooksnpc:s_m_x_aa_bouncerlow_00"
+  },
+  {
+   "hash": "40eaedaf",
+   "state": "44e21c90",
+   "slot": "acc",
+   "body": "female",
+   "name": "piercingsmulti_fr1_022",
+   "source": "charlooksnpc:ped_7dbf1ca9_hair3"
   },
   {
    "hash": "40eaedaf",
@@ -9760,6 +10256,14 @@
    "source": "charlooksnpc:s_m_x_aa_warehouseworker_00"
   },
   {
+   "hash": "419ecaea",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "female",
+   "name": "jacketbiker_fr1_003",
+   "source": "charlooksnpc:ped_c7844e1d_hair4"
+  },
+  {
    "hash": "41b4b774",
    "state": "bd637853",
    "slot": "tops",
@@ -9856,6 +10360,14 @@
    "source": "charlooksnpc:ped_4fa65625"
   },
   {
+   "hash": "421370f2",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "male",
+   "name": "shortswork_mr1_001",
+   "source": "charlooksnpc:ped_d5cd49bd_hair9"
+  },
+  {
    "hash": "42169c81",
    "state": "44e21c90",
    "slot": "feet",
@@ -9864,12 +10376,28 @@
    "source": "charlooksdata:gustavo_herrera"
   },
   {
+   "hash": "422c5b97",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "male",
+   "name": "shortsswim_mr1_004",
+   "source": "charlooksnpc:ped_e042b5c7_hair2"
+  },
+  {
    "hash": "42450fce",
    "state": "44e21c90",
    "slot": "tops",
    "body": "male",
    "name": "giletbiker_mr1_001",
    "source": "charlooksnpc:ped_a701323b"
+  },
+  {
+   "hash": "425384cf",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "male",
+   "name": "tshirtcrewneck_mr1_012",
+   "source": "charlooksnpc:ped_5351367f_hair7"
   },
   {
    "hash": "4254bd00",
@@ -9926,6 +10454,14 @@
    "body": "female",
    "name": "skirttube_fr1_004",
    "source": "charlooksnpc:ped_e2273a87"
+  },
+  {
+   "hash": "42e56e5d",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "female",
+   "name": "tanktopcropped_fr1_021",
+   "source": "charlooksnpc:ped_4f9272ef_hair2"
   },
   {
    "hash": "42ee1c94",
@@ -10001,6 +10537,14 @@
   },
   {
    "hash": "4323e929",
+   "state": "4ae61b28",
+   "slot": "acc",
+   "body": "male",
+   "name": "piercingsmulti_mr1_014",
+   "source": "charlooksnpc:ped_08850bb7_hair6"
+  },
+  {
+   "hash": "4323e929",
    "state": "9dbbfb97",
    "slot": "acc",
    "body": "male",
@@ -10030,6 +10574,22 @@
    "body": "male",
    "name": "piercingsmulti_mr1_014",
    "source": "charlooksnpc:g_m_m_san4san_00_hair9"
+  },
+  {
+   "hash": "4323e929",
+   "state": "f94ab2b3",
+   "slot": "acc",
+   "body": "male",
+   "name": "piercingsmulti_mr1_014",
+   "source": "charlooksnpc:ped_e042b5c7_hair5"
+  },
+  {
+   "hash": "4323e929",
+   "state": "fd873b20",
+   "slot": "acc",
+   "body": "male",
+   "name": "piercingsmulti_mr1_014",
+   "source": "charlooksnpc:ped_cef235b2_hair5"
   },
   {
    "hash": "432da0df",
@@ -10133,7 +10693,7 @@
    "slot": "acc",
    "body": "female",
    "name": "ringsassort_fr1_002",
-   "source": "charlooksnpc:s_f_x_aa_yachtcrewmid_00"
+   "source": "charlooksnpc:ped_c7844e1d_hair6"
   },
   {
    "hash": "43b23266",
@@ -10230,6 +10790,14 @@
    "body": "male",
    "name": "necklacemulti_mr1_000",
    "source": "charlooksnpc:g_m_y_pttyoungins_01_hair6"
+  },
+  {
+   "hash": "444f90c4",
+   "state": "413a058c",
+   "slot": "acc",
+   "body": "male",
+   "name": "necklacemulti_mr1_000",
+   "source": "charlooksnpc:ped_08850bb7_hair2"
   },
   {
    "hash": "444f90c4",
@@ -10330,7 +10898,7 @@
   {
    "hash": "44b70769",
    "state": "44e21c90",
-   "slot": "other",
+   "slot": "acc",
    "body": "female",
    "name": "helmetcycle_fr1_001",
    "source": "charlooksnpc:ped_be7b8201"
@@ -10352,6 +10920,14 @@
    "source": "charlooksnpc:ped_4479469d"
   },
   {
+   "hash": "44da5cb7",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "female",
+   "name": "tshirtcrop_fr1_003",
+   "source": "charlooksnpc:ped_2a0675b5_hair3"
+  },
+  {
    "hash": "44e29602",
    "state": "cef342b1",
    "slot": "tops",
@@ -10362,7 +10938,7 @@
   {
    "hash": "44e7e706",
    "state": "44e21c90",
-   "slot": "other",
+   "slot": "feet",
    "body": "female",
    "name": "bootsbiker_fr1_002",
    "source": "charlooksnpc:s_f_x_aa_farmworkermigrant_00"
@@ -10422,6 +10998,14 @@
    "body": "male",
    "name": "pantsjeans_mr1_027",
    "source": "charlooksnpc:s_m_x_aa_barstaff_00"
+  },
+  {
+   "hash": "457ffa90",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "male",
+   "name": "tshirtsports_mr1_001",
+   "source": "charlooksnpc:ped_cef235b2_hair3"
   },
   {
    "hash": "45934383",
@@ -10509,7 +11093,7 @@
    "slot": "acc",
    "body": "female",
    "name": "piercingsmulti_fr1_018",
-   "source": "charlooksnpc:s_f_x_ob_tattoopatron_00"
+   "source": "charlooksnpc:ped_2a0675b5_hair3"
   },
   {
    "hash": "45ae597b",
@@ -10728,6 +11312,14 @@
    "source": "hair165:46f9a75f"
   },
   {
+   "hash": "46fbb578",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "female",
+   "name": "tanktopcropped_fr1_006",
+   "source": "charlooksnpc:ped_c7844e1d_hair5"
+  },
+  {
    "hash": "470656bd",
    "state": "d0e9dcbf",
    "slot": "tops",
@@ -10758,6 +11350,14 @@
    "body": "male",
    "name": "shoessneakers_mr1_057",
    "source": "charlooksnpc:kordell_grant"
+  },
+  {
+   "hash": "472840f6",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "male",
+   "name": "shortssports_mr1_000",
+   "source": "charlooksnpc:ped_f80fe78c_hair4"
   },
   {
    "hash": "472840f6",
@@ -10985,6 +11585,22 @@
   },
   {
    "hash": "48b2efd2",
+   "state": "44e21c90",
+   "slot": "acc",
+   "body": "female",
+   "name": "piercingshoop_fr1_004",
+   "source": "charlooksnpc:ped_0036febb_hair4"
+  },
+  {
+   "hash": "48b2efd2",
+   "state": "7b98fc8d",
+   "slot": "acc",
+   "body": "female",
+   "name": "piercingshoop_fr1_004",
+   "source": "charlooksnpc:ped_0036febb_hair3"
+  },
+  {
+   "hash": "48b2efd2",
    "state": "9dbbfb97",
    "slot": "acc",
    "body": "female",
@@ -11198,6 +11814,14 @@
    "body": "female",
    "name": "bandanapirate_fr1_003",
    "source": "charlooksnpc:ped_fa73b0d8"
+  },
+  {
+   "hash": "49e4608f",
+   "state": "9ed83011",
+   "slot": "tops",
+   "body": "male",
+   "name": "hoodiepullover_mr1_013",
+   "source": "charlooksnpc:ped_5351367f_hair8"
   },
   {
    "hash": "49e64d1f",
@@ -11458,7 +12082,7 @@
   {
    "hash": "4beac325",
    "state": "44e21c90",
-   "slot": "other",
+   "slot": "full",
    "body": "female",
    "name": "dresstunic_fr1_003",
    "source": "charlooksnpc:mommy"
@@ -11752,6 +12376,22 @@
    "source": "charlooksnpc:s_m_x_aa_kitchenstaffcasual_00"
   },
   {
+   "hash": "4d480a29",
+   "state": "44e21c90",
+   "slot": "acc",
+   "body": "female",
+   "name": "necklacechain_fr1_005",
+   "source": "charlooksnpc:ped_8c2fce63_hair2"
+  },
+  {
+   "hash": "4d485cd6",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "female",
+   "name": "tshirtcrewneck_fr1_002",
+   "source": "charlooksnpc:ped_c7844e1d_hair3"
+  },
+  {
    "hash": "4d4ec44b",
    "state": "44e21c90",
    "slot": "acc",
@@ -11944,6 +12584,14 @@
    "source": "charlooksnpc:ped_4164f940"
   },
   {
+   "hash": "4e36fa34",
+   "state": "1e2f0834",
+   "slot": "feet",
+   "body": "female",
+   "name": "shoessneakers_fr1_025",
+   "source": "charlooksnpc:ped_8c2fce63_hair3"
+  },
+  {
    "hash": "4e3a8da7",
    "state": "44e21c90",
    "slot": "acc",
@@ -12006,6 +12654,14 @@
    "body": "male",
    "name": "shoessneakers_mr1_038",
    "source": "charlooksnpc:royce"
+  },
+  {
+   "hash": "4e7a4f4b",
+   "state": "5a7040e4",
+   "slot": "tops",
+   "body": "female",
+   "name": "basetopssports_fr1_009",
+   "source": "charlooksnpc:ped_7dbf1ca9_hair3"
   },
   {
    "hash": "4e83ba0f",
@@ -12120,6 +12776,14 @@
    "source": "charlooksnpc:s_m_x_aa_shopkeeperclothingstorefashion_00"
   },
   {
+   "hash": "4f3b1f48",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "female",
+   "name": "pantsjeans_fr1_002",
+   "source": "charlooksnpc:ped_4f9272ef_hair4"
+  },
+  {
    "hash": "4f4e5ef2",
    "state": "44e21c90",
    "slot": "acc",
@@ -12206,6 +12870,14 @@
    "body": "female",
    "name": "necklacependant_fr1_015",
    "source": "charlooksnpc:s_f_x_aa_bartendergeneralsexy_00"
+  },
+  {
+   "hash": "505f02a5",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "female",
+   "name": "tshirtcrewneck_fr1_004",
+   "source": "charlooksnpc:ped_7dbf1ca9_hair6"
   },
   {
    "hash": "5060c867",
@@ -12350,6 +13022,14 @@
    "body": "female",
    "name": "pantsleggings_fr1_006",
    "source": "charlooksnpc:isabella"
+  },
+  {
+   "hash": "51357735",
+   "state": "8e14aac1",
+   "slot": "tops",
+   "body": "male",
+   "name": "shirtcasual_mr1_000",
+   "source": "charlooksnpc:ped_bbe363bc_hair4"
   },
   {
    "hash": "514a7c62",
@@ -12726,6 +13406,14 @@
    "body": "male",
    "name": "piercingsdangle_mr1_002",
    "source": "charlooksnpc:judd_beavan"
+  },
+  {
+   "hash": "534fda3a",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "male",
+   "name": "shortscargo_mr1_008",
+   "source": "charlooksnpc:ped_d5cd49bd_hair8"
   },
   {
    "hash": "53570b34",
@@ -13136,6 +13824,14 @@
    "source": "charlooksnpc:s_m_x_aa_deliverydriverindependent_00"
   },
   {
+   "hash": "5586c289",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "male",
+   "name": "tshirtcrewneck_mr1_006",
+   "source": "charlooksnpc:ped_cef235b2_hair5"
+  },
+  {
    "hash": "5596496b",
    "state": "0ca9532a",
    "slot": "bottoms",
@@ -13254,6 +13950,14 @@
    "body": "female",
    "name": "watchnovak_fr1_000",
    "source": "charlooksnpc:g_f_m_san4san_00_hair10"
+  },
+  {
+   "hash": "566361f3",
+   "state": "9ed83011",
+   "slot": "tops",
+   "body": "male",
+   "name": "hoodiepullover_mr1_013",
+   "source": "charlooksnpc:ped_e042b5c7_hair3"
   },
   {
    "hash": "566f7f05",
@@ -13552,6 +14256,14 @@
    "source": "charlooksnpc:hollow_earther"
   },
   {
+   "hash": "58589c87",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "male",
+   "name": "pantstrack_mr1_013",
+   "source": "charlooksnpc:ped_5351367f_hair7"
+  },
+  {
    "hash": "585bd111",
    "state": "25fa2ab9",
    "slot": "acc",
@@ -13605,7 +14317,7 @@
    "slot": "other",
    "body": "male",
    "name": "bodypiercingsmulti_mr1_000",
-   "source": "charlooksnpc:s_m_x_ab_tattoopatron_00"
+   "source": "charlooksnpc:ped_bbe363bc_hair3"
   },
   {
    "hash": "5892695c",
@@ -13656,6 +14368,14 @@
    "source": "charlooksnpc:s_m_x_aa_junkyardstaffrural_00"
   },
   {
+   "hash": "58b11f31",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "female",
+   "name": "tshirtcrop_fr1_005",
+   "source": "charlooksnpc:ped_4f9272ef_hair3"
+  },
+  {
    "hash": "58c8e5c4",
    "state": "44e21c90",
    "slot": "tops",
@@ -13694,6 +14414,14 @@
    "body": "female",
    "name": "piercingshoop_fr1_013",
    "source": "charlooksnpc:ines_denis"
+  },
+  {
+   "hash": "590e66a2",
+   "state": "44e21c90",
+   "slot": "feet",
+   "body": "male",
+   "name": "shoessneakers_mr1_054",
+   "source": "charlooksnpc:ped_e042b5c7_hair4"
   },
   {
    "hash": "591309c6",
@@ -13808,6 +14536,14 @@
    "source": "charlooksnpc:cryptonut"
   },
   {
+   "hash": "59e81de5",
+   "state": "1e2f0834",
+   "slot": "feet",
+   "body": "male",
+   "name": "shoescanvas_mr1_001",
+   "source": "charlooksnpc:ped_5351367f_hair9"
+  },
+  {
    "hash": "59ed5d7a",
    "state": "44e21c90",
    "slot": "other",
@@ -13858,7 +14594,7 @@
   {
    "hash": "5a4a0cb8",
    "state": "44e21c90",
-   "slot": "other",
+   "slot": "full",
    "body": "male",
    "name": "fullbodyflightsuit_mr1_000",
    "source": "charlooksnpc:g_m_m_fap_00"
@@ -14080,6 +14816,30 @@
    "source": "charlooksnpc:a_f_o_aa_local_swim_mixed_high_00"
   },
   {
+   "hash": "5bd46889",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "male",
+   "name": "tshirtcrewneck_mr1_010",
+   "source": "charlooksnpc:ped_cef235b2_hair4"
+  },
+  {
+   "hash": "5bd61690",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "male",
+   "name": "tshirtcrewneck_mr1_012",
+   "source": "charlooksnpc:ped_5351367f_hair2"
+  },
+  {
+   "hash": "5bdf2752",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "male",
+   "name": "tshirtsports_mr1_001",
+   "source": "charlooksnpc:ped_d5cd49bd_hair5"
+  },
+  {
    "hash": "5bfda580",
    "state": "44e21c90",
    "slot": "acc",
@@ -14241,6 +15001,14 @@
   },
   {
    "hash": "5d66420b",
+   "state": "0ca9532a",
+   "slot": "bottoms",
+   "body": "female",
+   "name": "pantsjeans_fr1_028",
+   "source": "charlooksnpc:ped_c7844e1d_hair5"
+  },
+  {
+   "hash": "5d66420b",
    "state": "44e21c90",
    "slot": "bottoms",
    "body": "female",
@@ -14302,6 +15070,14 @@
    "body": "male",
    "name": "watchcasual_mr1_001",
    "source": "charlooksnpc:dealergoon_joe"
+  },
+  {
+   "hash": "5dfe4641",
+   "state": "44e21c90",
+   "slot": "feet",
+   "body": "male",
+   "name": "shoessneakers_mr1_000",
+   "source": "charlooksnpc:ped_08850bb7_hair4"
   },
   {
    "hash": "5e032093",
@@ -14406,6 +15182,14 @@
    "body": "male",
    "name": "jacketbaseball_mr1_000",
    "source": "charlooksnpc:pooch"
+  },
+  {
+   "hash": "5e9f5c15",
+   "state": "1e2f0834",
+   "slot": "feet",
+   "body": "female",
+   "name": "shoescanvas_fr1_001",
+   "source": "charlooksnpc:ped_7f22a59c_hair2"
   },
   {
    "hash": "5e9f5c15",
@@ -14600,6 +15384,14 @@
    "source": "charlooksnpc:liquid_wilson"
   },
   {
+   "hash": "5f795296",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "male",
+   "name": "pantsjeans_mr1_014",
+   "source": "charlooksnpc:ped_2d087147_hair3"
+  },
+  {
    "hash": "5f9e9e01",
    "state": "bd637853",
    "slot": "tops",
@@ -14614,6 +15406,14 @@
    "body": "male",
    "name": "shortscargo_mr1_002",
    "source": "charlooksnpc:zach"
+  },
+  {
+   "hash": "5faf469a",
+   "state": "44e21c90",
+   "slot": "acc",
+   "body": "male",
+   "name": "watchblancgiroux_mr1_001",
+   "source": "charlooksnpc:ped_08850bb7_hair2"
   },
   {
    "hash": "5fbac2c3",
@@ -14888,6 +15688,14 @@
    "source": "charlooksnpc:s_m_x_aa_barstaffevents_00"
   },
   {
+   "hash": "61a9b4cf",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "male",
+   "name": "pantstrack_mr1_005",
+   "source": "charlooksnpc:ped_e042b5c7_hair3"
+  },
+  {
    "hash": "61b24150",
    "state": "f75298dc",
    "slot": "bottoms",
@@ -14944,6 +15752,14 @@
    "source": "charlooksnpc:s_f_x_aa_marinastaff_00"
   },
   {
+   "hash": "622495d4",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "male",
+   "name": "pantscargo_mr1_019",
+   "source": "charlooksnpc:ped_5351367f_hair12"
+  },
+  {
    "hash": "6232372d",
    "state": "8b3a54bc",
    "slot": "tops",
@@ -14966,6 +15782,14 @@
    "body": "male",
    "name": "shortssports_mb1_000",
    "source": "charlooksnpc:kordell_grant"
+  },
+  {
+   "hash": "624a3d54",
+   "state": "44e21c90",
+   "slot": "under",
+   "body": "female",
+   "name": "undiesgstring_fr1_000",
+   "source": "charlooksnpc:ped_7dbf1ca9_hair2"
   },
   {
    "hash": "624b5cb0",
@@ -15006,6 +15830,14 @@
    "body": "male",
    "name": "specssquare_mr1_007",
    "source": "charlooksnpc:alvan_west"
+  },
+  {
+   "hash": "626693ef",
+   "state": "1e2f0834",
+   "slot": "feet",
+   "body": "female",
+   "name": "shoessneakers_fr1_062",
+   "source": "charlooksnpc:ped_2a0675b5_hair3"
   },
   {
    "hash": "626f0c37",
@@ -15376,6 +16208,14 @@
    "source": "charlooksnpc:ped_5f08afb9"
   },
   {
+   "hash": "651781aa",
+   "state": "44e21c90",
+   "slot": "acc",
+   "body": "female",
+   "name": "specsround_fr1_003",
+   "source": "charlooksnpc:ped_0036febb_hair3"
+  },
+  {
    "hash": "651cc040",
    "state": "44e21c90",
    "slot": "acc",
@@ -15430,6 +16270,14 @@
    "body": "male",
    "name": "pantsjeans_mr1_016",
    "source": "charlooksnpc:yago_jimenez"
+  },
+  {
+   "hash": "6550eb07",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "male",
+   "name": "tshirtcrewneck_mr1_022",
+   "source": "charlooksnpc:ped_5351367f_hair13"
   },
   {
    "hash": "655787ba",
@@ -15840,6 +16688,14 @@
    "source": "charlooksnpc:s_m_x_aa_hotelstafffrontdeskhip_00"
   },
   {
+   "hash": "6802b5b6",
+   "state": "44e21c90",
+   "slot": "acc",
+   "body": "female",
+   "name": "necklacependant_fr1_015",
+   "source": "charlooksnpc:ped_0036febb_hair4"
+  },
+  {
    "hash": "68065c56",
    "state": "44e21c90",
    "slot": "acc",
@@ -16040,6 +16896,14 @@
    "source": "charlooksnpc:ped_337207c9"
   },
   {
+   "hash": "698658fd",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "female",
+   "name": "tshirtcrewneck_fr1_028",
+   "source": "charlooksnpc:ped_c7844e1d_hair4"
+  },
+  {
    "hash": "6993da0d",
    "state": "44e21c90",
    "slot": "under",
@@ -16056,12 +16920,28 @@
    "source": "charlooksnpc:ped_daec90fd"
   },
   {
+   "hash": "69a1efef",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "male",
+   "name": "tshirtcrewneck_mr1_008",
+   "source": "charlooksnpc:ped_d5cd49bd_hair7"
+  },
+  {
    "hash": "69a1f977",
    "state": "44e21c90",
    "slot": "feet",
    "body": "male",
    "name": "shoesloafers_mr1_005",
    "source": "charlooksnpc:ped_01e08696_hair3"
+  },
+  {
+   "hash": "69a25cc7",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "male",
+   "name": "tshirtcrewneck_mr1_041",
+   "source": "charlooksnpc:ped_5351367f_hair3"
   },
   {
    "hash": "69c64e4e",
@@ -16146,10 +17026,18 @@
   {
    "hash": "6a61833b",
    "state": "44e21c90",
-   "slot": "other",
+   "slot": "acc",
    "body": "female",
    "name": "ankletsweights_fr1_000",
    "source": "charlooksnpc:raina_koleva"
+  },
+  {
+   "hash": "6a787082",
+   "state": "44e21c90",
+   "slot": "acc",
+   "body": "male",
+   "name": "specsround_mr1_007",
+   "source": "charlooksnpc:ped_08850bb7_hair2"
   },
   {
    "hash": "6a8c49c2",
@@ -16513,11 +17401,27 @@
   },
   {
    "hash": "6d24a02d",
+   "state": "0af35604",
+   "slot": "acc",
+   "body": "male",
+   "name": "piercingsmulti_mr1_005",
+   "source": "charlooksnpc:ped_d5cd49bd_hair4"
+  },
+  {
+   "hash": "6d24a02d",
    "state": "44e21c90",
    "slot": "acc",
    "body": "male",
    "name": "piercingsmulti_mr1_005",
    "source": "charlooksnpc:g_m_y_pttyoungins_00_hair17"
+  },
+  {
+   "hash": "6d24a02d",
+   "state": "4ae61b28",
+   "slot": "acc",
+   "body": "male",
+   "name": "piercingsmulti_mr1_005",
+   "source": "charlooksnpc:ped_5351367f_hair11"
   },
   {
    "hash": "6d24a02d",
@@ -16840,6 +17744,14 @@
    "source": "charlooksnpc:nolan_crockett"
   },
   {
+   "hash": "6ecbd0fc",
+   "state": "1e2f0834",
+   "slot": "feet",
+   "body": "female",
+   "name": "shoessneakers_fr1_016",
+   "source": "charlooksnpc:ped_2a0675b5_hair2"
+  },
+  {
    "hash": "6ece6240",
    "state": "44e21c90",
    "slot": "acc",
@@ -16942,6 +17854,14 @@
    "body": "female",
    "name": "tanktopcasual_fr1_000",
    "source": "charlooksnpc:rhonda"
+  },
+  {
+   "hash": "6fa704bb",
+   "state": "1ccf16a0",
+   "slot": "tops",
+   "body": "female",
+   "name": "shirtcasual_fr1_037",
+   "source": "charlooksnpc:ped_7dbf1ca9_hair5"
   },
   {
    "hash": "6fad3489",
@@ -17160,6 +18080,14 @@
    "source": "charlooksnpc:ped_97dc48c7"
   },
   {
+   "hash": "70cb38aa",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "female",
+   "name": "tshirtsports_fr1_001",
+   "source": "charlooksnpc:ped_8c2fce63_hair3"
+  },
+  {
    "hash": "70cebc55",
    "state": "44e21c90",
    "slot": "full",
@@ -17328,6 +18256,14 @@
    "source": "charlooksnpc:a_f_x_aa_trailerpark_mixed_mixed_low_00"
   },
   {
+   "hash": "71df135f",
+   "state": "9ed83011",
+   "slot": "tops",
+   "body": "male",
+   "name": "hoodiepullover_mr1_010",
+   "source": "charlooksnpc:ped_d5cd49bd_hair6"
+  },
+  {
    "hash": "71ecfd5d",
    "state": "44e21c90",
    "slot": "acc",
@@ -17360,6 +18296,14 @@
    "source": "charlooksnpc:ped_aca5cb57_hair5"
   },
   {
+   "hash": "72115cc4",
+   "state": "44e21c90",
+   "slot": "feet",
+   "body": "female",
+   "name": "shoessandals_fr1_019",
+   "source": "charlooksnpc:ped_7f22a59c_hair3"
+  },
+  {
    "hash": "721a599a",
    "state": "44e21c90",
    "slot": "acc",
@@ -17390,6 +18334,14 @@
    "body": "male",
    "name": "pantsjeans_mr1_018",
    "source": "charlooksnpc:s_m_x_aa_clubdj_00"
+  },
+  {
+   "hash": "728dda15",
+   "state": "8b0d4335",
+   "slot": "tops",
+   "body": "male",
+   "name": "tshirtcrewneck_mr1_000",
+   "source": "charlooksnpc:ped_2d087147_hair3"
   },
   {
    "hash": "72b5a434",
@@ -17696,6 +18648,14 @@
    "source": "charlooksnpc:marissa_tercio"
   },
   {
+   "hash": "74847d47",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "male",
+   "name": "shortsjeans_mr1_007",
+   "source": "charlooksnpc:ped_5351367f_hair4"
+  },
+  {
    "hash": "748499fd",
    "state": "44e21c90",
    "slot": "acc",
@@ -17766,6 +18726,14 @@
    "body": "male",
    "name": "shortsswim_mr1_004",
    "source": "charlooksnpc:ped_c52d4038"
+  },
+  {
+   "hash": "7523924e",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "male",
+   "name": "shortssports_mr1_000",
+   "source": "charlooksnpc:ped_cef235b2_hair2"
   },
   {
    "hash": "75457077",
@@ -17986,7 +18954,7 @@
   {
    "hash": "76dbe501",
    "state": "44e21c90",
-   "slot": "other",
+   "slot": "acc",
    "body": "female",
    "name": "helmetcycle_fr1_001",
    "source": "charlooksnpc:ped_84a05acd"
@@ -18344,6 +19312,22 @@
    "source": "charlooksnpc:g_f_m_san4san_00_hair2"
   },
   {
+   "hash": "791dc750",
+   "state": "f656c40f",
+   "slot": "tops",
+   "body": "male",
+   "name": "shirtcasual_mr1_017",
+   "source": "charlooksnpc:ped_08850bb7_hair3"
+  },
+  {
+   "hash": "7923925f",
+   "state": "44e21c90",
+   "slot": "under",
+   "body": "female",
+   "name": "brastrapless_fr1_002",
+   "source": "charlooksnpc:ped_7dbf1ca9_hair3"
+  },
+  {
    "hash": "793e170b",
    "state": "44e21c90",
    "slot": "feet",
@@ -18462,6 +19446,14 @@
    "body": "female",
    "name": "tshirtpolo_fr1_001",
    "source": "charlooksnpc:s_f_x_aa_clothingshoplow_00"
+  },
+  {
+   "hash": "7a12a119",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "female",
+   "name": "shortshotpants_fr1_000",
+   "source": "charlooksnpc:ped_4f9272ef_hair3"
   },
   {
    "hash": "7a14c183",
@@ -18672,6 +19664,14 @@
    "source": "charlooksnpc:ej_billysgang"
   },
   {
+   "hash": "7bc40527",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "male",
+   "name": "tshirtcrewneck_mr1_002",
+   "source": "charlooksnpc:ped_2d087147_hair2"
+  },
+  {
    "hash": "7bd92ea6",
    "state": "44e21c90",
    "slot": "bottoms",
@@ -18744,6 +19744,14 @@
    "source": "charlooksnpc:ped_9611ca79"
   },
   {
+   "hash": "7c227531",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "female",
+   "name": "tshirtcrewneck_fr1_028",
+   "source": "charlooksnpc:ped_c7844e1d_hair6"
+  },
+  {
    "hash": "7c2dc68c",
    "state": "44e21c90",
    "slot": "acc",
@@ -18766,6 +19774,14 @@
    "body": "male",
    "name": "hatcapcasual_mr1_001",
    "source": "charlooksnpc:s_m_x_aa_securityguardwarehouse_00"
+  },
+  {
+   "hash": "7c40b49e",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "female",
+   "name": "tshirtcrop_fr1_001",
+   "source": "charlooksnpc:ped_2a0675b5_hair2"
   },
   {
    "hash": "7c4427d1",
@@ -18954,7 +19970,7 @@
   {
    "hash": "7df051f0",
    "state": "44e21c90",
-   "slot": "other",
+   "slot": "acc",
    "body": "male",
    "name": "armortorsobase_mr1_000",
    "source": "charlooksnpc:g_m_y_pttyoungins_01_hair8"
@@ -19074,7 +20090,7 @@
   {
    "hash": "7ed70108",
    "state": "44e21c90",
-   "slot": "other",
+   "slot": "acc",
    "body": "male",
    "name": "helmetcycle_mr1_001",
    "source": "charlooksnpc:ped_96655349"
@@ -19304,6 +20320,14 @@
    "source": "charlooksnpc:mommy"
   },
   {
+   "hash": "7fda8a22",
+   "state": "44e21c90",
+   "slot": "feet",
+   "body": "female",
+   "name": "shoessneakers_fr1_027",
+   "source": "charlooksnpc:ped_8c2fce63_hair2"
+  },
+  {
    "hash": "7fdf19a7",
    "state": "1e2f0834",
    "slot": "feet",
@@ -19421,7 +20445,7 @@
    "slot": "feet",
    "body": "male",
    "name": "sockssports_mr1_000",
-   "source": "charlooksnpc:s_m_x_dt_tattoopatron_00"
+   "source": "charlooksnpc:ped_e042b5c7_hair2"
   },
   {
    "hash": "80a1f63f",
@@ -19430,6 +20454,14 @@
    "body": "male",
    "name": "shortsjeans_mr1_005",
    "source": "charlooksnpc:kenton_rees"
+  },
+  {
+   "hash": "80a35373",
+   "state": "44e21c90",
+   "slot": "feet",
+   "body": "female",
+   "name": "shoesslippers_fr1_001",
+   "source": "charlooksnpc:ped_7dbf1ca9_hair6"
   },
   {
    "hash": "80f2a142",
@@ -19526,6 +20558,14 @@
    "body": "male",
    "name": null,
    "source": "hair165:814e4530"
+  },
+  {
+   "hash": "814f124c",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "female",
+   "name": "tanktopcasual_fr1_022",
+   "source": "charlooksnpc:ped_c7844e1d_hair2"
   },
   {
    "hash": "814ff799",
@@ -19758,6 +20798,14 @@
    "body": "male",
    "name": null,
    "source": "hair165:82d92be1"
+  },
+  {
+   "hash": "82eb191f",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "female",
+   "name": "tshirtcrop_fr1_003",
+   "source": "charlooksnpc:ped_7dbf1ca9_hair4"
   },
   {
    "hash": "82eff928",
@@ -20048,6 +21096,14 @@
    "source": "charlooksnpc:g_f_y_pttyoungins_00_hair4"
   },
   {
+   "hash": "84bdcb43",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "male",
+   "name": "tshirtcrewneck_mr1_041",
+   "source": "charlooksnpc:ped_5351367f_hair12"
+  },
+  {
    "hash": "84c4dbcd",
    "state": "44e21c90",
    "slot": "tops",
@@ -20162,7 +21218,7 @@
   {
    "hash": "85d3e84c",
    "state": "44e21c90",
-   "slot": "other",
+   "slot": "under",
    "body": "male",
    "name": "undiesjammers_mr1_000",
    "source": "charlooksnpc:ped_630203b1"
@@ -20302,6 +21358,14 @@
    "body": "female",
    "name": "shoessandals_fr1_008",
    "source": "charlooksnpc:a_f_x_aa_shopping_mixed_mixed_high_00"
+  },
+  {
+   "hash": "86a8640b",
+   "state": "44e21c90",
+   "slot": "acc",
+   "body": "male",
+   "name": "hatbeanie_mr1_002",
+   "source": "charlooksnpc:ped_e042b5c7_hair3"
   },
   {
    "hash": "86ab9d34",
@@ -20616,6 +21680,14 @@
    "source": "charlooksnpc:g_m_y_pttyoungins_01_hair2"
   },
   {
+   "hash": "887b1879",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "male",
+   "name": "shortscargo_mr1_008",
+   "source": "charlooksnpc:ped_d5cd49bd_hair3"
+  },
+  {
    "hash": "888435d7",
    "state": "1e2f0834",
    "slot": "feet",
@@ -20773,7 +21845,7 @@
    "slot": "acc",
    "body": "female",
    "name": "necklacemulti_fr1_001",
-   "source": "charlooksnpc:a_f_x_aa_tourist_mixed_mixed_mid_00"
+   "source": "charlooksnpc:ped_7f22a59c_hair6"
   },
   {
    "hash": "88f7099e",
@@ -21025,6 +22097,14 @@
   },
   {
    "hash": "8a610a52",
+   "state": "7b98fc8d",
+   "slot": "other",
+   "body": "male",
+   "name": "bodypiercingsmulti_mr1_000",
+   "source": "charlooksnpc:ped_d5cd49bd_hair9"
+  },
+  {
+   "hash": "8a610a52",
    "state": "9dbbfb97",
    "slot": "other",
    "body": "male",
@@ -21041,11 +22121,35 @@
   },
   {
    "hash": "8a610a52",
+   "state": "d42fe87e",
+   "slot": "other",
+   "body": "male",
+   "name": "bodypiercingsmulti_mr1_000",
+   "source": "charlooksnpc:ped_08850bb7_hair2"
+  },
+  {
+   "hash": "8a610a52",
+   "state": "e6df8ddd",
+   "slot": "other",
+   "body": "male",
+   "name": "bodypiercingsmulti_mr1_000",
+   "source": "charlooksnpc:ped_e042b5c7_hair4"
+  },
+  {
+   "hash": "8a610a52",
    "state": "f94ab2b3",
    "slot": "other",
    "body": "male",
    "name": "bodypiercingsmulti_mr1_000",
    "source": "charlooksnpc:g_m_y_pttyoungins_00_hair12"
+  },
+  {
+   "hash": "8a610a52",
+   "state": "fd873b20",
+   "slot": "other",
+   "body": "male",
+   "name": "bodypiercingsmulti_mr1_000",
+   "source": "charlooksnpc:ped_f80fe78c_hair4"
   },
   {
    "hash": "8a8b1b2e",
@@ -21118,6 +22222,14 @@
    "body": "male",
    "name": "hatcapcasual_mr1_008",
    "source": "charlooksnpc:kyle_monster"
+  },
+  {
+   "hash": "8afad485",
+   "state": "0ca9532a",
+   "slot": "bottoms",
+   "body": "female",
+   "name": "shortsjeans_fr1_001",
+   "source": "charlooksnpc:ped_7f22a59c_hair6"
   },
   {
    "hash": "8b151665",
@@ -21369,11 +22481,27 @@
   },
   {
    "hash": "8cb5bf2a",
+   "state": "ead9e153",
+   "slot": "acc",
+   "body": "female",
+   "name": "piercingsmulti_fr1_032",
+   "source": "charlooksnpc:ped_7dbf1ca9_hair4"
+  },
+  {
+   "hash": "8cb5bf2a",
    "state": "f0156b63",
    "slot": "acc",
    "body": "female",
    "name": "piercingsmulti_fr1_032",
    "source": "charlooksnpc:ped_f84e0654"
+  },
+  {
+   "hash": "8cdbe246",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "male",
+   "name": "tshirtcrewneck_mr1_012",
+   "source": "charlooksnpc:ped_08850bb7_hair6"
   },
   {
    "hash": "8cedfb4c",
@@ -21574,6 +22702,14 @@
    "body": "female",
    "name": "shadesround_fr1_005",
    "source": "charlooksnpc:ped_ad6e3c00"
+  },
+  {
+   "hash": "8dee8ff7",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "female",
+   "name": "shortsjeans_fr1_020",
+   "source": "charlooksnpc:ped_7dbf1ca9_hair5"
   },
   {
    "hash": "8df86fee",
@@ -22081,6 +23217,14 @@
   },
   {
    "hash": "91677d2c",
+   "state": "0ca9532a",
+   "slot": "bottoms",
+   "body": "female",
+   "name": "shortsjeans_fr1_001",
+   "source": "charlooksnpc:ped_7f22a59c_hair3"
+  },
+  {
+   "hash": "91677d2c",
    "state": "44e21c90",
    "slot": "bottoms",
    "body": "female",
@@ -22090,7 +23234,7 @@
   {
    "hash": "9178ccd2",
    "state": "44e21c90",
-   "slot": "other",
+   "slot": "acc",
    "body": "male",
    "name": "glovesheatresistant_mr1_000",
    "source": "charlooksnpc:fire_marshal"
@@ -22142,6 +23286,14 @@
    "body": "male",
    "name": "jacketbiker_mr1_002",
    "source": "charlooksnpc:beelzebub"
+  },
+  {
+   "hash": "91ae2667",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "female",
+   "name": "tanktopcropped_fr1_001",
+   "source": "charlooksnpc:ped_8c2fce63_hair3"
   },
   {
    "hash": "91cc9167",
@@ -22294,6 +23446,14 @@
    "body": "male",
    "name": "shoesloafers_mr1_001",
    "source": "charlooksnpc:boobie_ike"
+  },
+  {
+   "hash": "92b57fb5",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "male",
+   "name": "shirtcasual_mr1_005",
+   "source": "charlooksnpc:ped_d5cd49bd_hair2"
   },
   {
    "hash": "92c43c68",
@@ -22560,6 +23720,14 @@
    "source": "charlooksnpc:g_m_y_pttyoungins_00_hair3"
   },
   {
+   "hash": "9405ae72",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "female",
+   "name": "tshirtcrop_fr1_005",
+   "source": "charlooksnpc:ped_7f22a59c_hair6"
+  },
+  {
    "hash": "940afff4",
    "state": "44e21c90",
    "slot": "acc",
@@ -22760,6 +23928,14 @@
    "source": "charlooksnpc:ped_e084e771"
   },
   {
+   "hash": "95d68950",
+   "state": "44e21c90",
+   "slot": "acc",
+   "body": "female",
+   "name": "fingernailsnatural_fr1_000",
+   "source": "charlooksnpc:ped_0036febb_hair2"
+  },
+  {
    "hash": "95dc7b53",
    "state": "44e21c90",
    "slot": "acc",
@@ -22774,6 +23950,14 @@
    "body": "female",
    "name": "bodicecorset_fr1_000",
    "source": "charlooksdata:annabelle"
+  },
+  {
+   "hash": "95e7297a",
+   "state": "c259c4d2",
+   "slot": "acc",
+   "body": "male",
+   "name": "necklacemulti_mr1_000",
+   "source": "charlooksnpc:ped_d5cd49bd_hair4"
   },
   {
    "hash": "95e928cb",
@@ -22978,7 +24162,7 @@
   {
    "hash": "96f94ce3",
    "state": "44e21c90",
-   "slot": "other",
+   "slot": "acc",
    "body": "male",
    "name": "helmetcycle_mr1_001",
    "source": "charlooksnpc:ped_630203b1"
@@ -23104,6 +24288,14 @@
    "source": "charlooksnpc:boobie_ike"
   },
   {
+   "hash": "97cd48b1",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "male",
+   "name": "shortschinos_mr1_001",
+   "source": "charlooksnpc:ped_c9124e8b_hair3"
+  },
+  {
    "hash": "97f15dd9",
    "state": "44e21c90",
    "slot": "acc",
@@ -23182,6 +24374,14 @@
    "body": "male",
    "name": null,
    "source": "hair165:9890ac85"
+  },
+  {
+   "hash": "9893277e",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "female",
+   "name": "skirtpencil_fr1_008",
+   "source": "charlooksnpc:ped_7dbf1ca9_hair6"
   },
   {
    "hash": "98d282a8",
@@ -23384,6 +24584,14 @@
    "source": "charlooksnpc:g_m_y_pttyoungins_00_hair9"
   },
   {
+   "hash": "9a42e77b",
+   "state": "1e2f0834",
+   "slot": "feet",
+   "body": "male",
+   "name": "shoescanvas_mr1_000",
+   "source": "charlooksnpc:ped_e042b5c7_hair5"
+  },
+  {
    "hash": "9a4c4b01",
    "state": "44e21c90",
    "slot": "tops",
@@ -23426,9 +24634,9 @@
   {
    "hash": "9a933fc0",
    "state": "44e21c90",
-   "slot": "unknown",
+   "slot": "acc",
    "body": "female",
-   "name": null,
+   "name": "braceletbangle_fr1_007",
    "source": "charlooksdata:mandy"
   },
   {
@@ -23590,6 +24798,14 @@
    "body": "male",
    "name": "glovestactical_mr1_001",
    "source": "charlooksnpc:s_m_x_aa_lightarmoredswat_00"
+  },
+  {
+   "hash": "9ba60489",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "male",
+   "name": "shortssports_mr1_010",
+   "source": "charlooksnpc:ped_cef235b2_hair5"
   },
   {
    "hash": "9bbeed90",
@@ -23773,7 +24989,7 @@
    "slot": "bottoms",
    "body": "female",
    "name": "pantsjeans_fr1_009",
-   "source": "charlooksnpc:s_f_x_ab_tattoopatron_00"
+   "source": "charlooksnpc:ped_c7844e1d_hair3"
   },
   {
    "hash": "9d0f8538",
@@ -24088,6 +25304,14 @@
    "source": "charlooksnpc:s_m_x_ct_tattoopatron_00"
   },
   {
+   "hash": "9f1b00d2",
+   "state": "44e21c90",
+   "slot": "acc",
+   "body": "female",
+   "name": "hatcapcasual_fr1_007",
+   "source": "charlooksnpc:ped_c7844e1d_hair3"
+  },
+  {
    "hash": "9f1c44df",
    "state": "44e21c90",
    "slot": "tops",
@@ -24288,6 +25512,14 @@
    "source": "charlooksdata:cal"
   },
   {
+   "hash": "a0a83afe",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "female",
+   "name": "tshirtcrewneck_fr1_028",
+   "source": "charlooksnpc:ped_0036febb_hair3"
+  },
+  {
    "hash": "a0b2cd94",
    "state": "44e21c90",
    "slot": "acc",
@@ -24448,6 +25680,14 @@
    "source": "charlooksnpc:a_m_x_dodos_rising_00"
   },
   {
+   "hash": "a2222e93",
+   "state": "44e21c90",
+   "slot": "acc",
+   "body": "female",
+   "name": "ringsbiker_fr1_000",
+   "source": "charlooksnpc:ped_c7844e1d_hair4"
+  },
+  {
    "hash": "a2251124",
    "state": "44e21c90",
    "slot": "bottoms",
@@ -24536,12 +25776,28 @@
    "source": "charlooksnpc:ped_db236826"
   },
   {
+   "hash": "a2afb800",
+   "state": "1465a09b",
+   "slot": "acc",
+   "body": "male",
+   "name": "hatcapcasual_mr1_001",
+   "source": "charlooksnpc:ped_08850bb7_hair6"
+  },
+  {
    "hash": "a2bb3d83",
    "state": "0ca9532a",
    "slot": "bottoms",
    "body": "male",
    "name": "pantsjeans_mr1_013",
    "source": "charlooksnpc:ped_01e08696_hair7"
+  },
+  {
+   "hash": "a2c24b66",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "male",
+   "name": "pantsjeans_mr1_006",
+   "source": "charlooksnpc:ped_f80fe78c_hair3"
   },
   {
    "hash": "a2d99289",
@@ -24904,6 +26160,14 @@
    "source": "charlooksnpc:arnica"
   },
   {
+   "hash": "a55fca22",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "male",
+   "name": "tshirtcrewneck_mr1_012",
+   "source": "charlooksnpc:ped_9f75ab9a_hair2"
+  },
+  {
    "hash": "a562360d",
    "state": "44e21c90",
    "slot": "feet",
@@ -25006,6 +26270,14 @@
    "body": "female",
    "name": "necklacechain_fr1_014",
    "source": "charlooksnpc:g_f_m_m7mara_00"
+  },
+  {
+   "hash": "a62ec134",
+   "state": "1e2f0834",
+   "slot": "feet",
+   "body": "female",
+   "name": "shoessneakers_fr1_027",
+   "source": "charlooksnpc:ped_c7844e1d_hair2"
   },
   {
    "hash": "a63eeca5",
@@ -25153,6 +26425,22 @@
   },
   {
    "hash": "a6e3a5e0",
+   "state": "44e21c90",
+   "slot": "acc",
+   "body": "female",
+   "name": "piercingsmulti_fr1_024",
+   "source": "charlooksnpc:ped_c7844e1d_hair2"
+  },
+  {
+   "hash": "a6e3a5e0",
+   "state": "7b98fc8d",
+   "slot": "acc",
+   "body": "female",
+   "name": "piercingsmulti_fr1_024",
+   "source": "charlooksnpc:ped_4f9272ef_hair5"
+  },
+  {
+   "hash": "a6e3a5e0",
    "state": "9dbbfb97",
    "slot": "acc",
    "body": "female",
@@ -25173,7 +26461,7 @@
    "slot": "acc",
    "body": "female",
    "name": "piercingsmulti_fr1_024",
-   "source": "charlooksnpc:ped_7dbf1ca9"
+   "source": "charlooksnpc:ped_c7844e1d_hair4"
   },
   {
    "hash": "a6e3a5e0",
@@ -25222,6 +26510,14 @@
    "body": "male",
    "name": "ringssignet_mr1_004",
    "source": "charlooksnpc:s_m_x_aa_clubdj_00"
+  },
+  {
+   "hash": "a726933c",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "male",
+   "name": "tshirtcrewneck_mr1_016",
+   "source": "charlooksnpc:ped_f80fe78c_hair4"
   },
   {
    "hash": "a739b616",
@@ -25382,6 +26678,14 @@
    "body": "female",
    "name": "shoessneakers_fr1_027",
    "source": "charlooksnpc:ped_c7844e1d"
+  },
+  {
+   "hash": "a87b3c95",
+   "state": "44e21c90",
+   "slot": "feet",
+   "body": "female",
+   "name": "shoessneakers_fr1_027",
+   "source": "charlooksnpc:ped_0036febb_hair4"
   },
   {
    "hash": "a8992b62",
@@ -25592,6 +26896,14 @@
    "source": "charlooksnpc:s_m_x_aa_labresearcher_00"
   },
   {
+   "hash": "a9f7bc94",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "female",
+   "name": "shirtcrop_fr1_002",
+   "source": "charlooksnpc:ped_4f9272ef_hair4"
+  },
+  {
    "hash": "a9f85eff",
    "state": "44e21c90",
    "slot": "acc",
@@ -25638,6 +26950,14 @@
    "body": "male",
    "name": "shortscargo_mr1_003",
    "source": "charlooksnpc:kenny_brewster"
+  },
+  {
+   "hash": "aa683aa5",
+   "state": "44e21c90",
+   "slot": "feet",
+   "body": "male",
+   "name": "shoessneakers_mr1_057",
+   "source": "charlooksnpc:ped_5351367f_hair3"
   },
   {
    "hash": "aa68687c",
@@ -25760,6 +27080,14 @@
    "source": "charlooksnpc:selina"
   },
   {
+   "hash": "abc36d12",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "male",
+   "name": "tshirtcrewneck_mr1_026",
+   "source": "charlooksnpc:ped_5351367f_hair6"
+  },
+  {
    "hash": "abf74d43",
    "state": "44e21c90",
    "slot": "acc",
@@ -25769,11 +27097,27 @@
   },
   {
    "hash": "abf74d43",
+   "state": "7b98fc8d",
+   "slot": "acc",
+   "body": "female",
+   "name": "piercingsmulti_fr1_021",
+   "source": "charlooksnpc:ped_c7844e1d_hair6"
+  },
+  {
+   "hash": "abf74d43",
    "state": "9dbbfb97",
    "slot": "acc",
    "body": "female",
    "name": "piercingsmulti_fr1_021",
    "source": "charlooksnpc:g_f_y_pttyoungins_01_hair5"
+  },
+  {
+   "hash": "abf74d43",
+   "state": "c259c4d2",
+   "slot": "acc",
+   "body": "female",
+   "name": "piercingsmulti_fr1_021",
+   "source": "charlooksnpc:ped_c7844e1d_hair5"
   },
   {
    "hash": "ac055e51",
@@ -26032,6 +27376,14 @@
    "source": "charlooksnpc:dealergoon_joe"
   },
   {
+   "hash": "ad86a823",
+   "state": "6345ba27",
+   "slot": "tops",
+   "body": "male",
+   "name": "tshirtcrewneck_mr1_000",
+   "source": "charlooksnpc:ped_08850bb7_hair2"
+  },
+  {
    "hash": "ad9bce09",
    "state": "44e21c90",
    "slot": "acc",
@@ -26082,7 +27434,7 @@
   {
    "hash": "ade10283",
    "state": "44e21c90",
-   "slot": "other",
+   "slot": "tops",
    "body": "female",
    "name": "coatmedical_fr1_000",
    "source": "charlooksnpc:heather_crowe"
@@ -26624,6 +27976,14 @@
    "source": "charlooksdata:bailey"
   },
   {
+   "hash": "b080a07c",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "female",
+   "name": "pantsjeans_fr1_044",
+   "source": "charlooksnpc:ped_0036febb_hair2"
+  },
+  {
    "hash": "b0c26a68",
    "state": "f656c40f",
    "slot": "tops",
@@ -26770,7 +28130,7 @@
   {
    "hash": "b1db2d34",
    "state": "44e21c90",
-   "slot": "other",
+   "slot": "under",
    "body": "male",
    "name": "undiesjammers_mr1_000",
    "source": "charlooksnpc:a_m_x_aa_scubadiving_mixed_mixed_mid_00"
@@ -26814,6 +28174,14 @@
    "body": "female",
    "name": "brastrapless_fr1_003",
    "source": "charlooksnpc:marta_ruiz"
+  },
+  {
+   "hash": "b217ed2d",
+   "state": "44e21c90",
+   "slot": "acc",
+   "body": "male",
+   "name": "necklacependant_mr1_054",
+   "source": "charlooksnpc:ped_5351367f_hair4"
   },
   {
    "hash": "b21a54b6",
@@ -27054,6 +28422,14 @@
    "body": "female",
    "name": "undiesswimming_fr1_015",
    "source": "charlooksnpc:s_f_x_aa_bartendergeneralsexy_00"
+  },
+  {
+   "hash": "b39e078e",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "male",
+   "name": "pantscropped_mr1_004",
+   "source": "charlooksnpc:ped_5351367f_hair11"
   },
   {
    "hash": "b3a7db70",
@@ -27320,6 +28696,14 @@
    "source": "charlooksnpc:s_m_x_aa_sprunksecurity_00"
   },
   {
+   "hash": "b529dadf",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "female",
+   "name": "pantscargo_fr1_018",
+   "source": "charlooksnpc:ped_8c2fce63_hair2"
+  },
+  {
    "hash": "b53a3ecc",
    "state": "44e21c90",
    "slot": "acc",
@@ -27488,6 +28872,14 @@
    "source": "charlooksnpc:s_f_x_vb_policebeach_00"
   },
   {
+   "hash": "b696fdfe",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "male",
+   "name": "tshirtcrewneck_mr1_041",
+   "source": "charlooksnpc:ped_f80fe78c_hair2"
+  },
+  {
    "hash": "b69b2258",
    "state": "44e21c90",
    "slot": "bottoms",
@@ -27648,6 +29040,22 @@
    "source": "charlooksnpc:s_m_x_aa_shopkeeperclothingstorefashion_00"
   },
   {
+   "hash": "b7fb1f38",
+   "state": "1e2f0834",
+   "slot": "feet",
+   "body": "female",
+   "name": "shoessneakers_fr1_027",
+   "source": "charlooksnpc:ped_7f22a59c_hair6"
+  },
+  {
+   "hash": "b8020bab",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "female",
+   "name": "skirtpencil_fr1_008",
+   "source": "charlooksnpc:ped_2a0675b5_hair2"
+  },
+  {
    "hash": "b8178652",
    "state": "2b21d9eb",
    "slot": "tops",
@@ -27694,6 +29102,14 @@
    "body": "male",
    "name": "shadeswrap_mr1_004",
    "source": "charlooksnpc:g_m_m_cmp_ectsy_00"
+  },
+  {
+   "hash": "b882a7fe",
+   "state": "f656c40f",
+   "slot": "tops",
+   "body": "male",
+   "name": "shirtcasual_mr1_017",
+   "source": "charlooksnpc:ped_bbe363bc_hair3"
   },
   {
    "hash": "b89f7e6f",
@@ -27762,7 +29178,7 @@
   {
    "hash": "b92dc8d9",
    "state": "44e21c90",
-   "slot": "other",
+   "slot": "tops",
    "body": "male",
    "name": "vestnolapel_mr1_002",
    "source": "charlooksnpc:s_m_x_aa_barstaffformal_00"
@@ -27830,6 +29246,14 @@
    "body": "female",
    "name": "necklacependant_fr1_009",
    "source": "charlooksnpc:mommy"
+  },
+  {
+   "hash": "b9d70424",
+   "state": "44e21c90",
+   "slot": "acc",
+   "body": "female",
+   "name": "necklacependant_fr1_031",
+   "source": "charlooksnpc:ped_7dbf1ca9_hair2"
   },
   {
    "hash": "b9d8bd24",
@@ -27918,6 +29342,14 @@
    "body": "female",
    "name": "piercingshoop_fr1_013",
    "source": "charlooksnpc:ped_b08146d3"
+  },
+  {
+   "hash": "ba6db714",
+   "state": "44e21c90",
+   "slot": "acc",
+   "body": "female",
+   "name": "fingernailsnatural_fr1_000",
+   "source": "charlooksnpc:ped_7f22a59c_hair6"
   },
   {
    "hash": "ba73e45f",
@@ -29136,6 +30568,14 @@
    "source": "charlooksnpc:ped_6e3d29c9"
   },
   {
+   "hash": "c15bdb60",
+   "state": "44e21c90",
+   "slot": "feet",
+   "body": "male",
+   "name": "sockssports_mr1_000",
+   "source": "charlooksnpc:ped_08850bb7_hair3"
+  },
+  {
    "hash": "c162fffc",
    "state": "44e21c90",
    "slot": "tops",
@@ -29310,6 +30750,14 @@
    "body": "female",
    "name": "giletlifevest_fr1_000",
    "source": "charlooksnpc:ped_a81f3b1f"
+  },
+  {
+   "hash": "c28818dd",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "female",
+   "name": "tshirtcrewneck_fr1_015",
+   "source": "charlooksnpc:ped_0036febb_hair4"
   },
   {
    "hash": "c2919766",
@@ -29554,7 +31002,7 @@
   {
    "hash": "c3b1f79f",
    "state": "44e21c90",
-   "slot": "other",
+   "slot": "acc",
    "body": "male",
    "name": "badgehighwaypatrolsheriff_mr1_000",
    "source": "charlooksnpc:bradley_watt"
@@ -29898,7 +31346,7 @@
   {
    "hash": "c5dc656b",
    "state": "44e21c90",
-   "slot": "other",
+   "slot": "tops",
    "body": "male",
    "name": "coatmedical_mr1_000",
    "source": "charlooksnpc:s_m_x_aa_labresearcher_00"
@@ -30064,6 +31512,14 @@
    "source": "charlooksnpc:cal_sister"
   },
   {
+   "hash": "c71e028e",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "female",
+   "name": "skirtpencil_fr1_016",
+   "source": "charlooksnpc:ped_7dbf1ca9_hair4"
+  },
+  {
    "hash": "c71ee6d7",
    "state": "44e21c90",
    "slot": "full",
@@ -30216,6 +31672,14 @@
    "source": "charlooksnpc:ped_32dda6e5"
   },
   {
+   "hash": "c833767c",
+   "state": "d42fe87e",
+   "slot": "acc",
+   "body": "male",
+   "name": "necklacemulti_mr1_000",
+   "source": "charlooksnpc:ped_cef235b2_hair3"
+  },
+  {
    "hash": "c837c261",
    "state": "0ca9532a",
    "slot": "bottoms",
@@ -30326,6 +31790,14 @@
    "body": "male",
    "name": "tshirtpolo_mr1_016",
    "source": "charlooksnpc:ped_aca5cb57_hair5"
+  },
+  {
+   "hash": "c8c22701",
+   "state": "1465a09b",
+   "slot": "acc",
+   "body": "male",
+   "name": "hatcapcasual_mr1_001",
+   "source": "charlooksnpc:ped_08850bb7_hair3"
   },
   {
    "hash": "c8c69e82",
@@ -30816,6 +32288,14 @@
    "source": "charlooksnpc:g_m_y_pttyoungins_00_hair9"
   },
   {
+   "hash": "cbb7a36d",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "female",
+   "name": "pantscargo_fr1_021",
+   "source": "charlooksnpc:ped_2a0675b5_hair3"
+  },
+  {
    "hash": "cbc0c915",
    "state": "44e21c90",
    "slot": "acc",
@@ -30870,6 +32350,14 @@
    "body": "male",
    "name": "bodypiercingsmulti_mr1_000",
    "source": "charlooksnpc:ped_4164f940"
+  },
+  {
+   "hash": "cbf4e122",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "female",
+   "name": "shortsjeans_fr1_001",
+   "source": "charlooksnpc:ped_0036febb_hair6"
   },
   {
    "hash": "cbf9bdc7",
@@ -31024,6 +32512,14 @@
    "source": "charlooksnpc:fabien_larouche"
   },
   {
+   "hash": "cd295121",
+   "state": "44e21c90",
+   "slot": "feet",
+   "body": "male",
+   "name": "shoescanvas_mr1_000",
+   "source": "charlooksnpc:ped_f80fe78c_hair3"
+  },
+  {
    "hash": "cd2dfa95",
    "state": "bd637853",
    "slot": "tops",
@@ -31118,6 +32614,14 @@
    "body": "female",
    "name": "bootsankle_fr1_000",
    "source": "charlooksnpc:nastydimez_roxyrashad"
+  },
+  {
+   "hash": "cde10ae7",
+   "state": "44e21c90",
+   "slot": "acc",
+   "body": "female",
+   "name": "hatbeanie_fr1_001",
+   "source": "charlooksnpc:ped_2a0675b5_hair2"
   },
   {
    "hash": "cde5f10e",
@@ -31960,6 +33464,14 @@
    "source": "charlooksnpc:hammerlady"
   },
   {
+   "hash": "d3966ea7",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "male",
+   "name": "tshirtcrewneck_mr1_012",
+   "source": "charlooksnpc:ped_c9124e8b_hair3"
+  },
+  {
    "hash": "d39696f2",
    "state": "88b2d58c",
    "slot": "tops",
@@ -32040,6 +33552,14 @@
    "source": "charlooksnpc:jimmy_de_santa"
   },
   {
+   "hash": "d3e94610",
+   "state": "ed8cf9c6",
+   "slot": "acc",
+   "body": "male",
+   "name": "necklacependant_mr1_062",
+   "source": "charlooksnpc:ped_e042b5c7_hair3"
+  },
+  {
    "hash": "d4216aac",
    "state": "44e21c90",
    "slot": "feet",
@@ -32062,6 +33582,14 @@
    "body": "male",
    "name": "shadeswrap_mr1_005",
    "source": "charlooksnpc:ped_963eee0e"
+  },
+  {
+   "hash": "d441b053",
+   "state": "d0e9dcbf",
+   "slot": "tops",
+   "body": "male",
+   "name": "shirtcasual_mr1_038",
+   "source": "charlooksnpc:ped_5351367f_hair3"
   },
   {
    "hash": "d44ff8d7",
@@ -32278,6 +33806,14 @@
    "body": "female",
    "name": "piercingshoop_fr1_004",
    "source": "charlooksnpc:ped_b759f69b"
+  },
+  {
+   "hash": "d5e6c8e4",
+   "state": "44e21c90",
+   "slot": "acc",
+   "body": "male",
+   "name": "watchblancgiroux_mr1_000",
+   "source": "charlooksnpc:ped_e042b5c7_hair2"
   },
   {
    "hash": "d5eef4fb",
@@ -32518,6 +34054,14 @@
    "body": "male",
    "name": "shoessneakers_mr1_057",
    "source": "charlooksnpc:s_m_x_aa_shopliquorlow_00"
+  },
+  {
+   "hash": "d7db7955",
+   "state": "44e21c90",
+   "slot": "feet",
+   "body": "male",
+   "name": "shoescanvas_mr1_000",
+   "source": "charlooksnpc:ped_5351367f_hair7"
   },
   {
    "hash": "d7de4c87",
@@ -32976,6 +34520,14 @@
    "source": "charlooksnpc:s_m_x_aa_concessionstaff_00"
   },
   {
+   "hash": "da448176",
+   "state": "44e21c90",
+   "slot": "acc",
+   "body": "male",
+   "name": "ringsassort_mr1_008",
+   "source": "charlooksnpc:ped_d5cd49bd_hair7"
+  },
+  {
    "hash": "da58661a",
    "state": "44e21c90",
    "slot": "feet",
@@ -33128,6 +34680,14 @@
    "source": "charlooksnpc:kiki_turner"
   },
   {
+   "hash": "db26c363",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "female",
+   "name": "tshirtcrewneck_fr1_028",
+   "source": "charlooksnpc:ped_7f22a59c_hair5"
+  },
+  {
    "hash": "db38646f",
    "state": "44e21c90",
    "slot": "acc",
@@ -33248,6 +34808,14 @@
    "source": "charlooksnpc:ped_d5396df6"
   },
   {
+   "hash": "dbeff510",
+   "state": "44e21c90",
+   "slot": "acc",
+   "body": "female",
+   "name": "fingernailsnatural_fr1_001",
+   "source": "charlooksnpc:ped_0036febb_hair3"
+  },
+  {
    "hash": "dc1cb4a3",
    "state": "44e21c90",
    "slot": "acc",
@@ -33298,7 +34866,7 @@
   {
    "hash": "dc93521c",
    "state": "44e21c90",
-   "slot": "other",
+   "slot": "bottoms",
    "body": "male",
    "name": "pantsturnout_mr1_000",
    "source": "charlooksnpc:fire_marshal"
@@ -33334,6 +34902,14 @@
    "body": "female",
    "name": "piercingsmulti_fr1_010",
    "source": "charlooksnpc:ped_1295b4b2"
+  },
+  {
+   "hash": "dcb7da30",
+   "state": "af819f22",
+   "slot": "acc",
+   "body": "female",
+   "name": "piercingsmulti_fr1_010",
+   "source": "charlooksnpc:ped_7f22a59c_hair5"
   },
   {
    "hash": "dcb7da30",
@@ -33376,6 +34952,22 @@
    "source": "charlooksnpc:hotel_playboy"
   },
   {
+   "hash": "dce3382c",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "male",
+   "name": "shortschinos_mr1_001",
+   "source": "charlooksnpc:ped_f80fe78c_hair2"
+  },
+  {
+   "hash": "dce5eaba",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "male",
+   "name": "tshirtcrewneck_mr1_010",
+   "source": "charlooksnpc:ped_d5cd49bd_hair8"
+  },
+  {
    "hash": "dd07820e",
    "state": "44e21c90",
    "slot": "bottoms",
@@ -33390,6 +34982,14 @@
    "body": "male",
    "name": "jacketsuit_mr1_000",
    "source": "charlooksnpc:dante_fresh"
+  },
+  {
+   "hash": "dd2d3d11",
+   "state": "44e21c90",
+   "slot": "feet",
+   "body": "male",
+   "name": "shoessneakers_mr1_050",
+   "source": "charlooksnpc:ped_d5cd49bd_hair5"
   },
   {
    "hash": "dd709d84",
@@ -33478,6 +35078,14 @@
    "body": "female",
    "name": "piercingsmulti_fr1_020",
    "source": "charlooksnpc:g_f_y_pttyoungins_00_hair8"
+  },
+  {
+   "hash": "ddd353a7",
+   "state": "7b98fc8d",
+   "slot": "acc",
+   "body": "female",
+   "name": "piercingsmulti_fr1_020",
+   "source": "charlooksnpc:ped_7dbf1ca9_hair6"
   },
   {
    "hash": "ddd353a7",
@@ -33624,6 +35232,14 @@
    "source": "charlooksnpc:the_president"
   },
   {
+   "hash": "de62bc9a",
+   "state": "1ccf16a0",
+   "slot": "tops",
+   "body": "female",
+   "name": "shirtcasual_fr1_037",
+   "source": "charlooksnpc:ped_8c2fce63_hair2"
+  },
+  {
    "hash": "de72c037",
    "state": "44e21c90",
    "slot": "tops",
@@ -33746,7 +35362,7 @@
   {
    "hash": "df681919",
    "state": "44e21c90",
-   "slot": "other",
+   "slot": "feet",
    "body": "female",
    "name": "shoesderby_fr1_000",
    "source": "charlooksnpc:s_f_x_aa_winerystaff_00"
@@ -33842,7 +35458,7 @@
   {
    "hash": "dfd2534c",
    "state": "44e21c90",
-   "slot": "other",
+   "slot": "acc",
    "body": "female",
    "name": "necklacewoven_fr1_002",
    "source": "charlooksnpc:g_f_m_koltandassoc_00"
@@ -33874,9 +35490,9 @@
   {
    "hash": "e043fc8f",
    "state": "44e21c90",
-   "slot": "unknown",
+   "slot": "under",
    "body": "female",
-   "name": null,
+   "name": "undiesswimming_fr1_024",
    "source": "charlooksdata:mandy"
   },
   {
@@ -33976,6 +35592,14 @@
    "source": "charlooksnpc:g_m_y_pttyoungins_00_hair5"
   },
   {
+   "hash": "e0ad83c7",
+   "state": "1e2f0834",
+   "slot": "feet",
+   "body": "male",
+   "name": "shoessneakers_mr1_050",
+   "source": "charlooksnpc:ped_08850bb7_hair2"
+  },
+  {
    "hash": "e0c4b752",
    "state": "44e21c90",
    "slot": "tops",
@@ -34069,7 +35693,7 @@
    "slot": "acc",
    "body": "male",
    "name": "braceletchain_mr1_007",
-   "source": "charlooksnpc:ped_52b8f360"
+   "source": "charlooksnpc:ped_d5cd49bd_hair5"
   },
   {
    "hash": "e15670f6",
@@ -34272,6 +35896,14 @@
    "source": "charlooksnpc:karim"
   },
   {
+   "hash": "e2f8cf75",
+   "state": "1e2f0834",
+   "slot": "feet",
+   "body": "male",
+   "name": "shoescanvas_mr1_000",
+   "source": "charlooksnpc:ped_5351367f_hair13"
+  },
+  {
    "hash": "e2fcd7c7",
    "state": "44e21c90",
    "slot": "acc",
@@ -34302,6 +35934,14 @@
    "body": "male",
    "name": "shoessneakers_mr1_004",
    "source": "charlooksnpc:s_m_x_aa_concessionstaff_00"
+  },
+  {
+   "hash": "e3452dab",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "male",
+   "name": "shortscargo_mr1_001",
+   "source": "charlooksnpc:ped_5351367f_hair2"
   },
   {
    "hash": "e3570f00",
@@ -34384,6 +36024,14 @@
    "source": "charlooksnpc:ped_cc50f63f"
   },
   {
+   "hash": "e3ef8305",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "male",
+   "name": "pantscargo_mr1_001",
+   "source": "charlooksnpc:ped_cef235b2_hair6"
+  },
+  {
    "hash": "e3f0b72f",
    "state": "44e21c90",
    "slot": "bottoms",
@@ -34454,6 +36102,14 @@
    "body": "male",
    "name": "hatcapcasual_mr1_007",
    "source": "charlooksnpc:g_m_m_san4san_00_hair6"
+  },
+  {
+   "hash": "e42aeb90",
+   "state": "44e21c90",
+   "slot": "feet",
+   "body": "male",
+   "name": "sockssports_mr1_000",
+   "source": "charlooksnpc:ped_f80fe78c_hair4"
   },
   {
    "hash": "e447abd9",
@@ -34550,6 +36206,14 @@
    "body": "female",
    "name": "piercingshoop_fr1_004",
    "source": "charlooksnpc:ped_b070bbb8"
+  },
+  {
+   "hash": "e4c8f247",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "male",
+   "name": "shortssports_mr1_002",
+   "source": "charlooksnpc:ped_d5cd49bd_hair6"
   },
   {
    "hash": "e4f6c6b3",
@@ -34654,6 +36318,14 @@
    "body": "female",
    "name": "shirtcrop_fr1_002",
    "source": "charlooksnpc:s_f_x_wb_oomph_00"
+  },
+  {
+   "hash": "e5b1bdd3",
+   "state": "0ca9532a",
+   "slot": "bottoms",
+   "body": "male",
+   "name": "pantsjeans_mr1_002",
+   "source": "charlooksnpc:ped_08850bb7_hair4"
   },
   {
    "hash": "e5b1bdd3",
@@ -34857,6 +36529,14 @@
   },
   {
    "hash": "e6b4aee5",
+   "state": "1e2f0834",
+   "slot": "feet",
+   "body": "male",
+   "name": "shoessneakers_mr1_008",
+   "source": "charlooksnpc:ped_bbe363bc_hair2"
+  },
+  {
+   "hash": "e6b4aee5",
    "state": "44e21c90",
    "slot": "feet",
    "body": "male",
@@ -34866,7 +36546,7 @@
   {
    "hash": "e6bdfad1",
    "state": "44e21c90",
-   "slot": "other",
+   "slot": "tops",
    "body": "male",
    "name": "vestnolapel_mr1_002",
    "source": "charlooksnpc:enrique_romero"
@@ -34949,7 +36629,7 @@
    "slot": "acc",
    "body": "female",
    "name": "necklacependant_fr1_012",
-   "source": "charlooksnpc:s_f_x_pg_tattoopatron_00"
+   "source": "charlooksnpc:ped_c7844e1d_hair6"
   },
   {
    "hash": "e75aa910",
@@ -34989,7 +36669,7 @@
    "slot": "feet",
    "body": "male",
    "name": "shoessneakers_mr1_015",
-   "source": "charlooksnpc:s_m_x_yh_yhotelstaffbell_00"
+   "source": "charlooksnpc:ped_cef235b2_hair5"
   },
   {
    "hash": "e7986c47",
@@ -35413,7 +37093,7 @@
    "slot": "feet",
    "body": "male",
    "name": "shoessneakers_mr1_057",
-   "source": "charlooksnpc:ped_701458ca"
+   "source": "charlooksnpc:ped_d5cd49bd_hair2"
   },
   {
    "hash": "ea9a798e",
@@ -35510,6 +37190,14 @@
    "body": "male",
    "name": "shadeswrap_mr1_005",
    "source": "charlooksnpc:g_m_m_cmp_narbr_00"
+  },
+  {
+   "hash": "eb5bde32",
+   "state": "44e21c90",
+   "slot": "feet",
+   "body": "male",
+   "name": "shoesflipflops_mr1_001",
+   "source": "charlooksnpc:ped_c9124e8b_hair3"
   },
   {
    "hash": "eb5f305c",
@@ -35712,6 +37400,14 @@
    "source": "charlooksnpc:chris_cranford"
   },
   {
+   "hash": "ec9d37e6",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "female",
+   "name": "tshirtcrop_fr1_001",
+   "source": "charlooksnpc:ped_7dbf1ca9_hair2"
+  },
+  {
    "hash": "ecab5685",
    "state": "44e21c90",
    "slot": "acc",
@@ -35824,6 +37520,14 @@
    "source": "charlooksnpc:kenton_rees"
   },
   {
+   "hash": "edaea8fb",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "male",
+   "name": "shortsjeans_mr1_002",
+   "source": "charlooksnpc:ped_08850bb7_hair3"
+  },
+  {
    "hash": "edcf9c5f",
    "state": "44e21c90",
    "slot": "bottoms",
@@ -35846,6 +37550,14 @@
    "body": "female",
    "name": "fingernailsbeauty_fr1_001",
    "source": "charlooksnpc:g_f_y_pttyoungins_00"
+  },
+  {
+   "hash": "edeb0333",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "female",
+   "name": "tanktopcasual_fr1_001",
+   "source": "charlooksnpc:ped_7f22a59c_hair4"
   },
   {
    "hash": "edf13719",
@@ -36192,6 +37904,14 @@
    "source": "charlooksnpc:ped_93ef101b"
   },
   {
+   "hash": "f05734a1",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "male",
+   "name": "tshirtcrewneck_mr1_008",
+   "source": "charlooksnpc:ped_e042b5c7_hair5"
+  },
+  {
    "hash": "f05c34f1",
    "state": "44e21c90",
    "slot": "acc",
@@ -36422,6 +38142,14 @@
    "body": "female",
    "name": "shortsjeans_fr1_009",
    "source": "charlooksnpc:a_f_x_aa_trailerpark_mixed_mixed_low_00"
+  },
+  {
+   "hash": "f21a7137",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "female",
+   "name": "shortsjeans_fr1_009",
+   "source": "charlooksnpc:ped_0036febb_hair3"
   },
   {
    "hash": "f21c7473",
@@ -36744,6 +38472,14 @@
    "source": "charlooksnpc:s_f_x_aa_shopkeeperbodega_00"
   },
   {
+   "hash": "f4890790",
+   "state": "44e21c90",
+   "slot": "acc",
+   "body": "female",
+   "name": "necklacependant_fr1_006",
+   "source": "charlooksnpc:ped_0036febb_hair2"
+  },
+  {
    "hash": "f4a94e13",
    "state": "44e21c90",
    "slot": "tops",
@@ -36754,7 +38490,7 @@
   {
    "hash": "f4bd71f1",
    "state": "1e2f0834",
-   "slot": "other",
+   "slot": "feet",
    "body": "female",
    "name": "shoestactical_fr1_000",
    "source": "charlooksnpc:ped_9e3c6f30"
@@ -36936,6 +38672,14 @@
    "source": "charlooksnpc:heather_crowe"
   },
   {
+   "hash": "f5d94a82",
+   "state": "44e21c90",
+   "slot": "acc",
+   "body": "male",
+   "name": "hatcapcasual_mr1_007",
+   "source": "charlooksnpc:ped_cef235b2_hair3"
+  },
+  {
    "hash": "f5e7d54a",
    "state": "44e21c90",
    "slot": "feet",
@@ -37040,6 +38784,14 @@
    "source": "charlooksdata:doug"
   },
   {
+   "hash": "f622ff22",
+   "state": "44e21c90",
+   "slot": "feet",
+   "body": "male",
+   "name": "shoessneakers_mr1_050",
+   "source": "charlooksnpc:ped_d5cd49bd_hair7"
+  },
+  {
    "hash": "f6546295",
    "state": "44e21c90",
    "slot": "acc",
@@ -37136,9 +38888,17 @@
    "source": "charlooksnpc:lori_heder"
   },
   {
+   "hash": "f6ff3579",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "male",
+   "name": "shortscargo_mr1_000",
+   "source": "charlooksnpc:ped_c9124e8b_hair2"
+  },
+  {
    "hash": "f70c339b",
    "state": "44e21c90",
-   "slot": "other",
+   "slot": "tops",
    "body": "male",
    "name": "tshirtscrubs_mr1_000",
    "source": "charlooksnpc:chris_cranford"
@@ -37400,6 +39160,14 @@
    "source": "charlooksnpc:pilot_pete"
   },
   {
+   "hash": "f8edfa56",
+   "state": "44e21c90",
+   "slot": "feet",
+   "body": "female",
+   "name": "shoesflipflops_fr1_001",
+   "source": "charlooksnpc:ped_7f22a59c_hair4"
+  },
+  {
    "hash": "f91140e2",
    "state": "44e21c90",
    "slot": "acc",
@@ -37438,6 +39206,14 @@
    "body": "male",
    "name": "tshirtcrewneck_mr1_010",
    "source": "charlooksnpc:hector_bookie"
+  },
+  {
+   "hash": "f92ec956",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "female",
+   "name": "shortsjeans_fr1_016",
+   "source": "charlooksnpc:ped_c7844e1d_hair4"
   },
   {
    "hash": "f9540747",
@@ -37544,6 +39320,14 @@
    "source": "charlooksnpc:g_m_m_san4san_00_hair4"
   },
   {
+   "hash": "f9d8c6e4",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "male",
+   "name": "pantsjeans_mr1_012",
+   "source": "charlooksnpc:ped_5351367f_hair5"
+  },
+  {
    "hash": "f9dcc79d",
    "state": "44e21c90",
    "slot": "acc",
@@ -37558,6 +39342,14 @@
    "body": "male",
    "name": "shadesaviators_mr1_006",
    "source": "charlooksnpc:g_m_m_m7mara_00"
+  },
+  {
+   "hash": "f9ee8fe6",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "male",
+   "name": "tshirtcrewneck_mr1_001",
+   "source": "charlooksnpc:ped_08850bb7_hair4"
   },
   {
    "hash": "fa02d7a5",
@@ -37606,6 +39398,14 @@
    "body": "male",
    "name": "shoesloafers_mr1_001",
    "source": "charlooksnpc:joe_lannuzzi"
+  },
+  {
+   "hash": "fa6055cb",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "female",
+   "name": "pantscargo_fr1_018",
+   "source": "charlooksnpc:ped_7dbf1ca9_hair3"
   },
   {
    "hash": "fa6f4433",
@@ -37792,6 +39592,14 @@
    "source": "charlooksnpc:darianna"
   },
   {
+   "hash": "fb91d66a",
+   "state": "44e21c90",
+   "slot": "tops",
+   "body": "male",
+   "name": "tshirtcrewneck_mr1_006",
+   "source": "charlooksnpc:ped_5351367f_hair9"
+  },
+  {
    "hash": "fb9ba95c",
    "state": "44e21c90",
    "slot": "acc",
@@ -37874,7 +39682,7 @@
   {
    "hash": "fc81c554",
    "state": "44e21c90",
-   "slot": "other",
+   "slot": "tops",
    "body": "male",
    "name": "vestnolapel_mr1_002",
    "source": "charlooksnpc:s_m_x_aa_airlineattendant_00"
@@ -37918,6 +39726,14 @@
    "body": "male",
    "name": "shirtcuban_mr1_002",
    "source": "charlooksnpc:ped_441cde29"
+  },
+  {
+   "hash": "fcca4118",
+   "state": "44e21c90",
+   "slot": "bottoms",
+   "body": "female",
+   "name": "shortscargo_fr1_007",
+   "source": "charlooksnpc:ped_7f22a59c_hair5"
   },
   {
    "hash": "fce9db97",
@@ -38022,6 +39838,14 @@
    "body": "male",
    "name": "hatcapcasual_mr1_007",
    "source": "charlooksnpc:g_m_m_san4san_00_hair13"
+  },
+  {
+   "hash": "fdd77b75",
+   "state": "3e73c25e",
+   "slot": "tops",
+   "body": "male",
+   "name": "shirtcasual_mr1_038",
+   "source": "charlooksnpc:ped_e042b5c7_hair4"
   },
   {
    "hash": "fdd9cefc",
@@ -38161,6 +39985,14 @@
   },
   {
    "hash": "feaab514",
+   "state": "af819f22",
+   "slot": "acc",
+   "body": "female",
+   "name": "piercingsmulti_fr1_011",
+   "source": "charlooksnpc:ped_7f22a59c_hair6"
+  },
+  {
+   "hash": "feaab514",
    "state": "fd873b20",
    "slot": "acc",
    "body": "female",
@@ -38238,6 +40070,14 @@
    "body": "male",
    "name": "tanktopcasual_mr1_036",
    "source": "charlooksnpc:luis"
+  },
+  {
+   "hash": "ff021300",
+   "state": "44e21c90",
+   "slot": "feet",
+   "body": "male",
+   "name": "shoessneakers_mr1_050",
+   "source": "charlooksnpc:ped_2d087147_hair2"
   },
   {
    "hash": "ff0b0592",
@@ -38337,6 +40177,14 @@
   },
   {
    "hash": "ff7cbc51",
+   "state": "44e21c90",
+   "slot": "acc",
+   "body": "female",
+   "name": "piercingshoop_fr1_004",
+   "source": "charlooksnpc:ped_0036febb_hair5"
+  },
+  {
+   "hash": "ff7cbc51",
    "state": "4ae61b28",
    "slot": "acc",
    "body": "female",
@@ -38350,6 +40198,14 @@
    "body": "female",
    "name": "piercingshoop_fr1_004",
    "source": "charlooksnpc:ped_5a39a8a2"
+  },
+  {
+   "hash": "ff7cbc51",
+   "state": "af819f22",
+   "slot": "acc",
+   "body": "female",
+   "name": "piercingshoop_fr1_004",
+   "source": "charlooksnpc:ped_4f9272ef_hair4"
   },
   {
    "hash": "ff7cbc51",

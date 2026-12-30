@@ -5849,7 +5849,9 @@ _NPC_ONLY_NAMES = (
         ("b1b4c74d", "Black Surgical Mask"),
         ("fb2eb321", "Scuba Mask"),
         # 1.71.0: the pink cap of the influencer at the gym (Data-Spirit, GitHub #908), worn backwards
-        ("5dbdcc66", "Pink Influencer Cap"))
+        ("5dbdcc66", "Pink Influencer Cap"),
+        # 1.71.0: Frankie Delight's gilet on the stage, named by the player who wears it on a PS5 (GitHub #480)
+        ("644c2930", "US Flag Gilet (Frankie Delight)"))
 for _h, _w in _NPC_ONLY_NAMES:
     LABELS.setdefault(_h, [_w, None, None, None, "described"])
 # The hand-added NPC-only display names above are kept in English (not translated), like the try-on pieces

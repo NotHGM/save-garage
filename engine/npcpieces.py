@@ -40,6 +40,7 @@ FIT = {'fr1': 'lucia', 'mr1': 'jason'}
 # NPC pieces a player has shown worn in the game: id -> (platform, where it was reported). Only reports, never guessed.
 CONFIRMED = {
     '9300b144': ('PS5', 'GitHub #312'),         # Hasta187, 12 Dec 2026: the Delights Bouncer's biker gilet on Jason
+    '644c2930': ('PS5', 'GitHub #480'),         # PoeticJustice79, 30 Dec 2026: Frankie Delight's US flag gilet, colour 2b683105, on Jason
 }
 # NPC pieces a player tested worn and that showed nothing: id -> (platform, where it was reported). Never in CONFIRMED.
 NOT_SHOWN = {

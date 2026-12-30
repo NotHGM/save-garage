@@ -122,9 +122,20 @@ class Data(unittest.TestCase):
 
     def test_confirmed_only_reported(self):
         """Only what a player reported: the gilet, on a PS5, GitHub #312."""
-        self.assertEqual(N.CONFIRMED, {GILET: ('PS5', 'GitHub #312')})
+        self.assertEqual(N.CONFIRMED, {GILET: ('PS5', 'GitHub #312'), '644c2930': ('PS5', 'GitHub #480')})
         for k in N.CONFIRMED:
             self.assertIn(k, D.PIECES)
+
+    def test_other_outfits_covered(self):
+        """1.71.0 (PoeticJustice79, GitHub #480): the pieces of a story character's other outfits have a name here too."""
+        import npcoutfitsdata
+        import garmentnames
+        kits = {t.split('.')[0] for v in npcoutfitsdata.OUTFITS.values() for r in v for t in r.split()[1:]}
+        self.assertEqual([k for k in kits if k not in D.PIECES and int(k, 16) not in items.ITEMS], [])
+        n = N.info('644c2930')
+        self.assertEqual((n['by'], n['who'], n['group'], n['confirmed']),
+                         (['Frankie Delight'], ['jason'], 'tops', {'platform': 'PS5', 'ref': 'GitHub #480'}))
+        self.assertEqual(garmentnames.label('644c2930'), 'US Flag Gilet (Frankie Delight)')
 
     def test_not_shown_kept_out(self):
         """GitHub #312 (Hasta187, PS5): the six other NPC codes of the biker gilet showed nothing on Jason. They are
