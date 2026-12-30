@@ -13361,5 +13361,9 @@
 "Changing it on this car isn’t tested on a PS5 yet.": "Cambiarla en este coche aún no se ha probado en una PS5.",
 "Same as the front rims": "Igual que las llantas delanteras",
 "Nobody has checked these in the game yet: {0}. Press “Put in my save” once more to put them in anyway.": "Nadie ha comprobado estas en el juego todavía: {0}. Pulsa «Poner en mi partida» otra vez para ponerlas igualmente.",
-"Nobody has checked part of this outfit in the game yet. Press “Put in my save” once more to put it in anyway.": "Nadie ha comprobado una parte de este conjunto en el juego todavía. Pulsa «Poner en mi partida» otra vez para ponerlo igualmente."
+"Nobody has checked part of this outfit in the game yet. Press “Put in my save” once more to put it in anyway.": "Nadie ha comprobado una parte de este conjunto en el juego todavía. Pulsa «Poner en mi partida» otra vez para ponerlo igualmente.",
+"Only the backup service can do this save now, and that can take long.": "Ahora solo el servicio de respaldo puede procesar esta partida, y eso puede tardar mucho.",
+"Signing in again and starting over may be quicker.": "Iniciar sesión otra vez y empezar de nuevo puede ser más rápido.",
+"If it’s refused again, let the save wait here.": "Si la vuelve a rechazar, deja la partida esperando aquí.",
+"Cancel and sign in again": "Cancelar e iniciar sesión otra vez"
 }

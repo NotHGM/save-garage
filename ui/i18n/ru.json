@@ -13361,5 +13361,9 @@
 "Changing it on this car isn’t tested on a PS5 yet.": "На этой машине смена номера ещё не проверена на PS5.",
 "Same as the front rims": "Как передние диски",
 "Nobody has checked these in the game yet: {0}. Press “Put in my save” once more to put them in anyway.": "Это ещё никто не проверял в игре: {0}. Нажмите «Поместить в моё сохранение» ещё раз, чтобы всё равно добавить.",
-"Nobody has checked part of this outfit in the game yet. Press “Put in my save” once more to put it in anyway.": "Часть этого наряда ещё никто не проверял в игре. Нажмите «Поместить в моё сохранение» ещё раз, чтобы всё равно добавить."
+"Nobody has checked part of this outfit in the game yet. Press “Put in my save” once more to put it in anyway.": "Часть этого наряда ещё никто не проверял в игре. Нажмите «Поместить в моё сохранение» ещё раз, чтобы всё равно добавить.",
+"Only the backup service can do this save now, and that can take long.": "Сейчас это сохранение может обработать только резервный сервис, и это может занять много времени.",
+"Signing in again and starting over may be quicker.": "Возможно, быстрее войти заново и начать сначала.",
+"If it’s refused again, let the save wait here.": "Если снова откажет, пусть сохранение ждёт здесь.",
+"Cancel and sign in again": "Отменить и войти заново"
 }

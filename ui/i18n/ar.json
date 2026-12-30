@@ -13361,5 +13361,9 @@
 "Changing it on this car isn’t tested on a PS5 yet.": "لم يُختبر تغييرها على هذه السيارة على PS5 بعد.",
 "Same as the front rims": "مثل الجنوط الأمامية",
 "Nobody has checked these in the game yet: {0}. Press “Put in my save” once more to put them in anyway.": "لم يتحقق أحد من هذه في اللعبة بعد: {0}. اضغط «ضع في ملف حفظي» مرة أخرى لوضعها على أي حال.",
-"Nobody has checked part of this outfit in the game yet. Press “Put in my save” once more to put it in anyway.": "لم يتحقق أحد من جزء من هذا الزي في اللعبة بعد. اضغط «ضع في ملف حفظي» مرة أخرى لوضعه على أي حال."
+"Nobody has checked part of this outfit in the game yet. Press “Put in my save” once more to put it in anyway.": "لم يتحقق أحد من جزء من هذا الزي في اللعبة بعد. اضغط «ضع في ملف حفظي» مرة أخرى لوضعه على أي حال.",
+"Only the backup service can do this save now, and that can take long.": "لا يمكن الآن إلا للخدمة الاحتياطية معالجة هذا الحفظ، وقد يستغرق ذلك وقتًا طويلًا.",
+"Signing in again and starting over may be quicker.": "قد يكون تسجيل الدخول من جديد والبدء مرة أخرى أسرع.",
+"If it’s refused again, let the save wait here.": "إذا رُفض مرة أخرى، فاترك الحفظ ينتظر هنا.",
+"Cancel and sign in again": "إلغاء وتسجيل الدخول مجددًا"
 }

@@ -13364,5 +13364,9 @@
 "Changing it on this car isn’t tested on a PS5 yet.": "在这辆车上更改还没有在 PS5 上测试过。",
 "Same as the front rims": "与前轮毂相同",
 "Nobody has checked these in the game yet: {0}. Press “Put in my save” once more to put them in anyway.": "这些还没有人在游戏里确认过：{0}。再按一次“放进我的存档”即可照样放入。",
-"Nobody has checked part of this outfit in the game yet. Press “Put in my save” once more to put it in anyway.": "这套服装的一部分还没有人在游戏里确认过。再按一次“放进我的存档”即可照样放入。"
+"Nobody has checked part of this outfit in the game yet. Press “Put in my save” once more to put it in anyway.": "这套服装的一部分还没有人在游戏里确认过。再按一次“放进我的存档”即可照样放入。",
+"Only the backup service can do this save now, and that can take long.": "现在只有备用服务能处理这个存档，可能需要很久。",
+"Signing in again and starting over may be quicker.": "重新登录并重新开始可能更快。",
+"If it’s refused again, let the save wait here.": "如果再次被拒绝，就让存档在这里等待。",
+"Cancel and sign in again": "取消并重新登录"
 }

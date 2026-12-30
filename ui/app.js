@@ -35714,6 +35714,8 @@
   // which service is working on a save's decrypt, encrypt or re-sign (state.job.crypto, 1.51.0), for how long, and its
   // place in GarlicSaves' queue or its ETA when GarlicSaves gives them; "Trying the backup service" once that starts too
   const ago = n => n >= 60 ? `${Math.floor(n / 60)} min ${n % 60} s` : `${n} s`;
+  const SIGNIN_OFF = 'GarlicSaves refused your sign-in for decrypting and encrypting saves. It may have been turned off, or it may have expired.';
+  const SIGNIN_OFF_DO = 'Only the backup service can do this save now, and that can take long. Signing in again and starting over may be quicker. If it’s refused again, let the save wait here.';
   function cryptoLines(job) {
     const list = Object.entries(job.crypto || {});
     if (!list.length) return '';
@@ -35753,8 +35755,13 @@
     const limited = list.some(([, c]) => c.status === 'limited' || c.wait?.why === 'limited');
     const note = long ? `<div class="detail queue-note">${limited ? 'GarlicSaves’ limit holds this up. It isn’t your PS5 or your network. Keep this page open. Save Garage keeps your place and carries on by itself.'
       : 'GarlicSaves is overloaded right now. This isn’t your PS5 or your network. Keep this page open. Save Garage keeps your place and carries on by itself.'}</div>${gsLine(undefined, limited)}${vipLinkHint(limited)}` : '';
+    // 1.71.0 (realniggapat, 30 Dec: 47 minutes at "Encrypting" with only the log saying it): GarlicSaves turned the sign-in
+    // down, so only the backup services are asked, and nothing on the card said that a new sign-in may be quicker
+    const signin = S.state?.garlic?.refused && list.some(([, c]) => c.service === 'backup')
+      ? `<div class="callout warn crypto-signin" role="note"><p>${esc(SIGNIN_OFF)}</p><p>${esc(SIGNIN_OFF_DO)}</p>
+        <button type="button" class="btn small" data-act="cancel-signin">${ic('sign-in', 1)}Cancel and sign in again</button></div>` : '';
     const waits = long || list.some(([, c]) => c.wait);       // awake-161: a long wait says the computer is kept awake
-    return `${rows}${note}${waits ? awakeNote() : ''}<div class="row"><button class="link" data-act="cancel">Cancel</button></div>`;
+    return `${rows}${signin}${note}${waits ? awakeNote() : ''}<div class="row"><button class="link" data-act="cancel">Cancel</button></div>`;
   }
   const CRYPTO_QUEUE_NOTE = 20;     // seconds a save waits in GarlicSaves' queue before the page says whose wait it is
 
@@ -36750,6 +36757,18 @@
     if (a === 'retry-decrypt') { if (b.dataset.id || b.closest('[data-job-for]')) retryBackup(b); else act('/api/retry-decrypt'); return; }
     if (a === 'choose-account') { act('/api/choose-account', {owner: b.dataset.owner, ...(b.dataset.title ? {title: b.dataset.title} : {})}); return; }
     if (a === 'cancel') { act('/api/cancel'); return; }
+    if (a === 'cancel-signin') {                // the wait ends first: a job goes on with the sign-in it started with
+      b.disabled = true;
+      const back = S.manualView && S.manualView !== 'signin' ? S.manualView : 'edit';
+      (async () => {
+        try {
+          await api('/api/cancel', {});
+          for (let i = 0; i < 40 && (await api('/api/state')).job?.status === 'running'; i++) await new Promise(r => setTimeout(r, 250));
+        } catch { /* the sign-in step says what is wrong */ }
+        goSignIn(back, true);
+      })();
+      return;
+    }
     if (a === 'job-alerts') { jobAlertsSet(b.dataset.on === '1'); return; }
     if (a === 'line-skip') { act('/api/line/skip'); return; }    // leave the Save Garage line: a fallback does the job
     if (a === 'update-check') {                 // checks now, and the prompt shows what it finds

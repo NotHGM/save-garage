@@ -13361,5 +13361,9 @@
 "Changing it on this car isn’t tested on a PS5 yet.": "この車での変更は PS5 ではまだ試されていません。",
 "Same as the front rims": "フロントのホイールと同じ",
 "Nobody has checked these in the game yet: {0}. Press “Put in my save” once more to put them in anyway.": "次のものはまだゲーム内で確認されていません: {0}。それでも入れるには、もう一度「自分のセーブに入れる」を押してください。",
-"Nobody has checked part of this outfit in the game yet. Press “Put in my save” once more to put it in anyway.": "この服装の一部はまだゲーム内で確認されていません。それでも入れるには、もう一度「自分のセーブに入れる」を押してください。"
+"Nobody has checked part of this outfit in the game yet. Press “Put in my save” once more to put it in anyway.": "この服装の一部はまだゲーム内で確認されていません。それでも入れるには、もう一度「自分のセーブに入れる」を押してください。",
+"Only the backup service can do this save now, and that can take long.": "このセーブを処理できるのは今はバックアップサービスだけで、時間がかかることがあります。",
+"Signing in again and starting over may be quicker.": "もう一度サインインしてやり直すほうが早いかもしれません。",
+"If it’s refused again, let the save wait here.": "また拒否された場合は、このまま待たせてください。",
+"Cancel and sign in again": "キャンセルしてもう一度サインイン"
 }

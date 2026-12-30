@@ -13361,5 +13361,9 @@
 "Changing it on this car isn’t tested on a PS5 yet.": "Bu arabada değiştirmek henüz PS5’te denenmedi.",
 "Same as the front rims": "Ön jantlarla aynı",
 "Nobody has checked these in the game yet: {0}. Press “Put in my save” once more to put them in anyway.": "Bunları henüz kimse oyunda denemedi: {0}. Yine de koymak için “Kaydıma koy” düğmesine bir kez daha basın.",
-"Nobody has checked part of this outfit in the game yet. Press “Put in my save” once more to put it in anyway.": "Bu kıyafetin bir bölümünü henüz kimse oyunda denemedi. Yine de koymak için “Kaydıma koy” düğmesine bir kez daha basın."
+"Nobody has checked part of this outfit in the game yet. Press “Put in my save” once more to put it in anyway.": "Bu kıyafetin bir bölümünü henüz kimse oyunda denemedi. Yine de koymak için “Kaydıma koy” düğmesine bir kez daha basın.",
+"Only the backup service can do this save now, and that can take long.": "Bu kaydı şu anda yalnızca yedek hizmet işleyebilir ve bu uzun sürebilir.",
+"Signing in again and starting over may be quicker.": "Yeniden giriş yapıp baştan başlamak daha hızlı olabilir.",
+"If it’s refused again, let the save wait here.": "Yine reddedilirse kaydı burada bekletin.",
+"Cancel and sign in again": "İptal et ve yeniden giriş yap"
 }

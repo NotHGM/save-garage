@@ -25,6 +25,12 @@ The HTTP flow (per API_SPEC.md):
 
 The signatures match engine/garlic.Garlic.decrypt / .encrypt / .resign so this object can stand in for W directly.
 A one-time read_token is kept only for the life of a single job and is never reused across jobs.
+
+A JOB KEEPS ITS PLACE (1.71.0; realniggapat on Discord, 30 Dec 2026: 47 minutes of waiting, a new job with each try): a job
+still queued after POLL_TIMEOUT was given up, so the chain could ask the backup, and the next try joined the queue's end
+again. Now such a job (and one lost to a network error or a rate limit while it was polled) is remembered in memory, and
+the next try of the same work (operation, account and the very same bytes) goes back to it instead of sending the save
+again. One that the service no longer knows, or that failed, is replaced by a new one at once.
 """
 import hashlib
 import io
@@ -33,6 +39,7 @@ import os
 import re
 import shutil
 import tempfile
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -67,6 +74,7 @@ MAX_ERROR_BODY = 64 << 10                        # an error body is only read fo
 POLL_EVERY = 1.0                                # seconds between result polls
 POLL_TIMEOUT = 600.0                            # seconds to wait for a job to finish
 HTTP_TIMEOUT = 120.0
+KEEP_FOR = 2 * 3600.0                          # seconds a job that kept its place is gone back to
 
 
 # ---- errors: plain, Velocity-named, so a failure never looks like a GarlicSaves one -------------------------------
@@ -76,6 +84,10 @@ class VelocityError(Exception):
 
 class VelocityRateLimited(VelocityError):
     """HTTP 429: the API is rate limiting this address (600 submits / 180 uploads / 4000 requests per 60 s)."""
+
+
+class VelocityDown(VelocityError):
+    """No answer from the API, or an HTTP 5xx: the job may still be there."""
 
 
 class VelocityAuthError(VelocityError):
@@ -91,7 +103,8 @@ class VelocityJobFailed(VelocityError):
 
 
 class VelocityTimeout(VelocityError):
-    """The job did not reach completed within POLL_TIMEOUT."""
+    """The job did not reach completed within POLL_TIMEOUT. queued: it was still waiting for a worker."""
+    queued = False
 
 
 def enabled(env=None):
@@ -175,6 +188,8 @@ class VelocityCrypt:
         self.poll_timeout = poll_timeout
         self.http_timeout = http_timeout
         self._on_note = on_note
+        self._kept = {}                             # {work: (job_id, read_token, monotonic)}, see A JOB KEEPS ITS PLACE
+        self._kept_lock = threading.Lock()
         # the W interface app.py reads directly (no failover on this path)
         self.first = None
         self.fallback = None
@@ -194,9 +209,9 @@ class VelocityCrypt:
         except urllib.error.HTTPError as e:                 # 4xx / 5xx (and a refused 3xx) still carry a short body
             return e.code, _read_capped(e, MAX_ERROR_BODY), dict(e.headers or {})
         except urllib.error.URLError as e:
-            raise VelocityError('could not reach the Velocity API at %s: %s' % (self.base_url, e.reason))
+            raise VelocityDown('could not reach the Velocity API at %s: %s' % (self.base_url, e.reason))
         except OSError as e:
-            raise VelocityError('could not reach the Velocity API at %s: %s' % (self.base_url, e))
+            raise VelocityDown('could not reach the Velocity API at %s: %s' % (self.base_url, e))
 
     @staticmethod
     def _error_text(body):
@@ -219,7 +234,7 @@ class VelocityCrypt:
             raise VelocityAuthError('Velocity refused the job token (HTTP 401): %s' % msg)
         if status == 400:
             raise VelocityBadRequest('Velocity rejected the request (HTTP 400): %s' % msg)
-        raise VelocityError('Velocity returned HTTP %d: %s' % (status, msg))
+        raise (VelocityDown if status >= 500 else VelocityError)('Velocity returned HTTP %d: %s' % (status, msg))
 
     def _json(self, method, path, *, token=None, headers=None, data=None):
         status, body, _ = self._http(method, path, token=token, headers=headers, data=data)
@@ -281,9 +296,46 @@ class VelocityCrypt:
             if state not in ('holding', 'queued', 'claimed'):
                 raise VelocityError('the Velocity %s job is in an unexpected state %r' % (operation, state))
             if time.monotonic() > deadline:
-                raise VelocityTimeout('the Velocity %s job did not finish in %d s (last state: %s)'
-                                      % (operation, self.poll_timeout, state))
+                e = VelocityTimeout('the Velocity %s job did not finish in %d s (last state: %s)'
+                                    % (operation, self.poll_timeout, state))
+                e.queued = state in ('holding', 'queued')
+                raise e
             time.sleep(self.poll_every)
+
+    def _work(self, operation, name, raw, on_status=None, stop=None, options=None, same=None):
+        """Submit, attach and poll one job until it is completed -> (job_id, read_token); a job of the same work that
+        kept its place is gone back to first. same: the bytes the work is known by when raw differs between tries."""
+        work = (operation, tuple(sorted((options or {}).items())), hashlib.sha256(raw if same is None else same).digest())
+        now = time.monotonic()
+        with self._kept_lock:
+            for k in [k for k, v in self._kept.items() if now - v[2] > KEEP_FOR]:
+                del self._kept[k]
+            kept = self._kept.pop(work, None)
+        if kept is not None:
+            job_id, token, since = kept
+            self._note(on_status, 'Velocity %s job %s kept its place, going back to it' % (operation, job_id))
+            try:
+                self._poll_keep(work, job_id, token, since, operation, on_status, stop)
+                return job_id, token
+            except (VelocityTimeout, VelocityRateLimited, VelocityDown):
+                raise
+            except VelocityError:                   # failed, cancelled or not known any more: a new one takes its place
+                if stop is not None and getattr(stop, 'is_set', lambda: False)():
+                    raise
+        job_id, token = self._submit(operation, options)
+        self._attach(job_id, token, name, raw)
+        self._poll_keep(work, job_id, token, time.monotonic(), operation, on_status, stop)
+        return job_id, token
+
+    def _poll_keep(self, work, job_id, token, since, operation, on_status, stop):
+        """_poll, remembering the job when it ends without an answer about it."""
+        try:
+            self._poll(job_id, token, operation, on_status, stop)
+        except (VelocityTimeout, VelocityRateLimited, VelocityDown) as e:
+            if getattr(e, 'queued', True):
+                with self._kept_lock:
+                    self._kept[work] = (job_id, token, since)
+            raise
 
     @staticmethod
     def _result_error(j):
@@ -319,9 +371,7 @@ class VelocityCrypt:
         decrypt hands onward. PS5IMAGE and the layout file come out in that folder, so the encrypt step reuses them."""
         raw = _read(image_path)
         self._note(on_status, 'Velocity test path: submitting the decrypt job')
-        job_id, token = self._submit('decrypt')
-        self._attach(job_id, token, os.path.basename(str(image_path)), raw)
-        self._poll(job_id, token, 'decrypt', on_status, stop)
+        job_id, token = self._work('decrypt', os.path.basename(str(image_path)), raw, on_status, stop)
         z = self._download(job_id, token, 'save-tree')
         top = self._extract_tree(z, out_dir, image_path)
         if check is not None:                    # keep the caller's damaged-copy check when one is given
@@ -335,9 +385,8 @@ class VelocityCrypt:
         account = _account(account_id_hex)
         stored = self._stored_zip(workspace_zip)
         self._note(on_status, 'Velocity test path: submitting the encrypt job (account %s)' % account)
-        job_id, token = self._submit('encrypt', options={'account_id': account})
-        self._attach(job_id, token, 'workspace.zip', stored)
-        self._poll(job_id, token, 'encrypt', on_status, stop)
+        job_id, token = self._work('encrypt', 'workspace.zip', stored, on_status, stop, {'account_id': account},
+                                   same=_read(workspace_zip))
         img = self._download(job_id, token, 'save-image')
         if len(img) < 0x1000 or img[:2] == b'PK':
             raise VelocityError('Velocity encrypt output is not a save image (%d bytes)' % len(img))
@@ -353,9 +402,8 @@ class VelocityCrypt:
         account = _account(account_id_hex)
         raw = _read(image_path)
         self._note(on_status, 'Velocity test path: submitting the resign job (account %s)' % account)
-        job_id, token = self._submit('resign', options={'account_id': account, 'output_image': 'true'})
-        self._attach(job_id, token, os.path.basename(str(image_path)), raw)
-        self._poll(job_id, token, 'resign', on_status, stop)
+        job_id, token = self._work('resign', os.path.basename(str(image_path)), raw, on_status, stop,
+                                   {'account_id': account, 'output_image': 'true'})
         img = self._download(job_id, token, 'save-image')
         if len(img) < 0x1000 or img[:2] == b'PK':
             raise VelocityError('Velocity resign output is not a save image (%d bytes)' % len(img))
