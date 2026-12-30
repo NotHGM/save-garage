@@ -12644,6 +12644,8 @@
   const NPL = globalThis.SGNpcPlaces || {PLACES: [['story', 'Story characters'], ['people', 'Other people']], of: p => (p.kind === 'people' || p.fullBody ? 'people' : 'story'),
     hit: () => false, old: () => false, rank: k => (k === 'story' ? 0 : 1), label: k => (k === 'story' ? 'Story characters' : 'Other people')};
   const CL_GROUPS = NPL.PLACES;
+  // 1.71.0 (ui/npctones.js): how light the person's skin is, a filter of NPC swap; without that script there is none
+  const NTN = globalThis.SGNpcTones || {TONES: [], of: () => '', hit: () => false};
   const clGroup = p => NPL.of(p);
   // 1.69.0 (npclibrary): whether a look brings a body and skin of its own ('fullBody': the whole looks players shared)
   const clBody = p => !!p.fullBody || (!p.faceOnly && !!p.kits && (Array.isArray(p.kits.body) ? p.kits.body.length : p.kits.body) > 0);
@@ -12658,7 +12660,7 @@
   const clModelKey = v => (globalThis.SGNpcFaces ? globalThis.SGNpcFaces.key(v) : '');
   const clModelHit = (model, w) => { const k = model && clModelKey(w); return !!k && k === clModelKey(model); };
   // one typed word fits a look: its name or model, or where the person is from ("stripper", "cop")
-  const clWordHit = (p, w) => clFold(`${p.name} ${clAka(p)} ${p.model || ''}`).includes(w) || NPL.hit(p, w) || clModelHit(p.model, w);
+  const clWordHit = (p, w) => clFold(`${p.name} ${clAka(p)} ${p.model || ''}`).includes(w) || NPL.hit(p, w) || NTN.hit(p, w) || clModelHit(p.model, w);
   function clShown(list, src, q, pick) {
     const words = clFold(q).split(/\s+/).filter(Boolean);
     let shown = clSort(list).filter(p => (src === 'all' || clGroup(p) === src) && words.every(w => clWordHit(p, w)));
@@ -14244,7 +14246,8 @@
   // 1.65.0 (kerosene-165): a character the player added ("Add a character (Kerosene)", p.custom) is shown
   // first, in its own group, above the catalogue; it matches the All filter and a search like any other look
   // 1.70.0 (npcplaces): and where the person is from (W.nsP, a row of its own), with any of the filters above
-  const nsMatch = (p, f, place = 'all') => p.custom ? f === 'all' && place === 'all' : (place === 'all' || clGroup(p) === place)
+  // 1.71.0: and how light the skin is (W.nsT, ui/npctones.js; nbhkey on Discord)
+  const nsMatch = (p, f, place = 'all', tone = 'all') => p.custom ? f === 'all' && place === 'all' && tone === 'all' : (place === 'all' || clGroup(p) === place) && (tone === 'all' || NTN.of(p) === tone)
     && (f === 'all' || (f === 'proven' ? clProven(p) : f === 'players' ? clPlayers(p) : f === 'old' ? NPL.old(p) : clBody(p)));
   // the groups in the list: the player's added characters first, then proven looks, the ones players confirmed, then each
   // place (1.70.0), the people with a body of their own first in it
@@ -14254,9 +14257,9 @@
   const nsSort = list => [...list].sort((a, b) => nsRank(a) - nsRank(b) || (nsRank(a) < 0 ? 0 : !!b.fullBody - !!a.fullBody)
     || String(a.name).localeCompare(String(b.name), 'en', {sensitivity: 'base'}));
   // what a filter and a search show (a search on the name and the game's model name, accents ignored)
-  function nsShown(list, f, q, place = 'all') {
+  function nsShown(list, f, q, place = 'all', tone = 'all') {
     const words = clFold(q).split(/\s+/).filter(Boolean);
-    return nsSort(list).filter(p => nsMatch(p, f, place) && words.every(w => clWordHit(p, w)));
+    return nsSort(list).filter(p => nsMatch(p, f, place, tone) && words.every(w => clWordHit(p, w)));
   }
   const nsCount = d => clCount(d.charLooks) + ['lucia', 'jason'].filter(w => lpOn(d.lookPiercings, w)).length + (d.mmChar?.model?.id ? 1 : 0);
   // where a look comes from, in a few words
@@ -14369,19 +14372,22 @@
   function nsList(s, who, list, pick, nowId, on) {
     const W = S.wd, f = NS_FILTERS.some(([k]) => k === W.nsF) ? W.nsF : 'all', q = W.nsQ || '', lim = W.nsLimit || NS_PAGE;
     const pl = CL_GROUPS.some(([k]) => k === W.nsP) ? W.nsP : 'all';
-    const all = nsShown(list, f, q, pl), total = all.length;
+    const tn = NTN.TONES.some(([k]) => k === W.nsT) ? W.nsT : 'all';
+    const all = nsShown(list, f, q, pl, tn), total = all.length;
     const pk = pick?.preset && list.find(p => p.id === pick.preset), froms = [...new Set(Object.values(CL_FROM).map(k => pick?.[k] && list.find(p => p.id === pick[k])))].filter(Boolean);
     const {rows: shown, more: folded} = nsFolded(all, q, [pk, ...froms, list.find(p => p.id === nowId)].filter(Boolean)), base = shown.slice(0, lim);
     const extra = pk && !base.includes(pk) ? pk : null;
     const others = froms.filter(p => p !== pk && !base.includes(p));   // 1.69.0: the looks the face and hair are from too
     const on2 = [extra, ...others].filter(Boolean);
     const page = [...on2, ...base];
-    const chip = ([k, label]) => `<button type="button" class="ga-pill${f === k ? ' is-on' : ''}" data-act="ns-f" data-f="${k}" data-who="${who}" aria-pressed="${f === k}"><span>${esc(label)}</span><span class="n" data-no-i18n>${nf.format(list.filter(p => nsMatch(p, k, pl)).length)}</span></button>`;
-    const nP = k => list.filter(p => nsMatch(p, f, k)).length;
+    const chip = ([k, label]) => `<button type="button" class="ga-pill${f === k ? ' is-on' : ''}" data-act="ns-f" data-f="${k}" data-who="${who}" aria-pressed="${f === k}"><span>${esc(label)}</span><span class="n" data-no-i18n>${nf.format(list.filter(p => nsMatch(p, k, pl, tn)).length)}</span></button>`;
+    const nP = k => list.filter(p => nsMatch(p, f, k, tn)).length;
+    const chipT = ([k, label]) => `<button type="button" class="ga-pill${tn === k ? ' is-on' : ''}" data-act="ns-t" data-t="${k}" data-who="${who}" aria-pressed="${tn === k}">${k === 'all' ? '' : `<i class="ns-skindot ns-skindot-${k}" aria-hidden="true"></i>`}<span>${esc(T(label))}</span><span class="n" data-no-i18n>${nf.format(list.filter(p => nsMatch(p, f, pl, k)).length)}</span></button>`;
+    const tones = NTN.TONES.length ? `<div class="ns-place"><span class="ns-place-l" id="ns-tone-l">${esc('Skin tone')}</span><div class="wd-mode-bar ns-filters" role="group" aria-labelledby="ns-tone-l">${[['all', 'Any skin tone'], ...NTN.TONES].map(chipT).join('')}</div></div>` : '';
     const chipP = ([k, label]) => { const n = nP(k); return !n && pl !== k ? '' : `<button type="button" class="ga-pill${pl === k ? ' is-on' : ''}" data-act="ns-p" data-p="${k}" data-who="${who}" aria-pressed="${pl === k}"><span>${esc(label)}</span><span class="n" data-no-i18n>${nf.format(n)}</span></button>`; };
     const tools = `<div class="ns-tools"><div class="finder wd-tools"><span class="search">${ic('search')}<input type="search" placeholder="${esc(T('Search characters, like “Nicole” or “police”'))}" aria-label="${esc(T('Search characters'))}" value="${esc(q)}" data-ns-q data-who="${who}" autocomplete="off" spellcheck="false"></span></div>
         <div class="wd-mode-bar ns-filters" role="group" aria-label="${esc(T('Which characters'))}">${NS_FILTERS.map(chip).join('')}</div>
-        <div class="ns-place"><span class="ns-place-l" id="ns-place-l">${esc('Where they are from')}</span><div class="wd-mode-bar ns-filters" role="group" aria-labelledby="ns-place-l">${[['all', 'Everywhere'], ...CL_GROUPS].map(chipP).join('')}</div></div></div>`;
+        <div class="ns-place"><span class="ns-place-l" id="ns-place-l">${esc('Where they are from')}</span><div class="wd-mode-bar ns-filters" role="group" aria-labelledby="ns-place-l">${[['all', 'Everywhere'], ...CL_GROUPS].map(chipP).join('')}</div></div>${tones}</div>`;
     const heads = {added: 'Added by you', proven: 'Proven on console', players: 'Confirmed by players'};
     let html = '', open = '';
     for (const p of page) {
@@ -14704,12 +14710,13 @@
       $(`[data-act="ns-kin"][data-id="${CSS.escape(b.dataset.id)}"]`)?.focus({preventScroll: true});
       return;
     }
-    if (a === 'ns-f' || a === 'ns-p' || a === 'ns-more') {
-      if (a === 'ns-p') { W.nsP = CL_GROUPS.some(([k]) => k === b.dataset.p) ? b.dataset.p : 'all'; W.nsLimit = NS_PAGE; }
+    if (a === 'ns-f' || a === 'ns-p' || a === 'ns-t' || a === 'ns-more') {
+      if (a === 'ns-t') { W.nsT = NTN.TONES.some(([k]) => k === b.dataset.t) ? b.dataset.t : 'all'; W.nsLimit = NS_PAGE; }
+      else if (a === 'ns-p') { W.nsP = CL_GROUPS.some(([k]) => k === b.dataset.p) ? b.dataset.p : 'all'; W.nsLimit = NS_PAGE; }
       else if (a === 'ns-f') { W.nsF = NS_FILTERS.some(([k]) => k === b.dataset.f) ? b.dataset.f : 'all'; W.nsLimit = NS_PAGE; }
       else W.nsLimit = (W.nsLimit || NS_PAGE) + NS_PAGE;
       wdRender(true);
-      $(a === 'ns-f' ? `[data-act="ns-f"][data-f="${CSS.escape(W.nsF)}"]` : a === 'ns-p' ? `[data-act="ns-p"][data-p="${CSS.escape(W.nsP)}"]` : '[data-act="ns-more"]')?.focus({preventScroll: true});
+      $(a === 'ns-f' ? `[data-act="ns-f"][data-f="${CSS.escape(W.nsF)}"]` : a === 'ns-p' ? `[data-act="ns-p"][data-p="${CSS.escape(W.nsP)}"]` : a === 'ns-t' ? `[data-act="ns-t"][data-t="${CSS.escape(W.nsT)}"]` : '[data-act="ns-more"]')?.focus({preventScroll: true});
       return;
     }
     if (a === 'ns-ah-where') {                       // Boyley1996 (local change): Part and Slot from the drawing data

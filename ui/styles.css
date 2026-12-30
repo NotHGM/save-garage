@@ -3014,6 +3014,11 @@ button.w3e-wpic { cursor: pointer; }
 .ns-tools { display: grid; gap: var(--sg-space-3); }
 .ns-tools .finder { margin: 0; }
 .ns-place { display: grid; gap: .4rem; min-width: 0; }   /* 1.70.0 (npcplaces): where the person is from */
+/* 1.71.0 (npctones): the skin tone chips' dot, the middle of each group's own tones */
+.ns-skindot { inline-size: .9rem; block-size: .9rem; border-radius: 50%; border: 1px solid var(--sg-line-control); flex: none; }
+.ns-skindot-light { background: #e3b79c; }
+.ns-skindot-medium { background: #b98a63; }
+.ns-skindot-dark { background: #6b4634; }
 .ns-place-l { font-size: var(--sg-text-small); font-weight: 700; color: var(--sg-text-2); }
 .ns-off { display: flex; align-items: center; gap: .4rem; margin: 0; font-size: var(--sg-text-small); color: var(--sg-text-2); }
 .ns-off svg { flex: none; inline-size: 1rem; block-size: 1rem; }
