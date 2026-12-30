@@ -13662,5 +13662,18 @@
 "Pick each of this helicopter’s own parts by itself. We haven’t tried it in the game ourselves. Keep a copy of your save.": "Выбери по отдельности каждую из собственных деталей этого вертолёта. Сами мы это в игре не проверяли. Сохрани копию своего сохранения.",
 "Pick None here and save again.": "Выбери здесь «Нет» и сохрани ещё раз.",
 "One player has it on an Xbox and says it works fine.": "У одного игрока это стоит на Xbox, и он говорит, что всё работает хорошо.",
-"On a PS5, a player had three red looks turn normal again without them.": "На PS5 у одного игрока три покрасневших образа без них снова стали нормальными."
+"On a PS5, a player had three red looks turn normal again without them.": "На PS5 у одного игрока три покрасневших образа без них снова стали нормальными.",
+"Left one only": "Только левый",
+"Right one only": "Только правый",
+"Undone": "Расстёгнуто",
+"Done up": "Застёгнуто",
+"Half open": "Наполовину расстёгнуто",
+"Without a belt": "Без ремня",
+"Without socks": "Без носков",
+"Cap worn backwards": "Кепка козырьком назад",
+"Legs are invisible with high boots": "С высокими сапогами не видно ног",
+"The game hides the skin under high boots.": "Игра скрывает кожу под высокими сапогами.",
+"When the boots themselves are not drawn yet, the legs are missing too.": "Если сами сапоги ещё не отрисованы, ног тоже не видно.",
+"Load the changed save twice without closing the game.": "Загрузи изменённое сохранение дважды, не закрывая игру.",
+"If it stays, wear fewer special pieces at once.": "Если не помогло, надень меньше особых вещей сразу."
 }

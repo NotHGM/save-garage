@@ -9771,7 +9771,7 @@
     const G = gmIndex(), slotHits = new Map(), items = [];
     const lookupState = st => {
       if (!st || st === '44e21c90') return '';
-      const w = stateMap?.[st] || G?.states?.[st];
+      const w = stateMap?.[st] || G?.states?.[st] || ahStateWord(st);
       return w ? w.replace(/_/g, ' ') : '0x' + st.toUpperCase();
     };
     const pushItem = (raw, isProp) => {
@@ -13525,7 +13525,7 @@
   const AH_BAD = 'That isn’t a hash. Type 0x and up to 8 hex digits, 8 hex digits, a whole number, or a name.';
   // Boyley1996 (local change): a kit's versions (states, from its drawing data: GET /api/charlooks/hash 'states'),
   // picked in a State box; base is what Save Garage wrote before. Names for the body piercings' versions as Kerosene
-  // Plus names them (read off NPCs in game); any other state shows by its hash.
+  // Plus names them (read off NPCs in game); any other state shows by its word (AH_STATE_WORDS), else by its hash.
   const AH_STATE_NAMES = {'809a989f': {'44e21c90': 'Nipple Rings + Belly Bar #1', '77f86663': 'Very Small Nipple Rings + Belly Bar #1',
     'a35a3d2a': 'Nipple Rings + Dangly Belly Bar #1', '5ca0afb4': 'Nipple Studs + Belly Ring #1', '4b2b0cc9': 'Nipple Studs + Nipple Rings + Dangly Belly Bar #1',
     'acf15058': 'Nipple Bars + Belly Bar #1', 'ab378d89': 'Nipple Studs Only #1', 'f3fd1eff': 'Nipple Rings Only #1', 'd5ffe319': 'Nipple Rings Only #2',
@@ -13534,8 +13534,33 @@
     '9ec4748f': 'Mixed Nipple Piercings #1', 'b8762806': 'Mixed Nipple Piercings #2', 'c6bc4492': 'Nipple Rings #1', '01b5ba70': 'Nipple Rings #2',
     '04ad5512': 'Double Bar Navel', '1370f299': 'Triple Bar Navel', 'e91a9ded': 'Single Stud Navel, Lower', '67e81b86': 'Single Stud Navel, Centred',
     'bf3ff4f5': 'Gem Hoop Navel + Vertical Nipple', '92089a87': 'Lower Navel Stud + Nipple Hoops', '668dc38e': 'Double Bar Navel + Horizontal Nipple Barbells'}};
+  // 1.71.0: a version's own name, in the game's words: each is the joaat of a plain word ("left", "no_belt"), found by
+  // hashing words against the versions the drawing data lists. The ones players look for most are said in a sentence.
+  const AH_STATE_WORDS = ('right left raised hairhidden no_sock left_no_sock right_no_sock no_belt ankle_sock left_ankle_sock right_ankle_sock '
+    + 'boot_tuck_mid rolled_mid holster_right_alt alt_holsterright boot_tuck_high harness_alt underskirt no_branding '
+    + 'c_long_jacket open necklace_chain_under holsteralt tieup ripped_knees hathairalt back_strap left_back_strap '
+    + 'right_back_strap c_mid_jacket down no_knot midwaist_long mid_waist no_strap closed hoodup hooddown under_pants no_mic '
+    + 'over_cap open_hooddown cuff_alt halfopen_hooddown longsleeves_alt open_alt open_hoodup halfopen_hoodup necklace_under '
+    + 'gloves_alt under_sock tactical_shirt_alt neckchain_under compressed mid_hoodup mid_hooddown roll_hooddown ripped_alt '
+    + 'tucked tieuplow ear_01 nose_01 nose_02 branding armor_alt loose_alt_tie tshirt shirt jacket nose_03 nose_04 nose_05 '
+    + 'open_vest shirt_right ear_02 up_helmet down_helmet belt_only base_under tucked_short_tshirt neckchain_01 neckchain_02 '
+    + 'necklace_hair_eyes half_open tieupmid backwards backward opencollar off_helmet hatbackwards tshirt_right '
+    + 'opencollar_tucked opencollar_cropped halfopen_tucked halfopen_untucked halfopen_tied over_cuff_alt loose_tie_alt '
+    + 'open_rolled no_bra alt_01 tied_waist base_2 ear_03 ear_04 ear_05 necklace_chain_01 no_belt_boot_tuck_mid '
+    + 'rolled_mid_no_belt no_belt_boot_tuck_high no_belt_alt_holsterright no_belt_holster_right_alt ripped_knees_no_belt '
+    + 'no_belt_holsteralt mid_waist_no_belt holsteralt_no_belt no_belt_mid_waist tshirt_overalls_alt tshirt_apron_alt '
+    + 'necklace_hair_eyes_under neckchain_01_under neckchain_02_under necklace_chain_01_under hatcapbackwards hat_nostrap '
+    + 'state_01 state_02 state_03 state_002 var_001 var_002 var_003 var_007 tucked_long_tshirt tucked_mid_tshirt').split(' ');
+  const AH_STATE_SAY = {left: 'Left one only', right: 'Right one only', hoodup: 'Hood up', hooddown: 'Hood down', open: 'Undone', closed: 'Done up',
+    half_open: 'Half open', tucked: 'Tucked in', no_belt: 'Without a belt', no_sock: 'Without socks', hatcapbackwards: 'Cap worn backwards'};
+  let AH_WORD = null;                            // version hash -> its word, made on the first use
+  const ahStateWord = st => {
+    AH_WORD ||= new Map(AH_STATE_WORDS.map(w => [joaat(w), w]));
+    const w = AH_WORD.get(st);
+    return !w ? '' : AH_STATE_SAY[w] ? T(AH_STATE_SAY[w]) : w.replace(/_/g, ' ');
+  };
   const ahStateName = (kit, st) => {
-    const n = AH_STATE_NAMES[kit]?.[st], h = '0x' + st.toUpperCase();
+    const n = AH_STATE_NAMES[kit]?.[st] || (st === AH_BASE ? '' : ahStateWord(st)), h = '0x' + st.toUpperCase();
     return st === AH_BASE ? `Base${n ? ' · ' + n : ''} (${h})` : n ? `${n} (${h})` : `Unnamed version (${h})`;
   };
   const AHN = {};                                // hash -> what GET /api/charlooks/hash said ({name, cache, ...}), for the list
@@ -13572,7 +13597,7 @@
     let say = '', can = false;
     if (r.verdict === 'ok') {
       can = true;
-      say = `<p class="note">${esc(r.madeFor ? AH_MADE[who] : 'Save Garage knows this hash as this part.')}</p>`
+      say = `<p class="note">${esc(r.madeFor && !r.name ? AH_MADE[who] : 'Save Garage knows this hash as this part.')}</p>`
         + (r.worn ? `<p class="note">${esc(r.cache ? 'The game’s drawing data for it is known, so it goes in with it, as a look’s own piece does.' : 'Save Garage has no drawing data for it, so it goes in without it, and the game may not show it.')}</p>` : '');
     } else if (r.verdict === 'unknown' && r.version) {   // 1.69.0: a version's code pasted as a piece's (44E21C90, DAFF4881)
       say = `<p class="note warn">${esc('This is the code of a version (a colour or style) of other pieces, not a piece itself. Type the piece’s own hash, then pick the version in the box that appears.')}</p>`;
@@ -15761,7 +15786,7 @@
   const oeHash = id => `<button type="button" class="oe-hash fig" data-act="oe-copy" data-hash="0x${esc(id.toUpperCase())}" title="Copy the hash" data-no-i18n>0x${esc(id.toUpperCase())}</button>`;
   // how a garment is worn (StateName): the states seen on it first, then the others, which the check flags as unverified
   function oeStatePick(c, k) {
-    const seen = c.shown?.[k.id] || [], all = c.states || [], word = h => (all.find(s => s.hash === h)?.name || '0x' + h.toUpperCase()).replace(/_/g, ' ');
+    const seen = c.shown?.[k.id] || [], all = c.states || [], word = h => (all.find(s => s.hash === h)?.name || ahStateWord(h) || '0x' + h.toUpperCase()).replace(/_/g, ' ');
     const opt = h => `<option value="${h}" data-no-i18n ${h === k.state ? 'selected' : ''}>${esc(word(h))}</option>`, rest = all.map(s => s.hash).filter(h => !seen.includes(h));
     if (!seen.includes(k.state) && !rest.includes(k.state)) rest.unshift(k.state);
     return `<label class="ga-sel oe-state"><span>How it’s worn</span><select data-oe="state" data-id="${k.id}">${seen.length ? `<optgroup label="Seen on this garment">${seen.map(opt).join('')}</optgroup>` : ''}
@@ -35211,6 +35236,7 @@
     ['I still see my old look or old hair in the game', 'In the game open Load Game and pick the save you changed. Still old? Load another save, then this one again, two or three times.', {help: ['edit', 'old-look']}, 'old look old hair still lucia still jason not changed npc swap doesnt show didnt work same face vicki not showing load twice reload'],
     ['The hair, make-up or tattoo shop is stuck', 'Take out the hair, make-up and tattoos an older edit filled the save with.', {tab: 'wardrobe', wd: 'tools', find: 'Why the salon may be stuck'}],
     ['Lucia’s look broke after a story hairstyle', 'Put back the piercings and make-up the game expects.', {tab: 'wardrobe', wd: 'tools', find: 'Fix Lucia’s look after a story hairstyle'}],
+    ['Legs are invisible with high boots', 'The game hides the skin under high boots. When the boots themselves are not drawn yet, the legs are missing too. Load the changed save twice without closing the game. If it stays, wear fewer special pieces at once.', {tab: 'wardrobe'}, 'invisible legs no legs missing legs thigh high boots tall boots knee high boots legs gone legs dont render legs disappear'],
     ['A look from NPC swap is sunburnt in the game', 'Put the look on again with Update this look and keep the box Leave out the skin marks ticked: these marks turned the skin red. If it is still red, tick Keep Jason’s own skin (or Lucia’s).', {tab: 'npcswap'}, 'sunburn sunburned burnt burned red skin darker tanned wrong skin tone raul vicki mandy drequan cal kat'],
     // trev.swervin on Discord (30 Dec 2026), GitHub #400
     ['Piercings come back after you take them off?', 'With another character’s face on, a piercing bought in the game and taken off again in the game’s studio can come back after every save and reload.', {tab: 'npcswap', find: 'Piercings come back after you take them off?'}, 'remove piercings eyebrow lip nose coming back again npc swap'],

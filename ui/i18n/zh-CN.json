@@ -13665,5 +13665,18 @@
 "Pick each of this helicopter’s own parts by itself. We haven’t tried it in the game ourselves. Keep a copy of your save.": "逐个选择这架直升机自己的部件。我们自己没有在游戏里试过。请保留一份存档副本。",
 "Pick None here and save again.": "在这里选“无”，然后再保存一次。",
 "One player has it on an Xbox and says it works fine.": "有一位玩家在 Xbox 上使用，说运行正常。",
-"On a PS5, a player had three red looks turn normal again without them.": "在一台 PS5 上，一位玩家的三个发红外观去掉它们后恢复了正常。"
+"On a PS5, a player had three red looks turn normal again without them.": "在一台 PS5 上，一位玩家的三个发红外观去掉它们后恢复了正常。",
+"Left one only": "仅左侧",
+"Right one only": "仅右侧",
+"Undone": "敞开",
+"Done up": "扣好",
+"Half open": "半敞开",
+"Without a belt": "不系腰带",
+"Without socks": "不穿袜子",
+"Cap worn backwards": "帽子反戴",
+"Legs are invisible with high boots": "穿高筒靴时腿部不可见",
+"The game hides the skin under high boots.": "游戏会隐藏高筒靴下面的皮肤。",
+"When the boots themselves are not drawn yet, the legs are missing too.": "如果靴子本身还没有显示，腿部也会消失。",
+"Load the changed save twice without closing the game.": "不关闭游戏，将修改后的存档读取两次。",
+"If it stays, wear fewer special pieces at once.": "如果仍然如此，请同时少穿一些特殊部件。"
 }

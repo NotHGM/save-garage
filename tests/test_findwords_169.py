@@ -21,6 +21,7 @@ WANT = {
         'how do i move a car to another garage': 'Your garages', 'how to import npc': 'Add a character (Kerosene)',
         'add a character': 'Add a character (Kerosene)', 'eye color': 'Eye colour', 'safe maximum': 'Bank account',
         'insufficient funds': 'Bank account', 'hair codes': 'Custom hash', 'bigger wheels': 'Car Editor Studio',
+        'invisible legs': 'Legs are invisible with high boots', 'legs disappear with boots': 'Legs are invisible with high boots',   # sippin0nduty, Discord, 30 Dec 2026
         'monster truck wheels': 'Car Editor Studio', 'huge tires': 'Car Editor Studio', 'put monster truck tyres on a car': 'Car Editor Studio',   # noskiii0400, nmhusker
        
         'chains': 'Clothing & style', 'eyelashes': 'Barber', 'unlock whole map': 'Map', 'car code': 'Import a shared car',

@@ -13662,5 +13662,18 @@
 "Pick each of this helicopter’s own parts by itself. We haven’t tried it in the game ourselves. Keep a copy of your save.": "Bu helikopterin kendi parçalarını tek tek seçin. Bunu oyunda kendimiz denemedik. Kaydınızın bir kopyasını saklayın.",
 "Pick None here and save again.": "Burada “Yok” seçeneğini seçin ve yeniden kaydedin.",
 "One player has it on an Xbox and says it works fine.": "Bir oyuncu bunu Xbox'ta kullanıyor ve sorunsuz çalıştığını söylüyor.",
-"On a PS5, a player had three red looks turn normal again without them.": "Bir PS5’te bir oyuncunun kızarmış üç görünümü onlar olmadan yeniden normale döndü."
+"On a PS5, a player had three red looks turn normal again without them.": "Bir PS5’te bir oyuncunun kızarmış üç görünümü onlar olmadan yeniden normale döndü.",
+"Left one only": "Yalnızca sol",
+"Right one only": "Yalnızca sağ",
+"Undone": "Önü açık",
+"Done up": "Önü kapalı",
+"Half open": "Yarı açık",
+"Without a belt": "Kemersiz",
+"Without socks": "Çorapsız",
+"Cap worn backwards": "Şapka ters takılı",
+"Legs are invisible with high boots": "Uzun çizmelerle bacaklar görünmüyor",
+"The game hides the skin under high boots.": "Oyun, uzun çizmelerin altındaki teni gizler.",
+"When the boots themselves are not drawn yet, the legs are missing too.": "Çizmelerin kendisi henüz çizilmediyse bacaklar da görünmez.",
+"Load the changed save twice without closing the game.": "Değiştirilmiş kaydı oyunu kapatmadan iki kez yükleyin.",
+"If it stays, wear fewer special pieces at once.": "Böyle kalırsa aynı anda daha az özel parça giyin."
 }
