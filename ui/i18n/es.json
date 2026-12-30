@@ -13487,7 +13487,6 @@
 "Velocity is busy, checking again in {0} s": "Velocity está ocupado, se vuelve a comprobar en {0} s",
 "{0} places ticked from your save ({1} new).": "{0} lugares marcados desde tu partida ({1} nuevos).",
 "Your save has none of the places this can read yet.": "Tu partida aún no tiene ninguno de los lugares que esto puede leer.",
-"Hoops, gold doubloons, stunt jumps, the bridge and knife flights and the Kitty Litter labs can be read so far.": "Por ahora se pueden leer canastas, doblones de oro, saltos acrobáticos, los vuelos bajo puentes y en cuchilla y los laboratorios de Kitty Litter.",
 "Kitty Litter labs": "Laboratorios de Kitty Litter",
 "All of them are destroyed.": "Todos están destruidos.",
 "{0} of {1} destroyed.": "{0} de {1} destruidos.",
@@ -13620,5 +13619,11 @@
 "Put the look on again with Update this look and keep the box Leave out the skin marks ticked: these marks turned the skin red.": "Vuelve a poner el aspecto con «Actualizar este aspecto» y deja marcada la casilla «Dejar fuera las marcas de la piel»: esas marcas ponían la piel roja.",
 "If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "Si sigue roja, marca la opción de conservar la piel de Jason (o la de Lucia).",
 "On Xbox it held for two players, for one of them against bullets but not against explosions.": "En Xbox aguantó a dos jugadores, a uno de ellos contra las balas pero no contra las explosiones.",
-"For two others on Xbox the game set the vest back to 150.": "A otros dos en Xbox, el juego les devolvió el chaleco a 150."
+"For two others on Xbox the game set the vest back to 150.": "A otros dos en Xbox, el juego les devolvió el chaleco a 150.",
+"Collectible": "Coleccionable",
+"Things to find on the map": "Cosas por encontrar en el mapa",
+"Your save knows which ones you have.": "Tu partida sabe cuáles tienes.",
+"The button opens the map with only the ones still left.": "El botón abre el mapa solo con los que te faltan.",
+"Show what’s left": "Mostrar lo que falta",
+"Most collectibles, the WAiNK places, hoops, stunt jumps, the bridge and knife flights and the Kitty Litter labs can be read.": "Se pueden leer la mayoría de los coleccionables, los lugares de WAiNK, las canastas, los saltos acrobáticos, los vuelos bajo puentes y en cuchilla y los laboratorios de Kitty Litter."
 }

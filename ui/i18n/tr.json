@@ -13487,7 +13487,6 @@
 "Velocity is busy, checking again in {0} s": "Velocity meşgul, {0} sn sonra tekrar bakılacak",
 "{0} places ticked from your save ({1} new).": "Kaydınızdan {0} yer işaretlendi ({1} yeni).",
 "Your save has none of the places this can read yet.": "Kaydınızda henüz bunun okuyabildiği yerlerden hiçbiri yok.",
-"Hoops, gold doubloons, stunt jumps, the bridge and knife flights and the Kitty Litter labs can be read so far.": "Şimdilik potalar, altın dublonlar, akrobatik atlayışlar, köprü altı ve bıçak uçuşları ile Kitty Litter laboratuvarları okunabiliyor.",
 "Kitty Litter labs": "Kitty Litter laboratuvarları",
 "All of them are destroyed.": "Hepsi yok edildi.",
 "{0} of {1} destroyed.": "{0} / {1} yok edildi.",
@@ -13620,5 +13619,11 @@
 "Put the look on again with Update this look and keep the box Leave out the skin marks ticked: these marks turned the skin red.": "Görünümü “Bu görünümü güncelle” düğmesiyle yeniden uygulayın ve “Cilt izlerini dışarıda bırak” seçeneğini işaretli bırakın: cildi kızartan bu izlerdi.",
 "If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "Cilt hâlâ kırmızıysa Jason’ın (veya Lucia’nın) kendi cildini koruyan seçeneği işaretleyin.",
 "On Xbox it held for two players, for one of them against bullets but not against explosions.": "Xbox’ta iki oyuncuda dayandı, birinde mermilere karşı işe yaradı ama patlamalara karşı yaramadı.",
-"For two others on Xbox the game set the vest back to 150.": "Xbox’taki diğer iki oyuncuda oyun yeleği yeniden 150 yaptı."
+"For two others on Xbox the game set the vest back to 150.": "Xbox’taki diğer iki oyuncuda oyun yeleği yeniden 150 yaptı.",
+"Collectible": "Koleksiyon öğesi",
+"Things to find on the map": "Haritada bulunacak şeyler",
+"Your save knows which ones you have.": "Kaydınız hangilerini bulduğunuzu biliyor.",
+"The button opens the map with only the ones still left.": "Düğme, haritayı yalnızca kalanlarla açar.",
+"Show what’s left": "Kalanları göster",
+"Most collectibles, the WAiNK places, hoops, stunt jumps, the bridge and knife flights and the Kitty Litter labs can be read.": "Koleksiyon öğelerinin çoğu, WAiNK yerleri, potalar, akrobatik atlayışlar, köprü altı ve bıçak uçuşları ile Kitty Litter laboratuvarları okunabilir."
 }

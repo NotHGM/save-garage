@@ -13487,7 +13487,6 @@
 "Velocity is busy, checking again in {0} s": "Velocity jest zajęte, ponowne sprawdzenie za {0} s",
 "{0} places ticked from your save ({1} new).": "Zaznaczono {0} miejsc z zapisu ({1} nowych).",
 "Your save has none of the places this can read yet.": "Twój zapis nie ma jeszcze żadnego z miejsc, które da się odczytać.",
-"Hoops, gold doubloons, stunt jumps, the bridge and knife flights and the Kitty Litter labs can be read so far.": "Na razie da się odczytać kosze, złote dublony, skoki kaskaderskie, loty pod mostami i na nożu oraz laboratoria Kitty Litter.",
 "Kitty Litter labs": "Laboratoria Kitty Litter",
 "All of them are destroyed.": "Wszystkie są zniszczone.",
 "{0} of {1} destroyed.": "Zniszczone: {0} z {1}.",
@@ -13620,5 +13619,11 @@
 "Put the look on again with Update this look and keep the box Leave out the skin marks ticked: these marks turned the skin red.": "Nałóż wygląd ponownie przyciskiem „Zaktualizuj ten wygląd” i zostaw zaznaczone pole „Pomiń ślady na skórze”: to te znaki zabarwiły skórę na czerwono.",
 "If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "Jeśli nadal jest czerwona, zaznacz pole, które zachowuje skórę Jasona (lub Lucii).",
 "On Xbox it held for two players, for one of them against bullets but not against explosions.": "Na Xboxie działała u dwóch graczy, u jednego z nich przeciw kulom, ale nie przeciw wybuchom.",
-"For two others on Xbox the game set the vest back to 150.": "U dwóch innych na Xboxie gra przywróciła kamizelce 150."
+"For two others on Xbox the game set the vest back to 150.": "U dwóch innych na Xboxie gra przywróciła kamizelce 150.",
+"Collectible": "Znajdźka",
+"Things to find on the map": "Rzeczy do znalezienia na mapie",
+"Your save knows which ones you have.": "Twój zapis wie, które już masz.",
+"The button opens the map with only the ones still left.": "Przycisk otwiera mapę tylko z tymi, których brakuje.",
+"Show what’s left": "Pokaż, czego brakuje",
+"Most collectibles, the WAiNK places, hoops, stunt jumps, the bridge and knife flights and the Kitty Litter labs can be read.": "Da się odczytać większość znajdziek, miejsca WAiNK, kosze, skoki kaskaderskie, loty pod mostami i na nożu oraz laboratoria Kitty Litter."
 }

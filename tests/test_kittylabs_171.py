@@ -74,7 +74,7 @@ class Labs(unittest.TestCase):
 
     def test_the_page(self):
         js = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
-        self.assertIn('(kittyLabs(s) + houseRepairs(s) + leftToPlay(s))', js)
+        self.assertIn('kittyLabs(s) + houseRepairs(s) + leftToPlay(s))', js)
         self.assertIn("if (a === 'map-place')", js)
         self.assertIn("cat.track === 'labs' ? labs", js)
 

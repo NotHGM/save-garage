@@ -13487,7 +13487,6 @@
 "Velocity is busy, checking again in {0} s": "A Velocity foglalt, újraellenőrzés {0} másodperc múlva",
 "{0} places ticked from your save ({1} new).": "{0} hely bejelölve a mentésed alapján ({1} új).",
 "Your save has none of the places this can read yet.": "A mentésedben még egyetlen olyan hely sincs, amelyet ez be tud olvasni.",
-"Hoops, gold doubloons, stunt jumps, the bridge and knife flights and the Kitty Litter labs can be read so far.": "Jelenleg a kosárpalánkok, az arany dublonok, az ugratások, a híd alatti és késélrepülések, valamint a Kitty Litter-laborok olvashatók be.",
 "Kitty Litter labs": "Kitty Litter-laborok",
 "All of them are destroyed.": "Mindegyiket elpusztítottad.",
 "{0} of {1} destroyed.": "{0} / {1} elpusztítva.",
@@ -13620,5 +13619,11 @@
 "Put the look on again with Update this look and keep the box Leave out the skin marks ticked: these marks turned the skin red.": "Tedd fel újra a külsőt a(z) „Megjelenés frissítése” gombbal, és hagyd bejelölve ezt: „Bőrnyomok kihagyása”. Ezek a nyomok festették vörösre a bőrt.",
 "If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "Ha még mindig vörös, jelöld be, hogy Jason (vagy Lucia) saját bőre maradjon.",
 "On Xbox it held for two players, for one of them against bullets but not against explosions.": "Xboxon két játékosnál kitartott, az egyiknél a golyók ellen igen, a robbanások ellen nem.",
-"For two others on Xbox the game set the vest back to 150.": "Két másik játékosnál Xboxon a játék visszaállította a mellényt 150-re."
+"For two others on Xbox the game set the vest back to 150.": "Két másik játékosnál Xboxon a játék visszaállította a mellényt 150-re.",
+"Collectible": "Gyűjthető tárgy",
+"Things to find on the map": "Megtalálható dolgok a térképen",
+"Your save knows which ones you have.": "A mentésed tudja, melyek vannak meg.",
+"The button opens the map with only the ones still left.": "A gomb úgy nyitja meg a térképet, hogy csak a hiányzók látszanak rajta.",
+"Show what’s left": "A hiányzók mutatása",
+"Most collectibles, the WAiNK places, hoops, stunt jumps, the bridge and knife flights and the Kitty Litter labs can be read.": "A legtöbb gyűjthető tárgy, a WAiNK-helyek, a kosárpalánkok, az ugratások, a híd alatti és késélrepülések, valamint a Kitty Litter-laborok beolvashatók."
 }

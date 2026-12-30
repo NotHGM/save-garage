@@ -13487,7 +13487,6 @@
 "Velocity is busy, checking again in {0} s": "Velocity занят, проверим снова через {0} с",
 "{0} places ticked from your save ({1} new).": "Отмечено мест из сохранения: {0} (новых: {1}).",
 "Your save has none of the places this can read yet.": "В сохранении пока нет ни одного места, которое можно прочитать.",
-"Hoops, gold doubloons, stunt jumps, the bridge and knife flights and the Kitty Litter labs can be read so far.": "Пока читаются кольца, золотые дублоны, трюковые прыжки, полёты под мостами и ножом и лаборатории Kitty Litter.",
 "Kitty Litter labs": "Лаборатории Kitty Litter",
 "All of them are destroyed.": "Все уничтожены.",
 "{0} of {1} destroyed.": "Уничтожено: {0} из {1}.",
@@ -13620,5 +13619,11 @@
 "Put the look on again with Update this look and keep the box Leave out the skin marks ticked: these marks turned the skin red.": "Поставь образ ещё раз кнопкой «Обновить этот образ» и не снимай галочку «Убрать отметины на коже»: кожа покраснела из-за этих отметин.",
 "If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "Если кожа всё ещё красная, включи сохранение кожи Jason (или Lucia).",
 "On Xbox it held for two players, for one of them against bullets but not against explosions.": "На Xbox жилет выдержал у двух игроков, у одного из них против пуль, но не против взрывов.",
-"For two others on Xbox the game set the vest back to 150.": "У двух других на Xbox игра вернула жилету 150."
+"For two others on Xbox the game set the vest back to 150.": "У двух других на Xbox игра вернула жилету 150.",
+"Collectible": "Коллекционный предмет",
+"Things to find on the map": "Что найти на карте",
+"Your save knows which ones you have.": "Сохранение знает, что у тебя уже есть.",
+"The button opens the map with only the ones still left.": "Кнопка открывает карту только с тем, что осталось.",
+"Show what’s left": "Показать, что осталось",
+"Most collectibles, the WAiNK places, hoops, stunt jumps, the bridge and knife flights and the Kitty Litter labs can be read.": "Можно прочитать большинство коллекционных предметов, места WAiNK, кольца, трюковые прыжки, полёты под мостами и ножом и лаборатории Kitty Litter."
 }

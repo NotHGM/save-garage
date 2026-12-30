@@ -31424,7 +31424,7 @@
         ${cp3Fold('compMore', S.keep.compMore, 'Every option, part by part', 'The same edits in finer steps, and extras',
           `<p class="note">The same edits in finer steps, plus extras the checklist doesn’t count: map discoveries, gym memberships, convenience-store robberies, single challenge categories, and the experiments.</p>${stuntGroups(s)}${compParts(s)}`,
           !!(d.discovery || d.gyms || d.robberies?.lines?.includes('convenience') || (d.challenges && d.challenges.categories !== 'all') || S.stuntPick[s.file]?.size))}
-        ${cp3Fold('compLeft', S.keep.compLeft, 'What’s left to play in the game', '', (kittyLabs(s) + houseRepairs(s) + leftToPlay(s)) || '<p class="note">Not available for this save.</p>')}
+        ${cp3Fold('compLeft', S.keep.compLeft, 'What’s left to play in the game', '', (leftOnMap(s) + kittyLabs(s) + houseRepairs(s) + leftToPlay(s)) || '<p class="note">Not available for this save.</p>')}
         ${cp3Fold('compExport', S.keep.compExport, 'Export progress', 'For map and checklist trackers', progressExportPart())}
         </div></section>`;
   }
@@ -32083,11 +32083,46 @@
       ${warn}${left.length ? `<table class="raw"><thead><tr><th>Still to destroy</th><th><span class="vh">Show on the map</span></th></tr></thead><tbody>${left.map(x => `<tr><td data-no-i18n>${esc(x.name)}</td>
         <td><button type="button" class="btn small" data-act="map-place" data-place="${esc(x.place)}">${ic('pin')}<span>Show on the map</span></button></td></tr>`).join('')}</tbody></table>` : ''}</div>`;
   }
+  // 1.71.0 (PedroFMBranco, GitHub #950): the things on the map the save can tell one by one (engine/foundspots.py), and a
+  // button that opens the map with only the ones still left. The names are the map's own
+  const LEFT_CATS = [['flamingos', 'Cocaine Flamingos'], ['doubloons', 'Doubloons'], ['meteorites', 'Meteorites'], ['street-art', 'Geographies of Trash'], ['watches', 'Luxury Watches'],
+    ['style-magazines', 'Style Magazines'], ['tattoo-magazines', 'Tattoo Magazines'], ['landmarks', 'Landmarks'], ['curiosities', 'Curiosities'], ['sculptures', 'Sculptures'],
+    ['billboards', 'Peewees Billboards'], ['no-flusher', 'No Flusher Tags'], ['murals', '1010 Murals'], ['underwater', 'Underwater Discoveries'],
+    ['kenton', "Kenton's Treasures"], ['playlists', 'Unique Playlists'], ['wyman', "Wyman's Cars"]];
+  function leftOnMap(s) {
+    const C = S.comp[s.file], F = C.foundSpots, D = C.collectibles?.other?.goldDoubloons;
+    if (!F?.cats) return '';
+    const cats = {...F.cats, ...(D ? {doubloons: [D.found, D.entries]} : {})};
+    const rows = LEFT_CATS.filter(([id]) => cats[id]?.[1]).map(([id, name]) => {
+      const [n, of] = cats[id];
+      return `<tr><td data-no-i18n>${esc(name)}</td><td data-no-i18n>${nf.format(n)} / ${nf.format(of)}</td>
+        <td>${n < of ? `<button type="button" class="btn small" data-act="map-left" data-cat="${id}" aria-label="${esc(`${T('Show what’s left')}: ${name}`)}">${ic('pin')}<span>Show what’s left</span></button>` : '<span>Done</span>'}</td></tr>`;
+    });
+    return `<div class="group" id="left-on-map"><div class="section-head"><h3>Things to find on the map</h3><p>Your save knows which ones you have. The button opens the map with only the ones still left.</p></div>
+      <table class="raw"><thead><tr><th>Collectible</th><th>Found</th><th><span class="vh">Show what’s left</span></th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+  }
+  // the buttons are far down a long page, and tpReveal leaves a page alone that is scrolled past the map
+  function toMap() {
+    S.tab = 'teleport'; S.tpReveal = false; S.mainKey = '';
+    renderMain();
+    requestAnimationFrame(() => {
+      const h = $('[data-tpm-host]'), nav = $('[data-edit-nav]');
+      if (h) window.scrollBy({top: h.getBoundingClientRect().top - (nav ? nav.offsetHeight : 0) - 12, behavior: 'auto'});
+    });
+  }
   // the Teleport tab with one of its places picked; the map may still have to load (S.tpGoto, taken once it is there)
   function mapPlace(id) {
-    S.tpGoto = id; S.tab = 'teleport'; S.tpReveal = true; S.mainKey = '';
-    renderMain();
+    S.tpGoto = id; toMap();
     if (S.tpMap?.select) { S.tpGoto = null; requestAnimationFrame(() => S.tpMap?.select?.(id)); }
+  }
+  // the same with only what this save has left of one category on it
+  function mapLeft(cat) {
+    S.tpLeft = {cat, file: S.slot}; toMap();
+    if (S.tpMap?.showLeft) mapLeftNow();
+  }
+  async function mapLeftNow() {
+    const {cat, file} = S.tpLeft; S.tpLeft = null;
+    try { await S.tpMap.showLeft(cat, await mpReadFound(file, S.tpMap.places)); } catch (e) { console.warn('Map: what is left', e); }
   }
   function leftToPlay(s) {
     const C = S.comp[s.file], t = C.tasks, g = C.gangs;
@@ -32596,6 +32631,7 @@
         S.tpMap = await made;
         S.tpMap.spotsFor = s0?.file;
         if (S.tpGoto) { const id = S.tpGoto; S.tpGoto = null; S.tpMap.select(id); }      // 1.71.0: Show on the map
+        if (S.tpLeft) mapLeftNow();
       } catch (e) {
         console.error('Teleport map', e); S.tpMap?.el?.remove(); S.tpMap = null; S.tpMapFailed = true;
       }
@@ -32725,8 +32761,8 @@
   // by jeanropke) in Save Garage's format (ui/map/places.json, and places-vehicles.json loaded only when a vehicle spawn
   // layer is shown; written by tools/gen_places.py). The map has the filters, the search and a card for the place picked
   // with Teleport here, which sets the marker there (the same draft as a click on the map: {marker: {x, y, level}}).
-  // Where the save knows a place is done and the place's GTAVIMap key carries the very hash the save uses (hoops, gold
-  // doubloons, under-the-bridge and knife flights; tools/gen_places.py TRACK), Read found from my save ticks it, from the
+  // Where the save knows a place is done and it is known which one (hoops, gold doubloons, flamingos, meteorites, WAiNK
+  // places, under-the-bridge and knife flights and more; tools/gen_places.py TRACK), Read found from my save ticks it, from the
   // Completion data (GET /api/completion). S.mp: {on (Set of category ids, null until the map's first choice)}.
   const MP_KEY = 'save-garage-map-places-157';          // 1.57.0: a new key, so the map starts calm (nothing shown)
   const MP_SOURCE = 'https://jeanropke.github.io/GTAVIMap/';
@@ -32740,11 +32776,12 @@
     const dbl = new Set(C.collectibles?.other?.goldDoubloons?.foundNumbers || []);
     const stunts = new Set((C.stunts?.groups || []).flatMap(g => g.doneKeys || []));   // the flights and (1.58.0) the stunt jumps
     const labs = new Set((C.kittyLabs?.labs || []).filter(x => x.done).map(x => x.id));       // 1.71.0 (engine/kittylabs.py)
-    const known = {labs: !!C.kittyLabs?.labs, hoops: !!C.hoops?.hoops, doubloons: !!C.collectibles?.other?.goldDoubloons?.foundNumbers, stunts: !!C.stunts?.groups?.find(g => g.id === 'bridges')?.doneKeys};
+    const spots = new Set(C.foundSpots?.keys || []);                                          // 1.71.0 (engine/foundspots.py)
+    const known = {spots: !!C.foundSpots?.keys, labs: !!C.kittyLabs?.labs, hoops: !!C.hoops?.hoops, doubloons: !!C.collectibles?.other?.goldDoubloons?.foundNumbers, stunts: !!C.stunts?.groups?.find(g => g.id === 'bridges')?.doneKeys};
     for (const cat of D.cats) {
       if (!cat.track || !known[cat.track]) continue;
-      const P = D.pts[cat.id], set = new Set(), has = cat.track === 'hoops' ? hoops : cat.track === 'doubloons' ? dbl : cat.track === 'labs' ? labs : stunts;
-      for (const [i, k] of Object.entries(P.k || {})) if (has.has(k)) set.add(+i);
+      const P = D.pts[cat.id], set = new Set(), has = cat.track === 'hoops' ? hoops : cat.track === 'doubloons' ? dbl : cat.track === 'labs' ? labs : cat.track === 'spots' ? spots : stunts;
+      for (const [i, k] of Object.entries(P.k || {})) if (has === spots ? k.split(' ').every(x => spots.has(x)) : has.has(k)) set.add(+i);
       out.set(cat.id, set);
     }
     return out;
@@ -35067,6 +35104,7 @@
     ['Gym memberships', [W_EDIT, W_COMP], 'gym', {tab: 'completion', find: 'Gym memberships'}],
     ['Robberies', [W_EDIT, W_COMP], 'robbery heist', {tab: 'completion', find: 'Robberies'}],
     ['Activities', [W_EDIT, W_COMP], 'races shooting range drone golds medals hit n run', {tab: 'completion', find: 'Activities'}],
+    ['Things to find on the map', [W_EDIT, W_COMP], "collectibles left missing not found yet where flamingos cocaine flamingo playlists posters meteorites street art magazines watches safes shells scans locations last ones", {tab: 'completion', find: 'Things to find on the map'}],
     ['Kitty Litter labs', [W_EDIT, W_COMP], 'kitty litter synthetics lab labs missing left map tyrone spin on this mission not starting', {tab: 'completion', find: 'Kitty Litter labs'}],
     ['Shooting range rewards', [W_EDIT, W_COMP], 'gold camo gold plating gold gun skin gold design range rewards medals tmr pocketblast nightmare', {tab: 'completion', find: 'Shooting range rewards'}],
     ['Race trials', [W_EDIT, W_COMP], 'race trials time trial drag strip hill climb bmx downhill medal gold silver bronze best time score', {tab: 'completion', find: 'Trials one at a time'}],
@@ -37348,6 +37386,7 @@
       return;
     }
     if (a === 'map-place') { mapPlace(b.dataset.place); return; }
+    if (a === 'map-left') { mapLeft(b.dataset.cat); return; }
     if (a === 'comp-exp-goto') { const x = $('#comp-exp'); x?.scrollIntoView({block: 'center', behavior: motionOK() ? 'smooth' : 'auto'}); x?.focus({preventScroll: true}); return; }
     // GitHub #253: waiting in GarlicSaves' queue, on or off, and how long (saved in data/config.json as queueWait)
     if (a === 'queue-wait' || a === 'queue-cap') {

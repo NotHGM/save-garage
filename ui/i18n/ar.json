@@ -13487,7 +13487,6 @@
 "Velocity is busy, checking again in {0} s": "Velocity مشغولة، سيُعاد التحقق بعد {0} ث",
 "{0} places ticked from your save ({1} new).": "عُلّم {0} مكانًا من حفظك ({1} جديدة).",
 "Your save has none of the places this can read yet.": "لا يحتوي حفظك على أي من الأماكن التي يمكن قراءتها حتى الآن.",
-"Hoops, gold doubloons, stunt jumps, the bridge and knife flights and the Kitty Litter labs can be read so far.": "يمكن حتى الآن قراءة السلال والدبلونات الذهبية والقفزات الاستعراضية والطيران تحت الجسور وبين المباني ومختبرات Kitty Litter.",
 "Kitty Litter labs": "مختبرات Kitty Litter",
 "All of them are destroyed.": "دُمّرت كلها.",
 "{0} of {1} destroyed.": "دُمّر {0} من {1}.",
@@ -13620,5 +13619,11 @@
 "Put the look on again with Update this look and keep the box Leave out the skin marks ticked: these marks turned the skin red.": "ضع المظهر من جديد بزر «تحديث هذا المظهر» واترك «استبعاد علامات البشرة» مفعّلًا: هذه العلامات هي التي جعلت البشرة حمراء.",
 "If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "إذا بقيت حمراء، ففعّل خيار الاحتفاظ ببشرة Jason (أو Lucia).",
 "On Xbox it held for two players, for one of them against bullets but not against explosions.": "على Xbox صمدت السترة لدى لاعبَين، ولدى أحدهما ضد الرصاص لكن ليس ضد الانفجارات.",
-"For two others on Xbox the game set the vest back to 150.": "ولدى لاعبَين آخرَين على Xbox أعادت اللعبة السترة إلى 150."
+"For two others on Xbox the game set the vest back to 150.": "ولدى لاعبَين آخرَين على Xbox أعادت اللعبة السترة إلى 150.",
+"Collectible": "مقتنى",
+"Things to find on the map": "أشياء يمكن العثور عليها على الخريطة",
+"Your save knows which ones you have.": "ملف الحفظ يعرف ما الذي وجدته.",
+"The button opens the map with only the ones still left.": "يفتح الزر الخريطة وعليها ما تبقى فقط.",
+"Show what’s left": "عرض ما تبقى",
+"Most collectibles, the WAiNK places, hoops, stunt jumps, the bridge and knife flights and the Kitty Litter labs can be read.": "يمكن قراءة معظم المقتنيات وأماكن WAiNK والسلال والقفزات الاستعراضية والطيران تحت الجسور وبين المباني ومختبرات Kitty Litter."
 }

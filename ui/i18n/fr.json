@@ -13487,7 +13487,6 @@
 "Velocity is busy, checking again in {0} s": "Velocity est occupé, nouvelle vérification dans {0} s",
 "{0} places ticked from your save ({1} new).": "{0} lieux cochés depuis ta sauvegarde ({1} nouveaux).",
 "Your save has none of the places this can read yet.": "Ta sauvegarde n’a encore aucun des lieux que ceci peut lire.",
-"Hoops, gold doubloons, stunt jumps, the bridge and knife flights and the Kitty Litter labs can be read so far.": "Pour l’instant, les paniers, les doublons d’or, les sauts acrobatiques, les vols sous les ponts et sur la tranche et les labos de Kitty Litter peuvent être lus.",
 "Kitty Litter labs": "Labos de Kitty Litter",
 "All of them are destroyed.": "Ils sont tous détruits.",
 "{0} of {1} destroyed.": "{0} sur {1} détruits.",
@@ -13620,5 +13619,11 @@
 "Put the look on again with Update this look and keep the box Leave out the skin marks ticked: these marks turned the skin red.": "Remets l’apparence avec « Mettre ce look à jour » et laisse la case « Laisser de côté les marques de peau » cochée : ce sont ces marques qui rendaient la peau rouge.",
 "If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "Si elle est encore rouge, coche l’option qui garde la peau de Jason (ou de Lucia).",
 "On Xbox it held for two players, for one of them against bullets but not against explosions.": "Sur Xbox, il a tenu chez deux joueurs, chez l’un d’eux contre les balles mais pas contre les explosions.",
-"For two others on Xbox the game set the vest back to 150.": "Chez deux autres sur Xbox, le jeu a remis le gilet à 150."
+"For two others on Xbox the game set the vest back to 150.": "Chez deux autres sur Xbox, le jeu a remis le gilet à 150.",
+"Collectible": "Objet à collectionner",
+"Things to find on the map": "Choses à trouver sur la carte",
+"Your save knows which ones you have.": "Ta sauvegarde sait lesquels tu as.",
+"The button opens the map with only the ones still left.": "Le bouton ouvre la carte avec seulement ceux qui restent.",
+"Show what’s left": "Afficher ce qui reste",
+"Most collectibles, the WAiNK places, hoops, stunt jumps, the bridge and knife flights and the Kitty Litter labs can be read.": "La plupart des objets à collectionner, les lieux WAiNK, les paniers, les sauts acrobatiques, les vols sous les ponts et sur la tranche et les labos de Kitty Litter peuvent être lus."
 }

@@ -13487,7 +13487,6 @@
 "Velocity is busy, checking again in {0} s": "Velocity đang bận, kiểm tra lại sau {0} giây",
 "{0} places ticked from your save ({1} new).": "Đã đánh dấu {0} địa điểm từ tệp lưu của bạn ({1} mới).",
 "Your save has none of the places this can read yet.": "Tệp lưu của bạn chưa có địa điểm nào mà mục này đọc được.",
-"Hoops, gold doubloons, stunt jumps, the bridge and knife flights and the Kitty Litter labs can be read so far.": "Hiện có thể đọc vòng bóng rổ, đồng doubloon vàng, các cú nhảy đóng thế, các chuyến bay dưới cầu và bay nghiêng, cùng các phòng thí nghiệm Kitty Litter.",
 "Kitty Litter labs": "Phòng thí nghiệm Kitty Litter",
 "All of them are destroyed.": "Tất cả đã bị phá hủy.",
 "{0} of {1} destroyed.": "Đã phá hủy {0} trên {1}.",
@@ -13620,5 +13619,11 @@
 "Put the look on again with Update this look and keep the box Leave out the skin marks ticked: these marks turned the skin red.": "Hãy áp dụng lại ngoại hình bằng nút “Cập nhật ngoại hình này” và để nguyên dấu chọn ở “Bỏ các vết trên da”: chính các dấu này làm da bị đỏ.",
 "If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "Nếu da vẫn đỏ, hãy đánh dấu mục giữ làn da của Jason (hoặc Lucia).",
 "On Xbox it held for two players, for one of them against bullets but not against explosions.": "Trên Xbox, áo trụ được với hai người chơi, trong đó một người chống được đạn nhưng không chống được vụ nổ.",
-"For two others on Xbox the game set the vest back to 150.": "Với hai người khác trên Xbox, game đưa áo về lại 150."
+"For two others on Xbox the game set the vest back to 150.": "Với hai người khác trên Xbox, game đưa áo về lại 150.",
+"Collectible": "Đồ sưu tầm",
+"Things to find on the map": "Những thứ cần tìm trên bản đồ",
+"Your save knows which ones you have.": "Bản lưu của bạn biết bạn đã có những gì.",
+"The button opens the map with only the ones still left.": "Nút này mở bản đồ chỉ với những thứ còn lại.",
+"Show what’s left": "Hiện những thứ còn lại",
+"Most collectibles, the WAiNK places, hoops, stunt jumps, the bridge and knife flights and the Kitty Litter labs can be read.": "Có thể đọc được phần lớn đồ sưu tầm, các địa điểm WAiNK, vòng bóng rổ, các cú nhảy đóng thế, các chuyến bay dưới cầu và bay nghiêng, cùng các phòng thí nghiệm Kitty Litter."
 }

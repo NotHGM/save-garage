@@ -13487,7 +13487,6 @@
 "Velocity is busy, checking again in {0} s": "Velocity is bezet, over {0} s wordt opnieuw gekeken",
 "{0} places ticked from your save ({1} new).": "{0} plekken afgevinkt uit je savegame ({1} nieuw).",
 "Your save has none of the places this can read yet.": "Je savegame heeft nog geen van de plekken die dit kan lezen.",
-"Hoops, gold doubloons, stunt jumps, the bridge and knife flights and the Kitty Litter labs can be read so far.": "Basketbalringen, gouden dubloenen, stuntsprongen, de brug- en mesvluchten en de Kitty Litter-labs zijn tot nu toe te lezen.",
 "Kitty Litter labs": "Kitty Litter-labs",
 "All of them are destroyed.": "Ze zijn allemaal vernietigd.",
 "{0} of {1} destroyed.": "{0} van {1} vernietigd.",
@@ -13620,5 +13619,11 @@
 "Put the look on again with Update this look and keep the box Leave out the skin marks ticked: these marks turned the skin red.": "Zet de look er opnieuw op met ‘Deze look bijwerken’ en laat ‘Huidvlekken weglaten’ aangevinkt: door die vlekken werd de huid rood.",
 "If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "Is de huid nog steeds rood, vink dan aan dat Jasons (of Lucia’s) eigen huid blijft.",
 "On Xbox it held for two players, for one of them against bullets but not against explosions.": "Op Xbox hield het bij twee spelers stand, bij een van hen tegen kogels maar niet tegen explosies.",
-"For two others on Xbox the game set the vest back to 150.": "Bij twee anderen op Xbox zette het spel het vest terug op 150."
+"For two others on Xbox the game set the vest back to 150.": "Bij twee anderen op Xbox zette het spel het vest terug op 150.",
+"Collectible": "Verzamelobject",
+"Things to find on the map": "Dingen om te vinden op de kaart",
+"Your save knows which ones you have.": "Je save weet welke je hebt.",
+"The button opens the map with only the ones still left.": "De knop opent de kaart met alleen wat er nog over is.",
+"Show what’s left": "Toon wat er over is",
+"Most collectibles, the WAiNK places, hoops, stunt jumps, the bridge and knife flights and the Kitty Litter labs can be read.": "De meeste verzamelobjecten, de WAiNK-plekken, basketbalringen, stuntsprongen, de brug- en mesvluchten en de Kitty Litter-labs kunnen worden gelezen."
 }

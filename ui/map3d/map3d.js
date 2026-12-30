@@ -1017,7 +1017,7 @@ export async function createMap3d(host, opts = {}) {
         for (const id of ids || []) if (!found.has(id)) { found.add(id); k++; }
         saveFound(); updateStates(); tree(); if (sel !== null) card();
         note.textContent = (ids?.size ? t('{0} places ticked from your save ({1} new).', ids.size, k) : t('Your save has none of the places this can read yet.'))
-          + ' ' + t('Hoops, gold doubloons, stunt jumps, the bridge and knife flights and the Kitty Litter labs can be read so far.');
+          + ' ' + t('Most collectibles, the WAiNK places, hoops, stunt jumps, the bridge and knife flights and the Kitty Litter labs can be read.');
       } catch (err) { note.textContent = t('Your save couldn’t be read.'); console.warn(err); } finally { b.disabled = false; }
       return;
     }
@@ -1181,6 +1181,17 @@ export async function createMap3d(host, opts = {}) {
     setFound(set) { found = new Set(set); saveFound(); updateStates(); tree(); },
     get found() { return new Set(found); },
     select(id) { if (PL.byId.has(id)) choose(PL.byId.get(id), {fly: true}); },
+    // 1.71.0: only what is left of one category. ids: the places the save has found; of the places the save can tell about,
+    // exactly those count as found from now on
+    async showLeft(cat, ids) {
+      const P = B.places.pts[cat];
+      if (!P) return;
+      for (const i of Object.keys(P.k || {})) { const id = String(P.id[i]); if (ids.has(id)) found.add(id); else found.delete(id); }
+      saveFound(); foundMode = 'hide'; store.set('foundMode', foundMode);
+      closeCard(); setLevel('all'); syncUI();
+      await setOn([cat, ...Object.values(EXTRA).filter(x => on.has(x))], t('Showing only {0}.', META_CATS.find(c => c.id === cat)?.name || ''));
+      fly(home());
+    },
     view(kind) {
       if (kind === 'now' && nowP) fly({x: nowP.x, y: nowP.y, dist: 1400});
       else if (kind === 'top') fly({tilt: 0, bearing: 0});

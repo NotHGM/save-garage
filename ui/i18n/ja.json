@@ -13487,7 +13487,6 @@
 "Velocity is busy, checking again in {0} s": "Velocityは混雑しています。{0}秒後にもう一度確認します",
 "{0} places ticked from your save ({1} new).": "セーブから{0}か所にチェックを付けました（新しく{1}か所）。",
 "Your save has none of the places this can read yet.": "このセーブには、今読める場所がまだありません。",
-"Hoops, gold doubloons, stunt jumps, the bridge and knife flights and the Kitty Litter labs can be read so far.": "今読めるのはゴール、金のダブロン、スタントジャンプ、橋くぐりとナイフフライト、Kitty Litterのラボです。",
 "Kitty Litter labs": "Kitty Litterのラボ",
 "All of them are destroyed.": "すべて破壊済みです。",
 "{0} of {1} destroyed.": "{1}か所中{0}か所を破壊済み。",
@@ -13620,5 +13619,11 @@
 "Put the look on again with Update this look and keep the box Leave out the skin marks ticked: these marks turned the skin red.": "「このルックを更新」でこの外見をもう一度適用し、「肌の跡を付けない」はオンのままにしてください。肌が赤くなった原因はこの跡です。",
 "If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "それでも赤い場合は、Jason（または Lucia）自身の肌を残す設定をオンにしてください。",
 "On Xbox it held for two players, for one of them against bullets but not against explosions.": "Xboxでは2人のプレイヤーで効きました。そのうち1人は銃弾には効き、爆発には効きませんでした。",
-"For two others on Xbox the game set the vest back to 150.": "Xboxの別の2人では、ゲームがベストを150に戻しました。"
+"For two others on Xbox the game set the vest back to 150.": "Xboxの別の2人では、ゲームがベストを150に戻しました。",
+"Collectible": "コレクタブル",
+"Things to find on the map": "マップで見つけるもの",
+"Your save knows which ones you have.": "どれを手に入れたかはセーブに記録されています。",
+"The button opens the map with only the ones still left.": "ボタンを押すと、残っているものだけを表示したマップが開きます。",
+"Show what’s left": "残りを表示",
+"Most collectibles, the WAiNK places, hoops, stunt jumps, the bridge and knife flights and the Kitty Litter labs can be read.": "ほとんどのコレクタブル、WAiNKの場所、ゴール、スタントジャンプ、橋くぐりとナイフフライト、Kitty Litterのラボを読み取れます。"
 }

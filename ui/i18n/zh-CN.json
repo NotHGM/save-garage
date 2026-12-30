@@ -13490,7 +13490,6 @@
 "Velocity is busy, checking again in {0} s": "Velocity 正忙，{0} 秒后再次检查",
 "{0} places ticked from your save ({1} new).": "已从你的存档勾选 {0} 个地点（新增 {1} 个）。",
 "Your save has none of the places this can read yet.": "你的存档中还没有可读取的地点。",
-"Hoops, gold doubloons, stunt jumps, the bridge and knife flights and the Kitty Litter labs can be read so far.": "目前可以读取篮筐、金币、特技跳跃、桥下和侧飞特技以及 Kitty Litter 实验室。",
 "Kitty Litter labs": "Kitty Litter 实验室",
 "All of them are destroyed.": "已全部摧毁。",
 "{0} of {1} destroyed.": "已摧毁 {0} / {1}。",
@@ -13623,5 +13622,11 @@
 "Put the look on again with Update this look and keep the box Leave out the skin marks ticked: these marks turned the skin red.": "用“更新这个造型”重新换上这个外观，并保持勾选“去掉皮肤痕迹”：皮肤变红就是这些印记造成的。",
 "If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "如果还是发红，请勾选保留 Jason（或 Lucia）自己皮肤的选项。",
 "On Xbox it held for two players, for one of them against bullets but not against explosions.": "在 Xbox 上，有两名玩家的背心有效，其中一人能挡子弹但挡不住爆炸。",
-"For two others on Xbox the game set the vest back to 150.": "另外两名 Xbox 玩家的背心被游戏改回了 150。"
+"For two others on Xbox the game set the vest back to 150.": "另外两名 Xbox 玩家的背心被游戏改回了 150。",
+"Collectible": "收集品",
+"Things to find on the map": "地图上可以找到的东西",
+"Your save knows which ones you have.": "你的存档知道你已经找到哪些。",
+"The button opens the map with only the ones still left.": "点按钮会打开地图，只显示还没找到的。",
+"Show what’s left": "显示剩下的",
+"Most collectibles, the WAiNK places, hoops, stunt jumps, the bridge and knife flights and the Kitty Litter labs can be read.": "大多数收集品、WAiNK 地点、篮筐、特技跳跃、桥下和侧飞特技以及 Kitty Litter 实验室都可以读取。"
 }
