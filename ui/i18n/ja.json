@@ -12631,5 +12631,7 @@
 "What is a standout?": "スタンドアウト車両とは？",
 "A standout is a special version the game makes of an ordinary car, with its own name, paint, parts and wheels: the Red Hot Hustler is a standout of the ’32 Hustler. Game configurations are the game’s other ready-made versions of a car.": "スタンドアウト車両は、ゲームが通常車をもとに作った特別なバージョンで、専用の名前、塗装、パーツ、ホイールを備えています。たとえばRed Hot Hustlerは’32 Hustlerのスタンドアウト車両です。ゲーム内構成は、ゲームに用意されたその車のほかのバージョンです。",
 "This is what Save Garage can put there. The game may have limits of its own, such as the size of a car, that aren’t known yet.": "これはSave Garageが置ける車の種類です。車のサイズなど、ゲーム側にまだわかっていない制限があるかもしれません。",
-"On one player’s PS5, a pickup moved into this garage was gone after loading. The game may not take large vehicles here.": "あるプレイヤーのPS5では、このガレージに移したピックアップがロード後に消えていました。大型車はここに置けない可能性があります。"
+"On one player’s PS5, a pickup moved into this garage was gone after loading. The game may not take large vehicles here.": "あるプレイヤーのPS5では、このガレージに移したピックアップがロード後に消えていました。大型車はここに置けない可能性があります。",
+"Standout": "スタンドアウト",
+"Game configuration": "ゲーム内構成"
 }

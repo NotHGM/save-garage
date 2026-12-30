@@ -17279,6 +17279,12 @@
   }
   const gaStandout = (X, a) => a.standout && X.standouts.get(a.model + ':' + a.standout);
   const gaFill = (t, ...x) => T(t.replace(/\{(\d)\}/g, (_, d) => x[d]));      // the numbers go in first: a short text is looked up with them
+  // STANDOUTS MARKED: the version a vehicle of the save is (read()'s variant) or a pick's, when it is one of the game's standouts or
+  // configurations, as a tag on the lists of vehicles. Save Garage adds those only to a standard garage (gaStandoutGarage)
+  const GA_SO_WHAT = 'A standout is a special version the game makes of an ordinary car, with its own name, paint, parts and wheels: the Red Hot Hustler is a standout of the ’32 Hustler. Game configurations are the game’s other ready-made versions of a car.';
+  const gaSoOf = (file, v) => (v?.variant?.id && S.garage[file]?.standouts ? gaIndex(S.garage[file]).standouts.get(`${v.model}:${v.variant.id}`) || null : null);
+  const gaSoWord = so => T(so.look ? 'Game configuration' : 'Standout');
+  const gaSoTag = so => (so ? `<span class="ga-flag is-so" title="${esc(`${so.name}. ${T(GA_SO_WHAT)}`)}">${ic('sparkles')}${esc(gaSoWord(so))}</span>` : '');
   const gaStandoutGarage = g => !g.ambient && !g.planned && g.kind === 'garage';
   // a property's name: the game's or Save Garage's where one is known, else null (the page then says Garage or Property)
   function gaPropName(p) {
@@ -18265,7 +18271,7 @@
       return `<button type="button" class="gtr-veh${on ? ' is-on' : ''}${st.dirty ? ' is-dirty' : ''}" data-act="ga-tr-sel" data-guid="${esc(v.guid)}">
         <span class="gtr-vpic">${picOf(v)}</span>
         <span class="gtr-vinfo">
-          <span class="gtr-vtop"><span class="gtr-vname">${esc(v.label)}</span>${st.dirty ? '<span class="gtr-vdot" title="Edited"></span>' : ''}</span>
+          <span class="gtr-vtop"><span class="gtr-vname">${esc(v.label)}</span>${gaSoTag(gaSoOf(s.file, v))}${st.dirty ? '<span class="gtr-vdot" title="Edited"></span>' : ''}</span>
           <span class="gtr-vmeta">
             <span>${esc(whereLbl(v.where))}</span>
             <span>·</span>
@@ -19295,8 +19301,8 @@
             <span class="ga-spot-badge" id="${sid}-n">${esc(`Spot ${o.index + 1}`)}</span>
             ${badge ? `<div class="ga-vcard-badges">${badge}</div>` : ''}</div>
           <div class="ga-vcard-body">
-            <div class="ga-vcard-title">${carName(so ? {label: so.name} : m)}${subLine}${gaM3d(m, so?.config ?? null)}</div>
-            ${rep ? `<div class="ga-repl-banner"><span class="vh">Will be replaced by</span>${ic('arrow-right', true)}${carName((rep.standout || rep.police || rep.policeSpec) ? {label: rep.label} : repM || {label: rep.label || rep.model})}</div>` : ''}
+            <div class="ga-vcard-title">${carName(so ? {label: so.name} : m)}${gaSoTag(so || gaSoOf(s.file, c?.v))}${subLine}${gaM3d(m, so?.config ?? null)}</div>
+            ${rep ? `<div class="ga-repl-banner"><span class="vh">Will be replaced by</span>${ic('arrow-right', true)}${carName((rep.standout || rep.police || rep.policeSpec) ? {label: rep.label} : repM || {label: rep.label || rep.model})}${rep.standout ? gaSoTag(X.standouts.get(`${rep.model}:${rep.standout}`)) : ''}</div>` : ''}
             ${meta}
             ${c?.v ? gaCarActions(s.file, c.v, o, sid) : c?.pick?.shared ? `<div class="ga-car-acts"><button class="btn small quiet" data-act="vsh-undo" data-uid="${esc(c.pick.shared.uid)}">${ic('restore')}Undo</button></div>`
               : c?.out ? `<p class="note ga-swap-note"><span>${esc(T('Takes the place of:'))}</span> <span data-no-i18n>${esc(X.byId.get(c.out.model)?.label || c.out.label || c.out.model)}</span></p><div class="ga-car-acts"><button class="btn small" data-act="ga-remove" data-key="${esc(c.key)}">${ic('restore')}Keep the old car</button>${stAddWrites(c.pick) ? geBtn('a:' + c.key, m?.label || '') : ''}</div>${gaTakesHere(x)}`
@@ -19396,7 +19402,7 @@
               <span class="ga-spot-badge">${gaLooseWhere(v)}</span>
               ${topRight ? `<div class="ga-vcard-badges">${topRight}</div>` : ''}</div>
             <div class="ga-vcard-body">
-              <div class="ga-vcard-title"><span class="nm" id="${lid}-n" data-no-i18n>${esc(m.label || m.name || m.model)}</span>${subLine}${gaM3d(m)}</div>
+              <div class="ga-vcard-title"><span class="nm" id="${lid}-n" data-no-i18n>${esc(m.label || m.name || m.model)}</span>${gaSoTag(gaSoOf(s.file, v))}${subLine}${gaM3d(m)}</div>
               ${metaChips ? `<div class="ga-car-meta">${metaChips}</div>` : ''}${rm ? '' : gaTrackerNote(s.file, v) + ga3TrackerFix(s.file, v)}
               ${warn}${act}${rm ? '' : gaLooseMore(s.file, v, rid, lid)}
             </div>
@@ -22015,7 +22021,7 @@
     const strip = cars.map(c => { const n = c.kind === 'model' ? 0 : stCount(s, c);
       return `<button type="button" class="st-car${c.id === car.id ? ' is-on' : ''}" data-act="st-car" data-car="${esc(c.id)}" title="${esc(`${c.label} · ${c.where}`)}">
         <span class="st-car-pic">${gaPicImg(c.kind === 'add' ? gaPickModel(X.byId.get(c.model), c.a) : X.byId.get(c.model), c.v)}</span>
-        <span class="st-car-t"><span class="st-car-n" data-no-i18n>${esc(c.label)}</span><span class="st-car-s">${esc(c.where)}</span></span>${n ? '<span class="st-car-dot"></span>' : ''}</button>`; }).join('');
+        <span class="st-car-t"><span class="st-car-n" data-no-i18n>${esc(c.label)}</span>${typeof gaSoTag === 'function' ? gaSoTag(gaSoOf(s.file, c.v)) : ''}<span class="st-car-s">${esc(c.where)}</span></span>${n ? '<span class="st-car-dot"></span>' : ''}</button>`; }).join('');
     const cam = (a, label, icon) => `<button type="button" data-act="ge-3d" data-do="${a}" ${loaded && !GE.busy ? '' : 'disabled'} aria-label="${esc(T(label))}" title="${esc(T(label))}">${icon}</button>`;
     const toast = ST.toast && Date.now() - ST.toast.at < 5000 ? `<div class="st-toast" role="status"><span data-no-i18n>${esc(ST.toast.text)}</span>${ST.toast.plain ? '' : `<button type="button" data-act="st-undo">${esc(T('Undo'))}</button>`}</div>` : '';
     // 1.57.1: with Experimental off a car's own parts are greyed out in every section, while the switch is under Car
@@ -24234,7 +24240,7 @@
     const strip = cars.map(c => { const n = c.kind === 'model' ? 0 : stCountHq(s, c);
       return `<button type="button" class="st-car${c.id === car.id ? ' is-on' : ''}" data-act="st-car" data-car="${esc(c.id)}" title="${esc(`${c.label} · ${c.where}`)}">
         <span class="st-car-pic">${gaPicImg(c.kind === 'add' ? gaPickModel(X.byId.get(c.model), c.a) : X.byId.get(c.model), c.v)}</span>
-        <span class="st-car-t"><span class="st-car-n" data-no-i18n>${esc(c.label)}</span><span class="st-car-s">${esc(c.where)}${c.kind === 'car' && !c.v.modEdit ? ` · ${esc(T('shown only'))}` : ''}</span></span>${n ? '<span class="st-car-dot"></span>' : ''}</button>`; }).join('');
+        <span class="st-car-t"><span class="st-car-n" data-no-i18n>${esc(c.label)}</span>${typeof gaSoTag === 'function' ? gaSoTag(gaSoOf(s.file, c.v)) : ''}<span class="st-car-s">${esc(c.where)}${c.kind === 'car' && !c.v.modEdit ? ` · ${esc(T('shown only'))}` : ''}</span></span>${n ? '<span class="st-car-dot"></span>' : ''}</button>`; }).join('');
     const cam = (a, label, icon) => `<button type="button" data-act="ge-3d" data-do="${a}" ${loaded && !GE.busy ? '' : 'disabled'} aria-label="${esc(T(label))}" title="${esc(T(label))}">${icon}</button>`;
     const toast = ST.toast && Date.now() - ST.toast.at < 5000 ? `<div class="st-toast" role="status"><span data-no-i18n>${esc(ST.toast.text)}</span>${ST.toast.plain ? '' : `<button type="button" data-act="st-undo">${esc(T('Undo'))}</button>`}</div>` : '';
     // 1.70.0 (kyubey7313 on Discord: 13 changes under "Shown only: can't be saved" and no way out): the reason was only in

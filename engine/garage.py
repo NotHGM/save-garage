@@ -7416,6 +7416,21 @@ def apply(b, choice):
     return out, log
 
 
+def _variant_view(mh, preset, words):
+    """The game version a vehicle's row names (its preset column): {id, name (None: not one Save Garage knows), kind
+    (standout.kind), same (percent of the version's parts its record still holds; None without a record)}, or None when the
+    row names none. Read only."""
+    preset = (preset or 0) & M32
+    if not preset or mh is None:
+        return None
+    recipe = standout.recipe(mh, preset)
+    if recipe is None:
+        return {'id': fl.hexid(preset), 'name': None, 'kind': None, 'same': None}
+    parts, held = {w & M32 for w in recipe['parts']}, {w & M32 for w in words or ()}
+    return {'id': fl.hexid(preset), 'name': recipe['name'], 'kind': standout.kind(mh, preset),
+            'same': round(100 * len(parts & held) / len(parts)) if held and parts else None}
+
+
 def _trunk_view(v, r):
     """Read a vehicle's trunk row, capacity (0/2/4/6/10/16), slot items, and stash-bag contents."""
     tr = next((k for k in v['kids'].get(r['guid'], ()) if k['slot'] == S_TRUNK), None)
@@ -8377,6 +8392,8 @@ def read(b):
                              # a police variant (POLICE VARIANTS): its key and its name
                              'policeVariant': fl.hexid(pvar['key']) if pvar else None,
                              'policeVariantLabel': pvar['label'] if pvar else None,
+                             # the game version its row names (the standout tag)
+                             'variant': _variant_view(mh, r['cols'][V_PRESET], words_r),
                              # its tracker (TRACKERS): 'advanced', 'integrated' or None, and whether "untrack" can take it
                              # out (a parked car) or why not (REMOVE TRACKER)
                              'trackerKind': (trackers.get(r['guid']) or {}).get('kind'),
