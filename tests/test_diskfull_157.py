@@ -47,7 +47,7 @@ def win_error(winerror, name=None):
 def run_job(fn, kind='download'):
     """Start a job that runs fn and wait for it to end: app.JOB as it ended."""
     app.start_job(kind, fn)
-    deadline = time.time() + 10
+    deadline = time.time() + 60          # the first save job imports the looks: 6 s on a busy machine
     while app.JOB['status'] == 'running' and time.time() < deadline:
         time.sleep(0.01)
     return app.JOB
