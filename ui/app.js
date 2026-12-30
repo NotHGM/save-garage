@@ -458,6 +458,7 @@
     // RESTORE JASON'S KEY LENTO HOUSE (safehouse.py, GitHub #499, experimental)
     save_safehouse_not_restorable: 'This save can’t have Jason’s Key Lento house restored: it has no property storage, or no estate entry for the house, so it isn’t a story save Save Garage can restore it in.',
     save_safehouse_story_not_finished: 'Jason’s house can only be restored once the story is finished. Play to the end of The End of the Road, then download the save again.',
+    save_safehouse_routine_needs_hotel: 'Lucia and Jason can only live at the Y Hotel when it is open. Tick the Y Hotel under Open the other story homes too, or turn this off.',
     save_safehouse_layout: 'Jason’s house wasn’t restored: this save’s story records aren’t laid out the way the game writes them. Nothing was changed.',
     save_garage_has_cars: 'A car belongs to that garage. Move it to another garage in the game first, then download the save again.',
     save_not_given_by_save_garage: 'That garage stays: it was bought in the game, and its price isn’t paid back.',
@@ -18047,7 +18048,8 @@
     else if (S.garage[file]?.house && draftOf(file).restoreSafehouse) {
       const d = draftOf(file), homes = (d.restoreSafehouse.homes || []).filter(h => gaHomesOffer(file).includes(h));
       if (homes.length) d.restoreSafehouse.homes = homes; else delete d.restoreSafehouse.homes;
-      if (!gaHouseOffer(file) && !homes.length) delete d.restoreSafehouse;
+      if (d.restoreSafehouse.routine && !gaRoutineOk(file, d.restoreSafehouse.routine, homes)) delete d.restoreSafehouse.routine;
+      if (!gaHouseOffer(file) && !homes.length && !d.restoreSafehouse.routine) delete d.restoreSafehouse;
     }
     // the per-item confirm (#544) follows its give: no confirm for a property not being given
     for (const pid of Object.keys(g.giveStory || {})) if (!g.give?.[pid]) delete g.giveStory[pid];
@@ -29035,13 +29037,20 @@
   // the house and the homes taken out again: back to what the game itself holds after the story (safehouse.py, 1.70.0)
   const gaUndoOffer = file => !!S.garage[file]?.house?.undo?.offer;
   const gaUndoOn = file => !!draftOf(file).restoreSafehouse?.undo;
-  const gaHouseEdit = r => r.undo ? {experimental: true, undo: true} : ({experimental: true, ...(r.homes?.length ? {homes: [...r.homes]} : {})});
-  const gaHouseCount = (r, file) => r.undo ? 1 : (S.garage[file]?.house?.alreadyRestored ? 0 : 1) + (r.homes?.length || 0);
+  // WHERE THEY LIVE (safehouse.py, 1.71.0): Lucia's and Jason's days from Chapter 4, around the Y Hotel, or the story's own
+  // again. Only with the Y Hotel open in the save or picked in this edit
+  const GA_ROUTINES = ['yhotel', 'story'];
+  const gaRoutineOk = (file, to, homes) => { const h = S.garage[file]?.house;
+    return GA_ROUTINES.includes(to) && GA_ROUTINES.includes(h?.routine) && to !== h.routine && ['burnt', 'standing'].includes(h.house) && (to === 'story' || h.homes?.yhotel === 'open' || !!homes?.includes('yhotel')); };
+  const gaHouseEdit = r => r.undo ? {experimental: true, undo: true} : ({experimental: true, ...(r.homes?.length ? {homes: [...r.homes]} : {}), ...(GA_ROUTINES.includes(r.routine) ? {routine: r.routine} : {})});
+  const gaHouseCount = (r, file) => r.undo ? 1 : (S.garage[file]?.house?.alreadyRestored ? 0 : 1) + (r.homes?.length || 0) + (r.routine ? 1 : 0);
+  const GA_LIVES = {yhotel: 'at the Y Hotel', story: 'at the penthouse'};
   function gaHouseReview(file) {
     const r = draftOf(file).restoreSafehouse;
     if (r.undo) return [{label: 'Restored story homes (experimental)', value: 'open again', newValue: 'closed by the story'}];
     return [...(S.garage[file]?.house?.alreadyRestored ? [] : [{label: 'Jason’s Key Lento house (experimental)', value: 'burnt down', newValue: 'restored'}]),
-            ...GA_HOMES.filter(x => r.homes?.includes(x[0])).map(x => ({label: `${x[2]} (experimental)`, value: 'closed by the story', newValue: 'open again'}))];
+            ...GA_HOMES.filter(x => r.homes?.includes(x[0])).map(x => ({label: `${x[2]} (experimental)`, value: 'closed by the story', newValue: 'open again'})),
+            ...(r.routine ? [{label: 'Where Lucia and Jason live (experimental)', value: GA_LIVES[S.garage[file]?.house?.routine] || '', newValue: GA_LIVES[r.routine]}] : [])];
   }
   // a property taken out in this edit doesn't come back in it: Jason's house (and the homes that need it), or one home
   function gaHouseDrop(file, pid) {
@@ -29050,8 +29059,17 @@
     if (pid === GA_HOUSE) delete d.restoreSafehouse;
     else if (home && r.homes) {
       r.homes = r.homes.filter(h => h !== home[0]);
-      if (!r.homes.length) { delete r.homes; if (!gaHouseOffer(file)) delete d.restoreSafehouse; }
+      if (r.routine && !gaRoutineOk(file, r.routine, r.homes)) delete r.routine;
+      if (!r.homes.length) { delete r.homes; if (!gaHouseOffer(file) && !r.routine) delete d.restoreSafehouse; }
     }
+  }
+  function gaRoutineHTML(s, ready) {
+    const h = S.garage[s.file].house, r = draftOf(s.file).restoreSafehouse, now = r?.routine || h.routine, on = now === 'yhotel';
+    if (!GA_ROUTINES.includes(h.routine)) return '';
+    const can = ready && gaRoutineOk(s.file, h.routine === 'yhotel' ? 'story' : 'yhotel', r?.homes);
+    return `<div class="ga-routine"><label class="toggle" for="ga-routine"><input type="checkbox" role="switch" id="ga-routine" data-ga-routine ${on ? 'checked' : ''} ${can ? '' : 'disabled'}><span class="track" aria-hidden="true"></span> <b>${esc(T('Lucia and Jason live at the Y Hotel'))}</b></label>
+        <p class="note"><span>${esc(T('After the story, the one you aren’t playing spends the day around the penthouse.'))}</span> <span>${esc(T('With this on, they have their days from Chapter 4 back, so after a switch you often find them at or near the Y Hotel.'))}</span></p>
+        <p class="note">${esc(T('One player has it on a PS5 and saw nothing wrong outside.'))} ${esc(T('It only works with the Y Hotel open.'))}</p></div>`;
   }
   function gaHomesHTML(s) {
     const h = S.garage[s.file].house, exp = gaExpOn(s.file), r = draftOf(s.file).restoreSafehouse, offer = gaHomesOffer(s.file);
@@ -29067,7 +29085,7 @@
         <p class="note">Not everything in them works: the coffee machine at the Y Hotel and the radio at the Starlet Motel do nothing, and you can’t call your own car from the homes. The car service at the Y Hotel works. After you sleep there, Rent a car can be missing.</p>
         <p class="note">One player’s Ultimate Edition boat was gone from the docks at the Y Hotel after opening the homes. If you use that boat, keep your save from before.</p>
         ${exp && !ready && !r?.undo ? '<p class="note">Select “Restore Jason’s house” first. The other homes only work together with it.</p>' : ''}
-        <ul class="ga-prop-grid">${GA_HOMES.map(card).join('')}</ul></div>`;
+        <ul class="ga-prop-grid">${GA_HOMES.map(card).join('')}</ul>${gaRoutineHTML(s, ready)}</div>`;
   }
   function gaHouseHTML(s) {
     const h = S.garage[s.file].house, exp = gaExpOn(s.file), undo = gaUndoOn(s.file), on = !!draftOf(s.file).restoreSafehouse && !undo, offer = gaHouseOffer(s.file);
@@ -29233,8 +29251,14 @@
       if (el.checked && home && gaExpOn(s.file) && gaHomesOffer(s.file).includes(home[0]) && (cur || !gaHouseOffer(s.file))) {
         homes.push(home[0]); delete g.recover[home[1]]; delete g.unown[home[1]];
       }
-      if (homes.length) dr.restoreSafehouse = {experimental: true, homes};
-      else if (cur) { if (gaHouseOffer(s.file)) delete cur.homes; else delete dr.restoreSafehouse; }
+      const lives = gaRoutineOk(s.file, cur?.routine, homes) ? {routine: cur.routine} : {};
+      if (homes.length) dr.restoreSafehouse = {experimental: true, homes, ...lives};
+      else if (cur) { if (gaHouseOffer(s.file) || lives.routine) dr.restoreSafehouse = {experimental: true, ...lives}; else delete dr.restoreSafehouse; }
+    }
+    else if (d.gaRoutine !== undefined) {         // where Lucia and Jason live (safehouse.py WHERE THEY LIVE)
+      const dr = draftOf(s.file), cur = dr.restoreSafehouse, to = el.checked ? 'yhotel' : 'story';
+      if (gaExpOn(s.file) && !cur?.undo && (cur || !gaHouseOffer(s.file)) && gaRoutineOk(s.file, to, cur?.homes)) dr.restoreSafehouse = {experimental: true, ...cur, routine: to};
+      else if (cur && !cur.undo) { delete cur.routine; if (!cur.homes?.length && !gaHouseOffer(s.file)) delete dr.restoreSafehouse; }
     }
     else if (d.gaExp !== undefined) { if (el.checked) gaExpSet(true); else gaExpOff(s.file); }
     else if (d.gaTracker !== undefined) { if (el.checked) g.tracker = true; else delete g.tracker; }   // garage.py TRACKER REMOVAL
@@ -39292,7 +39316,7 @@
         || el.dataset.gaSirenLights !== undefined || el.dataset.gaSirenSound !== undefined || el.dataset.gaOwner !== undefined || el.dataset.gaPickOwner !== undefined
         || el.dataset.gaCall !== undefined || el.dataset.gaCallSlot !== undefined || el.dataset.gaArmed !== undefined || el.dataset.gaMove !== undefined || el.dataset.gaPspec !== undefined || el.dataset.gaDrive !== undefined
         || el.dataset.gaUnown !== undefined || el.dataset.gaUntrackBox !== undefined
-        || el.dataset.gaGiveStory !== undefined || el.dataset.gaRecover !== undefined || el.dataset.gaHome !== undefined || el.dataset.gaPickPspec !== undefined || el.dataset.gaFuel !== undefined) onGarage(el);   // 1.60.0: Remove a garage's and Also remove its tracker's boxes reached nothing; 1.67.0: the story-safehouse give (#544) and the out-of-order-give recovery boxes reached nothing either, so ticking a safehouse never staged (menezesphc, .ve.), and the police-spec pick on an added car (#523) was unreachable the same way
+        || el.dataset.gaGiveStory !== undefined || el.dataset.gaRecover !== undefined || el.dataset.gaHome !== undefined || el.dataset.gaRoutine !== undefined || el.dataset.gaPickPspec !== undefined || el.dataset.gaFuel !== undefined) onGarage(el);   // 1.60.0: Remove a garage's and Also remove its tracker's boxes reached nothing; 1.67.0: the story-safehouse give (#544) and the out-of-order-give recovery boxes reached nothing either, so ticking a safehouse never staged (menezesphc, .ve.), and the police-spec pick on an added car (#523) was unreachable the same way
     if (el.dataset.stacks && el.type === 'checkbox') onStacks(el);
     if (el.dataset.edit && el.type === 'checkbox') onEdit(el);
     if (el.dataset.raw && el.type === 'checkbox') onRaw(el);

@@ -249,7 +249,7 @@ class Page(unittest.TestCase):
         self.assertIn('|| el.dataset.gaHome !== undefined ||', self.APP)      # the boxes reach the garage's change handler
 
     def test_every_refusal_has_its_words(self):
-        for code in ('not_restorable', 'story_not_finished', 'layout'):
+        for code in ('not_restorable', 'story_not_finished', 'layout', 'routine_needs_hotel'):
             self.assertIn('    save_safehouse_%s: ' % code, self.APP)
 
 
@@ -311,11 +311,11 @@ class ReferenceSaves(unittest.TestCase):
         shut = {'motel': 'shut', 'bayside': 'shut', 'yhotel': 'shut'}
         self.assertEqual(safehouse.read(self.post), {'owned': False, 'estateOn': False, 'house': 'burnt',
                                                      'restorable': True, 'alreadyRestored': False, 'enclosureMissing': False,
-                                                     'homes': shut, 'undo': {'offer': False, 'why': None, 'detail': None}})
+                                                     'homes': shut, 'routine': 'story', 'undo': {'offer': False, 'why': None, 'detail': None}})
         out, log = safehouse.apply(self.post, {'experimental': True})
         self.assertEqual(safehouse.read(out), {'owned': True, 'estateOn': True, 'house': 'standing',
                                                'restorable': True, 'alreadyRestored': True, 'enclosureMissing': False,
-                                               'homes': shut, 'undo': {'offer': True, 'why': None, 'detail': None}})
+                                               'homes': shut, 'routine': 'story', 'undo': {'offer': True, 'why': None, 'detail': None}})
         # the give reports the property, the estate switch and the house, and says what stays wrong
         steps = [x['step'] for x in log]
         self.assertIn('estate', steps)
