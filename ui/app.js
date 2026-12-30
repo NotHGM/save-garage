@@ -18775,7 +18775,7 @@
   // trunk edit, so nothing is written before Save edits. Only stash bags are filled; a slot with anything else in it
   // (a weapon, a raw item) stays as it is.
   const GA_TRB_STACKS = 50;        // stacks one row may put in a bag: the game kept bags of 51 through a load and a save
-  const gaTrunkBulkState = () => (S.ga.trunkFill ||= {open: true, rows: [{item: '', qty: 99, times: 1}], scope: 'this', pick: {}, mode: 'add', fill: true, bag: '', undo: null});
+  const gaTrunkBulkState = () => (S.ga.trunkFill ||= {open: false, rows: [{item: '', qty: 99, times: 1}], scope: 'this', pick: {}, mode: 'add', fill: true, bag: '', undo: null});
   const gaTrunkRowsOf = (size, slots) => size > 0 ? 1 + (slots || []).reduce((n, sl) => n + 1 + (sl.contents || []).length, 0) : 0;
   // the inventory rows the staged trunk edits add (or take out) over the ones the save holds
   function gaTrunkRowsStaged(file) {
