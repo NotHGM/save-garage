@@ -103,6 +103,20 @@ console.log(JSON.stringify([o('sdimg_SAVEDATASARC0001'), o(undefined), o('sdimg_
         self.assertIn("['how-saves', 'How do saves work?', () => savesQA()]", JS)
         self.assertIn('All your other saves go back to the PS5 unchanged.', between('  function viewSend() {', 'const stallSlot'))
 
+    def test_the_cloud_check_is_folded_until_it_has_something(self):
+        draw = between('function cloudDraw()', 'const freshSwitch')
+        need = between("const needed = ", '    const head = ')
+        got = nodescript.run(['node', '-e', """
+const src = require('fs').readFileSync(0, 'utf8');
+const f = new Function('C', 'r', 'st', src + '; return needed;');
+const none = {job: null, freshRevision: {on: false}};
+console.log(JSON.stringify([f({}, null, none), f({}, {flagged: 0}, none), f({}, {flagged: 2}, none), f({error: 'internal'}, null, none),
+  f({}, {flagged: 0}, {job: {kind: 'repack', status: 'done'}}), f({}, {flagged: 0}, {freshRevision: {on: true}})]));"""],
+                             input=need, capture_output=True, text=True, timeout=60)
+        self.assertEqual(json.loads(got.stdout), [False, False, True, True, True, True])
+        self.assertIn('<details class="other-save adv cloud-check"', draw)
+        self.assertIn('Check my saves for cloud problems</summary>', draw)
+
     def test_every_language(self):
         qa = re.findall(r"\['([^']+)', '([^']+)'\]", between('  const SAVES_QA = [', '  const savesQA'))
         self.assertEqual(len(qa), 7)

@@ -33799,8 +33799,9 @@
     const host = main.querySelector('[data-cloud-check]'), C = S.cloud || {}, st = S.state;
     if (!host) return;
     const r = C.report, busy = running();
-    const head = `<div class="lf-head"><h2 class="h3" id="cloud-h">Check my saves for cloud problems</h2></div>
-      <p class="detail">If a PS Plus cloud copy of your saves won’t download (CE-100028-1), a save sent back by an older Save Garage may be the cause. This checks every save of this download. Nothing changes until you choose to re-pack.</p>`;
+    // 1.71.0: folded while there is nothing to act on, so the Send back step stays short
+    const needed = !!C.error || !!r?.flagged || st.job?.kind === 'repack' || !!st.freshRevision?.on;
+    const head = `<p class="detail">If a PS Plus cloud copy of your saves won’t download (CE-100028-1), a save sent back by an older Save Garage may be the cause. This checks every save of this download. Nothing changes until you choose to re-pack.</p>`;
     let body = '';
     if (C.busy) body = '<p class="note" role="status">Checking your saves…</p>';
     else if (C.error) body = `<div class="callout danger" role="alert">${esc(ERR[C.error] || ERR.internal)}</div>`;
@@ -33822,8 +33823,8 @@
       body = clean + list + waiting + (n ? '' : total) + fix;
     }
     const held = host.contains(document.activeElement) ? document.activeElement.dataset.act : null;   // the keyboard stays where it was
-    host.innerHTML = `<section class="panel cloud-check" aria-labelledby="cloud-h">${head}${body}
-      <div class="row"><button class="btn small quiet" type="button" data-act="cloud-check" ${C.busy || busy ? 'disabled' : ''}>${ic('search')}Check my saves again</button></div>${freshSwitch(st)}${jobBox('repack')}</section>`;  renderJob();
+    host.innerHTML = `<details class="other-save adv cloud-check" ${needed ? 'open' : `data-keep="cloudCheck" ${S.keep.cloudCheck ? 'open' : ''}`}><summary>${ic('chevron-down')}Check my saves for cloud problems</summary><div class="adv-body">${head}${body}
+      <div class="row"><button class="btn small quiet" type="button" data-act="cloud-check" ${C.busy || busy ? 'disabled' : ''}>${ic('search')}Check my saves again</button></div>${freshSwitch(st)}${jobBox('repack')}</div></details>`;  renderJob();
     if (held) host.querySelector(`[data-act="${held}"]`)?.focus({preventScroll: true});
   }
   // #319, Experimental and off by default (state.freshRevision, encsave.fresh_revision): three players' PS5 tests so far, the last (#777) with the same edit failing without it
