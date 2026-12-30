@@ -12,6 +12,10 @@ women on Lucia's body. charlooksadd.library() sorts the items by this program's 
 line: what isn't face, hair or body is left out of the look (its clothes go to NPC swap's outfit list). Left out of the
 list: looks already on offer, doubles, and lines without hands and feet (not a whole person). 28 of them have Lucia's own hands
 and feet, with a build and body shape of their own.
+1.71.0: the club dancers go by the name the game itself gives them. The story hubs' script has a list of its dancers: a
+name, a model and an outfit id each, and that outfit's hair, brows and lashes are in exactly one look of the model here.
+Two checks from outside: "Plum" was already named so by players, and Jesenia was told from her card by eye
+(horizon.7, Discord). The old name still finds the look. Dancers without a name in the game's texts keep their number.
 Reported working by players with the shared files; not tested on a console by Save Garage: the page says so."""
 LOOKS = (
     # 1.70.0 (GitHub #797, asked for by javothemes): look 8 of the salon's model, from the game's own ped data: its outfit,
@@ -175,44 +179,44 @@ LOOKS = (
      '06bed6f8 a0e60af2 c8679107 d101d677 c275d7b4 0ff1d707 76dc7729 e0ca00f5 78dbdd55 110cd8f4 a1c5ccdd '
      '090ee5c4 b0399916 ebfaec96 84453f32 21e21155 8dce80f3 44325839 399b6808 b0ba3357 a4076fc3 6e6ab5a4 '
      'a3d72525 cf600c17 693e4ae2'),
-    ('cm_k36', 'Nine1Nine Cuban Dancer (look 14)', '', 's_f_y_aa_dancernine1ninecuban_00',
+    ('cm_k36', 'Dayami', 'Nine1Nine Cuban Dancer (look 14)', 's_f_y_aa_dancernine1ninecuban_00',
      'fd36818c a6506f23 9cfc3e3d 9a20772d adb206b7 35dc7e2b 41193c50 6450ef5d 72c83830 6675a3a8 06bed6f8 '
      'edec524e cd4ec2e1 aee419b2 1bc85a8a bcf308c3 6eecc733 93347ff9 90184550 57a36742 ebd8a787 2e08e739 '
      '883a2724 ec487e52 932b8c0a'),
-    ('cm_k27', 'Nine1Nine Cuban Dancer (look 16)', '', 's_f_y_aa_dancernine1ninecuban_00',
+    ('cm_k27', 'Louise', 'Nine1Nine Cuban Dancer (look 16)', 's_f_y_aa_dancernine1ninecuban_00',
      'd66ccda3 30e2ddaa 9a20772d adb206b7 8267511a 7a55d8ea 776b20b8 72c83830 d1478b4f 88eb74e6 edec524e '
      'd2f0c8dc b94af440 9eddda1c aee419b2 75e70330 06be2cf8 9a6c4ad0 160b095d 1fd973ac 3c1dbd9b 2e08e739 '
      '614a8cef'),
-    ('cm_k11', 'Nine1Nine Cuban Dancer (look 18)', '', 's_f_y_aa_dancernine1ninecuban_00',
+    ('cm_k11', 'Yusmila', 'Nine1Nine Cuban Dancer (look 18)', 's_f_y_aa_dancernine1ninecuban_00',
      'f1622e88 e5623f63 9a20772d adb206b7 13716771 8e800746 afb9de0c 534012c7 0e9aabbe 72c83830 6675a3a8 '
      '06bed6f8 535c3858 4a8df156 3845e72b 55bc168d 01f83d44 9187134f 9c73231c c16b785b 0a4780c5 e7bbf61b '
      'ee231cc2 aee419b2 6ea53df4 0abbd8cf 130d58ec 1669a3e5 25189006 9e0a9030 c6eda3ce 81ea43ca b1ef2fc6 '
      'a6013ceb 40fce019 68d5df5b b2f511aa 3742462e 2e08e739 c1f6739e a822a955 932b8c0a 70a7fbfe'),
-    ('cm_k37', 'Nine1Nine Cuban Dancer (look 20)', '', 's_f_y_aa_dancernine1ninecuban_00',
+    ('cm_k37', 'Odalys', 'Nine1Nine Cuban Dancer (look 20)', 's_f_y_aa_dancernine1ninecuban_00',
      'ed030e9a f1622e88 ec8eeab8 9a20772d adb206b7 46ce4f3e 471a21b9 776b20b8 eb762d2b 72c83830 499da9b2 '
      '09a9d095 c8679107 e0ca00f5 8418f394 715e8f1f 722ca710 78dbdd55 6f1721d8 76dc7729 29dfdf79 e86bdc21 '
      'aee419b2 090ee5c4 ebb43da9 6eb86e05 6db0f9fa 18ead98c 15c40ab4 3fcf1dc7 c44cdb3b 883a2724 8369ceeb '
      '2e08e739'),
-    ('cm_k44', 'Nine1Nine Cuban Dancer (look 22)', '', 's_f_y_aa_dancernine1ninecuban_00',
+    ('cm_k44', 'Mariana', 'Nine1Nine Cuban Dancer (look 22)', 's_f_y_aa_dancernine1ninecuban_00',
      '2c95832e 3cd8ba84 9a20772d adb206b7 0729c39e 32e6191c 683598a5 717458a2 25931df4 e763a3a8 72c83830 '
      '6675a3a8 06bed6f8 b98321b7 53f9a174 1d7862a3 f4c409ac 10ab62cb e619434a 0a287f71 e50b1137 a0e60af2 '
      'b94af440 ebd8a787 5ac62c00 f4501057 2ba8e60e 2b42a614 83c3eaac 2e08e739 76beb746 c5560645 a822a955 '
      '932b8c0a'),
-    ('cm_k10', 'Nine1Nine Cuban Dancer (look 55)', '', 's_f_y_aa_dancernine1ninecuban_00',
+    ('cm_k10', 'Eva', 'Nine1Nine Cuban Dancer (look 55)', 's_f_y_aa_dancernine1ninecuban_00',
      '181625de 9a20772d adb206b7 c1d10580 f1622e88 7a55d8ea 4511408f 4ad582bc d1478b4f 88eb74e6 32175688 '
      'bc186131 76dc7729 e180d739 0ff1d707 22df1f5d 535c3858 3845e72b 3e6c15d6 e50b1137 10ab62cb e619434a '
      '1045854b 178bb5f3 b5be17ed 7ad9d1d3 99f2a5c8 aee419b2 6c04ad16 44325839 ae46665d c5af67c2 1f5dc761 '
      'b9d8bd24 af5af05f 0f224c4c 68205455'),
-    ('cm_k50', 'Nine1Nine Cuban Dancer (look 73)', '', 's_f_y_aa_dancernine1ninecuban_00',
+    ('cm_k50', 'Estrella', 'Nine1Nine Cuban Dancer (look 73)', 's_f_y_aa_dancernine1ninecuban_00',
      '556727d1 9a20772d adb206b7 d563a17f 11d5c4f0 4588be61 683598a5 9b192bf8 6450ef5d 7d4943df 6675a3a8 '
      '06bed6f8 e50b1137 e2cf81e3 78dbdd55 1959e557 a58d2940 e98904df 75d96b01 ca9a0cef ba26c63b e180d739 '
      '03ff7512 53f9a174 dab3698b ee231cc2 122a99cb 37a18395 56c3d85e 3817d577 44325839 69e5a35b d937c742'),
-    ('cm_k51', 'Nine1Nine Cuban Dancer (look 77)', '', 's_f_y_aa_dancernine1ninecuban_00',
+    ('cm_k51', 'Juliana', 'Nine1Nine Cuban Dancer (look 77)', 's_f_y_aa_dancernine1ninecuban_00',
      '7f96b818 9a20772d adb206b7 d8db12f2 f1622e88 8e800746 d7a20425 6675a3a8 06bed6f8 62edb869 0a4780c5 '
      'bc186131 55bc168d 4f49ac80 01f83d44 78dbdd55 e2cf81e3 3c70ef3c a5ae809c e98904df f944e496 d495c9cc '
      'e11dcb82 43c91c22 5ca888b5 ebfaec96 aee419b2 eea16a0e 5258dd27 6db0f9fa f4501057 25326fd9 b9871841 '
      '426201ad 68205455'),
-    ('cm_k32', 'Nine1Nine Cuban Dancer (look 83)', '', 's_f_y_aa_dancernine1ninecuban_00',
+    ('cm_k32', 'Caridad', 'Nine1Nine Cuban Dancer (look 83)', 's_f_y_aa_dancernine1ninecuban_00',
      '73de0afc 9a20772d adb206b7 5258c32f da4d2c04 7733f39e 5d7e846d 4fafa803 928cc706 d8813590 d1478b4f '
      '88eb74e6 535c3858 4a8df156 3845e72b 55bc168d 01f83d44 9187134f 9c73231c c16b785b 0a4780c5 35264519 '
      '84724d0c 4de532b1 b94af440 3817d577 fd95910d 130d58ec 18ead98c d4216aac 932b8c0a 2e08e739'),
@@ -220,17 +224,17 @@ LOOKS = (
      '556727d1 9a20772d adb206b7 d563a17f 11d5c4f0 8e800746 683598a5 717458a2 25931df4 f9bfc9be 6675a3a8 '
      '06bed6f8 c8679107 e0ca00f5 8418f394 715e8f1f 722ca710 78dbdd55 6f1721d8 76dc7729 29dfdf79 cd4ec2e1 '
      '47746600 26b8185e 44548e7d 6ea53df4 403457a2 ee231cc2 3817d577 0a9a9fa2 e074ffcd a5c67adc 3c1dbd9b'),
-    ('cm_k1', 'Nine1Nine Cuban Dancer (look 93)', '', 's_f_y_aa_dancernine1ninecuban_00',
+    ('cm_k1', 'Consuelo', 'Nine1Nine Cuban Dancer (look 93)', 's_f_y_aa_dancernine1ninecuban_00',
      '0247d7bb 9a20772d adb206b7 bc1b0abb 2c95832e a6506f23 5d7e846d 0ccc7c71 f1b28a0a 6675a3a8 06bed6f8 '
      '32175688 bc186131 76dc7729 e180d739 0ff1d707 22df1f5d 535c3858 3845e72b 3e6c15d6 e50b1137 10ab62cb '
      'e619434a 1045854b 178bb5f3 b5be17ed 7ad9d1d3 68c4c52a 3817d577 9eddda1c 40e3577f 6db0f9fa d4216aac '
      '82e23c37 ea9a798e ec487e52 335c8927 81f1144c'),
-    ('cm_k9', 'Nine1Nine Dancer (look 10)', '', 's_f_y_aa_dancernine1nine_00',
+    ('cm_k9', 'Jesenia', 'Nine1Nine Dancer (look 10)', 's_f_y_aa_dancernine1nine_00',
      '8ec13574 9a20772d adb206b7 8b5334fa fd36818c 59ba7f9e d0ca3df5 103632d5 ab69479f 72c83830 6675a3a8 '
      '06bed6f8 e50b1137 e2cf81e3 78dbdd55 1959e557 a58d2940 e98904df 75d96b01 ca9a0cef ba26c63b e180d739 '
      '03ff7512 53f9a174 0caea199 ab404a14 da7ab63a 263cb2f9 2c8f7fcd c66bfba5 11fe2ca2 693e4ae2 d4eb5470 '
      '87cbd03d a822a955'),
-    ('cm_k28', 'Nine1Nine Dancer (look 107)', '', 's_f_y_aa_dancernine1nine_00',
+    ('cm_k28', 'Karina', 'Nine1Nine Dancer (look 107)', 's_f_y_aa_dancernine1nine_00',
      '9aafe86d 9a20772d adb206b7 aa062d4b b5d23a86 59ba7f9e 69967828 d0ca3df5 391fc25f a6577e3d 085575a3 '
      'c8679107 d101d677 c275d7b4 0ff1d707 76dc7729 e0ca00f5 78dbdd55 110cd8f4 a1c5ccdd ee329e45 c1f078d6 '
      'bcf308c3 ae1aac2d 13eae550 9fe0e615 f4501057 d4216aac 932b8c0a 7f890c3a 9e11d7c6 c5560645 542fccb1'),
@@ -252,7 +256,7 @@ LOOKS = (
      '806b7d17 2d338191 3fb179c9 62edb869 0a4780c5 bc186131 55bc168d 53f9a174 8418f394 4f49ac80 01f83d44 '
      '78dbdd55 e2cf81e3 3c70ef3c a5ae809c e98904df ee231cc2 bcf308c3 9354873d 7a0d8a86 a5712c9d fcd6d91b '
      'f4501057 d51fa5d8 23958ff1 ddd353a7 932b8c0a'),
-    ('cm_nine1nine_dancer_look_125', 'Nine1Nine Dancer (look 125)', '', 's_f_y_aa_dancernine1nine_00',
+    ('cm_nine1nine_dancer_look_125', 'Blanca', 'Nine1Nine Dancer (look 125)', 's_f_y_aa_dancernine1nine_00',
      '9489247f 9a20772d adb206b7 a392aad2 11d5c4f0 59ba7f9e 688a3a96 9e2dd625 5cfdba06 6675a3a8 06bed6f8 '
      '32175688 bc186131 76dc7729 e180d739 0ff1d707 22df1f5d 535c3858 3845e72b 3e6c15d6 e50b1137 10ab62cb '
      'e619434a 1045854b 178bb5f3 b5be17ed 7ad9d1d3 5f656276 b5386ae3 9b06aa3a 6fb1f5f1 daaa9bad 77a82db7 '
@@ -262,11 +266,11 @@ LOOKS = (
      'd16402d4 19c25032 3fb179c9 62edb869 0a4780c5 bc186131 55bc168d 53f9a174 8418f394 4f49ac80 01f83d44 '
      '78dbdd55 e2cf81e3 3c70ef3c a5ae809c e98904df ee231cc2 f4aaef15 daaa9bad 94818a81 6c04ad16 7b862df9 '
      '239478be 8729373f 61509e26 3023be8e a68ac3fb c5af67c2'),
-    ('cm_dancer_ninenine_18', 'Nine1Nine Dancer (look 18)', '', 's_f_y_aa_dancernine1nine_00',
+    ('cm_dancer_ninenine_18', 'Safiya', 'Nine1Nine Dancer (look 18)', 's_f_y_aa_dancernine1nine_00',
      'b5d23a86 73de0afc 9a20772d adb206b7 5258c32f 8e800746 5d7e846d 95a46945 534012c7 6eb6a199 72c83830 '
      '6675a3a8 06bed6f8 c8679107 d101d677 c275d7b4 0ff1d707 76dc7729 e0ca00f5 78dbdd55 110cd8f4 a1c5ccdd '
      'f4501057 ebd8a787 33960cbd cb5ba5db ddd353a7 1e7f8a0b a822a955 3c1dbd9b 88d358fe'),
-    ('cm_k7', 'Nine1Nine Dancer (look 20)', '', 's_f_y_aa_dancernine1nine_00',
+    ('cm_k7', 'Rochelle', 'Nine1Nine Dancer (look 20)', 's_f_y_aa_dancernine1nine_00',
      'b233fc57 90831591 e62a7719 f692e241 9a20772d adb206b7 14e0819e 41193c50 391fc25f 72c83830 806b7d17 '
      '2d338191 3fb179c9 62edb869 0a4780c5 bc186131 55bc168d 53f9a174 8418f394 4f49ac80 01f83d44 78dbdd55 '
      'e2cf81e3 3c70ef3c a5ae809c e98904df cd4ec2e1 835662fa f906485a 667f46a8 5258dd27 eea16a0e c0626033 '
@@ -285,22 +289,22 @@ LOOKS = (
      'ed030e9a 4d156356 a0d33c58 9a20772d adb206b7 1b75a40d 14e0819e 776b20b8 d7a20425 72c83830 806b7d17 '
      '2d338191 c8679107 c275d7b4 0ff1d707 76dc7729 e0ca00f5 78dbdd55 e8ac2e5d 1283a1ae a968f6c6 abbcfe26 '
      'c20c9a12 25326fd9 28db7eed 8d523736 d51fa5d8 23958ff1 cb5ba5db a68ac3fb a822a955'),
-    ('cm_k30', 'Nine1Nine Dancer (look 71)', '', 's_f_y_aa_dancernine1nine_00',
+    ('cm_k30', 'Erica', 'Nine1Nine Dancer (look 71)', 's_f_y_aa_dancernine1nine_00',
      '37695954 9a20772d adb206b7 1dda6967 90831591 59ba7f9e 69967828 0ccc7c71 66246e1c e763a3a8 806b7d17 '
      '2d338191 3fb179c9 62edb869 0a4780c5 bc186131 55bc168d 53f9a174 8418f394 4f49ac80 01f83d44 78dbdd55 '
      'e2cf81e3 3c70ef3c a5ae809c e98904df 37186a06 f1b2d201 532a4594 3817d577 945426cf 72e09c36 5e295773 '
      '8729373f b9cadd4b c3a8e91c c1f6739e'),
-    ('cm_k48', 'Nine1Nine Dancer (look 75)', '', 's_f_y_aa_dancernine1nine_00',
+    ('cm_k48', 'Jenee', 'Nine1Nine Dancer (look 75)', 's_f_y_aa_dancernine1nine_00',
      '9489247f 9a20772d adb206b7 a392aad2 90831591 d96dcac6 1b5cb616 103632d5 076fa456 4e3472a2 d1478b4f '
      '88eb74e6 32175688 bc186131 76dc7729 e180d739 0ff1d707 22df1f5d 535c3858 3845e72b 3e6c15d6 e50b1137 '
      '10ab62cb e619434a 1045854b 178bb5f3 b5be17ed 7ad9d1d3 e97ccf51 29943fc5 5f016d1f eb10ff11 2e0ee322 '
      'ebd8a787 b9d8bd24 03ce3aaa 542fccb1 632de874 335c8927 81f1144c'),
-    ('cm_k29', 'Nine1Nine Dancer (look 79)', '', 's_f_y_aa_dancernine1nine_00',
+    ('cm_k29', 'Deluxxe', 'Nine1Nine Dancer (look 79)', 's_f_y_aa_dancernine1nine_00',
      '9b702e87 9a20772d adb206b7 1339cd54 b5d23a86 59ba7f9e d0ca3df5 076fa456 b5256ed9 d16402d4 19c25032 '
      'd86bd72a c8679107 d101d677 c275d7b4 0ff1d707 76dc7729 e0ca00f5 78dbdd55 110cd8f4 a1c5ccdd ee231cc2 '
      'd933d1f4 f1b2d201 c1f078d6 248de582 93d0e322 521f302e 7fee68e3 af1eea53 3419b716 fa9cd76b d51fa5d8 '
      'a822a955'),
-    ('cm_dancer_ninenine_92', 'Nine1Nine Dancer (look 92)', 'Ninenine 92', 's_f_y_aa_dancernine1nine_00',
+    ('cm_dancer_ninenine_92', 'Natalie', 'Nine1Nine Dancer (look 92), Ninenine 92', 's_f_y_aa_dancernine1nine_00',
      '0cd814ef f7ba7885 9a20772d adb206b7 b5d23a86 ed030e9a 14e0819e d0ca3df5 e707d4c2 eb762d2b 806b7d17 '
      '2d338191 e50b1137 e2cf81e3 78dbdd55 1959e557 a58d2940 e98904df 75d96b01 ca9a0cef ba26c63b e180d739 '
      '03ff7512 53f9a174 d86bd72a f906485a 26b8185e 6fb1f5f1 ae1aac2d bcf308c3 248de582 768f20fb ba216314 '
@@ -325,7 +329,7 @@ LOOKS = (
      '6f1721d8 b5be17ed 55bc168d 0ff1d707 e0ca00f5 d19dc1cf e180d739 53f9a174 78dbdd55 bff1f698 969e1dea '
      'a9024134 9187134f 1592fccf f944e496 c16b785b 32175688 a8cc4e50 89f491a5 0594e995 eb10ff11 ac6b511a '
      'ebd8a787 932b8c0a 03ce3aaa 9e11d7c6 3555572a'),
-    ('cm_port_gellhorn_stripper_5', 'Port Gellhorn Stripper 5', '', 's_f_x_pg_stripclubdancers_00',
+    ('cm_port_gellhorn_stripper_5', 'Riley', 'Port Gellhorn Stripper 5', 's_f_x_pg_stripclubdancers_00',
      '81ba8d7b 4c6c81b8 9a20772d adb206b7 136d1a12 32e6191c 14e0819e e763a3a8 25931df4 72c83830 098bb855 '
      'cd13a1a6 ce4dee0e b98321b7 53f9a174 1d7862a3 f4c409ac 10ab62cb e619434a 0a287f71 e50b1137 76368fa5 '
      'ee231cc2 0f7b832d e6fcbd28 77a82db7 ba216314 34cc1b2d 16ed269b 24698658 18120c59 13170c30 f808199c '
