@@ -12979,7 +12979,6 @@
 "Which piece": "Какая вещь",
 "Your save has another colour on this piece that isn’t in this list.": "В сохранении у этой вещи другой цвет, которого нет в этом списке.",
 "The view shows the game’s own.": "Здесь показан цвет как в игре.",
-"It doesn’t work on Xbox, where the game sets the vest back to 150.": "На Xbox это не работает, игра возвращает жилету 150.",
 "On a PS5 it worked for one player, who used his own editor.": "На PS5 это сработало у одного игрока, у него был свой редактор.",
 "Freckles and moles": "Веснушки и родинки",
 "No freckles": "Без веснушек",
@@ -13619,5 +13618,7 @@
 "This face brings skin marks of its own, such as freckles, scars or shading.": "У этого лица есть свои отметины на коже, например веснушки, шрамы или тени.",
 "In the game they often turn the whole skin red or bronze, so they stay out while this is ticked.": "В игре вся кожа из-за них часто становится красной или бронзовой, поэтому они убраны, пока стоит эта галочка.",
 "Put the look on again with Update this look and keep the box Leave out the skin marks ticked: these marks turned the skin red.": "Поставь образ ещё раз кнопкой «Обновить этот образ» и не снимай галочку «Убрать отметины на коже»: кожа покраснела из-за этих отметин.",
-"If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "Если кожа всё ещё красная, включи сохранение кожи Jason (или Lucia)."
+"If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "Если кожа всё ещё красная, включи сохранение кожи Jason (или Lucia).",
+"On Xbox it held for two players, for one of them against bullets but not against explosions.": "На Xbox жилет выдержал у двух игроков, у одного из них против пуль, но не против взрывов.",
+"For two others on Xbox the game set the vest back to 150.": "У двух других на Xbox игра вернула жилету 150."
 }

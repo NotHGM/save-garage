@@ -12979,7 +12979,6 @@
 "Which piece": "أي قطعة",
 "Your save has another colour on this piece that isn’t in this list.": "في حفظك لون آخر على هذه القطعة ليس في هذه القائمة.",
 "The view shows the game’s own.": "يعرض المشهد لون اللعبة الأصلي.",
-"It doesn’t work on Xbox, where the game sets the vest back to 150.": "لا يعمل هذا على Xbox، حيث تعيد اللعبة السترة إلى 150.",
 "On a PS5 it worked for one player, who used his own editor.": "على PS5 نجح الأمر مع لاعب واحد استخدم المحرر الخاص به.",
 "Freckles and moles": "نمش وشامات",
 "No freckles": "بلا نمش",
@@ -13619,5 +13618,7 @@
 "This face brings skin marks of its own, such as freckles, scars or shading.": "يجلب هذا الوجه علامات بشرة خاصة به، مثل النمش أو الندوب أو التظليل.",
 "In the game they often turn the whole skin red or bronze, so they stay out while this is ticked.": "كثيرًا ما تجعل البشرة كلها حمراء أو برونزية في اللعبة، لذلك تبقى مستبعدة ما دام هذا الخيار مفعّلًا.",
 "Put the look on again with Update this look and keep the box Leave out the skin marks ticked: these marks turned the skin red.": "ضع المظهر من جديد بزر «تحديث هذا المظهر» واترك «استبعاد علامات البشرة» مفعّلًا: هذه العلامات هي التي جعلت البشرة حمراء.",
-"If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "إذا بقيت حمراء، ففعّل خيار الاحتفاظ ببشرة Jason (أو Lucia)."
+"If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "إذا بقيت حمراء، ففعّل خيار الاحتفاظ ببشرة Jason (أو Lucia).",
+"On Xbox it held for two players, for one of them against bullets but not against explosions.": "على Xbox صمدت السترة لدى لاعبَين، ولدى أحدهما ضد الرصاص لكن ليس ضد الانفجارات.",
+"For two others on Xbox the game set the vest back to 150.": "ولدى لاعبَين آخرَين على Xbox أعادت اللعبة السترة إلى 150."
 }

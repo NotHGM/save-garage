@@ -12979,7 +12979,6 @@
 "Which piece": "Qué prenda",
 "Your save has another colour on this piece that isn’t in this list.": "Tu partida tiene en esta prenda otro color que no está en esta lista.",
 "The view shows the game’s own.": "La vista muestra el del juego.",
-"It doesn’t work on Xbox, where the game sets the vest back to 150.": "En Xbox no funciona, porque el juego devuelve el chaleco a 150.",
 "On a PS5 it worked for one player, who used his own editor.": "En una PS5 le funcionó a un jugador, que usó su propio editor.",
 "Freckles and moles": "Pecas y lunares",
 "No freckles": "Sin pecas",
@@ -13619,5 +13618,7 @@
 "This face brings skin marks of its own, such as freckles, scars or shading.": "Esta cara trae sus propias marcas en la piel, como pecas, cicatrices o sombras.",
 "In the game they often turn the whole skin red or bronze, so they stay out while this is ticked.": "En el juego suelen volver toda la piel roja o bronceada, así que se quedan fuera mientras esto esté marcado.",
 "Put the look on again with Update this look and keep the box Leave out the skin marks ticked: these marks turned the skin red.": "Vuelve a poner el aspecto con «Actualizar este aspecto» y deja marcada la casilla «Dejar fuera las marcas de la piel»: esas marcas ponían la piel roja.",
-"If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "Si sigue roja, marca la opción de conservar la piel de Jason (o la de Lucia)."
+"If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "Si sigue roja, marca la opción de conservar la piel de Jason (o la de Lucia).",
+"On Xbox it held for two players, for one of them against bullets but not against explosions.": "En Xbox aguantó a dos jugadores, a uno de ellos contra las balas pero no contra las explosiones.",
+"For two others on Xbox the game set the vest back to 150.": "A otros dos en Xbox, el juego les devolvió el chaleco a 150."
 }

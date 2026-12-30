@@ -12979,7 +12979,6 @@
 "Which piece": "Món nào",
 "Your save has another colour on this piece that isn’t in this list.": "Bản lưu của bạn có màu khác trên món này, không nằm trong danh sách.",
 "The view shows the game’s own.": "Khung xem hiện màu gốc của game.",
-"It doesn’t work on Xbox, where the game sets the vest back to 150.": "Cách này không có tác dụng trên Xbox, vì trò chơi đưa áo giáp về lại 150.",
 "On a PS5 it worked for one player, who used his own editor.": "Trên PS5, cách này hiệu quả với một người chơi, người đã dùng trình chỉnh sửa của riêng mình.",
 "Freckles and moles": "Tàn nhang và nốt ruồi",
 "No freckles": "Không có tàn nhang",
@@ -13619,5 +13618,7 @@
 "This face brings skin marks of its own, such as freckles, scars or shading.": "Khuôn mặt này có các dấu trên da riêng, như tàn nhang, sẹo hoặc mảng tối.",
 "In the game they often turn the whole skin red or bronze, so they stay out while this is ticked.": "Trong game, chúng thường làm cả làn da đỏ hoặc nâu đồng, nên chúng được bỏ ra khi ô này được đánh dấu.",
 "Put the look on again with Update this look and keep the box Leave out the skin marks ticked: these marks turned the skin red.": "Hãy áp dụng lại ngoại hình bằng nút “Cập nhật ngoại hình này” và để nguyên dấu chọn ở “Bỏ các vết trên da”: chính các dấu này làm da bị đỏ.",
-"If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "Nếu da vẫn đỏ, hãy đánh dấu mục giữ làn da của Jason (hoặc Lucia)."
+"If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "Nếu da vẫn đỏ, hãy đánh dấu mục giữ làn da của Jason (hoặc Lucia).",
+"On Xbox it held for two players, for one of them against bullets but not against explosions.": "Trên Xbox, áo trụ được với hai người chơi, trong đó một người chống được đạn nhưng không chống được vụ nổ.",
+"For two others on Xbox the game set the vest back to 150.": "Với hai người khác trên Xbox, game đưa áo về lại 150."
 }

@@ -12979,7 +12979,6 @@
 "Which piece": "Welches Teil",
 "Your save has another colour on this piece that isn’t in this list.": "Dein Spielstand hat an diesem Teil eine andere Farbe, die nicht in dieser Liste ist.",
 "The view shows the game’s own.": "Die Ansicht zeigt das Original aus dem Spiel.",
-"It doesn’t work on Xbox, where the game sets the vest back to 150.": "Auf der Xbox klappt es nicht, dort setzt das Spiel die Weste auf 150 zurück.",
 "On a PS5 it worked for one player, who used his own editor.": "Auf einer PS5 hat es bei einem Spieler geklappt, der seinen eigenen Editor benutzt hat.",
 "Freckles and moles": "Sommersprossen und Muttermale",
 "No freckles": "Keine Sommersprossen",
@@ -13619,5 +13618,7 @@
 "This face brings skin marks of its own, such as freckles, scars or shading.": "Dieses Gesicht bringt eigene Hautmale mit, zum Beispiel Sommersprossen, Narben oder Schattierungen.",
 "In the game they often turn the whole skin red or bronze, so they stay out while this is ticked.": "Im Spiel färben sie oft die ganze Haut rot oder bronzefarben. Darum bleiben sie weg, solange das Häkchen gesetzt ist.",
 "Put the look on again with Update this look and keep the box Leave out the skin marks ticked: these marks turned the skin red.": "Setz den Look mit „Diesen Look aktualisieren“ noch einmal ein und lass das Häkchen bei „Hautmale weglassen“ stehen: Diese Hautmale haben die Haut rot gemacht.",
-"If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "Ist sie immer noch rot, setz das Häkchen bei „Jasons eigene Haut behalten“ (oder Lucias)."
+"If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "Ist sie immer noch rot, setz das Häkchen bei „Jasons eigene Haut behalten“ (oder Lucias).",
+"On Xbox it held for two players, for one of them against bullets but not against explosions.": "Auf der Xbox hielt sie bei zwei Spielern, bei einem davon gegen Kugeln, aber nicht gegen Explosionen.",
+"For two others on Xbox the game set the vest back to 150.": "Bei zwei anderen auf der Xbox hat das Spiel die Weste auf 150 zurückgesetzt."
 }

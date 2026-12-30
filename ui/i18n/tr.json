@@ -12979,7 +12979,6 @@
 "Which piece": "Hangi parça",
 "Your save has another colour on this piece that isn’t in this list.": "Kaydında bu parçada bu listede olmayan başka bir renk var.",
 "The view shows the game’s own.": "Görünüm oyunun kendi rengini gösterir.",
-"It doesn’t work on Xbox, where the game sets the vest back to 150.": "Xbox’ta işe yaramıyor, oyun yeleği yeniden 150 yapıyor.",
 "On a PS5 it worked for one player, who used his own editor.": "Bir PS5’te, kendi düzenleyicisini kullanan bir oyuncuda işe yaradı.",
 "Freckles and moles": "Çiller ve benler",
 "No freckles": "Çil yok",
@@ -13619,5 +13618,7 @@
 "This face brings skin marks of its own, such as freckles, scars or shading.": "Bu yüz çil, yara izi veya gölge gibi kendi cilt izlerini getirir.",
 "In the game they often turn the whole skin red or bronze, so they stay out while this is ticked.": "Oyunda bunlar çoğu zaman tüm cildi kırmızı ya da bronz yapar, bu yüzden bu seçenek işaretliyken dışarıda kalırlar.",
 "Put the look on again with Update this look and keep the box Leave out the skin marks ticked: these marks turned the skin red.": "Görünümü “Bu görünümü güncelle” düğmesiyle yeniden uygulayın ve “Cilt izlerini dışarıda bırak” seçeneğini işaretli bırakın: cildi kızartan bu izlerdi.",
-"If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "Cilt hâlâ kırmızıysa Jason’ın (veya Lucia’nın) kendi cildini koruyan seçeneği işaretleyin."
+"If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "Cilt hâlâ kırmızıysa Jason’ın (veya Lucia’nın) kendi cildini koruyan seçeneği işaretleyin.",
+"On Xbox it held for two players, for one of them against bullets but not against explosions.": "Xbox’ta iki oyuncuda dayandı, birinde mermilere karşı işe yaradı ama patlamalara karşı yaramadı.",
+"For two others on Xbox the game set the vest back to 150.": "Xbox’taki diğer iki oyuncuda oyun yeleği yeniden 150 yaptı."
 }

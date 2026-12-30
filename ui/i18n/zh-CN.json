@@ -12982,7 +12982,6 @@
 "Which piece": "哪一件",
 "Your save has another colour on this piece that isn’t in this list.": "你的存档里这件衣服是另一种颜色，不在这个列表中。",
 "The view shows the game’s own.": "预览显示的是游戏原色。",
-"It doesn’t work on Xbox, where the game sets the vest back to 150.": "在 Xbox 上不起作用，游戏会把防弹衣改回 150。",
 "On a PS5 it worked for one player, who used his own editor.": "在 PS5 上，有一位玩家用自己的编辑器成功了。",
 "Freckles and moles": "雀斑和痣",
 "No freckles": "没有雀斑",
@@ -13622,5 +13621,7 @@
 "This face brings skin marks of its own, such as freckles, scars or shading.": "这张脸带有自己的皮肤印记，例如雀斑、疤痕或阴影。",
 "In the game they often turn the whole skin red or bronze, so they stay out while this is ticked.": "在游戏里，它们常常让整个皮肤变红或变成古铜色，所以勾选时不会加上。",
 "Put the look on again with Update this look and keep the box Leave out the skin marks ticked: these marks turned the skin red.": "用“更新这个造型”重新换上这个外观，并保持勾选“去掉皮肤痕迹”：皮肤变红就是这些印记造成的。",
-"If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "如果还是发红，请勾选保留 Jason（或 Lucia）自己皮肤的选项。"
+"If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "如果还是发红，请勾选保留 Jason（或 Lucia）自己皮肤的选项。",
+"On Xbox it held for two players, for one of them against bullets but not against explosions.": "在 Xbox 上，有两名玩家的背心有效，其中一人能挡子弹但挡不住爆炸。",
+"For two others on Xbox the game set the vest back to 150.": "另外两名 Xbox 玩家的背心被游戏改回了 150。"
 }

@@ -12979,7 +12979,6 @@
 "Which piece": "Welk kledingstuk",
 "Your save has another colour on this piece that isn’t in this list.": "Je save heeft op dit kledingstuk een andere kleur die niet in deze lijst staat.",
 "The view shows the game’s own.": "De weergave toont die van het spel.",
-"It doesn’t work on Xbox, where the game sets the vest back to 150.": "Op Xbox werkt het niet, daar zet het spel het vest terug op 150.",
 "On a PS5 it worked for one player, who used his own editor.": "Op een PS5 werkte het voor één speler, die zijn eigen editor gebruikte.",
 "Freckles and moles": "Sproeten en moedervlekken",
 "No freckles": "Geen sproeten",
@@ -13619,5 +13618,7 @@
 "This face brings skin marks of its own, such as freckles, scars or shading.": "Dit gezicht brengt eigen huidvlekken mee, zoals sproeten, littekens of schaduwen.",
 "In the game they often turn the whole skin red or bronze, so they stay out while this is ticked.": "In het spel maken ze vaak de hele huid rood of brons. Daarom blijven ze weg zolang dit is aangevinkt.",
 "Put the look on again with Update this look and keep the box Leave out the skin marks ticked: these marks turned the skin red.": "Zet de look er opnieuw op met ‘Deze look bijwerken’ en laat ‘Huidvlekken weglaten’ aangevinkt: door die vlekken werd de huid rood.",
-"If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "Is de huid nog steeds rood, vink dan aan dat Jasons (of Lucia’s) eigen huid blijft."
+"If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "Is de huid nog steeds rood, vink dan aan dat Jasons (of Lucia’s) eigen huid blijft.",
+"On Xbox it held for two players, for one of them against bullets but not against explosions.": "Op Xbox hield het bij twee spelers stand, bij een van hen tegen kogels maar niet tegen explosies.",
+"For two others on Xbox the game set the vest back to 150.": "Bij twee anderen op Xbox zette het spel het vest terug op 150."
 }

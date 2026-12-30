@@ -12979,7 +12979,6 @@
 "Which piece": "Które ubranie",
 "Your save has another colour on this piece that isn’t in this list.": "Twój zapis ma na tym ubraniu inny kolor, którego nie ma na tej liście.",
 "The view shows the game’s own.": "Widok pokazuje oryginalny z gry.",
-"It doesn’t work on Xbox, where the game sets the vest back to 150.": "Na Xboxie to nie działa, bo gra przywraca kamizelce 150.",
 "On a PS5 it worked for one player, who used his own editor.": "Na PS5 zadziałało u jednego gracza, który użył własnego edytora.",
 "Freckles and moles": "Piegi i pieprzyki",
 "No freckles": "Bez piegów",
@@ -13619,5 +13618,7 @@
 "This face brings skin marks of its own, such as freckles, scars or shading.": "Ta twarz ma własne znaki na skórze, na przykład piegi, blizny lub cienie.",
 "In the game they often turn the whole skin red or bronze, so they stay out while this is ticked.": "W grze często barwią całą skórę na czerwono lub brązowo, dlatego są pomijane, dopóki to pole jest zaznaczone.",
 "Put the look on again with Update this look and keep the box Leave out the skin marks ticked: these marks turned the skin red.": "Nałóż wygląd ponownie przyciskiem „Zaktualizuj ten wygląd” i zostaw zaznaczone pole „Pomiń ślady na skórze”: to te znaki zabarwiły skórę na czerwono.",
-"If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "Jeśli nadal jest czerwona, zaznacz pole, które zachowuje skórę Jasona (lub Lucii)."
+"If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "Jeśli nadal jest czerwona, zaznacz pole, które zachowuje skórę Jasona (lub Lucii).",
+"On Xbox it held for two players, for one of them against bullets but not against explosions.": "Na Xboxie działała u dwóch graczy, u jednego z nich przeciw kulom, ale nie przeciw wybuchom.",
+"For two others on Xbox the game set the vest back to 150.": "U dwóch innych na Xboxie gra przywróciła kamizelce 150."
 }

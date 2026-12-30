@@ -12979,7 +12979,6 @@
 "Which piece": "Melyik darab",
 "Your save has another colour on this piece that isn’t in this list.": "A mentésedben ezen a darabon másik szín van, ami nincs ebben a listában.",
 "The view shows the game’s own.": "A nézet a játék sajátját mutatja.",
-"It doesn’t work on Xbox, where the game sets the vest back to 150.": "Xboxon nem működik, ott a játék visszaállítja a mellényt 150-re.",
 "On a PS5 it worked for one player, who used his own editor.": "PS5-ön működött egy játékosnál, aki a saját szerkesztőjét használta.",
 "Freckles and moles": "Szeplők és anyajegyek",
 "No freckles": "Nincs szeplő",
@@ -13619,5 +13618,7 @@
 "This face brings skin marks of its own, such as freckles, scars or shading.": "Ez az arc saját bőrnyomokat hoz magával, például szeplőket, hegeket vagy árnyékolást.",
 "In the game they often turn the whole skin red or bronze, so they stay out while this is ticked.": "A játékban ezek gyakran az egész bőrt vörösre vagy bronzszínűre festik, ezért kimaradnak, amíg ez be van jelölve.",
 "Put the look on again with Update this look and keep the box Leave out the skin marks ticked: these marks turned the skin red.": "Tedd fel újra a külsőt a(z) „Megjelenés frissítése” gombbal, és hagyd bejelölve ezt: „Bőrnyomok kihagyása”. Ezek a nyomok festették vörösre a bőrt.",
-"If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "Ha még mindig vörös, jelöld be, hogy Jason (vagy Lucia) saját bőre maradjon."
+"If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "Ha még mindig vörös, jelöld be, hogy Jason (vagy Lucia) saját bőre maradjon.",
+"On Xbox it held for two players, for one of them against bullets but not against explosions.": "Xboxon két játékosnál kitartott, az egyiknél a golyók ellen igen, a robbanások ellen nem.",
+"For two others on Xbox the game set the vest back to 150.": "Két másik játékosnál Xboxon a játék visszaállította a mellényt 150-re."
 }

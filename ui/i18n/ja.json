@@ -12979,7 +12979,6 @@
 "Which piece": "どの服",
 "Your save has another colour on this piece that isn’t in this list.": "セーブではこの服に、この一覧にない別の色が付いています。",
 "The view shows the game’s own.": "表示はゲーム本来の色です。",
-"It doesn’t work on Xbox, where the game sets the vest back to 150.": "Xboxでは効きません。ゲームがベストを150に戻します。",
 "On a PS5 it worked for one player, who used his own editor.": "PS5では、自分のエディターを使ったプレイヤー1人でうまくいきました。",
 "Freckles and moles": "そばかすとほくろ",
 "No freckles": "そばかすなし",
@@ -13619,5 +13618,7 @@
 "This face brings skin marks of its own, such as freckles, scars or shading.": "この顔には、そばかす、傷跡、陰影など独自の肌の跡が付いています。",
 "In the game they often turn the whole skin red or bronze, so they stay out while this is ticked.": "ゲーム内では肌全体が赤色やブロンズ色になることが多いため、オンの間は付けません。",
 "Put the look on again with Update this look and keep the box Leave out the skin marks ticked: these marks turned the skin red.": "「このルックを更新」でこの外見をもう一度適用し、「肌の跡を付けない」はオンのままにしてください。肌が赤くなった原因はこの跡です。",
-"If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "それでも赤い場合は、Jason（または Lucia）自身の肌を残す設定をオンにしてください。"
+"If it is still red, tick Keep Jason’s own skin (or Lucia’s).": "それでも赤い場合は、Jason（または Lucia）自身の肌を残す設定をオンにしてください。",
+"On Xbox it held for two players, for one of them against bullets but not against explosions.": "Xboxでは2人のプレイヤーで効きました。そのうち1人は銃弾には効き、爆発には効きませんでした。",
+"For two others on Xbox the game set the vest back to 150.": "Xboxの別の2人では、ゲームがベストを150に戻しました。"
 }
