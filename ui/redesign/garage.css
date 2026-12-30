@@ -327,3 +327,6 @@
   .gc-side { border-inline-start: 0; border-top: 1px solid var(--sg-line-1); }
   .gc-big { display: none; }
 }
+/* a standout or a game configuration, on the lists of vehicles */
+.ga-flag.is-so { gap: .25rem; width: fit-content; color: var(--sg-orchid); border-color: rgb(199 151 253 / .45); }
+.ga-flag.is-so .icon { flex: none; width: .8rem; height: .8rem; }

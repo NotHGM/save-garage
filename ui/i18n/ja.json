@@ -13705,5 +13705,7 @@
 "Not tested on a PS5, so keep a backup. Nothing is written until you save your edits.": "PS5では未検証です。バックアップを残してください。編集を保存するまで何も書き込まれません。",
 "That is on your vehicle already.": "すでにあなたの車両に適用されています。",
 "Put on your vehicle:": "あなたの車両に適用しました:",
-"Undone.": "元に戻しました。"
+"Undone.": "元に戻しました。",
+"Standout": "スタンドアウト",
+"Game configuration": "ゲーム内構成"
 }
