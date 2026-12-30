@@ -12617,5 +12617,19 @@
 "This isn’t tested on PS5 and Xbox yet.": "Aún no se ha probado en PS5 ni en Xbox.",
 "There are ramps at these places already.": "Ya hay rampas en estos lugares.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, solo si pulsas «Guardar copia en GarlicSaves»:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "las partidas originales y bloqueadas de esa descarga. Esta copia se queda en tu cuenta de GarlicSaves como copia de seguridad."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "las partidas originales y bloqueadas de esa descarga. Esta copia se queda en tu cuenta de GarlicSaves como copia de seguridad.",
+"Takes every car": "Admite todos los coches",
+"No standouts": "Sin vehículos destacados",
+"Takes every car: ordinary and police cars, standouts and game configurations. No standouts: ordinary and police cars only.": "Admite todos los coches: normales, de policía, vehículos destacados y configuraciones del juego. Sin vehículos destacados: solo coches normales y de policía.",
+"This garage takes ordinary and police cars. Standouts and game configurations go only in a standard garage.": "Este garaje admite coches normales y de policía. Los vehículos destacados y las configuraciones del juego solo van en un garaje normal.",
+"Parking outside takes ordinary and police cars, only with Experimental on. Standouts and game configurations go only inside a standard garage.": "El aparcamiento exterior admite coches normales y de policía, solo con Experimental activado. Los vehículos destacados y las configuraciones del juego solo van dentro de un garaje normal.",
+"This garage is given in this edit. It takes standouts and game configurations once it is in the save: send the save to your console, then download it again.": "Este garaje se da en esta edición. Admitirá vehículos destacados y configuraciones del juego cuando esté en la partida: envía la partida a tu consola y vuelve a descargarla.",
+"{0} is in {1}, which doesn’t take standouts or game configurations.": "{0} está en {1}, que no admite vehículos destacados ni configuraciones del juego.",
+"Replace it with an ordinary or police car, or pick a car in a standard garage instead.": "Sustitúyelo por un coche normal o de policía, o elige un coche que esté en un garaje normal.",
+"This garage takes ordinary and police cars, standouts and game configurations.": "Este garaje admite coches normales y de policía, vehículos destacados y configuraciones del juego.",
+"Standard garage": "Garaje normal",
+"What is a standout?": "¿Qué es un vehículo destacado?",
+"A standout is a special version the game makes of an ordinary car, with its own name, paint, parts and wheels: the Red Hot Hustler is a standout of the ’32 Hustler. Game configurations are the game’s other ready-made versions of a car.": "Un vehículo destacado (Standout) es una versión especial que el juego hace de un coche normal, con su propio nombre, pintura, piezas y llantas: el Red Hot Hustler es un destacado del ’32 Hustler. Las configuraciones del juego son las demás versiones ya hechas que el juego tiene de un coche.",
+"This is what Save Garage can put there. The game may have limits of its own, such as the size of a car, that aren’t known yet.": "Esto es lo que Save Garage puede poner ahí. El juego puede tener sus propios límites, como el tamaño del coche, que aún no se conocen.",
+"On one player’s PS5, a pickup moved into this garage was gone after loading. The game may not take large vehicles here.": "En la PS5 de un jugador, una camioneta movida a este garaje había desaparecido al cargar. Puede que el juego no admita vehículos grandes aquí."
 }
