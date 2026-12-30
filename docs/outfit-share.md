@@ -125,8 +125,10 @@ Reading a code (SG2 and SG1 alike):
   gives, or a CRC that doesn't match is `share_checksum`. The CRC covers the version and the character too, so a typo
   anywhere, or a `J` changed to an `L`, is caught.
 - Once the CRC matches, anything that isn't exactly the layout above (bytes missing or left over, more than 60
-  StateNames or garments, a StateName index out of range, a 0 hash, a garment twice, garments without a name, a flag
-  on an outfit without garments, a flag over 999) is `share_bad_code`.
+  StateNames or garments, a StateName index out of range, a 0 hash, a garment twice, a flag on an outfit
+  without garments, a flag over 999) is `share_bad_code`.
+- Garments without a name are read as the game's "Outfit" (`cbe62f7c`) since 1.71.0. Save Garage never writes a code
+  like that; please don't either, as 1.70.0 and older refuse it.
 
 ## The file
 

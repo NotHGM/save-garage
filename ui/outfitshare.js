@@ -57,6 +57,8 @@
   const ascii = s => Uint8Array.from([...s].map(ch => ch.charCodeAt(0)));
   const num = v => typeof v === 'number' ? v >>> 0 : parseInt(v, 16) >>> 0;
 
+  // 1.71.0 (realdelete on Discord): a code with garments and no name, as another tool writes it: the game's "Outfit"
+  const named = (kits, label) => label || (kits.length ? num(GENERIC) : 0);
   function checkOutfit(kits, label, flag, code) {
     if (!Number.isInteger(flag) || flag < 0 || flag > 999) throw fail(code, 'flag');
     if (kits.some(([g, s]) => !g || !s)) throw fail(code, 'zero hash');
@@ -147,6 +149,7 @@
       const letter = m[2].toUpperCase();
       if (!WHO[letter]) throw fail('share_bad_code', 'character');
       const o = SC().outfitDecode(letter, m[3]);
+      o.label = named(o.kits, o.label);
       checkOutfit(o.kits, o.label, o.flag, 'share_bad_code');
       return {character: WHO[letter], label: hex(o.label), flag: o.flag, kits: o.kits.map(([g, s]) => [hex(g), hex(s)])};
     }
@@ -175,6 +178,7 @@
       }
       if (at !== body.length) throw fail('share_bad_code', 'trailing bytes');
     } catch (e) { throw e.code ? e : fail('share_bad_code', 'short'); }
+    label = named(kits, label);
     checkOutfit(kits, label, flag, 'share_bad_code');
     return {character: WHO[letter], label: hex(label), flag, kits: kits.map(([g, s]) => [hex(g), hex(s)])};
   }

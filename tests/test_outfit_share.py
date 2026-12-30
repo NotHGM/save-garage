@@ -215,7 +215,6 @@ class Code(unittest.TestCase):
             'a state not used': head + [lab, (0b011, 3), base, (0, L('states')), (1, 6), (gi[known], L('garments')), (0, 1)],
             'flag over 999': [(1, 1), (1, 1), (1, 1), lab, (1000, 10), (0b010, 3), base, (1, 6), (gi[known], L('garments'))],
             'flag bit and flag 0': [(1, 1), (1, 1), (1, 1), lab, (0, 10), (0b010, 3), base, (1, 6), (gi[known], L('garments'))],
-            'garments without a name': [(1, 1), (0, 1), (0, 1), (0b010, 3), base, (1, 6), (gi[known], L('garments'))],
             'flag without garments': [(1, 1), (1, 1), (1, 1), lab, (1, 10), (1, 1), (0, 6)],
         }
         for what, fields in cases.items():
@@ -239,7 +238,6 @@ class Code(unittest.TestCase):
             'too many garments': lab + struct.pack('>B', 61) + b''.join(struct.pack('>IB', 0x1000 + i, 0) for i in range(61)),
             'too many states': struct.pack('>IHB', int(GENERIC, 16), 0, 61) + b'\0\0\0\1' * 61 + b'\0',
             'flag over 999': struct.pack('>IHB', int(GENERIC, 16), 1000, 1) + ok[7:],
-            'garments without a name': struct.pack('>IHB', 0, 0, 1) + ok[7:],
             'flag without garments': struct.pack('>IHBB', int(GENERIC, 16), 1, 0, 0),
             'empty': b'',
         }
@@ -247,6 +245,21 @@ class Code(unittest.TestCase):
             with self.subTest(what):
                 self.assertEqual(code_of(lambda: S.decode(raw_code('L', body))), 'share_bad_code')
         self.assertEqual(S.decode(raw_code('J', struct.pack('>IHBB', 0, 0, 0, 0))), {'character': 'jason', 'label': '00000000', 'flag': 0, 'kits': []})
+
+    # 1.71.0 (realdelete on Discord, "share_bad_code no name"): a code another tool made without a name
+    NAMELESS = 'SG2-L-E2MDX-301JC-QJG4W-KK485-WM5TQ-HDPW1-7C45W-1142Q-06PG3-24CN0-JTHF5-0AAQ5-TQ03R-G'
+
+    def test_a_code_without_a_name_is_called_outfit(self):
+        one = S.decode(self.NAMELESS)
+        self.assertEqual((one['label'], one['flag'], len(one['kits'])), (GENERIC, 0, 12))
+        old = raw_code('L', struct.pack('>IHB', 0, 0, 1) + struct.pack('>I', int(BASE, 16)) + struct.pack('>B', 1) + struct.pack('>IB', 0x5d61ba5b, 0))
+        self.assertEqual(S.decode(old), {'character': 'lucia', 'label': GENERIC, 'flag': 0, 'kits': [['5d61ba5b', BASE]]})
+        self.assertEqual(S.decode(S.encode('lucia', one['kits'], one['label'], one['flag'])), one)   # shared again, it has the name
+        if shutil.which('node'):
+            js = "const X = require(process.argv[1]); console.log(JSON.stringify(process.argv.slice(2).map(X.decode)));"
+            r = subprocess.run(['node', '-e', js, str(ROOT / 'ui' / 'outfitshare.js'), self.NAMELESS, old], capture_output=True, text=True, timeout=60)
+            self.assertEqual(r.returncode, 0, r.stderr[-600:])
+            self.assertEqual(json.loads(r.stdout), [one, S.decode(old)])
 
 
 class File(unittest.TestCase):

@@ -213,6 +213,7 @@ def _decode_any(t):
     if letter not in WHO:
         raise _err('share_bad_code', 'character')
     label, flag, kits = sc2.decode_outfit(letter, m.group(3))
+    label = _named(kits, label)
     _check_outfit(kits, label, flag, 'share_bad_code')
     return {'character': WHO[letter], 'label': _h(label), 'flag': flag, 'kits': [[_h(g), _h(s)] for g, s in kits]}
 
@@ -257,8 +258,15 @@ def _decode(t):
             raise ValueError('trailing bytes')
     except (struct.error, ValueError) as e:
         raise _err('share_bad_code', str(e)) from e
+    label = _named(kits, label)
     _check_outfit(kits, label, flag, 'share_bad_code')
     return {'character': WHO[letter], 'label': _h(label), 'flag': flag, 'kits': [[_h(g), _h(s)] for g, s in kits]}
+
+
+def _named(kits, label):
+    """A code's name: the game's generic "Outfit" when it has garments and none (1.71.0, realdelete on Discord). Save Garage
+    never writes such a code, other tools do; fit would put the same name on it for one this save doesn't know."""
+    return label or (int(GENERIC, 16) if kits else 0)
 
 
 def _check_outfit(kits, label, flag, code):

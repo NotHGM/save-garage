@@ -409,7 +409,8 @@ class OldVersionsReject(unittest.TestCase):
             new = (ROOT / path).read_text('utf-8')
             body = lambda t: t[t.index('def %s(' % fn):t.index('\ndef ', t.index('def %s(' % fn) + 1)]
             if fn == '_decode':
-                self.assertEqual(body(old), body(new), path)
+                # 1.71.0: a code without a name gets one after it is read (test_outfit_share), the one line more
+                self.assertEqual(body(old), body(new).replace('    label = _named(kits, label)\n', ''), path)
             # the prefix test those readers start with: an SGP code matches neither
             for pat in re.findall(r"re\.fullmatch\(r'([^']+)'", body(old)):
                 for code in ('SGP1-AAAAAAAAAAAAAAAAAAAA', 'SGP2-AAAAAAAAAAAAAAAAAAAA', 'SGP3-0AB12-CDE34-FGH56'):
