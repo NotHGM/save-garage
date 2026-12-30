@@ -6476,6 +6476,8 @@ details.sp-fold > summary .cp3-picked { margin-inline-start: auto; }
 .ms-stop-art .ms-sky-n { font-size: 4.5rem; -webkit-text-stroke-width: 2px; }
 .ms-stop-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, var(--sg-surface-1) 0%, rgb(26 23 52 / 0) 70%); }
 .ms-stop-t { padding-inline-start: var(--sg-space-3); font-weight: var(--sg-text-weight-strong); font-size: var(--sg-text-small); }
+.ms-stop .ms-ch-name { display: block; padding-inline-end: var(--sg-space-3); color: var(--sg-text-2); font-size: var(--sg-text-label); }
+.ms-hero-k .ms-ch-name { color: var(--sg-text-1); }
 .ms-stop-c { padding-inline-end: var(--sg-space-3); font-size: 1.25rem; color: var(--sg-text-2); }
 .ms-stop-c b { color: var(--sg-text-1); font-weight: inherit; }
 .ms-here, .ms-ok { position: absolute; top: .5rem; inset-inline-start: .5rem; display: inline-flex; align-items: center; gap: .25rem; padding: .1rem .55rem;
