@@ -3,7 +3,7 @@
 
 Synthetic saves only (tests/synth.py): the shapes are the ones two 100% reference saves show (every entry found, the
 Kenton treasures at stateFlags 7, the four Ocio doubloon pickups at 3 + 3 + 3 + 1, the second listing of bb37d528 empty,
-the two unnamed percentage rows both 100)."""
+the flamingos and playlists rows both 100)."""
 import pathlib
 import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # synth.py, when run on its own
@@ -132,7 +132,7 @@ class Members(unittest.TestCase):
         self.assertEqual(both, K.apply(src, {'categories': ['extras'], 'experimental': ['extras']})[0])
         app = (pathlib.Path(K.__file__).resolve().parents[1] / 'ui' / 'app.js').read_text('utf-8')
         self.assertIn("ahol: ['Ahol’s street art (experimental)'", app)
-        self.assertIn("EXP_COLL.concat(['flamingoplaylists', 'ahol'])", app)
+        self.assertIn("EXP_COLL.concat(['ahol'])", app)
 
     def test_a_partial_family_leaves_the_lines(self):
         done = {k: (1795000000, K.DONE) for k in K.SCAN146[:10]}
@@ -140,15 +140,32 @@ class Members(unittest.TestCase):
         self.assertEqual(entries(out, 'U', K.SCAN146[:10])[0], (1795000000, K.DONE))        # a found entry keeps its time
         self.assertEqual(pct(out, 'waink'), 100.0)                                         # the rest were marked
 
-    def test_flamingos_alone_wait_for_the_unnamed_keys(self):
-        out, log = K.apply(base.save(), {'categories': ['flamingos'], 'experimental': ['flamingos']})
-        self.assertEqual((pct(out, 'flamingos_or_playlists_1'), pct(out, 'flamingos_or_playlists_2')), (0.0, 0.0))
-        self.assertTrue(any(x.get('what') == 'flamingo_percent_not_written' for x in log))
+    def test_flamingos_fill_their_own_line(self):
+        """1.71.0: 66d7b9dd is the flamingos' row (x of 100), as over 400 saves show; it used to stay at 0 with them."""
+        out, _ = K.apply(base.save(), {'categories': ['flamingos'], 'experimental': ['flamingos']})
+        self.assertEqual((pct(out, 'flamingos_or_playlists_1'), pct(out, 'flamingos_or_playlists_2')), (100.0, 0.0))
+        self.assertAlmostEqual(synth.stats_of(out).value(*checklist.OVERALL), checklist.overall(synth.stats_of(out)), places=4)
 
-    def test_flamingoplaylists_alias_sets_both_unnamed_rows(self):
-        out, log = K.apply(done_save(), {'categories': ['flamingoplaylists'], 'experimental': ['flamingoplaylists']})
+    def test_some_flamingos_count_as_many(self):
+        names = list(K.FLAMINGOS)[:30]
+        out, _ = K.apply(base.save(), {'categories': ['flamingos'], 'experimental': ['flamingos'], 'flamingos': names})
+        self.assertAlmostEqual(pct(out, 'flamingos_or_playlists_1'), fl.pct32(30, 100), places=5)      # 30.000002, as in a played save
+        line = next(x for x in checklist.read(out, items=False)['lines'] if x['key'] == 'flamingos_or_playlists_1')
+        self.assertEqual((line['value'], line['of'], line['label']), (30, 100, 'COCAINE FLAMINGOS DESTROYED'))
+
+    def test_playlists_count_50_each(self):
+        want = {'categories': ['playlists'], 'experimental': ['playlists']}
+        out, _ = K.apply(base.save(), want)
+        self.assertEqual((pct(out, 'flamingos_or_playlists_1'), pct(out, 'flamingos_or_playlists_2')), (0.0, 100.0))
+        self.assertEqual(entries(out, 'U', K.POSTERS.values()), [(base.SAVE_TIME, K.DONE)] * 7)
+        self.assertEqual(K.apply(out, want), (out, []))
+        one, _ = K.apply(base.save(), dict(want, playlists=['vault001', 'vault002', 'vault003', 'sniper001']))
+        self.assertEqual(pct(one, 'flamingos_or_playlists_2'), 50.0)
+        self.assertEqual(next(c for c in K.read(one)['categories'] if c['key'] == 'playlists')['finished'], 1)
+
+    def test_flamingoplaylists_alias_sets_both_rows(self):
+        out, _ = K.apply(done_save(), {'categories': ['flamingoplaylists'], 'experimental': ['flamingoplaylists']})
         self.assertEqual((pct(out, 'flamingos_or_playlists_1'), pct(out, 'flamingos_or_playlists_2')), (100.0, 100.0))
-        self.assertFalse(any(x.get('what') == 'flamingo_percent_not_written' for x in log))
 
     def test_kenton_keeps_a_returned_treasure_and_never_writes_money(self):
         have = {K.KENTON_TREASURES[0]: (1795601973, K.RETURNED)}

@@ -3,10 +3,9 @@ does not unlock the Unique Playlists tab in the game's Collections menu, while W
 theirs.
 
 The diff between the writes (tests here and collectibles2 UNIQUE PLAYLISTS): the Unique Playlists pick ('flamingoplaylists')
-sets the two shared completion rows (66d7b9dd / 69ed6abb) to 100, the same stat the WAiNK pick sets for its own line.
-So the completion row is not what unlocks a Collections tab: the game unlocks the Unique Playlists tab only once a
-poster is scanned in the game, and that per-poster record is not identified in any save here. Save Garage never guesses
-an unidentified key, so it tells the player plainly instead of silently leaving the tab locked: the write now carries a
+sets both completion rows (66d7b9dd / 69ed6abb) to 100, the same stat the WAiNK pick sets for its own line.
+So the completion row is not what unlocks a Collections tab. Since 1.71.0 the posters' own keys are known and written too,
+but nobody has seen the tab open after it, so the player is told that it can stay locked: the write carries a
 'playlists_tab_in_game' note whenever the Unique Playlists line is completed.
 
 Synthetic saves only (tests/synth.py), as in test_completion_100."""
@@ -31,7 +30,7 @@ class PlaylistsTab(unittest.TestCase):
 
     def test_flamingoplaylists_warns_the_tab_stays_locked(self):
         out, log = K.apply(self.src, {'categories': ['flamingoplaylists'], 'experimental': ['flamingoplaylists']})
-        # the completion row is still written (unchanged behaviour): both shared rows reach 100
+        # the completion row is still written (unchanged behaviour): both rows reach 100
         self.assertEqual((C.pct(out, 'flamingos_or_playlists_1'), C.pct(out, 'flamingos_or_playlists_2')), (100.0, 100.0))
         # and the write now carries the in-game-tab caveat exactly once
         note = [x for x in log if x.get('what') == 'playlists_tab_in_game']
@@ -44,7 +43,7 @@ class PlaylistsTab(unittest.TestCase):
         self.assertIn('playlists_tab_in_game', whats(log))
 
     def test_waink_pick_does_not_claim_playlists(self):
-        # a WAiNK-only pick never completes the unnamed keys, so it must not carry the playlists caveat
+        # a WAiNK-only pick never touches the posters, so it must not carry the playlists caveat
         out, log = K.apply(self.src, {'categories': ['waink'], 'experimental': ['waink']})
         self.assertNotIn('playlists_tab_in_game', whats(log))
 

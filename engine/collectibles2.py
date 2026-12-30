@@ -16,7 +16,7 @@ THE TABLES (section e4fcc5fa, CodeSaveBlock; unchanged from collectibles.py)
 WHICH KEY IS WHICH (names are joaat of lower-case strings; '#' = members of a numbered family whose prefix is not
 cracked, grouped by inverting joaat over the numeric suffix)
   Unique (722 keys: 430 named, 13 books and comics (bddb04f2 + BOOKS), 146 in the scan family, 30 Kenton
-          treasures, 15 Wyman shells, 85 unidentified; the 3 'probable' magazines are named magazines now)
+          treasures, 15 Wyman shells, 7 playlist posters, 78 unidentified; the 3 'probable' magazines are named magazines now)
     basketballhoop0..99 ..................... 100  hoops (hoops.py)
     pinkflamingoslocation001a..107a (+18) ... 125  COCAINE FLAMINGOS
     streetartaholtrashloc001..112 ........... 112  Ahol Street Art (no checklist line)
@@ -42,9 +42,9 @@ cracked, grouped by inverting joaat over the numeric suffix)
                                                    found in one dive session in VIC (stateFlags 5 there)
     WYMAN_SHELLS_ALL (15 unnamed keys) ....... 15  the shells of Wyman's Classic Car Collection (1.55.0, WYMAN'S SHELLS)
     MAGAZINE_BOOKS (12 unnamed keys) ......... 12  books and comics (1.60.0, BOOKS AND COMICS below)
-    85 others (in small one-digit families and un-numbered) ... not identified (the 5 playlist posters,
-                                                   6 Jason styles and the last 3 books and comics are among them or in
-                                                   the scan family)
+    PLAYLISTS (7 unnamed keys) ................ 7  the playlist posters (1.71.0)
+    78 others (in small one-digit families and un-numbered) ... not identified (6 Jason styles and the last 3 books
+                                                   and comics are among them or in the scan family)
   Infinite (887 entries, 886 keys)
     480 keys without numeric suffix ......... 480  COLLECTIBLE CARDS
     golddoubloonlocation001..099 ............. 99  Gold Doubloons pickups (none found in these saves)
@@ -85,7 +85,8 @@ WHAT apply() WRITES
              group whose magazines are then all found gets its hairstyles or make-up looks unlocked in the unlock
              lists. The magazine tattoos are not unlocked (which tattoos a magazine gives isn't known): logged as
              tattoo_unlocks_not_written.
-  flamingos  (EXPERIMENTAL) as in collectibles.py: (save time, 5), no stats row.
+  flamingos  (EXPERIMENTAL) (save time, 5), as the game writes a destroyed one, and their line: min(found, 100) of 100.
+  playlists  (EXPERIMENTAL, 1.71.0) the 7 posters, (save time, 5), and their line: 50 for each finished playlist.
   ahol       (EXPERIMENTAL, 1.71.0) the Ahol street art of extras alone
   extras     (EXPERIMENTAL) Ahol street art (save time, 5); gold doubloons and meteorites as the game writes a pickup
              (save time, 5, 1), with numcollected.collectibles and the Ahol map category of PICKUPS below.
@@ -264,7 +265,6 @@ REFUSED (error code -> why; REASONS has the full text)
   underwater split_unknown   the 33 discoveries share one numbered family of 146 keys with other scan targets; only
                              #046 is pinned and nothing in the save tells the others apart.
   waink      split_unknown   no WAiNK key is identified; probably in the same 146-key family.
-  playlists  keys_unknown    the 5 posters (4 for The Sniper of La Perle, 1 for The Vault Radio) are not identified.
   kenton     kenton_missions experimental, and held back until Kenton's missions are done (KENTON'S MISSIONS): marked
                              before them, the treasures never spawn and his strand waits for returns that can't come.
 
@@ -359,7 +359,7 @@ THE SCAN FAMILY AND THE MISSIONS (1.52.0; Discord, aliamin2006, Save Garage 1.50
       'YES!!', 'one more', 'Last one!'), and in none of 30 game-written saves that don't;
     * after the sweep his thread gained 'That's a wrap on the '70 Riata' and 'Looks like we can finally get started on
       this Kit Car', with location texts he never sent (Shoeless Keys), so the script took the swept keys for shells.
-  So the unnamed keys (category unidentified; aliases playlists and flamingoplaylists) have the same gate. His save
+  So the unnamed keys (category unidentified; the posters too until 1.71.0 named them) have the same gate. His save
   also shows the game marks a collected Wyman car (1, 5): wymantransgressorvehicle was (1, 5) with the Transgressor
   paid for and collected, and Save Garage never writes those keys, so the gate's second condition is what the game
   writes. Still no repair: the chain had moved on (the Riata 'wrapped') on the swept keys, and where the script keeps
@@ -376,7 +376,7 @@ THE SCAN FAMILY AND THE MISSIONS (1.52.0; Discord, aliamin2006, Save Garage 1.50
   was wrongly held out of WAiNK and underwater forever. But every mission scan ever identified is a Wyman shell, and
   1.55.0 pinned all 15 shells to the unnamed keys (never the 146 family) and always leaves them out of a write. So the
   146 family ('scantargets': underwater + WAiNK) now waits for the story alone: once no story mission is left, nothing
-  waits on those scans. The unnamed keys ('unidentified', aliases playlists and flamingoplaylists) keep both the story
+  waits on those scans. The unnamed keys ('unidentified') keep both the story
   and the five Wyman cars, because the shells live among them and nothing shows the rest of that group is free of
   mission scans. The Wyman-cars requirement on the 146 family had been an over-broad proxy from when the shells' home
   was unknown; naming scantargets/waink/underwater on a story-complete save is now allowed, and 'everything' sweeps it.
@@ -494,6 +494,9 @@ HIDEOUT_WATCHES = (('compoundkoltbowlingalley', 'crowex013'), ('compoundlapolill
 SCAN146 = _family(0x73eb3813, '%03d', range(1, 147))      # underwater discoveries + other scan targets (not split)
 UNDERWATER_KNOWN = (0xe1551980,)                           # #046, found at A0 two minutes before the Ocio doubloons
 DOUBLOONS_OCIO = _family(0xf69a5e42, '%d', range(0, 4))
+# the playlist posters (stylescans.py): four to find for one playlist, and three keys that one scan at The Vault writes
+PLAYLISTS = {'sniper': (0x6b0a8203, 0x7d35264c, 0x6b7782d1, 0xe04d6c7b), 'vault': (0x03b2ce68, 0x0e91e426, 0x9d1f8143)}
+POSTERS = {'%s%03d' % (p, n): k for p, ks in PLAYLISTS.items() for n, k in enumerate(ks, 1)}
 GOLD_DOUBLOONS = [fl.joaat('golddoubloonlocation%03d' % n) for n in range(1, 100)]
 INF303 = _family(0xd693c97f, '%03d', range(1, 304))
 METEORITES = INF303                                        # the 303 family are the meteorites (see PICKUPS)
@@ -573,24 +576,24 @@ CATEGORIES = (
     ('cards', 'cardsets', 'proven', None),
     ('watches', 'styles', 'proven', None),
     ('magazinestyles', 'styles', 'experimental', 'unproven_format'),
-    ('flamingos', None, 'experimental', 'unproven_format'),
+    ('flamingos', 'flamingos_or_playlists_1', 'experimental', 'unproven_format'),
     ('scantargets', 'waink', 'experimental', 'unproven_format'),       # the 146-key family: underwater + WAiNK, not split
-    ('unidentified', None, 'experimental', 'unproven_format'),         # the 85 unnamed unique keys (the 5 posters among them)
+    ('playlists', 'flamingos_or_playlists_2', 'experimental', 'unproven_format'),       # the 7 posters (1.71.0)
+    ('unidentified', None, 'experimental', 'unproven_format'),         # the unique keys no group names
     ('kenton', 'kenton', 'experimental', 'unproven_format'),
     ('extras', None, 'experimental', 'unproven_format'),               # Ahol street art, gold doubloons, meteorites
     ('ahol', None, 'experimental', 'unproven_format'),                 # 1.71.0 (GitHub #908): the street art of extras alone
     ('underwater', 'underwater', 'alias', None),
     ('waink', 'waink', 'alias', None),
-    ('playlists', None, 'alias', None),
 )
 BY_CAT = {c[0]: c for c in CATEGORIES}
 WRITABLE = ('magazines', 'cards', 'watches')               # what 'all' means
-EXPERIMENTAL = ('bookswaps', 'magazinestyles', 'flamingos', 'scantargets', 'unidentified', 'kenton', 'extras', 'ahol')
+EXPERIMENTAL = ('bookswaps', 'magazinestyles', 'flamingos', 'scantargets', 'playlists', 'unidentified', 'kenton', 'extras', 'ahol')
 # a name that stands for others: 'styles' = both style sets; the scan family is one write for both of its lines;
-# 'flamingoplaylists' = both 100% lines that share the two unnamed percentage rows; 'everything' = every writable and
+# 'flamingoplaylists' = both 100% lines whose rows couldn't be told apart until 1.71.0; 'everything' = every writable and
 # experimental category (never the five Ultimate Edition Wyman cars, and not the hoops: hoops.py has those)
 ALIASES = {'styles': ('watches', 'magazinestyles'), 'underwater': ('scantargets',), 'waink': ('scantargets',),
-           'playlists': ('unidentified',), 'flamingoplaylists': ('flamingos', 'unidentified'),
+           'flamingoplaylists': ('flamingos', 'playlists'),
            'everything': WRITABLE + EXPERIMENTAL[:-1]}             # extras holds the street art
 REASONS = {
     'bookswaps': 'The 7 keys are cracked (collectiblelibrarybook001-007), but no book swap was ever read in these saves: '
@@ -598,8 +601,9 @@ REASONS = {
     'magazinestyles': 'The 39 keys are cracked (uniquelook<tattoo|makeup|hairstylefemale|hairstylemale>001-0NN), but no '
                       'magazine style was ever scanned in these saves: the (time, 5) shape is taken from the watches, and '
                       'whether the store unlock the game promises is kept anywhere else is unknown. Experimental opt-in only.',
-    'flamingos': 'The 125 keys are cracked, but no flamingo was ever destroyed in these saves: the timestamp convention '
-                 '(1 or real time) and the percentage row (66d7b9dd or 69ed6abb) are unknown. Experimental opt-in only.',
+    'flamingos': 'The 125 keys, written as the game writes a destroyed one (time, 5), and the line of 100. Experimental.',
+    'playlists': 'The 7 poster keys, written as the game writes a scan (time, 5), and the line: 50 for each finished '
+                 'playlist. Not tried on a console. Experimental.',
     'scantargets': 'The 146 keys of the numbered family (prefix state 73eb3813) hold the 33 underwater discoveries and the '
                    'WAiNK locations; every one of them is marked found '
                    '(the 100% saves have all 146) and both lines are set to 100. In two 100% saves all 146 were written '
@@ -608,8 +612,8 @@ REASONS = {
                    'markers show too (GitHub #242, #505, #635, #906). This family waits only for the story to be '
                    'complete (GitHub #240; the five Wyman cars gate the unnamed keys, not this family, since the shells '
                    'it watches are among the unnamed keys). Experimental.',
-    'unidentified': 'The 85 unique keys no group names (the 5 playlist posters, 6 of Jason\'s styles and the last 3 books '
-                    'and comics are among them). Every one is found in both 100% saves. The 15 shells of Wyman\'s '
+    'unidentified': 'The unique keys no group names (6 of Jason\'s styles and the last 3 books and comics are among '
+                    'them). Every one is found in both 100% saves. The 15 shells of Wyman\'s '
                     'Classic Car Collection are never marked (WYMAN\'S SHELLS). Experimental.',
     'kenton': 'The 30 treasures of the five other wrecks (stateFlags 7 once returned, as the game writes it) and the four '
               'N.S. del Ocio doubloon pickups (3 + 3 + 3 + 1 = 10), numcollected.collectiblesetscompleted = 6 and the line '
@@ -970,8 +974,9 @@ def _card_items(b, tabs):
     return {'held': len(found) - len(miss), 'missing': len(miss), 'sold': sum(1 for k in CARDS if flags[k] == RETURNED)}
 
 
-def _unnamed_pct(st):
-    return {'66d7b9dd': st.value(TP, 0x66d7b9dd), '69ed6abb': st.value(TP, 0x69ed6abb)}
+def _playlists_done(tabs, edits):
+    """How many of the two playlists have every poster scanned, counting the edits queued."""
+    return sum(1 for ks in PLAYLISTS.values() if _all_found(tabs, edits, 'U', ks))
 
 
 def _ahol_map(s):
@@ -987,8 +992,8 @@ def _ahol_map(s):
 
 # ---------------------------------------------------------------------------------------------- read
 def _unnamed_unique(tabs):
-    """The unique keys no group names (85 in every save; the 15 Wyman shells are named since 1.55.0, the 12 books and
-    comics since 1.60.0)."""
+    """The unique keys no group names (the 15 Wyman shells are named since 1.55.0, the 12 books and comics since 1.60.0,
+    the 7 posters since 1.71.0)."""
     known = _known_sets()[0]
     return [k for k in tabs['U']['pos'] if k not in known]
 
@@ -1036,13 +1041,15 @@ def _universe(cat, tabs=None):
         return dict(MAGSTYLES)
     if cat == 'flamingos':
         return dict(FLAMINGOS)
+    if cat == 'playlists':
+        return dict(POSTERS)
     raise fl.FeatureError('unknown_category')
 
 
 def _known_sets():
     u = (set(HOOPS) | set(AHOL) | set(FLAMINGOS.values()) | set(MAGAZINES.values()) | set(MAGAZINE_UNNAMED.values()) |
          set(MAGAZINE_PROBABLE) | set(BOOKSWAPS.values()) | set(WATCHES.values()) | set(MAGSTYLES.values()) |
-         set(WYMAN.values()) | set(SCAN146) | set(KENTON_TREASURES) | set(WYMAN_SHELLS_ALL))
+         set(WYMAN.values()) | set(POSTERS.values()) | set(SCAN146) | set(KENTON_TREASURES) | set(WYMAN_SHELLS_ALL))
     i = set(CARDS) | set(DOUBLOONS_OCIO) | set(GOLD_DOUBLOONS) | set(INF303)
     return u, i
 
@@ -1121,7 +1128,7 @@ def read(b):
          'gameTotal': 45, 'unidentified': 6, 'stylesLineNeeded': 70, 'stylesIdentified': len(WATCHES) + len(MAGSTYLES),
          'storeUnlocks': mag_store})
     cat('flamingos', 'COCAINE FLAMINGOS DESTROYED', len(FLAMINGOS), _found(tabs, U, FLAMINGOS.values()),
-        {'label': 'COCAINE FLAMINGOS DESTROYED', 'of': 100, 'percentRowCandidates': _unnamed_pct(st)},
+        _line(st, 'flamingos_or_playlists_1'),
         {'names': 'pinkflamingoslocation<NNN><a-d>', 'needed': 100, 'items': _flamingo_items(tabs)})
     gate_scan = scan_gate(tabs, st, 'scantargets')
     held_scan = {'scanGate': gate_scan, 'blocked': None if gate_scan['open'] else 'mission_scans'}
@@ -1130,8 +1137,8 @@ def read(b):
     unk_keys = [k for k in tabs[U]['pos'] if k not in _known_sets()[0]]
     gate_unid = scan_gate(tabs, st, 'unidentified')
     held_unid = {'scanGate': gate_unid, 'blocked': None if gate_unid['open'] else 'mission_scans'}
-    cat('unidentified', 'UNIDENTIFIED COLLECTIBLES (85 unnamed unique keys, the playlist posters among them)', len(unk_keys),
-        _found(tabs, U, unk_keys), {'label': 'UNIQUE PLAYLISTS COMPLETED', 'of': 2, 'percentRowCandidates': _unnamed_pct(st)},
+    cat('unidentified', 'UNIDENTIFIED COLLECTIBLES (unique keys without a name)', len(unk_keys),
+        _found(tabs, U, unk_keys), None,
         dict(held_unid, wymanShells={c: _found(tabs, U, ks)[0] for c, ks in WYMAN_SHELLS.items()},
              wymanShellsLeftOut=len(WYMAN_SHELLS_ALL)))
     ex_u, ex_i = list(AHOL), list(GOLD_DOUBLOONS) + list(INF303)
@@ -1144,9 +1151,8 @@ def read(b):
     cat('underwater', 'UNDERWATER DISCOVERIES FOUND', 33, _found(tabs, U, UNDERWATER_KNOWN), _line(st, 'underwater'),
         dict(held_scan, identified=len(UNDERWATER_KNOWN), family146Found=_found(tabs, U, SCAN146)[0]))
     cat('waink', 'WAiNK LOCATIONS SCANNED', 108, (0, 0, 0), _line(st, 'waink'), dict(held_scan, identified=0, needed=100))
-    cat('playlists', 'UNIQUE PLAYLISTS COMPLETED', 5, (0, 0, 0),
-        {'label': 'UNIQUE PLAYLISTS COMPLETED', 'of': 2, 'percentRowCandidates': _unnamed_pct(st)},
-        dict(held_unid, identified=0, posters={'The Sniper of La Perle': 4, 'The Vault Radio': 1}))
+    cat('playlists', 'UNIQUE PLAYLISTS COMPLETED', len(POSTERS), _found(tabs, U, POSTERS.values()), _line(st, 'flamingos_or_playlists_2'),
+        {'finished': _playlists_done(tabs, {})})
     dbl = [_entry(tabs, I, tabs[I]['pos'][k][0]) for k in DOUBLOONS_OCIO]
     tre = [_entry(tabs, U, tabs[U]['pos'][k][0]) for k in KENTON_TREASURES if k in tabs[U]['pos']]
     kl, sets = _line(st, 'kenton'), st.value(*KENTON_SETS)
@@ -1218,7 +1224,7 @@ def read(b):
             'risk': 'medium',
             'notes': ['Proven: magazines, books and comics (24 of 34), cards (480), luxury watches (34; garments not added). '
                       'Experimental: book swaps (7), magazine styles (39), flamingos (125), Kenton (once his missions are '
-                      'done). Refused: underwater, WAiNK, playlists.',
+                      'done). Refused: underwater, WAiNK.',
                       'Cards a player turned in (turnedIn) are reported; the card-set percentage may follow sets '
                       'turned in rather than cards found, which no save settles.',
                       'DISCOVERED STYLES reaches 70 / 70 only with the watches and the experimental magazine styles (73 keys).',
@@ -1305,10 +1311,11 @@ def _categories(choice):
 NO_SELECT = ('kenton', 'extras', 'ahol')                          # categories with a fixed set of keys (no selection)
 SEL_CODES = {'magazines': 'unknown_magazine', 'bookswaps': 'unknown_bookswap', 'cards': 'unknown_card',
              'watches': 'unknown_watch', 'magazinestyles': 'unknown_style', 'flamingos': 'unknown_flamingo',
-             'scantargets': 'unknown_scan', 'unidentified': 'unknown_collectible', 'kenton': 'unknown_kenton',
+             'scantargets': 'unknown_scan', 'playlists': 'unknown_scan', 'unidentified': 'unknown_collectible', 'kenton': 'unknown_kenton',
              'extras': 'unknown_extra', 'ahol': 'unknown_extra'}
 SHAPES = {'magazines': ('U', 'one'), 'bookswaps': ('U', 'one'), 'cards': ('I', 'card'), 'watches': ('U', 'now'),
-          'magazinestyles': ('U', 'now'), 'flamingos': ('U', 'now'), 'scantargets': ('U', 'now'), 'unidentified': ('U', 'now')}
+          'magazinestyles': ('U', 'now'), 'flamingos': ('U', 'now'), 'scantargets': ('U', 'now'),
+          'playlists': ('U', 'now'), 'unidentified': ('U', 'now')}
 OCIO_COUNTS = (3, 3, 3, 1)         # foundCounts of the four N.S. del Ocio pickups in both 100% saves (10 doubloons)
 EXTRA_INFINITE = list(dict.fromkeys(GOLD_DOUBLOONS + INF303))     # the 303 family lists one key twice
 
@@ -1633,8 +1640,6 @@ def apply(b, choice=None):
             log.append({'what': 'magazine_styles_unlock_waiting', 'experimental': True, 'groups': waiting})
         if 'magazinestyles' in cats and any(n[:-3] == 'tattoo' for n, _ in sels['magazinestyles']):
             log.append({'what': 'tattoo_unlocks_not_written', 'experimental': True})
-    if marked.get('flamingos') is not None:
-        log.append({'what': 'flamingo_percent_not_written', 'note': 'percentage rows 66d7b9dd/69ed6abb not identified'})
 
     # the experimental sweeps: lines with no counter follow the state of the tables, as in the 100% saves
     def put(base, qual, v, label):
@@ -1651,22 +1656,18 @@ def apply(b, choice=None):
             put(TP, 'booksandmagazines', 100.0, LINE_LABELS['magazines'])
         if _all_found(tabs, edits, 'U', list(WATCHES.values()) + list(MAGSTYLES.values())):
             put(TP, 'styles', 100.0, LINE_LABELS['styles'])
-    if ('flamingos' in cats or 'unidentified' in cats) and _all_found(tabs, edits, 'U', list(FLAMINGOS.values())) \
-            and _all_found(tabs, edits, 'U', unnamed):
-        for row in (0x66d7b9dd, 0x69ed6abb):           # which is the flamingos and which the playlists is not known: both are 100
-            put(TP, row, 100.0, 'Cocaine flamingos / unique playlists, part of 100% completion')
-        log[:] = [x for x in log if x.get('what') != 'flamingo_percent_not_written']
-        if 'unidentified' in cats:
-            # UNIQUE PLAYLISTS (GitHub #543): the completion row is set, but the game unlocks the Collections tab for
-            # Unique Playlists only once a poster is scanned in the game. That per-poster record is not identified in any
-            # save here (the 5 poster keys are among the unnamed unique keys / the scan family, and no save with a scanned
-            # poster exists), and it is not the same as the 146-family scan record WAiNK and underwater get as they are
-            # played. So the line reads 100 but the in-game tab can stay locked until a poster is scanned in game; the
-            # record is not guessed (a key that isn't the game's is never written).
+    if 'flamingos' in cats:                        # the row follows the flamingos found, 100 of the 125 make it full
+        n = sum(1 for k in FLAMINGOS.values() if _all_found(tabs, edits, 'U', [k]))
+        put(TP, 0x66d7b9dd, fl.pct32(min(n, 100), 100), 'Cocaine flamingos, part of 100% completion')
+    if 'playlists' in cats:
+        n = _playlists_done(tabs, edits)
+        put(TP, 0x69ed6abb, 50.0 * n, 'Unique playlists, part of 100% completion')
+        if n:
+            # GitHub #543: a player whose row was set to 100 by a sweep still had no Unique Playlists tab in the game's
+            # Collections until a poster was scanned there. No other record of a scan is found in the saves here.
             log.append({'what': 'playlists_tab_in_game', 'experimental': True,
-                        'note': 'The Unique Playlists line is set to 100, but the game unlocks its Collections tab only '
-                                'once one of its posters is scanned in the game. That per-poster record is not identified, '
-                                'so the tab can stay locked until a poster is scanned in game.'})
+                        'note': 'The Unique Playlists line is written, but the game may show its Collections tab only once '
+                                'a poster is scanned in the game.'})
     if k_back and k_back['reset'] and not k_back['afterMissions'] and k_back['counter'][1] is not None:   # the counter down to what the items still
         if k_back['counter'][1] != k_back['counter'][0]:                    # found back, and the line after it
             put(KENTON_SETS[0], KENTON_SETS[1], k_back['counter'][1], 'Kenton sets completed')

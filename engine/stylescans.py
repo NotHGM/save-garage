@@ -54,8 +54,8 @@ SETS = {
     'tattoo015': {'kind': 'tattoo', 'label': 'Tee’d Off Dino (Frogswater)', 'keys': _mags('tattoo', 15), 'items': (0xf95b8c2f, 0xbf2b17c7)},
     'tattoo016': {'kind': 'tattoo', 'label': 'Beached Cargo (Okchiloha Bay)', 'keys': _mags('tattoo', 16), 'items': (0x2b721dd4, 0x97aff64e)},
     'tattoo017': {'kind': 'tattoo', 'label': 'Wandering Cowboy & Wandering Cowgirl', 'keys': _mags('tattoo', 17), 'items': (0x8da6a7f3, 0x7f7d4848)},
-    'playlist_sniper': {'kind': 'playlist', 'label': 'The Sniper of La Perle', 'keys': (0x6b0a8203, 0x7d35264c, 0x6b7782d1, 0xe04d6c7b), 'items': ()},
-    'playlist_vault': {'kind': 'playlist', 'label': 'The Vault', 'keys': (0x03b2ce68, 0x0e91e426, 0x9d1f8143), 'items': ()},
+    'playlist_sniper': {'kind': 'playlist', 'label': 'The Sniper of La Perle', 'keys': C.PLAYLISTS['sniper'], 'items': ()},
+    'playlist_vault': {'kind': 'playlist', 'label': 'The Vault', 'keys': C.PLAYLISTS['vault'], 'items': ()},
 }
 LISTS = [i for i, x in SETS.items() if x['kind'] == 'playlist']
 

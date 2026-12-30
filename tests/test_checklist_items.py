@@ -42,7 +42,8 @@ def parts(**over):
                                for k in ('narcotics', 'jewelry', 'markedbills', 'vehicles')]},
          'collectibles': {'categories': [{'key': 'kenton', 'counter': 0, 'treasures': {'found': 0, 'returned': 0},
                                           'doubloonPickupsOcio': {'doubloons': 0}},
-                                         {'key': 'underwater', 'family146Found': 0}],
+                                         {'key': 'underwater', 'family146Found': 0},
+                                         {'key': 'flamingos', 'found': 0}, {'key': 'playlists', 'finished': 0}],
                           'lines': {'magazines': {'identifiedFound': 0}, 'styles': {'identifiedFound': 0}},
                           'tables': {'unidentifiedFound': 0}},
          'activities': {'meditation': {'done': 0, 'counters': {'unique': 0, 'consistent': True}}},
@@ -65,7 +66,7 @@ class ItemsAgree(unittest.TestCase):
     def test_everything_in_step(self):
         r = checklist.read(save(), parts=parts())
         ln = lines(r)
-        no_reader = {'cardsets', 'waink', 'flamingos_or_playlists_1', 'flamingos_or_playlists_2'}
+        no_reader = {'cardsets', 'waink'}
         self.assertEqual(set(r['items']['unknown']), no_reader)
         self.assertEqual(r['items']['disagree'], [])
         self.assertEqual(r['items']['agree'], len(checklist.LINES) - len(no_reader))

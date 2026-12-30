@@ -54,7 +54,7 @@ class Gate(unittest.TestCase):
             # the unnamed keys still wait for the Wyman cars (the shells live among them)
             self.assertEqual(cat(src, 'unidentified')['scanGate']['waitingFor'], ['wyman'])
             with self.assertRaises(fl.FeatureError) as e:
-                K.apply(src, {'categories': ['playlists'], 'experimental': ['playlists']})
+                K.apply(src, {'categories': ['unidentified'], 'experimental': ['unidentified']})
             self.assertEqual(str(e.exception), 'mission_scans')
 
     def test_story_not_complete_is_refused(self):
@@ -107,12 +107,18 @@ class UnnamedKeys(unittest.TestCase):
     shells are (WYMAN_SHELLS); they have the same gate."""
     def test_named_picks_are_refused(self):
         src = base.save(unique=TRANSGRESSOR_ONLY, story_pct=64.35)
-        for name in ('unidentified', 'playlists', 'flamingoplaylists'):
-            with self.assertRaises(fl.FeatureError, msg=name) as e:
-                K.apply(src, {'categories': [name], 'experimental': [name]})
-            self.assertEqual(str(e.exception), 'mission_scans')
-        for key in ('unidentified', 'playlists'):
-            self.assertEqual(cat(src, key)['blocked'], 'mission_scans', key)
+        with self.assertRaises(fl.FeatureError) as e:
+            K.apply(src, {'categories': ['unidentified'], 'experimental': ['unidentified']})
+        self.assertEqual(str(e.exception), 'mission_scans')
+        self.assertEqual(cat(src, 'unidentified')['blocked'], 'mission_scans')
+
+    def test_the_posters_wait_for_nothing(self):
+        # 1.71.0: the playlist posters have names now, so they no longer share the unnamed keys' gate
+        src = base.save(unique=TRANSGRESSOR_ONLY, story_pct=64.35)
+        self.assertIsNone(cat(src, 'playlists').get('blocked'))
+        out, _ = K.apply(src, {'categories': ['playlists'], 'experimental': ['playlists']})
+        self.assertTrue(all(e[1] == K.DONE for e in entries(out, K.POSTERS.values())))
+        self.assertTrue(all(e == (0, 0) for e in entries(out, K._unnamed_unique(K._tables(fl.Save(src).text(K.SEC))))))
 
     def test_flamingos_alone_are_still_offered(self):
         src = base.save(unique=TRANSGRESSOR_ONLY, story_pct=64.35)
@@ -128,10 +134,10 @@ class UnnamedKeys(unittest.TestCase):
         self.assertTrue(all(e == (0, 0) for e in entries(out, unnamed)))
         self.assertEqual({x['what'] for x in log if x.get('code') == 'mission_scans'},
                          {'scantargets_left_out', 'unidentified_left_out'})
-        self.assertEqual((pct(out, 'flamingos_or_playlists_1'), pct(out, 'flamingos_or_playlists_2')), (0.0, 0.0))
+        self.assertEqual((pct(out, 'flamingos_or_playlists_1'), pct(out, 'flamingos_or_playlists_2')), (100.0, 100.0))
 
     def test_open_once_the_chain_and_the_story_are_done(self):
-        out, _ = K.apply(base.save(unique=ALL5, story_pct=100.0), {'categories': ['playlists'], 'experimental': ['playlists']})
+        out, _ = K.apply(base.save(unique=ALL5, story_pct=100.0), {'categories': ['unidentified'], 'experimental': ['unidentified']})
         tabs = K._tables(fl.Save(out).text(K.SEC))
         self.assertTrue(all(e[1] == K.DONE for e in entries(out, K._unnamed_unique(tabs))))
 

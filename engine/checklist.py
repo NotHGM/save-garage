@@ -37,9 +37,9 @@ THE FORMULA AND ITS EVIDENCE
     ScriptGameCompletion, the same way.
 
 LIMITS
-  * Which of the two unnamed percentages 66d7b9dd / 69ed6abb is COCAINE FLAMINGOS DESTROYED (x / 100) and which is
-    UNIQUE PLAYLISTS COMPLETED (x / 2) is not known: both are 0 in every save. Both weigh 1, so the overall figure
-    does not depend on the answer.
+  * 66d7b9dd is COCAINE FLAMINGOS DESTROYED (x / 100) and 69ed6abb UNIQUE PLAYLISTS COMPLETED (x / 2): in more than 400
+    saves the first follows the flamingos found (1 -> 1.0, 13 -> 13.0, 30 -> 30.000002, 125 -> 100.0) and the second
+    is 50 with one playlist's posters scanned and 100 with both (1.71.0, GitHub #950).
   * Values of lines without a known counter are derived from their percentage (round(pct * total / 100)).
   * 'shown' caps the counter at the line's total, as the screen did for STANDARD ISSUE WEAPONS (counter 54, '50 / 50');
     whether every line caps that way is not known.
@@ -82,8 +82,9 @@ LINES = (
     _l('underwater', 0x3c1ff692, 'UNDERWATER DISCOVERIES FOUND', S_EXPLORE, 33, 1),
     _l('magazines', 'booksandmagazines', 'MAGAZINES, BOOKS & COMICS FOUND', S_EXPLORE, 30, 1, None, 'partial', 'collectibles2'),
     _l('meditation', 'uniquemeditations', 'MEDITATION SPOTS COMPLETED', S_EXPLORE, 15, 1, ('uniquemeditations', 0, ST), 'a', 'activities'),
-    _l('flamingos_or_playlists_1', 0x66d7b9dd, 'COCAINE FLAMINGOS DESTROYED or UNIQUE PLAYLISTS COMPLETED', S_EXPLORE, None, 1),
-    _l('flamingos_or_playlists_2', 0x69ed6abb, 'COCAINE FLAMINGOS DESTROYED or UNIQUE PLAYLISTS COMPLETED', S_EXPLORE, None, 1),
+    # the two keys keep the names they had while it wasn't known which row is whose (until 1.71.0)
+    _l('flamingos_or_playlists_1', 0x66d7b9dd, 'COCAINE FLAMINGOS DESTROYED', S_EXPLORE, 100, 1, None, 'c', 'collectibles2'),
+    _l('flamingos_or_playlists_2', 0x69ed6abb, 'UNIQUE PLAYLISTS COMPLETED', S_EXPLORE, 2, 1, None, 'c', 'collectibles2'),
     _l('styles', 'styles', 'DISCOVERED STYLES', S_EXPLORE, 70, 1, None, 'partial', 'collectibles2'),
     _l('races', 'uniqueraceswon', 'UNIQUE RACES WON', S_EXPLORE, 30, 1, ('uniqueraceswon', 0, ST), 'a', 'activities2'),
     _l('racechallenges', 'racechallenges', 'RACE CHALLENGE GOLD MEDALS', S_EXPLORE, 10, 1, ('numgoldmedals', 'racechallenges', ST), 'a', 'activities2'),
@@ -225,6 +226,16 @@ def _found_bound(line_key):
     return check
 
 
+def _flamingos(p, ln):
+    n, v = _cat(p, 'flamingos')['found'], ln['value']
+    return None if v is None else v == min(n, ln['of']), {'value': v, 'destroyed': n}
+
+
+def _playlists(p, ln):
+    n, v = _cat(p, 'playlists')['finished'], ln['value']
+    return None if v is None else v == n, {'value': v, 'finished': n}
+
+
 def _underwater(p, ln):
     fam, v = _cat(p, 'underwater')['family146Found'], ln['value']
     return None if v is None else v <= fam, {'value': v, 'scanFamilyFound': fam}     # each discovery is one of the 146
@@ -284,6 +295,7 @@ ITEM_CHECKS = {
     'narcotics': ('fencing', _fencing('narcotics')), 'jewelry': ('fencing', _fencing('jewelry')),
     'markedbills': ('fencing', _fencing('markedbills')), 'vehiclesfenced': ('fencing', _fencing('vehicles')),
     'kenton': ('collectibles', _kenton), 'underwater': ('collectibles', _underwater),
+    'flamingos_or_playlists_1': ('collectibles', _flamingos), 'flamingos_or_playlists_2': ('collectibles', _playlists),
     'magazines': ('collectibles', _found_bound('magazines')), 'styles': ('collectibles', _found_bound('styles')),
     'meditation': ('activities', _meditation),
     'races': ('activities2', _act('races')), 'racechallenges': ('activities2', _act('racechallenges')),
@@ -370,7 +382,6 @@ def read(b, parts=None, items=True):
            'notes': ['The overall figure is a weighted sum of the cached line percentages (story 50%, optional tasks 6%, gangs 3%, '
                      'robberies, fencing and vaults 2% each, the rest 1% each); the game recomputes it when it saves.',
                      'Grades: a = a module completes it, b = possible but risky, c = not possible from the save, done = existing module.',
-                     'Two percentages (66d7b9dd, 69ed6abb) belong to COCAINE FLAMINGOS and UNIQUE PLAYLISTS; which is which is unknown.',
                      'itemsAgree: whether the item data behind a line (records, map flags, per-item rows, lists) supports its '
                      'counter or percentage; false means the line was set without them, null that no reader can tell.']}
     if items:

@@ -20,7 +20,7 @@ SAVE_TIME = 1796000000
 
 def tables(unique=None, infinite=None):
     """The two tables with every key the module reads; unique/infinite: {key: entry tuple} to set."""
-    u = (K.HOOPS + list(K.FLAMINGOS.values()) + K.AHOL + list(K.MAGAZINES.values()) + list(K.MAGAZINE_UNNAMED.values()) +
+    u = (K.HOOPS + list(K.FLAMINGOS.values()) + K.AHOL + list(K.MAGAZINES.values()) + list(K.MAGAZINE_UNNAMED.values()) + list(K.POSTERS.values()) +
          list(K.BOOKSWAPS.values()) + list(K.WATCHES.values()) + list(K.MAGSTYLES.values()) + list(K.WYMAN.values()) +
          K.SCAN146 + list(K.KENTON_TREASURES) + list(K.WYMAN_SHELLS_ALL))
     u += [0x10000000 + i for i in range(K.N_ENTRIES['U'] - len(u))]

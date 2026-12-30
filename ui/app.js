@@ -30145,7 +30145,7 @@
     pool: ['act', 'pool'], minigolf: ['act', 'minigolf'], drones: ['act', 'drones'], bret: ['act', 'bret'],
     // experiments from the 100% saves: tables marked found as a bulk edit leaves them, counters set with no items behind them
     waink: ['coll', 'scantargets'], underwater: ['coll', 'scantargets'], kenton: ['coll', 'kenton'],
-    flamingos_or_playlists_1: ['coll', 'flamingoplaylists'], flamingos_or_playlists_2: ['coll', 'flamingoplaylists'],
+    flamingos_or_playlists_1: ['coll', 'flamingos'], flamingos_or_playlists_2: ['coll', 'playlists'],
     optionaltasks: ['cnt', 'tasks'], gangs: ['cnt', 'gangs']};
   // why the other lines have to be played
   const LINE_WHY = {
@@ -30156,8 +30156,8 @@
   const TESTED_LINES = new Set(['bankjobs', 'paydayloans', 'smashngrabs', 'stickups', 'vaults', 'narcotics', 'jewelry', 'markedbills', 'vehiclesfenced',
     'cardsets', 'magazines', 'meditation', 'styles', 'races', 'racechallenges', 'shootingranges', 'videogames', 'pool', 'minigolf', 'hoops', 'drones',
     'stunts', 'challenges', 'bret', 'vehicles', 'weapons', 'animals']);
-  const EXP_COLL = ['bookswaps', 'magazinestyles', 'flamingos', 'scantargets', 'unidentified', 'kenton', 'extras'];   // collectibles only offered as experiments
-  const EXP_PICK = EXP_COLL.concat(['flamingoplaylists', 'ahol']);                    // what a pick may name (flamingoplaylists = flamingos + the unnamed 112)
+  const EXP_COLL = ['bookswaps', 'magazinestyles', 'flamingos', 'scantargets', 'playlists', 'unidentified', 'kenton', 'extras'];   // collectibles only offered as experiments
+  const EXP_PICK = EXP_COLL.concat(['ahol']);                    // what a pick may name
   const FEAT_ALL = {discovery: {categories: 'all'}, gyms: {gyms: 'all'}, activities: {spots: 'all', character: 'lucia'},
     hoops: {hoops: 'all', scored: true, county_counters: 'update'}, vehicles: {count: 'min'}, challenges: {categories: 'all'}};
   // the game's checklist lines are in capitals: shown in sentence case, keeping the names that have their own spelling
@@ -30330,10 +30330,9 @@
   }
   // a line whose part of the save couldn't be read can't be picked
   // 1.52.0: a collectibles category the engine holds back on this save (collectibles2 scan_gate / GATE_NEEDS)
-  // 1.53.0: the unnamed keys too (the flamingos and playlists lines pick them with the flamingos), where the shells are
+  // 1.53.0: the unnamed keys too, where the shells are
   // 1.56.0 (#240): the 146 scan family waits for the story alone; only the unnamed keys still wait for the Wyman cars
-  const collHeld = (file, cat) => { const cs = S.comp[file]?.collectibles?.categories || [], want = cat === 'flamingoplaylists' ? ['flamingos', 'unidentified'] : [cat];
-    return cs.filter(c => want.includes(c.key)).map(c => c.blocked).find(Boolean) || ''; };
+  const collHeld = (file, cat) => (S.comp[file]?.collectibles?.categories || []).find(c => c.key === cat)?.blocked || '';
   const lineHeld = (file, key) => { const p = LINE_PICK[key]; return p?.[0] === 'coll' ? collHeld(file, p[1]) : ''; };
   const lineReady = (file, key) => {
     const p = LINE_PICK[key], C = S.comp[file];
@@ -30504,7 +30503,7 @@
     const exp = compExpOn(s.file);
     // what is picked so far, in plain words: the checklist lines, and whether other changes on this tab are picked too
     const c = d.completion || {}, lines = (ck?.lines || []).filter(l => linePicked(s.file, l.key)).length;
-    const lineColl = ['cards', 'magazines', 'watches', 'scantargets', 'kenton', 'flamingoplaylists'];
+    const lineColl = ['cards', 'magazines', 'watches', 'scantargets', 'kenton', 'flamingos', 'playlists'];
     const other = compCount(c, s.file) - partCount(c) - (c.awards ? 1 : 0) > 0 || !!(c.discovery || c.gyms || c.sidemissions || c.gangs?.clear_found?.length
       || (c.challenges && c.challenges.categories !== 'all') || !!S.stuntPick[s.file]?.size || c.robberies?.lines?.includes('convenience') || (c.collectibles?.categories || []).some(k => !lineColl.includes(k)));
     const wait = lines || other ? `${lines ? `<span>Goals picked: ${nf.format(lines)}.</span> ` : ''}${other ? '<span>Other changes are picked further down this page.</span> ' : ''}<span>Save edits to apply them.</span>`
@@ -30529,7 +30528,7 @@
           : 'Safe means tested on a PS5. Experiments stay off unless you turn on Experimental at the top of this tab.'}</p>
         <p class="cp3-risk cp3-trwarn">${sign('caution')}<span>Some trophies count the same things, so the game can give you trophies the next time you play. Many trophies at once are the biggest ban risk. If that worries you, pick a few goals below instead.</span></p>
         ${P.data && !P.data.ok && !P.busy ? previewFailureCallout(failed, P.data.detail, d) : ''}
-        <p class="note clamp comp-notes"><span>Each pick marks things found and completed the way the game records them, sets the counters to match, and works the 100% figure out again. Prize money and rewards aren’t given.</span> <span>Tested on a PS5 with every pick at once: the save loads and plays, and the game’s 100% screen shows every line as written. Gym memberships and map discoveries show in the game’s stats too. The game shows the 100% figure about one point higher than the one worked out here. Not checked yet: gold on each shooting-range course, the stunt icons and the Fleeca - Tequesta vault on the map, and the compendium’s own pages.</span> <span>Experiments marked “Try it” are what the 100% saves show: collectible tables marked found in bulk (the underwater and WAiNK scan targets, the unnamed ones, Kenton’s sets) and counters set with no tasks or operations behind them (optional tasks, gang operations). They make the checklist read 100% but play nothing: no rewards, items or unlocks come with them.</span> <span>The underwater and WAiNK scan targets are left out until the story is complete, and the unnamed collectibles (cocaine flamingos and playlists) until all five of Wyman’s cars are collected too: among the unnamed ones are the wrecks Wyman’s Classic Car Collection waits for, and marking those found leaves that mission stuck.</span> <span>WAiNK locations and underwater discoveries are put on the in-game map too. Billboards, murals and tags can’t be, so they can still show as unscanned there.</span><span>Unique Playlists is the same: the game unlocks its tab in the Collections menu only once you scan one of its posters in the game. Save Garage can set the line to done but can’t set that poster scan, so the Unique Playlists tab can stay locked until you scan a poster in the game.</span></p>
+        <p class="note clamp comp-notes"><span>Each pick marks things found and completed the way the game records them, sets the counters to match, and works the 100% figure out again. Prize money and rewards aren’t given.</span> <span>Tested on a PS5 with every pick at once: the save loads and plays, and the game’s 100% screen shows every line as written. Gym memberships and map discoveries show in the game’s stats too. The game shows the 100% figure about one point higher than the one worked out here. Not checked yet: gold on each shooting-range course, the stunt icons and the Fleeca - Tequesta vault on the map, and the compendium’s own pages.</span> <span>Experiments marked “Try it” are what the 100% saves show: collectible tables marked found in bulk (the underwater and WAiNK scan targets, the unnamed ones, Kenton’s sets) and counters set with no tasks or operations behind them (optional tasks, gang operations). They make the checklist read 100% but play nothing: no rewards, items or unlocks come with them.</span> <span>The underwater and WAiNK scan targets are left out until the story is complete, and the unnamed collectibles until all five of Wyman’s cars are collected too: among the unnamed ones are the wrecks Wyman’s Classic Car Collection waits for, and marking those found leaves that mission stuck.</span> <span>WAiNK locations and underwater discoveries are put on the in-game map too. Billboards, murals and tags can’t be, so they can still show as unscanned there.</span><span>The Unique Playlists tab in the game’s Collections menu can stay locked until you scan one of its posters in the game.</span></p>
       </div>`;
   }
 
@@ -31383,7 +31382,7 @@
         <div class="cp3-exp-head"><h3 id="cp3-exp-h">Experiments</h3>${expMark()}</div>
         <p class="cp3-risk">${sign('caution')}<span>Not fully tested on a PS5 yet. They may do nothing in the game, or need a fix later. Keep a copy of your save.</span></p>
         ${exp ? '' : `<div class="row cp3-exp-off"><span class="note">${esc(T('Turn on Experimental at the top of this tab.'))}</span>${compExpBtn()}</div>`}
-        <p class="note clamp comp-notes"><span>Experiments marked “Try it” are what the 100% saves show: collectible tables marked found in bulk (the underwater and WAiNK scan targets, the unnamed ones, Kenton’s sets) and counters set with no tasks or operations behind them (optional tasks, gang operations). They make the checklist read 100% but play nothing: no rewards, items or unlocks come with them.</span> <span>The underwater and WAiNK scan targets are left out until the story is complete, and the unnamed ones until all five of Wyman’s cars are collected too: among the unnamed ones are the wrecks Wyman’s Classic Car Collection waits for, and marking those scanned leaves that mission stuck.</span> <span>WAiNK locations and underwater discoveries are put on the in-game map too. Billboards, murals and tags can’t be, so they can still show as unscanned there.</span><span>Unique Playlists is the same: the game unlocks its tab in the Collections menu only once you scan one of its posters in the game. Save Garage can set the line to done but can’t set that poster scan, so the Unique Playlists tab can stay locked until you scan a poster in the game.</span></p>
+        <p class="note clamp comp-notes"><span>Experiments marked “Try it” are what the 100% saves show: collectible tables marked found in bulk (the underwater and WAiNK scan targets, the unnamed ones, Kenton’s sets) and counters set with no tasks or operations behind them (optional tasks, gang operations). They make the checklist read 100% but play nothing: no rewards, items or unlocks come with them.</span> <span>The underwater and WAiNK scan targets are left out until the story is complete, and the unnamed ones until all five of Wyman’s cars are collected too: among the unnamed ones are the wrecks Wyman’s Classic Car Collection waits for, and marking those scanned leaves that mission stuck.</span> <span>WAiNK locations and underwater discoveries are put on the in-game map too. Billboards, murals and tags can’t be, so they can still show as unscanned there.</span><span>The Unique Playlists tab in the game’s Collections menu can stay locked until you scan one of its posters in the game.</span></p>
         <div class="cp3-folds">
         ${sm ? cp3Fold('compTasks', S.keep.compTasks || d.sidemissions, 'Record optional tasks', exp ? `${nf.format(sm.count?.offered || 0)} on offer now` : 'Only with Experimental on', optionalTasks(s), !!d.sidemissions) : ''}
         ${g ? cp3Fold('compGangs', S.keep.compGangs || d.gangs?.clear_found, 'Clear gang operations already found', exp ? (gOk === 1 ? '1 can be cleared' : `${nf.format(gOk)} can be cleared`) : 'Only with Experimental on', gangClear(s), !!d.gangs?.clear_found?.length) : ''}
@@ -31579,12 +31578,12 @@
     watches: ['Luxury watches', c => `All ${c.entries} watches, which count as discovered styles (${c.line?.value ?? '?'} of ${c.line?.of ?? 70}); ${c.found} found. The watches themselves aren’t added to the wardrobe.${c.hideoutHeld === 1 ? ' 1 watch is left out: it is loot in a gang hideout you haven’t cleared, and a hideout only counts when you pick its watch up there.' : c.hideoutHeld ? ` ${nf.format(c.hideoutHeld)} watches are left out: they are loot in gang hideouts you haven’t cleared, and a hideout only counts when you pick its watch up there.` : ''}`],
     bookswaps: ['Book swaps (experimental)', c => `${c.entries} library book swaps that count toward magazines, books and comics. No save has one yet, so how the game records it is a best guess. Tested on a PS5: the game counts them.`],
     magazinestyles: ['Magazine styles (experimental)', c => `${c.entries} tattoos, make-up looks and hairstyles from magazines that count as discovered styles. Tested on a PS5: the game counts them. Once all the hairstyle or make-up magazines are marked, their styles are unlocked in the salon and barbers too. The magazine tattoos aren’t unlocked: which tattoos each magazine gives isn’t known yet. To get them, put the tattoo scans back under Experiments and scan them in the game.`],
-    flamingos: ['Cocaine flamingos (experimental)', c => `All ${c.entries} are identified, but no save has had one destroyed, so how the game records it is a best guess. Tested on a PS5: the game counts them.`],
+    flamingos: ['Cocaine flamingos (experimental)', c => `<span>${nf.format(c.found)} of ${c.entries} destroyed; 100 are enough for the checklist.</span> <span>Marked the way the game records them.</span> <span>Tested on a PS5: the game counts them.</span>`],
     ahol: ['Ahol’s street art (experimental)', c => `<span>All ${c.entries} pieces of Ahol’s art; ${c.found} found.</span> <span>They don’t count toward 100%. Not tested on a console yet.</span>`]};
   // Inspection has its own view state: searching these stored records never selects an edit or changes a draft.
   // The texts are written in English and translated by the page's translator like the rest of the tab (1.52.0).
   const FLAMINGO_VIEWS = new Map();
-  const FLAMINGO_STATES = {recorded_found: 'Recorded found', zero: 'Zero state (candidate)', unknown: 'Unknown state', missing: 'Missing key', duplicate: 'Duplicate key'};
+  const FLAMINGO_STATES = {recorded_found: 'Recorded found', zero: 'Still to destroy', unknown: 'Unknown state', missing: 'Missing key', duplicate: 'Duplicate key'};
   function flamingoView(file) {
     if (!FLAMINGO_VIEWS.has(file)) FLAMINGO_VIEWS.set(file, {q: '', state: ''});
     return FLAMINGO_VIEWS.get(file);
@@ -31607,7 +31606,7 @@
     const counts = Object.fromEntries(Object.keys(FLAMINGO_STATES).map(k => [k, c.items.filter(x => x.state === k).length]));
     return `<details class="more-opts" data-flamingo-inspect="${esc(s.file)}" data-keep="compFlamingos" ${S.keep.compFlamingos ? 'open' : ''}>
       <summary>Flamingo records (advanced)</summary>
-      <p class="note">Read only: this shows the records stored in the file, without selecting or saving an edit, and unsaved edits aren’t included. How the game records a destroyed flamingo hasn’t been checked yet, so a zero-state record is a candidate, not a sure remaining flamingo, and an edited save may differ. These IDs aren’t map positions or guide numbers.</p>
+      <p class="note">Read only: this shows the records stored in the file, without selecting or saving an edit, and unsaved edits aren’t included. Things to find on the map shows where the ones left are.</p>
       <p class="note"><span>All ${nf.format(c.items.length)} records:</span> ${Object.entries(FLAMINGO_STATES).map(([k, label]) => `<span>${esc(label)}</span> <span data-no-i18n>${nf.format(counts[k])}</span>`).join(', ')}</p>
       <div class="finder"><span class="search">${ic('search')}<input type="search" data-flamingo-q placeholder="Search flamingo ID or hash" aria-label="Search flamingo ID or hash" value="${esc(view.q)}" autocomplete="off" spellcheck="false"></span>
         <label><span>State</span> <select data-flamingo-state aria-label="${esc(T('Filter flamingo records by state'))}"><option value="">All states</option>${Object.entries(FLAMINGO_STATES).map(([k, label]) => `<option value="${k}" ${view.state === k ? 'selected' : ''}>${esc(label)}</option>`).join('')}</select></label></div>
@@ -31762,7 +31761,7 @@
   }
   const COLL_NAME = {...Object.fromEntries(Object.entries(COLL).map(([k, v]) => [k, v[0]])), scantargets: 'WAiNK locations and underwater discoveries (experimental)',
     kenton: 'Kenton’s treasures (experimental)', unidentified: 'Collectibles without a name (experimental)', extras: 'Street art, gold doubloons and meteorites (experimental)',
-    flamingoplaylists: 'Cocaine flamingos and playlists (experimental)'};
+    playlists: 'Unique playlists (experimental)'};
   function collReview(c) {
     if (!c) return [];
     const who = c.card_character === 'jason' ? 'Jason' : 'Lucia', rep = c.repair || [];

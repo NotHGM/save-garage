@@ -26,7 +26,7 @@ class ReviewNames(unittest.TestCase):
         named = set(re.findall(r"^    ([a-z]+): \['", body[:body.index('\n  };')], re.M))
         extra = APP[APP.index('  const COLL_NAME = '):]
         named |= set(re.findall(r"(\w+): '", extra[:extra.index('};')]))
-        picks = {k for k, _, state, _ in collectibles2.CATEGORIES if state in ('proven', 'experimental')} | {'flamingoplaylists'}
+        picks = {k for k, _, state, _ in collectibles2.CATEGORIES if state in ('proven', 'experimental')}
         self.assertEqual(picks - named, set())
 
     def test_the_names_are_translated(self):
