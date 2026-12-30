@@ -104,7 +104,8 @@ WHERE THEY LIVE (1.71.0; abdelrahimouhoud, GitHub #499, PS5, 30 Dec 2026)
   with the Y Hotel open (in the save already or in the same edit), never with a chapter tag in the save (part 3 takes
   them out), and only from the story's own pair. Taking the homes out again puts the story's pair back.
   'bayside' is the same with the Chapter 3 pair and the Bayside Apartment open (dedsec_009, sovbhq and twingo____ on
-  Discord, 30 Dec 2026, asked for it): the pair the 17 Chapter 3 saves hold. Nobody has played with it after the story.
+  Discord, 30 Dec 2026, asked for it): the pair the 17 Chapter 3 saves hold. AbslouteCINEMA (#499,
+  30 Dec 2026) put that pair into an Xbox save by hand and says it works fine.
 
 TAKING THEM OUT AGAIN (1.70.0; dundu98, twingo____ and GitHub #624, 28 December 2026: "how do I remove Jason's house and
   the hotel again")
@@ -182,7 +183,7 @@ ROUTINES = {'yhotel': (0x95ae6302, 0x414de992), 'bayside': (0x1541e22b, 0x2fbcc6
 ROUTINE_HOME = {'yhotel': 'safehouse_routine_needs_hotel', 'bayside': 'safehouse_routine_needs_bayside'}
 ROUTINE_LABEL = {
     'yhotel': 'Lucia and Jason live at the Y Hotel, with their days from Chapter 4. Experimental: one player has it working on a PS5.',
-    'bayside': 'Lucia and Jason live at the Bayside Apartment, with their days from Chapter 3. Experimental: not tried in the game yet.',
+    'bayside': 'Lucia and Jason live at the Bayside Apartment, with their days from Chapter 3. Experimental: one player has it working on an Xbox.',
     'story': 'Lucia and Jason live where the story leaves them again.'}
 ROUTINE_TEXT = (b'"$0xbffc3ef4":[{"$0x66434d1d":{"$data":"0xd058819f"},"$0x65b74cd1":{"$data":"0x%08x"}},'
                 b'{"$0x66434d1d":{"$data":"0x072b3ff4"},"$0x65b74cd1":{"$data":"0x%08x"}}]')
