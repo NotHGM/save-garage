@@ -12765,7 +12765,7 @@
     const burn = faceOf?.marks ? `<label class="check"><input type="checkbox" data-cl-marks data-who="${who}"
       ${(pick.omitMarks ?? !!faceOf.marksOut) ? 'checked' : ''} ${on && !pick.ownSkin ? '' : 'disabled'} aria-describedby="cl-marks-note-${who}">
       <span>${esc('Leave out the skin marks')}</span></label>
-      <p id="cl-marks-note-${who}" class="note cl-ownskin-note">${esc('This face brings skin marks of its own, such as freckles, scars or shading. In the game they often turn the whole skin red or bronze, so they stay out while this is ticked.')}</p>` : '';
+      <p id="cl-marks-note-${who}" class="note cl-ownskin-note">${esc('This face brings skin marks of its own, such as freckles, scars or shading. In the game they often turn the whole skin red or bronze, so they stay out while this is ticked. On a PS5, a player had three red looks turn normal again without them.')}</p>` : '';
     return `<fieldset class="cl-parts"><legend>${esc('What to change')}</legend>${offered.map(p => `<label class="check">${box(p)}<span>${esc(partName(p))}</span>${covMark(p)}</label>`).join('')}${picked && !whole && !clBody(picked) ? `<p class="note cl-nobody-note">${esc(CL_NOBODY[who])}</p>` : ''}${picked && S.tab === 'npcswap' && pick.preset !== 'own' && !whole && !(pick.hairFrom && pick.faceFrom) ? `<p class="note cl-hairmix-note">${esc(CL_HAIR_MIX)}</p>` : ''}${marks}${scars}${inked}${bare}${burn}${whyNote}${hairNote}${wholeNote}${clAddPiecesHtml(who, picked, pick, on)}${clOwnSkinHtml(who, list, pick, on)}${clRedrawHtml(who, list, pick, on)}<p class="note cl-pickups-note">${esc(CL_PICKUPS[who])}</p></fieldset>`;
   }
   // why a picked look's clothes part is off (kodakoutfit): every generated look's outfit holds pieces only NPCs wear
