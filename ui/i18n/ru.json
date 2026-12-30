@@ -13393,5 +13393,11 @@
 "This is more inventory slots than any save known to load.": "Это больше мест в инвентаре, чем в любом сохранении, которое точно загружается.",
 "Slots that hold something other than a stash bag stay as they are.": "Места, где лежит не сумка для добычи, остаются как есть.",
 "Trunks filled. Save your edits to write them.": "Багажники заполнены. Сохраните изменения, чтобы записать их.",
-"The bag that suits the loot": "Сумка, подходящая к добыче"
+"The bag that suits the loot": "Сумка, подходящая к добыче",
+"Page width": "Ширина страницы",
+"Give a car’s trunk more room, and put bags with loot in it.": "Увеличьте багажник машины и положите в него сумки с добычей.",
+"Every bag takes one slot.": "Каждая сумка занимает одно место.",
+"Choose how many slots it has and what is in them": "Выберите, сколько в нём мест и что в них лежит",
+"Full width": "Во всю ширину",
+"Full width uses the whole window, which helps on a large screen.": "Во всю ширину страница занимает всё окно, это удобно на большом экране."
 }

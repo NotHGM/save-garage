@@ -12,12 +12,17 @@
 // colours are worked out here from the three chosen (background, cards, accent), kept readable, and set on <html> as
 // --sg-custom-* (CSSOM). Both are kept like the others (save-garage-palette, save-garage-custom-colours), and Reset to
 // default forgets them too. Light and High contrast keep their own colours: ui/themes.css leaves them out.
+// Page width: Normal, or Wide, which lets the pages use the whole window (data-page-width="wide", ui/redesign/wide.css;
+// save-garage-page-width).
 // This file runs in <head>, before the page is drawn, so a chosen theme and size show from the first frame (no flash of
 // the dark page before a light one). Like the other scripts the page loads at start it uses no lookbehind and no class
 // static blocks (tests/test_boot_check_157.py).
 (function () {
   var THEME_KEY = 'save-garage-theme';
   var SIZE_KEY = 'save-garage-text-size';
+  var WIDTH_KEY = 'save-garage-page-width';
+  var WIDTHS = ['normal', 'wide'];
+  var WIDTH_NAMES = {'normal': 'Normal', 'wide': 'Full width'};
   var THEMES = ['dark', 'light', 'system'];
   var SIZES = ['100', '125', '150', '175', '200'];
   var PALETTE_KEY = 'save-garage-palette';
@@ -82,7 +87,7 @@
     var theme = kept(THEME_KEY, THEMES) || 'dark';
     var shown = theme === 'system' ? (systemIsLight() ? 'light' : 'dark') : theme;
     return {theme: theme, shown: shown, size: kept(SIZE_KEY, SIZES) || '100', palette: kept(PALETTE_KEY, PALETTES) || 'original',
-      custom: keptCustom()};
+      custom: keptCustom(), width: kept(WIDTH_KEY, WIDTHS) || 'normal'};
   }
 
   // ------------------------------------------------------------ Custom colours
@@ -180,6 +185,7 @@
     var c = current();
     if (c.shown === 'light') root.setAttribute('data-theme', 'light'); else root.removeAttribute('data-theme');
     if (c.size === '100') root.removeAttribute('data-text-size'); else root.setAttribute('data-text-size', c.size);
+    if (c.width === 'normal') root.removeAttribute('data-page-width'); else root.setAttribute('data-page-width', c.width);
     if (c.palette === 'original') root.removeAttribute('data-palette');
     else if (root.getAttribute('data-palette') !== c.palette) root.setAttribute('data-palette', c.palette);
     var custom = c.palette === 'custom' ? derive(c.custom) : null;
@@ -200,6 +206,11 @@
     v = String(v);
     if (SIZES.indexOf(v) < 0) return current();
     keep(SIZE_KEY, v);
+    return apply();
+  }
+  function chooseWidth(v) {
+    if (WIDTHS.indexOf(v) < 0) return current();
+    keep(WIDTH_KEY, v === 'normal' ? null : v);
     return apply();
   }
   function choosePalette(v) {
@@ -224,6 +235,7 @@
     keep(SIZE_KEY, null);
     keep(PALETTE_KEY, null);
     keep(CUSTOM_KEY, null);
+    keep(WIDTH_KEY, null);
     return apply();
   }
 
@@ -235,7 +247,7 @@
   }
   // another tab of Save Garage changed it
   window.addEventListener('storage', function (e) {
-    if (e.key === THEME_KEY || e.key === SIZE_KEY || e.key === PALETTE_KEY || e.key === CUSTOM_KEY || e.key === null) apply();
+    if (e.key === THEME_KEY || e.key === SIZE_KEY || e.key === PALETTE_KEY || e.key === CUSTOM_KEY || e.key === WIDTH_KEY || e.key === null) apply();
   });
   // the Colours dialog turned High contrast on or off: the browser's bar follows what the page now shows
   if (window.MutationObserver) new window.MutationObserver(function () { apply(); }).observe(root, {attributes: true, attributeFilter: ['data-cv']});
@@ -285,6 +297,14 @@
       (v === '100' ? '<span class="ap-tag">Default</span>' : '') +
       '</label>';
   }
+  function widthOption(v, on) {
+    var id = 'ap-width-' + v;
+    return '<label class="ap-size" for="' + id + '">' +
+      '<input class="sg-radio" type="radio" name="ap-width" id="' + id + '" value="' + v + '"' + (on ? ' checked' : '') + '>' +
+      '<span class="ap-size-name">' + esc(WIDTH_NAMES[v]) + '</span>' +
+      (v === 'normal' ? '<span class="ap-tag">Default</span>' : '') +
+      '</label>';
+  }
   function systemNote(c) { return systemIsLight() ? 'Your system is set to light right now.' : 'Your system is set to dark right now.'; }
   function body() {
     var c = current();
@@ -306,6 +326,10 @@
       '<div class="ap-size-row">' + SIZES.map(function (v) { return sizeOption(v, v === c.size); }).join('') + '</div>' +
       '</fieldset>' +
       '<p class="cv-note" id="ap-size-note">Larger text makes buttons and fields larger too. Long lines wrap instead of being cut off.</p>' +
+      '<fieldset class="cv-opts ap-sizes" aria-describedby="ap-width-note"><legend>Page width</legend>' +
+      '<div class="ap-size-row">' + WIDTHS.map(function (v) { return widthOption(v, v === c.width); }).join('') + '</div>' +
+      '</fieldset>' +
+      '<p class="cv-note" id="ap-width-note">Full width uses the whole window, which helps on a large screen.</p>' +
       '<p class="vh" id="ap-status" role="status" aria-live="polite"></p>' +
       '<div class="dialog-actions">' +
       '<button class="btn" type="button" id="ap-reset">Reset to default</button>' +
@@ -320,6 +344,8 @@
     for (i = 0; i < radios.length; i++) radios[i].checked = radios[i].value === c.theme;
     radios = dlg.querySelectorAll('input[name="ap-size"]');
     for (i = 0; i < radios.length; i++) radios[i].checked = radios[i].value === c.size;
+    radios = dlg.querySelectorAll('input[name="ap-width"]');
+    for (i = 0; i < radios.length; i++) radios[i].checked = radios[i].value === c.width;
     radios = dlg.querySelectorAll('input[name="ap-palette"]');
     for (i = 0; i < radios.length; i++) radios[i].checked = radios[i].value === c.palette;
     var custom = dlg.querySelector('#ap-custom');
@@ -349,10 +375,10 @@
     setTimeout(function () { st.textContent = text; }, 30);
   }
   // Tab and Shift+Tab go round the dialog: the checked theme, the checked colour theme, Custom's colours (when shown),
-  // the checked size, Reset, Close
+  // the checked size, the checked width, Reset, Close
   function stops() {
     var out = [];
-    var names = ['ap-theme', 'ap-palette', 'ap-custom', 'ap-size'];
+    var names = ['ap-theme', 'ap-palette', 'ap-custom', 'ap-size', 'ap-width'];
     for (var n = 0; n < names.length; n++) {
       if (names[n] === 'ap-custom') {
         var box = dlg.querySelector('#ap-custom'), fields = dlg.querySelectorAll('input[name="ap-custom"]');
@@ -398,6 +424,7 @@
       if (t.name === 'ap-theme') say(THEME_NAMES[chooseTheme(t.value).theme]);
       else if (t.name === 'ap-palette') say(PALETTE_NAMES[choosePalette(t.value).palette]);
       else if (t.name === 'ap-size') say(chooseSize(t.value).size + '%');
+      else if (t.name === 'ap-width') say(WIDTH_NAMES[chooseWidth(t.value).width]);
     });
     // a colour picker shows its colour on the page as it moves (input), and says it once it is set (change, above)
     d.addEventListener('input', function (e) { if (e.target && e.target.name === 'ap-custom') customFrom(e.target, true); });
@@ -438,13 +465,16 @@
     THEME_KEY: THEME_KEY,
     SIZE_KEY: SIZE_KEY,
     PALETTE_KEY: PALETTE_KEY,
+    WIDTH_KEY: WIDTH_KEY,
     CUSTOM_KEY: CUSTOM_KEY,
     THEMES: THEMES.slice(),
     SIZES: SIZES.slice(),
+    WIDTHS: WIDTHS.slice(),
     PALETTES: PALETTES.slice(),
     current: current,
     chooseTheme: chooseTheme,
     chooseSize: chooseSize,
+    chooseWidth: chooseWidth,
     choosePalette: choosePalette,
     chooseCustom: chooseCustom,
     derive: derive,

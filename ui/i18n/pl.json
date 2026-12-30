@@ -1974,7 +1974,7 @@
 "Personal vehicle": "Pojazd osobisty",
 "First free spot": "Pierwsze wolne miejsce",
 "Spot": "Miejsce",
-"Record": "Rekord",
+"Record": "Dane",
 "Without a car record": "Bez rekordu pojazdu",
 "With a car record": "Z rekordem pojazdu",
 "With a car record that has upgrades": "Z rekordem pojazdu, który ma ulepszenia",
@@ -2015,7 +2015,7 @@
 "No vehicles match.": "Nie znaleziono pojazdów.",
 "Add": "Dodaj",
 "{0} picked": "Wybrano: {0}",
-"Car record": "Rekord pojazdu",
+"Car record": "Dane pojazdu",
 "Seen in a game garage": "Widziany w garażu z gry",
 "Never in a game garage": "Nigdy w garażu z gry",
 "Edition, GTA+ or pack": "Edycja, GTA+ lub pakiet",
@@ -13393,5 +13393,11 @@
 "This is more inventory slots than any save known to load.": "To więcej miejsc w ekwipunku niż w jakimkolwiek zapisie, o którym wiadomo, że się wczytuje.",
 "Slots that hold something other than a stash bag stay as they are.": "Miejsca z czymś innym niż torba na łup pozostają bez zmian.",
 "Trunks filled. Save your edits to write them.": "Bagażniki napełnione. Zapisz zmiany, aby je zapisać w pliku.",
-"The bag that suits the loot": "Torba pasująca do łupu"
+"The bag that suits the loot": "Torba pasująca do łupu",
+"Page width": "Szerokość strony",
+"Give a car’s trunk more room, and put bags with loot in it.": "Powiększ bagażnik auta i włóż do niego torby z łupem.",
+"Every bag takes one slot.": "Każda torba zajmuje jedno miejsce.",
+"Choose how many slots it has and what is in them": "Wybierz, ile ma miejsc i co w nich jest",
+"Full width": "Pełna szerokość",
+"Full width uses the whole window, which helps on a large screen.": "Pełna szerokość zajmuje całe okno, co pomaga na dużym ekranie."
 }

@@ -13396,5 +13396,11 @@
 "This is more inventory slots than any save known to load.": "这比任何已知能加载的存档占用的物品栏格子都多。",
 "Slots that hold something other than a stash bag stay as they are.": "装有赃物袋以外物品的格子保持不变。",
 "Trunks filled. Save your edits to write them.": "后备箱已装满。保存修改即可写入。",
-"The bag that suits the loot": "适合该战利品的袋子"
+"The bag that suits the loot": "适合该战利品的袋子",
+"Page width": "页面宽度",
+"Give a car’s trunk more room, and put bags with loot in it.": "扩大汽车后备箱，并放入装有战利品的包。",
+"Every bag takes one slot.": "每个包占一格。",
+"Choose how many slots it has and what is in them": "选择有几格以及里面放什么",
+"Full width": "全宽",
+"Full width uses the whole window, which helps on a large screen.": "全宽会使用整个窗口，适合大屏幕。"
 }

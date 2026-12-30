@@ -13393,5 +13393,11 @@
 "This is more inventory slots than any save known to load.": "読み込めると確認されているどのセーブよりも多いインベントリスロット数です。",
 "Slots that hold something other than a stash bag stay as they are.": "スタッシュバッグ以外のものが入ったスロットはそのまま残ります。",
 "Trunks filled. Save your edits to write them.": "トランクを満たしました。書き込むには編集を保存してください。",
-"The bag that suits the loot": "戦利品に合ったバッグ"
+"The bag that suits the loot": "戦利品に合ったバッグ",
+"Page width": "ページの幅",
+"Give a car’s trunk more room, and put bags with loot in it.": "車のトランクを広げて、戦利品の入ったバッグを入れられます。",
+"Every bag takes one slot.": "バッグ1つにつきスロットを1つ使います。",
+"Choose how many slots it has and what is in them": "スロットの数と中身を選ぶ",
+"Full width": "全幅",
+"Full width uses the whole window, which helps on a large screen.": "「全幅」はウィンドウ全体を使います。大きな画面で便利です。"
 }

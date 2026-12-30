@@ -13393,5 +13393,11 @@
 "This is more inventory slots than any save known to load.": "São mais espaços de inventário do que qualquer save que se sabe que carrega.",
 "Slots that hold something other than a stash bag stay as they are.": "Espaços com algo que não seja uma bolsa ficam como estão.",
 "Trunks filled. Save your edits to write them.": "Porta-malas cheios. Salve as edições para gravar.",
-"The bag that suits the loot": "A bolsa que combina com a mercadoria"
+"The bag that suits the loot": "A bolsa que combina com a mercadoria",
+"Page width": "Largura da página",
+"Give a car’s trunk more room, and put bags with loot in it.": "Dê mais espaço ao porta-malas de um carro e coloque bolsas com itens roubados nele.",
+"Every bag takes one slot.": "Cada bolsa ocupa um espaço.",
+"Choose how many slots it has and what is in them": "Escolha quantos espaços ele tem e o que há neles",
+"Full width": "Largura total",
+"Full width uses the whole window, which helps on a large screen.": "A largura total usa a janela inteira, o que ajuda em uma tela grande."
 }

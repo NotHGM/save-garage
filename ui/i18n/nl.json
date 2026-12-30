@@ -13393,5 +13393,11 @@
 "This is more inventory slots than any save known to load.": "Dit zijn meer inventarisplekken dan in elke save waarvan bekend is dat hij laadt.",
 "Slots that hold something other than a stash bag stay as they are.": "Vakken met iets anders dan een buittas blijven zoals ze zijn.",
 "Trunks filled. Save your edits to write them.": "Kofferbakken gevuld. Sla je wijzigingen op om ze te schrijven.",
-"The bag that suits the loot": "De tas die bij de buit past"
+"The bag that suits the loot": "De tas die bij de buit past",
+"Page width": "Paginabreedte",
+"Give a car’s trunk more room, and put bags with loot in it.": "Geef de kofferbak van een auto meer ruimte en leg er tassen met buit in.",
+"Every bag takes one slot.": "Elke tas neemt één plek in.",
+"Choose how many slots it has and what is in them": "Kies hoeveel plekken hij heeft en wat erin zit",
+"Full width": "Volle breedte",
+"Full width uses the whole window, which helps on a large screen.": "De volle breedte gebruikt het hele venster, handig op een groot scherm."
 }

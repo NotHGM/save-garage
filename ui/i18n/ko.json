@@ -13393,5 +13393,11 @@
 "This is more inventory slots than any save known to load.": "불러올 수 있다고 알려진 어떤 저장보다 인벤토리 칸이 많습니다.",
 "Slots that hold something other than a stash bag stay as they are.": "전리품 가방이 아닌 것이 든 칸은 그대로 둡니다.",
 "Trunks filled. Save your edits to write them.": "트렁크를 채웠습니다. 기록하려면 편집을 저장하세요.",
-"The bag that suits the loot": "전리품에 맞는 가방"
+"The bag that suits the loot": "전리품에 맞는 가방",
+"Page width": "페이지 너비",
+"Give a car’s trunk more room, and put bags with loot in it.": "차 트렁크 공간을 늘리고 전리품이 든 가방을 넣습니다.",
+"Every bag takes one slot.": "가방 하나가 슬롯 하나를 차지합니다.",
+"Choose how many slots it has and what is in them": "슬롯 수와 내용물 고르기",
+"Full width": "전체 너비",
+"Full width uses the whole window, which helps on a large screen.": "전체 너비는 창 전체를 사용하며, 큰 화면에서 편리합니다."
 }

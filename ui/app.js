@@ -19647,7 +19647,7 @@
   const GA3_LEAD = {
     mine: ['Change the cars you have, or fill an empty spot with a new one.', ['Pick a garage', 'Pick a car, or a free spot', 'Change it', GA3_SAVE]],
     merge: ['Merge Cars: put parts from any GTA VI vehicle on your car, in 3D.', ['Pick a car', 'Pick parts in the Workbench', GA3_SAVE]],
-    trunks: ['Edit vehicle trunk capacity (2/4/6/10 slots), stash bags, commodity quantities, or test raw items in any trunk.', ['Pick a vehicle', 'Resize trunk or edit slots & quantities', GA3_SAVE]],
+    trunks: ['Give a car’s trunk more room, and put bags with loot in it. Every bag takes one slot.', ['Pick a vehicle', 'Choose how many slots it has and what is in them', GA3_SAVE]],
     add: ['Put a new car in one of your free spots.', ['Find a car', 'Select Add', 'Check its spot under Cars to add', GA3_SAVE]],
     police: ['Add police cars, fire trucks and ambulances.', ['Pick a look', 'Select Add', GA3_SAVE]],
     special: ['Add edition cars, standout looks and special vehicles.', ['Pick a car', 'Select Add', GA3_SAVE]],

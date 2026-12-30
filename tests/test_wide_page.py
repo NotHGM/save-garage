@@ -1,5 +1,6 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""The page uses 98% of the window (ui/redesign/wide.css), loaded after the sheets that set the page columns."""
+"""Display, Page width: "Full width" lets the page use 98% of the window (ui/redesign/wide.css); "Normal" changes nothing."""
+import re
 import unittest
 from pathlib import Path
 
@@ -15,6 +16,14 @@ class Page(unittest.TestCase):
         css = (ROOT / 'ui' / 'redesign' / 'wide.css').read_text('utf-8')
         self.assertEqual(css.count('@media'), 1)
         self.assertIn('@media (min-width: 52.01rem)', css)
+
+    def test_only_when_chosen(self):
+        css = re.sub(r'/\*.*?\*/', '', (ROOT / 'ui' / 'redesign' / 'wide.css').read_text('utf-8'), flags=re.S)
+        self.assertEqual(css.count('{') - 1, css.count(':root[data-page-width="wide"]'))
+        js = (ROOT / 'ui' / 'appearance.js').read_text('utf-8')
+        for part in ("var WIDTH_KEY = 'save-garage-page-width';", "root.setAttribute('data-page-width', c.width)",
+                     "root.removeAttribute('data-page-width')", "keep(WIDTH_KEY, null);", 'name="ap-width"'):
+            self.assertIn(part, js)
 
 
 if __name__ == '__main__':
