@@ -9362,6 +9362,11 @@
   // the layering line (W3E.layer, w3dDress) shows while the outfit is still as that pick left it
   const w3eLayerOn = (who, sel) => { const L = W3E.layer, f = slotOf(S.slot)?.file, c = f && oeChar(f, who);
     return !!(L && L.file === f && L.who === who && L.sel === sel && c && JSON.stringify(oeNow(f, who, c, sel)?.kits || []) === JSON.stringify(L.after)); };
+  // 1.71.0 (Discord, hitmade: he picked clothes while Wearing now was open and read "Pick one of Jason's outfits above"):
+  // the way on stands right there, the same button as beside the list of what is worn
+  const w3eCanCopy = (who, c) => !!c?.current?.kits?.length && c.slots.some(sl => oeFree(slotOf(S.slot)?.file, who, c, sl));
+  const W3E_COPY = `<div class="w3e-rocopy"><button type="button" class="btn small primary" data-act="oe-from-current">${ic('plus')}<span>Copy into a new outfit</span></button>
+        <span class="w3e-fine">${esc('Copies these clothes into the first empty outfit, where you can change them.')}</span></div>`;
   function w3ePicker(who, c, kits, readOnly, allow = false, sel = '') {
     const mine = w3eItems(who, c), worn = new Set(kits.map(k => k[0]));
     // 1.53.0: a search looks through the other character's clothes too, shown as theirs ("Jason only") and not wearable
@@ -9501,7 +9506,7 @@
         <span class="vh" id="w3e-search-help">${esc(T('Searches the names, colours and categories. Escape clears it.'))}</span></search>
       ${favChip}<div class="w3e-cats" role="group" aria-label="${esc(T('Categories'))}">${catBtn('all', 'Everything', 'grid', W3E.cat === 'all')}${W3E_TOP.filter(([k]) => all.some(x => w3eIn(x, k))).map(([k, l, i]) => catBtn(k, l, i, W3E.cat === k)).join('')}</div>
       ${subs.length > 1 ? `<div class="w3e-subs" role="group" aria-label="${esc(T('Show only'))}">${[['all', `All ${w3eTopName(W3E.cat).toLowerCase()}`], ...subs.map(k => [k, k === 'more' ? 'Other' : W3E_SUB_NAME[k] || 'Other'])].map(([k, l]) => `<button type="button" class="w3e-chip${W3E.sub === k ? ' is-on' : ''}" data-act="w3e-sub" data-k="${k}" aria-pressed="${W3E.sub === k}"><span>${esc(l)}</span> ${count(subN(k))}</button>`).join('')}</div>` : ''}
-      ${readOnly ? `<p class="w3e-ro">${ic('info')}<span>${esc(`Pick one of ${whoName(who)}’s outfits above to change clothes. What is worn now can’t be changed here.`)}</span></p>` : ''}
+      ${readOnly ? `<p class="w3e-ro">${ic('info')}<span>${esc(`Pick one of ${whoName(who)}’s outfits above to change clothes. What is worn now can’t be changed here.`)}</span></p>${w3eCanCopy(who, c) ? W3E_COPY : ''}` : ''}
       ${who === 'lucia' && FUR_RE.test(W3E.q) ? `<p class="w3e-fine w3e-nolucia" role="note">${ic('info')}<span>${esc(NO_LUCIA_MASCOT)}</span></p>` : ''}
       ${!readOnly && w3eLayerOn(who, sel) ? `<p class="w3e-fine w3e-layer" role="status">${ic('info')}<span>${esc(T('To wear two bottoms together (like a skirt over fishnets), copy the piece’s code, then use Add piece by code.'))}</span>
         <button type="button" class="btn small quiet" data-act="oe-layer-code">${ic('copy')}<span>Copy its code and open Add piece by code</span></button></p>` : ''}
@@ -9532,7 +9537,7 @@
   }
   function w3eAct(a, b) {
     const k = b.dataset.k;
-    if (a === 'w3e-ro') { toast(`Pick one of ${whoName(S.wd.who === 'jason' ? 'jason' : 'lucia')}’s outfits above to change clothes. What is worn now can’t be changed here.`); return; }
+    if (a === 'w3e-ro') { toast(`Pick one of ${whoName(S.wd.who === 'jason' ? 'jason' : 'lucia')}’s outfits above to change clothes. What is worn now can’t be changed here.`, 'info', w3eCanCopy(S.wd.who === 'jason' ? 'jason' : 'lucia', oeChar(slotOf(S.slot)?.file, S.wd.who === 'jason' ? 'jason' : 'lucia')) ? {act: 'oe-from-current', label: T('Copy into a new outfit')} : undefined); return; }
     if (a === 'w3e-fav' || a.startsWith('w3e-fav-') || a === 'w3e-favbk') { w3eFavAct(a, b); return; }
     if (a === 'w3e-favs') {                      // the Favourites chip (or Show everything under an empty Favourites)
       W3E.fav = k === 'on'; W3E.limit = 36; w3eRemember(); wdRender(true); w3eToList();
