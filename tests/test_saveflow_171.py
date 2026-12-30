@@ -41,6 +41,10 @@ class Order(unittest.TestCase):
         self.assertEqual(self.first(t), AUTO)
         self.assertEqual(self.first({AUTO: '2026-12-29T11:30:00Z'}), AUTO)          # the only one
 
+    def test_the_xbox_autosave_is_one_too(self):
+        t = {M(3): '2026-12-29T10:00:00+00:00', M(15): '2026-12-29T11:00:00+00:00', M(1): '2026-12-28T10:00:00+00:00'}
+        self.assertEqual(app.page_order(list(t), t), [M(3), M(1), M(15)])
+
     def test_without_times_it_stays_as_it_was(self):
         self.assertEqual(app.page_order([M(1), AUTO, M(4)]), [AUTO, M(4), M(1)])
         self.assertEqual(self.first({M(1): None, AUTO: '2026-12-29T11:30:00Z'}), AUTO)

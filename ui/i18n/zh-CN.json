@@ -13551,5 +13551,16 @@
 "Late autumn, not used by the story": "深秋，剧情中未使用",
 "Early winter and late autumn are in the game’s files, but the story never uses them.": "初冬和深秋在游戏文件里，但剧情从不使用它们。",
 "One player saw a much weaker colour filter with them.": "有玩家使用后发现颜色滤镜弱了很多。",
-"If it says {0} used, check that it is the same account, then try again here.": "如果显示已用 {0}，请确认是同一个账号，然后在这里重试。"
+"If it says {0} used, check that it is the same account, then try again here.": "如果显示已用 {0}，请确认是同一个账号，然后在这里重试。",
+"Use another slot": "使用其他栏位",
+"Not in your game yet.": "还没进入你的游戏。",
+"Edit another save, or go to Send back.": "编辑另一个存档，或前往发送步骤。",
+"Where do you want to send it?": "你想把它发送到哪里？",
+"My Xbox": "我的 Xbox",
+"Tequila or VODKA on this PC": "这台电脑上的 Tequila 或 VODKA",
+"Play it on this PC": "在这台电脑上玩",
+"Which save?": "哪个存档？",
+"Open your saves in the editor first, then come back to this step.": "请先在编辑器中打开你的存档，再回到这一步。",
+"Nothing is sent to your Xbox.": "不会向你的 Xbox 发送任何内容。",
+"Your saves there stay as they are.": "那里的存档保持不变。"
 }

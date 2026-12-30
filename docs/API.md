@@ -3105,7 +3105,8 @@ and the container is kept, so the save also goes to an Xbox or a PS5 through `/a
 from another platform does.
 
 `POST /api/vodka/write` `{"root", "slot"?, "provider"?, "selectionId" | "file"}` puts the file open on its own
-(`selectionId`) or a save of the PS5 download (`file`) into a VODKA slot (`slot`, else its own). `root` must be one of
+(`selectionId`), a save of the PS5 download (`file`) or, 1.71.0, a save of the Xbox download open in the editor (both)
+into a VODKA slot (`slot`, else its own). `root` must be one of
 the status's folders; `provider` defaults to the folder the open VODKA save came from, else the one that has the slot,
 else the one with the most story saves (a folder with no story save at all gives `vodka_no_saves_yet`: the folder names
 are VODKA's, never made up here). The save is packed as an Xbox container like the `xbox` export (an unchanged save that

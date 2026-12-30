@@ -150,8 +150,27 @@
   function localPanel() {
     return `<div class="callout info">Edits stay on this computer until you choose Send to Xbox.</div>`;
   }
+  // 1.71.0 (the owner): the edited saves go back to the Xbox, or to Tequila or VODKA on this PC. The last choice is kept
+  const TO_KEY='save-garage-xbox-to';
+  let sendTo='xbox';
+  try{if(localStorage.getItem(TO_KEY)==='pc')sendTo='pc';}catch{/* private window */}
+  function setTo(to) { sendTo=to; try{localStorage.setItem(TO_KEY,to);}catch{/* private window */} }
+  const pcWay = () => bridge?.pcWay?.() || '';
+  const toPc = () => sendTo==='pc' && !!pcWay();
   function editorSend() {
-    return `${uploadNotice()}<div class="sgxb-editor-send">${button('send-edits','Send to Xbox',busy())}</div>`;
+    return `${uploadNotice()}<div class="sgxb-editor-send">${pcWay()?button('send-pc',bridge.pcPut(),busy()):''}${button('send-edits','Send to Xbox',busy())}</div>`;
+  }
+  function sendPicks() {
+    const way=pcWay();
+    if(!way)return '';
+    const pick=(to,icon,text)=>`<label class="plat-pick"><input type="radio" name="xbox-send-to" value="${to}" data-xbox-to ${(to==='pc')===toPc()?'checked':''} ${busy()?'disabled':''}><span class="plat-tag">${ic(icon)}<span>${text}</span></span></label>`;
+    return `<fieldset class="plat-dest sgxb-to"><legend>Where do you want to send it?</legend><div class="plat-picks">${pick('xbox','console','My Xbox')}${pick('pc','pc',way)}</div></fieldset>`;
+  }
+  function pcPage() {
+    const c=cloud(), body=bridge.pcSend();
+    return `<div class="panel sgxb-pc">${body||`<p class="sgxb-status sgxb-hint" role="status">${ic('info')}${c.batch?'Open your saves in the editor first, then come back to this step.':'Download Xbox saves first (step 3), then edit them.'}</p>
+        <div class="row">${c.batch?button('editor',c.keys?'Open editor':'Download format keys and open editor',busy()||!c.saves?.length):''}</div>`}
+      <p class="note">Nothing is sent to your Xbox. Your saves there stay as they are.</p></div>`;
   }
   // Open a save from this computer: someone else's save (or the player's own from another platform) into one of this
   // account's cloud slots. The engine moves it into the slot (platforms.fit_slot); Send to Xbox sends it.
@@ -217,12 +236,12 @@
     // TODO(pb-): use the shared problem card (pb- classes) once it lands; this hint line is the stopgap
     const why = sending||message ? '' : nothingToSend();
     const hint = why ? `<p class="sgxb-status sgxb-hint" role="status">${ic('info')}${esc(why)}</p>` : '';
-    return `<section class="title-card st3-head"><span class="step-chips st3-xwhere"><span class="st3-here">You are here:</span> <span class="chip">Step 6 of 6</span></span><h1>Send back to Xbox</h1>
-      <p>Save Garage checks that the cloud saves haven’t changed since your download, keeps a fresh backup, replaces only the saves you edited, then reads them back to check them.</p></section>
+    return `<section class="title-card st3-head"><span class="step-chips st3-xwhere"><span class="st3-here">You are here:</span> <span class="chip">Step 6 of 6</span></span><h1>${toPc()&&!sending?'Send back':'Send back to Xbox'}</h1>
+      ${sending?'':sendPicks()}${toPc()&&!sending?`</section>${pcPage()}`:`<p>Save Garage checks that the cloud saves haven’t changed since your download, keeps a fresh backup, replaces only the saves you edited, then reads them back to check them.</p></section>
       ${uploadNotice()}
       <div class="panel sgxb-send">${status}${hint}
         <div class="row">${t?.status==='verified'&&!t.restore&&!c.pending?'':button('upload','Send to Xbox',busy()||!!why)}${c.canRestore?button('restore','Restore backup',busy()):''}${button('kept-open','Restore an older save',busy())}<button type="button" class="btn quiet" data-xbox-go="platform">Choose your console</button></div>
-      </div>`;
+      </div>`}`;
   }
   function pageBody() {
     const c=cloud(), disabled=busy();
@@ -288,7 +307,7 @@
   }
   function renderInto(main) {
     if(step==='download')keptCheck();
-    const key=[step,step==='connect'?!!bridge.vodka?.():'',revision,understood,requestPending,message,JSON.stringify(place),JSON.stringify([kept,ticked,keptMore])].join('|');
+    const key=[step,step==='connect'?!!bridge.vodka?.():'',step==='send'?[sendTo,pcWay(),toPc()?bridge.pcKey?.():'']:'',revision,understood,requestPending,message,JSON.stringify(place),JSON.stringify([kept,ticked,keptMore])].join('|');
     if(main.dataset.xboxKey!==key || !main.querySelector('[data-sgxb-screen]')) {
       main.dataset.xboxKey=key;
       const problem = step==='send'||step==='connect' ? '' : problemHtml();
@@ -302,7 +321,8 @@
     if(requestPending)return;
     if(action==='place'){await placeSave();return;}
     if(action==='next'){if(understood)go('signin');return;}
-    if(['upload','send-edits'].includes(action)){await send(false);return;}
+    if(action==='send-pc'){setTo('pc');go('send');window.scrollTo?.({top:0});return;}
+    if(['upload','send-edits'].includes(action)){setTo('xbox');await send(false);return;}
     if(action==='restore'){await send(true);return;}
     if(action==='kept-open'){openKept();return;}
     if(action==='kept-more'){keptMore=true;bridge.refresh();return;}
@@ -457,6 +477,7 @@
   },true);
   document.addEventListener('change',e=>{
     if(!active())return;
+    if(e.target.matches?.('[data-xbox-to]')){setTo(e.target.value);bridge?.refresh();document.querySelector?.('[data-xbox-to]:checked')?.focus?.({preventScroll:true});return;}
     if(e.target.id==='xbox-place-file'){const f=e.target.files?.[0];if(f)placeOpen(f,f.name);}
     if(e.target.id==='xbox-place-folder')placeFolder(e.target.files);
     if(e.target.id==='xbox-place-save'){place.save=Number(e.target.value);bridge?.refresh();}
@@ -465,5 +486,5 @@
     if(e.target.matches?.('[data-xbox-keys-file]')){const f=e.target.files?.[0];e.target.value='';if(f)loadKeys(f);}
   });
   window.SGXboxFlow=Object.freeze({steps,errors,bind:b=>{bridge=b;},update,go,getStep:()=>step,renderInto,
-    renderStatus,renderRoute,uploadNotice,uploadWarning:UPLOAD_WARNING,editorNav:navMarkup,editorSend,localPanel,openKept});
+    renderStatus,renderRoute,uploadNotice,uploadWarning:UPLOAD_WARNING,editorNav:navMarkup,editorSend,localPanel,redraw:()=>bridge?.refresh(),openKept});
 })(window,document);

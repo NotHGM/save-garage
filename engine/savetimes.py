@@ -48,8 +48,8 @@ def checked(value):
 
 
 def seconds(value):
-    """A savedAt as a Unix time in seconds, or None when it isn't one."""
-    value = checked(value)
+    """A savedAt as a Unix time in seconds, or None when it isn't one. The Xbox download writes UTC as +00:00."""
+    value = checked(value[:-6] + 'Z' if isinstance(value, str) and value.endswith('+00:00') else value)
     return None if value is None else calendar.timegm(datetime.datetime.strptime(value, ISO).timetuple())
 
 

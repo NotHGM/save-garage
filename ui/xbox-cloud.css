@@ -22,7 +22,10 @@
 .sgxb-status--done { color: var(--sg-sign-green-text, #a1e9aa); }
 .sgxb-status--error { color: var(--sg-sign-red-text, #ff979c); }
 .sgxb-send { margin-top: var(--sg-space-4, 1rem); }
-.sgxb-editor-send { display: flex; justify-content: flex-end; margin-block: 2rem; }
+.sgxb-pc { margin-top: var(--sg-space-4, 1rem); display: grid; gap: var(--sg-space-3, .75rem); }
+.sgxb-pc > * { margin: 0; }
+.sgxb-to { margin-block: var(--sg-space-3, .75rem); }
+.sgxb-editor-send { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: flex-end; margin-block: 2rem; }
 .sgxb-page select { max-width: 100%; margin: 1rem 0; }
 .sgxb-upload-warning { width: 100%; box-sizing: border-box; text-align: start; margin-top: var(--sg-space-3, .8rem); }
 .sgxb-fact { color: var(--sg-text-2); }

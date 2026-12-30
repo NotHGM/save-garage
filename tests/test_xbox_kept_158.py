@@ -446,7 +446,7 @@ class ActionNames(unittest.TestCase):
         """The buttons' actions (button('...'), data-xbox-action="...", a problem card's xboxAct) are either done in the
         page or on the list, so no button of the page went quiet."""
         import re
-        local = {'stop-wait', 'place', 'next', 'upload', 'send-edits', 'restore', 'kept-open', 'kept-more', 'put-back'}
+        local = {'stop-wait', 'place', 'next', 'upload', 'send-edits', 'restore', 'kept-open', 'kept-more', 'put-back', 'send-pc'}
         listed = set(json.loads(re.search(r'const CLOUD_ACTIONS = (\[[^\]]*\]);', XB).group(1).replace("'", '"')))
         used = set(re.findall(r"button\('([a-z-]+)'", XB)) | set(re.findall(r'data-xbox-action="([a-z-]+)"', XB + JS)) \
             | set(re.findall(r"xboxAct: '([a-z-]+)'", JS)) | set(json.loads(re.search(r'const RETRYABLE = (\[[^\]]*\]);', XB).group(1).replace("'", '"')))

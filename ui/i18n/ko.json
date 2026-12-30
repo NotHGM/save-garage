@@ -13548,5 +13548,16 @@
 "Late autumn, not used by the story": "늦가을, 스토리에서 쓰지 않음",
 "Early winter and late autumn are in the game’s files, but the story never uses them.": "초겨울과 늦가을은 게임 파일에 있지만 스토리에서는 전혀 쓰지 않습니다.",
 "One player saw a much weaker colour filter with them.": "한 플레이어는 이 계절에서 색 필터가 훨씬 약해진 것을 봤습니다.",
-"If it says {0} used, check that it is the same account, then try again here.": "사용량이 {0}으로 나오면 같은 계정인지 확인한 다음 여기에서 다시 시도하세요."
+"If it says {0} used, check that it is the same account, then try again here.": "사용량이 {0}으로 나오면 같은 계정인지 확인한 다음 여기에서 다시 시도하세요.",
+"Use another slot": "다른 슬롯 사용",
+"Not in your game yet.": "아직 게임에 들어가지 않았습니다.",
+"Edit another save, or go to Send back.": "다른 세이브를 편집하거나 돌려보내기 단계로 이동하세요.",
+"Where do you want to send it?": "어디로 보내시겠어요?",
+"My Xbox": "내 Xbox",
+"Tequila or VODKA on this PC": "이 PC의 Tequila 또는 VODKA",
+"Play it on this PC": "이 PC에서 플레이하기",
+"Which save?": "어떤 세이브인가요?",
+"Open your saves in the editor first, then come back to this step.": "먼저 편집기에서 세이브를 연 다음 이 단계로 돌아오세요.",
+"Nothing is sent to your Xbox.": "Xbox로는 아무것도 보내지 않습니다.",
+"Your saves there stay as they are.": "Xbox에 있는 세이브는 그대로 유지됩니다."
 }

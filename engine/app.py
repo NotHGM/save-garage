@@ -5288,6 +5288,9 @@ def pending_decrypt_public():
 AUTOSAVE_AHEAD = 2 * 3600                    # seconds: an Autosave this much newer than every manual save holds the progress
 
 
+XBOX_AUTOSAVE_FILE = 'sdimg_SAVEDATASARC0015'     # its name in the Xbox download's editor session
+
+
 def page_order(names, times=None):
     """Story slot files in the order the page opens them: the first is the save it opens after a download. 1.71.0 (the
     owner: "people find it confusing"; players edited the Autosave the page opened, and the game wrote over it): the
@@ -5295,8 +5298,9 @@ def page_order(names, times=None):
     the only one, when it is much newer than every manual save (AUTOSAVE_AHEAD: the progress is only there), and when
     the times (times: {name: savedAt}, from the PS5's headers) don't tell which manual save is the last one."""
     when = {n: t for n, t in ((n, savetimes.seconds((times or {}).get(n))) for n in names) if t is not None}
-    manual = sorted((n for n in names if n != savedit.AUTOSAVE_FILE), key=lambda n: (when.get(n, 0), n), reverse=True)
-    auto = [n for n in names if n == savedit.AUTOSAVE_FILE]
+    is_auto = lambda n: n in (savedit.AUTOSAVE_FILE, XBOX_AUTOSAVE_FILE)
+    manual = sorted((n for n in names if not is_auto(n)), key=lambda n: (when.get(n, 0), n), reverse=True)
+    auto = [n for n in names if is_auto(n)]
     if auto and (not manual or manual[0] not in when or when.get(auto[0], 0) - when[manual[0]] > AUTOSAVE_AHEAD):
         return auto + manual
     return manual + auto
@@ -10398,13 +10402,31 @@ def platform_open(uid, save_id, source=None):
     open_decrypted(got['name'], got['jsav'], got.get('title') or '', {'info': public, 'container': got.get('container'), 'base': base})
 
 
+def xbox_source(sl, sess):
+    """platform_source for one save of the Xbox cloud download (1.71.0; the page's Send back step, for Tequila or VODKA):
+    the save as last saved in the editor, under the container it came in."""
+    if not sl:
+        raise Fail('no_slot')
+    from xbox_cloud.controller import BASE_DIR
+    original = (Path(sl['dir']) / sl['inner']).read_bytes()
+    try:
+        container = (sess / BASE_DIR / sl['inner']).read_bytes()
+    except OSError:
+        container = None
+    return {'jsav': local_result(sl).read_bytes(), 'slot': sl['inner'], 'title': sl.get('subtitle') or '', 'container': container,
+            'containerSha256': hashlib.sha256(original).hexdigest() if container else None, 'base': None, 'source': 'xbox',
+            'name': sl['inner']}
+
+
 def platform_source(body):
     """The save an export starts from: the file open on its own, or a save of the PS5 download (body['file'])."""
     if STATE.get('localEdit'):
         if body.get('selectionId') != STATE.get('selectionId'):
             raise Fail('selection_changed')
-        sl = STATE['slots'][0]
         sess = Path(STATE['session'])
+        if STATE.get('xboxCloudSession'):         # 1.71.0: the Xbox download has all its saves open, not one file
+            return xbox_source(slot_by_file(body.get('file') or ''), sess)
+        sl = STATE['slots'][0]
         kept = platform_reload(sess) or {}
         info = kept.get('info') or {}
         jsav = local_result(sl).read_bytes()

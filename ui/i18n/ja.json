@@ -13548,5 +13548,16 @@
 "Late autumn, not used by the story": "晩秋、ストーリーでは未使用",
 "Early winter and late autumn are in the game’s files, but the story never uses them.": "初冬と晩秋はゲームのファイルに入っていますが、ストーリーで使われることはありません。",
 "One player saw a much weaker colour filter with them.": "これらを使うと色のフィルターがずっと弱くなったというプレイヤーがいます。",
-"If it says {0} used, check that it is the same account, then try again here.": "使用数が {0} と表示される場合は、同じアカウントかどうかを確認してから、ここでもう一度試してください。"
+"If it says {0} used, check that it is the same account, then try again here.": "使用数が {0} と表示される場合は、同じアカウントかどうかを確認してから、ここでもう一度試してください。",
+"Use another slot": "別のスロットを使う",
+"Not in your game yet.": "まだゲームには入っていません。",
+"Edit another save, or go to Send back.": "別のセーブを編集するか、送り返しのステップに進んでください。",
+"Where do you want to send it?": "どこに送りますか？",
+"My Xbox": "自分の Xbox",
+"Tequila or VODKA on this PC": "この PC の Tequila または VODKA",
+"Play it on this PC": "この PC でプレイする",
+"Which save?": "どのセーブですか？",
+"Open your saves in the editor first, then come back to this step.": "先にエディターでセーブを開いてから、このステップに戻ってください。",
+"Nothing is sent to your Xbox.": "Xbox には何も送られません。",
+"Your saves there stay as they are.": "Xbox にあるセーブはそのまま残ります。"
 }

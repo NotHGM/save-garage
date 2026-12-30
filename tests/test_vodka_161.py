@@ -636,7 +636,7 @@ const slotText = s => s === 'SARC0015' ? 'Autosave' : 'Save ' + Number(s.slice(4
 const missionName = s => String(s.subtitle).replace(/^\(Autosave\)\s*/, '');
 const problemCard = c => `<div class="pb-card">${c}</div>`, platErr = c => c;
 const S = {keep: {}, state: {platform: null}}, api = () => new Promise(() => {}), PS = {};
-const platState = w => PS[w] || (PS[w] = {});
+const platState = w => PS[w] || (PS[w] = {}), vodkaSave = () => true, fileOpen = () => true;
 """ + between('  let vodka = null, vodkaAsked = false', '  // 1.61.x (importfind-161').replace('%', '%%') + r"""
 const port = '%s', out = {};
 S.pc = port === 'tequila';

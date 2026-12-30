@@ -717,6 +717,9 @@ works on Windows and Linux. Nobody has tested it with Tequila yet, so please tel
   it replaces.
 - **Your save isn't in the list?** Press **My save isn't here**, then **Choose the folder**, and choose the folder the game's
   launcher is in.
+- **You have your saves on an Xbox?** Download and edit them as usual. On the last step, **Send back**, choose **Tequila on
+  this PC** instead of **My Xbox**. An Xbox save you open from a file goes there too. Nothing is sent to your Xbox.
+- **Want another name in the game?** Press **Rename** next to a save, or type a name when you put it back.
 - **More than one player in Tequila?** Everybody's saves are in the list, with the player's name.
 
 Save Garage has nothing to do with these PC versions of the game and doesn't include them or link to them.

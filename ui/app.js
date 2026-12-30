@@ -2222,7 +2222,8 @@
   // a save opened from VODKA goes back into VODKA's folder, never through the Xbox cloud, so it keeps the editor for a file
   // on this computer when Xbox is the console chosen (1.69.0: until then Where you'll play it, the one way back, was missing)
   const vodkaSave = () => S.state?.localEdit === true && S.state.platform?.source === 'vodka';
-  const xboxUI = () => window.SGPlatformChoice?.getPlatform() === 'xbox' && !vodkaSave() && !S.pc;
+  const fileOpen = () => S.state?.localEdit === true && !S.state.xboxCloudSession;       // one save file from this computer, on its own
+  const xboxUI = () => window.SGPlatformChoice?.getPlatform() === 'xbox' && !fileOpen() && !S.pc;
   const pcPage = () => S.pc && onThisComputer() && !returnFile && flowView(S.state || {}) === 'connect';   // the PC saves (viewPC)
   const viewFor = st => SIDE.includes(S.manualView) ? S.manualView : flowView(st);
   function flowView(st) {
@@ -3102,20 +3103,28 @@
     loadKeys: file => keysSend('file', file).finally(platRedraw),
     // edits not saved yet in the Xbox editor: Send to Xbox saves them first (save below), so there is something to send
     hasDrafts: () => !!S.state && dirtySlots(S.state).length > 0,
-    save: async () => {
-      if (running()) throw new Error(T('Wait for the current operation to finish.'));
-      const items = dirtySlots(S.state).map(s => ({slot: s.file, ...draftList(draftOf(s.file))}));
-      if (!items.length) return;
-      await api('/api/patch-many', {selectionId: S.state.selectionId, items});
-      while (true) {
-        await new Promise(r => setTimeout(r, 250));
-        const st = await api('/api/state');
-        if (st.job.status === 'running') continue;
-        if (st.job.status !== 'done') throw new Error(T(ERR[st.job.error?.code] || ERR.internal));
-        return;
-      }
-    }
+    save: () => xboxSaveDrafts(),
+    // 1.71.0 (the owner: "when they use xbox saves on send back ... the option to send it back to tequila"): the Send back
+    // step's other way, the game on this computer. pcWay: '' where a PC port can't be, else what the choice is called
+    pcWay: () => { vodkaLoad(); return !vodkaHere() ? '' : pcFound() ? VK('VODKA on this PC', pcFound()) : 'Tequila or VODKA on this PC'; },
+    pcPut: () => pcFound() ? VK('Put it in VODKA’s saves', pcFound()) : 'Play it on this PC',
+    pcKey: () => { const st = S.state; return st?.xboxCloudSession ? [S.slot, running(), (st.slots || []).map(x => !!x.modified)] : ''; },
+    pcSend: () => xboxPcSend()
   });
+  // the edits of the Xbox editor that aren't saved yet, saved before a send
+  async function xboxSaveDrafts() {
+    if (running()) throw new Error(T('Wait for the current operation to finish.'));
+    const items = dirtySlots(S.state).map(s => ({slot: s.file, ...draftList(draftOf(s.file))}));
+    if (!items.length) return;
+    await api('/api/patch-many', {selectionId: S.state.selectionId, items});
+    while (true) {
+      await new Promise(r => setTimeout(r, 250));
+      const st = await api('/api/state');
+      if (st.job.status === 'running') continue;
+      if (st.job.status !== 'done') throw Object.assign(new Error(T(ERR[st.job.error?.code] || ERR.internal)), {code: st.job.error?.code, detail: st.job.error?.detail});
+      return;
+    }
+  }
   Object.assign(ERR, window.SGXboxFlow.errors);
 
   // a selector that finds the same control again after a re-render: its id, or its action and the data it acts on
@@ -3805,13 +3814,16 @@
   function platState(where) {
     const st = S.state, sel = where === 'local' ? st.selectionId : S.slot + '|' + S.sig;
     let P = S.plat[where];
-    if (!P || P.sel !== sel) P = S.plat[where] = {sel, dest: where === 'local' ? st.platform?.source || 'ps5' : null, how: null, bases: {}, slot: null, busy: null, error: null, result: null};
+    if (!P || P.sel !== sel) P = S.plat[where] = {sel, dest: where === XBOX_PC ? 'vodka' : where === 'local' ? st.platform?.source || 'ps5' : null, how: null, bases: {}, slot: null, busy: null, error: null, result: null};
     // a saved edit since the last export: its download is out of date, so it goes (the destination picked stays).
     // The save's applied edits change with every save, a file on this computer's too; the slot list's signature doesn't.
     const mark = S.sig + '|' + JSON.stringify(slotOf(S.slot)?.applied || null);
     if (P.mark !== mark) { P.mark = mark; P.result = null; P.error = null; }
+    // 1.71.0: an Xbox save opened from a file goes to the PC game when that is on this computer, until another is picked
+    if (where === 'local' && !P.picked && st.platform?.source === 'xbox') P.dest = pcFound() ? 'vodka' : 'xbox';
     return P;
   }
+  const platPick = (P, dest) => { P.dest = dest; P.picked = true; };
   const platSlot = (P, s, p) => P.slot || p?.slot || (s.inner === 'memory.dat' ? 'SARC0015' : s.inner);
   // the player's saves a save goes back into, for the platform it goes to: the zip or folder chosen for it, else the one
   // the save came in when it goes back where it came from
@@ -3839,7 +3851,7 @@
     const titles = Object.fromEntries((base?.saves || []).filter(x => x.slot).map(x => [x.slot, x.title || '']));
     const busy = !!P.busy, off = busy || running() ? 'disabled' : '';
     const slotPick = `<label class="plat-slot"><span>Save slot</span><select id="ps-${where}" data-plat-slot="${where}" ${off}>${STORY_SLOTS.map(x => `<option value="${x}" ${x === slot ? 'selected' : ''}>${esc(T(slotText(x)) + (x in titles ? ' · ' + (missionName({subtitle: titles[x]}) || x) : ''))}</option>`).join('')}</select></label>`;
-    const unsaved = dirty(s) ? '<p class="note">Save your edits first: the download takes the save as it was last saved.</p>' : '';
+    const unsaved = dirty(s) && where !== XBOX_PC ? '<p class="note">Save your edits first: the download takes the save as it was last saved.</p>' : '';
     const keys = keysReady() ? '' : `<div class="keys-in"><p class="keys-why">Writing a save for this platform needs the key file.</p><div data-keys>${keysBody()}</div></div>`;
     const ready = keysReady() && !(withBase && !base);
     const go = label => `<button class="btn${ready && !dirty(s) && dest !== 'ps5' ? ' primary' : ''}" type="button" data-act="plat-export" data-where="${where}" ${off || !ready ? 'disabled' : ''}${busy ? ' aria-busy="true"' : ''}>${ic(P.busy === 'export' ? 'spinner' : 'download')}${P.busy === 'export' ? 'Writing the save…' : label}</button>`;
@@ -4077,7 +4089,7 @@
   // where the save goes: the consoles first, the PC ways one line away (1.71.0: six names, four of which a console player
   // has never heard of). VODKA stays in the first row for a save of its own, and a choice already made is always in view
   function destPicks(where, main, more) {
-    const dest = platState(where).dest, first = [...main, ...more.filter(d => d === dest || d === 'vodka' && vodkaSave())], rest = more.filter(d => !first.includes(d));
+    const dest = platState(where).dest, first = [...main, ...more.filter(d => d === dest || d === 'vodka' && (vodkaSave() || pcFound()))], rest = more.filter(d => !first.includes(d));
     const picks = l => `<div class="plat-picks">${l.map(d => destPick(where, d, dest)).join('')}</div>`;
     return picks(first) + (rest.length ? `<details class="plat-more" data-keep="destMore" ${S.keep.destMore ? 'open' : ''}><summary><span class="pm-text"><span>I play on a PC</span></span></summary><div class="plat-more-body">${picks(rest)}</div></details>` : '');
   }
@@ -4323,6 +4335,9 @@
     platRedraw();
   }
   // the page: what to do now, and nothing else. No saves yet, the key file missing, or the saves to pick from
+  const XBOX_PC = 'xboxpc';                      // platState's name for the Xbox steps' Send back to the PC game
+  // the file open here is on its way to the PC game: it came from there, or that is where it goes
+  const pcBound = () => vodkaSave() || fileOpen() && platState('local').dest === 'vodka';
   const vodkaSaves = () => (vodka?.folders || []).flatMap(f => f.saves.map(sv => ({f, sv})))
     .sort((a, b) => (b.sv.supported - a.sv.supported) || (b.sv.time || 0) - (a.sv.time || 0));
   const pcWhen = sv => sv.time ? saved(new Date(sv.time * 1000).toISOString()) : '';
@@ -4432,14 +4447,14 @@
     return pcRunning() ? `<button class="btn primary" type="button" disabled>${ic('spinner')}${VK('Close VODKA first', vodka.runningPort || pcPort())}</button>`
       : `<button class="btn primary" type="button" data-act="pc-put" ${busy || running() ? 'disabled' : ''}${busy ? ' aria-busy="true"' : ''}>${ic(busy ? 'spinner' : 'pc')}${busy ? 'Writing the save…' : VK('Put it in VODKA’s saves')}</button>`;
   };
+  // the save is in the game's folder: what to do in the game now, and the way back
+  const pcDone = (where, P, r) => `<div class="callout info plat-done pc-done" role="status" tabindex="-1"><div><strong>${r.undone ? VK('Your old save is back in VODKA’s saves.') : VK('The save is in VODKA’s saves.')}</strong></div>
+        <ol class="how plat-steps"><li><strong>${VK('Start VODKA.')}</strong></li><li><strong>${r.slot === 'SARC0015' ? 'Choose Continue. It loads the Autosave.' : 'Choose Load Game, not Continue, and pick this save:'}</strong>${r.slot === 'SARC0015' ? '' : ` <span>${esc(slotText(r.slot) || r.slot)}</span>${r.title ? ` <span data-no-i18n>“${esc(r.title)}”</span>` : ''}`}</li></ol>
+        <div class="row">${where === 'local' && vodkaSave() ? `<button class="btn" type="button" data-act="pc-again">${ic('pc')}Change another save</button>` : ''}${r.backup && !r.undone ? `<button class="btn quiet" type="button" data-act="pc-undo" data-where="${where}" ${P.busy ? 'disabled' : ''}>${ic('restore')}Put my old save back</button>` : ''}</div></div>`;
   function pcOut(s) {
     vodkaLoad();
     const P = platState('local'), r = P.result?.target === 'vodka' ? P.result : null;
-    if (r) {
-      return `<div class="callout info plat-done pc-done" role="status" tabindex="-1"><div><strong>${r.undone ? VK('Your old save is back in VODKA’s saves.') : VK('The save is in VODKA’s saves.')}</strong></div>
-        <ol class="how plat-steps"><li><strong>${VK('Start VODKA.')}</strong></li><li><strong>${r.slot === 'SARC0015' ? 'Choose Continue. It loads the Autosave.' : 'Choose Load Game, not Continue, and pick this save:'}</strong>${r.slot === 'SARC0015' ? '' : ` <span>${esc(slotText(r.slot) || r.slot)}</span>${r.title ? ` <span data-no-i18n>“${esc(r.title)}”</span>` : ''}`}</li></ol>
-        <div class="row"><button class="btn" type="button" data-act="pc-again">${ic('pc')}Change another save</button>${r.backup && !r.undone ? `<button class="btn quiet" type="button" data-act="pc-undo" ${P.busy ? 'disabled' : ''}>${ic('restore')}Put my old save back</button>` : ''}</div></div>`;
-    }
+    if (r) return pcDone('local', P, r);
     const err = P.error && P.dest === 'vodka' && !S.keep.pcElse ? problemCard(P.error, {level: 3, ctx: {errText: platErr, perm: false}}) : '';
     return `<div class="pc-put">${dirty(s) ? '<p class="detail">First press Save edits at the bottom of the page.</p>' : `${pcNameField('local', P, s, S.state.platform, 'back')}<div class="row">${pcPutButton('local')}</div>`}
       ${pcRunning() ? `<p class="note" role="status">${VK('This page notices by itself when VODKA is closed.', vodka.runningPort || pcPort())}</p>` : ''}${err}</div>`;
@@ -4449,7 +4464,7 @@
   const pcLook = () => {
     setTimeout(pcLook, 1250);
     if (document.hidden || !vodkaHere() || vodkaBusy || running() || Date.now() - pcAsked < 2400) return;
-    const page = !!main.querySelector('.st3-body[data-vodka]'), P = vodkaSave() ? platState('local') : null;
+    const page = !!main.querySelector('.st3-body[data-vodka]'), wait = main.querySelector('[data-plat-out]:has([data-pc-wait])'), P = vodkaSave() ? platState('local') : wait ? platState(wait.dataset.platOut) : null;
     if (page && !vodkaSaves().length && !main.querySelector('#vodka-path:focus')) { pcAsked = Date.now() + 2500; vodkaLoad(true); return; }
     if (!P || P.busy || P.result) return;
     pcAsked = Date.now();
@@ -4466,18 +4481,28 @@
     for (const el of $$('[data-pc-out]')) if (s) swap(el, pcOut(s));
   }
   async function vodkaPut() {
-    platState('local').dest = 'vodka'; platState('local').slot = null;
+    platPick(platState('local'), 'vodka'); if (vodkaSave()) platState('local').slot = null;
     await vodkaWrite('local');
     vodkaGoto();
   }
   const vodkaSentUndone = () => !!platState('local').result?.undone;
-  async function vodkaUndo() {
-    const P = platState('local'), r = P.result;
+  async function vodkaUndo(where = 'local') {
+    const P = platState(where), r = P.result;
     if (!r || P.busy) return;
     P.busy = 'vodka'; pcRedraw();
     try { P.result = Object.assign(await api('/api/vodka/undo', {root: r.root, provider: r.provider, slot: r.slot}), {target: 'vodka'}); P.error = null; }
     catch (e) { P.error = vodkaFail(e); P.result = null; }
     P.busy = null; pcRedraw(); vodkaLoad(true);
+  }
+  // the PC side of the Xbox steps' Send back: which save, then the button. '' until the saves are open in the editor
+  function xboxPcSend() {
+    vodkaLoad();
+    const st = S.state, list = st?.xboxCloudSession ? manualFirst(st.slots || []) : [];
+    if (!list.length) return '';
+    if (!slotOf(S.slot)) S.slot = list[0].file;
+    const off = running() || platState(XBOX_PC).busy ? 'disabled' : '';
+    return `<p class="plat-risk">${platRisk('vodka')}</p>${list.length > 1 ? `<label class="plat-slot"><span>Which save?</span><select id="xpc-save" data-xpc-save ${off}>${list.map(x => `<option value="${esc(x.file)}" ${x.file === S.slot ? 'selected' : ''}>${esc(T(label(x)) + ' · ' + (missionName(x) || x.inner) + (x.modified || S.drafts[x.file] && dirty(x) ? ' · ' + T('Edited') : ''))}</option>`).join('')}</select></label>` : ''}
+      <div class="plat-out" data-plat-out="${XBOX_PC}">${destBody(XBOX_PC)}</div>`;
   }
   // Where you'll play it: VODKA. The save goes into the slot chosen, in the folder the save came from or the first found
   const vodkaFolderFor = () => (vodka?.folders || []).find(f => f.path === S.state?.platform?.vodka?.root) || (vodka?.folders || [])[0] || null;
@@ -4486,17 +4511,16 @@
     if (!vodka) return '<p class="loading" role="status">Looking for your saves on this computer…</p>';
     const f = vodkaFolderFor(), P = o.P;
     if (!f) return `<div class="callout">Save Garage can’t find your game on this computer.</div><div class="row"><button class="btn small" type="button" data-act="pc-browse">${ic('folder')}Choose the folder</button><button class="btn small quiet" type="button" data-act="vodka-refresh">${ic('search')}Look again</button></div>`;
-    const has = f.saves.some(x => x.slot === o.slot), ready = keysReady() && !vodka.running;
+    const has = f.saves.some(x => x.slot === o.slot), ready = keysReady() && !vodka.running, busy = P.busy === 'vodka';
     const r = P.result && P.result.target === 'vodka' && P.result.slot === o.slot ? P.result : null;
-    const done = r ? `<div class="callout info plat-done" role="status" tabindex="-1"><div><strong>${VK('The save is in VODKA’s saves.')}</strong> <span data-no-i18n>${esc(r.slot)} · v${esc(r.version)}</span></div>
-        ${r.backup ? `<div><span>A copy of the save it replaced:</span> <span class="fn" data-no-i18n>${esc(r.backup)}</span></div>` : ''}<div>${VK('Start VODKA and load the save.')}</div></div>` : '';
-    return `<p class="detail">${VK('Save Garage puts this save into VODKA’s saves, in the slot you choose, as a new version. VODKA reads the newest version.')}</p>
-      <p class="detail"><span>${VK('VODKA’s save folder:')}</span> <span class="fn" data-no-i18n>${esc(f.path)}</span></p>
-      ${vodka.running ? `<div class="callout warn" role="status"><strong>${VK('VODKA is running.')}</strong> ${VK('Close VODKA, then click Look again.')}</div><div class="row"><button class="btn small quiet" type="button" data-act="vodka-refresh">${ic('search')}Look again</button></div>` : ''}
-      ${o.slotPick}${o.name || ''}<p class="note">${has ? 'This replaces the save in that slot. Save Garage keeps a copy of it in its own data folder first.' : VK('That slot is empty in VODKA, so the save goes in as a new save.')}</p>
-      <ol class="how plat-steps"><li><strong>${VK('Close VODKA, then click Put it in VODKA’s saves.')}</strong></li>
-        <li><strong>${VK('Start VODKA and load the save. An edited save is dated now, so it is the newest save the game lists.')}</strong></li></ol>
-      ${o.unsaved}${o.keys}<div class="row"><button class="btn primary" type="button" data-act="vodka-write" data-where="${where}" ${o.off || !ready ? 'disabled' : ''}${o.busy ? ' aria-busy="true"' : ''}>${ic(P.busy === 'vodka' ? 'spinner' : 'pc')}${P.busy === 'vodka' ? 'Writing the save…' : VK('Put it in VODKA’s saves')}</button></div>${o.err}${done}`;
+    if (r) return pcDone(where, P, r);
+    // 1.71.0: the name and the button first; the slot, the folder and what happens there one line away
+    return `<div data-pc-wait>${o.name || ''}<p class="note"><span>Save slot</span> <strong>${esc(slotText(o.slot) || o.slot)}</strong>. <span>${has ? 'This replaces the save in that slot. Save Garage keeps a copy of it in its own data folder first.' : VK('That slot is empty in VODKA, so the save goes in as a new save.')}</span></p>
+      ${o.unsaved || ''}${o.keys || ''}<div class="row"><button class="btn primary" type="button" data-act="vodka-write" data-where="${where}" ${o.off || !ready ? 'disabled' : ''}${o.busy ? ' aria-busy="true"' : ''}>${ic(busy ? 'spinner' : 'pc')}${busy ? 'Writing the save…' : vodka.running ? VK('Close VODKA first', vodka.runningPort || pcPort()) : VK('Put it in VODKA’s saves')}</button></div>
+      ${vodka.running ? `<p class="note" role="status">${VK('This page notices by itself when VODKA is closed.', vodka.runningPort || pcPort())}</p>` : ''}${o.err || ''}
+      <details class="other-save" data-keep="pcSlot" ${S.keep.pcSlot ? 'open' : ''}><summary>${ic('chevron-down')}Use another slot</summary>${o.slotPick || ''}
+        <p class="detail">${VK('Save Garage puts this save into VODKA’s saves, in the slot you choose, as a new version. VODKA reads the newest version.')}</p>
+        <p class="detail"><span>${VK('VODKA’s save folder:')}</span> <span class="fn" data-no-i18n>${esc(f.path)}</span></p></details></div>`;
   }
   // vodkawrite-162: a write or an open that failed keeps what the engine said (the folder refused, the copy kept, the
   // exact error for Show details), not only its code; a code of its own is never the Linux PS5-port card (PermissionError)
@@ -4506,11 +4530,17 @@
     if (!s || !f || running()) return;
     const P = platState(where), local = where === 'local', p = local ? st.platform : null;
     if (P.busy) return;
-    if (dirty(s) && !confirm(T('Edits you haven’t saved yet are left out. Go on?'))) return;
+    const xbox = where === XBOX_PC;                // the Xbox editor's edits are saved first, as Send to Xbox does
+    if (!xbox && dirty(s) && !confirm(T('Edits you haven’t saved yet are left out. Go on?'))) return;
     const body = {root: f.path, slot: platSlot(P, s, p)};
-    if (local) body.selectionId = st.selectionId; else body.file = s.file;
+    if (local || xbox) body.selectionId = st.selectionId;
+    if (!local) body.file = s.file;
     pcNamed(P, body);
     P.busy = 'vodka'; P.error = null; P.result = null; pcRedraw();
+    if (xbox && dirtySlots(st).length) {
+      try { await xboxSaveDrafts(); onState(await api('/api/state')); platState(where); }
+      catch (e) { P.error = vodkaFail(e); P.busy = null; pcRedraw(); return; }
+    }
     try { P.result = Object.assign(await api('/api/vodka/write', body), {target: 'vodka'}); }
     catch (e) { P.error = vodkaFail(e); if (e.code === 'xbox_keys_missing') platLoad(true); }
     if (P.error?.code === 'vodka_running' && vodka) vodka.running = true;
@@ -4519,17 +4549,18 @@
   }
   // from the bar after Save edits: Where you'll play it, with VODKA chosen, at the button that writes the save (1.69.0)
   function vodkaGoto() {
-    if (!vodkaSave()) return;
-    platState('local').dest = 'vodka';
+    if (!pcBound()) return;
+    platPick(platState('local'), 'vodka');
     S.keep.localFile = true; S.tab = 'overview'; S.manualView = 'edit'; S.mainKey = '';
     renderRoute(); renderMain(); renderPending(); platRedraw(); vodkaLoad(true);
-    const el = $('[data-pc-out] .plat-done') || $('[data-pc-out] .pb-card') || $('[data-pc-out] [data-act="pc-put"]') || $('[data-pc-out]');
+    const at = vodkaSave() ? '[data-pc-out]' : '[data-plat-out="local"]';
+    const el = $(at + ' .plat-done') || $(at + ' .pb-card') || $(at + ' [data-act="pc-put"]') || $(at + ' [data-act="vodka-write"]') || $(at);
     el?.scrollIntoView({block: 'center', behavior: motionOK() ? 'smooth' : 'auto'});
     if (el && !el.disabled) el.focus({preventScroll: true});
   }
   // 1.70.0: from a grey step at the top, with a file from the computer open: the box that sends or closes it (All tasks)
   function localGoto(step) {
-    if (step === 'send' && !vodkaSave()) platState('local').dest = 'ps5';
+    if (step === 'send' && !pcBound()) platPick(platState('local'), 'ps5');
     S.keep.localFile = true; S.tab = 'overview'; S.manualView = 'edit'; S.mainKey = '';
     renderRoute(); renderMain(); renderPending(); platRedraw();
     // 1.70.0 (mikithehun, a PC save: "where do I save edits and export"): from the bar, to the platforms and their export
@@ -37012,12 +37043,15 @@
       ? `<div class="sum"><span id="pending-title">Edits saved on this computer</span>${slotLine(s)}<small>Not in your game yet. Press Send to PS5, or export the file.</small></div>
          <div class="row">${undoSavedBtn(s)}<button class="btn" data-act="local-export">${ic('download')}Export the file</button>
            <button class="btn primary" data-act="local-return">${ic('send', 1)}Send to PS5</button></div>`
-      : st.localEdit && !isDirty && vodkaSave()      // 1.69.0: players took Edits saved for done, and VODKA never had them
+      : fileOpen() && !isDirty && pcBound()          // 1.69.0: players took Edits saved for done, and VODKA never had them
       ? (platState('local').result?.target === 'vodka'
         ? `<div class="sum"><span id="pending-title">${vodkaSentUndone() ? VK('Your old save is back in VODKA’s saves.') : VK('The save is in VODKA’s saves.')}</span>${slotLine(s)}<small>${VK('Start VODKA and load the save.')}</small></div>
-         <div class="row"><button class="btn" data-act="pc-again">${ic('pc')}Change another save</button></div>`
+         <div class="row">${vodkaSave() ? `<button class="btn" data-act="pc-again">${ic('pc')}Change another save</button>` : `<button class="btn quiet" data-act="local-close">Close the file</button>`}</div>`
         : `<div class="sum"><span id="pending-title">Edits saved on this computer</span>${slotLine(s)}<small>${VK('VODKA doesn’t have them yet. Close VODKA, then put the save in VODKA’s saves.')}</small></div>
          <div class="row">${undoSavedBtn(s)}${pcPutButton('local')}</div>`)
+      : st.xboxCloudSession && !isDirty      // 1.71.0: Go to export led nowhere in the Xbox steps
+      ? `<div class="sum"><span id="pending-title">Edits saved on this computer</span>${slotLine(s)}<small>Not in your game yet. Edit another save, or go to Send back.</small></div>
+         <div class="row">${undoSavedBtn(s)}<button class="btn primary" data-act="go" data-view="send">${ic('send', 1)}Go to send back</button></div>`
       : st.localEdit && !isDirty
       ? `<div class="sum"><span id="pending-title">Edits saved on this computer</span>${slotLine(s)}<small>${xboxUI() ? 'Edit another save, or send them back to Xbox.' : 'Not in your game yet. Export the file, or get it ready to send to the PS5.'}</small></div>
          <div class="row">${undoSavedBtn(s)}<button class="btn primary" data-act="local-goto-export">${ic('download')}Go to export</button></div>`
@@ -37668,7 +37702,7 @@
     }
     if (a === 'pc-name-cancel') { const k = pcNaming?.key; pcNaming = null; vodkaErr = null; vodkaRedraw(); $(`[data-act="pc-name"][data-key="${CSS.escape(k || '')}"]`)?.focus(); return; }
     if (a === 'pc-name-undo') { pcRename(true); return; }
-    if (a === 'pc-undo') { vodkaUndo(); return; }
+    if (a === 'pc-undo') { vodkaUndo(b.dataset.where); return; }
     if (a === 'pc-browse') { vodkaChoose('browse'); return; }
     if (a === 'vodka-goto') { vodkaGoto(); return; }
     if (a === 'local-goto-export') { localGoto('export'); return; }
@@ -39158,11 +39192,12 @@
     // saves from other platforms: the key file, where a file comes from, and where an edited save goes
     if (el.hasAttribute('data-keys-file')) { const file = el.files[0]; el.value = ''; if (file) keysAction('file', file); return; }
     if (el.hasAttribute('data-plat-from') && S.found) { S.found.from = el.value; platRedraw(); return; }
+    if (el.hasAttribute('data-xpc-save')) { S.slot = el.value; window.SGXboxFlow.redraw(); return; }
     if (el.dataset.platBase !== undefined) { const file = el.files[0]; el.value = ''; if (file) platBaseFile(el.dataset.platBase, file); return; }
     if (el.dataset.platBaseFolder !== undefined) { const files = Array.from(el.files); el.value = ''; if (files.length) platBaseFolder(el.dataset.platBaseFolder, files); return; }
     if (el.dataset.platDest !== undefined || el.dataset.platHow !== undefined || el.dataset.platSlot !== undefined) {
       const where = el.dataset.platDest ?? el.dataset.platHow ?? el.dataset.platSlot, P = platState(where);
-      if (el.dataset.platDest !== undefined) { P.dest = el.value; P.error = null; }
+      if (el.dataset.platDest !== undefined) { platPick(P, el.value); P.error = null; renderPending(); }
       else if (el.dataset.platHow !== undefined) { P.how = el.value; P.error = null; }
       else P.slot = el.value;
       platRedraw();
