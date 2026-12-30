@@ -281,7 +281,7 @@ class Page(unittest.TestCase):
             self.assertIn('data-pa-av="andrea"', a)                    # the initial stays underneath
             self.assertNotIn('data-npcf', got['mandy'])                # no picture for Mandy: her initial alone
             self.assertIn('<span class="pa-av" data-pa-av="mandy" aria-hidden="true">M</span>', got['mandy'])
-            self.assertIn('<p class="note npcf-note"><b>Preview</b> <span>Point at a face, tap it or move to it with Tab to see it bigger.</span></p>', html)
+            self.assertIn('<p class="note npcf-note"><b>Preview</b> <span>Point at a face, tap it or move to it with Tab to see it bigger.</span> <span>Some pictures show the head without its hair. Picking the look still brings the hair.</span></p>', html)
 
     def test_models_list_wins(self):
         self.assertEqual(self.r['m3d'], [f'{BASE}m/thumbs/npc/{h("cs_mandy")}.webp', ''])

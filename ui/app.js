@@ -13633,6 +13633,8 @@
   const npcfFace = (p, fallback) => (NF ? NF.html({name: p.name, url: npcfUrl(p.model), fallback, label: T('Face preview')}) : fallback);
   // the note over a list with any face: how to see one bigger
   const NPCF_NOTE = 'Point at a face, tap it or move to it with Tab to see it bigger.';
+  // 1.71.0 (c_h_r_i_s_ on Discord: "I can't see ped models, only bald"; the Vicki looks' pictures have no hair)
+  const NPCF_BALD = 'Some pictures show the head without its hair. Picking the look still brings the hair.';
   const NPCF_BAD = 'The faces didn’t load from savegarage.dev, so the list shows first letters. Your internet connection or an ad blocker in your browser may have stopped them.';
   const npcfBad = () => !!NF && ((NPCF.bad && !NPCF.set?.size && !S.models3d?.manifest?.npcFaces?.size) || !!NF.blocked?.());
   function npcfRetry() {
@@ -13640,7 +13642,7 @@
     if (!NPCF.set?.size) npcfLoad(true);
     S.mainKey = ''; renderMain();
   }
-  const npcfNote = list => npcfBad() ? `<p class="note npcf-note"><span>${esc(NPCF_BAD)}</span> <button type="button" class="btn small" data-act="npcf-retry">${ic('refresh')}<span>Try again</span></button></p>` : (list.some(p => npcfUrl(p.model)) ? `<p class="note npcf-note"><b>${esc('Preview')}</b> <span>${esc(NPCF_NOTE)}</span></p>` : '');
+  const npcfNote = list => npcfBad() ? `<p class="note npcf-note"><span>${esc(NPCF_BAD)}</span> <button type="button" class="btn small" data-act="npcf-retry">${ic('refresh')}<span>Try again</span></button></p>` : (list.some(p => npcfUrl(p.model)) ? `<p class="note npcf-note"><b>${esc('Preview')}</b> <span>${esc(NPCF_NOTE)}</span> <span>${esc(NPCF_BALD)}</span></p>` : '');
   // the pick for Lucia (and Jason) as one line: a look (with its name), the own look going back, or nothing
   function paPicked(file) {
     const all = clEdit(draftOf(file).charLooks), line = who => { const pick = all[who];
