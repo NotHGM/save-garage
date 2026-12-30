@@ -13404,5 +13404,8 @@
 "Full width": "全宽",
 "Full width uses the whole window, which helps on a large screen.": "全宽会使用整个窗口，适合大屏幕。",
 "It holds only the body shape: the face, hair and clothes are in NPC swap.": "它只包含体型：脸、头发和衣服在“NPC 换装”中。",
-"One player’s Ultimate Edition boat was gone from the docks at the Y Hotel after opening the homes. If you use that boat, keep your save from before.": "有一位玩家反映，打开这些住所后，Y Hotel 码头上的 Ultimate Edition 船不见了。如果你在用这艘船，请保留之前的存档。"
+"One player’s Ultimate Edition boat was gone from the docks at the Y Hotel after opening the homes. If you use that boat, keep your save from before.": "有一位玩家反映，打开这些住所后，Y Hotel 码头上的 Ultimate Edition 船不见了。如果你在用这艘船，请保留之前的存档。",
+"In one player’s test, the same edit failed without this and worked with it.": "在一位玩家的测试中，同样的修改不开此选项时失败，打开后成功。",
+"Or turn on “Renew the PS5’s save details when I edit a save”, under “Check my saves for cloud problems” on the “Send back” step.": "或者在“传回”步骤的“检查我的存档是否有云问题”下打开“编辑存档时更新 PS5 的存档信息”。",
+"Then edit the save and send it back.": "然后编辑存档并传回。"
 }

@@ -13401,5 +13401,8 @@
 "Full width": "전체 너비",
 "Full width uses the whole window, which helps on a large screen.": "전체 너비는 창 전체를 사용하며, 큰 화면에서 편리합니다.",
 "It holds only the body shape: the face, hair and clothes are in NPC swap.": "체형만 들어 있습니다. 얼굴, 머리, 옷은 NPC 교체에 있습니다.",
-"One player’s Ultimate Edition boat was gone from the docks at the Y Hotel after opening the homes. If you use that boat, keep your save from before.": "집들을 연 뒤 Y Hotel 선착장에서 Ultimate Edition 보트가 사라졌다는 플레이어가 한 명 있습니다. 그 보트를 쓴다면 변경 전 세이브를 보관해 두세요."
+"One player’s Ultimate Edition boat was gone from the docks at the Y Hotel after opening the homes. If you use that boat, keep your save from before.": "집들을 연 뒤 Y Hotel 선착장에서 Ultimate Edition 보트가 사라졌다는 플레이어가 한 명 있습니다. 그 보트를 쓴다면 변경 전 세이브를 보관해 두세요.",
+"In one player’s test, the same edit failed without this and worked with it.": "한 플레이어의 테스트에서 같은 편집이 이 설정 없이는 실패했고, 켜고서는 성공했어요.",
+"Or turn on “Renew the PS5’s save details when I edit a save”, under “Check my saves for cloud problems” on the “Send back” step.": "또는 “세이브를 편집할 때 PS5의 세이브 정보도 갱신” 설정을 켜세요. 위치는 “세이브의 클라우드 문제 확인”, “보내기” 단계예요.",
+"Then edit the save and send it back.": "그런 다음 세이브를 편집해서 다시 보내세요."
 }

@@ -13401,5 +13401,8 @@
 "Full width": "Pleine largeur",
 "Full width uses the whole window, which helps on a large screen.": "La pleine largeur utilise toute la fenêtre, pratique sur un grand écran.",
 "It holds only the body shape: the face, hair and clothes are in NPC swap.": "Il ne contient que la forme du corps : le visage, les cheveux et les vêtements sont dans Échange de PNJ.",
-"One player’s Ultimate Edition boat was gone from the docks at the Y Hotel after opening the homes. If you use that boat, keep your save from before.": "Chez un joueur, le bateau de l’Ultimate Edition n’était plus au ponton du Y Hotel après l’ouverture des logements. Si tu utilises ce bateau, garde ta sauvegarde d’avant."
+"One player’s Ultimate Edition boat was gone from the docks at the Y Hotel after opening the homes. If you use that boat, keep your save from before.": "Chez un joueur, le bateau de l’Ultimate Edition n’était plus au ponton du Y Hotel après l’ouverture des logements. Si tu utilises ce bateau, garde ta sauvegarde d’avant.",
+"In one player’s test, the same edit failed without this and worked with it.": "Dans le test d’un joueur, la même modification a échoué sans cette option et a marché avec elle.",
+"Or turn on “Renew the PS5’s save details when I edit a save”, under “Check my saves for cloud problems” on the “Send back” step.": "Ou active « Renouveler les informations de la PS5 sur la sauvegarde quand je la modifie », sous « Vérifier mes sauvegardes pour les problèmes de cloud », à l’étape « Renvoyer ».",
+"Then edit the save and send it back.": "Modifie ensuite la sauvegarde et renvoie-la."
 }

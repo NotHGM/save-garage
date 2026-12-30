@@ -86,6 +86,11 @@ HONESTY (what players still saw after it)
   tool, the same changes): Lucia no longer does things on her own around the homes, and the Workout Wear and Swimwear
   outfits can't be changed in the wardrobe; he suspects the tag 98175b29 or the step b1392fe7. 22sdv9phnm-bit
   (GitHub #624, PS5, 28 Dec 2026): inside the homes the character not played only follows, and love scenes don't start.
+  abdelrahimouhoud (GitHub #499, PS5, 30 Dec 2026): the routine each of them follows is in section 24d043f2, one row a
+  character ({66434d1d: who, 65b74cd1: routine}): Lucia 1541e22b in Chapter 3, 95ae6302 in 4, 87a5c6f1 in 5; Jason
+  2fbcc670, 414de992, 8086679a; 8 saves each of those chapters here agree, and the 9 of Chapters 1 and 2 have none. With
+  the Chapter 4 ones the character not played is at the Y Hotel after a switch, but can't be met or called there. Lucia's
+  Chapter 1 routine (744d93d6) crashed his game at Jason's house. Nothing here writes them.
   mynameis.45 (Discord, 30 Dec 2026, 1.70.0): the Ultimate Edition boat no longer shows at the Y Hotel's docks after
   opening the other homes; it is there in his save from before. Which of the tags does it is not known.
   drunkbynoon and menezesphc (Discord, 29 Dec 2026): Call to Meetup doesn't work with the other one anymore. Finishing the

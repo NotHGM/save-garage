@@ -33240,9 +33240,10 @@
       <div class="row"><button class="btn small quiet" type="button" data-act="cloud-check" ${C.busy || busy ? 'disabled' : ''}>${ic('search')}Check my saves again</button></div>${freshSwitch(st)}${jobBox('repack')}</section>`;  renderJob();
     if (held) host.querySelector(`[data-act="${held}"]`)?.focus({preventScroll: true});
   }
-  // #319, Experimental and off by default (state.freshRevision, encsave.fresh_revision): two players' PS5 tests so far
+  // #319, Experimental and off by default (state.freshRevision, encsave.fresh_revision): three players' PS5 tests so far, the last (#777) with the same edit failing without it
   const freshSwitch = st => `<div class="opt"><label class="toggle small exp-switch"><input type="checkbox" role="switch" data-act="fresh-revision" aria-describedby="fresh-help" ${st.freshRevision?.on ? 'checked' : ''} ${running() || st.freshRevision?.forced ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> <span>Renew the PS5’s save details when I edit a save</span></label> ${riskTag('ps5Player')}
           <p class="help" id="fresh-help">A save you edit from now on gets a new save date, save count and revision, as when the game saves. It may stop CE-107174-0 with a PS Plus cloud copy, but not for everyone: one player still got the error. Keep a backup. While this is on, the check above also finds saves that were edited without it.</p>
+          <p class="help">In one player’s test, the same edit failed without this and worked with it.</p>
           <p class="help">Turning it on doesn’t change saves you edited before. Edit or re-pack those and send them back first. The PS5 uploads all your GTA VI saves together, so one older save can still cause the error.</p></div>`;
   const CLOUD_HOST = '<div data-cloud-check></div>';
   // Earlier clothing edits that aren't on the PS5 (wardrobecheck.py, 1.52.0; scaryie: "wardrobe not loading in any
@@ -33998,6 +33999,7 @@
       ['cloud-copy', 'The PS Plus cloud copy won’t download (CE-107174-0)',
         para('PS Plus cloud storage sometimes refuses to give back a copy of an edited save. The save on the PS5 itself can still be fine and load in the game, so don’t delete it.',
           'Load the edited save in the game, save over it in the same slot, then upload it to the cloud again and try the download. This helped two players, but not everyone.',
+          'Or turn on “Renew the PS5’s save details when I edit a save”, under “Check my saves for cloud problems” on the “Send back” step. Then edit the save and send it back. In one player’s test, the same edit failed without this and worked with it.',
           'No save left on the PS5? Save Garage keeps your original and your edited saves on this computer, and you can send one of them back.')],
       ['ipv6', quote('This transfer needs IPv6 on the local network.'),
         para('Some PS5 consoles fetch the save over IPv6, even when everything else uses IPv4. The page names the network adapter this computer uses for the PS5 and says how to turn IPv6 on for it. Nothing needs to change on the router.', AGAIN)],

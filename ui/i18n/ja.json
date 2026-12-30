@@ -13401,5 +13401,8 @@
 "Full width": "全幅",
 "Full width uses the whole window, which helps on a large screen.": "「全幅」はウィンドウ全体を使います。大きな画面で便利です。",
 "It holds only the body shape: the face, hair and clothes are in NPC swap.": "入っているのは体型だけです。顔、髪、服はNPCスワップにあります。",
-"One player’s Ultimate Edition boat was gone from the docks at the Y Hotel after opening the homes. If you use that boat, keep your save from before.": "住居を開けたあと、Y Hotelの桟橋からUltimate Editionのボートが消えたという報告が1件あります。そのボートを使っているなら、変更前のセーブを残しておいてください。"
+"One player’s Ultimate Edition boat was gone from the docks at the Y Hotel after opening the homes. If you use that boat, keep your save from before.": "住居を開けたあと、Y Hotelの桟橋からUltimate Editionのボートが消えたという報告が1件あります。そのボートを使っているなら、変更前のセーブを残しておいてください。",
+"In one player’s test, the same edit failed without this and worked with it.": "あるプレイヤーのテストでは、同じ編集がこの設定なしでは失敗し、ありでは成功しました。",
+"Or turn on “Renew the PS5’s save details when I edit a save”, under “Check my saves for cloud problems” on the “Send back” step.": "または「編集したときにPS5側のセーブデータ情報を更新する」をオンにしてください（「セーブにクラウドの問題がないか確認」、「送り返す」のステップ）。",
+"Then edit the save and send it back.": "そのあとセーブを編集して送り返してください。"
 }
