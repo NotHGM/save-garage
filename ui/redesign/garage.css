@@ -278,3 +278,6 @@
 .ga-what summary { width: fit-content; cursor: pointer; color: var(--sg-text-accent); }
 .ga-what p { margin: .3rem 0 0; max-width: 60rem; }
 .ga-takes, .ga-takes-key, .ga-takes-here p, .ga-what p { color: var(--sg-text-2); font-size: var(--sg-text-small); }
+/* a standout or a game configuration, on the lists of vehicles */
+.ga-flag.is-so { gap: .25rem; width: fit-content; color: var(--sg-orchid); border-color: rgb(199 151 253 / .45); }
+.ga-flag.is-so .icon { flex: none; width: .8rem; height: .8rem; }

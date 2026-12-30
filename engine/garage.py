@@ -8410,6 +8410,7 @@ def read(b):
                              'policeVariant': fl.hexid(pvar['key']) if pvar else None,
                              'policeVariantLabel': pvar['label'] if pvar else None,
                              # the game version its row names (the vehicle sheets)
+                             # the game version its row names (the standout tag)
                              'variant': _variant_view(mh, r['cols'][V_PRESET], words_r),
                              # its tracker (TRACKERS): 'advanced', 'integrated' or None, and whether "untrack" can take it
                              # out (a parked car) or why not (REMOVE TRACKER)

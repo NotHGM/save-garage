@@ -12708,5 +12708,7 @@
 "What is a standout?": "什麼是特色車輛（Standout）？",
 "A standout is a special version the game makes of an ordinary car, with its own name, paint, parts and wheels: the Red Hot Hustler is a standout of the ’32 Hustler. Game configurations are the game’s other ready-made versions of a car.": "特色車輛是遊戲以一般車輛製作的特別版本，有自己的名稱、塗裝、零件和輪圈：例如 Red Hot Hustler 就是 ’32 Hustler 的特色版本。遊戲配置則是遊戲為一輛車準備的其他現成版本。",
 "This is what Save Garage can put there. The game may have limits of its own, such as the size of a car, that aren’t known yet.": "這是 Save Garage 能放入的車輛。遊戲本身可能還有尚不清楚的限制，例如車輛大小。",
-"On one player’s PS5, a pickup moved into this garage was gone after loading. The game may not take large vehicles here.": "在一位玩家的 PS5 上，移到此車庫的皮卡在讀取後消失了。遊戲可能不允許大型車輛停在這裡。"
+"On one player’s PS5, a pickup moved into this garage was gone after loading. The game may not take large vehicles here.": "在一位玩家的 PS5 上，移到此車庫的皮卡在讀取後消失了。遊戲可能不允許大型車輛停在這裡。",
+"Standout": "特色（Standout）",
+"Game configuration": "遊戲配置"
 }
