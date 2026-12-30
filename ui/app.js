@@ -17839,7 +17839,7 @@
       for (const x of e.drives || []) if (/^[0-9a-f]{8}$/.test(String(x?.key)) && gaDriveOk(x.set)) g.drives[x.key] = x.set;
       for (const tr of e.trunks || []) if (/^[0-9a-f]{16}$/i.test(String(tr?.guid || ''))) g.trunks[String(tr.guid).toLowerCase()] = structuredClone(tr);
       // EXPCODES' FORK: the part swaps saved before (start fresh, merges, liveries) come back too, so a reopened save shows what was written
-      for (const x of [...(e.mmSwaps || []), ...(e.partSwaps || []).filter(x => x && (x.put || x.drop))]) if (/^[0-9a-f]{8}$/.test(String(x?.key))) g.mm[x.key] = {saved: {clean: true, saved: true, from: '', put: [...(x.put || [])], drop: [...(x.drop || [])], ...(x.rows?.length ? {rows: x.rows} : {})}};
+      for (const x of [...(e.mmSwaps || []), ...(e.partSwaps || []).filter(x => x && (x.put || x.drop))]) if (/^[0-9a-f]{8}$/.test(String(x?.key))) g.mm[x.key] = mmSavedIn(x.put || [], x.drop || [], x.rows || []);
     }
     // picks without a spot counted by model and look (1.56.0: a plain Tempesta pick hid a police Tempesta coming in)
     const lookKey = a => `${String(a.model || '').toLowerCase()}:${a.police === true ? 'p' + String(a.variant || '') : a.policeSpec === true ? 's' : ''}`;
@@ -17929,12 +17929,25 @@
     return {put: P, drop: [...new Set(drop)].filter(w => /^[0-9a-f]{8}$/.test(w) && !P.includes(w)), ...(R.length ? {rows: R} : {})};
   }
   // EXPCODES' FORK: an added car's Mod-shop picks, less the slots its studio edits cover (those write the list themselves)
+  // a car's saved word edits, back as the picks they were: a colour, tint or bulb is its own list's pick again (stLightPick), so
+  // the page shows it, and another colour takes its place. As one block with the rest, a second colour was written next
+  // to the first: two words for one layer. Where a list has two (written that way before), the last one stays
+  function mmSavedIn(put, drop, rows) {
+    const out = {}, rest = {put: [], drop: []}, kind = w => stLightKind(parseInt(w, 16) >>> 0) || '', kinds = new Map();
+    for (const w of put) { const k = kind(w); if (k) kinds.set(k, w); else rest.put.push(w); }
+    const at = k => (kinds.has('gk') && ['gA', 'gB', 'gC'].includes(k) && !kinds.has(k) ? 'gk' : k);   // a tint set took the three tints out
+    const entry = k => (out['mg:lt:' + k] ||= {from: '', slot: k, part: kinds.get(k) || '', put: kinds.has(k) ? [kinds.get(k)] : [], drop: [], mg: true, lt: true});
+    for (const k of kinds.keys()) entry(k);
+    for (const w of drop) { const k = kind(w); if (k) entry(at(k)).drop.push(w); else rest.drop.push(w); }
+    if (rest.put.length || rest.drop.length || rows.length || !Object.keys(out).length) out.saved = {clean: true, saved: true, from: '', ...rest, ...(rows.length ? {rows} : {})};
+    return out;
+  }
   // EXPCODES' FORK: an add's mmswap as kept in an edit, back as its studio edits (as the parked cars' mmSwaps come back)
   function gaMmIn(a) {
     const x = a?.mmswap, ok = v => Array.isArray(v) ? v.map(w => String(w).toLowerCase()).filter(w => /^[0-9a-f]{8}$/.test(w)) : [];
     if (!x || typeof x !== 'object' || a.record !== 'donor' || a.edition || a.standout || a.armed) return null;
     const put = ok(x.put), drop = ok(x.drop), rows = Array.isArray(x.rows) ? x.rows.filter(r => r && /^[0-9a-f]{8}$/.test(String(r.item)) && typeof r.slot === 'string') : [];
-    return put.length || drop.length || rows.length ? {saved: {clean: true, saved: true, from: '', put, drop, ...(rows.length ? {rows} : {})}} : null;
+    return put.length || drop.length || rows.length ? mmSavedIn(put, drop, rows) : null;
   }
   function gaAddMods(a) {
     if (!a.mods || !Object.keys(a.mods).length) return null;
@@ -18010,7 +18023,7 @@
   const gaSig = e => e ? JSON.stringify([(e.add || []).map(a => [a.model, a.spotAuto ? '' : a.spot || '', a.record || '', !!a.edition, gaPlateNorm(a.plate), !!a.police, a.variant || '', a.standout || '']).sort(), [...(e.properties?.give || [])].sort(),
     (e.plates || []).map(p => [p.key, gaPlateNorm(p.to)]).sort(), (e.upgrades || []).map(u => [u.key, [...(u.add || [])].sort()]).sort(),
     [...(e.remove || [])].sort(), (e.replace || []).map(r => [r.key, r.model, !!r.police, r.variant || '', r.standout || '', !!r.policeSpec]).sort(), [...(Array.isArray(e.untag) ? e.untag : [])].sort(), !!e.tracker, [...(e.untrack || [])].sort(), String(e.renumber || ''),
-    (e.mods || []).map(m => [m.key, Object.entries(m.set || {}).sort(), !!m.force]).sort(), (e.partSwaps || []).map(m => [m.key, Object.entries(m.set || {}).sort()]).sort(), (e.mmSwaps || []).map(m => [m.key, m.put, m.drop]).sort(), (e.finishes || []).map(x => [x.key, x.finish]).sort(), (e.sirens || []).map(x => [x.key, x.bar ?? '', x.livery ?? '', x.lights ?? '', !!x.sound]).sort(),
+    (e.mods || []).map(m => [m.key, Object.entries(m.set || {}).sort(), !!m.force]).sort(), (e.partSwaps || []).map(m => [m.key, Object.entries(m.set || {}).sort()]).sort(), (e.mmSwaps || []).map(m => [m.key, [...(m.put || [])].sort(), [...(m.drop || [])].sort()]).sort(), (e.finishes || []).map(x => [x.key, x.finish]).sort(), (e.sirens || []).map(x => [x.key, x.bar ?? '', x.livery ?? '', x.lights ?? '', !!x.sound]).sort(),
     (e.owners || []).map(x => [x.key, x.owner ?? '']).sort(), (e.moves || []).map(x => [x.key, x.to]),
     (e.shared || []).map(x => [JSON.stringify(x.car || {}), x.spot || '', x.replace || '', x.plate || '', (x.name || []).join(',')]).sort(),
     (e.add || []).map(a => [Object.entries(a.mods || {}).sort(), a.siren?.bar ?? '', a.siren?.livery ?? '', a.siren?.lights ?? '', !!a.siren?.sound, a.owner ?? '', a.slotModel ?? '', !!a.policeSpec, !!a.armed, JSON.stringify(a.trunkEdit ?? null), a.bulletproof ?? null, JSON.stringify(a.mmswap || null)]),
