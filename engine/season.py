@@ -8,13 +8,17 @@ WHERE IT LIVES (SimpleVariables 765fb4e3 / 7a47cb05, next to the clock)
   WeatherTypeCycle  48981adb   the list of weathers the game goes through, as the hash of its name (names not known)
 
 WHAT THE GAME DOES (182 distinct decrypted saves, chapter 1 to the finished story)
-  The two values only ever appear in the six pairs of SEASONS, and the pair follows the story: chapter 1 is winter,
+  In these saves the two values only appear in the first six pairs of SEASONS, and the pair follows the story: chapter 1 is winter,
   chapters 2 and 3 are spring with a list each, chapter 4 is summer with a second list from part of the way through, and
   chapter 5 and everything after it is autumn. The date in the game, the hour and the weather of the moment (their own
   fields) don't decide it.
 
+  The game's own table of weather lists (data/weatherlists) holds two lists for each season. Six of the eight are the ones
+  above. The other two, the first list of winter and the second of autumn, are in no save the game wrote and in no story
+  script (UNUSED, 1.71.0). A player who tried them saw the picture's colour filter much weaker or gone.
+
 WHAT IT WRITES ({'season': one of SEASONS})
-  The two numbers, in place, as one of those six pairs and never a mix of two. The clock, the date and the weather of
+  The two numbers, in place, as one of the table's eight pairs and never a mix of two. The clock, the date and the weather of
   the moment stay as they are, and so does every other byte of the section and every other section. Applying the same
   season again changes nothing.
 
@@ -33,7 +37,7 @@ SEC = 0x765fb4e3                                   # SimpleVariables
 CODE = '$0x7a47cb05'
 K_SEASON, K_CYCLE = '$0xd0186cd3', '$0x48981adb'
 WINTER, SPRING, SUMMER, AUTUMN = 0x3eac282a, 0x6a4fdbc9, 0x91f6d955, 0x6c51f409
-# id -> (season, list of weathers), in story order: every pair seen in a save the game wrote, and no other
+# id -> (season, list of weathers): every pair seen in a save the game wrote, in story order, then the two of UNUSED
 SEASONS = {
     'ch1': (WINTER, 0xd74c17e3),
     'ch2': (SPRING, 0x011cfbc6),
@@ -41,9 +45,13 @@ SEASONS = {
     'ch4': (SUMMER, 0x968b63d3),
     'ch4late': (SUMMER, 0xe402eeea),
     'ch5': (AUTUMN, 0xb0f34e0c),
+    'winterEarly': (WINTER, 0xb0dcb669),
+    'autumnLate': (AUTUMN, 0x2f8a57a0),
 }
+UNUSED = ('winterEarly', 'autumnLate')             # in the game's table, but never set by the story
 LABELS = {'ch1': 'Chapter 1, winter', 'ch2': 'Chapter 2, spring', 'ch3': 'Chapter 3, spring',
-          'ch4': 'Chapter 4, summer', 'ch4late': 'Later in chapter 4, summer', 'ch5': 'Chapter 5 and after the story, autumn'}
+          'ch4': 'Chapter 4, summer', 'ch4late': 'Later in chapter 4, summer', 'ch5': 'Chapter 5 and after the story, autumn',
+          'winterEarly': 'Early winter, not used by the story', 'autumnLate': 'Late autumn, not used by the story'}
 
 
 def _find(t):

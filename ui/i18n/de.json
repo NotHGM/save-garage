@@ -13543,5 +13543,10 @@
 "Save in the game, close the game, then download again here. You can use the same save slot every time.": "Speichere im Spiel, schließe es und lade hier erneut herunter. Du kannst jedes Mal denselben Speicherplatz nehmen.",
 "More about backups and waiting": "Mehr zu Sicherungen und Wartezeiten",
 "In the game, open the pause menu, then Game, then Save.": "Öffne im Spiel das Pausenmenü, dann Spiel, dann Speichern.",
-"Which save should your file replace?": "Welchen Spielstand soll deine Datei ersetzen?"
+"Which save should your file replace?": "Welchen Spielstand soll deine Datei ersetzen?",
+"Early winter, not used by the story": "Früher Winter, von der Story nicht benutzt",
+"Late autumn, not used by the story": "Später Herbst, von der Story nicht benutzt",
+"Early winter and late autumn are in the game’s files, but the story never uses them.": "Früher Winter und später Herbst stecken in den Spieldateien, aber die Story benutzt sie nie.",
+"One player saw a much weaker colour filter with them.": "Ein Spieler sah damit einen viel schwächeren Farbfilter.",
+"If it says {0} used, check that it is the same account, then try again here.": "Steht dort {0} benutzt, prüfe, ob es dasselbe Konto ist, und versuche es dann hier noch einmal."
 }

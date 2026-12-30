@@ -13543,5 +13543,10 @@
 "Save in the game, close the game, then download again here. You can use the same save slot every time.": "Oyunda kaydedin, oyunu kapatın ve burada yeniden indirin. Her seferinde aynı kayıt yuvasını kullanabilirsiniz.",
 "More about backups and waiting": "Yedekler ve bekleme hakkında daha fazlası",
 "In the game, open the pause menu, then Game, then Save.": "Oyunda duraklatma menüsünü, sonra Oyun’u, sonra Kaydet’i açın.",
-"Which save should your file replace?": "Dosyanız hangi kaydın yerine geçsin?"
+"Which save should your file replace?": "Dosyanız hangi kaydın yerine geçsin?",
+"Early winter, not used by the story": "Kış başı, hikâyede kullanılmaz",
+"Late autumn, not used by the story": "Sonbahar sonu, hikâyede kullanılmaz",
+"Early winter and late autumn are in the game’s files, but the story never uses them.": "Kış başı ve sonbahar sonu oyunun dosyalarında var, ama hikâye bunları hiç kullanmaz.",
+"One player saw a much weaker colour filter with them.": "Bir oyuncu bunlarla çok daha zayıf bir renk filtresi gördü.",
+"If it says {0} used, check that it is the same account, then try again here.": "Orada {0} kullanıldı yazıyorsa aynı hesap olduğunu kontrol edin, sonra burada yeniden deneyin."
 }

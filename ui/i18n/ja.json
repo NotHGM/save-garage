@@ -13543,5 +13543,10 @@
 "Save in the game, close the game, then download again here. You can use the same save slot every time.": "ゲームでセーブし、ゲームを終了してから、ここでもう一度ダウンロードしてください。毎回同じスロットを使えます。",
 "More about backups and waiting": "バックアップと待ち時間について",
 "In the game, open the pause menu, then Game, then Save.": "ゲームでポーズメニューを開き、ゲーム、セーブの順に選びます。",
-"Which save should your file replace?": "ファイルをどのセーブと入れ替えますか？"
+"Which save should your file replace?": "ファイルをどのセーブと入れ替えますか？",
+"Early winter, not used by the story": "初冬、ストーリーでは未使用",
+"Late autumn, not used by the story": "晩秋、ストーリーでは未使用",
+"Early winter and late autumn are in the game’s files, but the story never uses them.": "初冬と晩秋はゲームのファイルに入っていますが、ストーリーで使われることはありません。",
+"One player saw a much weaker colour filter with them.": "これらを使うと色のフィルターがずっと弱くなったというプレイヤーがいます。",
+"If it says {0} used, check that it is the same account, then try again here.": "使用数が {0} と表示される場合は、同じアカウントかどうかを確認してから、ここでもう一度試してください。"
 }

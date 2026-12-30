@@ -13543,5 +13543,10 @@
 "Save in the game, close the game, then download again here. You can use the same save slot every time.": "게임에서 저장하고, 게임을 닫은 다음, 여기서 다시 다운로드하세요. 매번 같은 저장 슬롯을 써도 됩니다.",
 "More about backups and waiting": "백업과 대기 시간 더 알아보기",
 "In the game, open the pause menu, then Game, then Save.": "게임에서 일시정지 메뉴, 게임, 저장을 차례로 여세요.",
-"Which save should your file replace?": "파일이 어떤 세이브를 대체할까요?"
+"Which save should your file replace?": "파일이 어떤 세이브를 대체할까요?",
+"Early winter, not used by the story": "초겨울, 스토리에서 쓰지 않음",
+"Late autumn, not used by the story": "늦가을, 스토리에서 쓰지 않음",
+"Early winter and late autumn are in the game’s files, but the story never uses them.": "초겨울과 늦가을은 게임 파일에 있지만 스토리에서는 전혀 쓰지 않습니다.",
+"One player saw a much weaker colour filter with them.": "한 플레이어는 이 계절에서 색 필터가 훨씬 약해진 것을 봤습니다.",
+"If it says {0} used, check that it is the same account, then try again here.": "사용량이 {0}으로 나오면 같은 계정인지 확인한 다음 여기에서 다시 시도하세요."
 }

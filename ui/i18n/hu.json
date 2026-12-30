@@ -13543,5 +13543,10 @@
 "Save in the game, close the game, then download again here. You can use the same save slot every time.": "Ments a játékban, zárd be, majd töltsd le itt újra. Minden alkalommal ugyanazt a mentési helyet használhatod.",
 "More about backups and waiting": "Bővebben a biztonsági mentésekről és a várakozásról",
 "In the game, open the pause menu, then Game, then Save.": "A játékban nyisd meg a szünet menüt, majd Játék, végül Mentés.",
-"Which save should your file replace?": "Melyik mentést cserélje le a fájlod?"
+"Which save should your file replace?": "Melyik mentést cserélje le a fájlod?",
+"Early winter, not used by the story": "Kora tél, a történet nem használja",
+"Late autumn, not used by the story": "Késő ősz, a történet nem használja",
+"Early winter and late autumn are in the game’s files, but the story never uses them.": "A kora tél és a késő ősz benne van a játék fájljaiban, de a történet soha nem használja őket.",
+"One player saw a much weaker colour filter with them.": "Egy játékos sokkal gyengébb színszűrőt látott velük.",
+"If it says {0} used, check that it is the same account, then try again here.": "Ha {0} felhasználtat ír, nézd meg, hogy ugyanaz a fiók-e, majd próbáld újra itt."
 }

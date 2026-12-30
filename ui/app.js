@@ -1528,7 +1528,7 @@
   // 1.70.0: GarlicSaves' account page shows when the limit resets (GarlicSaves, Discord, 27 Dec 2026); Save Garage isn't
   // told that time itself
   // 1.70.0 (x503u and others on Discord: "15 of 15 used" after one send): what that page counts is keys, not sends
-  const gsReset = () => `<p class="detail gs-reset"><a href="https://garlicsaves.com/account" target="_blank" rel="noopener noreferrer">${esc(T('See when your limit resets'))}</a> ${esc(T('Sign in there with the account you use here.'))} ${esc(T('The page counts “Free PPR derivations”. One transfer uses several of them, so a single send can be enough to reach the limit.'))}</p>`;
+  const gsReset = () => `<p class="detail gs-reset"><a href="https://garlicsaves.com/account" target="_blank" rel="noopener noreferrer">${esc(T('See when your limit resets'))}</a> ${esc(T('Sign in there with the account you use here.'))} ${esc(T('If it says 0 used, check that it is the same account, then try again here.'))} ${esc(T('The page counts “Free PPR derivations”. One transfer uses several of them, so a single send can be enough to reach the limit.'))}</p>`;
   function gsLine(cls = 'detail gs-live', limited = false) {
     gsWant(false);
     if (limited) return `<p class="detail gs-why">${esc(T(GS_LIMITED))}</p>${gsReset()}`;
@@ -32112,7 +32112,7 @@
   // The pick goes in draftOf(file).world.season as the id of one of the seasons the game itself writes.
   function seasonField(s) {
     const N = S.world[s.file].season, d = draftOf(s.file).world, at = id => N.seasons.find(x => x.id === id)?.label || '';
-    const help = 'The save keeps a season next to the clock, and the game changes it as the story goes on. The weather is picked from it, and the light and colours should follow. This only changes the season: the clock, the date, the story and the weather of the moment stay the same. Experimental: on an Xbox Series X the game went back to autumn in a finished save. On a PS5 a player in chapter 4 saw no change either. It may stay if you restore Jason’s house too, but nobody has tried that yet. Keep a copy of your save.';
+    const help = 'The save keeps a season next to the clock, and the game changes it as the story goes on. The weather is picked from it, and the light and colours should follow. This only changes the season: the clock, the date, the story and the weather of the moment stay the same. Experimental: on an Xbox Series X the game went back to autumn in a finished save. On a PS5 a player in chapter 4 saw no change either. It may stay if you restore Jason’s house too, but nobody has tried that yet. Keep a copy of your save. Early winter and late autumn are in the game’s files, but the story never uses them. One player saw a much weaker colour filter with them.';
     let ctl;
     if (!N || N.problem) ctl = `<span class="note">${esc(N?.problem ? ERR['save_' + N.problem] || ERR.save_layout_changed : 'This part of the save can’t be read yet.')}</span>`;
     else if (d.season) ctl = pp3Waiting(`<span>Season picked:</span> <b>${esc(at(d.season))}</b>.`, 'data-act="world-undo" data-what="season"');
@@ -35000,7 +35000,7 @@
     ['Map', [W_EDIT, W_WORLD], 'fog of war reveal map regions unlock whole map', {tab: 'world', find: 'Reveal the map'}],
     ['Radio tracks', [W_EDIT, W_WORLD], 'radio songs tracks stations unlock vcrr music', {tab: 'world', find: 'Radio tracks'}],
     ['The Vault Radio', [W_EDIT, W_WORLD], 'vault radio station unlock playlist poster', {tab: 'world', find: 'The Vault Radio'}],
-    ['Season and colours', [W_EDIT, W_WORLD], 'season weather filter green yellow tint colour color grading light winter spring summer autumn fall chapter 4', {tab: 'world', find: 'Season and colours'}],
+    ['Season and colours', [W_EDIT, W_WORLD], 'season weather filter mexico yellow filter green yellow tint colour color grading light winter spring summer autumn fall chapter 4', {tab: 'world', find: 'Season and colours'}],
     ['Reset the world', [W_EDIT, W_WORLD], 'reset respawn again robbed shops stores robbery closed alert restock cooldown wait street random events encounters new marks badge clothes', {tab: 'world', find: 'Reset the world'}],
     ['News articles', [W_EDIT, W_WORLD], 'news app articles unread read phone notifications', {tab: 'world', find: 'News articles'}],
     ['Phone wallpaper, ringtone and case', [W_EDIT, W_WORLD], 'phone mods phone case cover skin ringtone ring sound wallpaper background theme cellphone smartphone mobile customise customize', {tab: 'world', find: 'Phone'}],

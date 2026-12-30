@@ -13543,5 +13543,10 @@
 "Save in the game, close the game, then download again here. You can use the same save slot every time.": "在遊戲裡儲存，關閉遊戲，然後在這裡再次下載。每次都可以用同一個存檔位。",
 "More about backups and waiting": "關於備份和等待的更多說明",
 "In the game, open the pause menu, then Game, then Save.": "在遊戲裡打開暫停選單，然後選遊戲，再選儲存。",
-"Which save should your file replace?": "你的檔案要取代哪個存檔？"
+"Which save should your file replace?": "你的檔案要取代哪個存檔？",
+"Early winter, not used by the story": "初冬，劇情中未使用",
+"Late autumn, not used by the story": "深秋，劇情中未使用",
+"Early winter and late autumn are in the game’s files, but the story never uses them.": "初冬和深秋在遊戲檔案裡，但劇情從不使用它們。",
+"One player saw a much weaker colour filter with them.": "有玩家使用後發現顏色濾鏡弱了很多。",
+"If it says {0} used, check that it is the same account, then try again here.": "如果顯示已用 {0}，請確認是同一個帳號，然後在這裡重試。"
 }

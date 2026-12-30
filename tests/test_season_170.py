@@ -1,6 +1,6 @@
 """1.70.0: the season and colours on the World tab (engine/season.py, #695), experimental, not tested on a console.
 
-Only the six pairs of season and weather list that game-written saves hold are ever written, both numbers together, and
+Only the pairs of season and weather list from the game's own table are ever written, both numbers together, and
 the clock, the date and every other byte stay as they were. Synthetic saves always; on copies (read only) of the
 decrypted saves on this computer too, skipped when they aren't here."""
 import json
@@ -45,6 +45,16 @@ class Season(unittest.TestCase):
             self.assertEqual(SE.apply(out, k), (out, []))                 # again: nothing changes
             self.assertEqual(len(log), 0 if k == 'ch5' else 1)
             self.assertEqual(bytes(fl.Save(SE.apply(out, 'ch5')[0]).text(SE.SEC)), section())     # and back again
+
+    def test_the_two_the_story_never_uses(self):                    # 1.71.0: two lists for each season in the game's table
+        for k, pair in (('winterEarly', (0x3eac282a, 0xb0dcb669)), ('autumnLate', (0x6c51f409, 0x2f8a57a0))):
+            out, log = SE.apply(save(), k)
+            self.assertEqual(bytes(fl.Save(out).text(SE.SEC)), section(*pair))
+            self.assertIn('not used by the story', log[0]['to'])
+        by = {}
+        for s, c in SE.SEASONS.values():
+            by.setdefault(s, set()).add(c)
+        self.assertEqual([len(x) for x in by.values()], [2, 2, 2, 2])
 
     def test_a_pair_not_seen_yet(self):
         b = save(SE.WINTER, 1)

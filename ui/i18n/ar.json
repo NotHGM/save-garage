@@ -13543,5 +13543,10 @@
 "Save in the game, close the game, then download again here. You can use the same save slot every time.": "احفظ في اللعبة، ثم أغلقها، ثم نزّل مجددًا هنا. يمكنك استخدام خانة الحفظ نفسها كل مرة.",
 "More about backups and waiting": "المزيد عن النسخ الاحتياطية والانتظار",
 "In the game, open the pause menu, then Game, then Save.": "في اللعبة افتح قائمة الإيقاف المؤقت، ثم اللعبة، ثم حفظ.",
-"Which save should your file replace?": "أي ملف حفظ يجب أن يحل ملفك محله؟"
+"Which save should your file replace?": "أي ملف حفظ يجب أن يحل ملفك محله؟",
+"Early winter, not used by the story": "بداية الشتاء، لا تستخدمها القصة",
+"Late autumn, not used by the story": "أواخر الخريف، لا تستخدمها القصة",
+"Early winter and late autumn are in the game’s files, but the story never uses them.": "بداية الشتاء وأواخر الخريف موجودتان في ملفات اللعبة، لكن القصة لا تستخدمهما أبدًا.",
+"One player saw a much weaker colour filter with them.": "لاحظ أحد اللاعبين أن فلتر الألوان أضعف بكثير معهما.",
+"If it says {0} used, check that it is the same account, then try again here.": "إذا ظهر أن المستخدَم {0}، فتأكد من أنه الحساب نفسه، ثم حاول مرة أخرى هنا."
 }

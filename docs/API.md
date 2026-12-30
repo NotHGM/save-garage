@@ -1702,7 +1702,7 @@ counts and reasons only: never the worker key, key material, the client or serve
              "meleestaminamax": 100, "specialabilitymax": 100}},
   "radio": {"unlock": "music", "vault": true},   // or "all": VCRR's talk episodes too; vault: The Vault Radio (experimental)
   "news": {"read": "all"},                  // every news article the save has marked read (experimental, 1.57.0)
-  "season": "ch3",                          // ch1, ch2, ch3, ch4, ch4late or ch5 (experimental, 1.70.0)
+  "season": "ch3",                          // ch1, ch2, ch3, ch4, ch4late, ch5, winterEarly or autumnLate (experimental, 1.70.0)
   "reset": {"experimental": true, "events": true, "marks": true},   // Reset the world, either or both (1.71.0, below)
   "contacts": {"restore": ["d3d89735"], "add": ["0f450ed3"]}   // ids from GET /api/world's contacts (experimental)
 }
@@ -1717,7 +1717,7 @@ Every key may be left out, and every edit is checked against the save before any
 - `news` (1.57.0) sets every postFlags 0 in ScriptNewsApp's NewsArticleSaveData to 1 in place, the one-way change the
   game makes when an article is opened. No article is added, removed or moved.
 - `season` (1.70.0) sets WeatherTypeSeason and WeatherTypeCycle in SimpleVariables to one of the six pairs game-written
-  saves have. The clock, the date and the weather of the moment stay as they are.
+  saves have, or (1.71.0) to one of the two more in the game's own table: `winterEarly` and `autumnLate`. The clock, the date and the weather of the moment stay as they are.
 - `contacts` gives a contact the story took off the phones the phones game-written saves show it on (`restore`), or
   appends a contact row the save lacks with those phones and, when game-written saves give it one, its sorted row in
   section e576e2f2 (`add`). Refused: `unknown_contact`, `contact_not_offered` (detail: the id).

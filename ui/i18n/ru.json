@@ -13543,5 +13543,10 @@
 "Save in the game, close the game, then download again here. You can use the same save slot every time.": "Сохранитесь в игре, закройте её и скачайте здесь заново. Каждый раз можно использовать один и тот же слот.",
 "More about backups and waiting": "Подробнее о резервных копиях и ожидании",
 "In the game, open the pause menu, then Game, then Save.": "В игре откройте меню паузы, затем Игра, затем Сохранить.",
-"Which save should your file replace?": "Какое сохранение должен заменить ваш файл?"
+"Which save should your file replace?": "Какое сохранение должен заменить ваш файл?",
+"Early winter, not used by the story": "Начало зимы, в сюжете не используется",
+"Late autumn, not used by the story": "Поздняя осень, в сюжете не используется",
+"Early winter and late autumn are in the game’s files, but the story never uses them.": "Начало зимы и поздняя осень есть в файлах игры, но сюжет их никогда не использует.",
+"One player saw a much weaker colour filter with them.": "Один игрок увидел с ними гораздо более слабый цветовой фильтр.",
+"If it says {0} used, check that it is the same account, then try again here.": "Если там указано, что использовано {0}, проверьте, что это тот же аккаунт, и попробуйте здесь ещё раз."
 }
