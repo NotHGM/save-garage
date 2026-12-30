@@ -34,10 +34,10 @@ fresh({remove: {'b:0': {}}, add: {k: {model: 'm9', standout: 's', spot: 'b:0'}}}
 fresh({remove: {'b:0': {}}, add: {k: {model: 'm9'}}}); p = P(); out.auto = [p.bad, p.spots.get('b:0').car.key, p.spots.get('b:0').car.out?.model];
 fresh({remove: {'b:0': {}}}); moves = new Map([['a:0', 'b:0']]); out.moved = [P().spots.get('b:0').open, first(P(), false)]; moves = new Map();
 fresh(); p = P();
-const rep = id => { S.ga.replaceFor = {file: 'f', spot: id, label: 'Cypher'}; return [gaRepCan('f', p), gaRepWhy('f', p).includes('Cypher is in Garage e, which doesn’t take standouts')]; };
+const rep = id => { S.ga.replaceFor = {file: 'f', spot: id, label: 'Cypher'}; return [gaRepCan('f', p), gaRepWhy('f', p).includes('Cypher is in Garage e. Save Garage doesn’t add standouts')]; };
 out.replace = [rep('a:0'), rep('e:0')]; exp = false; out.replace.push(rep('a:0')); S.ga.replaceFor = null; out.replace.push([gaRepWhy('f', p)]);
 const g = id => p.spots.get(id).garage; out.takes = ['a:0', 'e:0', 'h:ambient:0'].map(x => gaTakes(g(x)).all); out.takes.push(gaTakes({kind: 'garage', planned: true}).all, gaTakes({kind: 'impound'}));
-out.here = [gaTakesHere(g('a:0')), gaTakesHere(g('e:0'))].map(h => [h.includes('Standard garage'), h.includes('Edition garage'), h.includes('Takes every car'), h.includes('No standouts'), h.includes('What is a standout?')]);
+out.here = [gaTakesHere(g('a:0')), gaTakesHere(g('e:0'))].map(h => [h.includes('Standard garage'), h.includes('Edition garage'), h.includes('Takes every car'), h.includes('No standouts added'), h.includes('What is a standout?')]);
 console.log(JSON.stringify(out));
 """
 
@@ -58,6 +58,10 @@ class FreedSpot(unittest.TestCase):
         self.assertEqual(out['takes'], [True, False, False, False, None])
         self.assertEqual(out['here'], [[True, False, True, False, True], [False, True, False, True, True]])
 
+    def test_the_rule_is_said_to_be_the_apps(self):
+        block = JS[JS.index('  function gaTakes(x) {'):JS.index('  const gaTakesTag')]
+        self.assertIn('Save Garage’s own rule: a standout that is here already can stay.', block)      # the game keeps them there
+
     def test_a_search_while_replacing_uses_the_cars_own_spot(self):
         block = JS[JS.index('if (el.dataset.gaStandoutQuery !== undefined) {'):]
         block = block[:block.index('gaStandoutCards(')]
@@ -69,7 +73,7 @@ class FreedSpot(unittest.TestCase):
 
     def test_the_texts_are_translated(self):
         block = JS[JS.index('  // WHAT A GARAGE TAKES'):JS.index('  const gaRepCan = ')]
-        texts = [t for t in re.findall(r"'([^'\n]+)'", block) if re.match(r'[A-Z{][^<>$]+ ', t)] + ['Standard garage', 'No standouts', 'Takes every car']
+        texts = [t for t in re.findall(r"'([^'\n]+)'", block) if re.match(r'[A-Z{][^<>$]+ ', t)] + ['Standard garage', 'No standouts added', 'Takes every car']
         self.assertGreaterEqual(len(set(texts)), 11)
         for f in (ROOT / 'ui' / 'i18n').glob('*.json'):
             d = json.loads(f.read_text('utf-8'))
