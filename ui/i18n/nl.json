@@ -13355,5 +13355,8 @@
 "Only if you already emptied the safe there and it still counts as full.": "Alleen als je de kluis daar al hebt leeggehaald en hij nog steeds als vol telt.",
 "The safe is marked as emptied too, and its money isn’t added.": "De kluis wordt ook als leeggehaald gemarkeerd, en het geld komt er niet bij.",
 "Already took all of it?": "Heb je alles al meegenomen?",
-"Clear gang operations already found, with Experimental on, can mark the safe and the watch as taken.": "‘Al gevonden bendeoperaties afronden’ kan met ‘Experimenteel’ aan de kluis en het horloge als meegenomen markeren."
+"Clear gang operations already found, with Experimental on, can mark the safe and the watch as taken.": "‘Al gevonden bendeoperaties afronden’ kan met ‘Experimenteel’ aan de kluis en het horloge als meegenomen markeren.",
+"The game can drop a typed plate for BOB RU when it saves while you play the other character.": "Het spel kan een getypt kenteken vervangen door BOB RU als het opslaat terwijl je met het andere personage speelt.",
+"A car standing in a garage keeps it: park it in the game, save there, then change the plate here.": "Een auto in een garage houdt het: parkeer hem in het spel, sla daar op en verander dan hier het kenteken.",
+"Changing it on this car isn’t tested on a PS5 yet.": "Bij deze auto is dat nog niet op een PS5 getest."
 }

@@ -55,7 +55,10 @@ WHAT IT CHANGES (Lucia's inventory 0 in section d3f59a5e holds every vehicle and
   one of the 839 records of the owner's game-written saves has exactly one plate TLV of 8 bytes. Only a car parked in
   a garage spot whose record is in the garage form (the plate TLV alone) is changed: that record holds the car's plate
   and keeps it from save to save (Chavos XS, '72 Tulip, Comet S2 through A1-A6). A street record (tags 2-9) swaps
-  between the plate and the placeholder "BOB  RU" from one save to the next (the Baller ST-D, A2-A6), and a car the game
+  between the plate and the placeholder "BOB  RU" from one save to the next (the Baller ST-D, A2-A6; 30 Dec 2026, in 49
+  saves, edited copies among them: the plate in 17 of 18 while its owner is played, the placeholder in 20 of 31 while the
+  other character is. The Baller's plate comes back with its plate word, see PLATE WORD; a typed plate has no word, so
+  it should be gone for good, which fits xiao_douzi's report on Discord), and a car the game
   parked while its street record held the placeholder keeps the placeholder in the garage form (the '80 Impaler,
   A5-A6): the save holds no plate for those. Since 1.51.0 (NeoK182: most cars showed no plate, and Customize didn't
   open a plate editor on the ones that did) both can be given a plate too, the same 8 bytes and CRC-32 written the same

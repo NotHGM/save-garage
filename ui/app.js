@@ -20476,7 +20476,7 @@
     // so warn until the player sets one that sticks. Clears once they type a new plate.
     // 1.51.0: a placeholder plate or a street-form record can be changed too, not tested on a PS5 yet
     const untested = v.plateWhy === 'no_plate' ? 'The save holds no plate for this car (the game’s placeholder, BOB RU), so the game picks one when it comes out. Setting a plate here isn’t tested on a PS5 yet.'
-      : v.plateWhy === 'street_record' ? 'The game sometimes saves this car’s plate as its placeholder instead. Changing it isn’t tested on a PS5 yet, and the new plate may not stay.' : '';
+      : v.plateWhy === 'street_record' ? 'The game can drop a typed plate for BOB RU when it saves while you play the other character. A car standing in a garage keeps it: park it in the game, save there, then change the plate here. Changing it on this car isn’t tested on a PS5 yet.' : '';
     const warn = (untested ? `<p class="note" id="ga-plate-untested-${k}">${untested}</p>` : '') + (v.plateReverts && !p ? `<p class="note warn" id="ga-plate-revert-${k}">This plate ends in a blank, so in game the car keeps its own registered plate instead. A plate typed here ends at the last position and stays, for example “AB CD”.</p>` : '');
     // the error's id goes last: the typing handler finds the error box as the last of them
     const desc = [`${sid}-n`, untested ? `ga-plate-untested-${k}` : '', v.plateReverts && !p ? `ga-plate-revert-${k}` : '', `ga-plate-err-${k}`].filter(Boolean).join(' ');

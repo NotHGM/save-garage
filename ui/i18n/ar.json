@@ -13355,5 +13355,8 @@
 "Only if you already emptied the safe there and it still counts as full.": "فقط إذا أفرغت الخزنة هناك بالفعل وما زالت تُحسب ممتلئة.",
 "The safe is marked as emptied too, and its money isn’t added.": "تُعلَّم الخزنة أيضًا كأنها أُفرغت، ولا يُضاف مالها.",
 "Already took all of it?": "هل أخذت كل شيء بالفعل؟",
-"Clear gang operations already found, with Experimental on, can mark the safe and the watch as taken.": "يمكن لـ«إنهاء عمليات العصابات التي وُجدت»، مع تشغيل «تجريبي»، تعليم الخزنة والساعة كأنهما أُخذتا."
+"Clear gang operations already found, with Experimental on, can mark the safe and the watch as taken.": "يمكن لـ«إنهاء عمليات العصابات التي وُجدت»، مع تشغيل «تجريبي»، تعليم الخزنة والساعة كأنهما أُخذتا.",
+"The game can drop a typed plate for BOB RU when it saves while you play the other character.": "قد تستبدل اللعبة اللوحة المكتوبة بـ BOB RU عندما تحفظ وأنت تلعب بالشخصية الأخرى.",
+"A car standing in a garage keeps it: park it in the game, save there, then change the plate here.": "السيارة الواقفة في مرآب تحتفظ بها: أوقفها في اللعبة واحفظ هناك، ثم غيّر اللوحة هنا.",
+"Changing it on this car isn’t tested on a PS5 yet.": "لم يُختبر تغييرها على هذه السيارة على PS5 بعد."
 }

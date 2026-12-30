@@ -13355,5 +13355,8 @@
 "Only if you already emptied the safe there and it still counts as full.": "Solo si ya vaciaste la caja fuerte de allí y sigue contando como llena.",
 "The safe is marked as emptied too, and its money isn’t added.": "La caja fuerte también se marca como vaciada y su dinero no se añade.",
 "Already took all of it?": "¿Ya te lo llevaste todo?",
-"Clear gang operations already found, with Experimental on, can mark the safe and the watch as taken.": "«Completar operaciones de banda ya encontradas», con «Experimental» activado, puede marcar la caja fuerte y el reloj como recogidos."
+"Clear gang operations already found, with Experimental on, can mark the safe and the watch as taken.": "«Completar operaciones de banda ya encontradas», con «Experimental» activado, puede marcar la caja fuerte y el reloj como recogidos.",
+"The game can drop a typed plate for BOB RU when it saves while you play the other character.": "El juego puede cambiar una matrícula escrita por BOB RU cuando guarda mientras juegas con el otro personaje.",
+"A car standing in a garage keeps it: park it in the game, save there, then change the plate here.": "Un coche aparcado en un garaje la conserva: apárcalo en el juego, guarda allí y luego cambia la matrícula aquí.",
+"Changing it on this car isn’t tested on a PS5 yet.": "Cambiarla en este coche aún no se ha probado en una PS5."
 }

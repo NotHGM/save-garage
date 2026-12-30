@@ -13358,5 +13358,8 @@
 "Only if you already emptied the safe there and it still counts as full.": "只有在你已经清空那里的保险箱、而它仍被算作装满时才选。",
 "The safe is marked as emptied too, and its money isn’t added.": "保险箱也会标记为已清空，里面的钱不会添加。",
 "Already took all of it?": "已经全部拿走了？",
-"Clear gang operations already found, with Experimental on, can mark the safe and the watch as taken.": "打开“实验性”后，“清除已发现的帮派据点”可以把保险箱和手表标记为已拿走。"
+"Clear gang operations already found, with Experimental on, can mark the safe and the watch as taken.": "打开“实验性”后，“清除已发现的帮派据点”可以把保险箱和手表标记为已拿走。",
+"The game can drop a typed plate for BOB RU when it saves while you play the other character.": "如果在你操作另一位主角时游戏进行了存档，输入的车牌可能会被换成 BOB RU。",
+"A car standing in a garage keeps it: park it in the game, save there, then change the plate here.": "停在车库里的车会保留车牌：在游戏里停好车并在那里存档，然后在这里改车牌。",
+"Changing it on this car isn’t tested on a PS5 yet.": "在这辆车上更改还没有在 PS5 上测试过。"
 }

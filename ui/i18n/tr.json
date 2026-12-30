@@ -13355,5 +13355,8 @@
 "Only if you already emptied the safe there and it still counts as full.": "Yalnızca oradaki kasayı zaten boşalttıysanız ve hâlâ dolu sayılıyorsa.",
 "The safe is marked as emptied too, and its money isn’t added.": "Kasa da boşaltılmış olarak işaretlenir, parası eklenmez.",
 "Already took all of it?": "Hepsini zaten aldınız mı?",
-"Clear gang operations already found, with Experimental on, can mark the safe and the watch as taken.": "“Zaten bulunmuş çete operasyonlarını temizle”, “Deneysel” açıkken kasayı ve saati alınmış olarak işaretleyebilir."
+"Clear gang operations already found, with Experimental on, can mark the safe and the watch as taken.": "“Zaten bulunmuş çete operasyonlarını temizle”, “Deneysel” açıkken kasayı ve saati alınmış olarak işaretleyebilir.",
+"The game can drop a typed plate for BOB RU when it saves while you play the other character.": "Oyun, siz diğer karakterle oynarken kaydederse yazılan plakayı BOB RU ile değiştirebilir.",
+"A car standing in a garage keeps it: park it in the game, save there, then change the plate here.": "Garajda duran araba plakasını korur: oyunda park edin, orada kaydedin, sonra plakayı burada değiştirin.",
+"Changing it on this car isn’t tested on a PS5 yet.": "Bu arabada değiştirmek henüz PS5’te denenmedi."
 }

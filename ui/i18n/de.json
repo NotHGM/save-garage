@@ -13355,5 +13355,8 @@
 "Only if you already emptied the safe there and it still counts as full.": "Nur wenn du den Tresor dort schon geleert hast und er immer noch als voll zählt.",
 "The safe is marked as emptied too, and its money isn’t added.": "Auch der Tresor wird als geleert markiert, sein Geld kommt nicht dazu.",
 "Already took all of it?": "Hast du schon alles genommen?",
-"Clear gang operations already found, with Experimental on, can mark the safe and the watch as taken.": "„Bereits gefundene Gang-Operationen abschließen“ kann den Tresor und die Uhr als genommen markieren, wenn „Experimentell“ an ist."
+"Clear gang operations already found, with Experimental on, can mark the safe and the watch as taken.": "„Bereits gefundene Gang-Operationen abschließen“ kann den Tresor und die Uhr als genommen markieren, wenn „Experimentell“ an ist.",
+"The game can drop a typed plate for BOB RU when it saves while you play the other character.": "Das Spiel kann ein eingetipptes Kennzeichen durch BOB RU ersetzen, wenn es speichert, während du die andere Figur spielst.",
+"A car standing in a garage keeps it: park it in the game, save there, then change the plate here.": "Ein Auto in einer Garage behält es: Park es im Spiel, speichere dort und ändere dann hier das Kennzeichen.",
+"Changing it on this car isn’t tested on a PS5 yet.": "Bei diesem Auto ist das noch nicht auf einer PS5 getestet."
 }
