@@ -13,6 +13,7 @@ import pathlib
 import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
+import collections
 import unittest
 
 import synth  # noqa: F401  (puts engine/ on the path)
@@ -20,6 +21,7 @@ import charlooks as L
 import charlookscache as CC
 import charlookscachex as CCX
 import charlookshash as AH
+import npcpiecedata
 import featurelib as fl
 import outfiteditor as OE
 import test_anyhash_162 as A
@@ -84,6 +86,20 @@ class CheckVersionsAndWhere(unittest.TestCase):
         r = AH.check('lucia', 'overlay', TATTOO)
         self.assertEqual(r['where']['label'], 'Tattoo, Right Leg')
         self.assertEqual(r['where']['part'], 'overlay')
+
+    def test_an_npc_tattoo_without_a_category_goes_on_the_skin(self):
+        # 1.71.0: 547361b7 (a player's picture) has category 0, 96be6628 is one without a name
+        r = AH.check('lucia', 'overlay', '547361b7')
+        self.assertEqual((r['where']['label'], r['where']['part']), ('Tattoo or mark on the skin', 'overlay'))
+        got = collections.Counter()
+        for k in L.CUSTOM_CACHE:
+            w = AH.where_of(k)
+            if w and w['category'] not in AH.WHERE_LABELS and w['category'] not in AH.WHERE_NAMES and w['part'] == 'overlay':
+                got[w['label']] += 1
+                self.assertNotIn(k, npcpiecedata.PIECES, k)           # never a garment of an NPC
+        self.assertGreater(got['Tattoo or mark on the skin'], 6000)
+        self.assertEqual(set(got), {'Tattoo or mark on the skin', 'makeuplipstick', 'makeupeyeshadow', 'makeupeyeliner', 'Makeup'})
+        self.assertIsNone(AH.where_of('00924075')['part'])            # one with an own setting: not known, so nothing is said
 
     def test_state_validation(self):
         e = AH.entries('lucia', [{'part': 'piece', 'hash': PIERCINGS, 'anyway': True, 'state': PIERCINGS_V}])
