@@ -13399,5 +13399,6 @@
 "Every bag takes one slot.": "バッグ1つにつきスロットを1つ使います。",
 "Choose how many slots it has and what is in them": "スロットの数と中身を選ぶ",
 "Full width": "全幅",
-"Full width uses the whole window, which helps on a large screen.": "「全幅」はウィンドウ全体を使います。大きな画面で便利です。"
+"Full width uses the whole window, which helps on a large screen.": "「全幅」はウィンドウ全体を使います。大きな画面で便利です。",
+"It holds only the body shape: the face, hair and clothes are in NPC swap.": "入っているのは体型だけです。顔、髪、服はNPCスワップにあります。"
 }

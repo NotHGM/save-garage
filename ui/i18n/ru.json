@@ -13399,5 +13399,6 @@
 "Every bag takes one slot.": "Каждая сумка занимает одно место.",
 "Choose how many slots it has and what is in them": "Выберите, сколько в нём мест и что в них лежит",
 "Full width": "Во всю ширину",
-"Full width uses the whole window, which helps on a large screen.": "Во всю ширину страница занимает всё окно, это удобно на большом экране."
+"Full width uses the whole window, which helps on a large screen.": "Во всю ширину страница занимает всё окно, это удобно на большом экране.",
+"It holds only the body shape: the face, hair and clothes are in NPC swap.": "В нём только форма тела: лицо, волосы и одежда находятся в разделе «Замена на NPC»."
 }

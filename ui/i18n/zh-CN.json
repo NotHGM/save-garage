@@ -13402,5 +13402,6 @@
 "Every bag takes one slot.": "每个包占一格。",
 "Choose how many slots it has and what is in them": "选择有几格以及里面放什么",
 "Full width": "全宽",
-"Full width uses the whole window, which helps on a large screen.": "全宽会使用整个窗口，适合大屏幕。"
+"Full width uses the whole window, which helps on a large screen.": "全宽会使用整个窗口，适合大屏幕。",
+"It holds only the body shape: the face, hair and clothes are in NPC swap.": "它只包含体型：脸、头发和衣服在“NPC 换装”中。"
 }

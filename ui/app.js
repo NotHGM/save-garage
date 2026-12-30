@@ -13227,7 +13227,7 @@
       // 1.70.0 (ocean731: pasted his own code, then Save edits had nothing to save)
       if (!Object.keys(sh).length && !rest) toast(T('This is already the body in your save, so there is nothing to change.'));
       else if (a === 'cl-sl-quick') toast(T('Shape picked. It is written when you save.'), 'ok');
-      else toast(T(`Body code used: ${nf.format(Object.keys(got).length)} sliders. They are written when you save.`), 'ok');
+      else toast(T(`Body code used: ${nf.format(Object.keys(got).length)} sliders. They are written when you save. It holds only the body shape: the face, hair and clothes are in NPC swap.`), 'ok');
     }
     else if (!wdExp() && !['cl-outfit', 'cl-ah-x', 'cl-restore', 'cl-own', 'cl-anyway'].includes(a) && !(a === 'cl-ah-add' && b.ahEntries && !b.ahEntries.length)) return;   // taking a waiting pick out always works
     else if (a === 'cl-use') {
@@ -14380,7 +14380,7 @@
   const bsCode = (who, on) => `<div class="bs-code"><div class="row cl-sl-share"><label for="cl-sl-code-${who}">${esc('Paste a body code')}</label>
         <input type="text" class="cl-sl-code" id="cl-sl-code-${who}" data-no-i18n spellcheck="false" autocomplete="off" placeholder="SGBODY1-…" maxlength="${CL_CODE_TYPED}" value="${esc(S.wd.bsTyped || '')}" aria-describedby="bs-code-d" ${on ? '' : 'disabled'}>
         <button type="button" class="btn small" data-act="cl-sl-paste" data-who="${who}" ${on ? '' : 'disabled'}>${esc('Use this code')}</button><button type="button" class="btn small quiet" data-act="cl-sl-copy" data-who="${who}">${ic('copy')}<span>${esc('Copy my body code')}</span></button></div>
-      <p class="note" id="bs-code-d">${esc('A body code starts with SGBODY1. It sets the sliders to the code’s amounts, for Lucia or Jason. Nothing changes in your save until you save your edits.')}</p></div>`;
+      <p class="note" id="bs-code-d">${esc('A body code starts with SGBODY1. It sets the sliders to the code’s amounts, for Lucia or Jason. It holds only the body shape: the face, hair and clothes are in NPC swap. Nothing changes in your save until you save your edits.')}</p></div>`;
   // the approximate 3D preview's entry and host (GitHub #465; the real body is loaded and shaped by b3dSync through
   // viewer3d.js and ui/body3d.js, mounted by b3dMount). Kept next to panelBodySliders so the section's own render path
   // has them. The button opens or closes the preview; the host is only drawn once opened (S.wd.body3d), so nothing of
