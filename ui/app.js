@@ -25706,10 +25706,14 @@
   const stPoliceNote = () => !ST_POLICE_Q.test(ST.gq || '') ? '' : `<div class="st-police-find"><p>${esc(T('Police liveries and light bars come with the police cars.'))} ${esc(T('Add one under Police & emergency.'))} ${esc(T('For a police car already in your garage, look under Lights and siren in Customize.'))}</p><button type="button" class="st-chip" data-act="st-exit" data-to="police">${esc(T('Police & emergency'))}</button></div>`;
   // 1.71.0: what the studio itself has, found by plain words (a search for "bulletproof" opened a window asking for a file)
   const ST_OWN = [['Make Bulletproof', 'car', 'bulletproof bullet proof armor armour protection tyres tires glass'], ['Paint', 'paint', 'paint colour color respray metallic matte chrome pearl'],
-    ['Livery', 'paint', 'livery sticker decal wrap stripes'], ['Wheels', 'wheels', 'wheels rims tyres tires'], ['Body', 'body', 'body kit bumper spoiler wing hood bonnet roof skirt exhaust fender'],
+    ['Livery', 'paint', 'livery sticker decal wrap stripes'], ['Wheels', 'wheels', 'wheels rims tyres tires radius diameter size inch inches big bigger large huge wide wider width camber spacing spacers offset stance fitment stretch'], ['Body', 'body', 'body kit bumper spoiler wing hood bonnet roof skirt exhaust fender'],
     ['Lights and window tint', 'lights', 'lights headlights neon tint window xenon siren'], ['Interior', 'interior', 'interior seats dashboard steering trim'], ['Plate', 'plate', 'plate number license licence registration'],
     ['Trunk', 'trunk', 'trunk boot'], ['Engine and other parts', 'more', 'engine turbo brakes gearbox transmission suspension performance speed tuning'], ['Parts from other cars', 'merge', 'merge other cars parts swap']];
-  const stOwnFound = q => { const n = pmNorm(q); return n.length < 2 ? [] : ST_OWN.filter(([l, , w]) => ` ${pmNorm(`${l} ${T(l)} ${w}`)}`.includes(` ${n}`)); };
+  // word by word, numbers left out ("32 inch wheels", taketheslipbro on Discord, who also looked for "radius")
+  const stOwnFound = q => {
+    const ws = pmNorm(q).replace(/["”“]/g, '').split(' ').filter(w => w && !/^\d+$/.test(w));
+    return ws.join('').length < 2 ? [] : ST_OWN.filter(([l, , w]) => { const hay = ` ${pmNorm(`${l} ${T(l)} ${w}`)}`; return ws.every(x => hay.includes(` ${x}`)); });
+  };
   function stSearch(s, car, hq, CH, X) {
     const mineRows = stOwnFound(ST.gq).map(([l, cat]) => `<button type="button" class="st-row" data-act="st-cat" data-own="1" data-cat="${cat}"><span class="st-row-n">${esc(T(l))}</span><span class="st-row-v">${esc(T(ST_CATS.find(c => c[0] === cat)?.[1] || ''))}</span>${ic('chevron-right')}</button>`).join('');
     const ownHtml = mineRows ? `<h4 class="st-gh">${esc(T('In this studio'))}</h4>${mineRows}` : '';

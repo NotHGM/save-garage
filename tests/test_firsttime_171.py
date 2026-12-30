@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 
 import i18nlook
+import nodescript
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = (ROOT / 'ui' / 'app.js').read_text('utf-8')
@@ -33,6 +34,16 @@ class FirstTime(unittest.TestCase):
         for w in ('Bulletproof', 'tint'):
             self.assertIn(w.lower(), own.lower())
         self.assertIn('stOwnFound(ST.gq)', APP)
+
+    def test_the_studio_search_takes_words_one_by_one(self):
+        """taketheslipbro on Discord (30 Dec 2026): 32 inch wheels, and "I don't see radius"."""
+        a = APP.index('  const ST_OWN = ')
+        js = APP[a:APP.index('  function stSearch(', a)]
+        src = '''const T = x => x, pmNorm = t => String(t || '').toLowerCase().replace(/[_-]+/g, ' ').replace(/\\s+/g, ' ').trim();
+''' + js + '''
+console.log(JSON.stringify(['radius', '32 inch wheels', 'bigger wheels', '32"', 'bulletproof', 'winch', '32'].map(q => stOwnFound(q).map(x => x[0]))));'''
+        out = nodescript.run(['node', '-e', src], capture_output=True, text=True, check=True).stdout
+        self.assertEqual(json.loads(out), [['Wheels'], ['Wheels'], ['Wheels'], [], ['Make Bulletproof'], [], []])
 
     def test_long_pages_have_ways_to_their_parts(self):
         self.assertIn('data-act="bb-jump"', APP)
