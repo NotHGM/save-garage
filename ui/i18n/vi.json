@@ -12694,5 +12694,19 @@
 "With a wrap": "Có decal bọc",
 "The picture doesn’t show the wrap": "Hình không hiện decal",
 "Added to {0}, spot {1}. It is written when you save your edits.": "Đã thêm vào {0}, chỗ {1}. Sẽ được ghi khi bạn lưu các thay đổi.",
-"Undone.": "Đã hoàn tác."
+"Undone.": "Đã hoàn tác.",
+"Takes every car": "Nhận mọi loại xe",
+"No standouts": "Không nhận xe nổi bật",
+"Takes every car: ordinary and police cars, standouts and game configurations. No standouts: ordinary and police cars only.": "Nhận mọi loại xe: xe thường, xe cảnh sát, xe nổi bật và cấu hình của game. Không nhận xe nổi bật: chỉ xe thường và xe cảnh sát.",
+"This garage takes ordinary and police cars. Standouts and game configurations go only in a standard garage.": "Gara này nhận xe thường và xe cảnh sát. Xe nổi bật và cấu hình của game chỉ vào được gara tiêu chuẩn.",
+"Parking outside takes ordinary and police cars, only with Experimental on. Standouts and game configurations go only inside a standard garage.": "Bãi đỗ ngoài trời nhận xe thường và xe cảnh sát, chỉ khi bật Thử nghiệm. Xe nổi bật và cấu hình của game chỉ vào được gara tiêu chuẩn.",
+"This garage is given in this edit. It takes standouts and game configurations once it is in the save: send the save to your console, then download it again.": "Gara này được cấp trong lần chỉnh sửa này. Nó nhận xe nổi bật và cấu hình của game khi đã có trong bản lưu: gửi bản lưu sang máy chơi game rồi tải lại.",
+"{0} is in {1}, which doesn’t take standouts or game configurations.": "{0} đang ở {1}, nơi không nhận xe nổi bật hay cấu hình của game.",
+"Replace it with an ordinary or police car, or pick a car in a standard garage instead.": "Hãy thay bằng xe thường hoặc xe cảnh sát, hoặc chọn một chiếc xe đang ở gara tiêu chuẩn.",
+"This garage takes ordinary and police cars, standouts and game configurations.": "Gara này nhận xe thường, xe cảnh sát, xe nổi bật và cấu hình của game.",
+"Standard garage": "Gara tiêu chuẩn",
+"What is a standout?": "Xe nổi bật (Standout) là gì?",
+"A standout is a special version the game makes of an ordinary car, with its own name, paint, parts and wheels: the Red Hot Hustler is a standout of the ’32 Hustler. Game configurations are the game’s other ready-made versions of a car.": "Xe nổi bật là phiên bản đặc biệt mà game tạo từ một chiếc xe thường, có tên, màu sơn, phụ tùng và mâm riêng: Red Hot Hustler là xe nổi bật của ’32 Hustler. Cấu hình của game là các phiên bản dựng sẵn khác của một chiếc xe.",
+"This is what Save Garage can put there. The game may have limits of its own, such as the size of a car, that aren’t known yet.": "Đây là những gì Save Garage có thể đặt vào đó. Game có thể có giới hạn riêng, như kích thước xe, mà hiện chưa rõ.",
+"On one player’s PS5, a pickup moved into this garage was gone after loading. The game may not take large vehicles here.": "Trên PS5 của một người chơi, chiếc bán tải chuyển vào gara này đã biến mất sau khi tải. Có thể game không nhận xe lớn ở đây."
 }

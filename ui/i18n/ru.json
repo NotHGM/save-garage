@@ -12694,5 +12694,19 @@
 "With a wrap": "С плёнкой",
 "The picture doesn’t show the wrap": "На картинке плёнка не показана",
 "Added to {0}, spot {1}. It is written when you save your edits.": "Добавлено: {0}, место {1}. Запись произойдёт, когда вы сохраните изменения.",
-"Undone.": "Отменено."
+"Undone.": "Отменено.",
+"Takes every car": "Подходит для любых машин",
+"No standouts": "Без Standout",
+"Takes every car: ordinary and police cars, standouts and game configurations. No standouts: ordinary and police cars only.": "Подходит для любых машин: обычных, полицейских, Standout и игровых конфигураций. Без Standout: только обычные и полицейские машины.",
+"This garage takes ordinary and police cars. Standouts and game configurations go only in a standard garage.": "В этот гараж можно поставить обычные и полицейские машины. Standout и игровые конфигурации ставятся только в обычный гараж.",
+"Parking outside takes ordinary and police cars, only with Experimental on. Standouts and game configurations go only inside a standard garage.": "На наружную парковку можно поставить обычные и полицейские машины, только с включённым экспериментальным режимом. Standout и игровые конфигурации ставятся только в обычный гараж.",
+"This garage is given in this edit. It takes standouts and game configurations once it is in the save: send the save to your console, then download it again.": "Этот гараж выдаётся в этой правке. Standout и игровые конфигурации можно будет поставить, когда он появится в сохранении: отправьте сохранение на консоль и скачайте его снова.",
+"{0} is in {1}, which doesn’t take standouts or game configurations.": "{0} стоит в {1}, куда нельзя поставить Standout и игровые конфигурации.",
+"Replace it with an ordinary or police car, or pick a car in a standard garage instead.": "Замените её обычной или полицейской машиной либо выберите машину, стоящую в обычном гараже.",
+"This garage takes ordinary and police cars, standouts and game configurations.": "В этот гараж можно поставить обычные и полицейские машины, Standout и игровые конфигурации.",
+"Standard garage": "Обычный гараж",
+"What is a standout?": "Что такое Standout?",
+"A standout is a special version the game makes of an ordinary car, with its own name, paint, parts and wheels: the Red Hot Hustler is a standout of the ’32 Hustler. Game configurations are the game’s other ready-made versions of a car.": "Standout — это особая версия обычной машины, сделанная игрой, со своим названием, окраской, деталями и дисками: Red Hot Hustler — это Standout модели ’32 Hustler. Игровые конфигурации — это другие готовые версии машины в игре.",
+"This is what Save Garage can put there. The game may have limits of its own, such as the size of a car, that aren’t known yet.": "Это то, что Save Garage может туда поставить. У игры могут быть свои ограничения, например размер машины, которые пока неизвестны.",
+"On one player’s PS5, a pickup moved into this garage was gone after loading. The game may not take large vehicles here.": "На PS5 одного игрока пикап, перемещённый в этот гараж, пропал после загрузки. Возможно, игра не принимает здесь крупные машины."
 }

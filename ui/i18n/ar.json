@@ -12694,5 +12694,19 @@
 "With a wrap": "مع تغليف",
 "The picture doesn’t show the wrap": "الصورة لا تُظهر التغليف",
 "Added to {0}, spot {1}. It is written when you save your edits.": "أُضيفت إلى {0}، الموقف {1}. تُكتب عند حفظ تعديلاتك.",
-"Undone.": "تم التراجع."
+"Undone.": "تم التراجع.",
+"Takes every car": "يقبل كل السيارات",
+"No standouts": "لا يقبل المركبات المميزة",
+"Takes every car: ordinary and police cars, standouts and game configurations. No standouts: ordinary and police cars only.": "يقبل كل السيارات: العادية وسيارات الشرطة والمركبات المميزة وتكوينات اللعبة. لا يقبل المركبات المميزة: السيارات العادية وسيارات الشرطة فقط.",
+"This garage takes ordinary and police cars. Standouts and game configurations go only in a standard garage.": "يقبل هذا المرآب السيارات العادية وسيارات الشرطة. لا توضع المركبات المميزة وتكوينات اللعبة إلا في مرآب عادي.",
+"Parking outside takes ordinary and police cars, only with Experimental on. Standouts and game configurations go only inside a standard garage.": "يقبل الموقف الخارجي السيارات العادية وسيارات الشرطة عند تشغيل الوضع التجريبي فقط. لا توضع المركبات المميزة وتكوينات اللعبة إلا داخل مرآب عادي.",
+"This garage is given in this edit. It takes standouts and game configurations once it is in the save: send the save to your console, then download it again.": "يُمنح هذا المرآب في هذا التعديل. سيقبل المركبات المميزة وتكوينات اللعبة بعد أن يصبح في الحفظ: أرسل الحفظ إلى جهازك ثم نزّله مجددًا.",
+"{0} is in {1}, which doesn’t take standouts or game configurations.": "{0} في {1}، وهو لا يقبل المركبات المميزة أو تكوينات اللعبة.",
+"Replace it with an ordinary or police car, or pick a car in a standard garage instead.": "استبدلها بسيارة عادية أو سيارة شرطة، أو اختر سيارة موجودة في مرآب عادي.",
+"This garage takes ordinary and police cars, standouts and game configurations.": "يقبل هذا المرآب السيارات العادية وسيارات الشرطة والمركبات المميزة وتكوينات اللعبة.",
+"Standard garage": "مرآب عادي",
+"What is a standout?": "ما هي المركبة المميزة (Standout)؟",
+"A standout is a special version the game makes of an ordinary car, with its own name, paint, parts and wheels: the Red Hot Hustler is a standout of the ’32 Hustler. Game configurations are the game’s other ready-made versions of a car.": "المركبة المميزة هي نسخة خاصة تصنعها اللعبة من سيارة عادية، باسم وطلاء وقطع وعجلات خاصة بها: Red Hot Hustler هي نسخة مميزة من ’32 Hustler. أما تكوينات اللعبة فهي النسخ الجاهزة الأخرى من السيارة.",
+"This is what Save Garage can put there. The game may have limits of its own, such as the size of a car, that aren’t known yet.": "هذا ما يستطيع Save Garage وضعه هناك. قد تكون للعبة حدود خاصة بها، مثل حجم السيارة، لم تُعرف بعد.",
+"On one player’s PS5, a pickup moved into this garage was gone after loading. The game may not take large vehicles here.": "على PS5 لأحد اللاعبين، اختفت شاحنة بيك أب نُقلت إلى هذا المرآب بعد التحميل. ربما لا تقبل اللعبة المركبات الكبيرة هنا."
 }

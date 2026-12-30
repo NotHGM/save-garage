@@ -12694,5 +12694,19 @@
 "With a wrap": "ラッピングあり",
 "The picture doesn’t show the wrap": "画像にラッピングは表示されません",
 "Added to {0}, spot {1}. It is written when you save your edits.": "{0}のスポット{1}に追加しました。変更を保存すると書き込まれます。",
-"Undone.": "元に戻しました。"
+"Undone.": "元に戻しました。",
+"Takes every car": "すべての車に対応",
+"No standouts": "スタンドアウト車両不可",
+"Takes every car: ordinary and police cars, standouts and game configurations. No standouts: ordinary and police cars only.": "すべての車に対応：通常車、警察車両、スタンドアウト車両、ゲーム内構成。スタンドアウト車両不可：通常車と警察車両のみ。",
+"This garage takes ordinary and police cars. Standouts and game configurations go only in a standard garage.": "このガレージには通常車と警察車両を置けます。スタンドアウト車両とゲーム内構成は通常のガレージにのみ置けます。",
+"Parking outside takes ordinary and police cars, only with Experimental on. Standouts and game configurations go only inside a standard garage.": "屋外の駐車場には、「実験的」をオンにした場合のみ通常車と警察車両を置けます。スタンドアウト車両とゲーム内構成は通常のガレージの中にのみ置けます。",
+"This garage is given in this edit. It takes standouts and game configurations once it is in the save: send the save to your console, then download it again.": "このガレージは今回の編集で追加されます。セーブに入ってからスタンドアウト車両とゲーム内構成を置けます。セーブを本体に送り、もう一度ダウンロードしてください。",
+"{0} is in {1}, which doesn’t take standouts or game configurations.": "{0}は{1}にあります。ここにはスタンドアウト車両やゲーム内構成を置けません。",
+"Replace it with an ordinary or police car, or pick a car in a standard garage instead.": "通常車か警察車両に入れ替えるか、通常のガレージにある車を選んでください。",
+"This garage takes ordinary and police cars, standouts and game configurations.": "このガレージには通常車、警察車両、スタンドアウト車両、ゲーム内構成を置けます。",
+"Standard garage": "通常のガレージ",
+"What is a standout?": "スタンドアウト車両とは？",
+"A standout is a special version the game makes of an ordinary car, with its own name, paint, parts and wheels: the Red Hot Hustler is a standout of the ’32 Hustler. Game configurations are the game’s other ready-made versions of a car.": "スタンドアウト車両は、ゲームが通常車をもとに作った特別なバージョンで、専用の名前、塗装、パーツ、ホイールを備えています。たとえばRed Hot Hustlerは’32 Hustlerのスタンドアウト車両です。ゲーム内構成は、ゲームに用意されたその車のほかのバージョンです。",
+"This is what Save Garage can put there. The game may have limits of its own, such as the size of a car, that aren’t known yet.": "これはSave Garageが置ける車の種類です。車のサイズなど、ゲーム側にまだわかっていない制限があるかもしれません。",
+"On one player’s PS5, a pickup moved into this garage was gone after loading. The game may not take large vehicles here.": "あるプレイヤーのPS5では、このガレージに移したピックアップがロード後に消えていました。大型車はここに置けない可能性があります。"
 }

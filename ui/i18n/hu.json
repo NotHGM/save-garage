@@ -12694,5 +12694,19 @@
 "With a wrap": "Fóliázott",
 "The picture doesn’t show the wrap": "A kép nem mutatja a fóliát",
 "Added to {0}, spot {1}. It is written when you save your edits.": "Hozzáadva ide: {0}, {1}. hely. A módosítások mentésekor íródik be.",
-"Undone.": "Visszavonva."
+"Undone.": "Visszavonva.",
+"Takes every car": "Minden autót fogad",
+"No standouts": "Nincs kiemelt jármű",
+"Takes every car: ordinary and police cars, standouts and game configurations. No standouts: ordinary and police cars only.": "Minden autót fogad: hagyományos és rendőrautókat, kiemelt járműveket és játékbeli konfigurációkat. Nincs kiemelt jármű: csak hagyományos és rendőrautók.",
+"This garage takes ordinary and police cars. Standouts and game configurations go only in a standard garage.": "Ez a garázs hagyományos és rendőrautókat fogad. Kiemelt jármű és játékbeli konfiguráció csak hagyományos garázsba kerülhet.",
+"Parking outside takes ordinary and police cars, only with Experimental on. Standouts and game configurations go only inside a standard garage.": "A kinti parkoló hagyományos és rendőrautókat fogad, csak bekapcsolt Kísérleti móddal. Kiemelt jármű és játékbeli konfiguráció csak hagyományos garázsba kerülhet.",
+"This garage is given in this edit. It takes standouts and game configurations once it is in the save: send the save to your console, then download it again.": "Ezt a garázst ez a szerkesztés adja. Akkor fogad kiemelt járművet és játékbeli konfigurációt, ha már benne van a mentésben: küldd el a mentést a konzolodra, majd töltsd le újra.",
+"{0} is in {1}, which doesn’t take standouts or game configurations.": "{0} itt áll: {1}. Ide nem kerülhet kiemelt jármű vagy játékbeli konfiguráció.",
+"Replace it with an ordinary or police car, or pick a car in a standard garage instead.": "Cseréld le egy hagyományos vagy rendőrautóra, vagy válassz egy hagyományos garázsban álló autót.",
+"This garage takes ordinary and police cars, standouts and game configurations.": "Ez a garázs hagyományos és rendőrautókat, kiemelt járműveket és játékbeli konfigurációkat fogad.",
+"Standard garage": "Hagyományos garázs",
+"What is a standout?": "Mi az a kiemelt jármű (Standout)?",
+"A standout is a special version the game makes of an ordinary car, with its own name, paint, parts and wheels: the Red Hot Hustler is a standout of the ’32 Hustler. Game configurations are the game’s other ready-made versions of a car.": "A kiemelt jármű egy hagyományos autó különleges változata, amelyet a játék készít, saját névvel, fényezéssel, alkatrészekkel és felnikkel: a Red Hot Hustler a ’32 Hustler kiemelt változata. A játékbeli konfigurációk egy autó többi kész változata.",
+"This is what Save Garage can put there. The game may have limits of its own, such as the size of a car, that aren’t known yet.": "Ezeket tudja a Save Garage odatenni. A játéknak lehetnek saját korlátai, például az autó mérete, amelyek még nem ismertek.",
+"On one player’s PS5, a pickup moved into this garage was gone after loading. The game may not take large vehicles here.": "Egy játékos PS5-én az ebbe a garázsba áthelyezett pickup betöltés után eltűnt. Lehet, hogy a játék itt nem fogad nagy járműveket."
 }

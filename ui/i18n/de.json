@@ -12694,5 +12694,19 @@
 "With a wrap": "Mit Folierung",
 "The picture doesn’t show the wrap": "Das Bild zeigt die Folierung nicht",
 "Added to {0}, spot {1}. It is written when you save your edits.": "Zu {0} hinzugefügt, Stellplatz {1}. Es wird geschrieben, wenn du deine Änderungen speicherst.",
-"Undone.": "Rückgängig gemacht."
+"Undone.": "Rückgängig gemacht.",
+"Takes every car": "Nimmt jedes Auto",
+"No standouts": "Keine Standout-Fahrzeuge",
+"Takes every car: ordinary and police cars, standouts and game configurations. No standouts: ordinary and police cars only.": "Nimmt jedes Auto: normale Autos, Polizeiautos, Standout-Fahrzeuge und Spielkonfigurationen. Keine Standout-Fahrzeuge: nur normale Autos und Polizeiautos.",
+"This garage takes ordinary and police cars. Standouts and game configurations go only in a standard garage.": "Diese Garage nimmt normale Autos und Polizeiautos. Standout-Fahrzeuge und Spielkonfigurationen passen nur in eine normale Garage.",
+"Parking outside takes ordinary and police cars, only with Experimental on. Standouts and game configurations go only inside a standard garage.": "Der Parkplatz draußen nimmt normale Autos und Polizeiautos, nur mit eingeschaltetem Experimentell. Standout-Fahrzeuge und Spielkonfigurationen passen nur in eine normale Garage.",
+"This garage is given in this edit. It takes standouts and game configurations once it is in the save: send the save to your console, then download it again.": "Diese Garage wird in dieser Bearbeitung vergeben. Sie nimmt Standout-Fahrzeuge und Spielkonfigurationen, sobald sie im Spielstand ist: Sende den Spielstand an deine Konsole und lade ihn dann erneut herunter.",
+"{0} is in {1}, which doesn’t take standouts or game configurations.": "{0} steht in {1}. Dort passen keine Standout-Fahrzeuge und Spielkonfigurationen hinein.",
+"Replace it with an ordinary or police car, or pick a car in a standard garage instead.": "Ersetze es durch ein normales Auto oder Polizeiauto, oder wähle ein Auto in einer normalen Garage.",
+"This garage takes ordinary and police cars, standouts and game configurations.": "Diese Garage nimmt normale Autos, Polizeiautos, Standout-Fahrzeuge und Spielkonfigurationen.",
+"Standard garage": "Normale Garage",
+"What is a standout?": "Was ist ein Standout-Fahrzeug?",
+"A standout is a special version the game makes of an ordinary car, with its own name, paint, parts and wheels: the Red Hot Hustler is a standout of the ’32 Hustler. Game configurations are the game’s other ready-made versions of a car.": "Ein Standout-Fahrzeug ist eine besondere Version, die das Spiel aus einem normalen Auto macht, mit eigenem Namen, eigener Lackierung, eigenen Teilen und Felgen: Der Red Hot Hustler ist ein Standout des ’32 Hustler. Spielkonfigurationen sind die anderen fertigen Versionen eines Autos im Spiel.",
+"This is what Save Garage can put there. The game may have limits of its own, such as the size of a car, that aren’t known yet.": "Das kann Save Garage dort abstellen. Das Spiel kann eigene Grenzen haben, etwa die Größe eines Autos, die noch nicht bekannt sind.",
+"On one player’s PS5, a pickup moved into this garage was gone after loading. The game may not take large vehicles here.": "Auf der PS5 eines Spielers war ein Pickup, der in diese Garage verschoben wurde, nach dem Laden weg. Vielleicht nimmt das Spiel hier keine großen Fahrzeuge."
 }
