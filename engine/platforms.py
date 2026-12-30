@@ -53,6 +53,7 @@ import re
 import stat
 import struct
 import time
+import unicodedata
 import uuid
 import zipfile
 import zlib
@@ -951,6 +952,46 @@ def newest(asav, jsav, keys, now=None):
     back, bh = X.decode(out, keys)
     if back != bytes(jsav) or (bh.version, bh.slot, bh.time, bh.title) != (X.XBOX, h.slot, when, h.title):
         raise PlatformError('xbox_verify_failed', 'the dated container does not give the save back')
+    return out
+
+
+TITLE_MAX = 60                               # as long as a line of the Load Game list takes; the header holds 127
+AUTOSAVE_TITLE = '(Autosave) '               # how the game's own title of the Autosave begins
+
+
+def clean_title(name, slot):
+    """1.71.0 (the owner: "on the pc ports ... rename saves ... for in-game"): what the player typed as a save's name, as
+    the title the game's Load Game list shows. Spaces are tidied; the word the game puts in front of the Autosave's
+    title is there for the Autosave, and for no other slot.
+    PlatformError save_title_bad for a name the list can't show: nothing in it, too long, a control character, an emoji
+    (outside the 16-bit characters the title is made of), or ~ < >, which the game reads as commands in a text."""
+    if not isinstance(name, str):
+        raise PlatformError('save_title_bad', 'not a text')
+    t = ' '.join(name.split())
+    if t.startswith(AUTOSAVE_TITLE.strip()):
+        t = t[len(AUTOSAVE_TITLE.strip()):].strip()
+    if not t or len(t) > TITLE_MAX or any(c in '~<>' or ord(c) > 0xffff or unicodedata.category(c)[0] == 'C' for c in t):
+        raise PlatformError('save_title_bad', '%d characters' % len(t))
+    return AUTOSAVE_TITLE + t if slot == X.AUTOSAVE_SLOT else t
+
+
+def retitle(asav, name, keys):
+    """A container (Xbox format) with another name for the game's Load Game list. Only the title, the header checksum
+    and the integrity trailer change: the encrypted save, the time, the slot and the percentage stay, so the list keeps
+    its order. The result is decoded again and must give the same save back. The same container when it has that name."""
+    h = X.parse_header(asav)
+    X.check_story_header(h, len(asav))
+    if h.version != X.XBOX or len(asav) != h.end:
+        raise PlatformError('platform_not_xbox', 'version %d' % h.version)
+    title = clean_title(name, h.slot)
+    if title == h.title:
+        return bytes(asav)
+    head = bytearray(asav[:X.HDR])
+    head[X.OFF_TITLE:X.OFF_SLOT] = title.encode('utf-16-le').ljust(X.OFF_SLOT - X.OFF_TITLE, b'\0')
+    out = X._seal(head, asav[X.HDR:h.end - X.TAG], X._need(keys))
+    (was, _), (back, bh) = X.decode(asav, keys), X.decode(out, keys)
+    if back != was or bh._replace(checksum=0) != h._replace(title=title, checksum=0, checksum_ok=True):
+        raise PlatformError('xbox_verify_failed', 'the renamed container does not give the save back')
     return out
 
 

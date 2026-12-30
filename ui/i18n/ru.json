@@ -13512,5 +13512,9 @@
 "The giant apple isn’t one of the truck’s parts in the game, so it doesn’t come with it.": "Гигантское яблоко в игре не входит в детали пикапа, поэтому его с ним нет.",
 "1 more look": "Ещё 1 облик",
 "{0} more looks": "Ещё обликов: {0}",
-"Hide the other looks": "Скрыть остальные облики"
+"Hide the other looks": "Скрыть остальные облики",
+"Name in the game": "Название в игре",
+"You see this name in the game under Load Game. If you save over this slot in the game, the mission’s name comes back.": "Это название видно в игре в меню «Загрузить игру». Если сохраниться в игре поверх этого слота, вернётся название миссии.",
+"The game shows the new name the next time you start it.": "Игра покажет новое название при следующем запуске.",
+"That name doesn’t work in the game. Use 1 to 60 letters and numbers, without emoji or the signs ~ < >.": "Такое название в игре не работает. Используйте от 1 до 60 букв и цифр, без эмодзи и знаков ~ < >."
 }

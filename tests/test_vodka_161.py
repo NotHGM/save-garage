@@ -545,7 +545,7 @@ class Page(unittest.TestCase):
     def test_vodka_is_a_destination_for_a_file_and_a_download(self):
         self.assertIn("destPicks('local', ['ps5', 'xbox'], [...XBOX_FORMAT.filter(d => d !== 'xbox'), ...vodkaDests()])", JS)
         self.assertIn("${[...XBOX_FORMAT, ...vodkaDests()].map(d => destPick('download',", JS)
-        self.assertIn("if (dest === 'vodka') return vodkaOut(where, {P, slot, slotPick, unsaved, keys, off, busy, err});", JS)
+        self.assertIn("if (dest === 'vodka') return vodkaOut(where, {P, name: pcNameField(where, P, s, p), slot, slotPick, unsaved, keys, off, busy, err});", JS)
         self.assertIn("vodka: 'VODKA'};", JS)
         self.assertIn("await api('/api/vodka/write', body)", JS)
         self.assertIn("await api('/api/vodka/open', {root: b.dataset.root, provider: b.dataset.provider, slot: b.dataset.slot})", JS)

@@ -3129,6 +3129,18 @@ Answers `{"slot", "version", "previous", "provider", "folder", "backup", "title"
 "unchanged", "dated", "verified": true, "experimental": true, "tested": false}`. A write is never answered 200 unless step
 4 passed. `port` says whose folder it went into.
 
+`name` (1.71.0, optional; also in `/api/platform/export` for `victory`, `whiplash` and `pcport`) is the name the game's
+Load Game list shows for the save: 1 to 60 characters, no control characters, no emoji and no `~`, `<` or `>`
+(`save_title_bad`). Without it the save keeps its name; one that comes without its container, or goes to another slot,
+takes its own title along instead of the title of the save it replaces.
+
+`POST /api/vodka/rename` `{"root", "provider", "slot", "name"}` gives one of the saves another name in that list, as one
+more write (steps 1 to 4, so `vodka_running` while the game runs). Only the title in the container's header changes: the
+encrypted save, its time, slot and percentage stay. The Autosave keeps the game's `(Autosave)` in front. Answers as a
+write does, with `"was"` (the name before) and `"renamed"` (false, and nothing written, when it has that name already).
+The game puts the mission's name back when it saves over the slot. A PS5 save's name is sealed in its image, so there is
+no such call for it.
+
 `POST /api/vodka/undo` `{"root", "provider", "slot"}` puts back the save the last write into that slot replaced, from the
 copy kept in step 2, as one more write (steps 1 to 4). Answers as a write does, with `"undone": true`. 409
 `vodka_no_copy` when Save Garage kept none.

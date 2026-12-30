@@ -13512,5 +13512,9 @@
 "The giant apple isn’t one of the truck’s parts in the game, so it doesn’t come with it.": "거대한 사과는 게임에서 트럭의 부품이 아니어서 함께 오지 않아요.",
 "1 more look": "외형 1개 더",
 "{0} more looks": "외형 {0}개 더",
-"Hide the other looks": "다른 외형 숨기기"
+"Hide the other looks": "다른 외형 숨기기",
+"Name in the game": "게임 속 이름",
+"You see this name in the game under Load Game. If you save over this slot in the game, the mission’s name comes back.": "이 이름은 게임의 게임 불러오기에 표시됩니다. 게임에서 이 슬롯에 덮어써 저장하면 미션 이름으로 돌아갑니다.",
+"The game shows the new name the next time you start it.": "다음에 게임을 시작하면 새 이름이 표시됩니다.",
+"That name doesn’t work in the game. Use 1 to 60 letters and numbers, without emoji or the signs ~ < >.": "그 이름은 게임에서 쓸 수 없습니다. 이모지와 ~ < > 기호 없이 글자와 숫자 1~60자를 쓰세요."
 }

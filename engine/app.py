@@ -10441,6 +10441,26 @@ def platform_percent(jsav):
         return 0.0
 
 
+# a file opened on its own may carry its file's name as the title: never a name for the game's list
+SLOT_AS_TITLE = re.compile(r'(sdimg_)?(SAVEDATA)?(SARC[0-9]{4}|memory\.dat|sce_sdmemory)(\..*)?|', re.I)
+
+
+def platform_named(asav, body, src, dest, keys):
+    """1.71.0: the container under the name the player typed (body['name'], the game's Load Game list shows it), on the
+    PC ports only. Without one, a save that came without its container or goes to another slot takes its own title along:
+    it had the title of the save it replaced before."""
+    name = body.get('name')
+    if name is not None:
+        return platforms.retitle(asav, name, keys)
+    if (src.get('container') is None or dest != src['slot']) and not SLOT_AS_TITLE.fullmatch(src['title'] or ''):
+        try:
+            return platforms.retitle(asav, src['title'], keys)
+        except platforms.PlatformError as e:
+            if e.code != 'save_title_bad':
+                raise
+    return asav
+
+
 def platform_export(body):
     """Write the save for a platform (docs/API.md): the file kept in the data folder's platform/exports/, and what the
     page shows about it."""
@@ -10489,6 +10509,8 @@ def platform_export(body):
         fresh = target in ('victory', 'whiplash', 'pcport') and not (unchanged and dest == src['slot'])
         if fresh:          # 1.52.0: an edited save dated now, so the game lists it as the newest (platforms.newest)
             asav = platforms.newest(asav, jsav, keys)
+        if target in ('victory', 'whiplash', 'pcport'):
+            asav = platform_named(asav, body, src, dest, keys)
         h = xboxsave.parse_header(asav)
         what = '%s, "%s"' % (dest, h.title)
         if target == 'xbox':
@@ -10673,6 +10695,29 @@ def vodka_undo(body):
     return dict(vodka.undo(root, rel, slot, vodka_dir() / 'backups'), root=str(root), port=vodka_port(root), undone=True)
 
 
+def vodka_rename(body):
+    """1.71.0 (the owner: "on the pc ports you can rename saves like you do with test saves ... rename them for in-game"):
+    another name for one of VODKA's saves in the game's Load Game list, written as a new version like any other write
+    (VODKA closed, a copy of the save as it was kept). Nothing in the save changes (platforms.retitle)."""
+    root, rel, slot = vodka_root(body.get('root')), body.get('provider'), body.get('slot')
+    if not isinstance(rel, str) or not isinstance(slot, str) or not platforms.STORY_RE.fullmatch(slot):
+        raise Fail('bad_request')
+    keys = xbox_keys()
+    if keys is None:
+        raise Fail('xbox_keys_missing')
+    name = platforms.clean_title(body.get('name'), slot)
+    vodka.provider_at(root, rel)
+    try:
+        asav, h, v = vodka.read_slot(root, rel, slot)
+        new = platforms.retitle(asav, name, keys)
+    except (xboxsave.XboxSaveError, OSError) as e:
+        raise vodka.unreadable(e, root, rel, slot, vodka_dir() / 'backups') from e
+    out = {'slot': slot, 'version': v['number'], 'provider': rel, 'title': h.title}
+    if new != asav:
+        out = vodka.write_slot(root, rel, slot, new, vodka_dir() / 'backups')
+    return dict(out, root=str(root), port=vodka_port(root), was=h.title, renamed=new != asav)
+
+
 def vodka_open(body):
     """Open one of VODKA's story saves in the editor, as a file on this computer with its container (source 'vodka')."""
     if JOB['status'] == 'running' or STATE.get('localEdit'):
@@ -10733,6 +10778,7 @@ def vodka_write(body):
     same = unchanged and dest == src['slot']
     if not same:              # an edited (or moved) save dated now, so VODKA's game lists it as the newest (platforms.newest)
         asav = platforms.newest(asav, jsav, keys)
+    asav = platform_named(asav, body, src, dest, keys)
     if xboxsave.decode(asav, keys)[0] != bytes(jsav):
         raise Fail('xbox_verify_failed')
     out = vodka.write_slot(root, rel, dest, asav, vodka_dir() / 'backups')
@@ -11210,6 +11256,8 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, vodka_browse())
             if method == 'POST' and path == '/api/vodka/undo':           # the save the last write replaced, back again
                 return self._send(200, vodka_undo(self._json_body(n)))
+            if method == 'POST' and path == '/api/vodka/rename':         # another name in the game's Load Game list
+                return self._send(200, vodka_rename(self._json_body(n)))
             if method == 'POST' and path == '/api/vodka/open':           # one of VODKA's saves, in the editor
                 vodka_open(self._json_body(n))
                 return self._send(200, public_state())

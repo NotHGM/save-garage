@@ -13512,5 +13512,9 @@
 "The giant apple isn’t one of the truck’s parts in the game, so it doesn’t come with it.": "De reuzenappel is in het spel geen onderdeel van de pick-up, dus hij komt niet mee.",
 "1 more look": "Nog 1 look",
 "{0} more looks": "Nog {0} looks",
-"Hide the other looks": "Andere looks verbergen"
+"Hide the other looks": "Andere looks verbergen",
+"Name in the game": "Naam in de game",
+"You see this name in the game under Load Game. If you save over this slot in the game, the mission’s name comes back.": "Je ziet deze naam in de game onder Spel laden. Sla je in de game over dit slot heen op, dan komt de naam van de missie terug.",
+"The game shows the new name the next time you start it.": "De game toont de nieuwe naam als je hem de volgende keer start.",
+"That name doesn’t work in the game. Use 1 to 60 letters and numbers, without emoji or the signs ~ < >.": "Die naam werkt niet in de game. Gebruik 1 tot 60 letters en cijfers, zonder emoji en zonder de tekens ~ < >."
 }

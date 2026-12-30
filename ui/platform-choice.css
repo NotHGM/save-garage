@@ -31,6 +31,14 @@
 .pc-save-t { display: grid; gap: .3rem; min-width: 0; flex: 1 1 14rem; }
 .pc-save-t strong { justify-self: start; font-size: 1.125rem; overflow-wrap: anywhere; }
 .pc-save-m { display: flex; flex-wrap: wrap; gap: .35rem .75rem; align-items: center; color: var(--sg-text-2); font-size: var(--sg-text-small); }
+.pc-save-b { margin: 0; flex: none; }
+/* the name the game's Load Game list shows, on a row and where a save is put back (1.71.0) */
+.pc-name { display: grid; gap: .4rem; flex: 1 1 100%; max-width: 34rem; }
+.pc-name label { font-weight: 600; }
+.pc-name input { width: 100%; min-height: 2.75rem; }
+.pc-name .note, .pc-name .row { margin: 0; }
+.pc-renamed { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; color: var(--sg-text-1); font-size: var(--sg-text-small); }
+.pc-renamed .icon { flex: none; color: var(--sg-ok); }
 .pc-h { margin: 0; }
 .pc-none, .pc-ready { display: grid; gap: var(--sg-space-4); justify-items: start; }
 .pc-none > *, .pc-ready > * { margin: 0; }

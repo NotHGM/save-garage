@@ -13512,5 +13512,9 @@
 "The giant apple isn’t one of the truck’s parts in the game, so it doesn’t come with it.": "La mela gigante non è una delle parti del pickup nel gioco, quindi non è inclusa.",
 "1 more look": "1 altro look",
 "{0} more looks": "Altri {0} look",
-"Hide the other looks": "Nascondi gli altri look"
+"Hide the other looks": "Nascondi gli altri look",
+"Name in the game": "Nome nel gioco",
+"You see this name in the game under Load Game. If you save over this slot in the game, the mission’s name comes back.": "Vedi questo nome nel gioco in Carica partita. Se nel gioco salvi su questo slot, torna il nome della missione.",
+"The game shows the new name the next time you start it.": "Il gioco mostrerà il nuovo nome al prossimo avvio.",
+"That name doesn’t work in the game. Use 1 to 60 letters and numbers, without emoji or the signs ~ < >.": "Questo nome non funziona nel gioco. Usa da 1 a 60 lettere e numeri, senza emoji né i segni ~ < >."
 }

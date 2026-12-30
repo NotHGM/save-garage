@@ -13512,5 +13512,9 @@
 "The giant apple isn’t one of the truck’s parts in the game, so it doesn’t come with it.": "巨大的蘋果在遊戲中不是皮卡的零件，所以不會隨車附帶。",
 "1 more look": "還有 1 個外觀",
 "{0} more looks": "還有 {0} 個外觀",
-"Hide the other looks": "隱藏其他外觀"
+"Hide the other looks": "隱藏其他外觀",
+"Name in the game": "遊戲裡的名稱",
+"You see this name in the game under Load Game. If you save over this slot in the game, the mission’s name comes back.": "在遊戲的「讀取遊戲」裡會看到這個名稱。如果在遊戲裡覆蓋儲存這個存檔位，任務名稱會恢復。",
+"The game shows the new name the next time you start it.": "下次啟動遊戲時會顯示新名稱。",
+"That name doesn’t work in the game. Use 1 to 60 letters and numbers, without emoji or the signs ~ < >.": "這個名稱在遊戲裡不能用。請使用 1 到 60 個文字和數字，不要用表情符號或 ~ < > 符號。"
 }

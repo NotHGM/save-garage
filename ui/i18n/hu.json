@@ -13512,5 +13512,9 @@
 "The giant apple isn’t one of the truck’s parts in the game, so it doesn’t come with it.": "Az óriásalma a játékban nem a pickup alkatrésze, ezért nem jár hozzá.",
 "1 more look": "Még 1 kinézet",
 "{0} more looks": "Még {0} kinézet",
-"Hide the other looks": "A többi kinézet elrejtése"
+"Hide the other looks": "A többi kinézet elrejtése",
+"Name in the game": "Név a játékban",
+"You see this name in the game under Load Game. If you save over this slot in the game, the mission’s name comes back.": "Ezt a nevet látod a játékban a Játék betöltése alatt. Ha a játékban erre a helyre mentesz, visszatér a küldetés neve.",
+"The game shows the new name the next time you start it.": "A játék a következő indításkor mutatja az új nevet.",
+"That name doesn’t work in the game. Use 1 to 60 letters and numbers, without emoji or the signs ~ < >.": "Ez a név nem működik a játékban. 1 és 60 közötti számú betűt és számot használj, emoji és a ~ < > jelek nélkül."
 }

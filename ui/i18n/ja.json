@@ -13512,5 +13512,9 @@
 "The giant apple isn’t one of the truck’s parts in the game, so it doesn’t come with it.": "巨大なリンゴはゲーム内ではトラックのパーツではないため、付属しません。",
 "1 more look": "ほかの外見1つ",
 "{0} more looks": "ほかの外見{0}つ",
-"Hide the other looks": "ほかの外見を隠す"
+"Hide the other looks": "ほかの外見を隠す",
+"Name in the game": "ゲーム内の名前",
+"You see this name in the game under Load Game. If you save over this slot in the game, the mission’s name comes back.": "この名前はゲームの「ゲームをロード」に表示されます。ゲームでこのスロットに上書きセーブすると、ミッション名に戻ります。",
+"The game shows the new name the next time you start it.": "新しい名前は、次にゲームを起動したときに表示されます。",
+"That name doesn’t work in the game. Use 1 to 60 letters and numbers, without emoji or the signs ~ < >.": "その名前はゲームでは使えません。絵文字と記号 ~ < > を除く、1〜60文字の文字と数字を使ってください。"
 }

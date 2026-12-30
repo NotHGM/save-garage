@@ -716,6 +716,7 @@
     platform_not_a_profile: 'That holds no saves of VIctory or Whiplash. Choose the zip that F1, then EXPORT SAVE makes, or the game’s 7952987A folder or a zip of it.',
     platform_need_profile: 'VIctory’s import replaces all your saves, so it needs the zip of them. Choose your zip, or choose This save only.',
     platform_bad_slot: 'Choose the slot of a story save.',
+    save_title_bad: 'That name doesn’t work in the game. Use 1 to 60 letters and numbers, without emoji or the signs ~ < >.',
     xbox_keys_missing: 'This needs the key file. Set it up first.',
     // VODKA saves on this computer (vodka-161, engine/vodka.py)
     vodka_not_a_folder: 'That folder doesn’t hold VODKA’s saves. Choose VODKA’s data folder, the one that holds 7952987A.',
@@ -3841,7 +3842,7 @@
     // vodkawrite-162: a VODKA write's error keeps the engine's detail, whose PermissionError is never the PS5-port card
     const err = P.error ? problemCard(P.error, {level: 3, ctx: {errText: platErr, ...(dest === 'vodka' ? {perm: false} : {})}}) : '';
     const done = P.result && P.result.target === platTarget(dest) && P.result.mode === how ? platDone(P.result) : '';
-    if (dest === 'vodka') return vodkaOut(where, {P, slot, slotPick, unsaved, keys, off, busy, err});
+    if (dest === 'vodka') return vodkaOut(where, {P, name: pcNameField(where, P, s, p), slot, slotPick, unsaved, keys, off, busy, err});
     if (dest === 'ps5') {
       // Data Transfer first; then the file as a jailbroken PS5 keeps it, for Garlic Manager (target ps5-container). The
       // decrypted file of Export the file is not what the game reads there, so the page says so.
@@ -3881,7 +3882,7 @@
         'Put the 7952987A folder from the zip in its place, then start the game.'];
     return `${hows}${basePick}
       ${how === 'alone' ? '<div class="callout">VIctory’s import replaces all your saves with what the zip holds. Use this only if you have no other saves on VIctory.</div>' : ''}
-      ${slotPick}<ol class="how plat-steps">${steps.map(x => `<li><strong>${x}</strong></li>`).join('')}</ol>
+      ${slotPick}${pcNameField(where, P, s, p)}<ol class="how plat-steps">${steps.map(x => `<li><strong>${x}</strong></li>`).join('')}</ol>
       ${dest === 'whiplash' ? '<p class="note">Whiplash has no published way to import a save, so these are the steps by hand. A Whiplash build with F1, then IMPORT SAVE, takes the VIctory zip instead: choose VIctory above.</p>' : ''}
       ${unsaved}${keys}<div class="row">${go(how === 'folder' ? 'Download the folder' : dest === 'victory' ? 'Download the import zip' : 'Download the backup')}</div>${err}${done}`;
   }
@@ -3903,6 +3904,7 @@
     if (dirty(s) && !confirm(T('Edits you haven’t saved yet are left out. Go on?'))) return;
     const body = {target: platTarget(P.dest), slot: platSlot(P, s, p)};
     if (local) body.selectionId = st.selectionId; else body.file = s.file;
+    if (HOWS[P.dest]) pcNamed(P, body);
     if (HOWS[P.dest]) { const base = platBase(P, p); body.mode = platHow(P); body.base = base ? base.id || 'source' : 'none'; }
     P.busy = 'export'; P.error = null; P.result = null; platRedraw();
     try {
@@ -4320,13 +4322,33 @@
   const vodkaSaves = () => (vodka?.folders || []).flatMap(f => f.saves.map(sv => ({f, sv})))
     .sort((a, b) => (b.sv.supported - a.sv.supported) || (b.sv.time || 0) - (a.sv.time || 0));
   const pcWhen = sv => sv.time ? saved(new Date(sv.time * 1000).toISOString()) : '';
+  // 1.71.0 (the owner: "on the pc ports you can rename saves like you do with test saves ... rename them for in-game"):
+  // the name the game's own Load Game list shows, written into the save's header (engine platforms.retitle). PC ports
+  // only: on a PS5 the name is sealed in the save image. Left alone, nothing is sent and the save keeps its name.
+  const nameNote = 'You see this name in the game under Load Game. If you save over this slot in the game, the mission’s name comes back.';
+  const pcNameField = (where, P, s, p) => `<div class="pc-name"><label for="pcn-${where}">Name in the game</label>
+      <input id="pcn-${where}" type="text" maxlength="60" spellcheck="false" autocomplete="off" data-no-i18n data-pc-name="${where}" value="${esc(P.name ?? pcTitle(s, p))}" ${P.busy || running() ? 'disabled' : ''} aria-describedby="pcn-${where}-d">
+      <p class="note" id="pcn-${where}-d">${nameNote}</p></div>`;
+  const pcTitle = (s, p) => { const t = String(p?.title || s?.subtitle || '').replace(/^\(Autosave\)\s*/, ''); return /^(sdimg_)?(SAVEDATA)?(SARC\d{4}|memory\.dat|sce_sdmemory)/i.test(t) ? '' : t; };
+  const pcNamed = (P, body) => { if (P.name != null && P.name.trim()) body.name = P.name; };
+  // the save being renamed on Your PC saves ({key, name}), and the last one renamed, to say so and take it back
+  let pcNaming = null, pcRenamed = null;
+  const pcKey = (f, sv) => f.path + '|' + sv.provider + '|' + sv.slot;
   function pcRow({f, sv}, i, off, many) {
-    const busy = vodkaBusy === f.path + '|' + sv.provider + '|' + sv.slot;
+    const key = pcKey(f, sv), busy = vodkaBusy === key;
+    if (pcNaming?.key === key) {
+      const saving = vodkaBusy === 'name';
+      return `<li class="pc-save is-naming"><form class="pc-name" data-form="pc-rename"><label for="pcn-row">Name in the game</label>
+        <input id="pcn-row" type="text" maxlength="60" spellcheck="false" autocomplete="off" data-no-i18n data-pc-name="row" value="${esc(pcNaming.name)}" ${saving ? 'disabled' : ''} aria-describedby="pcn-row-d">
+        <p class="note" id="pcn-row-d">${nameNote}</p>
+        <div class="row"><button class="btn primary" type="submit" ${off}${saving ? ' aria-busy="true"' : ''}>${ic(saving ? 'spinner' : 'check')}${saving ? 'Writing the save…' : 'Save the name'}</button><button class="btn quiet" type="button" data-act="pc-name-cancel" ${off}>Cancel</button></div></form></li>`;
+    }
+    const last = pcRenamed?.key === key ? `<span class="pc-renamed" role="status">${ic('check-circle')}<span>The game shows the new name the next time you start it.</span>${pcRenamed.backup ? `<button class="link" type="button" data-act="pc-name-undo" ${off}>Undo</button>` : ''}</span>` : '';
     return `<li class="pc-save${!i && sv.supported ? ' is-newest' : ''}"><div class="pc-save-t">
         <strong data-no-i18n>${esc(missionName({subtitle: sv.title || sv.slot}))}</strong>
         <span class="pc-save-m"><span>${esc(slotText(sv.slot) || sv.slot)}</span>${pcWhen(sv)}${!i && sv.supported ? '<span class="dl-tag newest">Newest</span>' : ''}${many ? `<span class="plat-tag" data-no-i18n>${esc(PORT[f.port] || PORT.vodka)}</span>` : ''}${sv.player ? `<span class="plat-tag" data-no-i18n data-private>${esc(sv.player)}</span>` : ''}</span>
-        ${!sv.supported && sv.why ? `<span class="help">${esc(platErr(sv.why))}</span>` : ''}</div>
-      <button class="btn${i ? '' : ' primary'}" type="button" data-act="vodka-open" data-root="${esc(f.path)}" data-provider="${esc(sv.provider)}" data-slot="${esc(sv.slot)}" ${off || !sv.supported ? 'disabled' : ''}>${ic(busy ? 'spinner' : 'pencil')}${busy ? 'Opening the save…' : 'Change this save'}</button></li>`;
+        ${!sv.supported && sv.why ? `<span class="help">${esc(platErr(sv.why))}</span>` : ''}${last}</div>
+      <div class="row pc-save-b">${sv.supported ? `<button class="btn quiet" type="button" data-act="pc-name" data-key="${esc(key)}" ${off}>${ic('tag')}Rename</button>` : ''}<button class="btn${i ? '' : ' primary'}" type="button" data-act="vodka-open" data-root="${esc(f.path)}" data-provider="${esc(sv.provider)}" data-slot="${esc(sv.slot)}" ${off || !sv.supported ? 'disabled' : ''}>${ic(busy ? 'spinner' : 'pencil')}${busy ? 'Opening the save…' : 'Change this save'}</button></div></li>`;
   }
   const PORT = {tequila: 'Tequila', vodka: 'VODKA'};
   function vodkaBody() {
@@ -4358,6 +4380,23 @@
       <ul class="pc-saves" role="list" aria-labelledby="pc-h">${all.map((x, i) => pcRow(x, i, off, many)).join('')}</ul>
       <details class="other-save" data-keep="pcMore" ${S.keep.pcMore ? 'open' : ''}><summary>${ic('chevron-down')}My save isn’t here</summary>
         ${folders.map(f => `<p class="detail"><span>${VK('VODKA’s save folder:', f.port)}</span> <span class="fn" data-no-i18n>${esc(f.path)}</span></p>`).join('')}${show}</details>`;
+  }
+  // a new name for the game's Load Game list, written with the game closed; Undo puts the save back as it was
+  async function pcRename(undo) {
+    const was = undo ? pcRenamed : pcNaming;
+    if (!was || vodkaBusy || running()) return;
+    const at = vodkaSaves().find(x => pcKey(x.f, x.sv) === was.key);
+    if (!at) return;
+    const root = at.f.path, {provider, slot} = at.sv;
+    if (!undo && !was.name.trim()) { $('#pcn-row')?.focus(); return; }
+    vodkaBusy = 'name'; vodkaErr = null; vodkaRedraw();
+    try {
+      const r = await api(undo ? '/api/vodka/undo' : '/api/vodka/rename', {root, provider, slot, ...(undo ? {} : {name: was.name})});
+      pcNaming = null; pcRenamed = !undo && r.renamed ? {key: was.key, backup: r.backup} : null;
+      vodka = await api('/api/vodka/status');
+    } catch (e) { vodkaErr = vodkaFail(e); if (e.code === 'xbox_keys_missing') platLoad(true); }
+    vodkaBusy = null; vodkaRedraw();
+    $(vodkaErr ? '[data-vodka] .pb-card' : `[data-act="pc-name"][data-key="${CSS.escape(was.key)}"]`)?.focus({preventScroll: !vodkaErr});
   }
   function viewPC() {
     vodkaLoad();
@@ -4394,11 +4433,11 @@
     const P = platState('local'), r = P.result?.target === 'vodka' ? P.result : null;
     if (r) {
       return `<div class="callout info plat-done pc-done" role="status" tabindex="-1"><div><strong>${r.undone ? VK('Your old save is back in VODKA’s saves.') : VK('The save is in VODKA’s saves.')}</strong></div>
-        <ol class="how plat-steps"><li><strong>${VK('Start VODKA.')}</strong></li><li><strong>${r.slot === 'SARC0015' ? 'Choose Continue. It loads the Autosave.' : 'Choose Load Game, not Continue, and pick this save:'}</strong>${r.slot === 'SARC0015' ? '' : ` <span>${esc(slotText(r.slot) || r.slot)}</span>`}</li></ol>
+        <ol class="how plat-steps"><li><strong>${VK('Start VODKA.')}</strong></li><li><strong>${r.slot === 'SARC0015' ? 'Choose Continue. It loads the Autosave.' : 'Choose Load Game, not Continue, and pick this save:'}</strong>${r.slot === 'SARC0015' ? '' : ` <span>${esc(slotText(r.slot) || r.slot)}</span>${r.title ? ` <span data-no-i18n>“${esc(r.title)}”</span>` : ''}`}</li></ol>
         <div class="row"><button class="btn" type="button" data-act="pc-again">${ic('pc')}Change another save</button>${r.backup && !r.undone ? `<button class="btn quiet" type="button" data-act="pc-undo" ${P.busy ? 'disabled' : ''}>${ic('restore')}Put my old save back</button>` : ''}</div></div>`;
     }
     const err = P.error && P.dest === 'vodka' && !S.keep.pcElse ? problemCard(P.error, {level: 3, ctx: {errText: platErr, perm: false}}) : '';
-    return `<div class="pc-put">${dirty(s) ? '<p class="detail">First press Save edits at the bottom of the page.</p>' : `<div class="row">${pcPutButton('local')}</div>`}
+    return `<div class="pc-put">${dirty(s) ? '<p class="detail">First press Save edits at the bottom of the page.</p>' : `${pcNameField('local', P, s, S.state.platform)}<div class="row">${pcPutButton('local')}</div>`}
       ${pcRunning() ? `<p class="note" role="status">${VK('This page notices by itself when VODKA is closed.', vodka.runningPort || pcPort())}</p>` : ''}${err}</div>`;
   }
   // while the player closes the game, or makes a first save, the page looks again by itself
@@ -4450,7 +4489,7 @@
     return `<p class="detail">${VK('Save Garage puts this save into VODKA’s saves, in the slot you choose, as a new version. VODKA reads the newest version.')}</p>
       <p class="detail"><span>${VK('VODKA’s save folder:')}</span> <span class="fn" data-no-i18n>${esc(f.path)}</span></p>
       ${vodka.running ? `<div class="callout warn" role="status"><strong>${VK('VODKA is running.')}</strong> ${VK('Close VODKA, then click Look again.')}</div><div class="row"><button class="btn small quiet" type="button" data-act="vodka-refresh">${ic('search')}Look again</button></div>` : ''}
-      ${o.slotPick}<p class="note">${has ? 'This replaces the save in that slot. Save Garage keeps a copy of it in its own data folder first.' : VK('That slot is empty in VODKA, so the save goes in as a new save.')}</p>
+      ${o.slotPick}${o.name || ''}<p class="note">${has ? 'This replaces the save in that slot. Save Garage keeps a copy of it in its own data folder first.' : VK('That slot is empty in VODKA, so the save goes in as a new save.')}</p>
       <ol class="how plat-steps"><li><strong>${VK('Close VODKA, then click Put it in VODKA’s saves.')}</strong></li>
         <li><strong>${VK('Start VODKA and load the save. An edited save is dated now, so it is the newest save the game lists.')}</strong></li></ol>
       ${o.unsaved}${o.keys}<div class="row"><button class="btn primary" type="button" data-act="vodka-write" data-where="${where}" ${o.off || !ready ? 'disabled' : ''}${o.busy ? ' aria-busy="true"' : ''}>${ic(P.busy === 'vodka' ? 'spinner' : 'pc')}${P.busy === 'vodka' ? 'Writing the save…' : VK('Put it in VODKA’s saves')}</button></div>${o.err}${done}`;
@@ -4466,6 +4505,7 @@
     if (dirty(s) && !confirm(T('Edits you haven’t saved yet are left out. Go on?'))) return;
     const body = {root: f.path, slot: platSlot(P, s, p)};
     if (local) body.selectionId = st.selectionId; else body.file = s.file;
+    pcNamed(P, body);
     P.busy = 'vodka'; P.error = null; P.result = null; pcRedraw();
     try { P.result = Object.assign(await api('/api/vodka/write', body), {target: 'vodka'}); }
     catch (e) { P.error = vodkaFail(e); if (e.code === 'xbox_keys_missing') platLoad(true); }
@@ -37581,6 +37621,13 @@
     if (a === 'pc-close') { pcClose(); return; }
     if (a === 'pc-again') { localFileAction('local-close').then(() => { if (!S.state?.localEdit) pcOpen(); }); return; }
     if (a === 'pc-put') { vodkaPut(); return; }
+    if (a === 'pc-name') {
+      const x = vodkaSaves().find(y => pcKey(y.f, y.sv) === b.dataset.key);
+      if (x) { pcNaming = {key: b.dataset.key, name: missionName({subtitle: x.sv.title || x.sv.slot})}; pcRenamed = null; vodkaErr = null; vodkaRedraw(); $('#pcn-row')?.select(); }
+      return;
+    }
+    if (a === 'pc-name-cancel') { const k = pcNaming?.key; pcNaming = null; vodkaErr = null; vodkaRedraw(); $(`[data-act="pc-name"][data-key="${CSS.escape(k || '')}"]`)?.focus(); return; }
+    if (a === 'pc-name-undo') { pcRename(true); return; }
     if (a === 'pc-undo') { vodkaUndo(); return; }
     if (a === 'pc-browse') { vodkaChoose('browse'); return; }
     if (a === 'vodka-goto') { vodkaGoto(); return; }
@@ -39425,11 +39472,14 @@
     if (s && box && S.garage[s.file]) { box.innerHTML = gaSheetRail(s, gaSheetAll(s).find(x => x.id === S.ga.sheetGuid)); box.scrollTop = 0; } });
   document.addEventListener('input', e => { if (e.target.dataset?.gshQ === undefined) return;
     const q = e.target.value.trim().toLowerCase(); for (const o of e.target.parentElement.querySelectorAll('.gsh-opt')) o.hidden = !!q && !o.dataset.n.includes(q); });
-  document.addEventListener('input', e => { if (e.target.id === 'vodka-path') vodkaTyped = e.target.value; });   // vodka-161, kept as for the IP
+  document.addEventListener('input', e => { if (e.target.id === 'vodka-path') vodkaTyped = e.target.value;
+    const n = e.target.dataset?.pcName;                 // the name for the game's Load Game list (1.71.0)
+    if (n === 'row') { if (pcNaming) pcNaming.name = e.target.value; } else if (n) platState(n).name = e.target.value; });   // vodka-161, kept as for the IP
 
   document.addEventListener('submit', e => {
     const f = e.target;
     if (f.dataset.eqForm !== undefined || f.dataset.icForm !== undefined) { e.preventDefault(); return; }   // the item-hash and item-code forms: Enter clicks their button (no inline handler: the page's CSP)
+    if (f.dataset.form === 'pc-rename') { e.preventDefault(); pcRename(false); return; }
     if (f.dataset.form === 'vodka-folder') { e.preventDefault(); vodkaTyped = $('#vodka-path')?.value || vodkaTyped; vodkaChoose(false); return; }
     if (f.dataset.form !== 'ip') return;
     e.preventDefault();

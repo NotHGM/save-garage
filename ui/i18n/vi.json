@@ -13512,5 +13512,9 @@
 "The giant apple isn’t one of the truck’s parts in the game, so it doesn’t come with it.": "Quả táo khổng lồ không phải là bộ phận của chiếc bán tải trong game, nên nó không đi kèm.",
 "1 more look": "Thêm 1 diện mạo",
 "{0} more looks": "Thêm {0} diện mạo",
-"Hide the other looks": "Ẩn các diện mạo khác"
+"Hide the other looks": "Ẩn các diện mạo khác",
+"Name in the game": "Tên trong trò chơi",
+"You see this name in the game under Load Game. If you save over this slot in the game, the mission’s name comes back.": "Bạn thấy tên này trong trò chơi ở mục Tải trò chơi. Nếu bạn lưu đè lên ô này trong trò chơi, tên nhiệm vụ sẽ trở lại.",
+"The game shows the new name the next time you start it.": "Trò chơi sẽ hiện tên mới vào lần khởi động tiếp theo.",
+"That name doesn’t work in the game. Use 1 to 60 letters and numbers, without emoji or the signs ~ < >.": "Tên đó không dùng được trong trò chơi. Hãy dùng từ 1 đến 60 chữ cái và chữ số, không có emoji hay các dấu ~ < >."
 }
