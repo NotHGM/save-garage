@@ -175,3 +175,8 @@
   .st3-body .pl-job .pl-head .stage { font-size: var(--sg-text-h3); }
   .st3-body .pl-job .crypto { padding: var(--sg-space-3); }
 }
+
+/* 1.71.0: one red box on the Send back step. Five notices stood before the Send button, two of them red, and players read
+   none. "Don't delete the save" keeps the red; "Before you send" is a caution, "Your save is ready" one plain line. */
+.st3-body .callout.send-prep.ready { --tint: transparent; border-color: transparent; padding-block: 0; background-position-y: .2rem; }
+.st3-body .callout.send-prep.ready p { margin-top: .1rem; color: var(--sg-text-2); }

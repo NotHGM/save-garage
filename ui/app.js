@@ -125,7 +125,7 @@
   const KEYS_NEAR = 5;
   const keysNear = () => gsPrio() || !(S.state?.garlic?.keysAsked >= KEYS_NEAR) ? '' : `<div class="keys-near"><p class="note"><strong>${esc(T('Check your GarlicSaves limit before you delete anything on the PS5.'))}</strong>
       <span>${esc(T('Save Garage asked for {0} transfer keys from this computer in the last 12 hours. If you reach the limit during the send, your save stays on this computer until the limit resets.').replace('{0}', S.state.garlic.keysAsked))}</span></p>${gsReset()}</div>`;
-  const sendMusts = total => `<div class="callout danger send-musts${S.mustsWhy ? ' is-why' : ''}" role="note"><strong>Before you send</strong>
+  const sendMusts = total => `<div class="callout warn send-musts${S.mustsWhy ? ' is-why' : ''}" role="note"><strong>Before you send</strong>
     <ul><li><strong>${NO_POWER}</strong> <span class="why">${NO_POWER_WHY}</span></li>
       <li><strong>${USER_DATA_ONLY}</strong> <span class="why">${USER_DATA_WHY}</span></li>
       <li><strong>Close GTA VI first.</strong> <span class="why">Close the game on the PS5 before you delete its save and send. A game left open or in rest mode still has the old save, and can save it again over your edits.</span></li>
