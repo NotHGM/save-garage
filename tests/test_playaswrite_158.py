@@ -22,6 +22,7 @@ import unittest
 import zipfile
 
 import synth  # noqa: F401  (puts engine on sys.path)
+from withmarks import setUpModule, tearDownModule  # noqa: E402,F401  (1.71.0: the looks with their marks)
 import barber as BB
 import charlooks as L
 import charlooksdata as C

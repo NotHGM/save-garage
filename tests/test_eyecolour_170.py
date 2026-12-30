@@ -12,6 +12,7 @@ import synth  # noqa: F401  (puts engine on sys.path)
 import charlooks as L
 import eyecolour as E
 import featurelib as fl
+import firstload
 import savedit
 
 SAVE = pathlib.Path('/home/helm/projects/gta-6-save/saves/SARC0005')
@@ -57,7 +58,7 @@ class EyeColour(unittest.TestCase):
         self.assertNotEqual(mesh(e)[0], mesh(L.ALL_CACHE[BLUE])[0])
 
     def test_blue_and_back_is_the_save_as_it_was(self):
-        out = savedit.apply(self.blue, eye(OWN))[0]
+        out = firstload.strip(savedit.apply(self.blue, eye(OWN))[0])[0]      # (1.71.0: without what Jason's list holds for her)
         self.assertTrue(fl.Save(out).text(L.LOOKS) == fl.Save(self.b).text(L.LOOKS))      # (the file keeps its size)
 
     def test_picking_it_again_repairs_a_save_of_1_69(self):

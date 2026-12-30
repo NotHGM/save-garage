@@ -16,6 +16,7 @@ import savedit
 import skintones
 import test_charlooks_157 as TC
 import test_outfitdrawing_170 as TD
+from unlent import unlent
 
 ALL = ['face', 'hair', 'body', 'outfit']
 
@@ -80,7 +81,8 @@ class NpcTone(unittest.TestCase):
                 self.assertIn(t, TD.ids(o)[:L.CACHE_N])
                 self.assertEqual(write(o, 'lucia', look), o)
                 self.assertNotIn(t, TD.ids(write(o, 'lucia', 'viper')))              # another look over it
-                self.assertEqual(L.apply(o, {'experimental': True, 'lucia': {'restore': own}})[0], b)
+                back = savedit.apply(o, {'charLooks': {'experimental': True, 'lucia': {'restore': own}}})[0]
+                self.assertEqual(unlent(back, b), b)
 
     def test_a_viper_from_before_gets_it(self):
         """Update this look on a save an older version wrote her into."""

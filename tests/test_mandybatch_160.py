@@ -33,6 +33,7 @@ import test_mandysave_157 as MS
 import test_outfits as T
 import test_remove_clothing as RC
 from undrawn import undrawn
+from unlent import unlent
 
 MANDY = {'experimental': True, 'lucia': {'preset': 'mandy', 'parts': ['face', 'hair', 'body', 'outfit']}}
 FACE = ('da41b1ae', '9342c964')                  # Mandy's head and eyes: in the worn record, with her clothes
@@ -42,8 +43,10 @@ REAL = [DEV + 'SARC0000', DEV + 'SARC0005']
 
 
 def written(b, edits):
-    """The save as Save edits writes it (savedit.apply, as app.patch_prepare calls it)."""
-    return savedit.apply(b, edits)
+    """The save as Save edits writes it (savedit.apply, as app.patch_prepare calls it), without the drawing data lent to
+    the other character for the first load (1.71.0, firstload.py: test_firstload_171.py)."""
+    out, log = savedit.apply(b, edits)
+    return unlent(out, b), log
 
 
 def look_records(b):

@@ -28,6 +28,7 @@ import app
 import charlooks as L
 import equip
 import featurelib as fl
+import firstload
 import npcdress as N
 import outfiteditor
 import removeclothes as R
@@ -68,9 +69,9 @@ KEYS = [
 
 def look_bytes(b):
     """Each character's look as the save holds it, byte for byte: every record with a head (the look records), the
-    look's pieces in the outfit worn (in order), the render cache (less the entries of saved outfits, outfitdrawing.py) and the two
+    look's pieces in the outfit worn (in order), the render cache (less the entries of saved outfits, outfitdrawing.py, and those lent to the other one, firstload.py) and the two
     outfit pointers."""
-    t = fl.Save(undrawn(b)).text(L.LOOKS)
+    t = fl.Save(undrawn(firstload.strip(b)[0])).text(L.LOOKS)
     out = {}
     for who in L.WHO:
         st = L.worn_state(t, who)

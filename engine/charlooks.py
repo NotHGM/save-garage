@@ -3924,6 +3924,8 @@ def read(b, lazy=False):
         for w in WHO:
             out['presets'][w] += _GEN_LIB[w]
     try:
+        import firstload
+        b = firstload.strip(b)[0]         # 1.71.0: drawing data lent to the other character is no part of a look
         t = fl.Save(b).text(LOOKS)
     except Exception:
         t = None

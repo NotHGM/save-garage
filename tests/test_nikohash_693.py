@@ -25,6 +25,7 @@ import charlooks as L
 import charlookshash as AH
 import savedit
 import test_nikolook_160 as NL
+from unlent import unlent
 
 ALIEN = '%08x' % AH.parse('sc_alien')[0]      # the name the reporter typed: a kit the repo doesn't know
 HASHES = [[ALIEN, 'head']]                    # what the page sends with every later look ('hashes', ahHashes)
@@ -73,7 +74,7 @@ class NikoAfterACustomHash(unittest.TestCase):
     def test_through_savedit(self):
         """The save button's path (stage: patching): no save_bad_request."""
         out, _ = savedit.apply(self.b, {'charLooks': {'experimental': True, 'jason': {'preset': 'hitman', 'hashes': HASHES}}})
-        self.assertEqual(out, self.niko)
+        self.assertEqual(unlent(out, self.b), self.niko)         # but for the first load's (1.71.0)
 
     def test_with_the_other_pieces(self):
         """Niko with his other pieces (addPieces, 1.62.0 nikoraid) and the hashes: saved too."""

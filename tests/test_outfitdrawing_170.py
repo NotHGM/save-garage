@@ -12,6 +12,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import synth  # noqa: F401  (puts engine on sys.path)
 import charlooks as L
 import featurelib as fl
+import firstload
 import npcpiecedata
 import outfitdrawing as D
 import savedit
@@ -77,7 +78,7 @@ class SavedOutfits(unittest.TestCase):
                 self.assertEqual(savedit.apply(out, edit(want, who))[0], out)                     # twice is once
                 other = next(w for w in L.WHO if w != who)
                 for k in ('kits', 'cache'):
-                    self.assertEqual(state(out, other)[k][1], state(self.b, other)[k][1])
+                    self.assertEqual(state(firstload.strip(out)[0], other)[k][1], state(self.b, other)[k][1])
 
     def test_only_empty_places_are_used(self):
         out = savedit.apply(self.b, edit(two(self.b)))[0]

@@ -46,7 +46,7 @@ class Engine(unittest.TestCase):
         self.assertLessEqual(self.pieces, set(ids(out)[:L.CACHE_N]))
         self.assertEqual(D.missing(out), {})
         self.assertEqual(slots(out), slots(self.bare))
-        self.assertEqual(state(out)['kits'], state(self.bare)['kits'])
+        self.assertEqual(state(out)['kits'][1], state(self.bare)['kits'][1])
         self.assertEqual([(x['step'], x['character'], x['to']) for x in log], [('drawn', 'lucia', 4)])
         self.assertEqual(savedit.apply(out, ask('lucia'))[0], out)
 

@@ -528,7 +528,10 @@ def apply(b, edits):
     slotsCleanup) run before the parts that add them, so what they free counts for the adds (1.57.1, sviviid)."""
     items0 = money.item_counts(b)                    # each inventory's Items entries before: item_note, the cap's floor
     with money.edit_start({w: items0[n] for n, w in enumerate(('lucia', 'jason')) if n in items0}):
-        return _apply(b, edits, items0)
+        import firstload                              # 1.71.0 (firstload.py): the drawing data one character holds for the
+        b0, had = firstload.strip(b)                  # other one goes out before the edit and in again after it
+        out, log = _apply(b0, edits, items0)
+        return (b, log) if out == b0 else (firstload.lend(b0, out, had), log)
 
 
 def _apply(b, edits, items0):
@@ -1233,6 +1236,23 @@ def _stunt_played(ref, h):
     return any((r := ref(b, h)) is not None and r['value'] for b in STUNT_RUN_BASES)
 
 
+STUNT_EXTRA_COUNT = {'jumps': ('stuntjumpchallengescompleted', 'stuntjumps'), 'base': ('partimescompleted', 'basejumps')}
+
+
+def _stunt_count_off(sec_txt, ref, gid, extra, states):
+    """What stunts() says as 'countOff', None when nothing is behind. Players land the last jump of a chain and the menu
+    stays at 129 of 130 for good, with every box on the map ticked: the game doesn't count a stunt it has as done."""
+    if not extra or not states or not all(s['value'] & 2 for s in states):
+        return None
+    base, qual = STUNT_EXTRA_COUNT[gid]
+    kind, totals = STUNT_COUNTIES.get(qual, ('', {}))
+    rows = [ref(b, q) for b in ('uniquestuntscompleted', base) for q in [qual] + ['%s%scountylocations' % (kind, c) for c in totals]]
+    at = {(r['group'], r['row']) for r in rows if r}
+    low = [e for e in stunt_edits(sec_txt, [gid], {extra: True}) if (e['group'], e['row']) in at and e['newValue'] > e['value']]
+    r = ref(*STUNT_EXTRA_COUNT[gid])
+    return {'has': r['value'] if r else None, 'counts': len(low)} if low else None
+
+
 def stunts(sec_txt):
     """How many stunts of each type are done, out of the stunts in this save and the game's total. doneExtra: how many
     are done with their extra (completionstate 3: a stunt jump's challenge, a base jump's par time; the map's tick box,
@@ -1252,6 +1272,9 @@ def stunts(sec_txt):
                     'extraOption': extra,
                     'markedUnticked': sum(1 for h, s in rows if extra and s and s['value'] and not s['value'] & 2
                                           and not _stunt_played(ref, h)),
+                    # 1.71.0 (GitHub #956): every one ticked, and the game's own count of them (the Stunts progress, in all
+                    # and per county) says less: {'has': its count, 'counts': how many of its counts are behind}
+                    'countOff': _stunt_count_off(sec_txt, ref, gid, extra, states),
                     'doneKeys': ['%08x' % h for h, s in rows if s and s['value']],   # each stunt done (the Teleport map)
                     # each stunt of the type in this save, in the game's order (the Completion tab's stunt picker, #308):
                     # its key, completionstate (0 not done, 1 done, 3 done with its challenge or par time) and, for the

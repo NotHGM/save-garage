@@ -205,7 +205,8 @@ def room(b, before, edit, looks=None):
     or None, whether it is small()]]}}: the pieces without room for their drawing data, of the characters the edit changes, in
     the save as the edit leaves it. looks: the Character looks picked in the same edit (1.71.0: Vicki takes most of the
     places, and until then nothing said so before the save was written)."""
-    out = {}
+    import firstload
+    out, b, before = {}, firstload.strip(b)[0], firstload.strip(before)[0]      # 1.71.0: lent places are free places
     if isinstance(looks, dict) and looks:
         try:
             b = L.apply(b, looks)[0]
@@ -225,7 +226,8 @@ def missing(b):
     pieces of the outfits this save has without their drawing data: those with room for it, which an edit of any outfit or
     the 'outfitDraw' edit (savedit.py) puts in, and those without. A save another editor wrote is the usual case. A
     character with nothing missing isn't in it."""
-    out, t = {}, fl.Save(b).text(L.LOOKS)
+    import firstload
+    out, t = {}, fl.Save(firstload.strip(b)[0]).text(L.LOOKS)
     for w in ('lucia', 'jason'):
         try:
             plan = _plan(t, w, own=_own(t, w))
