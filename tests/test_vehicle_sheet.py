@@ -85,11 +85,12 @@ class PicturesAndPicks(unittest.TestCase):
           var S = {outfitArt: {items: {}}, models3d: {manifest: {carpics: {dir: 'D/', standouts: {'aa:01': 'aa/19', 'aa:02': 'aa/s02'}}}}}, gaCarKey = () => 'aa/4';
           eval(line('  const gaPhotoKey =') + line('  const gaPhotoId =') + line('  const gaPhotoOf =') + fn('gaVerPic') + fn('gaVerConfig'));
           const how = so => gaVerPic('aa', so, {variant: null})?.how, out = [how({preset: '01', image: 'p.webp'}), how({preset: '01'}), how({preset: '09'}), how(null)];
+          S.outfitArt.items['carweb-aa-01'] = '/api/outfit-art/carweb-aa-01.webp?m=1'; out.push(how({preset: '01', image: 'p.webp'}));
           S.outfitArt.items['car-aa-01'] = '/api/outfit-art/car-aa-01.jpg?m=1'; out.push(how({preset: '01', image: 'p.webp'}));
           S.outfitArt.items['car-aa-01'] = 'javascript:alert(1)'; out.push(how({preset: '01', image: 'p.webp'}));
           out.push(gaVerConfig('aa', {preset: '01'}), gaVerConfig('aa', {preset: '02', config: null}), gaVerConfig('aa', null, {}));
           console.log(JSON.stringify(out));""")
-        self.assertEqual(out, ['ps5', 'render', None, 'render', 'own', 'ps5', 19, None, 4])
+        self.assertEqual(out, ['ps5', 'render', None, 'render', 'web', 'own', 'web', 19, None, 4])
 
     def test_two_vehicles_of_one_model_never_share_a_photo(self):
         out = self.run_js("""

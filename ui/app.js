@@ -16549,7 +16549,7 @@
         <p class="note">To choose the slot a ready-made outfit goes into, pick the outfit on an empty slot.</p>
         <ul class="of-slot-list" aria-label="Your outfit slots">${slotRows.map(r => ofSlotRow(c, s.file, r, titleDisp, titleOf)).join('')}</ul>
         <div class="row"><button type="button" class="btn small quiet" data-act="osh-pack" data-who="${who}">${ic('download')}<span>${esc(`Download ${whoName(who)}’s outfits as one file`)}</span></button></div></div>` : '';
-    const artCount = Object.keys(S.outfitArt?.items || {}).length + Object.keys(ART.outfits || {}).length;
+    const artCount = Object.keys(S.outfitArt?.items || {}).filter(k => !/^car(web)?-/.test(k)).length + Object.keys(ART.outfits || {}).length;
     const artTip = `<details class="of-art-tip"><summary>${ic('image')}<span>Local outfit screenshots</span><span class="ga-flag" data-no-i18n>${nf.format(artCount)}</span></summary>
       <div class="of-art-tip-body">
         <p class="note">Set photo keeps a screenshot you pick on this computer, in Save Garage’s data folder. Nothing is uploaded.</p>
@@ -17735,7 +17735,7 @@
     // a standout's own PS5 photo comes first: it shows the car as the game paints it, which its parts record (all a
     // render has) doesn't say; the render is for the standouts without one
     const vs = !so && v?.variant?.name ? gaIndex(S.garage[slotOf(S.slot)?.file])?.standouts?.get(`${v.model}:${v.variant.id}`) : null, one = so || vs;
-    const mine = !S.outfitArt?.items ? '' : one ? gaPhotoOf(one.model, one.preset) : v ? gaPhotoOf(v.model, gaPhotoId(v)) : '';   // the player's own photo first
+    const mine = !S.outfitArt?.items ? '' : one ? gaShownPhoto(one.model, one.preset) : v ? gaShownPhoto(v.model, gaPhotoId(v)) : '';   // the player's own photo first
     const photo = mine ? esc(mine) : one?.image ? `art/standouts/${esc(one.image)}` : '';
     const key = photo ? '' : gaCarKey(m, so, v), title = one?.name || m?.label || m?.name || m?.model || '', sub = m?.class ? gaClass(m.class) : '';
     if (key) {
@@ -20380,7 +20380,7 @@
       // the character it is registered to (garage.py OWNERS): experimental, so only with Experimental on
       const pickOwner = expOn && !a.edition ? `<label class="ga-sel" for="ga-pown-${a.uid}"><span>Registered to</span><select id="ga-pown-${a.uid}" data-ga-pick-owner="${esc(key)}"><option value=""${!a.owner ? ' selected' : ''}>Shared</option><option value="jason"${a.owner === 'jason' ? ' selected' : ''}>Jason</option><option value="lucia"${a.owner === 'lucia' ? ' selected' : ''}>Lucia</option></select></label>` : '';
       const call = so?.called ? gaCallSlotOnly(X, key, a) : gaCallOk(expOn, a, m, so) ? gaCallSelect(X, key, a) : '';
-      return `<li>${gaPic(gaPickModel(m, a), 'ga-thumb', (so?.look || so?.game || so?.called || so?.mission) && !S.outfitArt?.items?.[`car-${so.model}-${so.preset}`] ? null : so)}<span class="ga-pick-nm"><span class="nm" data-no-i18n>${esc((so ? so.name : pv ? pv.label : a.police && m ? `Police ${m.label || m.name}` : m?.label || a.model) + (a.policeSpec ? ' (police spec)' : ''))}</span>${so && m ? `<span class="sub" data-no-i18n>${esc(m.label || m.name)}</span>` : m ? `<span class="sub">${esc(gaClass(m.class))}</span>` : ''}</span>
+      return `<li>${gaPic(gaPickModel(m, a), 'ga-thumb', (so?.look || so?.game || so?.called || so?.mission) && !(S.outfitArt?.items && gaShownPhoto(so.model, so.preset)) ? null : so)}<span class="ga-pick-nm"><span class="nm" data-no-i18n>${esc((so ? so.name : pv ? pv.label : a.police && m ? `Police ${m.label || m.name}` : m?.label || a.model) + (a.policeSpec ? ' (police spec)' : ''))}</span>${so && m ? `<span class="sub" data-no-i18n>${esc(m.label || m.name)}</span>` : m ? `<span class="sub">${esc(gaClass(m.class))}</span>` : ''}</span>
         <span class="ga-pick-ctl">${gaSpotSelect(s.file, plan, key, a)}${pickOwner}${so || (a.policeSpec && !a.police) ? '' : gaLookSelect(s.file, key, a, m)}${a.police || so || a.slotModel || a.policeSpec ? '' : gaRecordSelect(s.file, key, a, m)}${gaPickSpec(s.file, key, a, m)}${call}${gaPickPlate(key, a, so?.plate || GA_DONOR)}
         <button class="btn small quiet" data-act="ga-remove" data-key="${esc(key)}">Remove</button></span>${gaBulletproofCtl(s.file, null, a)}${a.moved ? `<p class="note warn ga-moved-note" id="ga-moved-${a.uid}">${esc(T(GA_MOVED_NOTE))}</p>` : ''}${a.record === 'donor' ? gaPlateErr('ga-pplate-err-' + a.uid) : ''}${/:ambient:/.test(a.spot || '') ? gaParkWarn(X.props.get(a.spot.split(':')[0]) || {id: a.spot.split(':')[0]}, false) : ''}${so?.called ? gaStandoutNotes(X, a) : call && a.slotModel ? gaCallNotes(X, a) : ''}${call ? gaCallWarn(s.file, X, a) : ''}${a.policeSpec ? `<p class="note ga-pspec-note">${esc(GA_PSPEC_NOTE)}</p>` : ''}${a.policeSpec && m?.callable ? `<p class="note warn ga-pspec-nocall">${esc(GA_PSPEC_NO_CALL)}</p>${m.special ? '' : `<p class="note warn ga-call-note ga-call-off">${esc(T(GA_CALL_OFF))}</p>`}` : ''}${GA_PSPEC_FIXED[a.pspecFixed] ? `<p class="note warn ga-pspec-fixed">${esc(GA_PSPEC_FIXED[a.pspecFixed])}</p>` : ''}${gaCrashWarn(s.file, a, m, so)}${m?.editionMissing && !a.edition ? `<p class="note ga-edmiss-note">${esc(GA_ED_MISSING_NOTE)}</p>` : ''}</li>`;
     }).join('')}</ul>${gaAddNote(picks.some(([, a]) => a.police))}`;
@@ -20490,7 +20490,7 @@
     // a mission look's configuration number is the mission version's: its 3D view is that version's model, if there is one
     const m3 = v.mission ? (m ? gaM3d({...m, model: v.mission}, v.config) : '') : gaM3d(m, v.config);
     return `<li class="ga-card${picked ? ' on' : ''}">
-          <div class="ga-card-media">${gaPic(m || {model: v.model}, 'ga-card-pic', (v.look || v.game || v.called || v.mission) && !S.outfitArt?.items?.[`car-${v.model}-${v.preset}`] ? null : v)}${picked ? `<div class="ga-card-badges"><span class="wd-tag ga-tag--picked">${esc(`${nf.format(picked)} picked`)}</span></div>` : ''}</div>
+          <div class="ga-card-media">${gaPic(m || {model: v.model}, 'ga-card-pic', (v.look || v.game || v.called || v.mission) && !(S.outfitArt?.items && gaShownPhoto(v.model, v.preset)) ? null : v)}${picked ? `<div class="ga-card-badges"><span class="wd-tag ga-tag--picked">${esc(`${nf.format(picked)} picked`)}</span></div>` : ''}</div>
           <div class="ga-card-body"><span class="nm" data-no-i18n>${esc(v.name)}</span>
             <span class="sub"><span>Base model:</span> <span data-no-i18n>${esc(m?.label || m?.name || v.model)}</span>${m ? ` · <span>${esc(gaClass(m.class))}</span>` : ''}</span>
             <div class="ga-card-tags">${tags}</div>${note}${own}</div>
@@ -22498,12 +22498,16 @@
   // that is no known version, so two vehicles of one model never share a photo they shouldn't.
   const gaPhotoKey = (model, id) => `car-${model}-${id}`;
   const gaPhotoId = v => (v?.variant === undefined ? '' : v.variant?.name ? v.variant.id : v.key ? 'k' + v.key : '');
-  const gaPhotoOf = (model, id) => { const x = id && S.outfitArt?.items?.[gaPhotoKey(model, id)]; return typeof x === 'string' && x.startsWith('/api/outfit-art/') ? x : ''; };
+  const gaPhotoOf = (model, id, web = false) => { const x = id && S.outfitArt?.items?.[(web ? 'carweb-' : 'car-') + `${model}-${id}`]; return typeof x === 'string' && x.startsWith('/api/outfit-art/') ? x : ''; };
+  // carweb-<model>-<version>: a picture from the web the player keeps in the same folder (none comes with the app)
+  const gaShownPhoto = (model, id) => gaPhotoOf(model, id) || gaPhotoOf(model, id, true);
   const gaVersions = (file, model) => [...gaIndex(S.garage[file]).standouts.values()].filter(x => x.model === model);
   // {src, big, how: 'own' | 'ps5' | 'render'} of a version (so), of a vehicle that is none (v), or null
   function gaVerPic(model, so, v = null) {
     const own = gaPhotoOf(model, so?.preset || gaPhotoId(v)), C = S.models3d?.manifest?.carpics;
     if (own) return {src: own, big: own, how: 'own'};
+    const web = gaPhotoOf(model, so?.preset || gaPhotoId(v), true);
+    if (web) return {src: web, big: web, how: 'web'};
     if (so?.image) return {src: `art/standouts/${so.image}`, big: `art/standouts/${so.image}`, how: 'ps5'};
     const key = C && ((so && C.standouts[`${model}:${so.preset}`]) || (!so && gaCarKey({model}, null, v)));
     return key ? {src: `${C.dir}${key}-320.webp`, big: `${C.dir}${key}-640.webp`, how: 'render'} : null;
@@ -22521,7 +22525,7 @@
   }
   const gaColourRow = words => { const c = gaVerColours(words || []); return c.length ? `<span class="gsh-cols" data-no-i18n>${c.map(x => `<span><i class="gsh-sw" style="background:#${esc(x.hex)}" aria-hidden="true"></i>${esc(x.name)}</span>`).join('')}</span>` : ''; };
   const gaHexes = x => String(x || '').match(/.{8}/g) || [];
-  const GA_PIC_HOW = {own: 'Your photo', ps5: 'Photo from a PS5', render: '3D render: a wrap may be missing'};
+  const GA_PIC_HOW = {own: 'Your photo', web: 'Showroom picture from the web', ps5: 'Photo from a PS5', render: '3D render: a wrap may be missing'};
   // the 3D view's configuration of a version or a vehicle: the one its picture is of
   function gaVerConfig(model, so, v = null) {
     const C = S.models3d?.manifest?.carpics, key = C && ((so && C.standouts[`${model}:${so.preset}`]) || (!so && gaCarKey({model}, null, v))), n = /\/(\d{1,3})$/.exec(key || '')?.[1];
@@ -22541,7 +22545,7 @@
     const pic = gaVerPic(v.model, so, v), name = so?.name || v.label, car = {id: 'v:' + v.key, kind: 'car', v, model: v.model};
     const paint = v.mods?.words?.length ? stBodyHex(s, car) : '';
     return `<figure class="gsh-hero"${gaPhotoId(v) ? ` data-gsh-drop="${esc(gaPhotoKey(v.model, gaPhotoId(v)))}"` : ''}>${pic ? gaBigPic(pic, name, m?.class ? T(gaClass(m.class)) : '') : `<span class="gsh-shot is-none">${ic(gaIcon(m))}</span>`}
-      <figcaption><span class="gsh-how">${esc(T(pic ? GA_PIC_HOW[pic.how] : 'No picture of this version yet'))}</span>${pic?.how === 'own' || pic?.how === 'ps5' ? '' : gaColourRow(v.mods?.words)}
+      <figcaption><span class="gsh-how">${esc(T(pic ? GA_PIC_HOW[pic.how] : 'No picture of this version yet'))}</span>${pic && pic.how !== 'render' ? '' : gaColourRow(v.mods?.words)}
         <span class="row">${m3dBtn('vehicle', v.model, {compact: false, title: name, sub: m?.class ? T(gaClass(m.class)) : '', config: gaVerConfig(v.model, so, v), paint}) || ''}${v.key && v.modEdit ? geBtn('v:' + v.key, v.label) : ''}
         ${gaPhotoId(v) ? gaPhotoBtns(gaPhotoKey(v.model, gaPhotoId(v)), pic, name) : ''}</span></figcaption></figure>`;
   }
@@ -22552,7 +22556,7 @@
     const m = gaIndex(S.garage[s.file]).byId.get(v.model), cls = m?.class ? T(gaClass(m.class)) : '', d3 = (title, config) => m3dBtn('vehicle', v.model, {title, sub: cls, config}) || '';
     const card = so => { const pic = gaVerPic(v.model, so), here = so.preset === v.variant?.id;
       return `<li class="gsh-ver${here ? ' is-on' : ''}" data-gsh-drop="${esc(gaPhotoKey(v.model, so.preset))}">${pic ? gaBigPic(pic, so.name, cls) : `<span class="gsh-shot is-none">${ic(gaIcon(m))}</span>`}
-        <b data-no-i18n>${esc(so.name)}</b><small>${esc(T(pic ? GA_PIC_HOW[pic.how] : 'No picture of this version yet'))}</small>${pic?.how === 'own' || pic?.how === 'ps5' ? '' : gaColourRow(gaHexes(so.mmParts))}
+        <b data-no-i18n>${esc(so.name)}</b><small>${esc(T(pic ? GA_PIC_HOW[pic.how] : 'No picture of this version yet'))}</small>${pic && pic.how !== 'render' ? '' : gaColourRow(gaHexes(so.mmParts))}
         <span class="row">${here ? `<span class="gtr-pill">${ic('check')}${esc(T('On this car'))}</span>` : ''}${d3(so.name, gaVerConfig(v.model, so))}${!here && v.where === 'garage' && v.spotId && !so.called ? `<button type="button" class="btn small" data-act="ga-sheet-ver" data-guid="${esc(v.guid)}" data-n="${esc(so.name)}">${esc(T('Put it in this spot'))}</button>` : ''}${gaPhotoBtns(gaPhotoKey(v.model, so.preset), pic, so.name)}</span></li>`; };
     return `<section class="gsh-vers"><h4>${esc(T('Versions of this model'))} <em class="mx-count" data-no-i18n>${nf.format(all.length)}</em></h4>
       <p class="note">${esc(T('Every version the game has of this model. Few wraps exist as 3D models, so a photo shows them best.'))} ${esc(T('Paste, drop or pick a picture on a version and Save Garage shows it everywhere.'))}</p>${all.length ? `<ul class="gsh-grid">${all.map(card).join('')}</ul>` : ''}
@@ -22571,7 +22575,7 @@
     const v = cars.find(x => x.guid === S.ga.sheetGuid) || cars[0], can = !!(v.modEdit && v.key);
     if (!S.models3d) m3dLoad();
     if (v.key) S.ga.ge.sel = 'v:' + v.key;                 // the car the Mod shop's own controls act on
-    const thumb = c => { const so = c.variant?.name ? X.standouts.get(`${c.model}:${c.variant.id}`) : null, pic = so ? gaVerPic(c.model, so) : gaPhotoOf(c.model, gaPhotoId(c)) ? gaVerPic(c.model, null, c) : null;
+    const thumb = c => { const so = c.variant?.name ? X.standouts.get(`${c.model}:${c.variant.id}`) : null, pic = so ? gaVerPic(c.model, so) : gaShownPhoto(c.model, gaPhotoId(c)) ? gaVerPic(c.model, null, c) : null;
       return pic ? `<img class="ge-card-pic" src="${esc(pic.src)}" alt="" loading="lazy" decoding="async">` : gaPicImg(X.byId.get(c.model), c); };
     return `<div class="gsh"><aside class="gsh-rail" aria-label="Vehicles">${cars.map(c => `<button type="button" class="gsh-car${c === v ? ' is-on' : ''}" data-act="ga-sheet-sel" data-guid="${esc(c.guid)}" aria-pressed="${c === v}">
         <span class="gsh-pic">${thumb(c)}</span><span class="gsh-t"><b data-no-i18n>${esc(c.label)}</b>${c.policeVariantLabel || c.variant?.name ? `<small data-no-i18n>${esc(c.policeVariantLabel || c.variant.name)}</small>` : ''}${c.plate ? `<small class="gsh-plate" data-no-i18n>${esc(c.plate)}</small>` : ''}</span></button>`).join('')}</aside>
