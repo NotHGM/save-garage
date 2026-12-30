@@ -89,6 +89,8 @@ def run(port):
     port = _pick_port(port)
     os.environ['SAVEGARAGE_NO_BROWSER'] = '1'      # the engine must not open a browser: we show the window ourselves
     import app
+    if app.end_older_copy(port):                   # 1.71.0: or this window would show the older version's page
+        _say('closed an older Save Garage on port %d' % port)
     engine = threading.Thread(target=app.main, name='engine', daemon=True)
     engine.start()
     url = 'http://127.0.0.1:%d/' % port

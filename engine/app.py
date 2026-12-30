@@ -12843,6 +12843,35 @@ def already_running(wait=2, port=None):
         return False
 
 
+def end_older_copy(port=None, wait=12):
+    """1.71.0 (howdie_dewitt on Discord, 30 Dec 2026: "running the latest github release .exe is still saying I need to
+    update when the browser opens"): a new version started while an older one still ran, for example from last week's
+    folder, opened the older one's page. True when an older Save Garage on `port` (PORT when None) was closed and the port
+    is free, so this start goes on with its own version. One that is busy with a save, is the same version or newer, or
+    doesn't say its version is left alone. Closing it is what its own Quit button does; what it had open is kept in the
+    data folder and comes back, as after Restart now."""
+    import urllib.request
+    port = port or PORT
+    op = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    base = 'http://127.0.0.1:%d/api/' % port
+    try:
+        with op.open(base + 'state', timeout=5) as r:
+            st = json.loads(r.read().decode('utf-8'))
+        if 'titles' not in st or not updater.newer(VERSION, st.get('version')) or (st.get('job') or {}).get('status') == 'running':
+            return False
+        with op.open(urllib.request.Request(base + 'quit', data=b'{}', headers={'Content-Type': 'application/json'}), timeout=5) as r:
+            r.read()
+    except Exception:                       # it wants a token, or it is busy after all: its page is opened as before
+        return False
+    end = time.monotonic() + wait
+    while time.monotonic() < end:
+        if bootstrap.port_free('127.0.0.1', port):
+            print('Closed Save Garage %s, which was still running, to start %s.' % (st['version'], VERSION), flush=True)
+            return True
+        time.sleep(0.25)
+    return False
+
+
 SLOW_COPY = 15      # seconds a Save Garage that already has the port gets to answer before this start stops waiting for it
 
 
@@ -12961,7 +12990,7 @@ def main():
     keep_console_live()
     url = 'http://%s:%d' % (BIND if BIND not in ('', '0.0.0.0') else '127.0.0.1', PORT)
     open_ui = (DESKTOP or '--open' in sys.argv) and not os.environ.get('SAVEGARAGE_NO_BROWSER')
-    if already_running():                       # already running: just open the page again
+    if already_running() and not (open_ui and not TOKEN and end_older_copy()):    # already running: just open the page again
         if open_ui:
             open_browser(url)
         return
