@@ -4737,7 +4737,8 @@
       <div class="row">${accounts.map(a => `<button class="btn primary acct" data-act="choose-account" data-owner="${esc(a.id)}"${a.title ? ` data-title="${esc(a.title)}"` : ''}>${ic('user')}<span class="acct-text"><span class="acct-name" data-no-i18n>${esc(a.name)}</span>
         ${several ? gtaCopy(a.title, a.region) + saved(a.savedAt) : ''}</span></button>`).join('')}</div>
       <div class="detail">${several ? 'This PS5 has GTA VI from more than one PlayStation Store region, and each copy keeps its own saves. The edited saves go back to the copy they came from.'
-        : 'These accounts each have a GTA VI save on this PS5.'}</div></div>`;
+        : 'These accounts each have a GTA VI save on this PS5.'}</div>
+      ${/* 1.71.0 (symonsh: he had deleted his save to send the edited one, and waited here for his account) */''}<div class="detail" data-whole><strong>Your account isn’t here?</strong> Then it has no GTA VI save on this PS5 now. If you deleted it to send your edited save, you don’t need a new download: select Cancel, open your latest download and go on to Send back.</div></div>`;
   }
 
   // Save Garage's backup service (state.backupService): official builds only. When GarlicSaves can't decrypt, encrypt
@@ -21956,7 +21957,7 @@
         ${gpSirenOpts(vw, 'gp', GP.busy)}
         ${m3dQualitySel()}${m3dBackdropSel()}
         ${cfgs.length > 1 ? `<label class="m3d-opt">Configuration <select data-gp-sel="cfg" ${GP.busy ? 'disabled' : ''}>${cfgs.map(c => `<option value="${esc(c)}"${c === src.cfg ? ' selected' : ''}>${esc(c)}${src.gv.configs[c].emergency ? ' · ' + esc(T('Police or emergency')) : ''}</option>`).join('')}</select></label>` : ''}
-        ${livs.length > 1 ? `<label class="m3d-opt">Livery <select data-gp-sel="livery" ${GP.busy ? 'disabled' : ''}>${ownLiv ? '' : `<option value=""${liv ? '' : ' selected'}>${esc(T('None'))}</option>`}${livs.map((p, i) => `<option value="${esc(p)}"${p === liv ? ' selected' : ''}>${esc(T(`Option ${i + 1}`))}${p === ownLiv ? esc(` · ${T('Stock')}`) : ''}</option>`).join('')}</select></label>` : ''}
+        ${livs.length > 1 ? `<label class="m3d-opt">Livery <select data-gp-sel="livery" ${GP.busy ? 'disabled' : ''}>${ownLiv ? '' : `<option value=""${liv ? '' : ' selected'}>${esc(T('None'))}</option>`}${livs.map((p, i) => `<option value="${esc(p)}"${p === liv ? ' selected' : ''}>${esc(geName(s.file, p) || T(`Option ${i + 1}`))}${p === ownLiv ? esc(` · ${T('Stock')}`) : ''}</option>`).join('')}</select></label>` : ''}
         ${cfgLook ? `<button type="button" class="btn small primary gp-inject-btn" data-act="ga-pol-add-config" data-id="${esc(cfgLook.id)}" title="${esc(cfgLook.label)}" ${gaAddBlock(s.file, plan, true) || S.ga.replaceFor ? 'disabled' : ''}>${ic('plus')}${esc(T(`Add config ${src.cfg}`))}</button>` : ''}
       </div>
       ${sw.length ? `<div class="gp-paint"><span class="gp-paint-lbl" id="gp-paint-h">Paint colour, from the car’s palette</span><div role="radiogroup" aria-labelledby="gp-paint-h" class="gp-swatches">${sw.map((c, i) => `<button type="button" class="gp-sw" role="radio" aria-checked="${c === paint}" tabindex="${c === paint || (!sw.includes(paint) && i === 0) ? 0 : -1}" data-act="ga-pol-paint" data-rgb="${c}" style="--sw:${c}" aria-label="${esc(`${T('Paint colour')} ${c}`)}" title="${c}" ${dis}></button>`).join('')}</div></div>` : ''}

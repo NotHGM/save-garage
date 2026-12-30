@@ -45,6 +45,11 @@ LOOSE: per slot, the words of shared shop items (listed only in d7e2d44a) whose 
 record may hold in that slot without the model's own data naming them (a rim or livery bought from the shared list).
 garage.py uses them only to tell which slot a record's word is in (and ITEMS gives their items, to recognise the row).
 
+LIVERY NAMES (1.71.0; mattia39casti, GitHub #840: the N.O.O.S.E. livery of the '92 Patriot is in the game, Save Garage
+listed it as "Option 2"): the game names only the liveries its shop sells. The liveries of police, army, rescue and
+company vehicles in LIVERY_NAMES are named after what is written on them, read from their pictures one by one.
+A police car's livery that engine/garagepolicekit.py knows a department for (the game's own configurations) has that
+department's name.
 1.71.0 ADDITIONS (EXPERIMENTAL, not tested on a console; magistratus69_09385 on Discord wanted the "glow sticks" he saw on
 a Contender at the Thrillbilly Mud Club):
   TRUCK BED LIGHTS (lights_truckbed), a SHOP slot: the shop's light bars and spotlights for a pickup's bed (category
@@ -227,6 +232,114 @@ SLOTS = (
     ('lights_truckbed', 'Truck bed lights'),
     ('lights_truckbed2', 'Whip lights'),
 )
+LIVERY_NAMES = {   # 1.71.0 (module notes, LIVERY NAMES)
+    'Vice City Police': '24157728 92b1ce13 c3541d9e 7d06b144 888559ca 87e79dd1 b692b4df',
+    'Vice City Police, Lieutenant': '6dfd4c93',
+    'Vice City Police, Sergeant': '6f2526ce',
+    'Lummox County Sheriff': '3404de72 0e26dca7 1d8c9179 86cffc62 364e19e4 8d9fe77c',
+    'Lummox County Sheriff, S.W.A.T.': 'eeaccecd',
+    'Lummox County Sheriff, Special Response Unit': '331dfacb',
+    'Lummox County Sheriff, grey': '3b6b781f',
+    'Lummox County Sheriff, blue': '68d83958',
+    'Lummox County Sheriff, black': '806fda34',
+    'Lummox County Sheriff, Marine Patrol': '61602c0d',
+    'Vice Beach Police': '5fd4e5b7 eafee590 05945925 b71e3cbe 6f7cfddd 719e7cf6 414d456d 706cdacc',
+    'Leonard County Sheriff': '8d61f695 869a4bfc c052da86 5264784d 9c286e5f 3abfb7f3 7f8bc244 8c22c914 0a172919 c20d23f7 '
+        '1748e4b5 6314f401',
+    'Leonard County Sheriff, Harbor Patrol': '06b16edd',
+    'Leonard County Sheriff, S.W.A.T.': '65528bfd',
+    'Vice-Dale Police': '92e1643f 196efd32 93fdb35c d81e46c4 7f294bb1 c90af4c7 2345c806 46ba2759 86bf26b8 2ad7dea3 '
+        '02e0f0ad 95751f71 2c2e888e',
+    'Vice-Dale Police, S.W.A.T.': '8099fcb4 5ce54375',
+    'City of Capri Police': 'ead22d4e 72a42419 e0a6e3fe 7ebe88d0 d22e120b 35829e27 c42f5333',
+    'City of Capri Police, S.W.A.T.': '67518262',
+    'Leonida Highway Patrol': 'f33b2997 99b774ca 43d8da44',
+    'Kelly County Sheriff': '08a9cbdd c7ebe897 49ecd9c7 628dae3e 62459966 a33524e7 0f7e5ca7 305c416d 4384a639 6f1a2174 '
+        'e0b8b562',
+    'Kelly County Sheriff, S.W.A.T.': 'a890087b',
+    'Mariana County Sheriff': '889d9d76 4abdc844 28c72879 4ae8bda5 bad237a6 7407a8a2 d691cd90 a3fdeff9 548e323b',
+    'Mariana County Sheriff, S.W.A.T.': '9d14d05b',
+    'Mariana County Sheriff, dark': '44acedda',
+    'Mariana County Sheriff, Tactical Response Team': '5204e8db',
+    'Belville Police': '7ef247e6 e94e2194 5ebd43e5 16451492',
+    'Belville Police, Crime Scene Response': '13bdd999',
+    'Ambrosia Police': 'c7960d78 2e225224 162ff782 2cc247ed',
+    'Watson Bay Police': 'ab2794b9 a2270d87',
+    'Waning Sands Police': 'cf9815d3',
+    'Key Lento Police': '4e51be6b 3d690294 8e65deb6 ab9c92fd fec0d8ca',
+    'Port Gellhorn Police': '98d69c59 5ea3a9cd b2dae042 87d11b54',
+    'Hamlet Police': 'dec09781 b9bb6f73',
+    'Hamlet Police, K-9': 'e360fb98',
+    'N.O.O.S.E.': '29de9a36 f600d955 b6d684d4 d472eab3 0e60dc61 b5ce8565 ef3edadd 90fcad07 6e6ab952 e8b3eed0 '
+        '5a205855 a4245f9d bcf7dfe4',
+    'National Coast Guard': '616fe8d7 2a180d50 20d7ca59 89d2d7be efc390dd 66413f71',
+    'U.S. Army': '0bcb4e5b 1d220406 1cc20c88',
+    'U.S. Army, Military Police': 'cd68d39e',
+    'U.S. Air Force': '04106ea6 93664fa0',
+    'Military star': '83bf57c9',
+    'Stripes and flag': 'a933cdad',
+    'Vice-Dale Fire Rescue': 'cdd37f04 ba7bd806',
+    'Vice-Dale Fire Rescue, VCIA': '186a94cc',
+    'Lummox Emergency Services': '61a8f446',
+    'Lummox Emergency Services, Tanker 3': '42884d56',
+    'Leonard County Fire Rescue': '88793cf6',
+    'Kelly County Fire & Rescue': 'b2a18e0a',
+    'Mariana County Fire Rescue': 'e6676658',
+    'Vice Dale Ocean Rescue': 'b57503d2',
+    'Fast Pass EMS': 'f2ab3402 c9dd5b18',
+    'Vice-Dale County': '6d2c83d8 d99246b8',
+    'Bureau of Supervision': '287682b4',
+    'Leonida Department of State': '320b477e',
+    'Vice City Courthouse': '1ad57490',
+    'Marshland Animal Park': 'f7c9b04e',
+    'Marshland Boat Ride': '96a28287',
+    'Weazel News': '6e476f3f',
+    'Mega Noticias': 'c93c64b8',
+    'Bravo Security': '004ded54',
+    'Security van signs': '37634aea',
+    'Sheriff, blue stripe': '6f00ac4c',
+    'Sheriff': 'bfa3a35e',
+    'Police, red stripe': 'a3f0034c',
+    'Aspire Executive Taxi': '15812d94',
+    'Kaufman Cabs': '21690d0c',
+    'Kaufman Cabs, Drivers wanted': '879f5e11',
+    'Vice International Airport Taxi': '4341ecaf',
+    'Vice International Airport Taxi, small letters': 'c5eb98f0',
+    'Keys to the City taxi': 'f4d6b6b1',
+    'Paradise Taxi': '2af9a042',
+    'Whirlwind Speedboat Adventures': '11da3ce8',
+    'Bitehouse Sea Fishing Tours': '180b18d1',
+    'Out of Depth Diving': '72f65c0d',
+    'Dive Donkeys': 'cd0e52cb',
+    "Ray's Watersports": '70a93936',
+    'Wild Paths Rentals': '786b110b',
+    'Dalton Island Club': 'df8f4eb5',
+    'The Wash Haus': '7428ba8b',
+    'Autograph A.V.C.': '82e64fa9',
+    'Wilson International Sea Planes': 'a66effc6',
+    'Crowex': '67126331',
+    'Orlov Logistics': '07c322e8',
+    'U.S. National Mail Service': '4293afe3',
+    'Globe Oil': '5b753bf1',
+    'Kirkwood Distribution': '9cfdfa1e',
+    'Obeseco': 'ace0a9b1',
+    'Vitreous Glass Masters': 'cf6313fd',
+    'Air Herler': '2c7d2850 27da7e58',
+    'FlyUS': '4542caf5 eab3b7a4',
+    'Driftair': 'b08ad829 fac38381',
+    'Cruzair': '0a72033c',
+    'Betrunken': '0d86a39f',
+    'Air Emu': '2bd85bbc',
+    'Derrieair': '2c810cda',
+    'Sahara Mirage': '6160879a',
+    'Allied Air': '75d54939',
+    'OTH': '887b3279',
+    'GoPostal Freight': '8ebc70ee',
+    'Flamingo': '992e390f',
+    'Yankee': 'b7544a6c',
+    'Adios Air': 'fff87b71',
+    'Wildlife Conservation': 'e6d704fd',
+}
 NEW_155 = ('wheel_rim_size', 'plate_front_rear', 'plate_base', 'plate_position', 'respray_ext_bumper_f', 'respray_ext_bumper_r',
            'respray_ext_bonnet', 'respray_ext_mirrors', 'respray_ext_trim1', 'respray_ext_roof', 'respray_ext_spoiler_body',
            'respray_ext_bedliner', 'respray_eng_exh_tips', 'respray_int_stitching', 'respray_wheel_brake_caliper',
@@ -606,6 +719,10 @@ def build(vehicles_path, liveries_path, catalogue_path, text_dir):
     # the game calls four of its bed lights after wheel rims ("Capped Cutout Classics", the '84 Rebel's own): a plain name
     for k, w in enumerate(sorted(w for w in loose['lights_truckbed'] if 'Cutout' in names.get(w, '')), 1):
         names[w] = 'Bed lights %d' % k
+    for lab, ws in LIVERY_NAMES.items():                  # 1.71.0: what is written on a livery the game has no name for
+        for w in ws.split():
+            if int(w, 16) in offered:
+                names.setdefault(int(w, 16), lab)
     lists.update({'rims:' + f: ws for f, ws in shared_rims.items()})
     lists.update({'engine:' + f: set(ws) for f, ws in families.items()})
     lists['engine:common'] = set(COMMON_ENGINE)
