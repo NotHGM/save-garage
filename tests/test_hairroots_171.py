@@ -49,14 +49,17 @@ class Roots(unittest.TestCase):
         a = APP.index('  function bbNpcColours('); fn = APP[a:APP.index('\n  }\n', a) + 5]
         js = '''const S = {wd: {}}, BB_PAGE = 24, nf = new Intl.NumberFormat('en'), esc = s => String(s), T = s => s, ic = () => '', riskTag = () => '', bbSwatch = () => '';
 ''' + fn + '''
-const L = [{id: 'a', name: 'A', streaks: true}, {id: 'b', name: 'B', roots: 'even'}, {id: 'c', name: 'C', roots: 'soft'}, {id: 'd', name: 'D'}];
+const L = [{id: 'a', name: 'A', streaks: true}, {id: 'b', name: 'B', roots: 'even'}, {id: 'c', name: 'C', roots: 'soft'}, {id: 'd', name: 'D'}], M = [{id: 'a', name: 'A', streaks: true, roots: 'even'}, L[1]];
 const out = {};
 for (const f of ['', 'streaks', 'even', 'soft', 'all', 'toString']) { S.wd.bbcF = f; const h = bbNpcColours({}, 'lucia', L, '', id => `[${id}]`, () => false);
   out[f] = [[...h.matchAll(/\\[(\\w)\\]/g)].map(m => m[1]).join(''), (h.match(/data-f="(\\w+)" aria-pressed="true"/) || [])[1], h.includes('Sorted by the root')]; }
+S.wd.bbcF = 'even'; out.order = [...bbNpcColours({}, 'lucia', M, '', id => `[${id}]`, () => false).matchAll(/\\[(\\w)\\]/g)].map(m => m[1]).join('');
 console.log(JSON.stringify(out));'''
         r = nodescript.run(['node', '-e', js], capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr[-600:])
-        self.assertEqual(json.loads(r.stdout), {'': ['a', 'streaks', False], 'streaks': ['a', 'streaks', False], 'even': ['b', 'even', True],
+        got = json.loads(r.stdout)
+        self.assertEqual(got.pop('order'), 'ba')                     # one colour all over before the streaked ones
+        self.assertEqual(got, {'': ['a', 'streaks', False], 'streaks': ['a', 'streaks', False], 'even': ['b', 'even', True],
                                                 'soft': ['c', 'soft', True], 'all': ['abcd', 'all', False], 'toString': ['a', 'streaks', False]})
 
     def test_the_3d_wardrobe(self):

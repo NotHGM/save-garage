@@ -11549,6 +11549,7 @@
     const W = S.wd, q = (W.bbcQ || '').toLowerCase().split(/\s+/).filter(Boolean), has = {streaks: x => x.streaks, even: x => x.roots === 'even', soft: x => x.roots === 'soft', all: () => true},
       f = Object.hasOwn(has, W.bbcF || '') ? W.bbcF : 'streaks', nOf = k => list.filter(has[k]).length;
     let shown = list.filter(x => q.length ? q.every(w => [x.name, ...(x.worn || [])].join(' ').toLowerCase().includes(w)) : has[f](x));
+    if (!q.length && (f === 'even' || f === 'soft')) shown.sort((x, y) => !!x.streaks - !!y.streaks);      // one colour all over first
     const total = shown.length, lim = W.bbcLimit || BB_PAGE;
     if (pick && !shown.slice(0, lim).some(x => x.id === pick)) { const p = list.find(x => x.id === pick); if (p) shown = [p, ...shown.filter(x => x !== p)]; }
     const pill = (k, label, n) => `<button type="button" class="ga-pill${f === k ? ' is-on' : ''}" data-act="bb-cf" data-f="${k}" aria-pressed="${f === k}"><span>${esc(label)}</span><span class="n" data-no-i18n>${nf.format(n)}</span></button>`;
