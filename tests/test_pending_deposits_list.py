@@ -17,11 +17,16 @@ def entry(n, amount, payer=0, note=0, owner=0xc0000003, uid='fc39f622-23a1-10e3-
 
 class Deposits(unittest.TestCase):
     def test_names_codes_and_order(self):
-        d = M.pending_deposits([entry(3, 158400, M.joaat('tyrone'), 0x4c4b5c91, 0xc0000002), entry(9, 71280, 0x72835a4a, 0x03887950), entry(4, 10)])
+        d = M.pending_deposits([entry(3, 158400, M.joaat('tyrone'), 0x4c4b5c91, 0xc0000002), entry(9, 71280, 0x12345678, 0x9abcdef0), entry(4, 10)])
         self.assertEqual([x['entry'] for x in d], [9, 4, 3])
         self.assertEqual((d[2]['payer'], d[2]['note'], d[2]['owner'], d[2]['amount'], d[2]['own']), ('Tyrone', 'Buck Yourself', 'lucia', 158400, False))
-        self.assertEqual((d[0]['payer'], d[0]['payerId'], d[0]['note'], d[0]['noteId'], d[0]['owner']), (None, '72835a4a', None, '03887950', 'jason'))
+        self.assertEqual((d[0]['payer'], d[0]['payerId'], d[0]['note'], d[0]['noteId'], d[0]['owner']), (None, '12345678', None, '9abcdef0', 'jason'))
         self.assertEqual((d[1]['payerId'], d[1]['noteId'], d[1]['own']), (None, None, False))
+
+    def test_the_fence_and_its_note_have_names(self):
+        self.assertEqual((M.joaat('cuban_fence'), M.joaat('pay_n_spray')), (0x72835a4a, 0x727d30ec))
+        d = M.pending_deposits([entry(1, 71280, 0x72835a4a, 0x03887950)])[0]
+        self.assertEqual((d['payer'], d['note']), ('Cuban fence', 'Ur cut.'))
 
     def test_another_shape_is_left_out(self):
         self.assertEqual(M.pending_deposits([{M.K_ENTRY: 1, M.K_DELTA: 5}]), [])

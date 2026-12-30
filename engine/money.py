@@ -375,6 +375,15 @@ def _is_pending_active(entry):
     return isinstance(entry, dict) and entry.get(K_DELTA, 0) > 0 and entry.get(K_BALANCE) == -1
 
 
+# Payers and notes of BuckMe deposits the other tables don't have. The payers are joaat of a script name ('cuban_fence',
+# 'pay_n_spray'); the notes are the game's own short texts for that id.
+PENDING_NAMES = {
+    0x72835a4a: 'Cuban fence', 0x727d30ec: 'Pay ’n’ Spray',
+    0x03887950: 'Ur cut.', 0xa66b7d93: 'Leftovers.', 0xfed0ae60: 'Pocket change.', 0xbb594528: 'Cleanup fee.',
+    0x3738ebe4: 'Itali RSX pay', 0x1f596fd5: 'Windsor Drop', 0x1c389334: 'Preesh', 0x82f28d13: 'Clean ride',
+    0xa92af94e: 'Dubsta money', 0x786835af: 'Emergency Savior'}
+
+
 def _pending_name(h):
     """The name of a ledger entry's payer or description, or None when it isn't known. A payer is joaat of the character's
     script name ('tyrone' 909572cc), the same id the phone's contacts have."""
@@ -382,6 +391,8 @@ def _pending_name(h):
     import phonecontacts
     if h in phonecontacts.CONTACTS:
         return phonecontacts.CONTACTS[h][0]
+    if h in PENDING_NAMES:
+        return PENDING_NAMES[h]
     m = hashnames.lookup(h)
     return m['text'].lstrip('@') if m else None
 
