@@ -12674,5 +12674,11 @@
 "Save Garage is still running an older engine. Close it and start it again to see each version and its top speed.": "Save Garage draait nog op een oudere engine. Sluit het en start het opnieuw om elke versie en de topsnelheid te zien.",
 "Click a value to change it. Nothing is written until you save your edits.": "Klik op een waarde om die te wijzigen. Er wordt niets geschreven tot je je wijzigingen opslaat.",
 "This car’s parts can’t be changed here.": "De onderdelen van deze auto kunnen hier niet worden gewijzigd.",
-"That picture couldn’t be used. Try a smaller JPG, PNG or WebP.": "Die afbeelding kon niet worden gebruikt. Probeer een kleinere JPG, PNG of WebP."
+"That picture couldn’t be used. Try a smaller JPG, PNG or WebP.": "Die afbeelding kon niet worden gebruikt. Probeer een kleinere JPG, PNG of WebP.",
+"Couldn’t read the clipboard. Allow it for this page, or save the picture and use Use my photo.": "Kon het klembord niet lezen. Sta het toe voor deze pagina, of bewaar de afbeelding en gebruik ‘Mijn foto gebruiken’.",
+"Find photos on the web": "Foto’s zoeken op het web",
+"Paste a picture": "Afbeelding plakken",
+"Paste, drop or pick a picture on a version and Save Garage shows it everywhere.": "Plak, sleep of kies een afbeelding bij een versie en Save Garage toont die overal.",
+"Photo saved for this version.": "Foto opgeslagen voor deze versie.",
+"There’s no picture on the clipboard. Copy one first: right-click it and choose Copy image.": "Er staat geen afbeelding op het klembord. Kopieer er eerst een: klik er met rechts op en kies Afbeelding kopiëren."
 }

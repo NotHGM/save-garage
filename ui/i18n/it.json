@@ -12674,5 +12674,11 @@
 "Save Garage is still running an older engine. Close it and start it again to see each version and its top speed.": "Save Garage usa ancora un motore vecchio. Chiudilo e riaprilo per vedere ogni versione e la velocità massima.",
 "Click a value to change it. Nothing is written until you save your edits.": "Fai clic su un valore per cambiarlo. Non viene scritto nulla finché non salvi le modifiche.",
 "This car’s parts can’t be changed here.": "Le parti di quest’auto non si possono cambiare qui.",
-"That picture couldn’t be used. Try a smaller JPG, PNG or WebP.": "Impossibile usare quell’immagine. Prova un JPG, PNG o WebP più piccolo."
+"That picture couldn’t be used. Try a smaller JPG, PNG or WebP.": "Impossibile usare quell’immagine. Prova un JPG, PNG o WebP più piccolo.",
+"Couldn’t read the clipboard. Allow it for this page, or save the picture and use Use my photo.": "Impossibile leggere gli appunti. Consentilo per questa pagina, oppure salva l’immagine e usa “Usa la mia foto”.",
+"Find photos on the web": "Cerca foto sul web",
+"Paste a picture": "Incolla un’immagine",
+"Paste, drop or pick a picture on a version and Save Garage shows it everywhere.": "Incolla, trascina o scegli un’immagine su una versione e Save Garage la mostra ovunque.",
+"Photo saved for this version.": "Foto salvata per questa versione.",
+"There’s no picture on the clipboard. Copy one first: right-click it and choose Copy image.": "Non c’è nessuna immagine negli appunti. Copiane prima una: clic destro e scegli Copia immagine."
 }

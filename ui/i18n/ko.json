@@ -12674,5 +12674,11 @@
 "Save Garage is still running an older engine. Close it and start it again to see each version and its top speed.": "Save Garage가 아직 이전 엔진으로 실행 중입니다. 닫았다가 다시 시작하면 각 버전과 최고 속도가 보입니다.",
 "Click a value to change it. Nothing is written until you save your edits.": "값을 클릭하면 바꿀 수 있습니다. 편집을 저장하기 전에는 아무것도 기록되지 않습니다.",
 "This car’s parts can’t be changed here.": "이 차의 부품은 여기서 바꿀 수 없습니다.",
-"That picture couldn’t be used. Try a smaller JPG, PNG or WebP.": "그 이미지를 사용할 수 없습니다. 더 작은 JPG, PNG 또는 WebP를 사용해 보세요."
+"That picture couldn’t be used. Try a smaller JPG, PNG or WebP.": "그 이미지를 사용할 수 없습니다. 더 작은 JPG, PNG 또는 WebP를 사용해 보세요.",
+"Couldn’t read the clipboard. Allow it for this page, or save the picture and use Use my photo.": "클립보드를 읽지 못했습니다. 이 페이지에 허용하거나, 이미지를 저장한 뒤 내 사진으로 선택하세요.",
+"Find photos on the web": "웹에서 사진 찾기",
+"Paste a picture": "이미지 붙여넣기",
+"Paste, drop or pick a picture on a version and Save Garage shows it everywhere.": "버전에 이미지를 붙여넣거나 끌어다 놓거나 선택하면 Save Garage 전체에 표시됩니다.",
+"Photo saved for this version.": "이 버전의 사진을 저장했습니다.",
+"There’s no picture on the clipboard. Copy one first: right-click it and choose Copy image.": "클립보드에 이미지가 없습니다. 먼저 이미지를 마우스 오른쪽 버튼으로 클릭하고 이미지 복사를 선택하세요."
 }

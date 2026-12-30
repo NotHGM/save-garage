@@ -12674,5 +12674,11 @@
 "Save Garage is still running an older engine. Close it and start it again to see each version and its top speed.": "Save Garageはまだ古いエンジンで動いています。一度閉じて起動し直すと、各バージョンと最高速度が表示されます。",
 "Click a value to change it. Nothing is written until you save your edits.": "値をクリックすると変更できます。編集を保存するまで何も書き込まれません。",
 "This car’s parts can’t be changed here.": "この車のパーツはここでは変更できません。",
-"That picture couldn’t be used. Try a smaller JPG, PNG or WebP.": "その画像は使えませんでした。もっと小さいJPG、PNG、WebPをお試しください。"
+"That picture couldn’t be used. Try a smaller JPG, PNG or WebP.": "その画像は使えませんでした。もっと小さいJPG、PNG、WebPをお試しください。",
+"Couldn’t read the clipboard. Allow it for this page, or save the picture and use Use my photo.": "クリップボードを読み取れませんでした。このページに許可するか、画像を保存して自分の写真として選んでください。",
+"Find photos on the web": "ウェブで写真を探す",
+"Paste a picture": "画像を貼り付け",
+"Paste, drop or pick a picture on a version and Save Garage shows it everywhere.": "バージョンに画像を貼り付け、ドロップ、または選択すると、Save Garage のすべての場所に表示されます。",
+"Photo saved for this version.": "このバージョンの写真を保存しました。",
+"There’s no picture on the clipboard. Copy one first: right-click it and choose Copy image.": "クリップボードに画像がありません。先に画像を右クリックして「画像をコピー」を選んでください。"
 }

@@ -12674,5 +12674,11 @@
 "Save Garage is still running an older engine. Close it and start it again to see each version and its top speed.": "Save Garage всё ещё работает на старом движке. Закройте и запустите его снова, чтобы увидеть версии и максимальную скорость.",
 "Click a value to change it. Nothing is written until you save your edits.": "Нажмите на значение, чтобы изменить его. Ничего не записывается, пока вы не сохраните изменения.",
 "This car’s parts can’t be changed here.": "Детали этой машины здесь изменить нельзя.",
-"That picture couldn’t be used. Try a smaller JPG, PNG or WebP.": "Не удалось использовать это изображение. Попробуйте JPG, PNG или WebP меньшего размера."
+"That picture couldn’t be used. Try a smaller JPG, PNG or WebP.": "Не удалось использовать это изображение. Попробуйте JPG, PNG или WebP меньшего размера.",
+"Couldn’t read the clipboard. Allow it for this page, or save the picture and use Use my photo.": "Не удалось прочитать буфер обмена. Разрешите доступ для этой страницы или сохраните картинку и выберите её как своё фото.",
+"Find photos on the web": "Найти фото в интернете",
+"Paste a picture": "Вставить картинку",
+"Paste, drop or pick a picture on a version and Save Garage shows it everywhere.": "Вставьте, перетащите или выберите картинку для версии, и Save Garage покажет её везде.",
+"Photo saved for this version.": "Фото для этой версии сохранено.",
+"There’s no picture on the clipboard. Copy one first: right-click it and choose Copy image.": "В буфере обмена нет картинки. Сначала скопируйте её: щёлкните правой кнопкой и выберите «Копировать изображение»."
 }

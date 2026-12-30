@@ -82,15 +82,23 @@ class PicturesAndPicks(unittest.TestCase):
 
     def test_the_best_picture_and_the_configuration_of_a_version(self):
         out = self.run_js("""
-          var store = {}, localStorage = {getItem: k => store[k] ?? null};
-          var S = {models3d: {manifest: {carpics: {dir: 'D/', standouts: {'aa:01': 'aa/19', 'aa:02': 'aa/s02'}}}}}, gaCarKey = () => 'aa/4';
-          eval(line('  const GA_PHOTO =') + line('  const gaPhotoOf =') + fn('gaVerPic') + fn('gaVerConfig'));
+          var S = {outfitArt: {items: {}}, models3d: {manifest: {carpics: {dir: 'D/', standouts: {'aa:01': 'aa/19', 'aa:02': 'aa/s02'}}}}}, gaCarKey = () => 'aa/4';
+          eval(line('  const gaPhotoKey =') + line('  const gaPhotoId =') + line('  const gaPhotoOf =') + fn('gaVerPic') + fn('gaVerConfig'));
           const how = so => gaVerPic('aa', so, {variant: null})?.how, out = [how({preset: '01', image: 'p.webp'}), how({preset: '01'}), how({preset: '09'}), how(null)];
-          store['save-garage-carphoto:aa:01'] = 'data:image/jpeg;base64,AAAA'; out.push(how({preset: '01', image: 'p.webp'}));
-          store['save-garage-carphoto:aa:01'] = 'javascript:alert(1)'; out.push(how({preset: '01', image: 'p.webp'}));
+          S.outfitArt.items['car-aa-01'] = '/api/outfit-art/car-aa-01.jpg?m=1'; out.push(how({preset: '01', image: 'p.webp'}));
+          S.outfitArt.items['car-aa-01'] = 'javascript:alert(1)'; out.push(how({preset: '01', image: 'p.webp'}));
           out.push(gaVerConfig('aa', {preset: '01'}), gaVerConfig('aa', {preset: '02', config: null}), gaVerConfig('aa', null, {}));
           console.log(JSON.stringify(out));""")
         self.assertEqual(out, ['ps5', 'render', None, 'render', 'own', 'ps5', 19, None, 4])
+
+    def test_two_vehicles_of_one_model_never_share_a_photo(self):
+        out = self.run_js("""
+          var S = {outfitArt: {items: {'car-68a5d1ef-13d7a18d': '/api/outfit-art/a.jpg', 'car-68a5d1ef-k00000001': '/api/outfit-art/b.jpg'}}};
+          eval(line('  const gaPhotoKey =') + line('  const gaPhotoId =') + line('  const gaPhotoOf ='));
+          const of = v => gaPhotoOf('68a5d1ef', gaPhotoId(v));
+          console.log(JSON.stringify([of({key: '8b29fdc6', variant: {id: '13d7a18d', name: 'Burning Cypher'}}), of({key: '3b4a055e', variant: {id: '01cbdef4', name: 'Bareback Cypher'}}),
+            of({key: '00000001', variant: null}), of({key: '00000002', variant: null}), of({key: '00000001'})]));""")
+        self.assertEqual(out, ['/api/outfit-art/a.jpg', '', '/api/outfit-art/b.jpg', '', ''])   # the last: an older engine, version not known
 
     def test_a_pick_goes_through_the_mod_shops_own_functions(self):
         out = self.run_js("""

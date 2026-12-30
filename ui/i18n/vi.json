@@ -12674,5 +12674,11 @@
 "Save Garage is still running an older engine. Close it and start it again to see each version and its top speed.": "Save Garage vẫn đang chạy bộ máy cũ. Hãy đóng và mở lại để xem từng phiên bản và tốc độ tối đa.",
 "Click a value to change it. Nothing is written until you save your edits.": "Nhấp vào một giá trị để đổi. Không có gì được ghi cho đến khi bạn lưu chỉnh sửa.",
 "This car’s parts can’t be changed here.": "Không thể đổi bộ phận của xe này tại đây.",
-"That picture couldn’t be used. Try a smaller JPG, PNG or WebP.": "Không dùng được hình đó. Hãy thử tệp JPG, PNG hoặc WebP nhỏ hơn."
+"That picture couldn’t be used. Try a smaller JPG, PNG or WebP.": "Không dùng được hình đó. Hãy thử tệp JPG, PNG hoặc WebP nhỏ hơn.",
+"Couldn’t read the clipboard. Allow it for this page, or save the picture and use Use my photo.": "Không đọc được bảng tạm. Hãy cho phép trang này, hoặc lưu ảnh rồi chọn làm ảnh của bạn.",
+"Find photos on the web": "Tìm ảnh trên web",
+"Paste a picture": "Dán ảnh",
+"Paste, drop or pick a picture on a version and Save Garage shows it everywhere.": "Dán, thả hoặc chọn ảnh cho một phiên bản và Save Garage sẽ hiển thị ảnh đó ở mọi nơi.",
+"Photo saved for this version.": "Đã lưu ảnh cho phiên bản này.",
+"There’s no picture on the clipboard. Copy one first: right-click it and choose Copy image.": "Không có ảnh trong bảng tạm. Hãy sao chép ảnh trước: nhấp chuột phải và chọn Sao chép hình ảnh."
 }

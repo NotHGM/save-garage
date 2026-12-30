@@ -12674,5 +12674,11 @@
 "Save Garage is still running an older engine. Close it and start it again to see each version and its top speed.": "ما زال Save Garage يعمل بمحرك أقدم. أغلقه وشغّله من جديد لرؤية كل نسخة وسرعتها القصوى.",
 "Click a value to change it. Nothing is written until you save your edits.": "انقر على قيمة لتغييرها. لا يُكتب شيء حتى تحفظ تعديلاتك.",
 "This car’s parts can’t be changed here.": "لا يمكن تغيير قطع هذه السيارة هنا.",
-"That picture couldn’t be used. Try a smaller JPG, PNG or WebP.": "تعذر استخدام هذه الصورة. جرّب ملف JPG أو PNG أو WebP أصغر."
+"That picture couldn’t be used. Try a smaller JPG, PNG or WebP.": "تعذر استخدام هذه الصورة. جرّب ملف JPG أو PNG أو WebP أصغر.",
+"Couldn’t read the clipboard. Allow it for this page, or save the picture and use Use my photo.": "تعذرت قراءة الحافظة. اسمح بذلك لهذه الصفحة، أو احفظ الصورة ثم اخترها كصورتك.",
+"Find photos on the web": "البحث عن صور على الويب",
+"Paste a picture": "لصق صورة",
+"Paste, drop or pick a picture on a version and Save Garage shows it everywhere.": "الصق صورة على أي إصدار أو أفلتها أو اخترها، وسيعرضها Save Garage في كل مكان.",
+"Photo saved for this version.": "تم حفظ الصورة لهذا الإصدار.",
+"There’s no picture on the clipboard. Copy one first: right-click it and choose Copy image.": "لا توجد صورة في الحافظة. انسخ واحدة أولاً: انقر عليها بزر الفأرة الأيمن واختر نسخ الصورة."
 }

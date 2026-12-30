@@ -258,3 +258,7 @@
 .m3d-photo img { width: 100%; border-radius: var(--sg-radius-md); display: block; }
 .m3d-photo figcaption { margin-top: .3rem; color: var(--sg-text-2); font-size: var(--sg-text-small); }
 @media (max-width: 1100px) { .gsh-hero { grid-template-columns: minmax(0, 1fr); } }
+.gsh-cols { display: flex; flex-wrap: wrap; gap: .2rem .7rem; color: var(--sg-text-2); font-size: var(--sg-text-label); }
+.gsh-t small.gsh-plate { color: var(--sg-text-3); font-family: var(--sg-font-mono); white-space: pre; }
+.gsh-ver .row { gap: .35rem; }
+.gsh-ver .btn { padding-inline: .5rem; }

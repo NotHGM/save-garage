@@ -12674,5 +12674,11 @@
 "Save Garage is still running an older engine. Close it and start it again to see each version and its top speed.": "Save Garage hâlâ eski bir motorla çalışıyor. Her sürümü ve azami hızını görmek için kapatıp yeniden başlat.",
 "Click a value to change it. Nothing is written until you save your edits.": "Değiştirmek için bir değere tıkla. Düzenlemelerini kaydedene kadar hiçbir şey yazılmaz.",
 "This car’s parts can’t be changed here.": "Bu aracın parçaları burada değiştirilemez.",
-"That picture couldn’t be used. Try a smaller JPG, PNG or WebP.": "Bu görsel kullanılamadı. Daha küçük bir JPG, PNG veya WebP dene."
+"That picture couldn’t be used. Try a smaller JPG, PNG or WebP.": "Bu görsel kullanılamadı. Daha küçük bir JPG, PNG veya WebP dene.",
+"Couldn’t read the clipboard. Allow it for this page, or save the picture and use Use my photo.": "Pano okunamadı. Bu sayfa için izin verin ya da resmi kaydedip kendi fotoğrafınızı seçin.",
+"Find photos on the web": "Web’de fotoğraf ara",
+"Paste a picture": "Resim yapıştır",
+"Paste, drop or pick a picture on a version and Save Garage shows it everywhere.": "Bir sürüme resim yapıştırın, sürükleyin veya seçin; Save Garage onu her yerde gösterir.",
+"Photo saved for this version.": "Bu sürümün fotoğrafı kaydedildi.",
+"There’s no picture on the clipboard. Copy one first: right-click it and choose Copy image.": "Panoda resim yok. Önce bir tane kopyalayın: sağ tıklayıp Resmi kopyala’yı seçin."
 }
