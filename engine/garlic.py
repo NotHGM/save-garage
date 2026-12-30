@@ -873,6 +873,9 @@ def _json_object(body):
         return False
 
 
+FREE_PPR_LIMITS = ('free_ppr_limit', 'free_ppr_network_limit')
+
+
 def limit_word(body):
     """1.70.0: what kind of limit a 429 names (and what a 400 calls invalid), for Show details: its answer's "code", else its "error", when that is a
     short word or phrase of letters only (commercial_quota, "Too many requests"), else None. Players at "the limit"
@@ -884,6 +887,9 @@ def limit_word(body):
         return None
     for k in ('code', 'error'):
         v = ans.get(k) if isinstance(ans, dict) else None
+        if k == 'error' and isinstance(v, str) and re.fullmatch(
+                r'Free PPR limit of [0-9]+ derivations per 12 hours reached\. Try again when earlier derivations expire\.', v):
+            return 'free_ppr_limit'
         if isinstance(v, str) and re.fullmatch(r"[A-Za-z][A-Za-z _,.'-]{2,79}", v.strip()):
             return v.strip()
     return None
@@ -1389,12 +1395,13 @@ class LimitStore:
     doesn't forget them and ask GarlicSaves again at once: on 30 Nov GarlicSaves asked for an hour (Retry-After 3600,
     issue #49), and a restart of Save Garage asked again straight away. Each is kept as the wall-clock time it ends:
       limited     a rate limit GarlicSaves announced (Garlic.limited_until)
+      freePpr     the same end time when the limit was for free PPR only
       queueBusy   the backup goes first after a long queue or an outage (Garlic.queue_busy_until)
       relayPause  the key relay asks GarlicSaves nothing after it was too busy twice in a row (OracleRelay.PAUSE)
     Read back, each is cut to at most MAX seconds from now (each one's own longest span), so a wrong clock, or one set
     back, can never keep Save Garage from GarlicSaves for longer than GarlicSaves itself could ask. Only times are kept:
     nothing about the user, the sign-in or a save. A file that can't be read or written is the same as none."""
-    MAX = {'limited': 3600, 'queueBusy': 600, 'relayPause': 30}     # relayPause: OracleRelay.PAUSE
+    MAX = {'limited': 3600, 'freePpr': 3600, 'queueBusy': 600, 'relayPause': 30}     # relayPause: OracleRelay.PAUSE
 
     def __init__(self, path, wall=time.time, mono=time.monotonic):
         self.path = Path(path)
@@ -1423,7 +1430,7 @@ class LimitStore:
                 out[k] = now_m + left
         return out
 
-    def put(self, name, until):
+    def put(self, name, until, *, free_ppr=False):
         """Keep that `name` is on until `until` (a time.monotonic() value), or forget it when that has passed. False
         when the file couldn't be written."""
         if name not in self.MAX:
@@ -1437,6 +1444,11 @@ class LimitStore:
                 kept[name] = round(now_w + min(left, self.MAX[name]), 1)
             else:
                 kept.pop(name, None)
+            if name == 'limited':
+                if free_ppr and name in kept:
+                    kept['freePpr'] = kept[name]
+                else:
+                    kept.pop('freePpr', None)
             try:
                 self.path.parent.mkdir(parents=True, exist_ok=True)
                 tmp = self.path.with_name(self.path.name + '.tmp')
@@ -1450,6 +1462,7 @@ class LimitStore:
 
 
 class Garlic:
+    free_ppr_wait = False
     SAVE_JOB_TIMEOUT = 20 * 60      # seconds to wait for an accepted decrypt, encrypt or resign job
     QUEUE_BACKOFF = 120             # seconds to prefer the backup after observing a backed-up save queue
     # seconds to prefer the backup after GarlicSaves gave no answer or a 5xx and the backup did the job
@@ -1603,7 +1616,10 @@ class Garlic:
         holds from before a restart (1.56.0)."""
         self.limits = store
         got = store.load()
-        self.limited_until = max(self.limited_until, got.get('limited', 0.0))
+        free_until = got.pop('freePpr', None)
+        if got.get('limited', 0.0) > self.limited_until:
+            self.limited_until = got['limited']
+            self.free_ppr_wait = free_until == self.limited_until
         with self._queue_lock:
             self.queue_busy_until = max(self.queue_busy_until, got.get('queueBusy', 0.0))
         return got
@@ -1613,7 +1629,7 @@ class Garlic:
         store = self.limits
         if store is not None:
             try:
-                store.put(name, until)
+                store.put(name, until, free_ppr=self.free_ppr_wait)
             except Exception:
                 pass
 
@@ -1624,18 +1640,23 @@ class Garlic:
         self.key = key or None
         self.install_id = install_id if (self.key and install_id and INSTALL_RE.fullmatch(install_id)) else None
 
-    def _note_limit(self, wait):
+    def _note_limit(self, wait, word=None):
         """Record that GarlicSaves answered 429: it is limiting this sign-in's requests until limited_until (its
         Retry-After `wait` in seconds, or RATE_WINDOW when it gave none), kept across a restart (LimitStore)."""
+        self.limit_word = word
+        self.free_ppr_wait = word in FREE_PPR_LIMITS
         self.limit_seen = time.monotonic()
         self.limited_until = self.limit_seen + (RATE_WINDOW if wait is None else wait)
         self._keep('limited', self.limited_until)
 
-    def forget_limit(self):
-        """Drop the rate limit GarlicSaves announced (1.70.0): the account has just got Priority, so what it was told
-        without it no longer says anything. If GarlicSaves still limits it, its next answer says so again."""
+    def forget_limit(self, *, free_only=False):
+        """A confirmed Priority account can leave a free PPR wait behind, even after signing in again."""
+        if free_only and not self.free_ppr_wait:
+            return
         if self.limited():
             self.limited_until = 0.0
+            self.free_ppr_wait = False
+            self.limit_word = self.limit_seen = None
             self._keep('limited', 0.0)
 
     @staticmethod
@@ -1747,8 +1768,7 @@ class Garlic:
         the key refused()) or BadRequest (400). Any other answer returns; a 2xx clears refused()."""
         if status == 429:
             wait = retry_after(headers.get('retry-after'))
-            self._note_limit(wait)
-            self.limit_word = limit_word(body)
+            self._note_limit(wait, limit_word(body))
             raise RateLimited(status, wait, self.limit_word)
         if status == 401 or status == 403 and _json_object(body):
             self.refused_key = self.key
