@@ -250,7 +250,7 @@ out.defaultIdentical = { start: await pixelsSame(false, 1280), edit: await pixel
   kb.announced = await pg.evaluate(() => document.getElementById('ap-status').textContent);
   const where = () => pg.evaluate(() => { const a = document.activeElement; return a.type === 'radio' ? a.name + ':' + a.value : a.id; });
   const order = [];
-  for (let i = 0; i < 5; i++) { await pg.keyboard.press('Tab'); order.push(await where()); }
+  for (let i = 0; i < 6; i++) { await pg.keyboard.press('Tab'); order.push(await where()); }
   kb.tabOrder = order;
   await pg.keyboard.press('Shift+Tab'); kb.shiftTab = await where();
   await pg.keyboard.press('Shift+Tab'); kb.shiftTab2 = await where();

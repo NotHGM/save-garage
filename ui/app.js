@@ -5833,6 +5833,9 @@
     for (const f of files) { delete S.drafts[f]; delete S.stuntSel[f]; delete S.stuntTick[f]; delete S.stuntKeys[f]; delete S.stuntPick[f]; delete S.preview[f]; }
   }
 
+  // whether a refused change can be taken out on its own by the card's button: one that doesn't fit the save any more, and
+  // a value the game doesn't take, once the engine says which part it is in (Discord, viper2005cdm: "won't let me get past it")
+  const canTakeOut = (code, part) => code === 'save_stale_item' || (/^save_(bad_value|out_of_range)$/.test(code || '') && !!part);
   // 1.71.0 (Discord, 5owr): the part of a save's draft the engine refused as stale (its name in savedit.py: 'ammo',
   // 'garage', 'completion.heistPrep') back to what is saved, the rest kept. False when that changes nothing
   function dropPart(s, part) {
@@ -36116,7 +36119,7 @@
             'To go on here, press Discard or change something else.']})});
     }
     // 1.71.0 (Discord, 5owr): the one change that doesn't fit, out by a press, and the others stay
-    if (code === 'save_stale_item' && (!err.slot || err.slot === s.file) && dirty(s)) {
+    if (canTakeOut(code, err.part) && (!err.slot || err.slot === s.file) && dirty(s)) {
       return problemCard({...err, log}, {compact: true, ctx: pbCtx('patch', err), fixHtml: `<button type="button" class="btn small primary" data-act="stale-drop" data-part="${esc(err.part || '')}">${ic('restore')}Take that change out</button>`});
     }
     const oe = oeErrHtml({...err, slot: err?.slot || s.file});

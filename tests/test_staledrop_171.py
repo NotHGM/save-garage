@@ -46,6 +46,16 @@ console.log(JSON.stringify([problemOf({code: 'save_stale_item', part: 'ammo'}), 
 
 
 @unittest.skipUnless(PC.shutil.which('node'), 'Node.js is not installed')
+class WhichCards(unittest.TestCase):
+    def test_a_value_the_game_does_not_take_has_the_button_too(self):
+        line = cut('  const canTakeOut = ', '\n')
+        out = PC.node(line + "\nconsole.log(JSON.stringify([['save_stale_item'], ['save_bad_value', 'stats'], ['save_out_of_range', 'ammo'],"
+                      " ['save_bad_value'], ['save_too_big', 'items'], [undefined, 'stats']].map(a => canTakeOut(...a))));")
+        self.assertEqual(out, [True, True, True, False, False, False])
+        self.assertIn('if (canTakeOut(code, err.part) && ', JS)
+
+
+@unittest.skipUnless(PC.shutil.which('node'), 'Node.js is not installed')
 class Drop(unittest.TestCase):
     """dropPart: one part of the draft back to what is saved, the rest as it was."""
     @classmethod
