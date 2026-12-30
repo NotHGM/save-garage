@@ -29,7 +29,10 @@ The whole app state, polled about once a second by the UI.
 
 ```jsonc
 {
-  "console": {"host": "192.168.1.20", "name": "PS5", "hostId": "AABBCCDDEEFF", "firmware": "14230000", "sameSubnet": true} | null,
+  "console": {"host": "192.168.1.20", "name": "PS5", "hostId": "AABBCCDDEEFF", "firmware": "14230000", "sameSubnet": true,
+              "netsApart": {"computer": "192.168.50", "ps5": "192.168.1"} | null},   // the PS5 is outside this computer's own network
+                                                      // (measured with the adapter's netmask); null when it isn't, or not known
+              // the whole "console" is null before one is chosen
   "paired": true,
   "pairingStatus": "paired",                          // "paired", "previous" (saved for an older firmware), or "unpaired"
   "rememberPairing": true,                            // false keeps pairings in a temp folder until exit (config.json)

@@ -13609,5 +13609,13 @@
 "With this on, they have their days from Chapter 3 back.": "Bu açıkken 3. Bölüm’deki günlük yaşamlarına dönerler.",
 "It only works with the Bayside Apartment open.": "Yalnızca Bayside Apartment açıkken çalışır.",
 "at the Bayside Apartment": "Bayside Apartment’ta",
-"Lucia and Jason can only live at the Bayside Apartment when it is open. Tick the Bayside Apartment under Open the other story homes too, or turn this off.": "Lucia ve Jason, Bayside Apartment’ta yalnızca orası açıkken yaşayabilir. Hikâyedeki diğer evler listesinden Bayside Apartment’ı işaretleyin veya bunu kapatın."
+"Lucia and Jason can only live at the Bayside Apartment when it is open. Tick the Bayside Apartment under Open the other story homes too, or turn this off.": "Lucia ve Jason, Bayside Apartment’ta yalnızca orası açıkken yaşayabilir. Hikâyedeki diğer evler listesinden Bayside Apartment’ı işaretleyin veya bunu kapatın.",
+"Your PS5 and this computer seem to be on two different networks": "PS5’iniz ve bu bilgisayar iki farklı ağda görünüyor",
+"Connect the PS5 and this computer to the same router: the same Wi-Fi name, or a cable to the same box.": "PS5’i ve bu bilgisayarı aynı yönlendiriciye bağlayın: aynı Wi-Fi adı ya da aynı cihaza giden bir kablo.",
+"Many homes have two: the box from the internet provider and a router of their own.": "Birçok evde iki tane vardır: internet sağlayıcısının cihazı ve kendi yönlendiricileri.",
+"If a VPN is on, turn it off on this computer.": "Açık bir VPN varsa bu bilgisayarda kapatın.",
+"Or connect both to your phone’s hotspot.": "Ya da ikisini de telefonunuzun hotspot’una bağlayın.",
+"Then find your PS5 again on the Connect step, because its address can change.": "Ardından Bağlan adımında PS5’inizi yeniden bulun, çünkü adresi değişebilir.",
+"This computer": "Bu bilgisayar",
+"This computer can reach the PS5, but the PS5 usually can’t reach this computer. Pairing and sending back often fail that way, even with the firewall off.": "Bu bilgisayar PS5’e ulaşabiliyor, ancak PS5 genellikle bu bilgisayara ulaşamıyor. Bu durumda güvenlik duvarı kapalı olsa bile eşleştirme ve geri gönderme çoğu zaman başarısız olur."
 }

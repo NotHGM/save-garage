@@ -428,6 +428,10 @@ h2.h3 { font-size: calc(var(--sg-display-scale) * var(--sg-text-h3)); }
 .callout.ipv6 { margin-top: var(--sg-space-3); }
 .callout.ipv6 div + div { margin-top: .3rem; }
 .callout.send-musts ul { margin: .45rem 0 0; padding-inline-start: 1.1rem; display: grid; gap: .4rem; }
+.callout.nets-apart p { margin: .35rem 0 0; }
+.callout.nets-apart ul { margin: .45rem 0 0; padding-inline-start: 1.1rem; display: grid; gap: .4rem; }
+.callout.nets-apart .path { display: block; }
+.nets-apart-ip b { margin-inline-end: var(--sg-space-3); font-variant-numeric: tabular-nums; }
 .load-guide > p { margin: 0; }
 .load-guide > .callout { margin: 0; }
 .callout .how { margin-block: .6rem; gap: var(--sg-space-2); }

@@ -13609,5 +13609,13 @@
 "With this on, they have their days from Chapter 3 back.": "Avec cette option, ils retrouvent leurs journées du chapitre 3.",
 "It only works with the Bayside Apartment open.": "Cela ne marche que si le Bayside Apartment est ouvert.",
 "at the Bayside Apartment": "au Bayside Apartment",
-"Lucia and Jason can only live at the Bayside Apartment when it is open. Tick the Bayside Apartment under Open the other story homes too, or turn this off.": "Lucia et Jason ne peuvent vivre au Bayside Apartment que s’il est ouvert. Coche le Bayside Apartment dans la liste des autres logements de l’histoire, ou désactive cette option."
+"Lucia and Jason can only live at the Bayside Apartment when it is open. Tick the Bayside Apartment under Open the other story homes too, or turn this off.": "Lucia et Jason ne peuvent vivre au Bayside Apartment que s’il est ouvert. Coche le Bayside Apartment dans la liste des autres logements de l’histoire, ou désactive cette option.",
+"Your PS5 and this computer seem to be on two different networks": "Ta PS5 et cet ordinateur semblent être sur deux réseaux différents",
+"Connect the PS5 and this computer to the same router: the same Wi-Fi name, or a cable to the same box.": "Connecte la PS5 et cet ordinateur au même routeur : le même nom de Wi-Fi, ou un câble vers le même boîtier.",
+"Many homes have two: the box from the internet provider and a router of their own.": "Beaucoup de foyers en ont deux : la box du fournisseur d’accès et leur propre routeur.",
+"If a VPN is on, turn it off on this computer.": "Si un VPN est actif, désactive-le sur cet ordinateur.",
+"Or connect both to your phone’s hotspot.": "Ou connecte les deux au partage de connexion de ton téléphone.",
+"Then find your PS5 again on the Connect step, because its address can change.": "Cherche ensuite à nouveau ta PS5 à l’étape Connecter, car son adresse peut changer.",
+"This computer": "Cet ordinateur",
+"This computer can reach the PS5, but the PS5 usually can’t reach this computer. Pairing and sending back often fail that way, even with the firewall off.": "Cet ordinateur peut joindre la PS5, mais en général la PS5 ne peut pas joindre cet ordinateur. Dans ce cas, l’appairage et le renvoi échouent souvent, même avec le pare-feu désactivé."
 }

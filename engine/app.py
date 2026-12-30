@@ -9745,14 +9745,64 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
 
 
 # ---------------- HTTP ----------------
+def _own_address(host):
+    """The address this computer reaches the console from."""
+    import socket
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as r:
+        r.connect((host, 1006))
+        return r.getsockname()[0]
+
+
 def same_subnet(host):
     """Whether this computer and the console share a /24. If not, downloads work but the console can't find the computer when sending back."""
-    import socket
     try:
-        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as r:
-            r.connect((host, 1006)); mine = r.getsockname()[0]
-        return mine.rsplit('.', 1)[0] == host.rsplit('.', 1)[0]
+        return _own_address(host).rsplit('.', 1)[0] == host.rsplit('.', 1)[0]
     except OSError:
+        return None
+
+
+def _own_mask(address):
+    """The netmask of this computer's adapter with that address, or None (interface_addresses()'s sources)."""
+    try:
+        if NETIFS:
+            import netifs
+            groups = netifs.addresses()
+        else:
+            import psutil
+            groups = psutil.net_if_addrs()
+    except (ImportError, OSError, AttributeError):
+        return None
+    return next((a.netmask for rows in groups.values() for a in rows if a.address == address and a.netmask), None)
+
+
+_NETS_SEEN = {}                                 # host -> (monotonic time, _nets_apart's answer), for the state polls
+
+
+def nets_apart(host, ttl=15.0):
+    """_nets_apart(host), kept ttl seconds."""
+    now, hit = time.monotonic(), _NETS_SEEN.get(host)
+    if not hit or now - hit[0] >= ttl:
+        hit = _NETS_SEEN[host] = (now, _nets_apart(host))
+    return hit[1]
+
+
+def _nets_apart(host):
+    """{'computer', 'ps5'}: the two networks ('192.168.50') when the console isn't on this computer's own one, else None.
+    1.71.0 (glaubus on Discord, 30 Dec 2026: the computer on 192.168.50.x behind a router of its own, the PS5 on
+    192.168.1.x): this computer reaches the PS5, and its search is answered, but the PS5 never gets a connection back
+    through that router, so pairing ends in NW-102254-4. The page names it (NETS_APART). Measured with the adapter's own
+    netmask, as one home network can be wider than a /24 (mesh routers use 192.168.4.0/22); None when that can't be read,
+    and with SAVEGARAGE_DT_ADVERTISE, which is for a computer the PS5 reaches at another address."""
+    if DT_ADVERTISE:
+        return None
+    try:
+        mine, ps5 = _own_address(host), ipaddress.IPv4Address(host)
+        mask = _own_mask(mine)
+        if not mask or not ps5.is_private or ps5 in ipaddress.ip_network('%s/%s' % (mine, mask), strict=False):
+            return None
+        a, b = mine.rsplit('.', 1)[0], str(ps5).rsplit('.', 1)[0]
+        return {'computer': a, 'ps5': b} if a != b else None
+    except (OSError, ValueError):
         return None
 
 
@@ -9886,6 +9936,7 @@ def public_state(polling=False):
         want_kept = not (STATE.get('localEdit') or (STATE['session'] and STATE.get('readyToUpload')))   # kept_send: below
         if s['console']:
             s['console']['sameSubnet'] = same_subnet(s['console']['host'])
+            s['console']['netsApart'] = nets_apart(s['console']['host'])          # 1.71.0
             rec = ipv4_remembered(STATE['console'])     # 1.57.0: this PS5 sends back over IPv4 (the automatic fallback)
             s['console']['sendIpv4'] = {'worked': bool(rec.get('worked'))} if rec else None
             # 1.57.0 (#286): this PS5 stalled on the link-local address and this computer has no global IPv6 for it

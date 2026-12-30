@@ -13609,5 +13609,13 @@
 "With this on, they have their days from Chapter 3 back.": "이 옵션을 켜면 두 사람이 챕터 3의 일상으로 돌아갑니다.",
 "It only works with the Bayside Apartment open.": "Bayside Apartment가 열려 있을 때만 작동합니다.",
 "at the Bayside Apartment": "Bayside Apartment",
-"Lucia and Jason can only live at the Bayside Apartment when it is open. Tick the Bayside Apartment under Open the other story homes too, or turn this off.": "Lucia와 Jason은 Bayside Apartment가 열려 있을 때만 그곳에서 살 수 있습니다. 다른 스토리 집 목록에서 Bayside Apartment를 선택하거나 이 옵션을 끄세요."
+"Lucia and Jason can only live at the Bayside Apartment when it is open. Tick the Bayside Apartment under Open the other story homes too, or turn this off.": "Lucia와 Jason은 Bayside Apartment가 열려 있을 때만 그곳에서 살 수 있습니다. 다른 스토리 집 목록에서 Bayside Apartment를 선택하거나 이 옵션을 끄세요.",
+"Your PS5 and this computer seem to be on two different networks": "PS5와 이 컴퓨터가 서로 다른 네트워크에 있는 것 같습니다",
+"Connect the PS5 and this computer to the same router: the same Wi-Fi name, or a cable to the same box.": "PS5와 이 컴퓨터를 같은 공유기에 연결하세요. 같은 Wi-Fi 이름을 쓰거나 같은 기기에 케이블로 연결하면 됩니다.",
+"Many homes have two: the box from the internet provider and a router of their own.": "집에 두 대가 있는 경우가 많습니다. 인터넷 회사의 기기와 직접 산 공유기입니다.",
+"If a VPN is on, turn it off on this computer.": "VPN이 켜져 있으면 이 컴퓨터에서 끄세요.",
+"Or connect both to your phone’s hotspot.": "또는 둘 다 휴대전화 핫스팟에 연결하세요.",
+"Then find your PS5 again on the Connect step, because its address can change.": "그런 다음 연결 단계에서 PS5를 다시 찾으세요. 주소가 바뀔 수 있습니다.",
+"This computer": "이 컴퓨터",
+"This computer can reach the PS5, but the PS5 usually can’t reach this computer. Pairing and sending back often fail that way, even with the firewall off.": "이 컴퓨터는 PS5에 연결할 수 있지만 PS5는 보통 이 컴퓨터에 연결할 수 없습니다. 이 상태에서는 방화벽을 꺼도 페어링과 되돌려 보내기가 자주 실패합니다."
 }

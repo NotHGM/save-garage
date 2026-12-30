@@ -13609,5 +13609,13 @@
 "With this on, they have their days from Chapter 3 back.": "オンにすると、2人はチャプター3の生活に戻ります。",
 "It only works with the Bayside Apartment open.": "Bayside Apartmentが開いているときだけ使えます。",
 "at the Bayside Apartment": "Bayside Apartment",
-"Lucia and Jason can only live at the Bayside Apartment when it is open. Tick the Bayside Apartment under Open the other story homes too, or turn this off.": "LuciaとJasonがBayside Apartmentで暮らせるのは、そこが開いているときだけです。ほかのストーリーの家の一覧でBayside Apartmentにチェックを入れるか、これをオフにしてください。"
+"Lucia and Jason can only live at the Bayside Apartment when it is open. Tick the Bayside Apartment under Open the other story homes too, or turn this off.": "LuciaとJasonがBayside Apartmentで暮らせるのは、そこが開いているときだけです。ほかのストーリーの家の一覧でBayside Apartmentにチェックを入れるか、これをオフにしてください。",
+"Your PS5 and this computer seem to be on two different networks": "PS5とこのコンピューターは別々のネットワークにつながっているようです",
+"Connect the PS5 and this computer to the same router: the same Wi-Fi name, or a cable to the same box.": "PS5とこのコンピューターを同じルーターにつないでください。同じWi-Fi名、または同じ機器へのケーブル接続です。",
+"Many homes have two: the box from the internet provider and a router of their own.": "家に2台あることも多いです。インターネット事業者の機器と、自分で買ったルーターです。",
+"If a VPN is on, turn it off on this computer.": "VPNがオンなら、このコンピューターでオフにしてください。",
+"Or connect both to your phone’s hotspot.": "または、両方をスマートフォンのテザリングにつないでください。",
+"Then find your PS5 again on the Connect step, because its address can change.": "そのあと、接続のステップでPS5をもう一度探してください。アドレスが変わることがあります。",
+"This computer": "このコンピューター",
+"This computer can reach the PS5, but the PS5 usually can’t reach this computer. Pairing and sending back often fail that way, even with the firewall off.": "このコンピューターからPS5には届きますが、PS5からこのコンピューターには通常届きません。この状態では、ファイアウォールをオフにしてもペアリングと送り返しがよく失敗します。"
 }

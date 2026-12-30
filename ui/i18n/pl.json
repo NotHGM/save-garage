@@ -13609,5 +13609,13 @@
 "With this on, they have their days from Chapter 3 back.": "Po włączeniu wracają do swoich dni z rozdziału 3.",
 "It only works with the Bayside Apartment open.": "Działa tylko wtedy, gdy Bayside Apartment jest otwarty.",
 "at the Bayside Apartment": "w Bayside Apartment",
-"Lucia and Jason can only live at the Bayside Apartment when it is open. Tick the Bayside Apartment under Open the other story homes too, or turn this off.": "Lucia i Jason mogą mieszkać w Bayside Apartment tylko wtedy, gdy jest otwarty. Zaznacz Bayside Apartment na liście pozostałych domów z fabuły albo wyłącz tę opcję."
+"Lucia and Jason can only live at the Bayside Apartment when it is open. Tick the Bayside Apartment under Open the other story homes too, or turn this off.": "Lucia i Jason mogą mieszkać w Bayside Apartment tylko wtedy, gdy jest otwarty. Zaznacz Bayside Apartment na liście pozostałych domów z fabuły albo wyłącz tę opcję.",
+"Your PS5 and this computer seem to be on two different networks": "Wygląda na to, że PS5 i ten komputer są w dwóch różnych sieciach",
+"Connect the PS5 and this computer to the same router: the same Wi-Fi name, or a cable to the same box.": "Podłącz PS5 i ten komputer do tego samego routera: ta sama nazwa Wi-Fi albo kabel do tego samego urządzenia.",
+"Many homes have two: the box from the internet provider and a router of their own.": "W wielu domach są dwa: urządzenie od dostawcy internetu i własny router.",
+"If a VPN is on, turn it off on this computer.": "Jeśli VPN jest włączony, wyłącz go na tym komputerze.",
+"Or connect both to your phone’s hotspot.": "Albo połącz oba z hotspotem w telefonie.",
+"Then find your PS5 again on the Connect step, because its address can change.": "Potem znajdź PS5 ponownie w kroku Połącz, bo jej adres może się zmienić.",
+"This computer": "Ten komputer",
+"This computer can reach the PS5, but the PS5 usually can’t reach this computer. Pairing and sending back often fail that way, even with the firewall off.": "Ten komputer może połączyć się z PS5, ale PS5 zwykle nie może połączyć się z tym komputerem. Parowanie i odsyłanie często się wtedy nie udają, nawet przy wyłączonej zaporze."
 }

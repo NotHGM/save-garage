@@ -983,6 +983,17 @@
     `${PS5_TRANSFER}. If the PS5 shows CE-112025-1 or CE-112069-9, or says it can’t transfer data before Save Garage shows Paired, go back and open Data Transfer again.`];
   const PAIR_NETWORK = ['Connect the PS5 and this computer to the same router, with no VPN on this computer.',
     'Not guest, school, college or hotel Wi-Fi: those keep devices apart. On Wi-Fi, join the same network name on both, as some routers keep their 2.4 GHz and 5 GHz networks apart, and so can an extender. Quick test: connect both to your phone’s hotspot and try there.'];
+  // 1.71.0 (glaubus on Discord: a computer behind a router of its own, the PS5 on the provider's box): the state's
+  // console.netsApart. Save Garage finds the PS5 and downloads from it, but the PS5 never gets through to this computer
+  const NETS_APART = {title: 'Your PS5 and this computer seem to be on two different networks',
+    why: 'This computer can reach the PS5, but the PS5 usually can’t reach this computer. Pairing and sending back often fail that way, even with the firewall off.',
+    steps: [['Connect the PS5 and this computer to the same router: the same Wi-Fi name, or a cable to the same box.', 'Many homes have two: the box from the internet provider and a router of their own.'],
+      'If a VPN is on, turn it off on this computer.', 'Or connect both to your phone’s hotspot.', 'Then find your PS5 again on the Connect step, because its address can change.']};
+  const netsApart = st => { const n = st?.console?.netsApart;
+    return !n || st.paired ? '' : `<div class="callout warn nets-apart" role="note" data-whole><strong>${esc(NETS_APART.title)}</strong>
+      <p class="nets-apart-ip"><span>${esc('This computer')}</span> <b data-no-i18n>${esc(n.computer)}.x</b> <span>PS5</span> <b data-no-i18n>${esc(n.ps5)}.x</b></p>
+      <p>${esc(NETS_APART.why)}</p>
+      <ul>${NETS_APART.steps.map(x => `<li>${Array.isArray(x) ? `${esc(x[0])}<span class="path">${esc(x[1])}</span>` : esc(x)}</li>`).join('')}</ul></div>`; };
   // 1.60.0 (Discord, signin_bad_answer with HTTP 303 on 1.59.5): a redirect answered for GarlicSaves (garlic.Redirected),
   // from a captive portal, a VPN or proxy, a security suite's web protection or a DNS filter. Save Garage never follows it
   const PB_REDIRECT_STEPS = ['On Wi-Fi with a login page, such as at a hotel, school or café, open a web browser first and log in.',
@@ -1711,10 +1722,13 @@
       else if (/never connected to this computer/.test(e.detail || '')) p.why = 'The PS5 found Save Garage and asked where to connect, but its connection never reached this computer. This computer’s firewall, or a network that keeps devices apart (guest Wi-Fi, a VPN), usually blocks it.';
       else if (/the PS5's search reached this computer/.test(e.detail || '')) p.why = 'The PS5 found Save Garage, but its connection didn’t get through. A firewall on this computer, or a security suite, is the most common cause.';
     }
+    // 1.71.0: two networks: no firewall step helps, so the card is about them alone
+    if (raw === 'pair_failed' && ctx.netsApart) { p.title = NETS_APART.title; p.why = NETS_APART.why; p.steps = [...NETS_APART.steps]; p.fix = {go: {view: 'connect'}, label: 'Go to Connect'}; }
+    if (raw === 'upload_no_ps5' && ctx.netsApart) p.steps.unshift(NETS_APART.steps[0]);
     // Windows: pairing nearly always fails at the firewall
-    if (raw === 'pair_failed' && ctx.os === 'win') p.fix2 = {act: 'fw-allow', label: 'Allow Save Garage through Windows Firewall'};
+    if (raw === 'pair_failed' && !ctx.netsApart && ctx.os === 'win') p.fix2 = {act: 'fw-allow', label: 'Allow Save Garage through Windows Firewall'};
     // #333: no search from the PS5 ever arrived, on Windows with reaching out off: reach out first, one click
-    if (raw === 'pair_failed' && reachOffer(ctx) && /no search from the PS5 reached this computer/.test(e.detail || '')) {
+    if (raw === 'pair_failed' && !ctx.netsApart && reachOffer(ctx) && /no search from the PS5 reached this computer/.test(e.detail || '')) {
       p.steps.unshift(REACH_STEP_PAIR);
       p.fix = {act: 'reach-out-pair', label: REACH_PAIR};
     }
@@ -3024,7 +3038,7 @@
     }
     const job = st.job || {};
     const s = slotOf(S.slot);
-    const key = view === 'help' || view === 'discord' || view === 'safety' ? view : [view, view === 'credits' ? flowView(st) : '', st.console?.host, st.paired, st.pairingStatus, st.rememberPairing, st.hasSession, S.sig, st.readyToUpload,   // Help and Join Discord never change (Help's open answers stay open)
+    const key = view === 'help' || view === 'discord' || view === 'safety' ? view : [view, view === 'credits' ? flowView(st) : '', st.console?.host, st.console?.netsApart ? 1 : 0, st.paired, st.pairingStatus, st.rememberPairing, st.hasSession, S.sig, st.readyToUpload,   // Help and Join Discord never change (Help's open answers stay open)
       view === 'edit' ? [S.slot, S.tab, job.kind === 'recover' && job.status === 'done', st.reuseSummary?.localGroup && st.reuseSummary.sourceDate, S.detail[S.slot] ? 1 : 0, S.stats[S.slot] ? 1 : 0, S.items[S.slot] ? 1 : 0, S.catalog ? 1 : 0, S.garage[S.slot] ? 1 : 0, s?.modified, JSON.stringify(s?.applied || null), s?.decrypt || '', s?.decryptError?.code || '', s?.decryptStale ? 1 : 0,
         (st.slots || []).map(x => x.decrypt || '').join('')].join(',') : '',
       view === 'connect' ? [S.searching, JSON.stringify(S.consoles)].join(',') : '',
@@ -4644,7 +4658,7 @@
       <div class="stack st3-body">
         ${pcFoundCard()}${xboxWinNote()}
         ${returnFile ? returnNote() : ''}
-        ${savesSafe(S.state)}
+        ${savesSafe(S.state)}${netsApart(S.state)}
         ${st3Ready(['The PS5 is on and shows its home screen.', 'The PS5 and this computer use the same internet at home (the same router or Wi-Fi).'])}
         <div class="find st3-go">
           <button class="btn ${found ? '' : 'primary'}" data-act="discover" ${S.searching ? 'disabled aria-busy="true"' : ''}>${ic(S.searching ? 'spinner' : 'search')}${S.searching ? 'Searching…' : 'Find my PS5'}</button>
@@ -5021,7 +5035,7 @@
         ${stepGuide('pair')}</section>
       <div class="stack st3-body">
         ${returnFile && (!S.state.hasSession || !S.state.paired) ? returnNote() : ''}
-        ${signinFirst('pair')}
+        ${signinFirst('pair')}${netsApart(st)}
         ${st.paired && !prev && !running() ? `<div class="callout info pair-done"><strong>${esc('This PS5 is paired already.')}</strong> <span>${esc('Pairing doesn’t fetch your saves. To get the newest ones, save in the game, go to Download and press Download save. Pair again only if a step asks for it.')}</span>
           <div class="row"><button class="btn small primary" type="button" data-act="go" data-view="download">${ic('download', 1)}${esc('Go to Download')}</button></div></div>` : ''}
         ${prev ? '<div class="callout">This PS5 was paired on an earlier system software version. Pair it again for the new version.</div>' : ''}
@@ -36202,7 +36216,7 @@
   // a job's error, or one a request ended with (S.localError), as a problem card in the step's job box. The keys make the
   // card come into view and take focus once, when it first appears, not on every redraw.
   const pbCtx = (kind, e) => ({kind, os: IS_WIN ? 'win' : IS_MAC ? 'mac' : IS_LINUX ? 'linux' : '', firmware: fw(S.state?.console?.firmware || ''), perm: /PermissionError/.test(e?.detail || ''),
-    reachOut: S.state?.reachOut || null, ipv6Path: !!S.state?.console?.ipv6Path, ipv4: !!S.ipv4 || (!!S.state?.console?.sendIpv4 && !S.globalIpv6), oldMac: S.state?.oldMacPorts === true});
+    reachOut: S.state?.reachOut || null, netsApart: !!S.state?.console?.netsApart, ipv6Path: !!S.state?.console?.ipv6Path, ipv4: !!S.ipv4 || (!!S.state?.console?.sendIpv4 && !S.globalIpv6), oldMac: S.state?.oldMacPorts === true});
   function jobProblem(e, kind, key) {
     const oe = oeErrHtml(e);                       // an outfit the Outfit editor refused: which one, and the way to it
     return `<div class="job err pb-job" data-pb-key="${esc(key)}">${problemCard(e, {ctx: pbCtx(kind, e), whyHtml: oe, fixHtml: oe ? oeFixButton(e) : ''})}</div>`;

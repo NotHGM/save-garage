@@ -13612,5 +13612,13 @@
 "With this on, they have their days from Chapter 3 back.": "开启后，他们会恢复第 3 章的日常作息。",
 "It only works with the Bayside Apartment open.": "只有 Bayside Apartment 已开放时才有效。",
 "at the Bayside Apartment": "Bayside Apartment",
-"Lucia and Jason can only live at the Bayside Apartment when it is open. Tick the Bayside Apartment under Open the other story homes too, or turn this off.": "只有 Bayside Apartment 开放时，Lucia 和 Jason 才能住在那里。请在其他剧情住所列表中勾选 Bayside Apartment，或关闭此选项。"
+"Lucia and Jason can only live at the Bayside Apartment when it is open. Tick the Bayside Apartment under Open the other story homes too, or turn this off.": "只有 Bayside Apartment 开放时，Lucia 和 Jason 才能住在那里。请在其他剧情住所列表中勾选 Bayside Apartment，或关闭此选项。",
+"Your PS5 and this computer seem to be on two different networks": "你的 PS5 和这台电脑似乎在两个不同的网络中",
+"Connect the PS5 and this computer to the same router: the same Wi-Fi name, or a cable to the same box.": "把 PS5 和这台电脑连接到同一个路由器：使用相同的 Wi-Fi 名称，或用网线接到同一台设备。",
+"Many homes have two: the box from the internet provider and a router of their own.": "很多家庭有两个：网络运营商的设备和自己的路由器。",
+"If a VPN is on, turn it off on this computer.": "如果开着 VPN，请在这台电脑上关闭它。",
+"Or connect both to your phone’s hotspot.": "或者把两者都连接到手机热点。",
+"Then find your PS5 again on the Connect step, because its address can change.": "然后在“连接”步骤中重新查找 PS5，因为它的地址可能会变。",
+"This computer": "这台电脑",
+"This computer can reach the PS5, but the PS5 usually can’t reach this computer. Pairing and sending back often fail that way, even with the firewall off.": "这台电脑能连到 PS5，但 PS5 通常连不到这台电脑。这种情况下，即使关闭防火墙，配对和发回也经常失败。"
 }

@@ -13609,5 +13609,13 @@
 "With this on, they have their days from Chapter 3 back.": "Khi bật, họ trở lại nếp sinh hoạt hằng ngày của Chương 3.",
 "It only works with the Bayside Apartment open.": "Chỉ hoạt động khi Bayside Apartment đang mở.",
 "at the Bayside Apartment": "ở Bayside Apartment",
-"Lucia and Jason can only live at the Bayside Apartment when it is open. Tick the Bayside Apartment under Open the other story homes too, or turn this off.": "Lucia và Jason chỉ có thể sống ở Bayside Apartment khi nơi này đang mở. Hãy đánh dấu Bayside Apartment trong danh sách các ngôi nhà khác của cốt truyện, hoặc tắt mục này."
+"Lucia and Jason can only live at the Bayside Apartment when it is open. Tick the Bayside Apartment under Open the other story homes too, or turn this off.": "Lucia và Jason chỉ có thể sống ở Bayside Apartment khi nơi này đang mở. Hãy đánh dấu Bayside Apartment trong danh sách các ngôi nhà khác của cốt truyện, hoặc tắt mục này.",
+"Your PS5 and this computer seem to be on two different networks": "Có vẻ PS5 và máy tính này đang ở hai mạng khác nhau",
+"Connect the PS5 and this computer to the same router: the same Wi-Fi name, or a cable to the same box.": "Hãy kết nối PS5 và máy tính này với cùng một bộ định tuyến: cùng tên Wi-Fi, hoặc cắm cáp vào cùng một thiết bị.",
+"Many homes have two: the box from the internet provider and a router of their own.": "Nhiều nhà có hai cái: thiết bị của nhà mạng và một bộ định tuyến riêng.",
+"If a VPN is on, turn it off on this computer.": "Nếu đang bật VPN, hãy tắt nó trên máy tính này.",
+"Or connect both to your phone’s hotspot.": "Hoặc kết nối cả hai với điểm phát sóng của điện thoại.",
+"Then find your PS5 again on the Connect step, because its address can change.": "Sau đó tìm lại PS5 ở bước Kết nối, vì địa chỉ của nó có thể thay đổi.",
+"This computer": "Máy tính này",
+"This computer can reach the PS5, but the PS5 usually can’t reach this computer. Pairing and sending back often fail that way, even with the firewall off.": "Máy tính này kết nối được tới PS5, nhưng PS5 thường không kết nối được tới máy tính này. Như vậy, ghép nối và gửi trả hay thất bại, kể cả khi đã tắt tường lửa."
 }
