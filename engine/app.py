@@ -3067,6 +3067,8 @@ def keep_signin(got):
         ACCOUNT['signin'] = {'key': got['worker_key'], 'installation': got['installation_id'], 'username': got['username'],
                              'kept': kept_priority(kept)}
         G.set_signin(DEV_KEY or got['worker_key'], None if DEV_KEY else got['installation_id'])
+        if prio is True and not DEV_KEY:
+            G.forget_limit(free_only=True)
         ACCOUNT_INFO.update(info={'username': got['username'], 'priority': prio} if isinstance(prio, bool) else None,
                             ok=False, check=('GarlicSaves sign-in: its answer says %s' % ACCOUNT_SAYS[prio])
                             if isinstance(prio, bool) else None)
@@ -3233,12 +3235,15 @@ def account_check(force=True, waiting=False):
                 ACCOUNT_INFO['info'] = info     # its name, with nothing said of Priority
             ACCOUNT_INFO.update(ok=said, at=time.monotonic(), check=line)
         try:
-            if said and info['priority'] and before is False:
-                G.forget_limit()                # 1.70.0: the limit was the free account's; nothing went out until it ended
             if line:
                 log(line)                       # Show details: what GarlicSaves answered, never a value (GitHub #342)
             with LOCK:                          # 1.59.3 (GitHub #348): kept with the sign-in, while it is still this one
                 if ACCOUNT_INFO['run'] == run and G.key == key:
+                    if said and info['priority']:
+                        if before is False:
+                            G.forget_limit()            # 1.70.0: Priority bought since the last check
+                        else:
+                            G.forget_limit(free_only=True)  # a fresh sign-in can lose the earlier free status
                     if said:
                         remember_priority(info['priority'], info.get('until'))   # a fresh answer replaces what was kept
                     elif info is not None and info.get('username') and (a.get('username') or '') not in ('', info['username']):

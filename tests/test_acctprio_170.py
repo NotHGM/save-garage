@@ -5,6 +5,7 @@ account without Priority was asked about every six hours, so a month that had ju
 import json
 import shutil
 import sys
+import tempfile
 import threading
 import time
 import unittest
@@ -14,6 +15,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'engine'))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import garlic                                                                       # noqa: E402
 import app                                                                          # noqa: E402
 import nodescript                                                                   # noqa: E402
 
@@ -76,7 +78,6 @@ class JobStart(unittest.TestCase):
 
     def answer(self, before, now):
         """The rate limit left (seconds) after an account check that says `now`, with `before` known until then."""
-        import garlic
         g = garlic.Garlic.__new__(garlic.Garlic)
         g.key, g.limits, g.limited_until, g.refused_key = 'k', None, time.monotonic() + 3000, None
         g.account = lambda report=None: {'username': 'pow', 'priority': now, 'until': None}
@@ -98,8 +99,6 @@ class JobStart(unittest.TestCase):
             self.assertGreater(self.answer(before, now), 2900, (before, now))
 
     def test_the_kept_limit_goes_too(self):
-        import garlic
-        import tempfile
         with tempfile.TemporaryDirectory() as d:
             store = garlic.LimitStore(Path(d) / 'garlic-limits.json')
             g = garlic.Garlic.__new__(garlic.Garlic)
@@ -108,6 +107,57 @@ class JobStart(unittest.TestCase):
             self.assertIn('limited', store.load())
             g.forget_limit()
             self.assertEqual((g.limited(), store.load()), (False, {}))
+
+
+class FreePprWait(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.store = garlic.LimitStore(Path(folder.name) / 'garlic-limits.json')
+        self.g = garlic.Garlic('https://garlic.invalid', 'k' * 32, '')
+        self.g.keep_limits(self.store)
+
+    def limit(self, body):
+        with self.assertRaises(garlic.RateLimited):
+            self.g._refusal(429, {'retry-after': '1800'}, json.dumps(body).encode())
+
+    def sign_in(self, priority, *, restart=False, initial=None):
+        if restart:
+            self.g = garlic.Garlic('https://garlic.invalid', proxy='')
+            self.g.keep_limits(self.store)
+        with patch.object(app, 'G', self.g), patch.object(app, 'DEV_KEY', None), \
+                patch.object(app, 'save_config'), patch.object(app, 'remember_priority'), \
+                patch.dict(app.ACCOUNT, {'signin': None}), \
+                patch.dict(app.ACCOUNT_INFO, {'run': 1, 'info': None, 'at': None, 'busy': False, 'ok': False}):
+            app.keep_signin({'worker_key': 'n' * 32, 'installation_id': '', 'username': '', 'priority': initial})
+            self.g.account = lambda report=None: {'priority': priority}
+            with patch.object(app.threading, 'Thread') as thread:
+                app.account_check()
+                thread.call_args.kwargs['target']()
+            return self.g.limited()
+
+    def test_priority_after_signing_in_again_drops_a_free_ppr_wait(self):
+        self.limit({'error': 'Free PPR limit of 15 derivations per 12 hours reached. Try again when earlier derivations expire.'})
+        self.assertFalse(self.sign_in(True))
+        self.assertNotIn('limited', self.store.load())
+
+    def test_network_limit_stays_until_priority_is_confirmed_even_after_restart(self):
+        self.limit({'code': 'free_ppr_network_limit'})
+        self.assertTrue(self.sign_in(None, restart=True))
+        self.assertTrue(self.sign_in(False))
+        self.assertFalse(self.sign_in(True, restart=True))
+        self.assertNotIn('limited', self.store.load())
+
+    def test_sign_in_itself_can_confirm_priority(self):
+        self.limit({'code': 'free_ppr_network_limit'})
+        self.assertFalse(self.sign_in(None, initial=True))
+        self.assertNotIn('limited', self.store.load())
+
+    def test_a_later_general_limit_stays_on_for_priority(self):
+        self.limit({'code': 'free_ppr_network_limit'})
+        self.limit({'code': 'commercial_quota'})
+        self.assertTrue(self.sign_in(True, restart=True))
+        self.assertIn('limited', self.store.load())
 
 
 @unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')
