@@ -13566,5 +13566,7 @@
 "With a military tracker": "С военным трекером",
 "On a PS5, a placed Valkyrie and a placed Cargobob brought five stars as soon as the engine ran.": "На PS5 размещённые Valkyrie и Cargobob дали пять звёзд, как только завёлся двигатель.",
 "The tracker can’t be taken out of a placed vehicle.": "Из размещённого транспорта трекер убрать нельзя.",
-"To use one in peace, keep it in a garage and choose Remove tracker there.": "Чтобы спокойно пользоваться таким транспортом, держите его в гараже и выберите там «Снять трекер»."
+"To use one in peace, keep it in a garage and choose Remove tracker there.": "Чтобы спокойно пользоваться таким транспортом, держите его в гараже и выберите там «Снять трекер».",
+"What you changed under {0} didn’t read back the way it was written, so Save Garage saved nothing.": "То, что вы изменили в разделе {0}, прочиталось не так, как было записано, поэтому Save Garage ничего не сохранил.",
+"Take out what you changed under {0}, then make fewer changes there at a time.": "Уберите то, что изменили в разделе {0}, а затем вносите там меньше изменений за раз."
 }

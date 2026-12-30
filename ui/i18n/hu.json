@@ -13566,5 +13566,7 @@
 "With a military tracker": "Katonai nyomkövetővel",
 "On a PS5, a placed Valkyrie and a placed Cargobob brought five stars as soon as the engine ran.": "PS5-ön egy lerakott Valkyrie és egy lerakott Cargobob is öt csillagot hozott, amint beindult a motor.",
 "The tracker can’t be taken out of a placed vehicle.": "A nyomkövető nem vehető ki egy lerakott járműből.",
-"To use one in peace, keep it in a garage and choose Remove tracker there.": "Ha nyugodtan használnád, tartsd garázsban, és válaszd ott ezt: „Nyomkövető eltávolítása”."
+"To use one in peace, keep it in a garage and choose Remove tracker there.": "Ha nyugodtan használnád, tartsd garázsban, és válaszd ott ezt: „Nyomkövető eltávolítása”.",
+"What you changed under {0} didn’t read back the way it was written, so Save Garage saved nothing.": "Amit itt módosítottál: {0}, azt nem úgy lehetett visszaolvasni, ahogy be lett írva, ezért a Save Garage semmit sem mentett.",
+"Take out what you changed under {0}, then make fewer changes there at a time.": "Vedd ki, amit itt módosítottál: {0}, majd egyszerre kevesebb módosítást végezz ott."
 }

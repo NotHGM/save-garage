@@ -13566,5 +13566,7 @@
 "With a military tracker": "Mit Militär-Tracker",
 "On a PS5, a placed Valkyrie and a placed Cargobob brought five stars as soon as the engine ran.": "Auf einer PS5 brachten eine platzierte Valkyrie und ein platzierter Cargobob fünf Sterne, sobald der Motor lief.",
 "The tracker can’t be taken out of a placed vehicle.": "Aus einem platzierten Fahrzeug lässt sich der Tracker nicht entfernen.",
-"To use one in peace, keep it in a garage and choose Remove tracker there.": "Willst du so eins in Ruhe nutzen, stell es in eine Garage und wähle dort „Tracker entfernen“."
+"To use one in peace, keep it in a garage and choose Remove tracker there.": "Willst du so eins in Ruhe nutzen, stell es in eine Garage und wähle dort „Tracker entfernen“.",
+"What you changed under {0} didn’t read back the way it was written, so Save Garage saved nothing.": "Was du unter {0} geändert hast, ließ sich nicht so zurücklesen, wie es geschrieben wurde. Save Garage hat deshalb nichts gespeichert.",
+"Take out what you changed under {0}, then make fewer changes there at a time.": "Nimm heraus, was du unter {0} geändert hast, und ändere dort dann weniger auf einmal."
 }

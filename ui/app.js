@@ -1643,6 +1643,13 @@
       p.why = `What you changed under ${at} doesn’t fit this save any more. That happens when the save was replaced or changed after you picked it.`;
       p.steps = [PB_SAFE, `Take out what you changed under ${at}, then make that change again.`, 'Save again.'];
     }
+    // 1.71.0 (Discord, collfr, kjgethim, synixies and others): the read-back stopped the save, and "Change or undo the edit"
+    // never said which of their edits it was
+    if (raw === 'save_verify_failed' && e.part) {
+      const at = badPartName(e.part);
+      p.why = `What you changed under ${at} didn’t read back the way it was written, so Save Garage saved nothing.`;
+      p.steps = [PB_SAFE, `Take out what you changed under ${at}, then make fewer changes there at a time.`, 'Save again.'];
+    }
     if (raw === 'send_permission') sendPermCard(p, e.refused, ctx.os, ctx.oldMac);
     // a pairing a Mac older than 10.14 refused its ports (#374): administrator rights, not the Linux steps
     if (code === 'permission' && ctx.os === 'mac' && ctx.oldMac === true) {
@@ -5937,7 +5944,7 @@
 
   // whether a refused change can be taken out on its own by the card's button: one that doesn't fit the save any more, and
   // a value the game doesn't take, once the engine says which part it is in (Discord, viper2005cdm: "won't let me get past it")
-  const canTakeOut = (code, part) => code === 'save_stale_item' || (/^save_(bad_value|out_of_range)$/.test(code || '') && !!part);
+  const canTakeOut = (code, part) => code === 'save_stale_item' || (/^save_(bad_value|out_of_range|verify_failed)$/.test(code || '') && !!part);
   // 1.71.0 (Discord, 5owr): the part of a save's draft the engine refused as stale (its name in savedit.py: 'ammo',
   // 'garage', 'completion.heistPrep') back to what is saved, the rest kept. False when that changes nothing
   function dropPart(s, part) {

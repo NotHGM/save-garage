@@ -13566,5 +13566,7 @@
 "With a military tracker": "Askeri izleyicili",
 "On a PS5, a placed Valkyrie and a placed Cargobob brought five stars as soon as the engine ran.": "Bir PS5’te yerleştirilen Valkyrie ve Cargobob, motor çalışır çalışmaz beş yıldız getirdi.",
 "The tracker can’t be taken out of a placed vehicle.": "Yerleştirilen bir araçtan izleyici çıkarılamaz.",
-"To use one in peace, keep it in a garage and choose Remove tracker there.": "Birini rahatça kullanmak için onu garajda tutun ve orada “İzleyiciyi kaldır” seçeneğini seçin."
+"To use one in peace, keep it in a garage and choose Remove tracker there.": "Birini rahatça kullanmak için onu garajda tutun ve orada “İzleyiciyi kaldır” seçeneğini seçin.",
+"What you changed under {0} didn’t read back the way it was written, so Save Garage saved nothing.": "{0} bölümünde değiştirdikleriniz yazıldığı gibi geri okunmadı, bu yüzden Save Garage hiçbir şey kaydetmedi.",
+"Take out what you changed under {0}, then make fewer changes there at a time.": "{0} bölümünde değiştirdiklerinizi çıkarın, sonra orada bir seferde daha az değişiklik yapın."
 }

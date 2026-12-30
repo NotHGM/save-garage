@@ -13566,5 +13566,7 @@
 "With a military tracker": "Có thiết bị theo dõi quân sự",
 "On a PS5, a placed Valkyrie and a placed Cargobob brought five stars as soon as the engine ran.": "Trên PS5, chiếc Valkyrie và Cargobob được đặt ra đã kéo theo năm sao ngay khi động cơ nổ.",
 "The tracker can’t be taken out of a placed vehicle.": "Không thể gỡ thiết bị theo dõi khỏi phương tiện đã đặt.",
-"To use one in peace, keep it in a garage and choose Remove tracker there.": "Để dùng yên ổn, hãy giữ nó trong nhà để xe và chọn “Xóa trình theo dõi” ở đó."
+"To use one in peace, keep it in a garage and choose Remove tracker there.": "Để dùng yên ổn, hãy giữ nó trong nhà để xe và chọn “Xóa trình theo dõi” ở đó.",
+"What you changed under {0} didn’t read back the way it was written, so Save Garage saved nothing.": "Những gì bạn đổi trong {0} không đọc lại đúng như đã ghi, nên Save Garage không lưu gì cả.",
+"Take out what you changed under {0}, then make fewer changes there at a time.": "Bỏ những gì bạn đã đổi trong {0}, rồi mỗi lần thay đổi ít hơn ở đó."
 }

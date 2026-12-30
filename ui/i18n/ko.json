@@ -13566,5 +13566,7 @@
 "With a military tracker": "군용 추적기 장착",
 "On a PS5, a placed Valkyrie and a placed Cargobob brought five stars as soon as the engine ran.": "PS5에서 배치한 Valkyrie와 Cargobob은 엔진이 켜지자마자 별 다섯 개가 붙었습니다.",
 "The tracker can’t be taken out of a placed vehicle.": "배치한 탈것에서는 추적기를 뺄 수 없습니다.",
-"To use one in peace, keep it in a garage and choose Remove tracker there.": "편하게 쓰려면 차고에 두고 거기서 “추적기 빼기”를 선택하세요."
+"To use one in peace, keep it in a garage and choose Remove tracker there.": "편하게 쓰려면 차고에 두고 거기서 “추적기 빼기”를 선택하세요.",
+"What you changed under {0} didn’t read back the way it was written, so Save Garage saved nothing.": "{0}에서 바꾼 내용이 기록한 대로 다시 읽히지 않아 Save Garage가 아무것도 저장하지 않았습니다.",
+"Take out what you changed under {0}, then make fewer changes there at a time.": "{0}에서 바꾼 내용을 빼고, 거기서는 한 번에 더 적게 바꾸세요."
 }

@@ -13566,5 +13566,7 @@
 "With a military tracker": "軍用トラッカー付き",
 "On a PS5, a placed Valkyrie and a placed Cargobob brought five stars as soon as the engine ran.": "PS5では、配置したValkyrieとCargobobのエンジンがかかるとすぐに手配度が星5つになりました。",
 "The tracker can’t be taken out of a placed vehicle.": "配置した乗り物からトラッカーを外すことはできません。",
-"To use one in peace, keep it in a garage and choose Remove tracker there.": "落ち着いて使いたい場合は、ガレージに置いて、そこで「トラッカーを外す」を選んでください。"
+"To use one in peace, keep it in a garage and choose Remove tracker there.": "落ち着いて使いたい場合は、ガレージに置いて、そこで「トラッカーを外す」を選んでください。",
+"What you changed under {0} didn’t read back the way it was written, so Save Garage saved nothing.": "{0} で変更した内容が書き込んだとおりに読み戻せなかったため、Save Garage は何も保存しませんでした。",
+"Take out what you changed under {0}, then make fewer changes there at a time.": "{0} で変更した内容を取り消し、そこでは一度に行う変更を減らしてください。"
 }

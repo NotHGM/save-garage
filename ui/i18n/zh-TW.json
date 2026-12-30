@@ -13566,5 +13566,7 @@
 "With a military tracker": "帶有軍用追蹤器",
 "On a PS5, a placed Valkyrie and a placed Cargobob brought five stars as soon as the engine ran.": "在 PS5 上，放置的 Valkyrie 和 Cargobob 一發動引擎就引來五星通緝。",
 "The tracker can’t be taken out of a placed vehicle.": "放置的載具無法取下追蹤器。",
-"To use one in peace, keep it in a garage and choose Remove tracker there.": "想安心使用，請把它放在車庫裡，並在那裡選擇「取下追蹤器」。"
+"To use one in peace, keep it in a garage and choose Remove tracker there.": "想安心使用，請把它放在車庫裡，並在那裡選擇「取下追蹤器」。",
+"What you changed under {0} didn’t read back the way it was written, so Save Garage saved nothing.": "你在 {0} 中更改的內容讀回後與寫入時不一致，因此 Save Garage 什麼也沒有儲存。",
+"Take out what you changed under {0}, then make fewer changes there at a time.": "撤掉你在 {0} 中更改的內容，然後每次在那裡少改一些。"
 }

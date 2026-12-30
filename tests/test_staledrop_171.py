@@ -25,33 +25,44 @@ class Card(unittest.TestCase):
         names = cut('  const BAD_PART = {', '  function badRequestMessage')
         cls.out = PC.node(names + """
 console.log(JSON.stringify([problemOf({code: 'save_stale_item', part: 'ammo'}), problemOf({code: 'save_stale_item', part: 'completion.heistPrep'}),
-  problemOf({code: 'save_stale_item'})].map(p => ({title: p.title, why: p.why, steps: p.steps}))));""")
+  problemOf({code: 'save_stale_item'}), problemOf({code: 'save_verify_failed', part: 'garage'}), problemOf({code: 'save_verify_failed'})].map(p => ({title: p.title, why: p.why, steps: p.steps}))));""")
 
     def test_names_the_part(self):
-        a, b, c = self.out
+        a, b, c, *_ = self.out
         self.assertIn('under Ammo', a['why'])
         self.assertIn('Take out what you changed under Ammo, then make that change again.', a['steps'])
         self.assertIn('under Heist prep', b['why'])
-        for x in self.out:
+        for x in (a, b, c):
             self.assertEqual(x['title'], 'One change doesn’t fit this save any more')
             self.assertNotIn('Change or undo the edit.', x['steps'])
             self.assertNotIn('Reload the page', x['why'])
 
+    def test_a_read_back_that_failed_names_the_part(self):
+        """collfr, 30 Dec 2026: "Error code: save_verify_failed", and nobody could say which edit it was."""
+        v, w = self.out[3:]
+        self.assertIn('under Garage', v['why'])
+        self.assertIn('saved nothing', v['why'])
+        self.assertIn('Take out what you changed under Garage, then make fewer changes there at a time.', v['steps'])
+        self.assertNotIn('Change or undo the edit.', v['steps'])
+        self.assertIn('Change or undo the edit.', w['steps'], 'no part known: as before')
+
     def test_sixteen_languages(self):
-        a, _, c = self.out
+        a, _, c, v, w = self.out
         for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json')):
             d = i18nlook.load(f) if hasattr(i18nlook, 'load') else __import__('json').loads(f.read_text('utf-8'))
-            for t in (a['title'], c['why'], 'Take that change out', 'That change is out. Your other changes are still here.', *c['steps']):
+            for t in (a['title'], c['why'], 'Take that change out', 'That change is out. Your other changes are still here.', *c['steps'], w['why'], *w['steps']):
                 self.assertTrue(i18nlook.look(d, t), (f.name, t))
+            for t in (v['why'], v['steps'][1]):
+                self.assertTrue(d.get(t.replace('Garage di', '{0} di', 1).replace('under Garage,', 'under {0},')), (f.name, t))
 
 
 @unittest.skipUnless(PC.shutil.which('node'), 'Node.js is not installed')
 class WhichCards(unittest.TestCase):
     def test_a_value_the_game_does_not_take_has_the_button_too(self):
         line = cut('  const canTakeOut = ', '\n')
-        out = PC.node(line + "\nconsole.log(JSON.stringify([['save_stale_item'], ['save_bad_value', 'stats'], ['save_out_of_range', 'ammo'],"
+        out = PC.node(line + "\nconsole.log(JSON.stringify([['save_stale_item'], ['save_bad_value', 'stats'], ['save_out_of_range', 'ammo'], ['save_verify_failed', 'garage'], ['save_verify_failed'],"
                       " ['save_bad_value'], ['save_too_big', 'items'], [undefined, 'stats']].map(a => canTakeOut(...a))));")
-        self.assertEqual(out, [True, True, True, False, False, False])
+        self.assertEqual(out, [True, True, True, True, False, False, False, False])
         self.assertIn('if (canTakeOut(code, err.part) && ', JS)
 
 

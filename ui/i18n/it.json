@@ -13566,5 +13566,7 @@
 "With a military tracker": "Con localizzatore militare",
 "On a PS5, a placed Valkyrie and a placed Cargobob brought five stars as soon as the engine ran.": "Su una PS5, un Valkyrie e un Cargobob piazzati hanno portato cinque stelle appena si è acceso il motore.",
 "The tracker can’t be taken out of a placed vehicle.": "Il localizzatore non si può togliere da un veicolo piazzato.",
-"To use one in peace, keep it in a garage and choose Remove tracker there.": "Per usarne uno in pace, tienilo in un garage e scegli lì «Rimuovi localizzatore»."
+"To use one in peace, keep it in a garage and choose Remove tracker there.": "Per usarne uno in pace, tienilo in un garage e scegli lì «Rimuovi localizzatore».",
+"What you changed under {0} didn’t read back the way it was written, so Save Garage saved nothing.": "Quello che hai cambiato in {0} non è stato riletto com’era stato scritto, quindi Save Garage non ha salvato nulla.",
+"Take out what you changed under {0}, then make fewer changes there at a time.": "Togli quello che hai cambiato in {0}, poi fai lì meno modifiche alla volta."
 }
