@@ -13572,5 +13572,12 @@
 "Windows blocked something Save Garage needs": "Windows hat etwas blockiert, das Save Garage braucht",
 "Windows didn’t let Save Garage open a file or start one of its own small programs.": "Windows ließ Save Garage eine Datei nicht öffnen oder eines seiner eigenen kleinen Programme nicht starten.",
 "An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "Meist liegt es an einem Virenschutz, am überwachten Ordnerzugriff oder an einem anderen Programm, das die Datei gerade benutzt.",
-"Windows didn’t let Save Garage open a file or start one of its own small programs. An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "Windows ließ Save Garage eine Datei nicht öffnen oder eines seiner eigenen kleinen Programme nicht starten. Meist liegt es an einem Virenschutz, am überwachten Ordnerzugriff oder an einem anderen Programm, das die Datei gerade benutzt."
+"Windows didn’t let Save Garage open a file or start one of its own small programs. An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "Windows ließ Save Garage eine Datei nicht öffnen oder eines seiner eigenen kleinen Programme nicht starten. Meist liegt es an einem Virenschutz, am überwachten Ordnerzugriff oder an einem anderen Programm, das die Datei gerade benutzt.",
+"One of Save Garage’s own files is damaged": "Eine Datei von Save Garage selbst ist beschädigt",
+"A file of the program on this computer is missing or can’t be read. A crash, a full drive or an antivirus can cause that. Your saves are fine, and trying again won’t help.": "Eine Datei des Programms auf diesem Computer fehlt oder lässt sich nicht lesen. Ein Absturz, ein volles Laufwerk oder ein Virenschutz kann das auslösen. Deine Spielstände sind in Ordnung, und ein neuer Versuch hilft nicht.",
+"Close Save Garage and download it again from savegarage.dev.": "Schließ Save Garage und lade es noch einmal von savegarage.dev herunter.",
+"Did you use the installer? Run it again.": "Hast du das Installationsprogramm benutzt? Führ es noch einmal aus.",
+"Did you unzip it? Unzip it over the same folder and replace the files.": "Hast du es entpackt? Entpack es in denselben Ordner und ersetze die Dateien.",
+"Don’t delete the data folder in there. Your downloads and edited saves are in it.": "Lösch den Ordner data darin nicht. Dort liegen deine Downloads und bearbeiteten Spielstände.",
+"Start Save Garage and do the last step again.": "Starte Save Garage und mach den letzten Schritt noch einmal."
 }

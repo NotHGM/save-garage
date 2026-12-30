@@ -13572,5 +13572,12 @@
 "Windows blocked something Save Garage needs": "Windows bloqueó algo que Save Garage necesita",
 "Windows didn’t let Save Garage open a file or start one of its own small programs.": "Windows no dejó que Save Garage abriera un archivo o iniciara uno de sus pequeños programas.",
 "An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "Suele deberse a un antivirus, al acceso controlado a carpetas o a otro programa que está usando el archivo.",
-"Windows didn’t let Save Garage open a file or start one of its own small programs. An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "Windows no dejó que Save Garage abriera un archivo o iniciara uno de sus pequeños programas. Suele deberse a un antivirus, al acceso controlado a carpetas o a otro programa que está usando el archivo."
+"Windows didn’t let Save Garage open a file or start one of its own small programs. An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "Windows no dejó que Save Garage abriera un archivo o iniciara uno de sus pequeños programas. Suele deberse a un antivirus, al acceso controlado a carpetas o a otro programa que está usando el archivo.",
+"One of Save Garage’s own files is damaged": "Uno de los archivos de Save Garage está dañado",
+"A file of the program on this computer is missing or can’t be read. A crash, a full drive or an antivirus can cause that. Your saves are fine, and trying again won’t help.": "Falta un archivo del programa en este ordenador o no se puede leer. Lo puede causar un cierre inesperado, un disco lleno o un antivirus. Tus partidas están bien, y volver a intentarlo no servirá.",
+"Close Save Garage and download it again from savegarage.dev.": "Cierra Save Garage y descárgalo de nuevo desde savegarage.dev.",
+"Did you use the installer? Run it again.": "¿Usaste el instalador? Ejecútalo otra vez.",
+"Did you unzip it? Unzip it over the same folder and replace the files.": "¿Lo descomprimiste? Descomprímelo en la misma carpeta y reemplaza los archivos.",
+"Don’t delete the data folder in there. Your downloads and edited saves are in it.": "No borres la carpeta data que hay ahí. Contiene tus descargas y partidas editadas.",
+"Start Save Garage and do the last step again.": "Abre Save Garage y repite el último paso."
 }

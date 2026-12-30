@@ -13572,5 +13572,12 @@
 "Windows blocked something Save Garage needs": "Windows zablokował coś, czego potrzebuje Save Garage",
 "Windows didn’t let Save Garage open a file or start one of its own small programs.": "Windows nie pozwolił Save Garage otworzyć pliku albo uruchomić jednego z jego małych programów.",
 "An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "Zwykle powodem jest antywirus, kontrolowany dostęp do folderów albo inny program, który używa tego pliku.",
-"Windows didn’t let Save Garage open a file or start one of its own small programs. An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "Windows nie pozwolił Save Garage otworzyć pliku albo uruchomić jednego z jego małych programów. Zwykle powodem jest antywirus, kontrolowany dostęp do folderów albo inny program, który używa tego pliku."
+"Windows didn’t let Save Garage open a file or start one of its own small programs. An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "Windows nie pozwolił Save Garage otworzyć pliku albo uruchomić jednego z jego małych programów. Zwykle powodem jest antywirus, kontrolowany dostęp do folderów albo inny program, który używa tego pliku.",
+"One of Save Garage’s own files is damaged": "Jeden z plików Save Garage jest uszkodzony",
+"A file of the program on this computer is missing or can’t be read. A crash, a full drive or an antivirus can cause that. Your saves are fine, and trying again won’t help.": "Brakuje pliku programu na tym komputerze albo nie da się go odczytać. Może to być skutek awarii, pełnego dysku lub działania antywirusa. Twoje zapisy są w porządku, a ponowna próba nie pomoże.",
+"Close Save Garage and download it again from savegarage.dev.": "Zamknij Save Garage i pobierz go ponownie z savegarage.dev.",
+"Did you use the installer? Run it again.": "Program był instalowany instalatorem? Uruchom go ponownie.",
+"Did you unzip it? Unzip it over the same folder and replace the files.": "Program był rozpakowany z archiwum zip? Rozpakuj go do tego samego folderu i zastąp pliki.",
+"Don’t delete the data folder in there. Your downloads and edited saves are in it.": "Nie usuwaj znajdującego się tam folderu data. Są w nim pobrane i edytowane zapisy.",
+"Start Save Garage and do the last step again.": "Uruchom Save Garage i powtórz ostatni krok."
 }

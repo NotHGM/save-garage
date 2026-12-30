@@ -15,6 +15,8 @@ import stat
 import subprocess
 import sys
 import tempfile
+import json
+import re
 import time
 import unittest
 from pathlib import Path
@@ -115,6 +117,28 @@ class ToolOutput(Data):
                     app.run_tool(['poc.dt_metadata'])
             self.assertEqual(got.exception.code, 'tool_failed', text)
         self.assertIsNone(app.tool_os_fail(None))
+
+    def test_a_damaged_program_file_is_named(self):
+        """1.71.0 (quinncity214_50264, Discord, Windows): the tool's own file was full of zeros."""
+        for text in ('  File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed\nSyntaxError: source code string cannot contain null bytes',
+                     'ValueError: source code cannot contain null bytes', 'EOFError: marshal data too short', 'ValueError: bad marshal data (unknown type code)',
+                     "ModuleNotFoundError: No module named 'poc.dt_source'"):
+            with failing(text):
+                with self.assertRaises(app.Fail, msg=text) as got:
+                    app.run_tool(['poc.dt_metadata'])
+            self.assertEqual(got.exception.code, 'program_damaged', text)
+            self.assertIn(text[-20:], got.exception.detail)
+        self.assertIsNone(app.tool_os_fail('SyntaxError: bad\nRuntimeError: the PS5 said no'))      # not what ended it
+        root = Path(app.__file__).resolve().parents[1]
+        js = (root / 'ui' / 'app.js').read_text('utf-8')
+        card = js[js.index('    program_damaged: {'):]
+        card = card[:card.index(']},')]
+        texts = re.findall(r"'((?:[^'\\\\]|\\\\.)+)'", card)
+        self.assertGreaterEqual(len(texts), 7)
+        for f in sorted((root / 'ui' / 'i18n').glob('*.json')):
+            d = json.loads(f.read_text('utf-8'))
+            for t in texts:
+                self.assertIn(t, d, f.name)
 
     def test_a_tool_that_succeeds_is_never_read(self):
         with patch.object(app.subprocess, 'run', return_value=subprocess.CompletedProcess([], 0, 'No space left on device', '')):

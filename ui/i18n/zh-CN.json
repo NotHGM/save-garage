@@ -13575,5 +13575,12 @@
 "Windows blocked something Save Garage needs": "Windows 阻止了 Save Garage 需要的内容",
 "Windows didn’t let Save Garage open a file or start one of its own small programs.": "Windows 不允许 Save Garage 打开某个文件或启动它自带的小程序。",
 "An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "原因通常是杀毒软件、受控文件夹访问，或正在使用该文件的其他程序。",
-"Windows didn’t let Save Garage open a file or start one of its own small programs. An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "Windows 不允许 Save Garage 打开某个文件或启动它自带的小程序。原因通常是杀毒软件、受控文件夹访问，或正在使用该文件的其他程序。"
+"Windows didn’t let Save Garage open a file or start one of its own small programs. An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "Windows 不允许 Save Garage 打开某个文件或启动它自带的小程序。原因通常是杀毒软件、受控文件夹访问，或正在使用该文件的其他程序。",
+"One of Save Garage’s own files is damaged": "Save Garage 自身的一个文件已损坏",
+"A file of the program on this computer is missing or can’t be read. A crash, a full drive or an antivirus can cause that. Your saves are fine, and trying again won’t help.": "这台电脑上的某个程序文件缺失或无法读取。崩溃、磁盘已满或杀毒软件都可能造成这种情况。你的存档没有问题，再试一次也没有用。",
+"Close Save Garage and download it again from savegarage.dev.": "关闭 Save Garage，然后从 savegarage.dev 重新下载。",
+"Did you use the installer? Run it again.": "你用的是安装程序吗？请再运行一次。",
+"Did you unzip it? Unzip it over the same folder and replace the files.": "你是解压使用的吗？请解压到同一个文件夹并替换文件。",
+"Don’t delete the data folder in there. Your downloads and edited saves are in it.": "不要删除里面的 data 文件夹。你的下载和编辑过的存档都在里面。",
+"Start Save Garage and do the last step again.": "启动 Save Garage，然后重做最后一步。"
 }

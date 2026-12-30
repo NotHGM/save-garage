@@ -13572,5 +13572,12 @@
 "Windows blocked something Save Garage needs": "A Windows letiltott valamit, amire a Save Garage-nak szüksége van",
 "Windows didn’t let Save Garage open a file or start one of its own small programs.": "A Windows nem engedte, hogy a Save Garage megnyisson egy fájlt vagy elindítsa az egyik saját kis programját.",
 "An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "Ennek oka általában egy vírusirtó, a szabályozott mappahozzáférés vagy egy másik program, amely éppen használja a fájlt.",
-"Windows didn’t let Save Garage open a file or start one of its own small programs. An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "A Windows nem engedte, hogy a Save Garage megnyisson egy fájlt vagy elindítsa az egyik saját kis programját. Ennek oka általában egy vírusirtó, a szabályozott mappahozzáférés vagy egy másik program, amely éppen használja a fájlt."
+"Windows didn’t let Save Garage open a file or start one of its own small programs. An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "A Windows nem engedte, hogy a Save Garage megnyisson egy fájlt vagy elindítsa az egyik saját kis programját. Ennek oka általában egy vírusirtó, a szabályozott mappahozzáférés vagy egy másik program, amely éppen használja a fájlt.",
+"One of Save Garage’s own files is damaged": "A Save Garage egyik saját fájlja megsérült",
+"A file of the program on this computer is missing or can’t be read. A crash, a full drive or an antivirus can cause that. Your saves are fine, and trying again won’t help.": "A program egyik fájlja hiányzik vagy nem olvasható ezen a számítógépen. Ezt összeomlás, megtelt meghajtó vagy vírusirtó okozhatja. A mentéseid rendben vannak, és az újrapróbálás nem segít.",
+"Close Save Garage and download it again from savegarage.dev.": "Zárd be a Save Garage-ot, és töltsd le újra a savegarage.dev oldalról.",
+"Did you use the installer? Run it again.": "A telepítőt használtad? Futtasd újra.",
+"Did you unzip it? Unzip it over the same folder and replace the files.": "Kicsomagoltad? Csomagold ki ugyanabba a mappába, és cseréld le a fájlokat.",
+"Don’t delete the data folder in there. Your downloads and edited saves are in it.": "Ne töröld az ott lévő data mappát. Abban vannak a letöltéseid és a szerkesztett mentéseid.",
+"Start Save Garage and do the last step again.": "Indítsd el a Save Garage-ot, és ismételd meg az utolsó lépést."
 }

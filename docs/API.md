@@ -1608,6 +1608,8 @@ on by itself: no PS5 that asks for the newer answer is known to have sent back w
 The adapter's addresses come from psutil; on Windows, when psutil can't be loaded, from Windows itself (PowerShell's
 `Get-NetIPAddress`, pull request #18). Sending back ends with `adapter_query_failed` when that fails too, and with
 `tool_failed` when psutil is missing on another system.
+A tool of Save Garage's own that Python can't even load (a damaged or missing program file) ends the job with
+`program_damaged` (1.71.0).
 
 While sending back, `job.progress` counts the files the PS5 confirms, each checked against the upload's manifest
 (pull request #32): a confirmation that isn't one of its files, or with another size, ends the send with

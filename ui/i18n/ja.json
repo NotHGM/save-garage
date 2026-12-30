@@ -13572,5 +13572,12 @@
 "Windows blocked something Save Garage needs": "Windows が Save Garage に必要なものをブロックしました",
 "Windows didn’t let Save Garage open a file or start one of its own small programs.": "Windows が、Save Garage によるファイルを開く操作か、付属の小さなプログラムの起動を許可しませんでした。",
 "An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "たいていは、ウイルス対策ソフト、コントロールされたフォルダー アクセス、またはそのファイルを使用中の別のプログラムが原因です。",
-"Windows didn’t let Save Garage open a file or start one of its own small programs. An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "Windows が、Save Garage によるファイルを開く操作か、付属の小さなプログラムの起動を許可しませんでした。たいていは、ウイルス対策ソフト、コントロールされたフォルダー アクセス、またはそのファイルを使用中の別のプログラムが原因です。"
+"Windows didn’t let Save Garage open a file or start one of its own small programs. An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "Windows が、Save Garage によるファイルを開く操作か、付属の小さなプログラムの起動を許可しませんでした。たいていは、ウイルス対策ソフト、コントロールされたフォルダー アクセス、またはそのファイルを使用中の別のプログラムが原因です。",
+"One of Save Garage’s own files is damaged": "Save Garage 自体のファイルが破損しています",
+"A file of the program on this computer is missing or can’t be read. A crash, a full drive or an antivirus can cause that. Your saves are fine, and trying again won’t help.": "このパソコンにあるプログラムのファイルが見つからないか、読み取れません。クラッシュ、ドライブの容量不足、ウイルス対策ソフトが原因になることがあります。セーブデータは無事ですが、もう一度試しても直りません。",
+"Close Save Garage and download it again from savegarage.dev.": "Save Garage を閉じて、savegarage.dev からもう一度ダウンロードしてください。",
+"Did you use the installer? Run it again.": "インストーラーを使いましたか？もう一度実行してください。",
+"Did you unzip it? Unzip it over the same folder and replace the files.": "zip を展開しましたか？同じフォルダーに展開して、ファイルを置き換えてください。",
+"Don’t delete the data folder in there. Your downloads and edited saves are in it.": "その中の data フォルダーは削除しないでください。ダウンロードと編集したセーブデータが入っています。",
+"Start Save Garage and do the last step again.": "Save Garage を起動して、最後の手順をもう一度行ってください。"
 }

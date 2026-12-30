@@ -13572,5 +13572,12 @@
 "Windows blocked something Save Garage needs": "Windows đã chặn thứ mà Save Garage cần",
 "Windows didn’t let Save Garage open a file or start one of its own small programs.": "Windows không cho Save Garage mở một tệp hoặc chạy một trong các chương trình nhỏ của nó.",
 "An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "Nguyên nhân thường là phần mềm diệt vi-rút, tính năng Controlled folder access hoặc một chương trình khác đang dùng tệp đó.",
-"Windows didn’t let Save Garage open a file or start one of its own small programs. An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "Windows không cho Save Garage mở một tệp hoặc chạy một trong các chương trình nhỏ của nó. Nguyên nhân thường là phần mềm diệt vi-rút, tính năng Controlled folder access hoặc một chương trình khác đang dùng tệp đó."
+"Windows didn’t let Save Garage open a file or start one of its own small programs. An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "Windows không cho Save Garage mở một tệp hoặc chạy một trong các chương trình nhỏ của nó. Nguyên nhân thường là phần mềm diệt vi-rút, tính năng Controlled folder access hoặc một chương trình khác đang dùng tệp đó.",
+"One of Save Garage’s own files is damaged": "Một tệp của chính Save Garage bị hỏng",
+"A file of the program on this computer is missing or can’t be read. A crash, a full drive or an antivirus can cause that. Your saves are fine, and trying again won’t help.": "Một tệp của chương trình trên máy tính này bị thiếu hoặc không đọc được. Sự cố đột ngột, ổ đĩa đầy hoặc phần mềm diệt vi-rút có thể gây ra điều đó. Các bản lưu của bạn vẫn ổn, và thử lại sẽ không giúp được.",
+"Close Save Garage and download it again from savegarage.dev.": "Đóng Save Garage rồi tải lại từ savegarage.dev.",
+"Did you use the installer? Run it again.": "Bạn đã dùng trình cài đặt? Hãy chạy lại nó.",
+"Did you unzip it? Unzip it over the same folder and replace the files.": "Bạn đã giải nén tệp zip? Hãy giải nén đè lên cùng thư mục đó và thay thế các tệp.",
+"Don’t delete the data folder in there. Your downloads and edited saves are in it.": "Đừng xóa thư mục data trong đó. Các bản tải xuống và bản lưu đã chỉnh sửa của bạn nằm trong ấy.",
+"Start Save Garage and do the last step again.": "Khởi động Save Garage và làm lại bước cuối."
 }

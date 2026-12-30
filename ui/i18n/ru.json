@@ -13572,5 +13572,12 @@
 "Windows blocked something Save Garage needs": "Windows заблокировала то, что нужно Save Garage",
 "Windows didn’t let Save Garage open a file or start one of its own small programs.": "Windows не дала Save Garage открыть файл или запустить одну из его небольших программ.",
 "An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "Обычно причина в антивирусе, контролируемом доступе к папкам или другой программе, которая использует этот файл.",
-"Windows didn’t let Save Garage open a file or start one of its own small programs. An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "Windows не дала Save Garage открыть файл или запустить одну из его небольших программ. Обычно причина в антивирусе, контролируемом доступе к папкам или другой программе, которая использует этот файл."
+"Windows didn’t let Save Garage open a file or start one of its own small programs. An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "Windows не дала Save Garage открыть файл или запустить одну из его небольших программ. Обычно причина в антивирусе, контролируемом доступе к папкам или другой программе, которая использует этот файл.",
+"One of Save Garage’s own files is damaged": "Один из файлов самого Save Garage повреждён",
+"A file of the program on this computer is missing or can’t be read. A crash, a full drive or an antivirus can cause that. Your saves are fine, and trying again won’t help.": "Файл программы на этом компьютере отсутствует или не читается. Причиной может быть сбой, заполненный диск или антивирус. С вашими сохранениями всё в порядке, а повторная попытка не поможет.",
+"Close Save Garage and download it again from savegarage.dev.": "Закройте Save Garage и скачайте его заново с savegarage.dev.",
+"Did you use the installer? Run it again.": "Вы пользовались установщиком? Запустите его ещё раз.",
+"Did you unzip it? Unzip it over the same folder and replace the files.": "Вы распаковывали архив? Распакуйте его в ту же папку и замените файлы.",
+"Don’t delete the data folder in there. Your downloads and edited saves are in it.": "Не удаляйте там папку data. В ней лежат ваши загрузки и изменённые сохранения.",
+"Start Save Garage and do the last step again.": "Запустите Save Garage и повторите последний шаг."
 }

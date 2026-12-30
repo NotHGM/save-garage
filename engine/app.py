@@ -2138,8 +2138,16 @@ def _tool_names(line):
     return names
 
 
+# 1.71.0 (quinncity214_50264, Discord, 1.70.0, Windows): "SyntaxError: source code string cannot contain null bytes" while
+# Python loaded one of the tools: the file on his disk was full of zeros, as a crash or a full drive while it was written
+# leaves it. Any tool that Python can't even load is Save Garage's own damaged or missing file: no edit and no PS5 did it.
+TOOL_DAMAGED = re.compile(r'^(?:SyntaxError|IndentationError|TabError|ModuleNotFoundError)\b|^(?:ValueError|EOFError): '
+                          r'(?:bad marshal data|marshal data too short|source code (?:string )?cannot contain null bytes|EOF read where)')
+
+
 def tool_os_fail(text):
-    """The Fail a PS5 tool's output says it ended with (disk_full, data_folder_denied; tool_os_fail above), or None."""
+    """The Fail a PS5 tool's output says it ended with (disk_full, data_folder_denied; tool_os_fail above; program_damaged,
+    TOOL_DAMAGED), or None."""
     lines = [s.strip() for s in (text or '').splitlines() if s.strip()]
     full = [s for s in lines if TOOL_FULL.search(s)]
     if full:
@@ -2147,6 +2155,8 @@ def tool_os_fail(text):
     for s in reversed(lines):
         if TOOL_DENIED.search(s) and any(_in_data(n) for n in _tool_names(s)):
             return Fail('data_folder_denied', '%s (%s)' % (s[-200:], DATA))
+    if lines and TOOL_DAMAGED.search(lines[-1]):
+        return Fail('program_damaged', (text or '').strip()[-300:])
     return None
 
 

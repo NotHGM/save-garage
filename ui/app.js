@@ -1000,6 +1000,9 @@
       steps: ['Close other save tools, and any other Save Garage window.', 'Still there? Restart this computer. That ends anything left from an earlier send.', 'Try again.'], fix: {retry: true}},
     port_in_use_own: {title: 'An earlier Save Garage send is still running', why: 'A send that Save Garage started earlier is still running on this computer and holds the PS5 connection. Nothing was sent this time.',
       steps: ['Choose End it and try again. Save Garage ends only its own earlier send, never another program.'], fix: {act: 'end-send-tool', label: 'End it and try again'}},
+    // 1.71.0 (Discord, quinncity214_50264: "source code string cannot contain null bytes"): engine TOOL_DAMAGED
+    program_damaged: {title: 'One of Save Garage’s own files is damaged', why: 'A file of the program on this computer is missing or can’t be read. A crash, a full drive or an antivirus can cause that. Your saves are fine, and trying again won’t help.',
+      steps: ['Close Save Garage and download it again from savegarage.dev.', 'Did you use the installer? Run it again.', ['Did you unzip it? Unzip it over the same folder and replace the files.', 'Don’t delete the data folder in there. Your downloads and edited saves are in it.'], 'Start Save Garage and do the last step again.']},
     adapter_query_failed: {title: 'Windows couldn’t list your network', why: 'Save Garage couldn’t read this computer’s network list. This happens when some of its files are missing.',
       steps: ['Close Save Garage.', 'Unzip the whole Save Garage download into a new folder.', 'Start Save Garage from that folder.']},
     request_failed: {title: 'Save Garage stopped answering', why: 'This page lost touch with Save Garage on this computer.',

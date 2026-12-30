@@ -13572,5 +13572,12 @@
 "Windows blocked something Save Garage needs": "حظر Windows شيئًا يحتاجه Save Garage",
 "Windows didn’t let Save Garage open a file or start one of its own small programs.": "لم يسمح Windows لـ Save Garage بفتح ملف أو بتشغيل أحد برامجه الصغيرة.",
 "An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "السبب المعتاد هو برنامج مضاد للفيروسات أو ميزة Controlled folder access أو برنامج آخر يستخدم الملف.",
-"Windows didn’t let Save Garage open a file or start one of its own small programs. An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "لم يسمح Windows لـ Save Garage بفتح ملف أو بتشغيل أحد برامجه الصغيرة. السبب المعتاد هو برنامج مضاد للفيروسات أو ميزة Controlled folder access أو برنامج آخر يستخدم الملف."
+"Windows didn’t let Save Garage open a file or start one of its own small programs. An antivirus, Controlled folder access or another program that is using the file is the usual reason.": "لم يسمح Windows لـ Save Garage بفتح ملف أو بتشغيل أحد برامجه الصغيرة. السبب المعتاد هو برنامج مضاد للفيروسات أو ميزة Controlled folder access أو برنامج آخر يستخدم الملف.",
+"One of Save Garage’s own files is damaged": "أحد ملفات Save Garage نفسه تالف",
+"A file of the program on this computer is missing or can’t be read. A crash, a full drive or an antivirus can cause that. Your saves are fine, and trying again won’t help.": "أحد ملفات البرنامج على هذا الكمبيوتر مفقود أو لا يمكن قراءته. قد يسبب ذلك تعطّل مفاجئ أو قرص ممتلئ أو برنامج مضاد للفيروسات. ملفات الحفظ سليمة، ولن تفيد المحاولة مرة أخرى.",
+"Close Save Garage and download it again from savegarage.dev.": "أغلق Save Garage ونزّله من جديد من savegarage.dev.",
+"Did you use the installer? Run it again.": "هل استخدمت برنامج التثبيت؟ شغّله مرة أخرى.",
+"Did you unzip it? Unzip it over the same folder and replace the files.": "هل فككت ضغطه؟ فك الضغط فوق المجلد نفسه واستبدل الملفات.",
+"Don’t delete the data folder in there. Your downloads and edited saves are in it.": "لا تحذف مجلد data الموجود هناك. ففيه تنزيلاتك وملفات الحفظ المعدّلة.",
+"Start Save Garage and do the last step again.": "شغّل Save Garage وأعد الخطوة الأخيرة."
 }
