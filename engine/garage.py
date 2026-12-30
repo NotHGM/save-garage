@@ -8244,6 +8244,8 @@ def read(b):
                                  # 1.57.0: a look first found through a player's own save (the Anime Akane): its card says so
                                  'fromSave': (mh, preset) in gvar.FROM_SAVE,
                                  'mmParts': ''.join('%08x' % (w & 0xffffffff) for w in (recipe.get('parts') or ()) if isinstance(w, int)),
+                                 # its livery part, the wrap over its paint (the page's colours of special vehicles)
+                                 'wrap': [fl.hexid(w) for w in recipe.get('parts') or () if w in _livery_words(mh)],
                                  # 1.55.0: an aircraft standout, added only called with ScooterBrothers (called); a
                                  # mission version's look (mission: the version's model hash for the 3D view, and
                                  # dropped: how many of its parts only another model has, left out)
