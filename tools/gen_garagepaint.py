@@ -37,6 +37,9 @@ WHAT IS IN IT:
              its shop sells it).
   PART_ITEM  {type word: item}: which finish a record's type word belongs to (a named finish first where two items
              name the same three words: Flip and an unnamed twin).
+  LAYER_WORDS  for each of the three layers, every type word the library has for it (84 each: a finish's own, and the
+             coats no Paint Type item names, carbon fibre or gold). The Car Editor Studio can write any of them to a
+             layer, so a car's record is read by these (1.71.0).
   OFFER      the finishes the page offers, in its order: the colour shift ones (named first, then the unnamed ones by
              film thickness), then the shop's other named finishes. Left out: unnamed finishes without a thin film
              (the Pay 'n' Spray's and the game's own plain coats) and an unnamed twin of a named finish.
@@ -165,10 +168,13 @@ def build(library, catalogue, text_dir, vehicles):
                    key=lambda i: (PLAIN_ORDER.index(fin[i]['name']) if fin[i]['name'] in PLAIN_ORDER else 99, fin[i]['name']))
     offer = tuple(shift_named + shift_unnamed + plain)
     seen = {it: tuple(seen[it][:4]) for it in shift_unnamed if seen.get(it)}
-    return fin, part_item, offer, seen
+    layer_words = tuple(tuple(sorted({_u(o['name']) for o in inst[PART] if _u(o.get('slot')) == lay})) for lay in LAYERS)
+    if any(not set(f['parts'][k] for f in fin.values()) <= set(layer_words[k]) for k in range(3)):
+        raise SystemExit('a finish names a type word its layer does not have')
+    return fin, part_item, offer, seen, layer_words
 
 
-def render(fin, part_item, offer, seen):
+def render(fin, part_item, offer, seen, layer_words):
     L = []
     w = L.append
     w('# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.')
@@ -193,6 +199,13 @@ def render(fin, part_item, offer, seen):
     for p in sorted(part_item):
         w('    0x%08x: 0x%08x,' % (p, part_item[p]))
     w('}')
+    w('LAYER_WORDS = (')
+    for ws in layer_words:
+        w('    frozenset((')
+        for i in range(0, len(ws), 8):
+            w('        %s,' % ', '.join('0x%08x' % x for x in ws[i:i + 8]))
+        w('    )),')
+    w(')')
     w('OFFER = (')
     for it in offer:
         w('    0x%08x,   # %s' % (it, fin[it]['name'] or 'colour shift, film %s' % fin[it]['film']))

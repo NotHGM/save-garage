@@ -18048,7 +18048,7 @@
     // the save; without a part picked it does nothing (gaEdit sends it only with the car's mods)
     for (const k of Object.keys(g.modsForce || {})) if (going.has(k) || !(S.garage[file]?.vehicles || []).some(v => v.key === k && v.modEdit)) delete g.modsForce[k];
     // 1.57.0 PAINT FINISH: only on a car read() offers it on, not on a car going out, and only where it changes the finish
-    for (const k of Object.keys(g.finish || {})) { const v = (S.garage[file]?.vehicles || []).find(x => x.key === k); if (going.has(k) || !v?.paintFinish?.edit || v.paintFinish.item === g.finish[k]) delete g.finish[k]; }
+    for (const k of Object.keys(g.finish || {})) { const v = (S.garage[file]?.vehicles || []).find(x => x.key === k); if (going.has(k) || !v?.paintFinish?.edit || (v.paintFinish.item === g.finish[k] && !gaLayerFinish(g, k))) delete g.finish[k]; }
     // parts from other cars the same way; a part the record holds already is no change
     for (const k of Object.keys(g.swaps || {})) {
       const v = (S.garage[file]?.vehicles || []).find(x => x.key === k && x.modEdit);
@@ -22293,6 +22293,13 @@
   const GE_FINISH_LAY = ['pPf', 'pSf', 'pTf'];
   const GE_FINISH_WHY = {paint_pns: 'This car has a Pay ’n’ Spray respray, so its paint finish is left alone.',
     paint_layout: 'This car’s paint isn’t laid out the way the game writes it, so it’s left alone.'};
+  // 1.71.0: whether a parked car's studio edits hold a finish for one paint layer (a pick, or one an earlier save made
+  // and this page got back as one lump). A finish for the whole car replaces it when the save is made (garage.py), so
+  // the car's own finish picked back must be sent too then, or the layer's would stay
+  function gaLayerFinish(g, key, saved) {
+    return Object.values(g.mm?.[key] || {}).some(m => m && !m.hidden && !m.gone && (!saved || m.saved)
+      && [...(m.put || []), ...(m.drop || [])].some(w => GE_FINISH_LAY.includes(stPaintKind(parseInt(w, 16)))));
+  }
   function geFinishName(file, it) {
     const all = S.garage[file]?.paintFinishes?.items || [], f = all.find(x => x.item === it);
     if (!f) return T('A finish the game doesn’t name');
@@ -22319,7 +22326,7 @@
     return `${st ? '' : '<section class="ge-sec ge-finish">'}${head}
       <p class="${st ? 'st-note' : 'ge-fine'}">${esc(T(GE_FINISH_NOTE))}</p>
       ${why ? `<p class="${st ? 'st-note' : 'note'}">${esc(why)}</p>` : ''}
-      ${now ? `<p class="${st ? 'st-note' : 'ge-fine'}">${esc(T('In your save'))}: <b data-no-i18n>${esc(geFinishName(file, now))}</b>${pick ? ` <button type="button" class="${st ? 'st-chip' : 'btn small quiet'}" data-act="ge-finish" data-item="${esc(now)}">${ic('restore')}${esc(T('Reset'))}</button>` : ''}</p>` : ''}
+      ${now ? `<p class="${st ? 'st-note' : 'ge-fine'}">${esc(T('In your save'))}: <b data-no-i18n>${esc(geFinishName(file, now))}</b>${pick && pick !== now ? ` <button type="button" class="${st ? 'st-chip' : 'btn small quiet'}" data-act="ge-finish" data-item="${esc(now)}">${ic('restore')}${esc(T('Reset'))}</button>` : ''}</p>` : ''}
       ${st ? `<h4 class="st-gh">${esc(T('Colour shift'))}</h4>` : `<p class="ge-fine"><b>${esc(T('Colour shift'))}</b></p>`}
       <div class="${wrap}" role="radiogroup" aria-labelledby="ge-finish-h">${shift.map(chip).join('')}</div>
       ${st ? `<h4 class="st-gh">${esc(T('Other finishes'))}</h4>` : `<p class="ge-fine"><b>${esc(T('Other finishes'))}</b></p>`}
@@ -28435,7 +28442,7 @@
       const car = geCar(), g = s && gaDraft(s.file), it = b.dataset.item;
       if (car?.kind !== 'car' || !car.v?.paintFinish?.edit || !/^[0-9a-f]{8}$/.test(it || '')) return;
       if (ST.on) { ST.hist.push(ST.hqWay ? {...stSnapHq(s.file), pm: JSON.stringify(S.ga.ge.pm?.[car.id] || {}), car: car.id} : stSnap(s.file, car)); if (ST.hist.length > 100) ST.hist.shift(); ST.fut = []; }   // the studio can undo it
-      if (it === car.v.paintFinish.item) delete g.finish[car.v.key]; else g.finish[car.v.key] = it;
+      if (it === car.v.paintFinish.item && !gaLayerFinish(g, car.v.key, true)) delete g.finish[car.v.key]; else g.finish[car.v.key] = it;
       const pm = pmStore(s.file, car, false);
       if (pm) { for (const k of GE_FINISH_LAY) if (pm['mg:lt:' + k] && !pm['mg:lt:' + k].saved) delete pm['mg:lt:' + k]; pmDropEmpty(s.file, car); }
       if (ST.on && ST.hqWay) { const l = main.querySelector('.st .st-list'); ST.y = l ? l.scrollTop : 0; }

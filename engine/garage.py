@@ -1105,7 +1105,8 @@ MODS ("mods": [{"key": record id, "set": {slot: part | null}}], and "mods": {slo
   finish the shop sells; none for one it doesn't (written as words alone, as a configuration's paint is). Applying
   again changes nothing; a car's own unnamed finish (one the page doesn't offer) can be put back. REFUSED:
   experimental_only, paint_unknown (not one of the game's 40 Paint Type items), paint_layout (the record
-  doesn't hold one type word per layer), paint_pns (a Pay 'n' Spray respray: the game keeps a paynspray_paint row and
+  doesn't hold one type word per layer; since 1.71.0 any of the library's, garagepaint.LAYER_WORDS, so a finish also
+  replaces carbon fibre or gold put on a layer in the studio, and a studio edit's own layer finishes give way to it), paint_pns (a Pay 'n' Spray respray: the game keeps a paynspray_paint row and
   its own type words, and how it takes a finish under it is not known), mod_slot_locked (two paint type rows, or one
   with rows under it), and for a parked car stale_item, record_shared and read_only as MODS has them. Not known (why
   it is experimental): how the game draws a finish the shop doesn't sell on a model whose shop never offered it; how it
@@ -3092,19 +3093,16 @@ def _finish_state(st, v, r):
     words = st['words']
     at = []
     for k in range(3):
-        idx = [i for i, w in enumerate(words) if w in gpaint.PART_ITEM and gpaint.FINISHES[gpaint.PART_ITEM[w]]['parts'][k] == w]
+        idx = [i for i, w in enumerate(words) if w in gpaint.LAYER_WORDS[k]]
         if len(idx) != 1:
             out['why'] = 'paint_layout'
             return out
         at.append(idx[0])
-    if len({w for w in words if w in gpaint.PART_ITEM}) != 3:
-        out['why'] = 'paint_layout'                # another type word besides the three: not the game's shape
-        return out
     kids = v['kids'].get(r['guid'], ())
     out['slot'] = J('slotid_vmod_%s_base_%s' % (name, FINISH_SUFFIX))
     out['rows'] = [k for k in kids if k['slot'] == out['slot']]
     out['at'] = at
-    items = {gpaint.PART_ITEM[words[i]] for i in at}
+    items = {gpaint.PART_ITEM.get(words[i]) for i in at}   # None: a coat no Paint Type item names (carbon fibre, gold)
     out['item'] = items.pop() if len(items) == 1 else None
     if any(k['slot'] == J('slotid_vmod_%s_base_%s' % (name, PNS_SUFFIX)) for k in kids):
         out['why'] = 'paint_pns'
@@ -4766,6 +4764,12 @@ def _choice(choice):
         finishes.append({'key': key, 'finish': item})
     if finishes and not exp:
         raise fl.FeatureError('experimental_only')
+    # a finish is for the whole car: the layer finishes a studio edit of the same car saved earlier give way to it, or
+    # the record would reach the finish with a layer empty or filled twice and the save would be refused (1.71.0)
+    layer_finish = frozenset().union(*gpaint.LAYER_WORDS)
+    for e in swaps:
+        if any(f['key'] == e['key'] for f in finishes):
+            e['mmswap'].update({k: [w for w in e['mmswap'][k] if w not in layer_finish] for k in ('put', 'drop')})
     # sirens: the roof light bar of parked police cars (LIGHTS AND SIREN in the module notes), EXPERIMENTAL only
     sirens_raw = choice.get('sirens')
     sirens_raw = [] if sirens_raw is None else sirens_raw
