@@ -718,6 +718,8 @@ PLAYER_CONFIRMED = {
                'source': 'Discord #general, 12 Dec 2026: sayfifty, profentleaner (PS5, 1.59.x)'},
     'nicole': {'who': 'lucia', 'platform': 'PS5', 'note': 'Some players see scars and smudged make-up on her',
                'source': 'Discord, 12 Dec 2026: sayfifty, nametape, raylynx, sixsen7 (PS5, 1.59.x)'},
+    'tr1_influencer': {'who': 'lucia', 'platform': 'Xbox', 'note': '',
+                       'source': 'GitHub #947, 30 Dec 2026: hossi256 (Xbox Series S, 1.70.0, on the first load)'},
 }
 
 
