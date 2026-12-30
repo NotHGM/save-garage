@@ -13358,5 +13358,6 @@
 "Clear gang operations already found, with Experimental on, can mark the safe and the watch as taken.": "「実験的」をオンにすると、「発見済みのギャング拠点を制圧済みにする」で金庫と腕時計を取得済みにできます。",
 "The game can drop a typed plate for BOB RU when it saves while you play the other character.": "もう一人の主人公を操作中にゲームがセーブすると、入力したナンバーは BOB RU に置き換わることがあります。",
 "A car standing in a garage keeps it: park it in the game, save there, then change the plate here.": "ガレージに置いた車ならそのまま残ります。ゲーム内で駐車してセーブし、そのあとここでナンバーを変えてください。",
-"Changing it on this car isn’t tested on a PS5 yet.": "この車での変更は PS5 ではまだ試されていません。"
+"Changing it on this car isn’t tested on a PS5 yet.": "この車での変更は PS5 ではまだ試されていません。",
+"Same as the front rims": "フロントのホイールと同じ"
 }

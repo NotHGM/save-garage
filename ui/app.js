@@ -22374,7 +22374,7 @@
     const has = sl => Object.prototype.hasOwnProperty.call(picks, sl.slot) || ch(sl) !== undefined;
     const cur = sl => ch(sl) !== undefined ? ch(sl) : Object.prototype.hasOwnProperty.call(picks, sl.slot) ? picks[sl.slot] : sw[sl.slot]?.part || now(sl);
     const name = (sl, p) => {
-      if (p == null || p === '') return T(sl.slot === 'light_tint_rear' || stCanOff(sl) ? 'None' : 'Factory');
+      if (p == null || p === '') return T(stOffName(sl));
       const o = geOptions(s.file, sl, p).find(x => x.p === p), n = stName(s.file, p);
       if (o) return (o.name ? stCarbonName(o.name) : n) || T(`Option ${o.i + 1}`);
       if (n && (stCarData(car.model)?.o?.[sl.slot] || []).includes(p)) return n;   // an option of the car's full list
@@ -22462,7 +22462,7 @@
       // 1.57.1: the part on the car when neither list has it (a part another editor or the game put there), ticked and
       // named as the row names it, as the Mod shop's list showed it ("A part not in the list")
       const known = new Set([...own, ...rest].map(o => o.p)), odd = cur != null && cur !== '' && !known.has(cur) ? [{p: cur, label: info.name(sl, cur), i: -2, odd: true}] : [];
-      const list = [...(((sl.nullable !== false || forceOn) && !sl.extra) || tryOn || stCanOff(sl) ? [{p: '', label: T(sl.slot === 'light_tint_rear' || stCanOff(sl) ? 'None' : 'Factory'), i: -1}] : []), ...odd, ...sortL(sl.extra ? rest : ownShown)].filter(o => o.odd || hit(o));
+      const list = [...(((sl.nullable !== false || forceOn) && !sl.extra) || tryOn || stCanOff(sl) ? [{p: '', label: T(stOffName(sl)), i: -1}] : []), ...odd, ...sortL(sl.extra ? rest : ownShown)].filter(o => o.odd || hit(o));
       // 1.57.1 (Discord: plate frames, wheels and liveries "don't spawn when clicked"): an option the 3D view can't draw on
       // this car says so, as the Mod shop's list did (G3D hasModel on the car's own 3D model; the Mod shop's shared lists
       // of rims, plate frames and liveries are mostly other cars' parts), besides the studio data's own. A list most of
@@ -23079,8 +23079,10 @@
   const ST_EXTRA_SAVE = 'The Mod shop has no list for this part. A pick is saved as the car’s part words.';
   // lists of add-ons a car does without: they offer None, which takes the part's word out of the record again (rim lights
   // that were put on and saved had no way back, Discord 28 Dec)
-  const ST_CAN_OFF = /^(aerials|arch_covers|badges|badges_sticker|bullbars|calipers_sticker|cargo|curbfeelers|dirt|exhaust_vfx|flag|lights_(rims|rims_rear|roof|truckbed)|livery|livery_roof|mudflaps_(f|r|stickers)|plaques|roof_(accessories|attachments|scoops)|searchlight|sign_mesh|sirens_\w+|snorkel|snorkel_body|spare_wheels|sticker|towing|towing_front|tyres_sidewall_sticker|(bonnet|boot|bumper_f|bumper_r|interior|truckbed)_accessories)$/;
+  const ST_CAN_OFF = /^(aerials|arch_covers|badges|badges_sticker|bullbars|calipers_sticker|cargo|curbfeelers|dirt|exhaust_vfx|flag|lights_(rims|rims_rear|roof|truckbed)|livery|livery_roof|mudflaps_(f|r|stickers)|plaques|rims_rear|roof_(accessories|attachments|scoops)|searchlight|sign_mesh|sirens_\w+|snorkel|snorkel_body|spare_wheels|sticker|towing|towing_front|tyres_sidewall_sticker|(bonnet|boot|bumper_f|bumper_r|interior|truckbed)_accessories)$/;
   const stCanOff = sl => !!sl.extra && ST_CAN_OFF.test(sl.slot);
+  // rear rims of their own: without the word the car wears the front rims at the back too (99rpdt47: on in the save, no way back)
+  const stOffName = sl => sl.extra && sl.slot === 'rims_rear' ? 'Same as the front rims' : sl.slot === 'light_tint_rear' || stCanOff(sl) ? 'None' : 'Factory';
   function stExtraSlots(s, car) {
     const c = stCarData(car.model);
     if (!c) return [];
