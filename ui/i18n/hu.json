@@ -13582,5 +13582,10 @@
 "Start Save Garage and do the last step again.": "Indítsd el a Save Garage-ot, és ismételd meg az utolsó lépést.",
 "How do I take a custom hash off again?": "Hogyan vehetek le egy egyéni hasht?",
 "Not saved yet? Press Remove next to it under Custom hash. Already in your save? Put the character’s own look back in NPC swap. That takes off the whole look you added.": "Még nem mentetted? Nyomd meg mellette az „Eltávolítás” gombot az „Egyéni hash” résznél. Már a mentésedben van? Állítsd vissza a karakter saját kinézetét az NPC-cserében. Ez a teljes hozzáadott kinézetet leveszi.",
-"Whip lights": "Világító pálcák"
+"Whip lights": "Világító pálcák",
+"Whip light colour": "A világító pálcák színe",
+"The colour the whip lights glow in.": "Az a szín, amelyben a világító pálcák fénylenek.",
+"It needs whip lights on the car: put those on first, in the list of parts.": "Ehhez világító pálcák kellenek az autóra: előbb azokat tedd fel, az alkatrészek listájában.",
+"The 3D view doesn’t show it.": "A 3D nézet nem mutatja.",
+"The colour the whip lights glow in. It needs whip lights on the car: put those on first, in the list of parts. The 3D view doesn’t show it.": "Az a szín, amelyben a világító pálcák fénylenek. Ehhez világító pálcák kellenek az autóra: előbb azokat tedd fel, az alkatrészek listájában. A 3D nézet nem mutatja."
 }

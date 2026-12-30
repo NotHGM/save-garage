@@ -13582,5 +13582,10 @@
 "Start Save Garage and do the last step again.": "Starte Save Garage und mach den letzten Schritt noch einmal.",
 "How do I take a custom hash off again?": "Wie bekomme ich einen eigenen Hash wieder weg?",
 "Not saved yet? Press Remove next to it under Custom hash. Already in your save? Put the character’s own look back in NPC swap. That takes off the whole look you added.": "Noch nicht gespeichert? Drück daneben unter „Eigener Hash“ auf „Entfernen“. Schon im Spielstand? Setz im NPC-Tausch den eigenen Look der Figur wieder ein. Das nimmt den ganzen hinzugefügten Look wieder weg.",
-"Whip lights": "Peitschenlichter"
+"Whip lights": "Peitschenlichter",
+"Whip light colour": "Farbe der Peitschenlichter",
+"The colour the whip lights glow in.": "Die Farbe, in der die Peitschenlichter leuchten.",
+"It needs whip lights on the car: put those on first, in the list of parts.": "Dafür braucht das Auto Peitschenlichter: Bau sie zuerst ein, in der Teileliste.",
+"The 3D view doesn’t show it.": "Die 3D-Ansicht zeigt sie nicht.",
+"The colour the whip lights glow in. It needs whip lights on the car: put those on first, in the list of parts. The 3D view doesn’t show it.": "Die Farbe, in der die Peitschenlichter leuchten. Dafür braucht das Auto Peitschenlichter: Bau sie zuerst ein, in der Teileliste. Die 3D-Ansicht zeigt sie nicht."
 }

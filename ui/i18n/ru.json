@@ -13582,5 +13582,10 @@
 "Start Save Garage and do the last step again.": "Запустите Save Garage и повторите последний шаг.",
 "How do I take a custom hash off again?": "Как убрать пользовательский хеш?",
 "Not saved yet? Press Remove next to it under Custom hash. Already in your save? Put the character’s own look back in NPC swap. That takes off the whole look you added.": "Ещё не сохранено? Нажмите «Убрать» рядом с ним в разделе «Пользовательский хеш». Уже в сохранении? Верните персонажу собственную внешность в разделе «Замена на NPC». Это уберёт всю добавленную внешность.",
-"Whip lights": "Светящиеся антенны"
+"Whip lights": "Светящиеся антенны",
+"Whip light colour": "Цвет светящихся антенн",
+"The colour the whip lights glow in.": "Цвет, которым светятся антенны.",
+"It needs whip lights on the car: put those on first, in the list of parts.": "На машине должны быть светящиеся антенны: сначала поставьте их в списке деталей.",
+"The 3D view doesn’t show it.": "В 3D-виде это не показывается.",
+"The colour the whip lights glow in. It needs whip lights on the car: put those on first, in the list of parts. The 3D view doesn’t show it.": "Цвет, которым светятся антенны. На машине должны быть светящиеся антенны: сначала поставьте их в списке деталей. В 3D-виде это не показывается."
 }

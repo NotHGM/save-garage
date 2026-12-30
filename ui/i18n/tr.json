@@ -13582,5 +13582,10 @@
 "Start Save Garage and do the last step again.": "Save Garage’ı başlatın ve son adımı yeniden yapın.",
 "How do I take a custom hash off again?": "Özel bir hash’i nasıl geri çıkarırım?",
 "Not saved yet? Press Remove next to it under Custom hash. Already in your save? Put the character’s own look back in NPC swap. That takes off the whole look you added.": "Henüz kaydetmediniz mi? “Özel hash” bölümünde yanındaki “Kaldır” düğmesine basın. Kaydınızda zaten var mı? NPC değişimi bölümünde karakterin kendi görünümünü geri koyun. Bu, eklediğiniz görünümün tamamını çıkarır.",
-"Whip lights": "Çubuk ışıklar"
+"Whip lights": "Çubuk ışıklar",
+"Whip light colour": "Çubuk ışıkların rengi",
+"The colour the whip lights glow in.": "Çubuk ışıkların yandığı renk.",
+"It needs whip lights on the car: put those on first, in the list of parts.": "Araçta çubuk ışıklar olmalı: önce onları parça listesinden takın.",
+"The 3D view doesn’t show it.": "3D görünüm bunu göstermez.",
+"The colour the whip lights glow in. It needs whip lights on the car: put those on first, in the list of parts. The 3D view doesn’t show it.": "Çubuk ışıkların yandığı renk. Araçta çubuk ışıklar olmalı: önce onları parça listesinden takın. 3D görünüm bunu göstermez."
 }

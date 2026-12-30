@@ -13582,5 +13582,10 @@
 "Start Save Garage and do the last step again.": "Save Garage を起動して、最後の手順をもう一度行ってください。",
 "How do I take a custom hash off again?": "カスタムハッシュを外すには？",
 "Not saved yet? Press Remove next to it under Custom hash. Already in your save? Put the character’s own look back in NPC swap. That takes off the whole look you added.": "まだ保存していない場合は、「カスタムハッシュ」でその横の「外す」を押してください。すでにセーブに入っている場合は、NPCスワップでキャラクター本人の外観に戻してください。追加した外観がすべて外れます。",
-"Whip lights": "ホイップライト"
+"Whip lights": "ホイップライト",
+"Whip light colour": "ホイップライトの色",
+"The colour the whip lights glow in.": "ホイップライトが光る色です。",
+"It needs whip lights on the car: put those on first, in the list of parts.": "車にホイップライトが必要です。先にパーツの一覧から取り付けてください。",
+"The 3D view doesn’t show it.": "3Dビューには表示されません。",
+"The colour the whip lights glow in. It needs whip lights on the car: put those on first, in the list of parts. The 3D view doesn’t show it.": "ホイップライトが光る色です。車にホイップライトが必要です。先にパーツの一覧から取り付けてください。3Dビューには表示されません。"
 }

@@ -13582,5 +13582,10 @@
 "Start Save Garage and do the last step again.": "Start Save Garage en doe de laatste stap opnieuw.",
 "How do I take a custom hash off again?": "Hoe haal ik een eigen hash er weer af?",
 "Not saved yet? Press Remove next to it under Custom hash. Already in your save? Put the character’s own look back in NPC swap. That takes off the whole look you added.": "Nog niet opgeslagen? Druk ernaast op ‘Verwijderen’ onder ‘Eigen hash’. Staat hij al in je save? Zet in NPC-wissel de eigen look van het personage terug. Dat haalt de hele toegevoegde look er weer af.",
-"Whip lights": "Zwieplampen"
+"Whip lights": "Zwieplampen",
+"Whip light colour": "Kleur van de zwieplampen",
+"The colour the whip lights glow in.": "De kleur waarin de zwieplampen branden.",
+"It needs whip lights on the car: put those on first, in the list of parts.": "De auto heeft zwieplampen nodig: zet die er eerst op, in de onderdelenlijst.",
+"The 3D view doesn’t show it.": "De 3D-weergave laat het niet zien.",
+"The colour the whip lights glow in. It needs whip lights on the car: put those on first, in the list of parts. The 3D view doesn’t show it.": "De kleur waarin de zwieplampen branden. De auto heeft zwieplampen nodig: zet die er eerst op, in de onderdelenlijst. De 3D-weergave laat het niet zien."
 }

@@ -13582,5 +13582,10 @@
 "Start Save Garage and do the last step again.": "Avvia Save Garage e ripeti l’ultimo passaggio.",
 "How do I take a custom hash off again?": "Come tolgo un hash personalizzato?",
 "Not saved yet? Press Remove next to it under Custom hash. Already in your save? Put the character’s own look back in NPC swap. That takes off the whole look you added.": "Non hai ancora salvato? Premi «Rimuovi» accanto, sotto «Hash personalizzato». È già nel salvataggio? Rimetti il look originale del personaggio in Scambio NPC. Così togli tutto il look che hai aggiunto.",
-"Whip lights": "Antenne luminose"
+"Whip lights": "Antenne luminose",
+"Whip light colour": "Colore delle antenne luminose",
+"The colour the whip lights glow in.": "Il colore con cui brillano le antenne luminose.",
+"It needs whip lights on the car: put those on first, in the list of parts.": "L’auto deve avere le antenne luminose: montale prima, nell’elenco dei pezzi.",
+"The 3D view doesn’t show it.": "La vista 3D non lo mostra.",
+"The colour the whip lights glow in. It needs whip lights on the car: put those on first, in the list of parts. The 3D view doesn’t show it.": "Il colore con cui brillano le antenne luminose. L’auto deve avere le antenne luminose: montale prima, nell’elenco dei pezzi. La vista 3D non lo mostra."
 }

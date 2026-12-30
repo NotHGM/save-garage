@@ -13582,5 +13582,10 @@
 "Start Save Garage and do the last step again.": "啟動 Save Garage，然後重做最後一步。",
 "How do I take a custom hash off again?": "要怎麼拿掉自訂雜湊？",
 "Not saved yet? Press Remove next to it under Custom hash. Already in your save? Put the character’s own look back in NPC swap. That takes off the whole look you added.": "還沒儲存？在「自訂雜湊」裡按它旁邊的「移除」。已經在存檔裡？在 NPC 換裝裡換回角色原本的造型。這會拿掉你加上的整個造型。",
-"Whip lights": "鞭燈"
+"Whip lights": "鞭燈",
+"Whip light colour": "鞭燈顏色",
+"The colour the whip lights glow in.": "鞭燈發光的顏色。",
+"It needs whip lights on the car: put those on first, in the list of parts.": "車上需要有鞭燈：請先在零件清單中裝上。",
+"The 3D view doesn’t show it.": "3D 檢視不會顯示它。",
+"The colour the whip lights glow in. It needs whip lights on the car: put those on first, in the list of parts. The 3D view doesn’t show it.": "鞭燈發光的顏色。車上需要有鞭燈：請先在零件清單中裝上。3D 檢視不會顯示它。"
 }

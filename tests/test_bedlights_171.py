@@ -5,6 +5,7 @@ lights_truckbed2 (whip lights, which the shop doesn't sell)."""
 import json
 import os
 import pathlib
+import shutil
 import unittest
 
 import synth  # noqa: F401  (puts engine/ on the path)
@@ -12,6 +13,7 @@ import featurelib as fl
 import garage
 import garagemods as gm
 import invrepair
+import nodescript
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 J = garage.J
@@ -80,6 +82,54 @@ class Page(unittest.TestCase):
             d = json.loads(f.read_text(encoding='utf-8'))
             for k in ('Truck bed lights', 'Whip lights'):
                 self.assertTrue(d.get(k), (f.name, k))
+
+
+COLOURS = r"""
+const js = require('node:fs').readFileSync(process.argv[1], 'utf8');
+const take = (a, b) => { const i = js.indexOf(a), j = js.indexOf(b, i + a.length); if (!(i > 0 && j > i)) throw Error(a); return js.slice(i, j); };
+const T = x => x, esc = String, PM_BADGE = '', ic = () => '', MMHQ = {game: null}, stPaintKind = () => '', stDoorKind = () => '', stDoorIs = () => false, stOptT = String;
+const mmHex = c => c, GE_FINISH_LAY = [], gaTidy = () => {}, stBuildOf = car => car.words || null, geSlots = (f, m) => (m === 'truck' ? [{slot: 'lights_truckbed2'}] : []);
+const PM = {}, pmStore = (f, car, make) => (make ? (PM[car.id] ||= {}) : PM[car.id] || {}), pmDropEmpty = () => {}, pmWrites = () => true;
+eval(take('  const ST_LIGHT = [', '  function stLightList(s, car, M) {').replace(/^  const /gm, '  var ') + take('  function stLightM(s, car) {', '  // the colour its 3D view gives the glass'));
+const s = {file: 'f'}, hex = w => (w >>> 0).toString(16).padStart(8, '0');
+const truck = {id: 'v:1', kind: 'car', model: 'truck', v: {key: '1'}, words: ['56a93d06']}, car = {...truck, id: 'v:2', model: 'x'}, has = {...car, id: 'v:3', words: ['cdae47b3']};
+const shown = c => /data-k="wl"/.test(stLightUi(s, c, stLightM(s, c), () => ''));
+const out = {all: stLightOpts('wl').map(o => [hex(o[0]), o[1]]), shown: [truck, car, has].map(shown)};
+stLightPick(s, truck, 'wl', 0xcdae47b3); out.pick = [PM['v:1']['mg:lt:wl'].put, stLightM(s, truck).words.map(hex)];
+stLightPick(s, truck, 'wl', 0x3bcea00f); out.other = stLightM(s, truck).words.map(hex);
+stLightPick(s, has, 'wl', null); out.off = PM['v:3']['mg:lt:wl'].drop;
+out.neon = Object.entries(ST_BASIC.neon).map(([w, x]) => [hex(Number(w)), x[0], x[1]]);
+console.log(JSON.stringify(out));
+"""
+
+
+@unittest.skipUnless(shutil.which('node'), 'node')
+class Colours(unittest.TestCase):
+    """The eleven colours of the whip lights: every word is the hash of its own name, and so are the underglow's."""
+
+    @classmethod
+    def setUpClass(cls):
+        r = nodescript.run([shutil.which('node'), '-e', COLOURS, str(ROOT / 'ui' / 'app.js')], capture_output=True, text=True, timeout=60)
+        assert r.returncode == 0, r.stderr[-1500:]
+        cls.d = json.loads(r.stdout)
+
+    def test_each_word_is_its_colours_name(self):
+        self.assertEqual(len(self.d['all']), 11)
+        for w, name in self.d['all']:
+            self.assertEqual(w, fl.hexid(J('cmn_lightmod_whiplights_' + name.lower().split()[-1])), name)
+
+    def test_underglow_words_are_built_the_same_way(self):
+        self.assertEqual(len(self.d['neon']), 33)
+        for w, where, name in self.d['neon']:
+            self.assertEqual(w, fl.hexid(J('cmn_lightmod_neonlights_%s_%s' % (where, name.lower().split()[-1]))), (where, name))
+
+    def test_only_where_whip_lights_fit(self):
+        self.assertEqual(self.d['shown'], [True, False, True])
+
+    def test_a_pick_is_one_word_in_the_record(self):
+        self.assertEqual(self.d['pick'], [['cdae47b3'], ['56a93d06', 'cdae47b3']])
+        self.assertEqual(self.d['other'], ['56a93d06', '3bcea00f'])
+        self.assertEqual(self.d['off'], ['cdae47b3'])
 
 
 if __name__ == '__main__':

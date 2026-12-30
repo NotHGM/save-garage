@@ -26218,6 +26218,8 @@
   const ST_LIGHT = [
     ['Underglow (neon)', 'The game’s underglow: lamps on the car’s own neon mount points, with front, sides and back each in a colour of its own. A car without those mount points has no neon.',
       [['nf', 'Neon, front'], ['ns', 'Neon, sides'], ['nb', 'Neon, back']]],
+    ['Whip lights', 'The colour the whip lights glow in. It needs whip lights on the car: put those on first, in the list of parts. The 3D view doesn’t show it.',
+      [['wl', 'Whip light colour']]],
     ['Headlight bulbs', 'The bulbs in the headlights: halogen or LED, in a white or in a colour. The list shows the ones that fit this car.',
       [['hb', 'Headlight bulbs']]],
     ['Lamp tint', 'A tint film over the lamps, in the game’s own tint values.',
@@ -26258,6 +26260,10 @@
       ['side', '469fdd01 7de955b9 7ea2cfd7 e811a2df 0e175337 7da1fd65 c95f128b 0e648f6f 924557af 7f011fa7 677c080c'],
       ['back', '6ca7e944 175266e7 36ab438a e33799d5 d680a1a0 a1b65bc9 592e305f 81764a1e 2ec0e71f 3ff528df adf26b77']])
       words.split(' ').forEach((h, i) => { neon[num(h)] = [z, ST_NEON_ORDER[i], NEON[i]]; });
+    // 1.71.0 (magistratus69_09385): the whip lights' colours (slot lightmod_whiplights), each word the hash of its own
+    // name, cmn_lightmod_whiplights_<colour>, in the order of ST_NEON_ORDER; the underglow's words are built the same way
+    const whip = {};
+    'd4d3c9af 3bcea00f 6a9bd5de 2df29d3e 3b4d6805 3c6fb728 a07684c3 a63f763d 3e365468 cdae47b3 d6162c46'.split(' ').forEach((h, i) => { whip[num(h)] = [ST_NEON_ORDER[i], NEON[i]]; });
     // the sets: windscreen, front and rear strength, or one colour for all the glass
     for (const x of ('9c56c109: b17667d3:5,20,50 20b53b47:5,20,70 7db06b78:5,40,70 3ae2afec:5,50,70 65f5e3d7:5,20,20 616a4f6a:5,30,30 2cf4cafc:5,40,40 1b1b682d:5,50,50 eecb8eec:5,60, '
       + 'ca30c7b9:5,70,70 d8194106:20,70,90 77551085:Cyan 9bd02262:Blue 72fb3f1d:Green 47183f59:Orange 6180a605:Pink 9df037c6:Purple 0b3d1d5a:Red 05778032:Yellow').split(' ')) {
@@ -26286,7 +26292,7 @@
       const own = new Set(words.split(' ').map((h, i) => bulb[num(h)][0]));
       for (let i = 0; i < cars.length; i += 8) fit[cars.slice(i, i + 8)] = own;
     }
-    return {tint, neon, kit, bulb, fit};
+    return {tint, neon, whip, kit, bulb, fit};
   })();
   // imported car files name the underglow and the bulbs the way they were before 1.71.0: the names here take their place
   let stGameMemo = {src: null, out: null};
@@ -26313,7 +26319,7 @@
   const ST_LIGHT_SLOT = {lf: 'light_tint_front', lr: 'light_tint_rear'};
   const stLightKind = w => {
     const G = stGame(), k = String(w >>> 0), t = G?.tint?.[k], n = G?.neon?.[k], z = G?.zone?.[k];
-    return t ? t[0] : n ? ST_NEON_K[n[0]] || null : G?.kit?.[k] ? 'gk' : z ? 'z' + z[0] : G?.bulb?.[k] ? 'hb' : stPaintKind(w) || stDoorKind(w);
+    return t ? t[0] : n ? ST_NEON_K[n[0]] || null : G?.kit?.[k] ? 'gk' : z ? 'z' + z[0] : G?.bulb?.[k] ? 'hb' : ST_BASIC.whip[k] ? 'wl' : stPaintKind(w) || stDoorKind(w);
   };
   // a kind's options, [word, name, 'rrggbb']: no tint first, the blacks by strength, then the colours by name; neon in
   // the game's own order
@@ -26324,6 +26330,7 @@
     const G = stGame(), out = [];
     if ('pr'.includes(k[0]) && k.length === 3) return (stLightMemo.by[k] = stPaintOpts(k));   // a paint list, in the game's order
     if (stDoorIs(k)) return (stLightMemo.by[k] = stDoorOpts(k));                       // a door list, the same
+    if (k === 'wl') return (stLightMemo.by[k] = Object.entries(ST_BASIC.whip).map(([w, x]) => [Number(w) >>> 0, ...x]).sort((a, b) => ST_NEON_ORDER.indexOf(a[1]) - ST_NEON_ORDER.indexOf(b[1])));
     if (k === 'hb') {                          // [word, name, colour, number]: the whites from warm to cool, then the colours in the neon order
       const rank = n => { const i = ST_BULB_ORDER.indexOf(n); return i >= 0 ? i : 5 + Math.max(0, ST_NEON_ORDER.indexOf(n.replace(/ LEDs$/, ''))); };
       for (const [w, x] of Object.entries(G.bulb || {})) out.push([Number(w) >>> 0, x[1], x[2], x[0]]);
@@ -26353,7 +26360,10 @@
     const n = M.words.map(w => ST_BASIC.bulb[String(w >>> 0)]?.[0]).find(x => x != null);
     return ST_BASIC.fit[M.model] || (n != null ? Object.values(ST_BASIC.fit).find(f => f.has(n)) : null) || null;
   };
-  const stLightFor = (M, k) => { const o = stLightOpts(k); if (k !== 'hb') return o; const f = stBulbFits(M); return f ? o.filter(x => f.has(x[3])) : []; };
+  // (whip lights: only on a model with a place for them, or a car that has a colour of theirs already)
+  const stLightFor = (M, k) => { const o = stLightOpts(k);
+    if (k === 'wl') return M && ((geSlots(M.file, M.model) || []).some(sl => sl.slot === 'lights_truckbed2') || M.words.some(w => stLightKind(w) === k)) ? o : [];
+    if (k !== 'hb') return o; const f = stBulbFits(M); return f ? o.filter(x => f.has(x[3])) : []; };
   const stLightNone = k => (ST_NEON[k] ? 'Off' : k === 'hb' ? 'As the model comes' : 'Not set');
   const stLightSaved = (car, k) => (stBuildOf(car) || []).map(h => parseInt(h, 16) >>> 0).filter(x => stLightKind(x) === k);
   // what is on now: a pick not saved yet (pending; w null: taken off), else the record's own word
@@ -26446,7 +26456,7 @@
     if (!pmWrites(s.file, car)) return null;
     const lt = Object.entries(pmStore(s.file, car, false) || {}).filter(([k, m]) => k.startsWith('mg:lt:') && m && !m.saved && !m.gone && !m.hidden).map(([, m]) => m);
     const off = new Set(lt.flatMap(m => m.drop || [])), shop = new Set((geSlots(s.file, car.model) || []).map(sl => sl.slot));
-    return {d: null, model: car.model, words: [...(stBuildOf(car) || []).filter(h => !off.has(h)), ...lt.flatMap(m => m.put || [])].map(h => parseInt(h, 16) >>> 0),
+    return {d: null, file: s.file, model: car.model, words: [...(stBuildOf(car) || []).filter(h => !off.has(h)), ...lt.flatMap(m => m.put || [])].map(h => parseInt(h, 16) >>> 0),
       cats: Object.values(ST_LIGHT_SLOT).filter(x => shop.has(x)).map(slot => ({slot: {slot}}))};
   }
   // the colour its 3D view gives the glass, 'rrggbb' or '': these models have one kind of glass, so the front windows'
