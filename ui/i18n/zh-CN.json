@@ -13631,5 +13631,19 @@
 "Things to find on the map shows where the ones left are.": "剩下的在哪里，请看“地图上可以找到的东西”。",
 "The Unique Playlists tab in the game’s Collections menu can stay locked until you scan one of its posters in the game.": "游戏“收藏”菜单中的独特播放列表标签页可能会一直锁定，直到你在游戏里扫描其中一张海报。",
 "The underwater and WAiNK scan targets are left out until the story is complete, and the unnamed collectibles until all five of Wyman’s cars are collected too: among the unnamed ones are the wrecks Wyman’s Classic Car Collection waits for, and marking those found leaves that mission stuck.": "在剧情通关之前，水下和 WAiNK 扫描目标不包括在内；未命名的收集品则要等到怀曼的五辆车也都提走为止：未命名的收集品里有怀曼的经典车收藏任务在等的车辆残骸，把它们标记为已找到会让这个任务卡住。",
-"Read only: this shows the records stored in the file, without selecting or saving an edit, and unsaved edits aren’t included.": "只读：这里显示文件中保存的记录，不会选择或保存任何修改，也不包含未保存的修改。"
+"Read only: this shows the records stored in the file, without selecting or saving an edit, and unsaved edits aren’t included.": "只读：这里显示文件中保存的记录，不会选择或保存任何修改，也不包含未保存的修改。",
+"Takes every car": "可停放所有车辆",
+"No standouts": "不可停放特色车辆",
+"Takes every car: ordinary and police cars, standouts and game configurations. No standouts: ordinary and police cars only.": "可停放所有车辆：普通车辆、警车、特色车辆和游戏配置。不可停放特色车辆：仅限普通车辆和警车。",
+"This garage takes ordinary and police cars. Standouts and game configurations go only in a standard garage.": "此车库可停放普通车辆和警车。特色车辆和游戏配置只能放入普通车库。",
+"Parking outside takes ordinary and police cars, only with Experimental on. Standouts and game configurations go only inside a standard garage.": "室外停车位仅在开启“实验性”时可停放普通车辆和警车。特色车辆和游戏配置只能放入普通车库内。",
+"This garage is given in this edit. It takes standouts and game configurations once it is in the save: send the save to your console, then download it again.": "此车库是在本次编辑中添加的。等它进入存档后即可停放特色车辆和游戏配置：请将存档发送到主机，然后重新下载。",
+"{0} is in {1}, which doesn’t take standouts or game configurations.": "{0} 位于 {1}，那里不能停放特色车辆或游戏配置。",
+"Replace it with an ordinary or police car, or pick a car in a standard garage instead.": "请用普通车辆或警车替换它，或改选普通车库中的车辆。",
+"This garage takes ordinary and police cars, standouts and game configurations.": "此车库可停放普通车辆、警车、特色车辆和游戏配置。",
+"Standard garage": "普通车库",
+"What is a standout?": "什么是特色车辆（Standout）？",
+"A standout is a special version the game makes of an ordinary car, with its own name, paint, parts and wheels: the Red Hot Hustler is a standout of the ’32 Hustler. Game configurations are the game’s other ready-made versions of a car.": "特色车辆是游戏用普通车辆制作的特别版本，有自己的名称、涂装、部件和轮毂：例如 Red Hot Hustler 就是 ’32 Hustler 的特色版本。游戏配置则是游戏为一辆车准备的其他现成版本。",
+"This is what Save Garage can put there. The game may have limits of its own, such as the size of a car, that aren’t known yet.": "这是 Save Garage 能放入的车辆。游戏本身可能还有尚不清楚的限制，例如车辆大小。",
+"On one player’s PS5, a pickup moved into this garage was gone after loading. The game may not take large vehicles here.": "在一位玩家的 PS5 上，移到此车库的皮卡在读取后消失了。游戏可能不允许大型车辆停在这里。"
 }

@@ -271,3 +271,14 @@
 .ga-homes > .note { margin-block: 0 var(--sg-space-3); }
 .ga-routine { margin-block-start: var(--sg-space-5, 1.25rem); display: grid; gap: var(--sg-space-2); }
 .ga-routine .toggle + .note { margin-block: 0 var(--sg-space-3); }
+
+/* what a garage takes: the line by a car's Replace button and at the top of a garage that takes no standout */
+.ga-takes { display: flex; align-items: flex-start; gap: .4rem; margin: .4rem 0 .6rem; }
+.ga-takes .icon { flex: none; width: 1rem; height: 1rem; margin-top: .15rem; color: var(--sg-text-accent); }
+.ga-takes-key { margin: 0; }
+.ga-takes-here { display: grid; gap: .3rem; margin-top: .5rem; }
+.ga-takes-here p { margin: 0; }
+.ga-what { font-size: var(--sg-text-small); }
+.ga-what summary { width: fit-content; cursor: pointer; color: var(--sg-text-accent); }
+.ga-what p { margin: .3rem 0 0; max-width: 60rem; }
+.ga-takes, .ga-takes-key, .ga-takes-here p, .ga-what p { color: var(--sg-text-2); font-size: var(--sg-text-small); }

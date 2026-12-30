@@ -13628,5 +13628,19 @@
 "Things to find on the map shows where the ones left are.": "남은 것의 위치는 \"지도에서 찾을 것들\"에 표시됩니다.",
 "The Unique Playlists tab in the game’s Collections menu can stay locked until you scan one of its posters in the game.": "게임의 컬렉션 메뉴에 있는 고유 플레이리스트 탭은 게임에서 포스터를 하나 스캔할 때까지 잠겨 있을 수 있습니다.",
 "The underwater and WAiNK scan targets are left out until the story is complete, and the unnamed collectibles until all five of Wyman’s cars are collected too: among the unnamed ones are the wrecks Wyman’s Classic Car Collection waits for, and marking those found leaves that mission stuck.": "수중 스캔 대상과 WAiNK 스캔 대상은 스토리를 끝낼 때까지 제외되고, 이름 없는 수집품은 와이먼의 차 다섯 대를 모두 받을 때까지도 제외돼요. 이름 없는 것 중에는 와이먼의 클래식 카 컬렉션이 기다리는 차량 잔해가 있어서, 찾은 것으로 표시하면 그 미션이 멈춰요.",
-"Read only: this shows the records stored in the file, without selecting or saving an edit, and unsaved edits aren’t included.": "읽기 전용: 파일에 저장된 기록을 보여 줄 뿐, 수정 사항을 선택하거나 저장하지 않으며 저장하지 않은 수정 사항은 포함되지 않습니다."
+"Read only: this shows the records stored in the file, without selecting or saving an edit, and unsaved edits aren’t included.": "읽기 전용: 파일에 저장된 기록을 보여 줄 뿐, 수정 사항을 선택하거나 저장하지 않으며 저장하지 않은 수정 사항은 포함되지 않습니다.",
+"Takes every car": "모든 차량 가능",
+"No standouts": "스탠드아웃 차량 불가",
+"Takes every car: ordinary and police cars, standouts and game configurations. No standouts: ordinary and police cars only.": "모든 차량 가능: 일반 차량, 경찰차, 스탠드아웃 차량, 게임 구성. 스탠드아웃 차량 불가: 일반 차량과 경찰차만 가능.",
+"This garage takes ordinary and police cars. Standouts and game configurations go only in a standard garage.": "이 차고에는 일반 차량과 경찰차를 넣을 수 있습니다. 스탠드아웃 차량과 게임 구성은 일반 차고에만 넣을 수 있습니다.",
+"Parking outside takes ordinary and police cars, only with Experimental on. Standouts and game configurations go only inside a standard garage.": "야외 주차장에는 실험적 기능을 켠 경우에만 일반 차량과 경찰차를 넣을 수 있습니다. 스탠드아웃 차량과 게임 구성은 일반 차고 안에만 넣을 수 있습니다.",
+"This garage is given in this edit. It takes standouts and game configurations once it is in the save: send the save to your console, then download it again.": "이 차고는 이번 편집에서 추가됩니다. 저장 파일에 들어간 뒤에 스탠드아웃 차량과 게임 구성을 넣을 수 있습니다. 저장 파일을 콘솔로 보낸 다음 다시 다운로드하세요.",
+"{0} is in {1}, which doesn’t take standouts or game configurations.": "{0}: 현재 위치는 {1}이며, 이곳에는 스탠드아웃 차량이나 게임 구성을 넣을 수 없습니다.",
+"Replace it with an ordinary or police car, or pick a car in a standard garage instead.": "일반 차량이나 경찰차로 교체하거나, 일반 차고에 있는 차량을 선택하세요.",
+"This garage takes ordinary and police cars, standouts and game configurations.": "이 차고에는 일반 차량, 경찰차, 스탠드아웃 차량, 게임 구성을 넣을 수 있습니다.",
+"Standard garage": "일반 차고",
+"What is a standout?": "스탠드아웃 차량이란?",
+"A standout is a special version the game makes of an ordinary car, with its own name, paint, parts and wheels: the Red Hot Hustler is a standout of the ’32 Hustler. Game configurations are the game’s other ready-made versions of a car.": "스탠드아웃 차량은 게임이 일반 차량으로 만든 특별 버전으로, 고유한 이름, 도색, 부품, 휠이 있습니다. 예를 들어 Red Hot Hustler는 ’32 Hustler의 스탠드아웃 차량입니다. 게임 구성은 게임에 미리 만들어져 있는 그 차량의 다른 버전입니다.",
+"This is what Save Garage can put there. The game may have limits of its own, such as the size of a car, that aren’t known yet.": "Save Garage가 그곳에 넣을 수 있는 차량입니다. 차량 크기처럼 아직 알려지지 않은 게임 자체의 제한이 있을 수 있습니다.",
+"On one player’s PS5, a pickup moved into this garage was gone after loading. The game may not take large vehicles here.": "한 플레이어의 PS5에서 이 차고로 옮긴 픽업이 불러온 뒤 사라졌습니다. 게임이 여기에 큰 차량을 받지 않을 수 있습니다."
 }
