@@ -3629,6 +3629,11 @@ def strays(t, who):
             continue
         m = _KIND.search(mine.get(k) or CUSTOM_CACHE.get(k) or b'')
         part = STRAY_KINDS.get(m.group(1).decode()) if m else None
+        # 1.71.0 (Discord, imakecitizenapp): another character's tattoo put on by its custom hash stayed on with the own
+        # look when the page's list of hashes was gone. No save of the game's own has one (144 looked through); a bought
+        # tattoo has no drawing data here and stays
+        if not part and str((AH().where_of(k) or {}).get('label') or '').startswith('Tattoo'):
+            part = 'overlay'
         if part:
             out[k] = (part, None)
     return out

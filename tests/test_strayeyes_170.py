@@ -110,6 +110,17 @@ class StrayEyes(unittest.TestCase):
         o = L.apply(c, {'experimental': True, WHO: {'preset': 'own', 'parts': ['hair']}})[0]
         self.assertIn(blue, cached(o))
 
+    def test_a_tattoo_by_custom_hash_comes_out_without_the_pages_list(self):
+        """1.71.0 (Discord, imakecitizenapp): it stayed on after "Put Lucia's own look back" when the page no longer had
+        the list of the hashes written."""
+        tat = '547361b7'
+        on = L.apply(self.own, {'experimental': True, WHO: {'custom': [{'part': 'overlay', 'hash': tat, 'anyway': True}]}})[0]
+        self.assertIn(tat.encode(), bytes(text(on)))
+        self.assertEqual(L.strays(text(on), WHO), {tat: ('overlay', None)})
+        off = L.apply(on, BACK)[0]
+        self.assertNotIn(tat.encode(), bytes(text(off)))
+        self.assertNotIn(tat, [L._kitid(e) for e in cached(off)])
+
 
 if __name__ == '__main__':
     unittest.main()
