@@ -20,7 +20,7 @@
     'high-contrast': 'High contrast'
   };
   var DESCS = {
-    'default': 'The standard Save Garage colours.',
+    'default': 'The standard save-pilot-implemented colours.',
     'protanopia': 'For red-blind or red-weak vision: blue, yellow and bright orange, with shapes.',
     'deuteranopia': 'For green-blind or green-weak vision: light blue, pale yellow and dark orange, with shapes.',
     'tritanopia': 'For blue-blind or blue-weak vision: cyan, light yellow and rose red, with shapes.',
@@ -103,7 +103,7 @@
     var c = current();
     return '<div class="dialog-box">' +
       '<h2 id="cv-title" tabindex="-1">Colours</h2>' +
-      '<p class="cv-lead" id="cv-lead">Choose the colours that work best for your eyes. This changes only Save Garage’s own screens: game colours such as paint, liveries and clothing always look as they do in the game. Your choice is kept on this computer.</p>' +
+      '<p class="cv-lead" id="cv-lead">Choose the colours that work best for your eyes. This changes only save-pilot-implemented’s own screens: game colours such as paint, liveries and clothing always look as they do in the game. Your choice is kept on this computer.</p>' +
       '<fieldset class="cv-opts"><legend>Colour vision</legend>' +
       SETS.map(function (v) { return option(v, v === c.set); }).join('') +
       '</fieldset>' +

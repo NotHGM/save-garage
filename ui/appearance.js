@@ -26,7 +26,7 @@
   var PALETTE_NAMES = {'original': 'Original', 'midnight': 'Midnight', 'ocean': 'Ocean', 'sunset': 'Sunset', 'lavender': 'Lavender',
     'midnight-tropical': 'Midnight Tropical', 'custom': 'Custom'};
   var PALETTE_DESCS = {
-    'original': 'Save Garage’s own night colours, unchanged.',
+    'original': 'save-pilot-implemented’s own night colours, unchanged.',
     'midnight': 'Near-black and graphite, with cool silver highlights.',
     'ocean': 'Deep navy with turquoise and mint.',
     'sunset': 'Dusky purple with coral and orange.',
@@ -46,7 +46,7 @@
   var SHAPES = ['#35c26d', '#f6d732', '#f3413c', '#ff689b'];
   var THEME_NAMES = {'dark': 'Dark', 'light': 'Light', 'system': 'System'};
   var THEME_DESCS = {
-    'dark': 'The standard Save Garage look, with night colours.',
+    'dark': 'The standard save-pilot-implemented look, with night colours.',
     'light': 'Off-white backgrounds and dark text, for bright rooms.',
     'system': 'Follows your system’s light or dark setting.'
   };

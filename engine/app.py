@@ -122,9 +122,9 @@ COOKIE = 'sg_session_%d' % PORT                 # one per port: a browser sends 
 SHELL = os.environ.get('SAVEGARAGE_SHELL', '')
 SHELL = SHELL if re.fullmatch(r'[a-z][a-z-]{0,15}/[0-9][0-9.]{0,15}', SHELL) else ''
 # what a browser without the session cookie gets for a page: an old tab of a desktop app's session, or a copied address
-CLOSED_PAGE = ('<!doctype html><meta charset="utf-8"><meta name="color-scheme" content="dark"><title>Save Garage</title>'
+CLOSED_PAGE = ('<!doctype html><meta charset="utf-8"><meta name="color-scheme" content="dark"><title>save-pilot-implemented</title>'
                '<body style="font:16px system-ui,sans-serif;background:#100f27;color:#f8f0e8;margin:3em">'
-               '<h1>This Save Garage page has closed</h1><p>Open Save Garage again from its app.</p></body>').encode('utf-8')
+               '<h1>This save-pilot-implemented page has closed</h1><p>Open save-pilot-implemented again from its app.</p></body>').encode('utf-8')
 # WEB-EDIT MODE (webedit-168, PROTOTYPE): SAVEGARAGE_WEBEDIT=1 turns the engine into a file-in, file-out editor for a
 # hosted browser deployment (savegarage.dev). It edits an ALREADY-DECRYPTED save the user uploads and hands the edited
 # save back; it NEVER pairs with a console, transfers over the network, signs in to GarlicSaves, runs save crypto, or
@@ -150,7 +150,7 @@ WEBEDIT_BLOCK = ('/api/pair', '/api/download', '/api/upload', '/api/send-prep', 
 # (the remote Save Garage HQ) is NOT allowed.
 WEBEDIT_ALLOW = frozenset((
     '/api/state', '/api/drafts', '/api/slot', '/api/slot-note', '/api/savedata', '/api/world', '/api/teleport/ground',
-    '/api/completion', '/api/completion/reapply', '/api/progress-export', '/api/trophies', '/api/missions',
+    '/api/completion', '/api/completion/reapply', '/api/progress-export', '/api/trophies', '/api/missions', '/api/mission-checkpoint',
     '/api/items', '/api/items/catalog', '/api/garments', '/api/garment-names', '/api/models3d', '/api/outfit-art',
     '/api/outfit-editor', '/api/item-code', '/api/equip', '/api/story-hair', '/api/modded-looks', '/api/wardrobe-check',
     '/api/garage', '/api/mymods/char', '/api/mymods/origwords', '/api/local-open', '/api/local-close', '/api/local-file',
@@ -659,7 +659,7 @@ def crypto_failover(op, phase, error):
     if phase == 'start' and isinstance(refused, DamagedCopy):
         log('GarlicSaves sent back a damaged copy (%s), so %s is decrypting it' % (refused, service))
     elif phase == 'start' and refused is not None:
-        log("GarlicSaves sent back a result that failed Save Garage's check, so %s is doing the %s" % (service, op))
+        log("GarlicSaves sent back a result that failed save-pilot-implemented's check, so %s is doing the %s" % (service, op))
     elif phase == 'start' and isinstance(error, garlic.FreeWait):      # 1.59.4: the backup again, in a free wait
         log('Trying %s again for this %s (%s)' % (service, op, error))
     elif phase == 'start' and isinstance(error, garlic.QueueBusy):
@@ -671,7 +671,7 @@ def crypto_failover(op, phase, error):
         # not for now; 1.61.0: the backup's web server answered with its own error, tried again after a growing gap
         log('%s (%s)' % (str(error)[:1].upper() + str(error)[1:], op))
     elif phase == 'held':                       # 1.59.4: GarlicSaves' try in a free wait ended without the job
-        log("GarlicSaves couldn't take this %s yet (%s), so Save Garage keeps waiting" % (op, garlic_why(error)))
+        log("GarlicSaves couldn't take this %s yet (%s), so save-pilot-implemented keeps waiting" % (op, garlic_why(error)))
     elif phase == 'busy':                       # 1.59.4: the backup busy again in a free wait
         # 1.62.0: the gap grows while it stays busy (garlic.FailoverGarlic.BACKUP_CAP); the race notes it on the error
         again = getattr(error, 'again_in', None)
@@ -698,7 +698,7 @@ def crypto_failover(op, phase, error):
     elif isinstance(refused, DamagedCopy):
         log('%s sent back a damaged copy too (%s)' % (service, refused))
     elif refused is not None:
-        log("%s's result failed Save Garage's check too" % service)
+        log("%s's result failed save-pilot-implemented's check too" % service)
     else:
         log("%s couldn't %s it either: %s" % (service, op, str(error)[:200]))
 
@@ -789,7 +789,7 @@ def _own_why(error):
     if isinstance(refused, DamagedCopy):
         return 'it sent back a damaged copy (%s)' % refused
     if refused is not None:
-        return "what it sent back failed Save Garage's check"
+        return "what it sent back failed save-pilot-implemented's check"
     text = str(error)
     if type(error).__module__ == 'localworker' and text:
         return (text[len('network: '):] if text.startswith('network: ') else text)[:200]
@@ -1050,8 +1050,8 @@ def set_aside_config(path, why):
             old.unlink()
         except OSError:
             pass
-    line = ('Settings: the old settings file (config.json in the Save Garage data folder) was unreadable (%s), so it '
-            'was set aside as %s and a new one was written with the %d settings Save Garage still had.'
+    line = ('Settings: the old settings file (config.json in the save-pilot-implemented data folder) was unreadable (%s), so it '
+            'was set aside as %s and a new one was written with the %d settings save-pilot-implemented still had.'
             % (why, dest.name, len(CFG)))
     CONFIG_NOTE['line'] = line
     log(line)
@@ -1071,30 +1071,30 @@ def config_write_cause(e, path=None):
     cause, why = 'other', 'an error the system gave'
     uid = os.getuid() if hasattr(os, 'getuid') else None
     if e.errno in DISK_FULL_ERRNO or getattr(e, 'winerror', None) in DISK_FULL_WINERROR:
-        cause, why = 'disk_full', 'the drive that holds the Save Garage data folder is full'
+        cause, why = 'disk_full', 'the drive that holds the save-pilot-implemented data folder is full'
     elif e.errno == errno.EROFS:
-        cause, why = 'read_only', 'the drive that holds the Save Garage data folder is read-only'
+        cause, why = 'read_only', 'the drive that holds the save-pilot-implemented data folder is read-only'
     elif e.errno in (errno.ENOENT, errno.ENOTDIR):
-        cause, why = 'path_not_found', ('the Save Garage data folder could not be found (it may have been moved or '
-                                        'deleted, or Save Garage is running from inside a zip)')
+        cause, why = 'path_not_found', ('the save-pilot-implemented data folder could not be found (it may have been moved or '
+                                        'deleted, or save-pilot-implemented is running from inside a zip)')
     elif e.errno in DENIED_ERRNO or isinstance(e, PermissionError):
         cause, why = 'denied', 'the system refused it (an antivirus or a privacy setting can do that)'
-        for p, what in ((folder, 'the Save Garage data folder'), (path, 'its settings file (config.json)')):
+        for p, what in ((folder, 'the save-pilot-implemented data folder'), (path, 'its settings file (config.json)')):
             try:
                 st = p.stat()
             except OSError:
                 continue
             if uid is not None and st.st_uid != uid:
                 cause = 'not_owner'
-                why = ('%s belongs to another user (uid %d, Save Garage runs as uid %d), as when Save Garage was '
+                why = ('%s belongs to another user (uid %d, save-pilot-implemented runs as uid %d), as when save-pilot-implemented was '
                        'started once with sudo or as an administrator' % (what, st.st_uid, uid))
                 break
         else:
             if folder.exists() and not os.access(str(folder), os.W_OK):
-                cause, why = 'folder_not_writable', 'the Save Garage data folder isn\'t writable'
+                cause, why = 'folder_not_writable', 'the save-pilot-implemented data folder isn\'t writable'
             elif path.exists() and not os.access(str(path), os.R_OK | os.W_OK):
                 cause, why = 'file_not_writable', 'its settings file (config.json) isn\'t readable and writable'
-    return {'cause': cause, 'line': 'Settings: config.json in the Save Garage data folder couldn\'t be saved (%s): %s.'
+    return {'cause': cause, 'line': 'Settings: config.json in the save-pilot-implemented data folder couldn\'t be saved (%s): %s.'
             % (name, why)}
 
 
@@ -1144,7 +1144,7 @@ def give_back_data(paths=None, recurse=True):
         return 0
     if n and paths is None:
         say_log('Started with administrator rights (sudo): %d file%s in the data folder given back to the user who '
-                'started Save Garage.' % (n, '' if n == 1 else 's'))
+                'started save-pilot-implemented.' % (n, '' if n == 1 else 's'))
     return n
 
 
@@ -1347,7 +1347,7 @@ def line_reserve(kind):
         # 02-research 3.2: keys that take 10 s or more can't make a PS5 transfer, so a turn would be wasted. Another key
         # source can do it (the player's own PS5, the backup relay or the pool, with their consent): the relay asks
         # it first while GarlicSaves' keys are slow (OracleRelay._degraded), so go ahead without a turn.
-        log('GarlicSaves\' transfer keys are slow right now, so Save Garage asks its other key sources first.')
+        log('GarlicSaves\' transfer keys are slow right now, so save-pilot-implemented asks its other key sources first.')
         with LOCK:
             JOB['keyNote'] = 'sources'
         return None
@@ -2930,11 +2930,11 @@ def end_leftover_send_tools(procs=None):
     except Exception:
         gone = []
     for pid in gone:
-        log('A send tool Save Garage started for an earlier send-back was still running (process %d) and held the PS5 '
-            'connection. Save Garage ended it.' % pid)
+        log('A send tool save-pilot-implemented started for an earlier send-back was still running (process %d) and held the PS5 '
+            'connection. save-pilot-implemented ended it.' % pid)
     for p in procs:
         if p.pid not in gone:
-            log('A send tool Save Garage started for an earlier send-back is still running (process %d) and could not '
+            log('A send tool save-pilot-implemented started for an earlier send-back is still running (process %d) and could not '
                 'be ended.' % p.pid)
     return gone
 
@@ -4427,6 +4427,11 @@ def cached(key, fn):
     return got
 
 
+def ps5_mission_slot(slot):
+    return (not WEBEDIT and not STATE.get('localEdit') and bool(STATE.get('session'))
+            and is_ps5_session() and slot['file'] != savedit.AUTOSAVE_FILE)
+
+
 def is_ps5_session():
     """Whether the open save is a PS5 one (a console transfer or a PS5 file): recording optional tasks (sidemissions.py,
     experimental) is offered on PS5 saves only, the only platform it was tried on. False for Xbox Series, VIctory and
@@ -4962,7 +4967,7 @@ def summarize(plog):
         elif w == 'ammo':
             out.append({'kind': 'ammo', 'label': '%s (%s)' % (x.get('label') or x['type'] + ' ammo', 'Lucia' if x['inv'] == 0 else 'Jason'),
                         'from': x['from'], 'to': x['to']})
-        elif w in ('world', 'raw', 'completion', 'guns', 'items', 'consumables', 'missing_ammo', 'outfits', 'equip', 'garage', 'storyhair', 'tattoos', 'barber', 'charlooks', 'mmchar'):
+        elif w in ('world', 'raw', 'completion', 'guns', 'items', 'consumables', 'missing_ammo', 'outfits', 'equip', 'garage', 'storyhair', 'tattoos', 'barber', 'charlooks', 'mmchar', 'missionCheckpoint'):
             label = str(x.get('label') or _completion_label(x))
             if w == 'completion' and x.get('step') == 'stat' and label in ('100% completion (overall figure)', '100% completion'):
                 # The feature modules and the final checklist refresh use different labels for the same figure.
@@ -6218,7 +6223,7 @@ def queue_retry(tries, held, code, refused, detail):
     waited = time.monotonic() - held
     if waited + wait > limit:
         log('Stopped waiting in GarlicSaves\' queue after %d min (the queue-wait setting)' % max(1, round(waited / 60)))
-        raise Fail('key_queue_cap', "%s; waited %d min in GarlicSaves' queue, the most Save Garage is set to wait"
+        raise Fail('key_queue_cap', "%s; waited %d min in GarlicSaves' queue, the most save-pilot-implemented is set to wait"
                    % (detail, max(1, round(limit / 60))))
     log('GarlicSaves is very busy: still waiting in its queue (%d min %d s so far), trying again in %d s'
         % (waited // 60, waited % 60, math.ceil(wait)))
@@ -6436,6 +6441,22 @@ def patch_edits(body):
         raise ValueError('repair must be true or false')    # the BuckMe limit fix (issue #19)
     if any(isinstance(c, dict) and c.get('tier') not in (None, *money.TIERS) for c in edits['money']):
         raise ValueError('tier must be one of ' + ', '.join(money.TIERS))    # a higher BuckMe limit (issue #774)
+    if 'missionRequest' in body:
+        raise ValueError('The single-command experiment was retired. Restart save-pilot-implemented and choose a story preset.')
+    if 'missionOrder' in body:
+        if set(body) != {'slot', 'selectionId', 'missionOrder', 'experimental'} or body['experimental'] is not True:
+            raise ValueError('confirm experimental mission edit')
+        edits['missionOrder'] = body['missionOrder']
+    if 'missionCheckpoint' in body:
+        if set(body) - {'slot', 'selectionId', 'missionCheckpoint', 'keepCash', 'storyOnly'} or type(body.get('storyOnly', False)) is not bool or type(body.get('keepCash', False)) is not bool or not isinstance(body['missionCheckpoint'], str):
+            raise ValueError('a checkpoint must be saved on its own')
+        edits['missionCheckpoint'] = body['missionCheckpoint']
+        if body.get('storyOnly'):
+            if body.get('keepCash'):
+                raise ValueError('story transfer already preserves cash')
+            edits['storyOnly'] = True
+        elif body.get('keepCash'):
+            edits['keepCash'] = True
     if body.get('completion'):
         c = body['completion']
         if not isinstance(c, dict):
@@ -6747,9 +6768,81 @@ def patch_prepare(slot_file, edits):
     try:
         # 1.65.0 (kerosene-165): this session's pasted custom looks resolve as presets for this write only
         # (charlooks.session_scope); they are never merged into the module PRESETS other sessions share.
-        import charlooks
-        with charlooks.session_scope(charlooks_customs()):
-            data, plog = savedit.apply(orig, edits)
+        if 'missionOrder' in edits or 'missionCheckpoint' in edits or 'missionRequest' in edits:
+            if not STATE.get('localEdit') or STATE.get('xboxCloudSession'):
+                if not ps5_mission_slot(slot) or not edits.get('missionCheckpoint', '').startswith('graph/'):
+                    raise Fail('bad_request', 'Choose a manual PS5 save or a local save')
+        elif any(k in (slot.get('applied') or {}) for k in ('missionOrder', 'missionCheckpoint', 'missionRequest')):
+            raise Fail('bad_request', 'Export and reopen the changed save before making more edits, or restore the original.')
+        if 'missionRequest' in edits:
+            raise Fail('bad_request', 'Single commands cannot switch the story.')
+        elif 'missionOrder' in edits:
+            import missionorder
+            menu = (slot.get('applied') or {}).get('checkpointMenu')
+            if menu:
+                edits['checkpointMenu'] = dict(menu)
+            data, plog = missionorder.apply(written_path(slot)[0].read_bytes(), edits['missionOrder'])
+            validate_recovery(data, orig)
+            if menu:
+                import missions
+                edits['checkpointMenu']['percent'] = missions.read(data)['percent']
+        elif edits.get('missionCheckpoint', '').startswith(('graph/', 'rescue/')):
+            import missiongraph
+            if WEBEDIT or not edits.get('storyOnly') or edits.get('keepCash'):
+                raise Fail('bad_request')
+            mode, mid = edits['missionCheckpoint'].split('/', 1)
+            current = written_path(slot)[0].read_bytes()
+            if not STATE.get('localEdit') and (missiongraph.prison_source(current) or mid not in missiongraph.catalog()):
+                raise Fail('bad_request', 'This PS5 transition is unavailable')
+            planner = missiongraph.recover if mode == 'rescue' else missiongraph.apply
+            data, menu, action = planner(current, mid)
+            validate_recovery(data, orig)
+            edits['checkpointMenu'] = menu
+            edits['flowDirection'] = action
+            plog = [] if data == current else [{'what': 'missionCheckpoint', 'label': 'Changed available story mission'}]
+        elif 'missionCheckpoint' in edits:
+            import missioncheckpoint
+            if any(k not in ('missionCheckpoint', 'keepCash', 'storyOnly') and v for k, v in edits.items()):
+                raise Fail('bad_request', 'A checkpoint must be saved on its own')
+            token = edits['missionCheckpoint']
+            if token.startswith(('preset/', 'carry/')):
+                if WEBEDIT or not edits.get('storyOnly'):
+                    raise Fail('bad_request')
+                import storytransfer
+                data, donor = storytransfer.presets(token.split('/', 1)[1])
+            elif token.startswith('library/'):
+                if WEBEDIT:
+                    raise Fail('bad_request')
+                data, donor = missioncheckpoint.load_entry(token[8:], xbox_keys())
+            else:
+                data, donor = missioncheckpoint.get(token, STATE.get('selectionId'), with_header=True)
+            if edits.get('keepCash'):
+                data = missioncheckpoint.carry_cash(written_path(slot)[0].read_bytes(), data)
+            if donor:
+                edits['checkpointMenu'] = donor
+            if not token.startswith(('preset/', 'carry/')):
+                validate_recovery(data, orig)
+            import storyfixes, missions, featurelib
+            current = written_path(slot)[0].read_bytes()
+            if (featurelib.Save(current).text(storyfixes.SEC) == featurelib.Save(data).text(storyfixes.SEC)
+                    and missions.read(current)['upNext'] != missions.read(data)['upNext']):
+                raise Fail('bad_request', 'Both saves have identical story flow. Choose a checkpoint made by the game at a different mission.')
+            label = 'Restored full mission checkpoint'
+            if edits.get('storyOnly'):
+                import storytransfer
+                data = (storytransfer.carry_inventory(current, data) if token.startswith('carry/')
+                        else storytransfer.apply_world(current, data) if token.startswith('preset/')
+                        else storytransfer.merge(current, data))
+                validate_recovery(data, orig)
+                if donor:
+                    edits['checkpointMenu'] = dict(donor, percent=missions.read(data)['percent'])
+                label = ('Replaced checkpoint progress, kept inventory and balances' if token.startswith('carry/')
+                         else 'Transferred story checkpoint, kept inventory and balances')
+            plog = [] if data == current else [{'what': 'missionCheckpoint', 'label': label}]
+        else:
+            import charlooks
+            with charlooks.session_scope(charlooks_customs()):
+                data, plog = savedit.apply(orig, edits)
     except money.SaveError as e:                     # its detail, when it has one, names the item it was about; a
         # bad_request's names the part of the edit and the field (savedit.named), its part goes to the page too
         detail = str(getattr(e, 'detail', '') or '')
@@ -8470,7 +8563,7 @@ def transfer_path_note(line):
         return 'The PS5 got the older kind of answer: its data comes over IPv4.'
     # 1.61.0 (sendv4-161): Send over IPv4 on, and the PS5 asked over IPv6 (dt_source ipv4_switch_holds)
     if low.startswith(IPV4_SWITCH_IGNORED):
-        return ('Send over IPv4 is on, but this PS5 asked over IPv6, so Save Garage answered over IPv6 as it would with '
+        return ('Send over IPv4 is on, but this PS5 asked over IPv6, so save-pilot-implemented answered over IPv6 as it would with '
                 'the switch off (IPv4 answers are turned down by PS5s like this).')
     if low.startswith(IPV4_SWITCH_NO_IPV6):
         # "newer kind of answer" and "no global IPv6 address": the page's v6Need reads these (pairhints-161)
@@ -8636,7 +8729,7 @@ def listener_note(line, console_ip=''):
 def idle_detail(minutes, seen):
     """upload_no_ps5's detail: how long nothing came from the PS5, and how far it had got (seen: None, 'search',
     'control' or 'data')."""
-    got = {'search': 'the PS5 searched for Save Garage but never connected',
+    got = {'search': 'the PS5 searched for save-pilot-implemented but never connected',
            'control': 'the PS5 connected, but never opened the data connection',
            'data': 'the PS5 opened the data connection, then stopped'}.get(seen, 'no PS5 connected')
     return 'nothing from the PS5 for %d min; %s' % (minutes, got)
@@ -9134,7 +9227,7 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
     auto_ipv4 = bool(remembered) and not ipv4 and not global_ipv6
     if auto_ipv4:
         ipv4 = True
-        log('Sending over IPv4 for this PS5: an earlier send over IPv6 got no data connection from it, so Save Garage '
+        log('Sending over IPv4 for this PS5: an earlier send over IPv6 got no data connection from it, so save-pilot-implemented '
             'remembers IPv4 for it. Turn off Send over IPv4 on the Send back step to try IPv6 again.')
     elif ipv4:                  # IPv4 send-back (issue #48): the answer 1.30.0 gave, the data comes over IPv4
         # 1.61.0 (sendv4-161): only for a PS5 that asks for the older answer, or one this computer has no IPv6 address
@@ -9155,7 +9248,7 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
         log('Send over global IPv6 is on (Experimental): the PS5 is pointed at this computer’s global IPv6 address for the save data.')
     elif global_ipv6:           # asked for, but this computer has no global IPv6 there: use the normal (link-local) answer
         log('Send over global IPv6 is on, but this computer has no main (global) IPv6 address on the network adapter it '
-            'uses for the PS5 (%s), so it would point the PS5 at an address it can’t reach. Save Garage is using its '
+            'uses for the PS5 (%s), so it would point the PS5 at an address it can’t reach. save-pilot-implemented is using its '
             'normal answer instead. For global IPv6 to work, the router or a phone hotspot has to give this computer a '
             'global IPv6 address on that network.' % (net.get('adapter') if net else 'unknown adapter'))
         if DT_ADVERTISE:        # a pinned data address still applies for a helper or relay in front of this device
@@ -9354,7 +9447,7 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
             # file (#244), so the card says whether the save files had gone across first.
             sent = files or (refusal.get('files') if isinstance(refusal.get('files'), int) else 0)
             log('The PS5 asked for its console settings (%s on the %s connection): Console Settings is ticked in Data '
-                'Transfer. Save Garage never sends console settings, so it sent none and ended the transfer%s.'
+                'Transfer. save-pilot-implemented never sends console settings, so it sent none and ended the transfer%s.'
                 % (refusal.get('cmd') or '0xb4', refusal.get('channel') or 'data',
                    ' after %d of %d save files had gone across' % (min(sent, total), total) if sent else
                    ', before any save file'))
@@ -9372,8 +9465,8 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
                 fell_back = True
                 remember_ipv4(c)
                 log('No data connection came %d s after the PS5 was told to fetch the save over IPv6 (this computer\'s '
-                    '%s address). Save Garage ended that try and switched this send to IPv4, and remembers IPv4 for '
-                    'this PS5. If the PS5 shows an error, pick Save Garage on it again.' % (secs, where))
+                    '%s address). save-pilot-implemented ended that try and switched this send to IPv4, and remembers IPv4 for '
+                    'this PS5. If the PS5 shows an error, pick save-pilot-implemented on it again.' % (secs, where))
                 if no_global_known:     # #286: the IPv4 answer is still tried, but the card says what is known to work
                     no_global_card()
                 else:
@@ -9422,7 +9515,7 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
             continue
         if not searched and SEARCH_LINE.match(low):     # the first search only: the PS5 looks every few seconds
             searched = True
-            log('The PS5 searched for Save Garage.')
+            log('The PS5 searched for save-pilot-implemented.')
         if 'srch' in low or not line:
             continue
         note = listener_note(line, c['host'])
@@ -9594,7 +9687,7 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
     if auto_ipv4 and v4_answered and not data_seen and not (remembered or {}).get('worked') and not CANCEL.is_set():
         # the remembered IPv4 answer never worked for this PS5, and didn't now: the next send tries IPv6 again
         forget_ipv4(c)
-        log('The PS5 opened no data connection over IPv4 either, so Save Garage no longer remembers IPv4 for it. '
+        log('The PS5 opened no data connection over IPv4 either, so save-pilot-implemented no longer remembers IPv4 for it. '
             'The next send tries IPv6 again.')
     if CANCEL.is_set() and files != total:
         raise Fail('cancelled', 'send-back cancelled (%d of %d files)' % (files, total))
@@ -9830,7 +9923,7 @@ def public_state(polling=False):
         s['shell'] = SHELL or None
         s['webEdit'] = WEBEDIT                           # webedit-168: the hosted upload/edit/download page (no console, network or crypto)
         s['version'] = VERSION
-        s['update'] = update_state()
+        s['update'] = None
         s['garlic'] = garlic_state()
         s['garlicHealth'] = garlic_health()
         s['encryptedCrypto'] = enc_crypto_ready()      # an encrypted PS5 save can be opened and exported (sign-in or worker)
@@ -10334,7 +10427,7 @@ def platform_source(body):
         info = kept.get('info') or {}
         jsav = local_result(sl).read_bytes()
         slot = info.get('slot') or (xboxsave.AUTOSAVE_SLOT if sl['inner'] == 'memory.dat' else sl['inner'])
-        return {'jsav': jsav, 'slot': slot, 'title': info.get('title') or sl.get('subtitle') or '', 'container': kept.get('container'),
+        return {'jsav': jsav, 'slot': slot, 'checkpointMenu': (sl.get('applied') or {}).get('checkpointMenu'), 'missionEdit': any(k in (sl.get('applied') or {}) for k in ('missionOrder', 'missionCheckpoint')), 'title': info.get('title') or sl.get('subtitle') or '', 'container': kept.get('container'),
                 'containerSha256': kept.get('containerSha256'), 'base': kept.get('base'), 'source': info.get('source') or 'ps5',
                 'name': sl['inner'], 'vodka': info.get('vodka')}
     if JOB['status'] == 'running':
@@ -10385,6 +10478,45 @@ def platform_percent(jsav):
         return 0.0
 
 
+def mission_export_header(src, container, template):
+    """Refresh the separate PC story percentage. Keep the actual checkpoint title."""
+    import missions
+    donor = src.get('checkpointMenu')
+    if donor:
+        word = donor['list']
+        if donor.get('graph') and not donor.get('recovered') and (container or template):
+            original = xboxsave.parse_header(container or template).list_param
+            word |= original & (0x3ffff if donor.get('preserveIndex') else 0x300ff)
+        return None, platforms.make_header(src['slot'], donor['title'], percent=donor['percent'],
+                                           list_param=word), donor['percent']
+    base = container or template
+    if not base:
+        return container, template, None
+    h = xboxsave.parse_header(base)
+    # Repair older local mission exports that inherited the prison selector ID.
+    if (container and not src.get('missionEdit') and (h.list_param >> 8 & 255) in (1, 108)
+            and h.title.startswith('(Autosave) ') and not h.title.endswith('Prologue')):
+        import missiongraph
+        label = missiongraph.menu_label(src['jsav'])
+        if label:
+            index, title = label
+            word = missiongraph.set_index(h.list_param, index)
+            return None, platforms.make_header(src['slot'], title, percent=h.percent, list_param=word), h.percent
+    if not src.get('missionEdit') and not (h.title.endswith('Prologue') and abs(h.percent - 0.99) < .001):
+        return container, template, None
+    report = missions.read(src['jsav'])
+    pct = report['percent']
+    if not report['known'] or pct is None or not 0 <= pct <= 100 or abs(pct - report['percentFromRecords']) > .001:
+        return container, template, None
+    if abs(h.percent - pct) < .0001:
+        return container, template, None
+    xboxsave.check_story_header(h, sizes=False)
+    head = bytearray(base[:xboxsave.HDR])
+    struct.pack_into('<f', head, xboxsave.OFF_PERCENT, pct)
+    struct.pack_into('<I', head, xboxsave.OFF_CHECKSUM, xboxsave.header_checksum(head))
+    return None, bytes(head), pct
+
+
 def platform_export(body):
     """Write the save for a platform (docs/API.md): the file kept in the data folder's platform/exports/, and what the
     page shows about it."""
@@ -10427,6 +10559,10 @@ def platform_export(body):
             found = next((s for s in platforms.profile_saves(profile) if s['slot'] == dest and s['asav']), None)
             template = found['asav'] if found else None
         version = xboxsave.PS5 if target == 'ps5-container' else xboxsave.XBOX
+        if target != 'ps5-container':
+            container, template, updated_pct = mission_export_header(src, container, template)
+            if updated_pct is not None:
+                unchanged = False
         asav = platforms.make_asav(jsav, keys, dest, version, container=container, original=jsav if unchanged else None,
                                    template=template, title=src['title'],
                                    percent=platform_percent(jsav) if container is None and template is None else None)
@@ -10446,24 +10582,24 @@ def platform_export(body):
             readme = PLATFORM_README['pcport-folder' if target == 'pcport' else 'victory-folder'].format(
                 version=VERSION, what=what, folder=folder, n=platforms.folder_version(profile, dest))
             data, summary = platforms.slot_folder_zip(asav, dest, jsav, keys, profile, readme)
-            name = 'Save Garage - %s folder.zip' % dest
+            name = 'save-pilot-implemented - %s folder.zip' % dest
         elif target == 'pcport':
             readme = PLATFORM_README['pcport'].format(version=VERSION, what=what,
                                                       keeps='every other save, your profile and storage stay as they were in it.')
             data, summary = platforms.whiplash_backup(asav, dest, jsav, keys, profile, readme)
-            name = 'Save Garage - %s PC port.zip' % dest
+            name = 'save-pilot-implemented - %s PC port.zip' % dest
         elif target == 'victory':
-            keeps = ('It keeps your other saves and your VIctory profile as they were in the zip you gave Save Garage.'
+            keeps = ('It keeps your other saves and your VIctory profile as they were in the zip you gave save-pilot-implemented.'
                      if mode == 'profile' else
                      'It holds only this save: VIctory replaces all your saves with it, and makes a new profile.')
             readme = PLATFORM_README['victory'].format(version=VERSION, what=what, keeps=keeps)
             data, summary = platforms.victory_import(asav, dest, jsav, keys, profile if mode == 'profile' else None, readme)
-            name = 'Save Garage - %s for VIctory.zip' % dest
+            name = 'save-pilot-implemented - %s for VIctory.zip' % dest
         else:
             readme = PLATFORM_README['whiplash'].format(version=VERSION, what=what,
                                                          keeps='every other save, your profile and storage stay as they were in it.')
             data, summary = platforms.whiplash_backup(asav, dest, jsav, keys, profile, readme)
-            name = 'Save Garage - %s for Whiplash.zip' % dest
+            name = 'save-pilot-implemented - %s for Whiplash.zip' % dest
         summary.update(title=h.title, header='container' if container is not None else 'template' if template is not None else 'made',
                        unchanged=unchanged and dest == src['slot'], time=h.time, dated=fresh)
     root = platform_dir() / 'exports'
@@ -10618,6 +10754,9 @@ def vodka_write(body):
         template = None                       # a slot VODKA doesn't have yet, or one that doesn't read: a header made new
     jsav, container = src['jsav'], src.get('container')
     unchanged = container is not None and src.get('containerSha256') == hashlib.sha256(jsav).hexdigest()
+    container, template, updated_pct = mission_export_header(src, container, template)
+    if updated_pct is not None:
+        unchanged = False
     asav = platforms.make_asav(jsav, keys, dest, xboxsave.XBOX, container=container, original=jsav if unchanged else None,
                                template=template, title=src['title'],
                                percent=platform_percent(jsav) if container is None and template is None else None)
@@ -11323,6 +11462,8 @@ class H(BaseHTTPRequestHandler):
             return self._send(200, key_service_check())
         if path == '/api/firewall':                    # Windows only: the inbound rules pairing needs, the network profile, third-party firewalls (read only)
             return self._send(200, winfirewall.status(FW_PROGRAM))
+        if path.startswith('/api/update/'):
+            return self._send(403, dict(error='Updates disabled for this fork'))
         if path == '/api/update/notes':                # the latest release's notes, as plain text, for the update prompt
             return self._send(200, UPDATER.notes())
         if path == '/api/state':
@@ -11444,6 +11585,26 @@ class H(BaseHTTPRequestHandler):
                 return self._send(404, {'error': 'no_slot'})
             try:
                 import missions
+                if ps5_mission_slot(slot):
+                    import missiongraph
+                    current = written_path(slot)[0].read_bytes()
+                    result = missions.read(current)
+                    result['ps5Picker'] = True
+                    result['prisonSource'] = missiongraph.prison_source(current)
+                    if not result['prisonSource']:
+                        result.update(graphTargets=list(missiongraph.catalog()), graphOffers=missiongraph.offers(current))
+                    return self._send(200, result)
+                if STATE.get('localEdit') and not WEBEDIT and not STATE.get('xboxCloudSession'):
+                    import missioncheckpoint, storytransfer, missiongraph
+                    current = written_path(slot)[0].read_bytes()
+                    try:
+                        cash = any(r['kind'] == 'cash' for r in money.scan(current)['items'])
+                    except money.SaveError:
+                        cash = False
+                    return self._send(200, dict(missions.read(current), canKeepCash=cash,
+                                                graphTargets=list(missiongraph.catalog()), graphOffers=missiongraph.offers(current), prisonSource=missiongraph.prison_source(current), presets=storytransfer.presets(), presetTitles=storytransfer.presets(titles=True), library=missioncheckpoint.library()))
+                if slot.get('modified'):
+                    return self._send(200, missions.read(written_path(slot)[0].read_bytes()))
                 return self._send(200, missions.read(slot_bytes(slot)))
             except Exception as e:
                 return self._send(500, {'error': 'internal', 'detail': self._why(e)})
@@ -11764,6 +11925,32 @@ class H(BaseHTTPRequestHandler):
                     raise Fail('bad_request')
                 key = parse_qs(urlsplit(self.path).query).get('key', [''])[0]
                 return self._send(200, outfit_art_save(key, data))
+            if urlsplit(self.path).path == '/api/mission-checkpoint':
+                import missioncheckpoint
+                q = parse_qs(urlsplit(self.path).query)
+                if not STATE.get('session') or q.get('selectionId', [''])[0] != STATE.get('selectionId'):
+                    raise Fail('selection_changed')
+                if self.headers.get_content_type() != 'application/octet-stream' or not 16 <= n <= missioncheckpoint.MAX_BYTES:
+                    raise Fail('invalid_checkpoint')
+                data = self.rfile.read(n)
+                if len(data) != n:
+                    raise Fail('invalid_checkpoint')
+                try:
+                    donor = None
+                    if data.startswith(b'ASAV'):
+                        keys = xbox_keys()
+                        if keys is None:
+                            raise Fail('xbox_keys_missing')
+                        try:
+                            data, header = xboxsave.decode(data, keys)
+                            donor = {'title': header.title, 'list': header.list_param, 'percent': header.percent}
+                        except xboxsave.XboxSaveError:
+                            raise Fail('invalid_checkpoint')
+                    validate_recovery(data)
+                    result = missioncheckpoint.keep(data, q['selectionId'][0], donor)
+                except savedit.SaveError as e:
+                    raise Fail(str(e))
+                return self._send(200, result)
             if urlsplit(self.path).path == '/api/local-open':
                 if self.headers.get_content_type() != 'application/octet-stream' or not 0 < n <= MAX_RECOVERY:
                     raise Fail('invalid_recovery_file')
@@ -11946,7 +12133,7 @@ class H(BaseHTTPRequestHandler):
             if STATE.get('localEdit'):
                 xbox_multi = STATE.get('xboxCloudSession') and path in ('/api/patch-many', '/api/copy-edits')
                 if path not in ('/api/patch', '/api/preview', '/api/stunt-edits', '/api/cancel', '/api/quit', '/api/network',
-                                '/api/restore', '/api/update/check', '/api/update/settings', '/api/update/restart', '/api/update/install',
+                                '/api/restore', '/api/mission-checkpoint', '/api/update/check', '/api/update/settings', '/api/update/restart', '/api/update/install',
                                 '/api/outfit-editor/check', '/api/outfit-editor/import', '/api/garage/share', '/api/charlooks/check',
                                 '/api/charlooks/custom',   # 1.65.0 (kerosene-165): session store only, nothing written to the save
                                 '/api/garage/import', '/api/garage/remove-preview', '/api/garage/recover-preview', '/api/garage/buildpresets',
@@ -12063,6 +12250,8 @@ class H(BaseHTTPRequestHandler):
                 else:
                     save_config(remove=(POOL_SETTING,))
                 return self._send(200, pool_state())
+            if path.startswith('/api/update/'):
+                return self._send(403, dict(error='Updates disabled for this fork'))
             if path == '/api/update/check':            # check GitHub for a new version now
                 UPDATER.check_now()
                 return self._send(200, update_state())
@@ -12617,7 +12806,7 @@ BROWSER_ENV = threading.Lock()
 def say_log(msg):
     """One line in the app's log (its console output)."""
     try:
-        print('Save Garage: ' + scrub(msg), flush=True)
+        print('save-pilot-implemented: ' + scrub(msg), flush=True)
     except Exception:
         pass
 
@@ -12644,15 +12833,15 @@ def main():
             return
         port = spare_port()
         if port:
-            print('Port %d is taken by a Save Garage that no longer answers, or by another program. This one uses port %d. '
+            print('Port %d is taken by a save-pilot-implemented that no longer answers, or by another program. This one uses port %d. '
                   'Restarting the computer closes the old one.' % (PORT, port), flush=True)
             PORT, url = port, 'http://127.0.0.1:%d' % port
             os.environ['SAVEGARAGE_PORT'] = str(port)       # Restart now comes back at the same address
     try:
         DATA.mkdir(parents=True, exist_ok=True)
     except OSError as e:                        # 1.69.0 (GitHub #678): a file or a dead link where the folder belongs
-        sys.exit('Save Garage can\'t use its data folder %s (%s). If something else has that name, such as a file or a link '
-                 'to a drive that isn\'t there, move it away and start Save Garage again.' % (DATA, e.strerror or e))
+        sys.exit('save-pilot-implemented can\'t use its data folder %s (%s). If something else has that name, such as a file or a link '
+                 'to a drive that isn\'t there, move it away and start save-pilot-implemented again.' % (DATA, e.strerror or e))
     if privports.sudo_owner():                  # started with sudo (#374): what it makes stays the user's
         import signal
         give_back_data()
@@ -12672,7 +12861,7 @@ def main():
         faulthandler.cancel_dump_traceback_later()
     except Exception:
         pass
-    print('Save Garage running: ' + url, flush=True)
+    print('save-pilot-implemented ready', flush=True)
     threading.Thread(target=start_watch, args=(threading.current_thread(),), name='start-watch', daemon=True).start()
     pagecheck.problems(UI, fresh=True, say=say_log)     # the page's own files missing: said in the log at once
     import mmhq
@@ -12685,7 +12874,7 @@ def main():
         threading.Thread(target=idle_watch, daemon=True).start()
     if open_ui:
         open_browser(url)
-    UPDATER.start()
+    # Portable fork uses manual releases only.
     AWAKE.enable()                              # awake-161: from now on a job keeps the computer from sleeping
     ACCOUNT_INFO['live'] = True
     account_check()                             # the signed-in account's name and Priority (1.59.0), in the background
@@ -12696,7 +12885,7 @@ def main():
         kill_proc()
         cleanup_session_pairings()
         awake_off()
-        print('Save Garage is restarting to install %s' % (UPDATER.public().get('latest') or 'the update'), flush=True)
+        print('save-pilot-implemented is restarting to install %s' % (UPDATER.public().get('latest') or 'the update'), flush=True)
         updater.restart_process(chosen=UPDATER.chosen)
 
 

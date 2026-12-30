@@ -1,4 +1,21 @@
-# Credits
+# Save-Pilot-Implemented credits
+
+**Dimosthenis Vasilkaridis ([Dimos11](https://github.com/Dimos11))** — fork developer, mission selection and recovery integration, PC compatibility-layer testing and release preparation. Development and packaging used OpenAI Codex.
+
+Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
+
+This is an unofficial modified version. NotHGM and the upstream maintainers do not endorse, review, maintain or support it.
+
+## Mission editor and portable build
+
+- **NotHGM and the contributors listed below** developed the original interface, save engine, mission catalog, slot handling and related tools. The fork modifies the existing application and Missions page.
+- **Ethan Aldrich** developed the [story planner](https://github.com/0x000NULL/gta6-save-editor) adapted in engine/storygraph/storyskip.js. See its [MIT license](engine/storygraph/LICENSE).
+- The story graph comes from the live ViceHook editor. The project assembled recovery checkpoints from supplied gameplay saves with inventory and financial ledger sections cleared. See [data provenance](engine/storygraph/ORIGIN.txt).
+- The portable launcher reuses the Save Pilot icon and wraps the modified local editor. Its C# source is included. This distribution uses the Python and Node.js runtimes, whose notices are included in their respective folders.
+
+## Original project credits
+
+The following acknowledgments describe the upstream project and its contributors. Paths and references in this section may refer to upstream source files.
 
 Save Garage is made by [NotHGM](https://github.com/NotHGM) and builds on the work of the projects and people below. The
 app's Credits view lists the same projects and contributors.
@@ -281,3 +298,4 @@ Modified from the projects above, November 2026:
   writes the value the forum method uses, "Deliver it to both characters" writes the game's own delivered-and-read
   value. Reported by eversi1ver, from a GTA forum post. Story mode only; not tested on a PS5 on a save past Chapter 4
   yet, where the activity normally can no longer be started.
+

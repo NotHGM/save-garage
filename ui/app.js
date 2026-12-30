@@ -31,7 +31,7 @@
   // refused for the items it has already.
   const ITEM_SEEN = 5492, ITEM_HEADROOM = 300;
   const itemTested = (n, max) => Math.max(max ?? ITEM_SEEN, n || 0);          // the most known to load, for this character
-  const itemCap = (n, max, headroom) => Math.max((max ?? ITEM_SEEN) + (headroom ?? ITEM_HEADROOM), n || 0);   // the most Save Garage writes
+  const itemCap = (n, max, headroom) => Math.max((max ?? ITEM_SEEN) + (headroom ?? ITEM_HEADROOM), n || 0);   // the most save-pilot-implemented writes
   const nf2 = new Intl.NumberFormat('en-US', {maximumFractionDigits: 2});
   const main = $('#main'), routeEl = $('#route'), statusEl = $('#status'), pendingEl = $('#pending'), toastEl = $('#toast');
   // an icon from the sprite in index.html (Lucide, plus the gun, ammo and road signs drawn for Save Garage); flip: mirrored right to left
@@ -109,8 +109,8 @@
   // for its console settings, which Save Garage never sends: the send tool stops the transfer (console_settings_ticked).
   // On the Send back step (sendMusts) and in the job box while the PS5 is on Data Transfer.
   const USER_DATA_ONLY = 'Send User data only, never Console Settings.';
-  const USER_DATA_WHY = 'When the PS5 asks what to transfer, tick User data and nothing else. If Console Settings is ticked, Save Garage stops the transfer and sends no settings.';
-  const NO_POWER_WHY = 'When the PS5 asks you to press the power button on the other PS5, that’s Save Garage, and it does this by itself. Pressing your PS5’s power button puts it in rest mode and stops the transfer.';
+  const USER_DATA_WHY = 'When the PS5 asks what to transfer, tick User data and nothing else. If Console Settings is ticked, save-pilot-implemented stops the transfer and sends no settings.';
+  const NO_POWER_WHY = 'When the PS5 asks you to press the power button on the other PS5, that’s save-pilot-implemented, and it does this by itself. Pressing your PS5’s power button puts it in rest mode and stops the transfer.';
   // the three things most failed send-backs came down to (1.51.0, about ten players on Discord): the power button, a GTA VI
   // save still on the PS5 (the transfer stops at "0 of N files") and sending more than User data. Shown in a callout at the
   // top of the Send back step, before the steps, so it is read before the transfer starts.
@@ -169,12 +169,12 @@
     const over = S.overwrite;
     return `<div class="callout danger send-safe" role="note" data-send-safe>
       <strong>${over ? 'Don’t delete the save on your PS5.' : 'Don’t delete the save on your PS5 until the step below.'}</strong>
-      <p>${over ? 'Save Garage writes your edited save over it. Your original and a backup stay on this computer.'
+      <p>${over ? 'save-pilot-implemented writes your edited save over it. Your original and a backup stay on this computer.'
         : 'Your original save and a backup stay on this computer. The PS5 only takes your edited save once its old one is gone, so you delete it right before you send, not earlier. If sending fails, your save is still here and you can send it again.'}</p>
       ${over ? '' : `<p><strong>Don’t delete your only copy of this save unless you are sure you can send the edited one back.</strong></p>
-      <p>The free transfer through GarlicSaves can be busy and slow right now, so sending back may not be straight away. Keep a backup of your current save first, for example to PS Plus cloud, as well as the original Save Garage keeps on this computer.</p>
+      <p>The free transfer through GarlicSaves can be busy and slow right now, so sending back may not be straight away. Keep a backup of your current save first, for example to PS Plus cloud, as well as the original save-pilot-implemented keeps on this computer.</p>
       <p>A PS Plus cloud copy of a save you already edited may not download again (CE-107174-0). Don’t make it your only backup.</p>
-      <p>To avoid waiting on GarlicSaves’ free queue, turn on “Use the Save Garage pool for transfer keys” under Advanced options on the Sign in step. It sends only the pairing handshake to community volunteers’ PS5s, not your save.</p>`}
+      <p>To avoid waiting on GarlicSaves’ free queue, turn on “Use the save-pilot-implemented pool for transfer keys” under Advanced options on the Sign in step. It sends only the pairing handshake to community volunteers’ PS5s, not your save.</p>`}
       ${onThisComputer() ? `<div class="row">${folderButton('open')}</div>` : ''}
       <label class="check"><input type="checkbox" data-act="send-safe" ${S.sendSafe ? 'checked' : ''}><span>${over ? 'I understand. My original and a backup stay on this computer.'
         : 'I understand. I delete the save on my PS5 only at the step below, right before I send.'}</span></label></div>`;
@@ -190,7 +190,7 @@
   const sendFailedSafe = (st, job) => job?.kind === 'upload' && job.status === 'error' && job.error?.code !== 'incomplete_backup' && st?.backupReady !== false
     ? `<div class="callout send-safe-after" role="status" data-send-failed-safe><strong>Your save is safe on this computer.</strong>
         <p>The send-back didn’t finish, but nothing is lost: your original save, its backup and your edits are still on this computer. If you already deleted the save on your PS5, send it again and the PS5 gets your edited save.</p>
-        <p>Save Garage keeps a dated backup of every download, so you can send this save again whenever the transfer is free. A failed send-back deletes nothing here. Your earlier downloads and backups are under Earlier downloads on the Download step.</p>
+        <p>save-pilot-implemented keeps a dated backup of every download, so you can send this save again whenever the transfer is free. A failed send-back deletes nothing here. Your earlier downloads and backups are under Earlier downloads on the Download step.</p>
         <div class="row"><button class="btn primary" type="button" data-act="upload" ${running() || (keyBlock(st) && !keyGateable(st)) ? 'disabled' : ''}>${ic('send', 1)}Send it again</button>${onThisComputer() ? folderButton('open') : ''}<button type="button" class="btn" data-act="pb-go" data-go="${esc(JSON.stringify({view: 'download', open: 'dlEarlier'}))}">${ic('restore')}<span>Earlier downloads</span></button></div></div>` : '';
   // 1.60.0 (GitHub #375): the game's save list shows a percentage in a save's title, such as (71%), which Save Garage
   // never rewrites, so players read an old one as an edit that failed. Also in the Xbox send's Done line (xbox-download.js)
@@ -244,12 +244,12 @@
     garlic_backup_restored: 'Restored as a new download on this computer',
     pair_waiting_console: 'Waiting for the PS5', pair_reading: 'Reading the pairing request', paired: 'Paired',
     connecting: 'Connecting to your PS5', key_retry: 'The key service was slow, trying again', need_power: 'Press the PS5 power button', reading_list: 'Reading the save list',
-    key_rate_wait: 'You’ve reached GarlicSaves’ limit for now, so Save Garage waits a moment before asking again.',
+    key_rate_wait: 'You’ve reached GarlicSaves’ limit for now, so save-pilot-implemented waits a moment before asking again.',
     // GitHub #253: between a download's tries while Save Garage waits in GarlicSaves' queue, and a pairing whose PS5 gave
     // up on slow keys (state.job.queue says how long it has waited)
-    key_queue_wait: 'Waiting in the GarlicSaves queue', pair_key_retry: 'Select Save Garage Pairing on the PS5 again',
+    key_queue_wait: 'Waiting in the GarlicSaves queue', pair_key_retry: 'Select save-pilot-implemented Pairing on the PS5 again',
     // the Save Garage line (state.job.line): a download or send-back waiting for its turn before the PS5 step
-    line_wait: 'Waiting in the Save Garage line',
+    line_wait: 'Waiting in the save-pilot-implemented line',
     // 1.60.0 (sendkeys-160): a send-back waiting, before its PS5 step, until GarlicSaves can give the keys at once
     key_gate: 'Waiting for GarlicSaves before we start the PS5 step',
     choose_account: 'Choose the PS5 account', downloading: 'Downloading your save', decrypting: 'Decrypting your save', ready: 'Your save is ready to edit',
@@ -279,59 +279,59 @@
   // on 1.59.x, NW-102254-4 after it; not measured). The engine's PS5_KEY_MINUTES
   const PS5_KEY_MINUTES = 8;
   // saves from other platforms (engine/platforms.py and xboxsave.py): the refusals that say the same thing to a player
-  const PLAT_DAMAGED = 'This save is damaged, or it wasn’t written by the game, so Save Garage won’t open it.';
+  const PLAT_DAMAGED = 'This save is damaged, or it wasn’t written by the game, so save-pilot-implemented won’t open it.';
   // xbox_not_jsav: the container checks out (the game's own seal, its sizes) but what is inside isn't a story save's JSAV.
   // Save Garage never writes one (it reads back everything it writes), so it is a read refusal and nothing more (qyyg,
   // Discord, 8 Dec 2026, took "damaged" for damage Save Garage did and deleted his saves)
-  const PLAT_UNREADABLE = 'Save Garage can’t read what’s inside this save, so it won’t open it. It may not be a story save, or it may be damaged.';
-  const PLAT_NONE = 'Save Garage found no GTA VI story save in it. Choose a save file, the folder of a save, a zip of saves, or the folder a cloud save download made.';
-  const PLAT_BIG = 'That’s too big. Save Garage opens files, folders and zips of up to 64 MB.';
+  const PLAT_UNREADABLE = 'save-pilot-implemented can’t read what’s inside this save, so it won’t open it. It may not be a story save, or it may be damaged.';
+  const PLAT_NONE = 'save-pilot-implemented found no GTA VI story save in it. Choose a save file, the folder of a save, a zip of saves, or the folder a cloud save download made.';
+  const PLAT_BIG = 'That’s too big. save-pilot-implemented opens files, folders and zips of up to 64 MB.';
   const PLAT_GONE = 'That file isn’t on this computer any more. Choose it again.';
-  const PLAT_FORMAT = 'This save is in another platform’s format than the files around it, so Save Garage leaves it alone.';
+  const PLAT_FORMAT = 'This save is in another platform’s format than the files around it, so save-pilot-implemented leaves it alone.';
   // a model Save Garage no longer adds (garage.py HELD BACK, 1.49.0): the CR5013 crashed the game when called on a PS5
-  const GA_HELD_ADD = 'Save Garage no longer adds that vehicle: on a PS5 it crashed the game when it was called.';
-  const GA_HELD = 'Save Garage no longer adds this vehicle: on a PS5 it crashed the game when it was called. If the game crashes when you call it, remove it here.';
+  const GA_HELD_ADD = 'save-pilot-implemented no longer adds that vehicle: on a PS5 it crashed the game when it was called.';
+  const GA_HELD = 'save-pilot-implemented no longer adds this vehicle: on a PS5 it crashed the game when it was called. If the game crashes when you call it, remove it here.';
   // what the page says about a save left out of a download, by why (state.skipped[].why); damaged and empty in 1.53.0
   const SKIP_NOTE = {
     decrypt: 'This save couldn’t be decrypted, the others are fine.',
     damaged: 'No readable copy of this save came back. In the game, make a manual save, close the game fully, then download again.',
     empty: 'This save is empty on the PS5: the game hasn’t saved anything in it yet.'};
   // garage.py edition_not_owned (GitHub #196): the add-on's car the save shows no sign of; the Garage's pick says it too
-  const GA_ED_MISSING_NOTE = 'This car comes with an add-on that this save shows no sign of: none of its edition cars and not its garage. Save Garage can’t see what your account owns, so either the add-on isn’t on this account or the game hasn’t given it out in this save yet. Save Garage adds the car anyway only with Experimental on. That isn’t tested: the game may not show a car from an add-on the account doesn’t have.';
+  const GA_ED_MISSING_NOTE = 'This car comes with an add-on that this save shows no sign of: none of its edition cars and not its garage. save-pilot-implemented can’t see what your account owns, so either the add-on isn’t on this account or the game hasn’t given it out in this save yet. save-pilot-implemented adds the car anyway only with Experimental on. That isn’t tested: the game may not show a car from an add-on the account doesn’t have.';
   const ERR = {
     garlic_backup: 'Could not complete the GarlicSaves backup. Check your cloud access and try again.',
-    garlic_unreachable: 'Save Garage can’t reach GarlicSaves. Either this computer is offline, or GarlicSaves is down. Your saves are safe on this computer.',
-    garlic_redirected: 'Something on your network sent Save Garage’s requests to GarlicSaves somewhere else, so they never reached it. Save Garage didn’t follow them, so nothing was sent there. Your saves are safe on this computer.',
+    garlic_unreachable: 'save-pilot-implemented can’t reach GarlicSaves. Either this computer is offline, or GarlicSaves is down. Your saves are safe on this computer.',
+    garlic_redirected: 'Something on your network sent save-pilot-implemented’s requests to GarlicSaves somewhere else, so they never reached it. save-pilot-implemented didn’t follow them, so nothing was sent there. Your saves are safe on this computer.',
     cancelled: 'You cancelled this task.',
     not_paired: 'This PS5 isn’t paired yet. Pair it first.',
     power_timeout: 'Go back to the PS5 home screen and try again. The power-button wait timed out.',
-    power_closed: 'The PS5 closed the connection while Save Garage waited for its power button. Restart the PS5 fully, then try again.',
+    power_closed: 'The PS5 closed the connection while save-pilot-implemented waited for its power button. Restart the PS5 fully, then try again.',
     key_timeout: 'GarlicSaves is too busy to give the transfer keys in time: none of its consoles was free before the PS5 stopped waiting. Nothing changed on your PS5, and your saves are safe on this computer. Wait a minute, then try again.',
     // 1.56.0: a send-back not started while the PS5 couldn't get its transfer keys (state.keyService)
-    key_service_busy: 'GarlicSaves is too busy to give transfer keys right now, so Save Garage didn’t start the send-back and nothing was sent. Keep the save on your PS5 for now: your edits are safe in Save Garage.',
+    key_service_busy: 'GarlicSaves is too busy to give transfer keys right now, so save-pilot-implemented didn’t start the send-back and nothing was sent. Keep the save on your PS5 for now: your edits are safe in save-pilot-implemented.',
     // GitHub #253: Save Garage waited in GarlicSaves' queue as long as the queue-wait setting lets it (keys, or a save job)
-    key_queue_cap: 'Save Garage waited in GarlicSaves’ queue for as long as your setting allows, and GarlicSaves still didn’t get to it. GarlicSaves is very busy right now. That is on its side, and your saves are safe on this computer.',
+    key_queue_cap: 'save-pilot-implemented waited in GarlicSaves’ queue for as long as your setting allows, and GarlicSaves still didn’t get to it. GarlicSaves is very busy right now. That is on its side, and your saves are safe on this computer.',
     // 1.59.1: GarlicSaves did the job, but its result didn't download (garlic.ResultPending); the job is kept for Try again
     garlic_result_pending: 'GarlicSaves finished, but the result didn’t come through. Press Try again to fetch it (no new job needed).',
-    garlic_queue_cap: 'Save Garage waited in GarlicSaves’ queue for as long as your setting allows, and GarlicSaves still didn’t get to it. GarlicSaves is very busy right now. That is on its side, and your saves are safe on this computer.',
+    garlic_queue_cap: 'save-pilot-implemented waited in GarlicSaves’ queue for as long as your setting allows, and GarlicSaves still didn’t get to it. GarlicSaves is very busy right now. That is on its side, and your saves are safe on this computer.',
     key_rate_limited: RATE_LIMITED,
     // 1.60.0 (sendkeys-160): a send-back's PS5 gave up on keys that didn't come in time. Transfer keys belong to one
     // connection with the PS5, so a key job GarlicSaves finishes later can't be used for another (nor loaded by hand)
     send_keys_late: `GarlicSaves couldn’t send the transfer keys while your PS5 waited for them: it is very busy, or your sign-in reached its limit. A PS5 waits only about ${PS5_KEY_MINUTES} minutes on its Data Transfer screen, and keys that come later can’t be used, because every connection with the PS5 needs keys of its own. Your save is safe on this computer.`,
     // 1.60.0: the send-back waited before its PS5 step as long as the queue-wait setting lets it (key_gate_wait)
-    key_gate_cap: 'Save Garage waited for GarlicSaves for as long as your setting allows, and GarlicSaves still couldn’t send transfer keys right away, so the PS5 step didn’t start. Your save is safe on this computer.',
+    key_gate_cap: 'save-pilot-implemented waited for GarlicSaves for as long as your setting allows, and GarlicSaves still couldn’t send transfer keys right away, so the PS5 step didn’t start. Your save is safe on this computer.',
     // GarlicSaves turned down the key of this computer's sign-in (HTTP 401, or 403 from its API): the job box offers Sign in again
     key_disabled: 'GarlicSaves refused your sign-in for key requests. It may have been turned off, or it may have expired. Sign in again, then try once more.',
     garlic_rate_limited: RATE_LIMITED,
     garlic_bad_request: 'GarlicSaves answered that something in the request was invalid. It can be about this one save only, while your other saves still open. Your sign-in is fine, and your saves are safe on this computer.',
     // keydis-161: GarlicSaves may refuse the account for a while (signing in again didn't help); the backup service steps in
-    garlic_key_disabled: 'GarlicSaves refused your sign-in for decrypting and encrypting saves. It may have been turned off, or it may have expired. Sign in again, then try once more. If signing in again doesn’t help, keep Save Garage’s backup service on (Sign in step, Advanced options) and try again. GarlicSaves may be refusing your account right now.',
+    garlic_key_disabled: 'GarlicSaves refused your sign-in for decrypting and encrypting saves. It may have been turned off, or it may have expired. Sign in again, then try once more. If signing in again doesn’t help, keep save-pilot-implemented’s backup service on (Sign in step, Advanced options) and try again. GarlicSaves may be refusing your account right now.',
     // 1.61.0: the web server in front of Save Garage's backup service kept answering with its own error (nginx's 500,
     // Cloudflare's 520 to 527) until Save Garage stopped trying (garlic.FrontDown)
-    backup_unreachable: 'Save Garage’s backup service couldn’t be reached: the web server in front of it kept answering with a server error. That is on its side: your PS5, your network and Save Garage are fine, and your saves are safe on this computer. Wait a few minutes, then try again.',
+    backup_unreachable: 'save-pilot-implemented’s backup service couldn’t be reached: the web server in front of it kept answering with a server error. That is on its side: your PS5, your network and save-pilot-implemented are fine, and your saves are safe on this computer. Wait a few minutes, then try again.',
     // GarlicSaves (or Cloudflare in front of it) answered a decrypt, encrypt or re-sign with an HTTP 5xx
-    garlic_unavailable: 'GarlicSaves is down or restarting right now: it answered with a server error. That is on its side: your PS5, your network and Save Garage are fine, and your saves are safe on this computer. Wait a few minutes, then try again.',
-    not_signed_in: 'Sign in to GarlicSaves first. Save Garage needs your sign-in to pair, download, save edits and send saves back.',
+    garlic_unavailable: 'GarlicSaves is down or restarting right now: it answered with a server error. That is on its side: your PS5, your network and save-pilot-implemented are fine, and your saves are safe on this computer. Wait a few minutes, then try again.',
+    not_signed_in: 'Sign in to GarlicSaves first. save-pilot-implemented needs your sign-in to pair, download, save edits and send saves back.',
     console_timeout: 'Go back to the PS5 home screen, make sure no other tool is using Data Transfer, and try again. The PS5 didn’t answer.',
     console_rejected: 'The PS5 refused the request. Sign in with the account you paired with, or pair again.',
     no_gta_save: 'No GTA VI save was found on the PS5. Save once in the game, then try again.',
@@ -342,9 +342,9 @@
     // GarlicSaves kept sending back a damaged copy of every story save in the download (issue #11)
     decrypt_bad: 'None of the saves in this download could be read, even after asking GarlicSaves to decrypt them again. The saves on your PS5 are fine. Wait a few minutes, then download again.',
     // GarlicSaves' copy and the backup service's were both damaged (1.52.0)
-    decrypt_bad_backup: 'None of the saves in this download could be read, even after asking GarlicSaves and Save Garage’s backup service to decrypt them. The saves on your PS5 are fine. In the game, make a manual save, close the game fully, then download again.',
+    decrypt_bad_backup: 'None of the saves in this download could be read, even after asking GarlicSaves and save-pilot-implemented’s backup service to decrypt them. The saves on your PS5 are fine. In the game, make a manual save, close the game fully, then download again.',
     // every story save in the download is a good copy of a slot the game hasn't saved in yet, such as a new Autosave (1.53.0, #157)
-    story_slots_empty: 'The story saves in this download are empty: GTA VI hasn’t saved anything in them yet. Nothing is wrong with your PS5 or Save Garage. In the game, make a manual save, close the game fully, then download again. If you play on another PS5 account, choose that account when you download.',
+    story_slots_empty: 'The story saves in this download are empty: GTA VI hasn’t saved anything in them yet. Nothing is wrong with your PS5 or save-pilot-implemented. In the game, make a manual save, close the game fully, then download again. If you play on another PS5 account, choose that account when you download.',
     decrypt_failed: 'GarlicSaves couldn’t decrypt any of the saves in this download. The saves on your PS5 are fine. Wait a few minutes, then download again.',
     pair_failed: 'Pairing failed or timed out. Start pairing again.',
     save_layout_changed: 'The save layout is different from what this editor knows. Download again. If it still fails, the editor needs an update.',
@@ -354,8 +354,8 @@
     save_bad_value: 'One of the new values isn’t valid for its field.',
     save_out_of_range: 'One of the new values is outside the allowed range.',
     save_bad_time: 'The time of day needs an hour from 0 to 23 and a minute from 0 to 59.',
-    save_fog_version: 'This save’s map data has a version Save Garage doesn’t know yet, so the map is left alone.',
-    save_fog_entry: 'An entry in this save’s map data doesn’t look the way Save Garage expects, so the map is left alone.',
+    save_fog_version: 'This save’s map data has a version save-pilot-implemented doesn’t know yet, so the map is left alone.',
+    save_fog_entry: 'An entry in this save’s map data doesn’t look the way save-pilot-implemented expects, so the map is left alone.',
     save_fog_repeat: 'This save’s map data lists a region twice, so the map is left alone.',
     save_fog_leave_visited: 'The region to leave is visited already in this save, so it can’t be left for the game. Pick another one.',
     save_fog_leave_revealed: 'The region to leave is already revealed on this save’s map, and a revealed region can’t be covered again. Pick one that isn’t revealed yet.',
@@ -365,36 +365,36 @@
     save_teleport_no_ground: 'There is no walkable ground at that point, so the position is left alone.',
     save_builder_too_many: 'That is more than a build can hold, so nothing was placed.',
     save_teleport_below_ground: 'The height asked for is under the walkable ground there, so the position is left alone.',
-    save_attributes_layout: 'This character’s attributes don’t have the 37 values Save Garage expects, so they are left alone.',
+    save_attributes_layout: 'This character’s attributes don’t have the 37 values save-pilot-implemented expects, so they are left alone.',
     save_relationship_locked: 'The game has locked the relationship at this point in the story, so it can’t be changed.',
     save_relationship_disabled: 'The game has switched the relationship off at this point in the story, so it can’t be changed.',
     save_profile_not_held: 'Nothing holds this character’s criminal profile, so there is nothing to override. Pick a profile instead.',
     save_no_vest: 'This character wears no armour and has no vest in the wardrobe to put on.',
-    save_armour_layout: 'This character’s body armour doesn’t look the way Save Garage expects, so it is left as it is.',
-    save_guns_layout: 'This character’s inventory doesn’t look the way Save Garage expects, so no guns are added.',
+    save_armour_layout: 'This character’s body armour doesn’t look the way save-pilot-implemented expects, so it is left as it is.',
+    save_guns_layout: 'This character’s inventory doesn’t look the way save-pilot-implemented expects, so no guns are added.',
     save_inventory_damaged: 'This character’s inventory already breaks a rule the game keeps, such as an item listed twice, so it is left alone to keep it safe.',
     save_not_repairable: 'This character’s inventory breaks a rule that can’t be repaired safely, so it is left as it is.',
     save_inventory_ok: 'This character’s inventory already keeps the game’s rules, so there is nothing to fix.',
-    save_item_limit: 'Adding all of these items would take this character past Save Garage’s safe limit. That limit isn’t the free slots the game shows. It’s the most items the game is known to save safely, plus a little room, so your save still loads. To stay under it, remove owned clothing the character doesn’t use (Wardrobe and gear, Tools & hair), take items out from under their guns (Weapon parts, What this gun has in this save), or pick fewer items.',
+    save_item_limit: 'Adding all of these items would take this character past save-pilot-implemented’s safe limit. That limit isn’t the free slots the game shows. It’s the most items the game is known to save safely, plus a little room, so your save still loads. To stay under it, remove owned clothing the character doesn’t use (Wardrobe and gear, Tools & hair), take items out from under their guns (Weapon parts, What this gun has in this save), or pick fewer items.',
     save_not_offered: 'That item can’t be added to this character. Reload the page and try again.',
     save_standout_character: 'This save doesn’t say which character it was made as, so standout weapons can’t be added to it. Try a save the game wrote itself.',
     save_weapons_lost: 'Nothing was written: the edit would have lost or changed a weapon, finish or part the save already has. Please report it.',
-    save_items_layout: 'This character’s inventory doesn’t look the way Save Garage expects, so no items are added.',
+    save_items_layout: 'This character’s inventory doesn’t look the way save-pilot-implemented expects, so no items are added.',
     save_garment_worn: 'A luxury watch to remove is being worn. Take it off at a wardrobe in the game, save, and try again.',
-    save_progress_unknown: 'This save’s story progress can’t be read, so Save Garage can’t tell which missions are still to come. Nothing changed.',
-    save_consumables_layout: 'This character’s inventory doesn’t look the way Save Garage expects, so its consumables are left as they are.',
-    save_ammo_layout: 'This character’s inventory doesn’t look the way Save Garage expects, so missing ammo is left as it is.',
-    save_outfits_layout: 'The saved outfits in this save aren’t laid out the way the game writes them, so Save Garage leaves all of them as they are. The rest of Wardrobe and gear still works.',
-    save_slot_unknown: 'An outfit slot holds a record Save Garage doesn’t know, so the Outfit editor can only empty it. Put it back in the Outfit editor, or empty it.',
+    save_progress_unknown: 'This save’s story progress can’t be read, so save-pilot-implemented can’t tell which missions are still to come. Nothing changed.',
+    save_consumables_layout: 'This character’s inventory doesn’t look the way save-pilot-implemented expects, so its consumables are left as they are.',
+    save_ammo_layout: 'This character’s inventory doesn’t look the way save-pilot-implemented expects, so missing ammo is left as it is.',
+    save_outfits_layout: 'The saved outfits in this save aren’t laid out the way the game writes them, so save-pilot-implemented leaves all of them as they are. The rest of Wardrobe and gear still works.',
+    save_slot_unknown: 'An outfit slot holds a record save-pilot-implemented doesn’t know, so the Outfit editor can only empty it. Put it back in the Outfit editor, or empty it.',
     save_unverified_slot: 'This item’s slot is unverified, so it wasn’t equipped. Tick “I understand this slot is unverified” under Equip item by hash.',
     save_not_owned: 'The character doesn’t have this item, so it wasn’t equipped.', save_no_wardrobe_row: 'The item has no wardrobe row at its own slot, so it wasn’t equipped.',
-    save_unknown_item: 'Save Garage doesn’t know this item, so it wasn’t equipped.', save_not_compatible: 'This item isn’t for this character.',
-    save_bad_hash: 'That item hash isn’t valid.', save_unknown_state: 'How a garment is worn isn’t known, so nothing was written. For an edited outfit, tick “Write unverified …” in the Outfit editor, or remove it.', save_equip_layout: 'The wardrobe or the worn outfit in this save doesn’t look the way Save Garage expects, so nothing was equipped.',
+    save_unknown_item: 'save-pilot-implemented doesn’t know this item, so it wasn’t equipped.', save_not_compatible: 'This item isn’t for this character.',
+    save_bad_hash: 'That item hash isn’t valid.', save_unknown_state: 'How a garment is worn isn’t known, so nothing was written. For an edited outfit, tick “Write unverified …” in the Outfit editor, or remove it.', save_equip_layout: 'The wardrobe or the worn outfit in this save doesn’t look the way save-pilot-implemented expects, so nothing was equipped.',
     save_kept_elsewhere: 'The game keeps what is worn at that item’s slot outside the outfit in this save (as for hats and glasses), so it wasn’t equipped.',
     save_same_slot: 'Two items for the same slot were staged under Equip item by hash; only one can be worn.',
     // Story hairstyles (storyhair.py)
     save_no_hair: 'No hairstyle of Lucia’s was found in this save, so her hair is left as it is.',
-    save_hair_layout: 'Lucia’s hair in this save doesn’t look the way Save Garage expects, so it is left as it is.',
+    save_hair_layout: 'Lucia’s hair in this save doesn’t look the way save-pilot-implemented expects, so it is left as it is.',
     // Character glitches (mmchar.py, expcodes' fork)
     save_wardrobe_experimental_off: 'Character glitches are experimental: turn on Experimental options at the top of Wardrobe and gear first.',
     save_glitch_no_looks: 'Character glitches found no look of this character in this save that it can change, so nothing was put on. Play past the start of the Prologue, save in the game and download the save again.',
@@ -418,29 +418,29 @@
     // 1.62.0 (anyhash-162): custom hashes (charlookshash.py)
     save_no_kits: 'None of those kits can be placed in a look.', save_too_many: 'That is as many added characters as you can keep at once.',
     save_hash_bad: 'A custom hash isn’t a 32-bit hash. Check it in NPC swap, Custom hash.',
-    save_hash_wrong_part: 'Save Garage knows a custom hash as another part of the look, so nothing was written. Pick the right part for it in NPC swap, Custom hash.',
+    save_hash_wrong_part: 'save-pilot-implemented knows a custom hash as another part of the look, so nothing was written. Pick the right part for it in NPC swap, Custom hash.',
     save_hash_other_body: 'A custom hash is made for the other character’s body, so nothing was written.',
-    save_hash_unknown: 'Save Garage doesn’t know a custom hash, and “Write it anyway” wasn’t ticked, so nothing was written.',
-    save_hash_no_face: 'A custom hash would leave a look record without a face Save Garage knows, so nothing was written: putting the own look back needs one.',
+    save_hash_unknown: 'save-pilot-implemented doesn’t know a custom hash, and “Write it anyway” wasn’t ticked, so nothing was written.',
+    save_hash_no_face: 'A custom hash would leave a look record without a face save-pilot-implemented knows, so nothing was written: putting the own look back needs one.',
     save_experimental_off: 'Character looks are experimental: turn on Experimental options in Wardrobe and gear first.',
     save_several_rows: 'This character has more than one row for a hair item, which only an edited save has. Use the Remove button under Tools & hair first, then pick again.',
     // the Outfit editor (outfiteditor.py): the editor's own check shows these per slot before saving
     save_unverified_garment: 'An edited outfit holds a garment the game hasn’t written for this character. Remove it in the Outfit editor, or allow such garments for that outfit there (experimental).',
     save_garment_dropped: 'An edited outfit holds a garment a PS5 dropped after loading a save. Remove it in the Outfit editor.',
     save_unowned_garment: 'An edited outfit holds a costume piece the character doesn’t own and can’t be given, outside the game outfit it comes with. Open that outfit in the Outfit editor and take the piece off, or put back the rest of the game outfit it comes with.',
-    save_bad_export: 'That isn’t an outfit exported by Save Garage.',
-    save_look_layout: 'A saved outfit’s record doesn’t look the way Save Garage expects, so it is left as it is.',
+    save_bad_export: 'That isn’t an outfit exported by save-pilot-implemented.',
+    save_look_layout: 'A saved outfit’s record doesn’t look the way save-pilot-implemented expects, so it is left as it is.',
     // 1.52.0: every code the save path refuses with has words of its own (tests/test_save_errors.py), never just the code
-    save_not_jsav: 'This file isn’t a GTA VI save Save Garage can read.',
-    save_ledger_not_found: 'This save’s money records aren’t where Save Garage expects them, so nothing was changed.',
-    save_growth_layout: 'This save’s health, stamina, melee and focus bars don’t look the way Save Garage expects, so they are left as they are.',
-    save_levels_layout: 'This save’s strength, cardio and focus levels don’t look the way Save Garage expects, so they are left as they are.',
+    save_not_jsav: 'This file isn’t a GTA VI save save-pilot-implemented can read.',
+    save_ledger_not_found: 'This save’s money records aren’t where save-pilot-implemented expects them, so nothing was changed.',
+    save_growth_layout: 'This save’s health, stamina, melee and focus bars don’t look the way save-pilot-implemented expects, so they are left as they are.',
+    save_levels_layout: 'This save’s strength, cardio and focus levels don’t look the way save-pilot-implemented expects, so they are left as they are.',
     save_weight_withdrawn: 'Setting the weight isn’t working yet, so it is switched off in this version.',   // levels.py BODY STUCK (1.53.0)
     save_tattoo_layout: 'The tattoos or looks in this save aren’t stored the way the game writes them, so no tattoo is changed.',
     save_experimental_only: 'That Garage change is experimental. Turn on Experimental in the Garage to make it.',
     save_no_donor: 'No game save has a record to copy for that car yet, so it can’t be added that way.',
     save_no_edition_car: 'That car isn’t one of the edition cars. Reload the page and try again.',
-    save_not_supported_yet: 'This version of Save Garage can’t make that Garage change. Reload the page and try again.',
+    save_not_supported_yet: 'This version of save-pilot-implemented can’t make that Garage change. Reload the page and try again.',
     save_slot_in_use: 'That part of the car is taken by another upgrade. Reload the page and try again.',
     save_spot_taken: 'That garage spot is taken. Pick another spot.',
     save_other_garage: 'For now a car moves only within its own garage. Pick another spot in the same garage.',
@@ -450,21 +450,21 @@
     save_give_breaks_story: 'A story safehouse, a garage the game never sells or the not-in-game Ocean Beach garage can’t be part of a blanket give: giving one out of order can break the map and the Y Hotel valet. Tick it on its own under Experimental, with its warning, if you really need it.',
     save_safehouse_kept: 'The Y Hotel is kept so its valet (car service) can work. The recovery never removes it.',
     // RESTORE JASON'S KEY LENTO HOUSE (safehouse.py, GitHub #499, experimental)
-    save_safehouse_not_restorable: 'This save can’t have Jason’s Key Lento house restored: it has no property storage, or no estate entry for the house, so it isn’t a story save Save Garage can restore it in.',
+    save_safehouse_not_restorable: 'This save can’t have Jason’s Key Lento house restored: it has no property storage, or no estate entry for the house, so it isn’t a story save save-pilot-implemented can restore it in.',
     save_safehouse_story_not_finished: 'Jason’s house can only be restored once the story is finished. Play to the end of The End of the Road, then download the save again.',
     save_safehouse_layout: 'Jason’s house wasn’t restored: this save’s story records aren’t laid out the way the game writes them. Nothing was changed.',
     save_garage_has_cars: 'A car belongs to that garage. Move it to another garage in the game first, then download the save again.',
     save_not_given_by_save_garage: 'That garage stays: it was bought in the game, and its price isn’t paid back.',
-    save_unknown_model: 'A vehicle in the edit isn’t one Save Garage knows. Reload the page and try again.',
-    save_unknown_property: 'A property in the edit isn’t one Save Garage knows. Reload the page and try again.',
-    save_award_condition: 'An award in this save has a condition Save Garage doesn’t know yet, so the awards are left as they are.',
+    save_unknown_model: 'A vehicle in the edit isn’t one save-pilot-implemented knows. Reload the page and try again.',
+    save_unknown_property: 'A property in the edit isn’t one save-pilot-implemented knows. Reload the page and try again.',
+    save_award_condition: 'An award in this save has a condition save-pilot-implemented doesn’t know yet, so the awards are left as they are.',
     save_blocked_stunt: 'That discovery category follows another part of Completion, so it is left alone here.',
     save_blocked_gang: 'That discovery category follows another part of Completion, so it is left alone here.',
     save_blocked_collectible: 'That discovery category follows another part of Completion, so it is left alone here.',
-    save_card_items_unknown: 'This save’s cards don’t look the way Save Garage expects, so they are left as they are.',
-    save_watch_items_unknown: 'This save’s watches don’t look the way Save Garage expects, so they are left as they are.',
+    save_card_items_unknown: 'This save’s cards don’t look the way save-pilot-implemented expects, so they are left as they are.',
+    save_watch_items_unknown: 'This save’s watches don’t look the way save-pilot-implemented expects, so they are left as they are.',
     save_card_set_not_offered: 'A ticked card set can’t be put back on the map any more: its cards changed since the page read the save. Reload the page and tick the sets again.',
-    save_unknown_card_set: 'A card set in the edit isn’t one Save Garage knows. Reload the page and try again.',
+    save_unknown_card_set: 'A card set in the edit isn’t one save-pilot-implemented knows. Reload the page and try again.',
     save_unproven_format: 'This save’s collectibles are in a layout no tested save has, so they are left as they are.',
     save_mission_scans: 'Left out for now. These collectibles include the wrecks Wyman’s Classic Car Collection waits for, and the save doesn’t say which ones they are, so marking them all can leave that mission stuck. Offered once the story is complete and all five of Wyman’s cars are collected.',
     save_kenton_missions: 'Left out for now. Kenton’s treasures are only marked once Treasure Hunter - Rivals and Maritime Disputes are done: marked before them, the treasures don’t appear at their wrecks and his missions can get stuck.',
@@ -473,22 +473,22 @@
     save_post_missing: 'This save is from before that event, so there is nothing to offer again.',
     save_unverified: 'Some of the picked activities are experimental. Turn on Experimental for them and try again.',
     save_vehicles_unverified: 'The vehicles in the compendium are experimental. Turn on Experimental for them and try again.',
-    save_unknown_category: 'A pick under Completion isn’t one Save Garage knows for this save. Reload the page and try again.',
-    save_unknown_challenge: 'A pick under Completion isn’t one Save Garage knows for this save. Reload the page and try again.',
-    save_unknown_event: 'A pick under Completion isn’t one Save Garage knows for this save. Reload the page and try again.',
-    save_unknown_fence: 'A pick under Completion isn’t one Save Garage knows for this save. Reload the page and try again.',
-    save_unknown_group: 'A pick under Completion isn’t one Save Garage knows for this save. Reload the page and try again.',
-    save_unknown_gym: 'A pick under Completion isn’t one Save Garage knows for this save. Reload the page and try again.',
-    save_unknown_hoop: 'A pick under Completion isn’t one Save Garage knows for this save. Reload the page and try again.',
-    save_unknown_line: 'A pick under Completion isn’t one Save Garage knows for this save. Reload the page and try again.',
-    save_unknown_spot: 'A pick under Completion isn’t one Save Garage knows for this save. Reload the page and try again.',
+    save_unknown_category: 'A pick under Completion isn’t one save-pilot-implemented knows for this save. Reload the page and try again.',
+    save_unknown_challenge: 'A pick under Completion isn’t one save-pilot-implemented knows for this save. Reload the page and try again.',
+    save_unknown_event: 'A pick under Completion isn’t one save-pilot-implemented knows for this save. Reload the page and try again.',
+    save_unknown_fence: 'A pick under Completion isn’t one save-pilot-implemented knows for this save. Reload the page and try again.',
+    save_unknown_group: 'A pick under Completion isn’t one save-pilot-implemented knows for this save. Reload the page and try again.',
+    save_unknown_gym: 'A pick under Completion isn’t one save-pilot-implemented knows for this save. Reload the page and try again.',
+    save_unknown_hoop: 'A pick under Completion isn’t one save-pilot-implemented knows for this save. Reload the page and try again.',
+    save_unknown_line: 'A pick under Completion isn’t one save-pilot-implemented knows for this save. Reload the page and try again.',
+    save_unknown_spot: 'A pick under Completion isn’t one save-pilot-implemented knows for this save. Reload the page and try again.',
     save_unknown_label: 'An edited outfit has a name the game doesn’t use for it. Pick another name in the Outfit editor, or tick “Write unverified …”.',
     save_unverified_flag: 'An edited outfit’s flag has a value no game-written record shows. Set it back in the Outfit editor.',
     save_bad_label: 'An edited outfit has a name the game has no text for. Pick another name in the Outfit editor.',
     save_bad_state: 'How a garment is worn (StateName) is a value the game never writes, so nothing was written.',
     save_hides_outfit: 'A garment in the edit made the game hide a whole outfit on a PS5, so nothing was written. Remove it.',
     save_no_active_outfit: 'This character is wearing a saved outfit, not their own worn clothes, so there was no active outfit to add this garment to. Take the saved outfit off in the game, save, then download again.',
-    save_not_allowed: 'This isn’t one of the items Save Garage can add yet, so nothing was written.',
+    save_not_allowed: 'This isn’t one of the items save-pilot-implemented can add yet, so nothing was written.',
     save_no_eye_kit: 'This save has no eye kit on this character to change, so nothing was written.',
     save_no_cache_room: 'This save’s look cache has no free space left to add this, so nothing was written. It can fill up when a lot of looks are stored.',
     save_not_shown: 'A garment in the edit doesn’t show in the game (player test): the game never showed it on the character, so nothing was written. Remove it.',
@@ -502,17 +502,17 @@
     save_guid_overflow: 'This save has no room left for new item IDs, so nothing is added.',
     // the Garage (garage.py): the page keeps to both, so these come only from a save that changed in between
     save_vehicle_limit: 'The phone lists at most 40 vehicles, and this edit would go past that. Impounded cars, cars in storage and edition cars waiting for delivery count too. Remove a car under Your garages to add another.',
-    save_garage_layout: 'This save’s garages and vehicles don’t look the way Save Garage expects, so the Garage is left as it is.',
+    save_garage_layout: 'This save’s garages and vehicles don’t look the way save-pilot-implemented expects, so the Garage is left as it is.',
     save_no_free_spot: 'No free spot. Give a garage under Garages and properties first.',
     save_parking_only: 'The only free spots are in a story safehouse’s parking, which takes a car only with Experimental on. Turn it on under Garages and properties, or give a garage there.',
     save_model_not_garageable: 'That vehicle isn’t one the game keeps in a garage — an aircraft, boat, train, or a military, emergency or service vehicle. The game has no story-mode way to own one, so a car added from it has no wheels and can stop the save loading. Turn on Experimental to add it anyway, then load the game to check.',
-    save_unknown_standout: 'That standout vehicle isn’t in Save Garage’s catalogue.',
+    save_unknown_standout: 'That standout vehicle isn’t in save-pilot-implemented’s catalogue.',
     save_bad_slot_model: 'Only an aircraft, military vehicle or other vehicle the game keeps out of garages can be called with ScooterBrothers, and only in a road car’s slot. Nothing was written.',
     save_standout_call_only: 'An aircraft standout can only be added called with ScooterBrothers, in a road car’s slot. Nothing was written.',
     save_invalid_standout: 'That standout vehicle’s recipe failed its checks, so nothing was written.',
     save_no_parts_record: 'No game save has a parts record for that car yet, so it would arrive without wheels. Turn on Experimental to add it anyway.',
     // GitHub #196: a car that has a record, sent "Without a car record" and without Experimental (garage.py no_record_asked)
-    save_no_record_asked: 'That car was set to go in without a car record, which Save Garage writes only with Experimental on. It has a car record: set its Record to With a car record under Add a car, then save again.',
+    save_no_record_asked: 'That car was set to go in without a car record, which save-pilot-implemented writes only with Experimental on. It has a car record: set its Record to With a car record under Add a car, then save again.',
     // GitHub #196: an add-on's car into a save with none of that add-on's cars or its garage (garage.py edition_not_owned)
     save_edition_not_owned: GA_ED_MISSING_NOTE,
     save_edition_not_delivered: 'The game delivers the GTA+ Elegy itself. One added here showed on the map but not in its garage. Turn on Experimental to add it anyway.',
@@ -522,52 +522,52 @@
     save_share_too_long: 'A shared car’s code is too long to be a vehicle code.',
     save_share_not_code: 'A shared car’s code isn’t a vehicle code (they start with SGV2- or SGV1-).',
     save_share_outfit_code: 'An outfit code was given as a shared car. Import outfit codes in the Outfit editor.',
-    save_share_version: 'A shared car was made by a newer version of Save Garage. Update Save Garage, then try again.',
+    save_share_version: 'A shared car was made by a newer version of save-pilot-implemented. Update save-pilot-implemented, then try again.',
     save_share_checksum: 'A shared car’s code doesn’t add up: a character is wrong or missing.',
     save_share_bad_code: 'A shared car’s code adds up, but what is in it isn’t a valid car, so nothing was written.',
-    save_share_bad_file: 'A shared car’s file isn’t a valid Save Garage vehicle file, so nothing was written.',
+    save_share_bad_file: 'A shared car’s file isn’t a valid save-pilot-implemented vehicle file, so nothing was written.',
     save_share_too_big: 'A shared car’s file is too big (more than 40 cars, or over 1 MB).',
-    save_share_base_changed: 'A shared car’s code was made from a car build this version of Save Garage has differently. Ask for the vehicle file instead.',
-    save_share_unknown_model: 'A shared car is of a model Save Garage doesn’t know.',
+    save_share_base_changed: 'A shared car’s code was made from a car build this version of save-pilot-implemented has differently. Ask for the vehicle file instead.',
+    save_share_unknown_model: 'A shared car is of a model save-pilot-implemented doesn’t know.',
     save_share_edition_car: 'A shared car is an edition car. Add edition cars under Edition & Special.',
     save_share_edition_missing: 'A shared car comes with an edition this save doesn’t have, so it wasn’t added.',
-    save_share_tracker: 'A shared car carries a tracker. Save Garage never writes trackers, so it wasn’t added.',
+    save_share_tracker: 'A shared car carries a tracker. save-pilot-implemented never writes trackers, so it wasn’t added.',
     save_share_wrong_part: 'A shared car has a mod row of another model, so it wasn’t added.',
     save_share_foreign_row: 'A shared car carries something that isn’t a car part, such as a gun, a garment or another vehicle, so it wasn’t added.',
     save_share_unsupported: 'A shared car holds something a vehicle code can’t carry.',
     save_share_not_parked: 'Park this vehicle in a garage in the game before sharing it.',
     save_share_no_record: 'That car has no parts record yet, so it can’t be shared.',
-    save_no_police_build: 'Save Garage has no police parts list for that car. Only the Tempesta, the ’19 Buffalo and the Lowline can have the police look.',
-    save_no_police_variant: 'That police car isn’t one Save Garage can add for this model.',
+    save_no_police_build: 'save-pilot-implemented has no police parts list for that car. Only the Tempesta, the ’19 Buffalo and the Lowline can have the police look.',
+    save_no_police_variant: 'That police car isn’t one save-pilot-implemented can add for this model.',
     save_no_police_spec: 'That car’s model has no police spec in the game, so it can’t be put on one.',
     save_no_drive_sets: 'The game has no other drive that fits that car.',
-    save_bad_drive_set: 'That drive isn’t one Save Garage offers for that car. Pick another one in the Garage.',
+    save_bad_drive_set: 'That drive isn’t one save-pilot-implemented offers for that car. Pick another one in the Garage.',
     save_drive_police_spec: 'A car can be on its police spec or on another drive, not both. Save one change first, then make the other.',
     save_police_spec_conflict: 'A car to add is on Police spec together with a choice that can’t go with it: an edition car, a standout, a ScooterBrothers call or no car record.',
-    save_no_armed_build: 'Save Garage has no armed build of that vehicle: its game data has no weapon parts to add.',
+    save_no_armed_build: 'save-pilot-implemented has no armed build of that vehicle: its game data has no weapon parts to add.',
     save_police_kit_none: 'That livery, light pattern or siren sound isn’t one the game gives this car’s model, so nothing was written.',
     save_tracker_too_early: 'Not available yet: this save is from before Randy’s showroom contact.',
     save_ps5_only: 'Recording optional tasks is offered on PS5 saves only.',
     save_experimental_off: 'Recording optional tasks is an experiment: turn on Experimental at the top of the Completion tab first.',
-    save_task_refused: 'That task is a choice between options or a missable event, so Save Garage never records it.',
-    save_task_unknown: 'Save Garage doesn’t know that task.',
+    save_task_refused: 'That task is a choice between options or a missable event, so save-pilot-implemented never records it.',
+    save_task_unknown: 'save-pilot-implemented doesn’t know that task.',
     save_task_play_only: 'You have to play that task yourself: its mission counts what you do.',
     save_task_not_offered: 'That task isn’t on offer in this save yet.',
     save_task_withdrawn: 'That task was closed in this save: missed, or another option was taken.',
     save_gang_experimental_off: 'Clearing gang operations is an experiment: turn on Experimental at the top of the Completion tab first.',
     save_gang_not_offered: 'That gang operation can’t be cleared this way: only operations you’ve found, with every item you’ve seen taken.',
-    save_tracker_layout: 'This save’s unlock lists don’t look the way Save Garage expects, so this is left alone.',
-    save_record_shared: 'That car shares its record with another vehicle, so Save Garage won’t remove it. Reload the page and try again.',
+    save_tracker_layout: 'This save’s unlock lists don’t look the way save-pilot-implemented expects, so this is left alone.',
+    save_record_shared: 'That car shares its record with another vehicle, so save-pilot-implemented won’t remove it. Reload the page and try again.',
     // the 3D garage editor's mods and liveries (garage.py MODS): the page offers only what read() gives, so these come
     // from a save or a copied edit that no longer fits
     save_mod_unknown_slot: 'A mod is for a slot this car doesn’t have, so nothing was written. Reload the page and pick the mods again.',
     save_mod_slot_twice: 'Two parts were picked for the same slot. A car takes one part per slot.',
     save_mod_unknown_part: 'A mod picked isn’t one of the game’s parts for this car, so nothing was written.',
     save_mod_wrong_slot: 'A part picked belongs to another slot of this car, so nothing was written.',
-    save_mod_tracker: 'A tracker isn’t a mod Save Garage writes.',
+    save_mod_tracker: 'A tracker isn’t a mod save-pilot-implemented writes.',
     save_mod_no_stock: 'That slot always holds a part on this car, so it can’t be left empty. Pick one of its parts.',
     // BOOST ON A VEHICLE WITH NO ENGINE (garage.py BOOST_CRASH_MODELS; rcg5): nitrous/KERS on a firetruck or wheelchair crashes the game
-    save_mod_boost_crash: 'A nitrous or KERS boost crashes the game on this vehicle, which has no engine to tune, so Save Garage leaves it off. You can still set the boost back to Stock.',
+    save_mod_boost_crash: 'A nitrous or KERS boost crashes the game on this vehicle, which has no engine to tune, so save-pilot-implemented leaves it off. You can still set the boost back to Stock.',
     // parts from other cars (garage.py PARTS FROM OTHER CARS, experimental)
     save_partswap_unsupported: 'A part from another car is for a slot this car doesn’t have, so nothing was written. Pick a part marked Fits or May not show.',
     save_mod_slot_locked: 'That slot holds a part the game manages itself on this car, so it is left alone.',
@@ -576,8 +576,8 @@
     save_paint_unknown: 'That paint finish isn’t one of the game’s, so nothing was written. Reload the page and pick it again.',
     save_paint_layout: 'This car’s paint isn’t laid out the way the game writes it, so it’s left alone.',
     save_paint_pns: 'This car has a Pay ’n’ Spray respray, so its paint finish is left alone.',
-    save_vehicle_active: 'That car is the one the game has a character driving, and the only one it tracks, so Save Garage leaves it. Switch to another car in the game and save, then try again.',
-    save_remove_unsupported: 'That car has parts Save Garage doesn’t recognise, so it won’t remove it rather than risk the save. Reload the page and try again.',
+    save_vehicle_active: 'That car is the one the game has a character driving, and the only one it tracks, so save-pilot-implemented leaves it. Switch to another car in the game and save, then try again.',
+    save_remove_unsupported: 'That car has parts save-pilot-implemented doesn’t recognise, so it won’t remove it rather than risk the save. Reload the page and try again.',
     save_bad_spot: 'That spot isn’t one a car can go in. Reload the page and try again.',
     save_bad_plate: 'A plate needs 1 to 3 letters or numbers left of the state emblem, and takes up to 3 right of it.',
     save_plate_too_long: 'A plate takes up to 3 letters or numbers on each side of the state emblem, or 7 or 8 in one row across it.',
@@ -585,13 +585,13 @@
     save_plate_ends_blank: 'The last position of a plate can’t be blank, or the game shows the car’s registered plate instead. Type all 8 positions, a space for each blank one.',
     // the Autosave goes back into a fixed 2 MiB file: an edit that makes it bigger than this is refused (app.py)
     save_autosave_too_big: 'The Autosave (memory.dat) would get too big to send back: at most 2,080,000 bytes fit. Make these edits on a manual save instead, or add fewer items.',
-    save_cheats_layout: 'This save’s cheat lists don’t look the way Save Garage expects, so they are left alone.',
-    save_unlock_layout: 'This save’s unlock lists don’t look the way Save Garage expects, so the weapon variants are left as they are.',
+    save_cheats_layout: 'This save’s cheat lists don’t look the way save-pilot-implemented expects, so they are left alone.',
+    save_unlock_layout: 'This save’s unlock lists don’t look the way save-pilot-implemented expects, so the weapon variants are left as they are.',
     // the shooting range rewards (rangerewards.py, 1.57.0, experimental)
     save_range_not_gold: 'The shooting range rewards go with gold on all 42 courses. Pick the shooting ranges under Activities too, or win the rest in the game first.',
     save_range_character: 'This save doesn’t say which character it was made as, so the shooting range rewards can’t be given. Try a save the game wrote itself.',
-    save_range_rewards_layout: 'This save’s inventory or unlock lists don’t look the way Save Garage expects, so the shooting range rewards are left out.',
-    save_tools_layout: 'This save’s inventory, awards or stats don’t look the way Save Garage expects, so the tools are left as they are.',
+    save_range_rewards_layout: 'This save’s inventory or unlock lists don’t look the way save-pilot-implemented expects, so the shooting range rewards are left out.',
+    save_tools_layout: 'This save’s inventory, awards or stats don’t look the way save-pilot-implemented expects, so the tools are left as they are.',
     // a shooting-range course's medal other than gold (activities2.py COURSE MEDALS, 1.60.0, experimental)
     save_range_medals_experimental: 'Bronze, silver, None and a lower shooting-range medal are experimental: turn on Experimental at the top of the Completion tab first.',
     save_read_only: 'That part of the save is read-only.',
@@ -599,35 +599,35 @@
     save_bad_request: 'The edit didn’t match this save. Reload the page and try again.',
     // Missed events (socialposts.py): No Paws Clause's re-offer, on a save that doesn't read missed or isn't laid out as expected
     save_event_not_missed: 'This save doesn’t show this event as missed, so it is left as it is.',
-    save_event_layout: 'This part of the save doesn’t look the way Save Garage expects, so this event is left as it is.',
+    save_event_layout: 'This part of the save doesn’t look the way save-pilot-implemented expects, so this event is left as it is.',
     // Story fixes (storyfixes.py): the save isn't in the state the fix repairs, or the fix isn't one Save Garage knows
     save_fix_not_applicable: 'This save isn’t stuck the way this fix repairs, so it is left as it is.',
-    save_unknown_fix: 'Save Garage doesn’t know this story fix. Reload the page and try again.',
+    save_unknown_fix: 'save-pilot-implemented doesn’t know this story fix. Reload the page and try again.',
     // 1.55.0: heist prep (heistprep.py) and phone contacts (phonecontacts.py)
     save_towers_not_now: 'Cell towers can only be added while The Cartel Heist is under way, after Hidden Charges and before the finale. This save is left as it is.',
     // 1.56.0: Monty's intel, the heist prep Story fix (heistprep.py, GitHub #13)
     save_crates_not_now: 'The crates mark can only be added while The Cartel Heist is under way, after Company Property and before the finale. This save is left as it is.',
     save_intel_not_now: 'Monty’s intel can only be added while The Cartel Heist is under way, after The Missing Link and before the finale. This save is left as it is.',
-    save_unknown_contact: 'Save Garage doesn’t know this contact. Reload the page and try again.',
+    save_unknown_contact: 'save-pilot-implemented doesn’t know this contact. Reload the page and try again.',
     save_contact_not_offered: 'This contact can’t be put on the phones in this save. Reload the page and try again.',
     no_change: 'Nothing changed. Edit a value first.',
     cloud_not_fixable: 'These saves changed since the check, or a re-pack can’t fix one of them. Check your saves again.',
-    port_in_use: 'Ports 1004 to 1006 are already in use. Close any other save-transfer tool or another copy of Save Garage.',
+    port_in_use: 'Ports 1004 to 1006 are already in use. Close any other save-transfer tool or another copy of save-pilot-implemented.',
     upload_incomplete: 'Only part of the save reached the PS5. Your backup is safe, so send it again.',
     // consettings-161 (GitHub #436): the PS5 asked for its console settings; Save Garage sent none and stopped the transfer
-    console_settings_ticked: 'On the PS5, untick Console Settings. Tick only User data, then send again. Save Garage never sends console settings.',
+    console_settings_ticked: 'On the PS5, untick Console Settings. Tick only User data, then send again. save-pilot-implemented never sends console settings.',
     // every file went out whole, but the PS5 sent no finish (GitHub issue #125: the save was fine in the game). "Sent",
     // not "reached" (1.56.0): a file's end is when this computer handed it to the network, the PS5's finish is its receipt
-    upload_unconfirmed: 'Save Garage sent every file, but the PS5 didn’t confirm the end of the transfer. Load the save in GTA VI: if your edits are there, you’re done. If not, send it again. Your backup is safe.',
+    upload_unconfirmed: 'save-pilot-implemented sent every file, but the PS5 didn’t confirm the end of the transfer. Load the save in GTA VI: if your edits are there, you’re done. If not, send it again. Your backup is safe.',
     // the stall watchdog (GitHub #189, 1.56.0): the PS5 went quiet after the catalogue or its speed check
-    upload_stalled: 'The PS5 stopped asking for the save, so Save Garage stopped waiting. The PS5 didn’t take the save, and your edits are still on this computer.',
+    upload_stalled: 'The PS5 stopped asking for the save, so save-pilot-implemented stopped waiting. The PS5 didn’t take the save, and your edits are still on this computer.',
     // 1.57.0: nothing from the PS5 for 20 minutes while the send waited for it, and a task whose worker stopped
-    upload_no_ps5: 'Nothing came from the PS5 for 20 minutes, so Save Garage stopped waiting. Your edits are still on this computer.',
+    upload_no_ps5: 'Nothing came from the PS5 for 20 minutes, so save-pilot-implemented stopped waiting. Your edits are still on this computer.',
     // 1.59.0 (GitHub #333): this computer refused the send tool a port or a file before anything was sent (engine send_denied)
-    send_permission: 'Save Garage’s send tool on this computer was refused a network port or a file it needs, so nothing was sent. Your save is safe.',
-    job_lost: 'This task stopped without finishing, so Save Garage ended it. Nothing was lost. Try again.',
+    send_permission: 'save-pilot-implemented’s send tool on this computer was refused a network port or a file it needs, so nothing was sent. Your save is safe.',
+    job_lost: 'This task stopped without finishing, so save-pilot-implemented ended it. Nothing was lost. Try again.',
     // a file from this computer, or putting it into a save of a download (pull request #34)
-    invalid_recovery_file: 'That file isn’t a decrypted GTA VI story save Save Garage can open. Choose memory.dat or a SARC file, such as SARC0001, of up to 32 MB.',
+    invalid_recovery_file: 'That file isn’t a decrypted GTA VI story save save-pilot-implemented can open. Choose memory.dat or a SARC file, such as SARC0001, of up to 32 MB.',
     kept_unreadable: 'This download can’t be opened. A file that lists its saves is missing on this computer, or another program is using it. Your other downloads are fine.',
     incomplete_backup: 'The backup on this computer doesn’t match what was downloaded. Keep the saves on your PS5 and download them again.',
     recovery_import_failed: 'Your file couldn’t be checked once it was in the save, so nothing changed. Try again.',
@@ -636,41 +636,41 @@
     // 1.60.1: taking a save out of the send-back (engine/removedsaves.py)
     remove_autosave: 'The Autosave can’t be removed: Continue in the game loads it.',
     remove_last_save: 'This is the last save left to send, so it can’t be removed.',
-    removed_folder: 'Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.',
+    removed_folder: 'save-pilot-implemented couldn’t keep the list of removed saves in this download’s folder. Nothing changed.',
     // 1.60.0 (importsend-160): the save of the download a file goes into isn't decrypted yet; the engine starts its decrypt
-    recover_not_decrypted: 'That save of the download isn’t decrypted yet. Save Garage is decrypting it now. Your file and its edits stay as they are.',
+    recover_not_decrypted: 'That save of the download isn’t decrypted yet. save-pilot-implemented is decrypting it now. Your file and its edits stay as they are.',
     delete_failed: 'Could not delete that item right now. Close anything using it and try again.',
     selection_changed: 'What’s open here changed, in another tab or after a restart. Reload the page, then try again.',
     // an encrypted PS5 save (jailbroken PS5 or no Data Transfer; engine/encsave.py)
     enc_not_image: 'That isn’t an encrypted PS5 save as it comes off the PS5. Choose a file such as sdimg_SAVEDATASARC0001 or sdimg_sce_sdmemory, the folder it is in, or a zip of that folder.',
-    enc_bad_name: 'Keep the file’s name as it was on the PS5, such as sdimg_SAVEDATASARC0001 or sdimg_sce_sdmemory, so Save Garage knows which save it is.',
+    enc_bad_name: 'Keep the file’s name as it was on the PS5, such as sdimg_SAVEDATASARC0001 or sdimg_sce_sdmemory, so save-pilot-implemented knows which save it is.',
     enc_decrypted: 'That save is decrypted already. Open it with Open a save file instead.',
-    enc_none: 'Save Garage found no GTA VI story save in it. Choose sdimg_SAVEDATASARC0001 to sdimg_SAVEDATASARC0014 or sdimg_sce_sdmemory, or the folder they are in.',
-    enc_too_big: 'That’s too big. Save Garage opens one encrypted save, or a zip of the save folder of up to 192 MB.',
+    enc_none: 'save-pilot-implemented found no GTA VI story save in it. Choose sdimg_SAVEDATASARC0001 to sdimg_SAVEDATASARC0014 or sdimg_sce_sdmemory, or the folder they are in.',
+    enc_too_big: 'That’s too big. save-pilot-implemented opens one encrypted save, or a zip of the save folder of up to 192 MB.',
     enc_two_copies: 'That zip holds two copies of the same save. Zip only one save folder.',
     enc_no_upload: 'That file isn’t on this computer any more. Choose it again.',
     enc_decrypt_bad: 'GarlicSaves couldn’t give back a readable copy of this save, even after asking again. The save on your PS5 is fine. Wait a few minutes, then try again.',
-    enc_decrypt_bad_backup: 'No readable copy of this save came back, even after asking GarlicSaves and Save Garage’s backup service. The save on your PS5 is fine. Wait a few minutes, then try again.',
+    enc_decrypt_bad_backup: 'No readable copy of this save came back, even after asking GarlicSaves and save-pilot-implemented’s backup service. The save on your PS5 is fine. Wait a few minutes, then try again.',
     enc_decrypt_failed: 'GarlicSaves couldn’t decrypt this save. The save on your PS5 is fine. Wait a few minutes, then try again.',
     enc_save_empty: 'This save is empty: GTA VI hasn’t saved anything in it yet. Choose another save, or make a manual save in the game first.',
-    enc_no_keystone: 'The decrypted copy has no keystone file. A PS5 deletes a save that comes back without it, so Save Garage won’t use this copy. Try again later.',
-    enc_no_sfo: 'The decrypted copy has no param.sfo, so Save Garage can’t encrypt it again for your PS5. Try again later.',
-    enc_no_template: 'The decrypted copy has no chives.dat, so Save Garage can’t encrypt it again for your PS5. Try again later.',
-    enc_no_layout: 'The decrypted copy has no chives.json, so Save Garage can’t encrypt it again for your PS5. Try again later.',
-    enc_bad_template: 'The save’s own container can’t be read, so Save Garage won’t write it back.',
-    enc_bad_sfo: 'The save’s param.sfo can’t be read, so Save Garage can’t tell which PS5 user it belongs to.',
-    enc_no_account: 'The save’s param.sfo has no account ID, so Save Garage can’t tell which PS5 user to encrypt it for.',
+    enc_no_keystone: 'The decrypted copy has no keystone file. A PS5 deletes a save that comes back without it, so save-pilot-implemented won’t use this copy. Try again later.',
+    enc_no_sfo: 'The decrypted copy has no param.sfo, so save-pilot-implemented can’t encrypt it again for your PS5. Try again later.',
+    enc_no_template: 'The decrypted copy has no chives.dat, so save-pilot-implemented can’t encrypt it again for your PS5. Try again later.',
+    enc_no_layout: 'The decrypted copy has no chives.json, so save-pilot-implemented can’t encrypt it again for your PS5. Try again later.',
+    enc_bad_template: 'The save’s own container can’t be read, so save-pilot-implemented won’t write it back.',
+    enc_bad_sfo: 'The save’s param.sfo can’t be read, so save-pilot-implemented can’t tell which PS5 user it belongs to.',
+    enc_no_account: 'The save’s param.sfo has no account ID, so save-pilot-implemented can’t tell which PS5 user to encrypt it for.',
     enc_bad_account: 'An account ID is 16 hex digits, 0 to 9 and A to F, in the order param.sfo keeps them.',
-    enc_bad_checksum: 'The save’s header doesn’t add up, so Save Garage won’t write it back.',
+    enc_bad_checksum: 'The save’s header doesn’t add up, so save-pilot-implemented won’t write it back.',
     enc_size_changed: 'The encrypted save came back a different size from the one you opened, so it wasn’t kept. Your edits are still here. Try again. If your PS5 has Garlic Manager, you can do it without encrypting: open Other ways to use this save, choose PS5, then Jailbroken PS5 with Garlic Manager.',
     // the image's allocation (engine/encsave.py check_allocation; CE-100028-1, found by someasshole)
-    enc_bad_layout: 'The decrypted copy describes its image in a way that doesn’t add up, so Save Garage won’t encrypt it. The save on your PS5 is unchanged. Try again later.',
+    enc_bad_layout: 'The decrypted copy describes its image in a way that doesn’t add up, so save-pilot-implemented won’t encrypt it. The save on your PS5 is unchanged. Try again later.',
     // the encrypt worker's CoW rebuild (engine/encsave.py check_cow; JobFailed 'Cannot finalize the populated CoW image')
-    enc_cow_layout: 'The decrypted copy describes an image the encrypt worker can’t rebuild, so Save Garage didn’t send it. Your original save is kept as it was and nothing on your PS5 changed. Decrypt the save again, then try once more. If it happens again, keep using your original save and report it with what Show details lists.',
+    enc_cow_layout: 'The decrypted copy describes an image the encrypt worker can’t rebuild, so save-pilot-implemented didn’t send it. Your original save is kept as it was and nothing on your PS5 changed. Decrypt the save again, then try once more. If it happens again, keep using your original save and report it with what Show details lists.',
     // 1.57.0: a data region the worker takes but can't finish (engine/encsave.py cow_unaligned), on a geometry
     // normalize_allocation doesn't know well enough to make the size it can; checked as the edits are saved
-    enc_cow_size: 'This save’s image has a size the encrypt service can’t rebuild, so Save Garage didn’t send it. Your edit isn’t the cause, your original save is kept as it was, and nothing on your PS5 changed. In the game, make a new manual save in an empty slot, download it, and make your edits on that one. If it happens again, report it with what Show details lists.',
-    enc_cow_failed: 'The encrypt worker couldn’t finish the PS5 save image (its last step failed on the worker’s own console), so nothing was made. Your edit isn’t the cause, your original save is kept as it was, and nothing on your PS5 changed. Try again in a few minutes. Save Garage hands this job to its backup service, or to your own PS5 helper, when that is on in Settings: turn it on if it is off, then try again. If it keeps failing, keep using your original save and report it with what Show details lists.',
+    enc_cow_size: 'This save’s image has a size the encrypt service can’t rebuild, so save-pilot-implemented didn’t send it. Your edit isn’t the cause, your original save is kept as it was, and nothing on your PS5 changed. In the game, make a new manual save in an empty slot, download it, and make your edits on that one. If it happens again, report it with what Show details lists.',
+    enc_cow_failed: 'The encrypt worker couldn’t finish the PS5 save image (its last step failed on the worker’s own console), so nothing was made. Your edit isn’t the cause, your original save is kept as it was, and nothing on your PS5 changed. Try again in a few minutes. save-pilot-implemented hands this job to its backup service, or to your own PS5 helper, when that is on in Settings: turn it on if it is off, then try again. If it keeps failing, keep using your original save and report it with what Show details lists.',
     enc_bad_result: 'The encrypted save that came back isn’t a whole PS5 save image, so it wasn’t kept. Try again.',
     enc_not_open: 'No encrypted save is open. Open one first.',
     enc_no_export: 'There’s no encrypted file to download yet. Encrypt the save first.',
@@ -683,8 +683,8 @@
     file_empty: 'This file is empty: it has 0 bytes. The download didn’t finish, or saved nothing.',
     file_partial: 'This file stops part way, as a download that didn’t finish does, so only part of the save is in it.',
     file_web_page: 'This file is a web page, a link or other text, not the save itself. A browser saves one when it downloads the page a file is shared on instead of the file.',
-    file_archive: 'This file is a RAR, 7z or other archive. Save Garage opens zip files itself, but not these.',
-    file_ps5_image: 'This is an encrypted PS5 save image, as it comes off a PS5. Save Garage opens those with Open an encrypted save, below.',
+    file_archive: 'This file is a RAR, 7z or other archive. save-pilot-implemented opens zip files itself, but not these.',
+    file_ps5_image: 'This is an encrypted PS5 save image, as it comes off a PS5. save-pilot-implemented opens those with Open an encrypted save, below.',
     platform_no_saves: PLAT_NONE, xbox_not_a_save: PLAT_NONE, platform_too_big: PLAT_BIG, xbox_too_big: PLAT_BIG, xbox_bad_upload: PLAT_BIG,
     xbox_bad_header: PLAT_DAMAGED, xbox_bad_checksum: PLAT_DAMAGED, xbox_truncated: PLAT_DAMAGED, xbox_bad_tag: PLAT_DAMAGED,
     xbox_bad_padding: PLAT_DAMAGED, xbox_bad_lz4: PLAT_DAMAGED, xbox_bad_header_blob: PLAT_DAMAGED, xbox_size_mismatch: PLAT_DAMAGED, xbox_not_jsav: PLAT_UNREADABLE,
@@ -692,59 +692,59 @@
     platform_missing_blob: PLAT_DAMAGED, platform_slot_mismatch: PLAT_DAMAGED, platform_header_mismatch: PLAT_DAMAGED,
     platform_no_such_save: PLAT_GONE, platform_no_upload: PLAT_GONE, platform_no_export: PLAT_GONE, xbox_no_import: PLAT_GONE,
     platform_not_xbox: PLAT_FORMAT, platform_not_ps5: PLAT_FORMAT,
-    xbox_unknown_version: 'This save is in a form Save Garage doesn’t know yet.', xbox_unknown_flags: 'This save is in a form Save Garage doesn’t know yet.',
+    xbox_unknown_version: 'This save is in a form save-pilot-implemented doesn’t know yet.', xbox_unknown_flags: 'This save is in a form save-pilot-implemented doesn’t know yet.',
     xbox_not_story: 'This is the game’s profile or settings, not a story save.',
     xbox_header_blob_only: 'This is the Save Game Header. Choose the Save Game Data file next to it, or the folder that holds both.',
-    platform_bad_zip: 'Save Garage won’t open this zip: it holds a link, an encrypted file or a name that could leave its folder.',
+    platform_bad_zip: 'save-pilot-implemented won’t open this zip: it holds a link, an encrypted file or a name that could leave its folder.',
     platform_jsav_name: 'The name of this decrypted save doesn’t say which save it is. Rename it memory.dat or a SARC name, such as SARC0001, then open it again.',
     platform_json_only: 'This is save data as text. Open the decrypted save file instead.',
     // 1.58.0 (Discord thread 1580834813580021770): a file of an Xbox download's folder (containers/0001, atoms/0000.bin,
     // manifest.raw.json): the numbers are the cloud's containers, one per save slot, not backups (engine platforms.xbox_kept_part)
-    xbox_download_part: 'This file is part of an Xbox download Save Garage made. Its numbered folders, such as 0001 and 0015, are your cloud’s save slots, not backups of different times, and their files don’t open one by one.',
+    xbox_download_part: 'This file is part of an Xbox download save-pilot-implemented made. Its numbered folders, such as 0001 and 0015, are your cloud’s save slots, not backups of different times, and their files don’t open one by one.',
     platform_not_a_profile: 'That holds no saves of VIctory or Whiplash. Choose the zip that F1, then EXPORT SAVE makes, or the game’s 7952987A folder or a zip of it.',
     platform_need_profile: 'VIctory’s import replaces all your saves, so it needs the zip of them. Choose your zip, or choose This save only.',
     platform_bad_slot: 'Choose the slot of a story save.',
     xbox_keys_missing: 'This needs the key file. Set it up first.',
     // VODKA saves on this computer (vodka-161, engine/vodka.py)
     vodka_not_a_folder: 'That folder doesn’t hold VODKA’s saves. Choose VODKA’s data folder, the one that holds 7952987A.',
-    vodka_no_folder: 'Save Garage can’t find that VODKA save folder any more. Look again, or choose the folder again.',
-    vodka_running: 'VODKA is running. Close VODKA, then try again. Save Garage puts a save back only while VODKA is closed.',
+    vodka_no_folder: 'save-pilot-implemented can’t find that VODKA save folder any more. Look again, or choose the folder again.',
+    vodka_running: 'VODKA is running. Close VODKA, then try again. save-pilot-implemented puts a save back only while VODKA is closed.',
     vodka_no_saves_yet: 'VODKA has no story save in this folder yet. Play VODKA and save once, then try again.',
     vodka_damaged: 'VODKA’s folder for this save doesn’t read. Start VODKA once so it repairs it, then try again. Nothing was changed.',
     vodka_legacy: 'This save is in VODKA’s older layout. Start VODKA once so it updates it, then try again. Nothing was changed.',
     vodka_no_save: 'That save isn’t in VODKA’s folder any more. Look again.',
-    vodka_backup_failed: 'Save Garage couldn’t keep a copy of the save it would replace, so it changed nothing.',
+    vodka_backup_failed: 'save-pilot-implemented couldn’t keep a copy of the save it would replace, so it changed nothing.',
     vodka_too_big: PLAT_BIG,
     // vodkawrite-162 (Discord, sentinel_lyons, Windows: the edits "didn't apply", and only running Save Garage as
     // administrator wrote the save): a write VODKA's folder refused says what refused it (engine vodka.write_error)
-    vodka_write_denied: 'Windows didn’t let Save Garage write to VODKA’s save folder. Your original save is untouched. Windows does this for a folder only an administrator may change, or when Controlled folder access blocks Save Garage.',
-    vodka_write_denied_linux: 'Linux didn’t let Save Garage write to VODKA’s save folder. Your original save is untouched. The folder may belong to another user, for example after VODKA was run with sudo.',
-    vodka_write_readonly: 'VODKA’s save folder, or a file in it, is marked read-only, so Save Garage couldn’t write the save. Your original save is untouched.',
-    vodka_write_locked: 'Another program has a file in VODKA’s save folder open, so Save Garage couldn’t write the save. Your original save is untouched.',
-    vodka_disk_full: 'The drive that holds VODKA’s save folder is full, so Save Garage couldn’t write the save. Your original save is untouched.',
-    vodka_write_failed: 'Save Garage couldn’t write the save into VODKA’s save folder. Your original save is untouched. Show details has the exact error.',
-    vodka_not_removed: 'The save Save Garage wrote into VODKA’s folder didn’t read back correctly, and Save Garage couldn’t take it out again. Your original save is still there, in the version folder before it.',
-    vodka_unreadable: 'The newest version of this save in VODKA’s folder doesn’t read, so Save Garage won’t open it. Nothing was changed.',
-    vodka_read_failed: 'Save Garage couldn’t read this save’s files in VODKA’s folder. Show details has the exact error.',
-    xbox_keys_unknown: 'That file doesn’t hold the values Save Garage checks for, so it wasn’t kept. Choose gta6_save_tool.py from alfizari’s GTA-6-Save-decrypt.',
+    vodka_write_denied: 'Windows didn’t let save-pilot-implemented write to VODKA’s save folder. Your original save is untouched. Windows does this for a folder only an administrator may change, or when Controlled folder access blocks save-pilot-implemented.',
+    vodka_write_denied_linux: 'Linux didn’t let save-pilot-implemented write to VODKA’s save folder. Your original save is untouched. The folder may belong to another user, for example after VODKA was run with sudo.',
+    vodka_write_readonly: 'VODKA’s save folder, or a file in it, is marked read-only, so save-pilot-implemented couldn’t write the save. Your original save is untouched.',
+    vodka_write_locked: 'Another program has a file in VODKA’s save folder open, so save-pilot-implemented couldn’t write the save. Your original save is untouched.',
+    vodka_disk_full: 'The drive that holds VODKA’s save folder is full, so save-pilot-implemented couldn’t write the save. Your original save is untouched.',
+    vodka_write_failed: 'save-pilot-implemented couldn’t write the save into VODKA’s save folder. Your original save is untouched. Show details has the exact error.',
+    vodka_not_removed: 'The save save-pilot-implemented wrote into VODKA’s folder didn’t read back correctly, and save-pilot-implemented couldn’t take it out again. Your original save is still there, in the version folder before it.',
+    vodka_unreadable: 'The newest version of this save in VODKA’s folder doesn’t read, so save-pilot-implemented won’t open it. Nothing was changed.',
+    vodka_read_failed: 'save-pilot-implemented couldn’t read this save’s files in VODKA’s folder. Show details has the exact error.',
+    xbox_keys_unknown: 'That file doesn’t hold the values save-pilot-implemented checks for, so it wasn’t kept. Choose gta6_save_tool.py from alfizari’s GTA-6-Save-decrypt.',
     // Windows' curl couldn't reach the certificate's revocation server (curl exit 35, CRYPT_E_NO_REVOCATION_CHECK or
     // CRYPT_E_REVOCATION_OFFLINE; engine/garlic.py revocation_failure): the sign-in, GarlicSaves, the key file or an update
     tls_revocation_check: 'Windows couldn’t check the server’s security certificate, because something blocked the revocation check. A firewall, antivirus, VPN or proxy, or a school or work network usually causes this. Turn those off or try another network, then try again.',
-    xbox_keys_download: 'Save Garage couldn’t download the key file from GitHub. Try again in a moment, or choose “Load the file myself” to set it from a copy you downloaded. Show details has the exact error.',
-    xbox_verify_failed: 'The file Save Garage wrote didn’t give your save back when it was read again, so it wasn’t kept. Try again.',
+    xbox_keys_download: 'save-pilot-implemented couldn’t download the key file from GitHub. Try again in a moment, or choose “Load the file myself” to set it from a copy you downloaded. Show details has the exact error.',
+    xbox_verify_failed: 'The file save-pilot-implemented wrote didn’t give your save back when it was read again, so it wasn’t kept. Try again.',
     // the PS5 asked for IPv6 data, psutil couldn't be loaded and Windows' own adapter list couldn't be read (PR #18)
-    adapter_query_failed: 'Windows couldn’t list this computer’s network adapters. Unzip the whole Save Garage download into a new folder and start it from there.',
+    adapter_query_failed: 'Windows couldn’t list this computer’s network adapters. Unzip the whole save-pilot-implemented download into a new folder and start it from there.',
     tool_failed: 'Save processing failed. Open the details below.',
     // 1.57.0 (jriftq, Discord, Windows: "Problem: internal ... OSError(28, 'No space left on device')"): the drive that holds
     // the data folder is full, or this computer didn't let Save Garage write in it (engine os_fail, need_room)
-    disk_full: 'Your computer’s drive is full, so Save Garage couldn’t save its working files. Free up some space on the drive that holds Save Garage’s data folder (it needs at least a few hundred MB for a download and its backup), then try again.',
-    data_folder_denied: 'This computer didn’t let Save Garage write in its data folder. An antivirus, or Windows’ Controlled Folder Access, usually blocks it. Allow Save Garage there, then try again.',
+    disk_full: 'Your computer’s drive is full, so save-pilot-implemented couldn’t save its working files. Free up some space on the drive that holds save-pilot-implemented’s data folder (it needs at least a few hundred MB for a download and its backup), then try again.',
+    data_folder_denied: 'This computer didn’t let save-pilot-implemented write in its data folder. An antivirus, or Windows’ Controlled Folder Access, usually blocks it. Allow save-pilot-implemented there, then try again.',
     // 1.57.0 (wilmer789.): a folder Save Garage was using wasn't there, or its path was too long for Windows (engine
     // path_fail; FileNotFoundError "The system cannot find the path specified"). Never a GarlicSaves problem
-    data_path_missing: 'Save Garage couldn’t find a folder it was using on this computer. Something moved or deleted it while Save Garage was working, or its path is too long for Windows. GarlicSaves and your PS5 are fine.',
+    data_path_missing: 'save-pilot-implemented couldn’t find a folder it was using on this computer. Something moved or deleted it while save-pilot-implemented was working, or its path is too long for Windows. GarlicSaves and your PS5 are fine.',
     internal: 'Something went wrong. Open the details below.',
     // statespeed-161: a request Save Garage didn't answer in time (the page's own timeout, noAnswer)
-    slow_answer: 'Save Garage is taking long to answer. Wait a moment, then try again.',
+    slow_answer: 'save-pilot-implemented is taking long to answer. Wait a moment, then try again.',
     busy: 'Another task is running. Wait for it to finish.',
     bad_request: 'That choice is no longer available. Start the download again.',
     // Save edits hit something the page didn't expect (an exception, or a request the engine couldn't take): said, with the details (1.53.0, sv3)
@@ -755,14 +755,14 @@
     nothing_to_upload: 'There are no saved edits to send.',
     console_not_found: 'No PS5 answered at that address. Check the IP address and that the PS5 is on.',
     no_update: 'There’s no update ready to install.',
-    not_installable: 'This copy of Save Garage can’t install updates itself. Download the new version from the release page.',
-    request_failed: 'Save Garage didn’t answer. Check that it is still running.'};
+    not_installable: 'This copy of save-pilot-implemented can’t install updates itself. Download the new version from the release page.',
+    request_failed: 'save-pilot-implemented didn’t answer. Check that it is still running.'};
   // why an update was refused or rolled back (state.update.error), after "Update failed:"
   const UPD_WHY = {
     network: 'the download didn’t finish', unsigned: 'the release isn’t signed', bad_signature: 'the release signature isn’t valid',
     bad_version: 'the release files carry the wrong version', no_asset: 'the release has no download for this computer',
     bad_checksum: 'the download doesn’t match its signed checksum', too_large: 'the download is larger than allowed',
-    bad_archive: 'the download holds unsafe files', bad_package: 'the download isn’t a Save Garage build for this computer',
+    bad_archive: 'the download holds unsafe files', bad_package: 'the download isn’t a save-pilot-implemented build for this computer',
     disk: 'the update couldn’t be saved on this computer', install_failed: 'the new version couldn’t be put in place',
     start_failed: 'the new version didn’t start', internal: 'something went wrong',
     tls_revocation_check: 'Windows couldn’t check the download’s security certificate (a firewall, antivirus or network blocked the check)'};
@@ -776,35 +776,35 @@
     expired: 'The code expired before the sign-in was approved. Start again for a new code.',
     refused: 'GarlicSaves refused the sign-in. If you didn’t mean to turn it down, start again.',
     unavailable: 'GarlicSaves couldn’t handle the sign-in just now (HTTP {0}). Try again in a few minutes.',
-    bad_answer: 'GarlicSaves sent an answer Save Garage doesn’t understand (HTTP {0}). Try again later. If it keeps happening, Save Garage may need an update.',
-    bad_link: 'GarlicSaves sent a sign-in link that isn’t a web address, so Save Garage won’t open it. Try again later. If it keeps happening, Save Garage may need an update.',
-    redirected: 'Something on your network sent GarlicSaves’ sign-in somewhere else (HTTP {0}). Save Garage didn’t follow it, so nothing was sent there.',
-    not_saved: 'Save Garage couldn’t save the sign-in in its data folder. Check that the folder can be written to, then sign in again.',
+    bad_answer: 'GarlicSaves sent an answer save-pilot-implemented doesn’t understand (HTTP {0}). Try again later. If it keeps happening, save-pilot-implemented may need an update.',
+    bad_link: 'GarlicSaves sent a sign-in link that isn’t a web address, so save-pilot-implemented won’t open it. Try again later. If it keeps happening, save-pilot-implemented may need an update.',
+    redirected: 'Something on your network sent GarlicSaves’ sign-in somewhere else (HTTP {0}). save-pilot-implemented didn’t follow it, so nothing was sent there.',
+    not_saved: 'save-pilot-implemented couldn’t save the sign-in in its data folder. Check that the folder can be written to, then sign in again.',
     internal: 'Something went wrong while signing in. Try again.'};
   const signinError = s => (SIGNIN_ERR[s.error] || SIGNIN_ERR.internal).replace('{0}', Number.isInteger(s.http) ? s.http : '?');
   // No answer to the sign-in (GitHub #190): the card's steps, then, when curl went through a proxy this computer sets, a
   // step about it, and a last one to send Show details (what curl did: state.garlic.signin.detail) with a report.
   // undefined: the card's own steps.
-  const SIGNIN_PROXY_STEP = 'Save Garage used a proxy set on this computer (see Show details). If you don’t use a proxy, remove that setting and start Save Garage again.';
+  const SIGNIN_PROXY_STEP = 'save-pilot-implemented used a proxy set on this computer (see Show details). If you don’t use a proxy, remove that setting and start save-pilot-implemented again.';
   const SIGNIN_REPORT_STEP = 'If websites open but this keeps happening, copy the details below and add them to your report.';
   // 1.60.1 (GitHub #374): why config.json couldn't be saved (state garlic.signin.cause, the engine's config_write_cause),
   // under Why, and the steps for it on this computer's system. A data folder made with sudo gets the Finder's Get Info
   // steps on a Mac: never a command to paste. An unknown cause keeps the card's own steps.
   const NOT_SAVED_WHY = {
-    disk_full: 'The drive that holds Save Garage’s data folder is full, so the sign-in couldn’t be kept there.',
-    read_only: 'The drive that holds Save Garage’s data folder is read-only, so the sign-in couldn’t be kept there.',
-    path_not_found: 'Save Garage couldn’t find its data folder, so the sign-in couldn’t be kept there. This can happen when Save Garage is run from inside a zip.',
-    not_owner: 'Save Garage’s data folder, or the settings file in it, belongs to another user of this computer. That happens when Save Garage was started once with sudo or as an administrator.',
-    folder_not_writable: 'Save Garage’s data folder can’t be written to, so the sign-in couldn’t be kept there.',
-    file_not_writable: 'The settings file in Save Garage’s data folder can’t be written to, so the sign-in couldn’t be kept there.',
-    denied: 'This computer didn’t let Save Garage write in its data folder, so the sign-in couldn’t be kept there.'};
+    disk_full: 'The drive that holds save-pilot-implemented’s data folder is full, so the sign-in couldn’t be kept there.',
+    read_only: 'The drive that holds save-pilot-implemented’s data folder is read-only, so the sign-in couldn’t be kept there.',
+    path_not_found: 'save-pilot-implemented couldn’t find its data folder, so the sign-in couldn’t be kept there. This can happen when save-pilot-implemented is run from inside a zip.',
+    not_owner: 'save-pilot-implemented’s data folder, or the settings file in it, belongs to another user of this computer. That happens when save-pilot-implemented was started once with sudo or as an administrator.',
+    folder_not_writable: 'save-pilot-implemented’s data folder can’t be written to, so the sign-in couldn’t be kept there.',
+    file_not_writable: 'The settings file in save-pilot-implemented’s data folder can’t be written to, so the sign-in couldn’t be kept there.',
+    denied: 'This computer didn’t let save-pilot-implemented write in its data folder, so the sign-in couldn’t be kept there.'};
   const NOT_SAVED_MAC = [
     ['In the Finder, choose Go, then Go to Folder.', 'Type ~/Library/Application Support and press Return. Then click the SaveGarage folder once to select it.'],
     ['Choose File, then Get Info.', 'At the bottom, under Sharing & Permissions, click the lock and enter your Mac password.'],
     ['Set your name to Read & Write.', 'If your name isn’t in the list, add it with the + button. Then open the menu at the bottom (the gear or the three dots) and choose Apply to enclosed items.']];
-  const NOT_SAVED_LINUX = [['Give your user read and write access to Save Garage’s data folder and everything in it.',
+  const NOT_SAVED_LINUX = [['Give your user read and write access to save-pilot-implemented’s data folder and everything in it.',
     'In your file manager, open the folder’s Properties, then Permissions. If the folder belongs to another user, an administrator has to change it.']];
-  const NOT_SAVED_DRIVE = ['Make the drive that holds Save Garage’s data folder writable.', 'If it is a USB drive or a memory card, turn off its write protection. If the computer found errors on the drive, restart it.'];
+  const NOT_SAVED_DRIVE = ['Make the drive that holds save-pilot-implemented’s data folder writable.', 'If it is a USB drive or a memory card, turn off its write protection. If the computer found errors on the drive, restart it.'];
   function notSavedSteps(cause) {
     const again = 'Sign in again.';
     if (cause === 'disk_full') return [PB.disk_full.steps[0], again];
@@ -850,42 +850,42 @@
   // A step is a text, or [text, a smaller line under it]. A fix is {act, label, data: {...}} (a data-act the page's
   // clicks handle), or {go: {...}, label} (anywhere Find a feature can go: a step, a section, a Help answer), or
   // {retry: true} (the action that failed, from ctx.kind).
-  const PB_UNKNOWN_STEPS = ['Try again.', 'If it happens again, close Save Garage and start it again.',
+  const PB_UNKNOWN_STEPS = ['Try again.', 'If it happens again, close save-pilot-implemented and start it again.',
     'Still stuck? Choose Copy details below and send them to us on Discord or GitHub.'];
   const PB_SAFE = 'Your save is safe: nothing was changed.';
   const SLOW_WHY = 'It didn’t answer in time. It is usually still working: a slow or busy drive (an antivirus scan, a cloud-synced folder, many downloads) can hold it up. Nothing in your saves was changed.';
-  const SLOW_STEPS = ['Wait a moment, then try again.', 'If it keeps happening, close Save Garage completely and start it again.',
+  const SLOW_STEPS = ['Wait a moment, then try again.', 'If it keeps happening, close save-pilot-implemented completely and start it again.',
     'Still stuck? Choose Copy details below and send them to us on Discord or GitHub.'];
   // Xbox (1.57.0, fxtment: "How can I keep any downloaded copies when the tool doesn't even recognise my profile?")
-  const PB_KEPT = ['Downloads you already made stay on this PC.', 'Save Garage never deletes them. Sign in with the account they came from, and Download shows its last one.'];
+  const PB_KEPT = ['Downloads you already made stay on this PC.', 'save-pilot-implemented never deletes them. Sign in with the account they came from, and Download shows its last one.'];
   // Xbox privacy settings that hide the game and app history (achievements) keep GTA VI out of the account's Title Hub
   // history (1.57.0, fxtment, Discord: "if you have the achievements hidden on your profile, it won't connect")
-  const PB_XBOX_PRIVACY = ['If your Xbox privacy settings hide your game history or achievements, Save Garage may not find GTA VI. Let others see your game and app history, then choose Check Xbox account again.',
+  const PB_XBOX_PRIVACY = ['If your Xbox privacy settings hide your game history or achievements, save-pilot-implemented may not find GTA VI. Let others see your game and app history, then choose Check Xbox account again.',
     'On your Xbox: Settings, Account, Privacy & online safety, Xbox privacy.'];
   // 1.57.0 (#264): the link to the Xbox app kept stopping, even on a new link each try. Two players (KarmaNyx, AsWePass)
   // got past it by starting Save Garage with Run as administrator (problemOf adds it on Windows, for xbox_broker_closed)
-  const PB_XBOX_ADMIN = ['If it keeps failing, close Save Garage and start it once with Run as administrator.',
-    'Right-click Save Garage on the desktop or in the Start menu, then choose Run as administrator. In the Start menu it can be under More.'];
+  const PB_XBOX_ADMIN = ['If it keeps failing, close save-pilot-implemented and start it once with Run as administrator.',
+    'Right-click save-pilot-implemented on the desktop or in the Start menu, then choose Run as administrator. In the Start menu it can be under More.'];
   const PB_UNTOUCHED = 'Nothing was sent, and no save was changed.';
-  const END_SEND_STUCK = 'Save Garage couldn’t end its earlier send. Restart this computer, then try again.';   // portleft-160
+  const END_SEND_STUCK = 'save-pilot-implemented couldn’t end its earlier send. Restart this computer, then try again.';   // portleft-160
   const PB_STORY = 'Check that it is a story save: the Autosave or a save you made in the game.';
-  const PB_SETTING = 'Save Garage couldn’t change this setting';
+  const PB_SETTING = 'save-pilot-implemented couldn’t change this setting';
   const PB_RETRY = {pair: ['pair', 'Start pairing again'], download: ['download', 'Download again'], 'retry-decrypt': ['retry-decrypt', 'Try again'], redecrypt: ['retry-decrypt', 'Try again'],
     upload: ['upload', 'Send again'], connect: ['discover', 'Find my PS5 again'], signin: ['signin', 'Sign in again'], repack: ['cloud-check', 'Check my saves again']};
   const PB_HOME = 'Go to the PS5 home screen.';
   const PB_WAIT_TRY = ['Wait a few minutes.', 'Try again.'];
-  const PB_KEPT_STEP = 'GarlicSaves may still finish this job. Press Try again: Save Garage checks that job first instead of sending a new one.';
-  const PB_QUEUE_CAP = ['Try again later, when GarlicSaves is less busy.', 'Or let Save Garage wait longer: Sign in step, Advanced options.'];
+  const PB_KEPT_STEP = 'GarlicSaves may still finish this job. Press Try again: save-pilot-implemented checks that job first instead of sending a new one.';
+  const PB_QUEUE_CAP = ['Try again later, when GarlicSaves is less busy.', 'Or let save-pilot-implemented wait longer: Sign in step, Advanced options.'];
   const PB_SUPPORT = 'If it happens again, choose Copy details below and send them to us on Discord or GitHub.';
   const PB_SEND = 'Choose Copy details below and send them to us on Discord or GitHub.';
   const PB_NETWORK = 'Connect the PS5 and this computer to the same home network. Not a guest Wi-Fi.';
   // 1.60.0 (GitHub #333, Windows only): "Let Save Garage reach out to the PS5" (Experimental, off by default; engine
   // reach_out_after, state.reachOut). The pairing's and the send-back's card offer it when no PS5 search or connection
   // came, one click that turns it on and tries again; the Pair step and If sending fails have the switch itself
-  const REACH_LABEL = 'PS5 can’t find this computer? Let Save Garage reach out to the PS5';
-  const REACH_HELP = 'For a PS5 that never lists Save Garage in Data Transfer. When no search from the PS5 has arrived 10 seconds after you start, Save Garage tells the PS5 about itself directly. Not tested on a PS5 from Windows yet. It sends many small messages to the PS5, which some security apps or routers may report as a port scan.';
-  const REACH_STEP_PAIR = ['Let Save Garage reach out to the PS5 (Experimental).', 'The PS5’s search never reached this computer. With this on, Save Garage tells the PS5 about itself instead. The button below turns it on and starts pairing again.'];
-  const REACH_STEP_SEND = ['Let Save Garage reach out to the PS5 (Experimental).', 'No PS5 has connected to this computer. With this on, Save Garage tells the PS5 about itself instead. The button below turns it on and sends again.'];
+  const REACH_LABEL = 'PS5 can’t find this computer? Let save-pilot-implemented reach out to the PS5';
+  const REACH_HELP = 'For a PS5 that never lists save-pilot-implemented in Data Transfer. When no search from the PS5 has arrived 10 seconds after you start, save-pilot-implemented tells the PS5 about itself directly. Not tested on a PS5 from Windows yet. It sends many small messages to the PS5, which some security apps or routers may report as a port scan.';
+  const REACH_STEP_PAIR = ['Let save-pilot-implemented reach out to the PS5 (Experimental).', 'The PS5’s search never reached this computer. With this on, save-pilot-implemented tells the PS5 about itself instead. The button below turns it on and starts pairing again.'];
+  const REACH_STEP_SEND = ['Let save-pilot-implemented reach out to the PS5 (Experimental).', 'No PS5 has connected to this computer. With this on, save-pilot-implemented tells the PS5 about itself instead. The button below turns it on and sends again.'];
   const REACH_PAIR = 'Reach out to the PS5 and pair again', REACH_SEND = 'Reach out to the PS5 and send again';
   // ctx.reachOut (state.reachOut): offered on Windows, while it is off
   const reachOffer = ctx => ctx.os === 'win' && ctx.reachOut?.available === true && ctx.reachOut.on !== true;
@@ -910,19 +910,19 @@
   const SP_SAFE = 'Nothing was sent, and your save is safe on this computer.';
   const SP_NOT_NETWORK = 'This isn’t a network problem, so a cable or another Wi-Fi won’t help.';
   const SP_WHAT = {
-    win: {port: 'Windows refused Save Garage’s send tool access to network port {0}.', file: 'Windows refused Save Garage’s send tool access to a file in its data folder.',
-      unknown: 'Windows refused Save Garage’s send tool access to a network port or a file it needs.'},
-    other: {port: 'This computer refused Save Garage’s send tool access to network port {0}.', file: 'This computer refused Save Garage’s send tool access to a file in its data folder.',
-      unknown: 'This computer refused Save Garage’s send tool access to a network port or a file it needs.'}};
-  const SP_CLOSE = {win: 'Close every other copy of Save Garage, then restart the PC.', other: 'Close every other copy of Save Garage, then restart the computer.'};
-  const SP_CLOSE_ALL = {port: 'Another copy of Save Garage, or another app, may be using port {0}. Close every Save Garage window and browser tab, the desktop app and the zip alike.',
-    unknown: 'Another copy of Save Garage, or another app, may be using a port it needs. Close every Save Garage window and browser tab, the desktop app and the zip alike.'};
-  const SP_OTHER_APP = {port: 'Another copy of Save Garage, or another app, may be using port {0}.', unknown: 'Another copy of Save Garage, or another app, may be using a port it needs.'};
-  const SP_ONCE = 'Start Save Garage once, then send again.';
+    win: {port: 'Windows refused save-pilot-implemented’s send tool access to network port {0}.', file: 'Windows refused save-pilot-implemented’s send tool access to a file in its data folder.',
+      unknown: 'Windows refused save-pilot-implemented’s send tool access to a network port or a file it needs.'},
+    other: {port: 'This computer refused save-pilot-implemented’s send tool access to network port {0}.', file: 'This computer refused save-pilot-implemented’s send tool access to a file in its data folder.',
+      unknown: 'This computer refused save-pilot-implemented’s send tool access to a network port or a file it needs.'}};
+  const SP_CLOSE = {win: 'Close every other copy of save-pilot-implemented, then restart the PC.', other: 'Close every other copy of save-pilot-implemented, then restart the computer.'};
+  const SP_CLOSE_ALL = {port: 'Another copy of save-pilot-implemented, or another app, may be using port {0}. Close every save-pilot-implemented window and browser tab, the desktop app and the zip alike.',
+    unknown: 'Another copy of save-pilot-implemented, or another app, may be using a port it needs. Close every save-pilot-implemented window and browser tab, the desktop app and the zip alike.'};
+  const SP_OTHER_APP = {port: 'Another copy of save-pilot-implemented, or another app, may be using port {0}.', unknown: 'Another copy of save-pilot-implemented, or another app, may be using a port it needs.'};
+  const SP_ONCE = 'Start save-pilot-implemented once, then send again.';
   const SP_RESERVED = ['If it keeps happening, Windows has most likely reserved the port.',
     'Hyper-V, WSL and Docker can reserve ranges of ports for themselves. Restarting the PC, or the Windows NAT service, usually frees it.'];
-  const SP_AV = ['Check your antivirus or security app.', 'If it has a blocked or quarantine list, allow Save Garage there.'];
-  const SP_MAC_FILES = ['Let Save Garage use its data folder.', 'System Settings, then Privacy & Security, then Files and Folders: allow Save Garage (or Terminal, if you start it from the zip).'];
+  const SP_AV = ['Check your antivirus or security app.', 'If it has a blocked or quarantine list, allow save-pilot-implemented there.'];
+  const SP_MAC_FILES = ['Let save-pilot-implemented use its data folder.', 'System Settings, then Privacy & Security, then Files and Folders: allow save-pilot-implemented (or Terminal, if you start it from the zip).'];
   // oldmacports-161 (GitHub #374, macOS 10.12.6): before macOS 10.14 only an administrator may use a port below 1024, and
   // the PS5 needs 1004 to 1006 (state.oldMacPorts, engine privports.old_mac_ports). The way through, in words: start
   // Save Garage with administrator rights only for pairing or sending back (the .command launcher asks for that on such a
@@ -930,28 +930,28 @@
   // (privports.give_back). No command to paste (#345).
   const OLDMAC_WHY = 'This Mac runs a macOS older than 10.14 (Mojave). Before 10.14, macOS lets a program use network ports below 1024 only with administrator rights, and the PS5 needs ports 1004 to 1006.';
   const OLDMAC_TITLE = 'This Mac needs administrator rights to reach the PS5';
-  const OLDMAC_QUIT = ['Quit Save Garage.', 'Click Quit Save Garage in the page, or close the window Save Garage runs in.'];
-  const OLDMAC_ADMIN = ['Start it again with administrator rights, only for this.', 'Double-click Start Save Garage.command. When it asks, type a and press Return, then type your Mac password.'];
-  const OLDMAC_AFTER = ['Afterwards, quit and start Save Garage the usual way.', 'Save Garage gives the files it made back to you, so it works without administrator rights again.'];
-  const OLDMAC_UPDATE = ['Or update macOS to 10.14 or later, if this Mac can.', 'From 10.14 on, Save Garage needs no administrator rights for this.'];
+  const OLDMAC_QUIT = ['Quit save-pilot-implemented.', 'Click Quit save-pilot-implemented in the page, or close the window save-pilot-implemented runs in.'];
+  const OLDMAC_ADMIN = ['Start it again with administrator rights, only for this.', 'Double-click Start save-pilot-implemented.command. When it asks, type a and press Return, then type your Mac password.'];
+  const OLDMAC_AFTER = ['Afterwards, quit and start save-pilot-implemented the usual way.', 'save-pilot-implemented gives the files it made back to you, so it works without administrator rights again.'];
+  const OLDMAC_UPDATE = ['Or update macOS to 10.14 or later, if this Mac can.', 'From 10.14 on, save-pilot-implemented needs no administrator rights for this.'];
   function oldMacCard(p, again) {
     p.title = OLDMAC_TITLE;
     p.steps = [OLDMAC_QUIT, OLDMAC_ADMIN, again, OLDMAC_AFTER, OLDMAC_UPDATE];
     p.cmd = false;
   }
-  const SP_LINUX_OWNER = ['Check that you own Save Garage’s data folder.', 'This happens after Save Garage was started once with sudo: its files then belong to root.'];
+  const SP_LINUX_OWNER = ['Check that you own save-pilot-implemented’s data folder.', 'This happens after save-pilot-implemented was started once with sudo: its files then belong to root.'];
   // Linux: ports below 1024 need permission (the permission card's steps, and send_permission's on Linux)
   const LINUX_PORT_STEPS = ['Open a terminal.', ['Run this command:', 'sudo sysctl -w net.ipv4.ip_unprivileged_port_start=1004']];
   const PB_FILE_STEPS = ['Choose the file again.', 'Pick a GTA VI save file, the folder it is in, or a zip of that folder.'];
   // 1.57.1: a browser renames a download (SARC0000.download, "SARC0000 1", SARC0000_1_1); Save Garage reads the contents
-  const PB_NAME_FREE = 'Its name doesn’t matter: Save Garage reads what is in a file, so a save a download renamed, such as SARC0000.download, still opens.';
+  const PB_NAME_FREE = 'Its name doesn’t matter: save-pilot-implemented reads what is in a file, so a save a download renamed, such as SARC0000.download, still opens.';
   const PB_DOWNLOAD_AGAIN = ['Download the save again, and wait until the download is complete.', ['Then open the file it saved.', PB_NAME_FREE]];
   // the problems by code: tone (bad, the default, or warn), title, why (null: the code's ERR text), steps, fix, help
   // a failed pairing's firewall step, by this computer's system (problemOf: ctx.os; '' when the page can't tell)
   const PAIR_FIREWALL = {
     '': ['Let the PS5 through this computer’s firewall.', 'Allow TCP ports 1004 and 1005 and UDP port 1006 from your home network.'],
-    win: ['Let Save Garage through Windows Firewall.', 'Below on this step: Allow Save Garage through Windows Firewall. Set your home network to Private too.'],
-    mac: ['Let Save Garage through the Mac’s firewall, and allow Local Network.', 'System Settings, then Network, then Firewall, then Options: allow Save Garage (or Python). Then Privacy & Security, then Local Network: turn on Save Garage (or Terminal, if you start it from the zip).'],
+    win: ['Let save-pilot-implemented through Windows Firewall.', 'Below on this step: Allow save-pilot-implemented through Windows Firewall. Set your home network to Private too.'],
+    mac: ['Let save-pilot-implemented through the Mac’s firewall, and allow Local Network.', 'System Settings, then Network, then Firewall, then Options: allow save-pilot-implemented (or Python). Then Privacy & Security, then Local Network: turn on save-pilot-implemented (or Terminal, if you start it from the zip).'],
     linux: ['Let the PS5 through this computer’s firewall.', 'Allow TCP ports 1004 and 1005 and UDP port 1006 from your home network, in ufw or firewalld if you use one.']};
   // 1.60.0 (Discord: a PS5 never listed Save Garage, even on a phone hotspot, until the player turned sharing on): Windows'
   // Network discovery and File and printer sharing, and where to turn them on, in clicks (never a command, GitHub #345).
@@ -962,8 +962,8 @@
   // the PS5 reached this computer", 8+ players): a failed pairing's first step names the pick in Data Transfer (Save
   // Garage Pairing, not another PS5) and the PS5's own words, its network step one router, the same Wi-Fi and no VPN.
   // Help's CE-112069-9 answer (HELP, 'ce-112069') has the same network step
-  const PAIR_START = ['Click Start pairing first, then open Data Transfer on the PS5 within 5 minutes and pick “Save Garage Pairing”, not another PS5.',
-    `${PS5_TRANSFER}. If the PS5 shows CE-112025-1 or CE-112069-9, or says it can’t transfer data before Save Garage shows Paired, go back and open Data Transfer again.`];
+  const PAIR_START = ['Click Start pairing first, then open Data Transfer on the PS5 within 5 minutes and pick “save-pilot-implemented Pairing”, not another PS5.',
+    `${PS5_TRANSFER}. If the PS5 shows CE-112025-1 or CE-112069-9, or says it can’t transfer data before save-pilot-implemented shows Paired, go back and open Data Transfer again.`];
   const PAIR_NETWORK = ['Connect the PS5 and this computer to the same router, with no VPN on this computer.',
     'Not guest, school, college or hotel Wi-Fi: those keep devices apart. On Wi-Fi, join the same network name on both, as some routers keep their 2.4 GHz and 5 GHz networks apart, and so can an extender. Quick test: connect both to your phone’s hotspot and try there.'];
   // 1.60.0 (Discord, signin_bad_answer with HTTP 303 on 1.59.5): a redirect answered for GarlicSaves (garlic.Redirected),
@@ -974,42 +974,42 @@
     'Or connect this computer to your phone’s hotspot, then try again.'];
   const PB = {
     // finding and reaching the PS5
-    console_not_found: {title: 'Your PS5 didn’t answer', why: 'Save Garage looked for your PS5, but nothing answered.',
+    console_not_found: {title: 'Your PS5 didn’t answer', why: 'save-pilot-implemented looked for your PS5, but nothing answered.',
       steps: ['Turn on your PS5 and go to its home screen.', PB_NETWORK, ['Find my PS5 again.', 'Or type the PS5’s IP address. On the PS5: Settings, then Network, then Connection Status.']],
       fix: {act: 'discover', label: 'Find my PS5 again'}},
     no_console: {tone: 'warn', title: 'Choose your PS5 first', why: 'No PS5 is chosen yet, so there is nothing to talk to.', steps: ['Go to Connect and choose your PS5.'], fix: {go: {view: 'connect'}, label: 'Go to Connect'}},
     // portleft-160 (Discord, Windows, 1.59.5): it may be an earlier send of Save Garage's own, still running. When the
     // engine found that one (error.ownTool, checked to be its own send tool), the card is port_in_use_own (problemOf)
-    port_in_use: {title: 'Another program is using the PS5 connection', why: 'Another program is using the connection Save Garage needs for the PS5. It may be an earlier Save Garage send that is still running, another save tool, or a second copy of Save Garage. Only one can talk to the PS5 at a time.',
-      steps: ['Close other save tools, and any other Save Garage window.', 'Still there? Restart this computer. That ends anything left from an earlier send.', 'Try again.'], fix: {retry: true}},
-    port_in_use_own: {title: 'An earlier Save Garage send is still running', why: 'A send that Save Garage started earlier is still running on this computer and holds the PS5 connection. Nothing was sent this time.',
-      steps: ['Choose End it and try again. Save Garage ends only its own earlier send, never another program.'], fix: {act: 'end-send-tool', label: 'End it and try again'}},
-    adapter_query_failed: {title: 'Windows couldn’t list your network', why: 'Save Garage couldn’t read this computer’s network list. This happens when some of its files are missing.',
-      steps: ['Close Save Garage.', 'Unzip the whole Save Garage download into a new folder.', 'Start Save Garage from that folder.']},
-    request_failed: {title: 'Save Garage stopped answering', why: 'This page lost touch with Save Garage on this computer.',
-      steps: ['Check that Save Garage is still running.', 'If you closed it, start it again.', 'Then reload this page.']},
-    busy: {tone: 'warn', title: 'Save Garage is still busy', why: 'Another task is still running.', steps: ['Wait for it to finish.',
+    port_in_use: {title: 'Another program is using the PS5 connection', why: 'Another program is using the connection save-pilot-implemented needs for the PS5. It may be an earlier save-pilot-implemented send that is still running, another save tool, or a second copy of save-pilot-implemented. Only one can talk to the PS5 at a time.',
+      steps: ['Close other save tools, and any other save-pilot-implemented window.', 'Still there? Restart this computer. That ends anything left from an earlier send.', 'Try again.'], fix: {retry: true}},
+    port_in_use_own: {title: 'An earlier save-pilot-implemented send is still running', why: 'A send that save-pilot-implemented started earlier is still running on this computer and holds the PS5 connection. Nothing was sent this time.',
+      steps: ['Choose End it and try again. save-pilot-implemented ends only its own earlier send, never another program.'], fix: {act: 'end-send-tool', label: 'End it and try again'}},
+    adapter_query_failed: {title: 'Windows couldn’t list your network', why: 'save-pilot-implemented couldn’t read this computer’s network list. This happens when some of its files are missing.',
+      steps: ['Close save-pilot-implemented.', 'Unzip the whole save-pilot-implemented download into a new folder.', 'Start save-pilot-implemented from that folder.']},
+    request_failed: {title: 'save-pilot-implemented stopped answering', why: 'This page lost touch with save-pilot-implemented on this computer.',
+      steps: ['Check that save-pilot-implemented is still running.', 'If you closed it, start it again.', 'Then reload this page.']},
+    busy: {tone: 'warn', title: 'save-pilot-implemented is still busy', why: 'Another task is still running.', steps: ['Wait for it to finish.',
       'A transfer that is still waiting for your PS5 can be stopped: press Cancel under its progress.', 'Try again.']},
     // GarlicSaves and the sign-in
-    garlic_unreachable: {title: 'Can’t reach GarlicSaves', why: 'Save Garage needs the internet to reach GarlicSaves, the service that unlocks your saves. It got no answer: this computer may be offline, or GarlicSaves may be down. Your saves are safe on this computer.',
+    garlic_unreachable: {title: 'Can’t reach GarlicSaves', why: 'save-pilot-implemented needs the internet to reach GarlicSaves, the service that unlocks your saves. It got no answer: this computer may be offline, or GarlicSaves may be down. Your saves are safe on this computer.',
       steps: ['Check that this computer is online: open any website.', 'Turn off a VPN or proxy if you use one.', 'If other websites work, GarlicSaves is probably down: wait a few minutes.', GS_BLOCKED, 'Try again.'], fix: {retry: true}},
     // Windows' revocation check was blocked (engine/garlic.py revoke_args, revocation_failure): curl 7.70+ carries on
     // with --ssl-revoke-best-effort, so this is an older Windows curl on a network that blocks the revocation server
     tls_revocation_check: {title: 'Windows couldn’t check the security certificate',
       why: 'Windows checks that a server’s security certificate hasn’t been revoked. The server that answers that check couldn’t be reached, so Windows stopped the connection. A firewall, antivirus, VPN or proxy, or a school or work network usually blocks it. Your saves are fine.',
       steps: ['Turn off a VPN or proxy if you use one.', 'Turn off HTTPS scanning in your antivirus, if it has it.', 'Or try another network, such as your phone’s hotspot.',
-        'Update Windows. Newer versions let Save Garage carry on when only this check is blocked.', 'Try again.'], fix: {retry: true}},
-    garlic_unavailable: {title: 'GarlicSaves is down right now', why: 'GarlicSaves answered with a server error, so it is down or restarting. That is on its side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.', steps: PB_WAIT_TRY, fix: {retry: true}},
+        'Update Windows. Newer versions let save-pilot-implemented carry on when only this check is blocked.', 'Try again.'], fix: {retry: true}},
+    garlic_unavailable: {title: 'GarlicSaves is down right now', why: 'GarlicSaves answered with a server error, so it is down or restarting. That is on its side: your PS5, your network and save-pilot-implemented are fine. Your saves are safe on this computer.', steps: PB_WAIT_TRY, fix: {retry: true}},
     // 1.70.0 (myblicksbetter and four before, Discord): HTTP 400, the generic card until then
     garlic_bad_request: {title: 'GarlicSaves didn’t accept this request', why: ERR.garlic_bad_request, steps: ['Try again.',
       'If only this save is refused: save into an empty slot in the game, close the game, then download again and use the new save.', PB_SUPPORT], fix: {retry: true}},
     key_timeout: {title: 'GarlicSaves is too busy right now', why: 'None of GarlicSaves’ consoles was free in time, so the PS5 stopped waiting for its transfer keys. Nothing changed on your PS5, and your saves are safe on this computer.', steps: ['Wait a minute.', 'Try again.'], fix: {retry: true}},
-    key_service_busy: {tone: 'warn', title: 'GarlicSaves is busy right now', why: 'GarlicSaves is too busy to give transfer keys right now, so Save Garage didn’t start the send-back and nothing was sent. Keep the save on your PS5 for now: your edits are safe in Save Garage.',
+    key_service_busy: {tone: 'warn', title: 'GarlicSaves is busy right now', why: 'GarlicSaves is too busy to give transfer keys right now, so save-pilot-implemented didn’t start the send-back and nothing was sent. Keep the save on your PS5 for now: your edits are safe in save-pilot-implemented.',
       steps: ['Don’t delete your PS5 save yet.', 'Wait a few minutes.', 'Try again.'], fix: {retry: true}},
     key_rate_limited: {tone: 'warn', title: 'You’ve reached GarlicSaves’ limit for now', why: RATE_LIMITED, steps: ['Try again.', RATE_LIMITED_AGAIN, RATE_LIMITED_OFF], fix: {retry: true}},
     // 1.60.0 (sendkeys-160): never the bare rate-limit card for a send-back whose PS5 gave up on its keys
     send_keys_late: {tone: 'warn', title: 'GarlicSaves couldn’t send the keys in time', why: null,
-      steps: ['Don’t delete anything more on your PS5.', ['Send it again when you’re ready.', 'Save Garage now waits until GarlicSaves can send the keys right away, and only then tells you to start Data Transfer on the PS5.'],
+      steps: ['Don’t delete anything more on your PS5.', ['Send it again when you’re ready.', 'save-pilot-implemented now waits until GarlicSaves can send the keys right away, and only then tells you to start Data Transfer on the PS5.'],
         'If GarlicSaves stays busy, try again later, when its free queue is open.'], fix: {retry: true}},
     key_gate_cap: {tone: 'warn', title: 'GarlicSaves didn’t free up in time', why: null, steps: ['Don’t delete anything more on your PS5.', ...PB_QUEUE_CAP], fix: {retry: true}},
     // GitHub #253: the queue-wait limit ran out (Sign in step, Advanced options)
@@ -1019,23 +1019,23 @@
       why: 'GarlicSaves did the job, but downloading its result failed: the connection dropped or stalled, or GarlicSaves answered with a server error. Your saves are safe on this computer.',
       steps: ['Press Try again to fetch it (no new job needed).'], fix: {retry: true}},
     key_disabled: {title: 'Your GarlicSaves sign-in stopped working', why: 'GarlicSaves turned down your sign-in. It may have expired, or it may have been turned off.',
-      steps: ['Sign in to GarlicSaves again.', 'Try once more.', 'If signing in again doesn’t help, keep Save Garage’s backup service on (Sign in step, Advanced options) and try again. GarlicSaves may be refusing your account right now.'],
+      steps: ['Sign in to GarlicSaves again.', 'Try once more.', 'If signing in again doesn’t help, keep save-pilot-implemented’s backup service on (Sign in step, Advanced options) and try again. GarlicSaves may be refusing your account right now.'],
       fix: {act: 'signin', label: 'Sign in again', back: true}},
     // Save Garage's backup service (relayworker.RelayCrypto): 401 is the request's time, outside the relay's window, so this
     // computer's clock; 403 is the build's token (a build from source, or a release older than the previous one)
     backup_clock: {tone: 'warn', title: 'Check your computer’s date and time', why: 'Your computer’s date and time look wrong, so the backup service refused the request.',
       steps: [['Set the date and time to automatic.', 'Windows: Settings, Time and language. Mac: System Settings, General, Date and time.'], 'Try again.'], fix: {retry: true}},
-    backup_refused: {title: 'The backup service didn’t take this copy', why: 'Save Garage’s backup service only takes requests from the latest official releases, and this copy isn’t one.',
-      steps: ['Update Save Garage to the latest release.', 'Or turn the backup service off (Sign in step, Advanced options), then try again.']},
+    backup_refused: {title: 'The backup service didn’t take this copy', why: 'save-pilot-implemented’s backup service only takes requests from the latest official releases, and this copy isn’t one.',
+      steps: ['Update save-pilot-implemented to the latest release.', 'Or turn the backup service off (Sign in step, Advanced options), then try again.']},
     // 1.60.0 (GitHub #359): GarlicSaves couldn't do the job and the backup service was busy each time it was tried
     // (relayworker.RelayCrypto._error, "Save Garage's backup service is busy (HTTP 503)"), found by pbCode in the details
     backup_busy: {tone: 'warn', title: 'GarlicSaves and the backup service are both busy',
-      why: 'GarlicSaves couldn’t do this job, and Save Garage’s backup service was busy with other saves each time Save Garage tried it, so nothing was done. That is on their side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.',
+      why: 'GarlicSaves couldn’t do this job, and save-pilot-implemented’s backup service was busy with other saves each time save-pilot-implemented tried it, so nothing was done. That is on their side: your PS5, your network and save-pilot-implemented are fine. Your saves are safe on this computer.',
       steps: PB_WAIT_TRY, fix: {retry: true}},
     // 1.61.0: the backup service's web server (nginx, Cloudflare) kept answering with its own error, 500 or 520 to 527,
     // each time Save Garage tried it, until the tries or the queue-wait setting ran out (engine code backup_unreachable)
-    backup_unreachable: {tone: 'warn', title: 'Save Garage’s backup service couldn’t be reached',
-      why: 'GarlicSaves couldn’t do this job, and the web server in front of Save Garage’s backup service answered with a server error each time Save Garage tried it, so nothing was done. That is on the servers’ side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.',
+    backup_unreachable: {tone: 'warn', title: 'save-pilot-implemented’s backup service couldn’t be reached',
+      why: 'GarlicSaves couldn’t do this job, and the web server in front of save-pilot-implemented’s backup service answered with a server error each time save-pilot-implemented tried it, so nothing was done. That is on the servers’ side: your PS5, your network and save-pilot-implemented are fine. Your saves are safe on this computer.',
       steps: PB_WAIT_TRY, fix: {retry: true}},
     not_signed_in: {tone: 'warn', title: 'Sign in to GarlicSaves first', why: ERR.not_signed_in, steps: ['Sign in to GarlicSaves.', 'Come back here and try again.'],
       fix: {act: 'signin', label: 'Sign in to GarlicSaves', back: true}},
@@ -1046,32 +1046,32 @@
     // 1.59.0: no button on the card: the Sign in button below it stays off until GarlicSaves' wait is over (retryIn)
     signin_rate_limited: {tone: 'warn', title: 'GarlicSaves is limiting sign-ins from your network', why: null,
       steps: ['Wait a few minutes, then press Sign in once.', 'Pressing it again resets the wait.']},
-    signin_bad_answer: {title: 'GarlicSaves sent an answer Save Garage doesn’t understand', why: null, steps: ['Try again later.', 'If it keeps happening, update Save Garage.'], fix: {act: 'signin', label: 'Sign in again'}},
+    signin_bad_answer: {title: 'GarlicSaves sent an answer save-pilot-implemented doesn’t understand', why: null, steps: ['Try again later.', 'If it keeps happening, update save-pilot-implemented.'], fix: {act: 'signin', label: 'Sign in again'}},
     signin_redirected: {title: 'Something on your network redirected the sign-in', why: null, steps: PB_REDIRECT_STEPS, fix: {act: 'signin', label: 'Sign in again'}},
     garlic_redirected: {title: 'Something on your network redirected GarlicSaves', why: null, steps: PB_REDIRECT_STEPS, fix: {retry: true}},
-    signin_bad_link: {title: 'GarlicSaves sent a broken sign-in link', why: null, steps: ['Try again later.', 'If it keeps happening, update Save Garage.'], fix: {act: 'signin', label: 'Sign in again'}},
-    signin_not_saved: {title: 'Save Garage couldn’t keep your sign-in', why: null, steps: ['Check that Save Garage’s folder can be written to. Don’t run it from inside a zip.', 'Sign in again.'], fix: {act: 'signin', label: 'Sign in again'}},
+    signin_bad_link: {title: 'GarlicSaves sent a broken sign-in link', why: null, steps: ['Try again later.', 'If it keeps happening, update save-pilot-implemented.'], fix: {act: 'signin', label: 'Sign in again'}},
+    signin_not_saved: {title: 'save-pilot-implemented couldn’t keep your sign-in', why: null, steps: ['Check that save-pilot-implemented’s folder can be written to. Don’t run it from inside a zip.', 'Sign in again.'], fix: {act: 'signin', label: 'Sign in again'}},
     signin_internal: {title: 'Signing in didn’t work', why: 'Something went wrong while signing in.', steps: ['Try again.', PB_SUPPORT], fix: {act: 'signin', label: 'Sign in again'}},
     // pairing
     not_paired: {tone: 'warn', title: 'Pair your PS5 first', why: ERR.not_paired, steps: ['Go to Pair and pair your PS5. You only do this once.'], fix: {go: {view: 'pair'}, label: 'Go to Pair'}},
     // 1.56.0 (CE-112025-1, about 5 players on 7 Dec): what helped them, in order. The firewall step is the computer's own
     // (PAIR_FIREWALL by ctx.os: a Mac was shown the Windows steps); the details say how far the PS5 got (vendor/poc/dt_pair.py)
-    pair_failed: {title: 'Pairing didn’t finish', why: 'Your PS5 didn’t pair with Save Garage in time. A firewall on this computer, or a network that keeps devices apart, is the most common cause.',
+    pair_failed: {title: 'Pairing didn’t finish', why: 'Your PS5 didn’t pair with save-pilot-implemented in time. A firewall on this computer, or a network that keeps devices apart, is the most common cause.',
       steps: [PAIR_START, PAIR_FIREWALL[''], PAIR_SHARING, PAIR_NETWORK,
-        ['Still not working? Restart the PS5 and Save Garage, then pair again.', 'If this step shows Forget pairing, choose it first.']], fix: {retry: true}, help: ['connect', 'ce-112025']},
+        ['Still not working? Restart the PS5 and save-pilot-implemented, then pair again.', 'If this step shows Forget pairing, choose it first.']], fix: {retry: true}, help: ['connect', 'ce-112025']},
     console_rejected: {title: 'Your PS5 said no', why: 'The PS5 turned down the request. Most often the pairing belongs to another PS5 user.',
       steps: ['On the PS5, sign in as the user who paired.', 'Or pair again on the Pair step.', 'Try again.'], fix: {go: {view: 'pair'}, label: 'Go to Pair'}},
     // the PS5 answered with another console ID or system software than the one chosen and paired (vendor/poc/dt_backend.py)
-    console_changed: {tone: 'warn', title: 'Your PS5 looks different since pairing', why: 'Your PS5 looks different from the one Save Garage paired with (for example after a system update or a reset).',
+    console_changed: {tone: 'warn', title: 'Your PS5 looks different since pairing', why: 'Your PS5 looks different from the one save-pilot-implemented paired with (for example after a system update or a reset).',
       steps: ['Go to Connect, choose Find my PS5, then choose Use this PS5.', 'Pair again on the Pair step.', 'Download again.'], fix: {go: {view: 'connect'}, label: 'Go to Connect'}},
     // detail patterns (problemOf): the PS5's own answers, named
     ps5_user_unknown: {title: 'Your PS5 doesn’t know this pairing’s user', why: 'The PS5 checked its users, and none of them matches the pairing. This happens after pairing with another account, or after a user was removed.',
       steps: ['On the PS5, sign in with the account that has your GTA VI save.', 'On the Pair step, choose Forget pairing, then pair again.', 'Download again.'], fix: {go: {view: 'pair'}, label: 'Go to Pair'}},
     ps5_hw_mismatch: {title: 'Your PS5 turned down this computer', why: 'The PS5 says the request was made for another kind of PS5.',
       steps: ['On the Pair step, choose Forget pairing, then pair again.', 'Download again.', PB_SUPPORT], fix: {go: {view: 'pair'}, label: 'Go to Pair'}},
-    ps5_list_denied: {title: 'Your PS5 didn’t let Save Garage see your saves', why: 'The PS5 refused to list its saves. It has been seen on system software 14.40, right after connecting.',
+    ps5_list_denied: {title: 'Your PS5 didn’t let save-pilot-implemented see your saves', why: 'The PS5 refused to list its saves. It has been seen on system software 14.40, right after connecting.',
       steps: ['On the PS5, go to the home screen as the user who has the GTA VI save.', 'On the Pair step, choose Forget pairing, then pair again.',
-        ['Download again.', 'If Save Garage’s backup service is on (Sign in step, Advanced options), try once with it off.'], PB_SUPPORT], fix: {go: {view: 'pair'}, label: 'Go to Pair'}},
+        ['Download again.', 'If save-pilot-implemented’s backup service is on (Sign in step, Advanced options), try once with it off.'], PB_SUPPORT], fix: {go: {view: 'pair'}, label: 'Go to Pair'}},
     // downloading
     // the PS5's answer 0x12 (SCE_DATA_TRANSFER_ERROR_PROTOCOL_AUTH_TIMEOUT, vendor/poc/dt_backend.py POWER_RESULTS): its own
     // wait for the power button ran out after the prompt (swetoon, 14.40, 1.55.0: heard a beep, the page didn't move on)
@@ -1082,7 +1082,7 @@
         'Still the same? On the Pair step, choose Forget pairing, pair again, then download again.'], fix: {retry: true}, help: ['download', 'power']},
     // the PS5 closed the connection while the power prompt was up (engine download_error, EOFError 0/24 bytes): rest mode or off.
     // A try straight away can't reach it, so the engine makes none
-    power_closed: {title: 'Your PS5 closed the connection at the power button step', why: 'The PS5 ended the download while Save Garage waited for its power button. This happens when the PS5 goes into rest mode or turns off, for example when the button is held too long.',
+    power_closed: {title: 'Your PS5 closed the connection at the power button step', why: 'The PS5 ended the download while save-pilot-implemented waited for its power button. This happens when the PS5 goes into rest mode or turns off, for example when the button is held too long.',
       steps: [['Restart the PS5 fully.', 'On the PS5: Control Center, then Power, then Restart PS5. If it is off or in rest mode, turn it on with its power button first.'],
         'Wait for the home screen, then download again.',
         ['When this page asks, press the PS5’s power button for about one second, then let go.', 'Holding it longer turns the PS5 off.'], PB_SUPPORT], fix: {retry: true}, help: ['download', 'power']},
@@ -1090,7 +1090,7 @@
       steps: [PB_HOME, 'Download again.', 'When the page asks, press the PS5’s power button for about one second, then let go.'], fix: {retry: true}, help: ['download', 'power']},
     console_timeout: {title: 'Your PS5 stopped answering', why: 'The PS5 didn’t answer in time.',
       steps: [PB_HOME, 'Close anything else on the PS5 that uses Data Transfer.', 'Try again.'], fix: {retry: true}, help: ['download', 'no-answer']},
-    no_gta_save: {tone: 'warn', title: 'No GTA VI save on this PS5', why: 'Save Garage found no GTA VI save on the PS5.', steps: ['Start GTA VI and save once in story mode.', 'Quit to the PS5 home screen.', 'Download again.'], fix: {retry: true}},
+    no_gta_save: {tone: 'warn', title: 'No GTA VI save on this PS5', why: 'save-pilot-implemented found no GTA VI save on the PS5.', steps: ['Start GTA VI and save once in story mode.', 'Quit to the PS5 home screen.', 'Download again.'], fix: {retry: true}},
     no_story_slot: {tone: 'warn', title: 'No story save found', why: 'The download has no story mode save.', steps: ['Start GTA VI and save once in story mode.', 'Download again.'], fix: {go: {view: 'download'}, label: 'Go to Download'}},
     // 1.70.0 (krovix_vr, Discord: "Something went wrong" over the reason, and "what happens to my save, everything gone")
     story_slots_empty: {tone: 'warn', title: 'The story saves in this download are empty', why: 'The PS5 sent the save slots, but GTA VI hasn’t saved anything in them. Nothing is wrong with your PS5 or Save Garage.',
@@ -1108,56 +1108,56 @@
     no_session: {tone: 'warn', title: 'No save downloaded yet', why: 'There is no save to work on yet.', steps: ['Download a save from your PS5, or open one on this computer.'], fix: {go: {view: 'download'}, label: 'Go to Download'}},
     // saving edits
     no_change: {tone: 'warn', title: 'Nothing to save yet', why: ERR.no_change, steps: ['Change a value first, then save.']},
-    save_unexpected: {title: 'Something went wrong saving', why: 'Save Garage ran into something it didn’t expect before it could start saving. Your edits are still here.',
+    save_unexpected: {title: 'Something went wrong saving', why: 'save-pilot-implemented ran into something it didn’t expect before it could start saving. Your edits are still here.',
       steps: [PB_SEND, 'Try Save edits to this save again.']},
     // the engine refused the request itself (HTTP 403 forbidden; Discord 28 Dec, bigdaddyking_): a tab from an earlier start
     // of the desktop app, a browser that dropped its cookie, or another device while a file of this computer is open
     save_page_old: {tone: 'warn', title: 'This page has lost its connection', why: ERR.save_page_old,
-      steps: ['Close this page and open Save Garage again from its app.', 'Open the same save there. Your edits are usually still there. If one is missing, make it again.', 'On a phone or another computer: a save file opened on the main computer can only be edited there.']},
-    tool_failed: {title: 'Save Garage couldn’t finish with the save', why: 'Something went wrong while working on the save.', steps: PB_UNKNOWN_STEPS},
+      steps: ['Close this page and open save-pilot-implemented again from its app.', 'Open the same save there. Your edits are usually still there. If one is missing, make it again.', 'On a phone or another computer: a save file opened on the main computer can only be edited there.']},
+    tool_failed: {title: 'save-pilot-implemented couldn’t finish with the save', why: 'Something went wrong while working on the save.', steps: PB_UNKNOWN_STEPS},
     save_autosave_too_big: {tone: 'warn', title: 'Too much for the Autosave', why: ERR.save_autosave_too_big, steps: ['Make these edits on a manual save instead.', 'Or pick fewer items or cars.']},
     save_bad_request: {tone: 'warn', title: 'This edit doesn’t fit this save any more', why: null, steps: ['Reload the page.', 'Make the edit again.']},
     // garage.py police_spec_conflict (1.57.0): Why names the car and what it clashes with (gaPspecWhy)
     save_police_spec_conflict: {tone: 'warn', title: 'A car to add can’t have Police spec with that choice', why: null,
-      steps: ['Open the Garage. Save Garage takes Police spec off that car by itself and says so under it.', 'Save again.'], fix: {go: {tab: 'garage'}, label: 'Open the Garage'}},
+      steps: ['Open the Garage. save-pilot-implemented takes Police spec off that car by itself and says so under it.', 'Save again.'], fix: {go: {tab: 'garage'}, label: 'Open the Garage'}},
     save_unowned_garment: {tone: 'warn', title: 'An outfit can’t be saved yet', why: 'This outfit has a costume piece the character doesn’t own. The game only gives it with its own outfit.', steps: ['Open that outfit in the Outfit editor.', 'Take the piece off, or put back the rest of the game outfit it comes with.', 'Save again.'],
       fix: {go: {tab: 'wardrobe', wd: 'editor'}, label: 'Open the Outfit editor'}},
     save_no_base_kit: {tone: 'warn', title: 'A gun part needs the gun’s standard kit', why: 'A gun part only fits on the gun’s standard kit, and that kit isn’t picked.', steps: ['Open Weapons & gear.', 'Pick the gun’s standard kit too, or take the part out.', 'Save again.'],
       fix: {go: {tab: 'wardrobe', wd: 'weapons'}, label: 'Open Weapons & gear'}},
     save_gun_not_owned: {tone: 'warn', title: 'A gun part needs its gun', why: 'A part or kit is for a gun this character doesn’t have.', steps: ['Open Weapons & gear.', 'Pick the gun too, or take the part out.', 'Save again.'],
       fix: {go: {tab: 'wardrobe', wd: 'weapons'}, label: 'Open Weapons & gear'}},
-    save_item_limit: {tone: 'warn', title: 'This is past Save Garage’s safe item limit', why: 'Save Garage’s item limit isn’t the free slots the game shows. It’s the most items the game is known to save safely, plus a little room, so your save still loads.', steps: [PB_SAFE, 'Remove owned clothing or gun parts the character doesn’t use, or pick fewer items.', 'Save again.'],
+    save_item_limit: {tone: 'warn', title: 'This is past save-pilot-implemented’s safe item limit', why: 'save-pilot-implemented’s item limit isn’t the free slots the game shows. It’s the most items the game is known to save safely, plus a little room, so your save still loads.', steps: [PB_SAFE, 'Remove owned clothing or gun parts the character doesn’t use, or pick fewer items.', 'Save again.'],
       fix: {go: {tab: 'wardrobe', wd: 'tools'}, label: 'Open Tools & hair'}, fix2: {go: {tab: 'wardrobe', wd: 'gear'}, label: 'Open Weapon parts'}},
-    save_weapons_lost: {title: 'Save Garage stopped to keep your guns', why: null, steps: [PB_SAFE, 'Undo the gun edits, then save again.', PB_SUPPORT]},
+    save_weapons_lost: {title: 'save-pilot-implemented stopped to keep your guns', why: null, steps: [PB_SAFE, 'Undo the gun edits, then save again.', PB_SUPPORT]},
     save_garment_worn: {tone: 'warn', title: 'A watch to remove is being worn', why: null, steps: ['In the game, take the watch off at a wardrobe.', 'Save in the game, then download again.', 'Try again.']},
     save_progress_unknown: {tone: 'warn', title: 'Story progress can’t be read', why: null, steps: ['Turn off Stuck story missions on the Completion tab.', 'Save in the game, then download again.', 'Try again.']},   // storyblock.py, 1.58.0
     // sending back
     upload_failed: {title: 'Sending didn’t finish', why: 'The PS5 and this computer lost touch while sending. Your backup is safe.',
       steps: ['Keep the PS5 on its home screen.', PB_NETWORK + ' A cable helps.', 'Send again.'], fix: {retry: true}, help: ['send', 'nw']},
     upload_incomplete: {title: 'Only part of the save arrived', why: ERR.upload_incomplete, steps: ['Keep this page open.', 'Send again.'], fix: {retry: true}, help: ['send', 'nw']},
-    upload_unconfirmed: {tone: 'warn', title: 'The PS5 didn’t confirm the end', why: 'Save Garage sent every file, but the PS5 didn’t say the transfer was over.',
+    upload_unconfirmed: {tone: 'warn', title: 'The PS5 didn’t confirm the end', why: 'save-pilot-implemented sent every file, but the PS5 didn’t say the transfer was over.',
       steps: ['Load the save in GTA VI.', 'If your edits are there, you’re done.', 'If not, send it again. Your backup is safe.'], fix: {retry: true}},
     // consettings-161 (GitHub #436 "PS5 Bricked", #244): Console Settings ticked in Data Transfer. The PS5 asks for its
     // settings after the last save file; until 1.61.0 the send tool answered each with zeros (a black screen, no game
     // sound). Now it sends none and ends the transfer. _after: the save files had gone across first (error.afterFiles)
-    console_settings_ticked: {title: 'Console Settings is ticked on the PS5', why: 'The PS5 asked for its console settings, because Console Settings is ticked in Data Transfer. Save Garage never sends console settings, so it stopped the transfer before any save file went across.',
+    console_settings_ticked: {title: 'Console Settings is ticked on the PS5', why: 'The PS5 asked for its console settings, because Console Settings is ticked in Data Transfer. save-pilot-implemented never sends console settings, so it stopped the transfer before any save file went across.',
       steps: [['On the PS5, go back to the screen that asks what to transfer.', 'It is the first screen of Data Transfer. If you clicked past it, back out of Data Transfer and open it again: that screen comes first, so you can pick again.'],
         'There, tick only User data and untick Console Settings.', 'Then send again.'], fix: {retry: true}, help: ['send', 'user-data']},
-    console_settings_ticked_after: {tone: 'warn', title: 'Console Settings is ticked on the PS5', why: 'The PS5 asked for its console settings after the save files had gone across, because Console Settings is ticked in Data Transfer. Save Garage never sends console settings, so it stopped the transfer there and sent none.',
+    console_settings_ticked_after: {tone: 'warn', title: 'Console Settings is ticked on the PS5', why: 'The PS5 asked for its console settings after the save files had gone across, because Console Settings is ticked in Data Transfer. save-pilot-implemented never sends console settings, so it stopped the transfer there and sent none.',
       steps: ['Load the save in GTA VI.', 'If your edits are there, you’re done.', ['If not, go back to the screen that asks what to transfer on the PS5, tick only User data and untick Console Settings, then send again.', 'That screen is the first of Data Transfer. If you clicked past it, back out of Data Transfer and open it again to pick again.']], fix: {retry: true}, help: ['send', 'user-data']},
     // GitHub #189: the PS5 read the save list and ran its speed check, then asked for nothing more (297 minutes there)
-    upload_stalled: {title: 'The PS5 didn’t take the save', why: 'The PS5 connected and read the save list, then stopped asking for the save. Nothing came from it for several minutes, so Save Garage stopped waiting. Your edits are still on this computer.',
+    upload_stalled: {title: 'The PS5 didn’t take the save', why: 'The PS5 connected and read the save list, then stopped asking for the save. Nothing came from it for several minutes, so save-pilot-implemented stopped waiting. Your edits are still on this computer.',
       steps: [['Back out of Data Transfer on the PS5, then turn the PS5 off fully and on again.', 'Power, then Turn Off PS5. Not rest mode.'],
         ['Turn on Send over IPv4 and send again.', 'Some PS5s ask to get the save over IPv6, which some home networks block. The button below does both.'],
         ['If it stops again, try a phone hotspot.', 'Connect the PS5 and this computer to the same phone hotspot and send once. If it works there, the router is the cause.']],
       fix: {act: 'upload-ipv4', label: 'Send again over IPv4'}, help: ['send', 'nw']},
     upload_no_ps5: {title: 'The PS5 didn’t connect', why: ERR.upload_no_ps5,
       steps: [[PB_NETWORK, 'No VPN on this computer, and a cable helps.'],
-        ['Allow Save Garage through the firewall on this computer.', 'On a Mac: System Settings, then Network, then Firewall. Allow Local Network for it too.'],
+        ['Allow save-pilot-implemented through the firewall on this computer.', 'On a Mac: System Settings, then Network, then Firewall. Allow Local Network for it too.'],
         ['Turn on Send over IPv4 and send again.', 'Some PS5s ask to get the save over IPv6, which some home networks block. The button below does both.']],
       fix: {act: 'upload-ipv4', label: 'Send again over IPv4'}, help: ['send', 'nw']},
     // 1.59.0 (#333): Why and the steps are by what was refused and this computer's system (sendPermCard)
-    send_permission: {title: 'This computer blocked Save Garage’s send tool', why: null,
+    send_permission: {title: 'This computer blocked save-pilot-implemented’s send tool', why: null,
       steps: [[SP_CLOSE.other, SP_OTHER_APP.unknown], SP_AV, 'Send again.'], fix: {retry: true}},
     job_lost: {tone: 'warn', title: 'The task stopped', why: ERR.job_lost, steps: ['Try again.'], fix: {retry: true}},
     nothing_to_upload: {tone: 'warn', title: 'Nothing to send yet', why: ERR.nothing_to_upload, steps: ['Make your edits on the Edit step.', 'Choose Save edits to this save.', 'Come back and send.'], fix: {go: {view: 'edit'}, label: 'Go to Edit'}},
@@ -1188,31 +1188,31 @@
     recovery_interrupted: {tone: 'warn', title: 'Putting your file into the save was stopped', why: ERR.recovery_interrupted, steps: ['Try again.']},
     bad_slot: {tone: 'warn', title: 'That save isn’t there any more', why: ERR.bad_slot, steps: ['Reload the page.', 'Choose the save again.']},
     recover_not_decrypted: {tone: 'warn', title: 'That save is still being decrypted', why: ERR.recover_not_decrypted, steps: ['Wait until the save shows its mission name.', 'Choose Use your file in this save again.']},
-    selection_changed: {tone: 'warn', title: 'What’s open here changed', why: 'Another tab, or a restart of Save Garage, changed what is open.', steps: ['Reload the page.', 'Try again.']},
-    no_slot: {tone: 'warn', title: 'What’s open here changed', why: 'Another tab, or a restart of Save Garage, changed what is open.', steps: ['Reload the page.', 'Try again.']},
+    selection_changed: {tone: 'warn', title: 'What’s open here changed', why: 'Another tab, or a restart of save-pilot-implemented, changed what is open.', steps: ['Reload the page.', 'Try again.']},
+    no_slot: {tone: 'warn', title: 'What’s open here changed', why: 'Another tab, or a restart of save-pilot-implemented, changed what is open.', steps: ['Reload the page.', 'Try again.']},
     delete_failed: {title: 'That couldn’t be deleted', why: 'Another program may be using it.', steps: ['Close anything that uses it, such as a folder window.', 'Try again.']},
     // 1.57.0: a full drive, or a write in the data folder refused. The card shows the folder (state.dataFolder, this computer
     // only) and the free space when the engine could read it (error.free), and opens the folder (kept_folder 'data')
     disk_full: {title: 'Your computer’s drive is full', why: null,
-      steps: [['Free up space on the drive that holds Save Garage’s data folder.', 'Empty the Recycle Bin or Trash, and delete or move big files you don’t need, such as old videos or downloads.'],
+      steps: [['Free up space on the drive that holds save-pilot-implemented’s data folder.', 'Empty the Recycle Bin or Trash, and delete or move big files you don’t need, such as old videos or downloads.'],
         'Leave at least a few hundred MB free.', 'Try again.'], fix: {act: 'open-folder', label: 'Open the folder', data: {id: 'data'}, here: true}},
-    data_folder_denied: {title: 'Save Garage couldn’t write in its data folder', why: null,
-      steps: ['Allow Save Garage in your antivirus, or add its data folder as an exception.',
-        ['If Controlled Folder Access is on, allow Save Garage there.', 'Windows Security, then Virus & threat protection, then Manage ransomware protection, then Allow an app through Controlled folder access.'],
-        'Close any program or folder window that has Save Garage’s files open.', 'Try again.'], fix: {act: 'open-folder', label: 'Open the folder', data: {id: 'data'}, here: true}},
+    data_folder_denied: {title: 'save-pilot-implemented couldn’t write in its data folder', why: null,
+      steps: ['Allow save-pilot-implemented in your antivirus, or add its data folder as an exception.',
+        ['If Controlled Folder Access is on, allow save-pilot-implemented there.', 'Windows Security, then Virus & threat protection, then Manage ransomware protection, then Allow an app through Controlled folder access.'],
+        'Close any program or folder window that has save-pilot-implemented’s files open.', 'Try again.'], fix: {act: 'open-folder', label: 'Open the folder', data: {id: 'data'}, here: true}},
     // 1.57.0: the folder that wasn't there is shown under Why (error.folder, scrubbed: <data> is the data folder); a path
     // too long for Windows (error.long) gets PB_PATH_LONG's Why and steps instead (problemOf)
-    data_path_missing: {title: 'A folder Save Garage uses wasn’t there', why: null,
-      steps: ['Don’t move, rename or delete files in Save Garage’s data folder while it is working.',
-        ['If an antivirus or a cleanup tool removed files from it, allow Save Garage there.', 'Add Save Garage’s data folder as an exception in that program.'],
+    data_path_missing: {title: 'A folder save-pilot-implemented uses wasn’t there', why: null,
+      steps: ['Don’t move, rename or delete files in save-pilot-implemented’s data folder while it is working.',
+        ['If an antivirus or a cleanup tool removed files from it, allow save-pilot-implemented there.', 'Add save-pilot-implemented’s data folder as an exception in that program.'],
         'Try again.', 'If that fails too, wait a minute and download again.'], fix: {act: 'open-folder', label: 'Open the folder', data: {id: 'data'}, here: true}},
     // vodkawrite-162: a write VODKA's save folder refused, or a VODKA save that doesn't read. The folder (error.vodka) is
     // shown under Why (pbWhere); the original save is never touched by a write that stops
-    vodka_write_denied: {title: 'Windows didn’t let Save Garage write to VODKA’s save folder', why: null,
-      steps: ['Close VODKA.', ['Run Save Garage as administrator once.', 'Right-click Save Garage, choose Run as administrator, then put the save in again.'],
-        ['Or allow Save Garage in Controlled folder access.', 'Windows Security, then Virus & threat protection, then Manage ransomware protection, then Allow an app through Controlled folder access.'],
+    vodka_write_denied: {title: 'Windows didn’t let save-pilot-implemented write to VODKA’s save folder', why: null,
+      steps: ['Close VODKA.', ['Run save-pilot-implemented as administrator once.', 'Right-click save-pilot-implemented, choose Run as administrator, then put the save in again.'],
+        ['Or allow save-pilot-implemented in Controlled folder access.', 'Windows Security, then Virus & threat protection, then Manage ransomware protection, then Allow an app through Controlled folder access.'],
         'Try again.']},
-    vodka_write_denied_linux: {title: 'Linux didn’t let Save Garage write to VODKA’s save folder', why: null,
+    vodka_write_denied_linux: {title: 'Linux didn’t let save-pilot-implemented write to VODKA’s save folder', why: null,
       steps: ['Close VODKA.', ['Make your user the owner of VODKA’s data folder again.', 'In a terminal, run sudo chown -R with your user name and that folder.'], 'Try again.']},
     vodka_write_readonly: {title: 'VODKA’s save folder is read-only', why: null,
       steps: ['Close VODKA.', ['Take off the read-only mark.', 'Right-click VODKA’s data folder, choose Properties, clear Read-only, and apply it to all its folders and files.'], 'Try again.']},
@@ -1220,12 +1220,12 @@
       steps: [['Close VODKA completely.', 'Check in Task Manager that vodka.exe is gone.'], ['Pause any program that syncs or scans that folder.', 'Such as OneDrive, a backup tool or an antivirus scan.'], 'Try again.']},
     vodka_disk_full: {title: 'The drive with VODKA’s saves is full', why: null, steps: ['Free up some space on that drive.', 'Try again.']},
     vodka_write_failed: {title: 'The save didn’t go into VODKA’s saves', why: null, steps: ['Close VODKA.', 'Try again.', PB_SUPPORT]},
-    vodka_not_removed: {title: 'Delete the version Save Garage just wrote', why: null,
+    vodka_not_removed: {title: 'Delete the version save-pilot-implemented just wrote', why: null,
       steps: ['Don’t start VODKA yet.', ['Delete the folder shown above.', 'VODKA then loads the version before it, your original save.'], 'Then put the save in again.']},
     vodka_unreadable: {tone: 'warn', title: 'This VODKA save doesn’t read', why: null,
       steps: ['Close VODKA.', ['Move the version that doesn’t read out of its folder.', 'It is shown above. Move it to your Desktop, for example, rather than deleting it.'],
-        ['If no other version folder is left there, copy in the one Save Garage kept.', 'It is shown above, when Save Garage kept one.'], 'Click Look again.']},
-    open_folder_failed: {tone: 'warn', title: 'The folder didn’t open', why: 'Save Garage couldn’t open a window for it on this computer. Your saves are still there.',
+        ['If no other version folder is left there, copy in the one save-pilot-implemented kept.', 'It is shown above, when save-pilot-implemented kept one.'], 'Click Look again.']},
+    open_folder_failed: {tone: 'warn', title: 'The folder didn’t open', why: 'save-pilot-implemented couldn’t open a window for it on this computer. Your saves are still there.',
       steps: ['Open Show details and copy the folder’s path.', 'Paste it into your file manager’s address bar.']},
     // encrypted PS5 saves
     enc_decrypt_failed: {title: 'Your save couldn’t be unlocked this time', why: ERR.enc_decrypt_failed, steps: PB_WAIT_TRY},
@@ -1244,9 +1244,9 @@
     // 1.58.0 (drewsilverhand, Discord, 1.57.0: xbox_cloud_failed "Select one exact container fileName from the backup
     // index" at xbox_uploading): a send reads the cloud's list again first, and the save it writes has to be in it, once
     // (engine/xbox_cloud/backup.py select_container). Show details names the save's fileName and how many matched
-    xbox_save_not_in_cloud: {tone: 'warn', title: 'This save isn’t in your Xbox cloud any more', why: 'Just before sending, Save Garage reads your Xbox cloud saves again, and the save you edited wasn’t there under its name. It may have been deleted on the Xbox, or the download you edited is older than the saves there now. Nothing was sent, and no save was changed.',
+    xbox_save_not_in_cloud: {tone: 'warn', title: 'This save isn’t in your Xbox cloud any more', why: 'Just before sending, save-pilot-implemented reads your Xbox cloud saves again, and the save you edited wasn’t there under its name. It may have been deleted on the Xbox, or the download you edited is older than the saves there now. Nothing was sent, and no save was changed.',
       steps: ['Download the saves again.', ['Make your edits again.', 'Or open your save file again and put it in a slot of the new download.'], 'Send to Xbox.'], fix: {xbox: 'download', label: 'Go to Download'}},
-    xbox_save_ambiguous: {tone: 'warn', title: 'Your Xbox cloud lists this save more than once', why: 'Xbox cloud storage lists more than one save under this save’s name, so Save Garage can’t tell which one your Xbox uses. It sends nothing rather than risk writing the wrong one. Nothing was sent, and no save was changed.',
+    xbox_save_ambiguous: {tone: 'warn', title: 'Your Xbox cloud lists this save more than once', why: 'Xbox cloud storage lists more than one save under this save’s name, so save-pilot-implemented can’t tell which one your Xbox uses. It sends nothing rather than risk writing the wrong one. Nothing was sent, and no save was changed.',
       steps: ['Close GTA VI on your Xbox first, so it stops saving.', 'Wait a few minutes.', 'Download the saves again.', 'Make your edits again.', 'Send to Xbox.'], fix: {xbox: 'download', label: 'Go to Download'}},
     // 1.56.0 (jayeng12, denis_2_, Discord, 8 Dec 2026): "AcquireLock: HTTP 409, service code=2019 ... locked by another
     // client". The save is in use, not changed: nothing to download again. No "Send anyway": breaking the lock would take
@@ -1259,22 +1259,22 @@
         ['If it stays locked, start GTA VI once on the Xbox, let your story load, then quit it as above.', 'The game gives the save back when it closes properly.'],
         'Or send to another slot: open another story save in the editor, make your edits there, then send.',
         'Or wait 10 minutes, then send again.'], fix: {retry: true}},
-    xbox_signed_out: {tone: 'warn', title: 'Nobody is signed in to the Xbox app', why: 'Save Garage uses the Xbox app’s sign-in, and no account is signed in there.',
+    xbox_signed_out: {tone: 'warn', title: 'Nobody is signed in to the Xbox app', why: 'save-pilot-implemented uses the Xbox app’s sign-in, and no account is signed in there.',
       steps: ['Open the Xbox app.', 'Sign in with the account that plays GTA VI.', 'Try again.'], fix: {xbox: 'signin', label: 'Go to Sign in'}},
     xbox_account_changed: {tone: 'warn', title: 'The Xbox app has another account now', why: 'The Xbox app is now signed in to a different account.', steps: ['Go back to Sign in.', 'Check the account again.'], fix: {xbox: 'signin', label: 'Go to Sign in'}},
     // 1.56.0 (qo30, Discord, 8 Dec 2026): no connection and no answer in time are two cards, each with what to do
     // 1.57.0 (#264 astheypass, bacon.24): only a connection that couldn't be opened at all (the name didn't resolve, it
     // was refused) is this card, the one that points at this computer's network. A connection that broke off part way is
     // xbox_connection_dropped, and the link to the Xbox app on this PC (a bare OSError before 1.57.0) is xbox_broker_closed
-    xbox_network: {title: 'Can’t reach Xbox cloud storage', why: 'Save Garage couldn’t open a connection to Xbox cloud storage from this computer, even after trying again. This computer may be offline, or a VPN, proxy, firewall or antivirus may be blocking it.',
-      steps: ['Check that this computer is online: open a website.', 'Turn off a VPN or proxy, and allow Save Garage in your antivirus or firewall.', 'Try again.'], fix: {retry: true}},
-    xbox_connection_dropped: {title: 'The connection to Xbox cloud storage kept dropping', why: 'Save Garage reached Xbox cloud storage, but the connection broke off part way. It tried again on a new connection, and that broke off too. This is usually brief.',
+    xbox_network: {title: 'Can’t reach Xbox cloud storage', why: 'save-pilot-implemented couldn’t open a connection to Xbox cloud storage from this computer, even after trying again. This computer may be offline, or a VPN, proxy, firewall or antivirus may be blocking it.',
+      steps: ['Check that this computer is online: open a website.', 'Turn off a VPN or proxy, and allow save-pilot-implemented in your antivirus or firewall.', 'Try again.'], fix: {retry: true}},
+    xbox_connection_dropped: {title: 'The connection to Xbox cloud storage kept dropping', why: 'save-pilot-implemented reached Xbox cloud storage, but the connection broke off part way. It tried again on a new connection, and that broke off too. This is usually brief.',
       steps: ['Wait a minute.', 'Try again.', 'If it keeps happening, use a cable or a stronger Wi-Fi signal, and pause big downloads or streams.'], fix: {retry: true}},
-    xbox_broker_closed: {title: 'The link to the Xbox app stopped', why: 'Save Garage reaches Xbox cloud storage through the Xbox app on this PC, and that link stopped part way. Save Garage started it again, and it stopped again. This isn’t your internet connection.',
+    xbox_broker_closed: {title: 'The link to the Xbox app stopped', why: 'save-pilot-implemented reaches Xbox cloud storage through the Xbox app on this PC, and that link stopped part way. save-pilot-implemented started it again, and it stopped again. This isn’t your internet connection.',
       steps: ['Open the Xbox app and check that it’s signed in to the account that plays GTA VI.', 'Update the Xbox app and Gaming Services in the Microsoft Store.', 'Try again.'], fix: {retry: true}},
-    xbox_signin_expired: {tone: 'warn', title: 'The Xbox app’s sign-in ran out', why: 'The Xbox app on this PC didn’t give Save Garage a sign-in for Xbox cloud storage, even when Save Garage asked it for a new one.',
+    xbox_signin_expired: {tone: 'warn', title: 'The Xbox app’s sign-in ran out', why: 'The Xbox app on this PC didn’t give save-pilot-implemented a sign-in for Xbox cloud storage, even when save-pilot-implemented asked it for a new one.',
       steps: ['Open the Xbox app.', 'Sign out, then sign back in with the account that plays GTA VI.', 'Try again.'], fix: {retry: true}},
-    xbox_cloud_timeout: {title: 'Xbox cloud storage didn’t answer in time', why: 'Save Garage asked Xbox cloud storage, and no answer came back in time. The connection is slow or dropping, or Xbox cloud storage is slow right now.',
+    xbox_cloud_timeout: {title: 'Xbox cloud storage didn’t answer in time', why: 'save-pilot-implemented asked Xbox cloud storage, and no answer came back in time. The connection is slow or dropping, or Xbox cloud storage is slow right now.',
       steps: ['Wait a minute.', 'Use a cable, or move closer to the router, and pause big downloads or streams on this network.', 'Try again.'], fix: {retry: true}},
     xbox_service_busy: {title: 'Xbox cloud storage is busy', why: 'Xbox cloud storage is busy or down right now.', steps: PB_WAIT_TRY},
     // 1.57.0 (fxtment, 1gorixxx, Discord, 10 Dec 2026): the account checked is named under Why (problemOf: e.account),
@@ -1284,46 +1284,46 @@
       steps: ['On your Xbox, start GTA VI while online, load your story and save once.', ['Press the Xbox button, go to Home and wait a minute.', 'That gives the Xbox time to put the save in the cloud.'],
         'Here, choose Check Xbox account, then Use this account.', PB_KEPT], fix: {xbox: 'signin', label: 'Go to Sign in'}},
     // the privacy step is second, first when the history looked hidden or empty (problemOf)
-    xbox_game_not_played: {tone: 'warn', title: 'GTA VI isn’t on this Xbox account', why: 'Save Garage checked the account signed in to the Xbox app on this PC. It didn’t find GTA VI in the account’s Xbox game history, and Xbox cloud storage has no GTA VI saves for it. Either the Xbox app is signed in to a different account from the one you play GTA VI on, or Xbox privacy settings hide this account’s game history.',
+    xbox_game_not_played: {tone: 'warn', title: 'GTA VI isn’t on this Xbox account', why: 'save-pilot-implemented checked the account signed in to the Xbox app on this PC. It didn’t find GTA VI in the account’s Xbox game history, and Xbox cloud storage has no GTA VI saves for it. Either the Xbox app is signed in to a different account from the one you play GTA VI on, or Xbox privacy settings hide this account’s game history.',
       steps: [['Check the account below. It must be the one you play GTA VI on, on your Xbox.', 'Two accounts can have nearly the same gamertag: check every letter and number.'],
         PB_XBOX_PRIVACY,
         ['If it isn’t, open the Xbox app, sign out, then sign in with the account you play GTA VI on.', 'Sign out is in the menu of your profile picture in the Xbox app.'],
         'If it is the right account, start GTA VI on your Xbox while online, save once, go to Home and wait a minute, then choose Check Xbox account again.',
         PB_KEPT], fix: {xboxAct: 'app', label: 'Open Xbox app'}},
-    xbox_game_missing: {tone: 'warn', title: 'Check your Xbox account first', why: 'Save Garage hasn’t checked an Xbox account for GTA VI yet.',
+    xbox_game_missing: {tone: 'warn', title: 'Check your Xbox account first', why: 'save-pilot-implemented hasn’t checked an Xbox account for GTA VI yet.',
       steps: ['Choose Check Xbox account.', 'Then choose Use this account.'], fix: {xbox: 'signin', label: 'Go to Sign in'}},
     // 1.70.0 (robloxbossees, Discord): sending without a connected account said "Confirm your Xbox account first", then only Try again
     xbox_not_connected: {tone: 'warn', title: 'Check your Xbox account first', why: 'Save Garage isn’t connected to your Xbox account right now, so nothing was sent or downloaded. Your edits are still on this computer.',
       steps: ['Choose Check Xbox account.', 'Then choose Use this account.', 'Go back to the step you were on and try again.'], fix: {xbox: 'signin', label: 'Go to Sign in'}},
     // 1.57.0 (jaycippedits, Discord: Open Xbox app gave "Problem: internal ... FileNotFoundError(2, 'The system cannot
     // find the file specified')"): Windows has no Xbox app for this Windows user; Show details names what it couldn't open
-    xbox_app_not_found: {title: 'Windows couldn’t find the Xbox app', why: 'Save Garage asked Windows to open the Xbox app, and Windows couldn’t find it for your Windows account. It isn’t installed, or its install is broken. Save Garage needs the Xbox app to reach your Xbox cloud saves.',
+    xbox_app_not_found: {title: 'Windows couldn’t find the Xbox app', why: 'save-pilot-implemented asked Windows to open the Xbox app, and Windows couldn’t find it for your Windows account. It isn’t installed, or its install is broken. save-pilot-implemented needs the Xbox app to reach your Xbox cloud saves.',
       steps: ['Install or update the Xbox app from the Microsoft Store.', 'Update the Xbox app and Gaming Services in the Microsoft Store.', 'Restart the PC.',
         'Open the Xbox app from the Start menu and sign in with the account that plays GTA VI.', 'Try again.'], fix: {xboxAct: 'app', label: 'Open Xbox app'}},
-    xbox_app_missing: {title: 'The Xbox app is missing', why: 'The Xbox app isn’t installed for your Windows account. Save Garage needs it to reach your Xbox cloud saves.', steps: ['Install or update the Xbox app from the Microsoft Store.', 'Open it once.', 'Try again.']},
+    xbox_app_missing: {title: 'The Xbox app is missing', why: 'The Xbox app isn’t installed for your Windows account. save-pilot-implemented needs it to reach your Xbox cloud saves.', steps: ['Install or update the Xbox app from the Microsoft Store.', 'Open it once.', 'Try again.']},
     // 1.60.0 (GitHub #376): xbox_app_missing (above) is only an Xbox app that Windows says is not installed for this
     // Windows user (native_bridge helper_error); a helper that could not start inside an installed one is this, with what
     // Windows said under Show details. Its admin step goes when the details say Save Garage already runs that way (problemOf)
-    xbox_helper_failed: {title: 'Save Garage’s helper couldn’t start in the Xbox app', why: 'The Xbox app is installed, but Save Garage’s helper couldn’t start inside it. The helper is how Save Garage reaches your Xbox cloud saves. Security software or a Windows policy most likely blocked it, such as an antivirus, Controlled Folder Access or a limit on PowerShell scripts.',
-      steps: [SP_AV, ['If Controlled Folder Access is on, allow Save Garage there.', 'Windows Security, then Virus & threat protection, then Manage ransomware protection, then Allow an app through Controlled folder access.'],
-        PB_XBOX_ADMIN, 'On a work or school PC, ask its administrator to allow Save Garage.', 'Try again.'], fix: {retry: true}},
+    xbox_helper_failed: {title: 'save-pilot-implemented’s helper couldn’t start in the Xbox app', why: 'The Xbox app is installed, but save-pilot-implemented’s helper couldn’t start inside it. The helper is how save-pilot-implemented reaches your Xbox cloud saves. Security software or a Windows policy most likely blocked it, such as an antivirus, Controlled Folder Access or a limit on PowerShell scripts.',
+      steps: [SP_AV, ['If Controlled Folder Access is on, allow save-pilot-implemented there.', 'Windows Security, then Virus & threat protection, then Manage ransomware protection, then Allow an app through Controlled folder access.'],
+        PB_XBOX_ADMIN, 'On a work or school PC, ask its administrator to allow save-pilot-implemented.', 'Try again.'], fix: {retry: true}},
     xbox_gaming_services: {title: 'The Xbox app needs an update', why: 'Parts of the Xbox app’s sign-in are missing or out of date.', steps: ['Update the Xbox app and Gaming Services in the Microsoft Store.', 'Restart the PC.', 'Try again.']},
     // Windows on ARM (1.55.0, #187): the sign-in starts as an ARM64 program; when Windows refused that, it needs updating
     xbox_windows_arm: {title: 'The Xbox app’s sign-in didn’t start on this ARM PC', steps: ['Install the latest Windows updates in Settings, then Windows Update.',
       'Update the Xbox app and Gaming Services in the Microsoft Store.', 'Restart the PC.', 'Try again.', 'If it still fails, use a PC with an Intel or AMD processor.']},
-    xbox_windows_arm_update: {title: 'Windows needs an update for Xbox cloud saves', why: 'On an ARM PC, Save Garage starts the Xbox app’s sign-in as an ARM64 program, and this version of Windows didn’t allow it.',
+    xbox_windows_arm_update: {title: 'Windows needs an update for Xbox cloud saves', why: 'On an ARM PC, save-pilot-implemented starts the Xbox app’s sign-in as an ARM64 program, and this version of Windows didn’t allow it.',
       steps: ['Install the latest Windows updates in Settings, then Windows Update.', 'Restart the PC.', 'Try again.']},
     // 1.56.0: a save whose content isn't a story save's JSAV is only refused, never touched (qyyg, Discord, 8 Dec 2026);
     // in the Xbox flow the steps are the Xbox ones (problemOf)
-    xbox_not_jsav: {tone: 'warn', title: 'Save Garage can’t read this save', why: null, steps: [PB_UNTOUCHED, 'Choose another copy of the save.', PB_STORY, PB_SUPPORT]},
+    xbox_not_jsav: {tone: 'warn', title: 'save-pilot-implemented can’t read this save', why: null, steps: [PB_UNTOUCHED, 'Choose another copy of the save.', PB_STORY, PB_SUPPORT]},
     xbox_cloud_failed: {title: 'The Xbox cloud step didn’t work', why: 'Something went wrong while talking to Xbox cloud storage.',
-      steps: ['Check that the Xbox app is signed in.', 'Close Save Garage, open it again, then try again.', 'If it fails again, restart the PC.']},
+      steps: ['Check that the Xbox app is signed in.', 'Close save-pilot-implemented, open it again, then try again.', 'If it fails again, restart the PC.']},
     // the update itself
     not_installable: {tone: 'warn', title: 'This copy can’t update itself', why: ERR.not_installable, steps: ['Download the new version from the release page.']},
     // statespeed-161 (1.60.1, Windows: "Error code: internal" while /api/state took 10 to 18 s on a slow drive): a request
     // Save Garage didn't answer in time is this card, with the request under Show details (noAnswer), never "internal"
-    slow_answer: {tone: 'warn', title: 'Save Garage is taking long to answer', why: SLOW_WHY, steps: SLOW_STEPS},
-    internal: {title: 'Something went wrong', why: 'Save Garage hit a problem it has no name for yet.', steps: PB_UNKNOWN_STEPS}};
+    slow_answer: {tone: 'warn', title: 'save-pilot-implemented is taking long to answer', why: SLOW_WHY, steps: SLOW_STEPS},
+    internal: {title: 'Something went wrong', why: 'save-pilot-implemented hit a problem it has no name for yet.', steps: PB_UNKNOWN_STEPS}};
   // codes that say the same as another
   Object.assign(PB, {garlic_rate_limited: PB.key_rate_limited, garlic_key_disabled: PB.key_disabled, decrypt_bad_backup: PB.decrypt_bad, signin_unreachable: PB.garlic_unreachable,
     signin_tls_revocation_check: PB.tls_revocation_check,
@@ -1332,7 +1332,7 @@
   // families: a code with no entry of its own gets its family's card, with the code's own ERR text as Why
   const PB_FAMILY = [
     [/^save_(.*_layout|not_jsav|ledger_not_found|unproven_format|award_condition|fog_(version|entry|repeat)|card_items_unknown|watch_items_unknown|look_layout|glitch_no_looks)$|^enc_bad_|^enc_no_(keystone|sfo|template|layout|account)$/,
-      {tone: 'warn', title: 'Save Garage left this part of the save alone', steps: [PB_SAFE, 'Download the save again and try once more.', 'If it still happens, Save Garage needs an update. ' + PB_SEND]}],
+      {tone: 'warn', title: 'save-pilot-implemented left this part of the save alone', steps: [PB_SAFE, 'Download the save again and try once more.', 'If it still happens, save-pilot-implemented needs an update. ' + PB_SEND]}],
     [/^save_(experimental_only|unverified|vehicles_unverified|experimental_off|gang_experimental_off|wardrobe_experimental_off|parking_only|no_parts_record|edition_not_owned|edition_not_delivered|model_not_garageable)$/,
       {tone: 'warn', title: 'This needs Experimental turned on', steps: ['Turn on Experimental in that section.', 'Save again.']}],
     [/^save_(unverified_garment|garment_dropped|unknown_label|bad_label|unverified_flag|slot_clash|unnamed_outfit|too_many_kits|hides_outfit|not_shown|unknown_state|bad_state|slot_worn|outfit_slot_twice|bad_export|unverified_slot|not_owned|no_wardrobe_row|unknown_item|not_compatible|bad_hash|kept_elsewhere|same_slot)$/,
@@ -1341,8 +1341,8 @@
       {tone: 'warn', title: 'This garage change can’t be made', steps: ['Change or undo it in the Garage.', 'Save again.'], fix: {go: {tab: 'garage'}, label: 'Open the Garage'}}],
     [/^save_(bad_plate|plate_.*)$/, {tone: 'warn', title: 'That plate can’t be used', steps: ['Change the plate in the Garage.', 'Save again.'], fix: {go: {tab: 'garage', ga: 'mine'}, label: 'Open Your garages'}}],
     [/^save_(bad_value|out_of_range|bad_time|protected_stat|read_only|not_editable)$/, {tone: 'warn', title: 'A value can’t be used', steps: ['Change the value.', 'Save again.']}],
-    [/^save_(inventory_damaged|not_repairable|inventory_ok|item_limit|guid_overflow|not_offered|stale_item|verify_failed)$/, {tone: 'warn', title: 'Save Garage didn’t save this edit', steps: [PB_SAFE, 'Change or undo the edit.', 'Save again.']}],
-    [/^save_/, {tone: 'warn', title: 'Save Garage didn’t save this edit', steps: [PB_SAFE, 'Change or undo the edit.', 'Save again.']}],
+    [/^save_(inventory_damaged|not_repairable|inventory_ok|item_limit|guid_overflow|not_offered|stale_item|verify_failed)$/, {tone: 'warn', title: 'save-pilot-implemented didn’t save this edit', steps: [PB_SAFE, 'Change or undo the edit.', 'Save again.']}],
+    [/^save_/, {tone: 'warn', title: 'save-pilot-implemented didn’t save this edit', steps: [PB_SAFE, 'Change or undo the edit.', 'Save again.']}],
     [/^(xbox_bad_|xbox_truncated|xbox_size_mismatch|xbox_not_jsav|xbox_container_mismatch|platform_bad_manifest|platform_missing_blob|platform_slot_mismatch|platform_header_mismatch)/,
       {tone: 'warn', title: 'This save is damaged', steps: ['Choose another copy of the save.', PB_SUPPORT]}],
     // 1.70.0 (upfundsss on Discord): "Choose the file again" doesn't help here, the file needs another name first
@@ -1352,7 +1352,7 @@
     [/^(platform_too_big|xbox_too_big|xbox_bad_upload|enc_too_big|enc_two_copies)$/, {tone: 'warn', title: 'That file is too big to open', steps: ['Choose just the save, or a zip of one save folder.']}],
     [/^(platform_no_such_save|platform_no_upload|platform_no_export|xbox_no_import|enc_no_upload)$/, {tone: 'warn', title: 'That file isn’t here any more', steps: ['Choose the file again.']}],
     [/^xbox_keys_/, {tone: 'warn', title: 'The key file is missing', steps: ['Set up the key file first.', 'Try again.']}],
-    [/^(enc_|xbox_|platform_)/, {title: 'Save Garage couldn’t do that with this save', steps: ['Try again.', PB_SUPPORT]}]];
+    [/^(enc_|xbox_|platform_)/, {title: 'save-pilot-implemented couldn’t do that with this save', steps: ['Try again.', PB_SUPPORT]}]];
   // a code, as the problem it is: what the details (the PS5's own answer) say first, then the code, then its family
   function pbCode(code, detail) {
     const d = String(detail || '');
@@ -1387,7 +1387,7 @@
     const port = Number.isInteger(r.port) && r.port > 0 ? r.port : null;
     const kind = r.kind === 'file' ? 'file' : r.kind === 'port' && port ? 'port' : 'unknown';
     const win = os === 'win';
-    p.title = win ? 'Windows blocked Save Garage’s send tool' : 'This computer blocked Save Garage’s send tool';
+    p.title = win ? 'Windows blocked save-pilot-implemented’s send tool' : 'This computer blocked save-pilot-implemented’s send tool';
     p.why = [SP_SAFE, SP_WHAT[win ? 'win' : 'other'][kind].replace('{0}', port), SP_NOT_NETWORK].join(' ');
     const other = kind === 'port' ? SP_OTHER_APP.port.replace('{0}', port) : SP_OTHER_APP.unknown;
     const linuxPorts = kind !== 'file' && (!port || port < 1024);
@@ -1413,8 +1413,8 @@
     }
   }
   // a path too long for Windows (data_path_missing with error.long): Windows takes 260 characters unless long paths are on
-  const PB_PATH_LONG = {why: 'The path of a file Save Garage was using is too long for Windows. Windows stops at 260 characters unless long paths are turned on.',
-    steps: [['Choose a shorter data folder.', 'Set the SAVEGARAGE_DATA environment variable to a short folder, such as C:\\SaveGarage, then start Save Garage again.'],
+  const PB_PATH_LONG = {why: 'The path of a file save-pilot-implemented was using is too long for Windows. Windows stops at 260 characters unless long paths are turned on.',
+    steps: [['Choose a shorter data folder.', 'Set the SAVEGARAGE_DATA environment variable to a short folder, such as C:\\SaveGarage, then start save-pilot-implemented again.'],
       ['Or turn on long paths in Windows.', 'Set LongPathsEnabled to 1 in the registry, under HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem, then restart the computer.'],
       'Try again.']};
   const pbSize = b => b >= 1073741824 ? `${(b / 1073741824).toFixed(1)} GB` : `${Math.floor(b / 1048576)} MB`;
@@ -1488,7 +1488,7 @@
   // limited (1.69.0, Discord, about ten people on 23 Dec): the sign-in is at GarlicSaves' limit, so the job isn't in the
   // queue at all. "0 waiting" under it read as a broken app, so the line says what is really being waited for. 1.70.0:
   // seven more people read the count and not the sentence under it, so the queue isn't shown at all then
-  const GS_LIMITED = 'GarlicSaves limits how much one sign-in can ask for, and yours reached that limit. So you aren’t waiting in a queue, and other people’s place in it doesn’t matter. The limit lifts by itself, but on a very busy day it can come back for hours. Save Garage carries on as soon as it can.';
+  const GS_LIMITED = 'GarlicSaves limits how much one sign-in can ask for, and yours reached that limit. So you aren’t waiting in a queue, and other people’s place in it doesn’t matter. The limit lifts by itself, but on a very busy day it can come back for hours. save-pilot-implemented carries on as soon as it can.';
   // 1.70.0: GarlicSaves' account page shows when the limit resets (GarlicSaves, Discord, 27 Dec 2026); Save Garage isn't
   // told that time itself
   // 1.70.0 (x503u and others on Discord: "15 of 15 used" after one send): what that page counts is keys, not sends
@@ -1499,7 +1499,7 @@
     const d = gsNow();
     const parts = gsParts(d);
     if (!parts.length) return '';
-    const note = gsOpenWait(d) ? `<p class="detail gs-why">${esc(T('Open means GarlicSaves is taking jobs again, but there is a line, so you still wait your turn. The wait is GarlicSaves, the free key service, not Save Garage. Your PS5 and your saves are fine.'))}</p>` : '';
+    const note = gsOpenWait(d) ? `<p class="detail gs-why">${esc(T('Open means GarlicSaves is taking jobs again, but there is a line, so you still wait your turn. The wait is GarlicSaves, the free key service, not save-pilot-implemented. Your PS5 and your saves are fine.'))}</p>` : '';
     return `<div class="${cls}">${gsSpans(parts)}</div>${note}`;
   }
   // 1.68.0 (queuewarn-168): GarlicSaves is very busy right now for a free account (queue closed, paused, no workers, or
@@ -1523,19 +1523,19 @@
   // a "down" card, when GarlicSaves' workers are online: up, with its free queue closed, or up and this request failed.
   // Down stays down when no worker is online, or when there are no stats.
   const GS_CLOSED = {title: 'GarlicSaves is up, but its free queue is closed',
-    why: 'GarlicSaves is working, but its free queue isn’t taking new jobs right now, so this request didn’t go through. That is on its side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.',
+    why: 'GarlicSaves is working, but its free queue isn’t taking new jobs right now, so this request didn’t go through. That is on its side: your PS5, your network and save-pilot-implemented are fine. Your saves are safe on this computer.',
     steps: ['Wait a few minutes, until the free queue opens again.', 'Try again.']};
   // 1.59.2's card for an account with Priority while the free queue was closed. Since pull request #357 such an account
   // gets the card for what happened to its request (gsCard); kept so this text stays with its translations
   const GS_PRIO = {title: 'GarlicSaves is very busy right now',
-    why: 'GarlicSaves is up, but very busy right now, so this request didn’t go through. Your account’s Priority still applies. That is on its side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.',
+    why: 'GarlicSaves is up, but very busy right now, so this request didn’t go through. Your account’s Priority still applies. That is on its side: your PS5, your network and save-pilot-implemented are fine. Your saves are safe on this computer.',
     steps: ['Wait a minute.', 'Try again.']};
   // 1.59.3: the same while whether the account has Priority isn't known: neither the free queue nor Priority is named
   const GS_BUSY = {title: 'GarlicSaves is very busy right now',
-    why: 'GarlicSaves is up, but very busy right now, so this request didn’t go through. That is on its side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.',
+    why: 'GarlicSaves is up, but very busy right now, so this request didn’t go through. That is on its side: your PS5, your network and save-pilot-implemented are fine. Your saves are safe on this computer.',
     steps: ['Wait a minute.', 'Try again.']};
   const GS_UP_SILENT = {title: 'GarlicSaves is up, but this request got no answer',
-    why: 'Save Garage reached GarlicSaves a moment ago, so this computer is online and GarlicSaves is up. This request got no answer in time: GarlicSaves may be very busy. Your saves are safe on this computer.',
+    why: 'save-pilot-implemented reached GarlicSaves a moment ago, so this computer is online and GarlicSaves is up. This request got no answer in time: GarlicSaves may be very busy. Your saves are safe on this computer.',
     steps: ['Wait a minute.', 'Try again.']};
   // 1.69.0 (Discord, lacestrawberry: five days of tries, Priority bought): Windows' curl connected and could not hand over
   // the save ("schannel: timed out sending data (bytes sent: 0)"). "GarlicSaves may be very busy" sent her waiting for nothing
@@ -1545,7 +1545,7 @@
     steps: ['Turn off a VPN or proxy if you use one. If you don’t use one, try with a VPN on: that solved it for one player.', 'Turn off HTTPS scanning in your antivirus, if it has it.', 'Or try another network, such as your phone’s hotspot.', 'Try again.']};
   const GS_UP = {
     garlic_unavailable: {title: 'GarlicSaves is up, but this request failed',
-      why: 'GarlicSaves answered this request with a server error, but it is up and its workers are online, so this was most likely a short problem on its side. Your PS5, your network and Save Garage are fine. Your saves are safe on this computer.',
+      why: 'GarlicSaves answered this request with a server error, but it is up and its workers are online, so this was most likely a short problem on its side. Your PS5, your network and save-pilot-implemented are fine. Your saves are safe on this computer.',
       steps: PB_WAIT_TRY},
     garlic_unreachable: GS_UP_SILENT, signin_unreachable: GS_UP_SILENT};
   // prio: true (Priority), false (none) or null (not known, 1.59.3). Priority jobs don't wait on the free queue, so its
@@ -1564,7 +1564,7 @@
     const perm = !xbox && !PERM_NAMED.includes(raw) && (ctx.perm ?? /PermissionError/.test(e.detail || ''));
     const code = perm ? 'permission' : pbCode(raw, e.detail);
     let base = PB[code], fam = null;
-    if (!base && code === 'permission') base = {title: 'This computer blocked the PS5 connection', why: 'Linux lets programs use the connection Save Garage needs only when you allow it.',
+    if (!base && code === 'permission') base = {title: 'This computer blocked the PS5 connection', why: 'Linux lets programs use the connection save-pilot-implemented needs only when you allow it.',
       steps: [...LINUX_PORT_STEPS.slice(0, 2), 'Try again.'], help: ['connect', 'permission'], cmd: true};
     if (!base) fam = (PB_FAMILY.find(([re]) => re.test(code)) || [])[1];
     const p = {pb: true, code: raw, key: code, tone: 'bad', ...(fam || base || PB.internal)};
@@ -1635,13 +1635,13 @@
     // pairing: the firewall step for this computer's system, and what the details say about how far the PS5 got
     if (code === 'pair_failed') {
       p.steps = p.steps.map(s => s === PAIR_FIREWALL[''] ? PAIR_FIREWALL[ctx.os] || s : s).filter(s => s !== PAIR_SHARING || ctx.os === 'win');
-      if (/no search from the PS5 reached this computer/.test(e.detail || '')) p.why = 'The PS5’s search for Save Garage never reached this computer. A firewall on this computer, or a network that keeps devices apart, stops it.';
+      if (/no search from the PS5 reached this computer/.test(e.detail || '')) p.why = 'The PS5’s search for save-pilot-implemented never reached this computer. A firewall on this computer, or a network that keeps devices apart, stops it.';
       // #333 (1.61.0): the PS5 asked where to connect (LAUNCH4) and was answered, but its TCP connection never came
-      else if (/never connected to this computer/.test(e.detail || '')) p.why = 'The PS5 found Save Garage and asked where to connect, but its connection never reached this computer. This computer’s firewall, or a network that keeps devices apart (guest Wi-Fi, a VPN), usually blocks it.';
-      else if (/the PS5's search reached this computer/.test(e.detail || '')) p.why = 'The PS5 found Save Garage, but its connection didn’t get through. A firewall on this computer, or a security suite, is the most common cause.';
+      else if (/never connected to this computer/.test(e.detail || '')) p.why = 'The PS5 found save-pilot-implemented and asked where to connect, but its connection never reached this computer. This computer’s firewall, or a network that keeps devices apart (guest Wi-Fi, a VPN), usually blocks it.';
+      else if (/the PS5's search reached this computer/.test(e.detail || '')) p.why = 'The PS5 found save-pilot-implemented, but its connection didn’t get through. A firewall on this computer, or a security suite, is the most common cause.';
     }
     // Windows: pairing nearly always fails at the firewall
-    if (raw === 'pair_failed' && ctx.os === 'win') p.fix2 = {act: 'fw-allow', label: 'Allow Save Garage through Windows Firewall'};
+    if (raw === 'pair_failed' && ctx.os === 'win') p.fix2 = {act: 'fw-allow', label: 'Allow save-pilot-implemented through Windows Firewall'};
     // #333: no search from the PS5 ever arrived, on Windows with reaching out off: reach out first, one click
     if (raw === 'pair_failed' && reachOffer(ctx) && /no search from the PS5 reached this computer/.test(e.detail || '')) {
       p.steps.unshift(REACH_STEP_PAIR);
@@ -1678,7 +1678,7 @@
     if (raw === 'xbox_helper_failed' && /Save Garage as administrator: yes/.test(xbHistory)) p.steps = p.steps.filter(s => s !== PB_XBOX_ADMIN);
     // ... and how long the send waited for it first (uploads.take_lock, 1.57.0)
     const lockWaited = raw === 'xbox_cloud_locked' && /still locked after waiting (\d+) min/.exec(e.detail || '');
-    if (lockWaited) p.why += ` Save Garage waited ${lockWaited[1]} minutes for it, and it stayed locked.`;
+    if (lockWaited) p.why += ` save-pilot-implemented waited ${lockWaited[1]} minutes for it, and it stayed locked.`;
     // the fix: the action that failed, again (the Xbox flow says which one in ctx.retry, [its action, the label])
     if (p.fix?.retry) { const r = ctx.kind === 'xbox' ? ctx.retry : PB_RETRY[ctx.kind]; p.fix = r ? (ctx.kind === 'xbox' ? {xboxAct: r[0], label: r[1]} : {act: r[0], label: r[1]}) : null; }
     if (p.fix?.back) p.fix = {...p.fix, data: {back: SIGNIN_BACK[ctx.kind] || ''}};
@@ -1714,7 +1714,7 @@
   // 2 by default), close (a Close button), title / whyHtml / steps / fixHtml (the caller's own, in place of the code's)
   let pbSeq = 0;
   // the data folder's path (never translated) and the drive's free space, under Why, for disk_full and data_folder_denied
-  const pbWhere = p => (p.folder ? `<p class="pb-where"><span>Save Garage’s data folder:</span> <code dir="ltr" data-no-i18n>${esc(p.folder)}</code></p>` : '')
+  const pbWhere = p => (p.folder ? `<p class="pb-where"><span>save-pilot-implemented’s data folder:</span> <code dir="ltr" data-no-i18n>${esc(p.folder)}</code></p>` : '')
     + (p.missing ? `<p class="pb-where"><span>The folder that wasn’t there:</span> <code dir="ltr" data-no-i18n>${esc(p.missing)}</code></p>` : '')
     + (p.refusedPath ? `<p class="pb-where"><span>The file it was refused:</span> <code dir="ltr" data-no-i18n>${esc(p.refusedPath)}</code></p>` : '')
     + (p.pathLength ? `<p class="pb-where"><span>Length of that path: ${nf.format(p.pathLength)} characters</span></p>` : '')
@@ -1728,20 +1728,20 @@
   function pbVodka(v) {
     if (!v) return '';
     if (v.code === 'vodka_unreadable') return (v.why ? `<p class="pb-where"><span>What’s wrong with it:</span> <span>${esc(ERR[v.why] || PLAT_DAMAGED)}</span></p>` : '')
-      + pbPath('The version that doesn’t read:', v.folder) + pbPath('A copy Save Garage kept of this save:', v.backup);
+      + pbPath('The version that doesn’t read:', v.folder) + pbPath('A copy save-pilot-implemented kept of this save:', v.backup);
     if (v.code === 'vodka_not_removed') return pbPath('The folder to delete:', v.folder);
     return pbPath('VODKA’s save folder:', v.path)
       + (v.programFiles ? '<p class="pb-where"><span>This folder is inside Program Files, where only an administrator can change files.</span></p>' : '')
-      + pbPath('A folder Save Garage couldn’t remove (VODKA removes it itself):', v.left);
+      + pbPath('A folder save-pilot-implemented couldn’t remove (VODKA removes it itself):', v.left);
   }
   // what a zip or folder with no story save holds, and what a story save is called (1.57.0: "no story save" alone left a
   // player guessing whether the zip was read at all)
   function pbFound(f) {
     if (!f || !Number.isFinite(f.files)) return '';
     const names = (Array.isArray(f.names) ? f.names : []).slice(0, 12).map(String);
-    const head = f.files === 0 ? 'Save Garage found no files in it.'
-      : f.files === 1 ? 'Save Garage found 1 file, and it doesn’t look like a GTA VI story save:'
-      : `Save Garage found ${f.files} files, and none looks like a GTA VI story save:`;
+    const head = f.files === 0 ? 'save-pilot-implemented found no files in it.'
+      : f.files === 1 ? 'save-pilot-implemented found 1 file, and it doesn’t look like a GTA VI story save:'
+      : `save-pilot-implemented found ${f.files} files, and none looks like a GTA VI story save:`;
     return `<p class="pb-where"><span>${head}</span>${names.length ? ` <code dir="ltr" data-no-i18n>${esc(names.join(', ') + (f.files > names.length ? ', …' : ''))}</code>` : ''}</p>
       <p class="pb-where"><span>A GTA VI story save is a file named like SARC0001 or memory.dat (decrypted), or sdimg_SAVEDATASARC0001 or sdimg_sce_sdmemory (encrypted).</span></p>`;
   }
@@ -1844,7 +1844,7 @@
   // (Weapon parts, What this gun has in this save: gungear.py's Remove), both
   const itemFullText = (who, have, add, cap, save = false, cars = false, groups = null) => [
     who === 'jason' ? `Jason has ${itemNum(have)} items.` : `Lucia has ${itemNum(have)} items.`,
-    `${save ? 'This edit adds' : 'These picks add'} ${itemNum(add)}, and Save Garage writes at most ${itemNum(cap)} for ${who === 'jason' ? 'him' : 'her'}.`,
+    `${save ? 'This edit adds' : 'These picks add'} ${itemNum(add)}, and save-pilot-implemented writes at most ${itemNum(cap)} for ${who === 'jason' ? 'him' : 'her'}.`,
     ...(cars && who === 'lucia' ? [CARS_IN_LUCIA] : []),
     ...(groups && (groups.clothing || groups.weapons) ? [`Clothing takes ${itemNum(groups.clothing || 0)} of them, and guns with their kits and parts take ${itemNum(groups.weapons || 0)}.`] : []),
     who === 'jason' ? 'To make room, remove owned clothing he doesn’t use (Wardrobe and gear, Tools & hair), take items out from under his guns (Weapon parts, What this gun has in this save), or pick fewer items.'
@@ -2038,7 +2038,7 @@
     if (e) return `<form class="sn-form" data-sn-form data-key="${esc(x.noteKey)}" data-where="${esc(where)}" aria-label="${esc(T('Name and note for this save'))}">
         <label class="sn-field"><span>Name</span><input type="text" data-sn-name maxlength="${SN_NAME}" value="${esc(e.name)}" autocomplete="off" dir="auto"></label>
         <label class="sn-field"><span>Note</span><textarea data-sn-note maxlength="${SN_NOTE}" rows="2" dir="auto">${esc(e.note)}</textarea></label>
-        <p class="note">Kept only in Save Garage on this computer, never in the save. The game’s load menu still shows the mission name. Leave both empty to remove them.</p>
+        <p class="note">Kept only in save-pilot-implemented on this computer, never in the save. The game’s load menu still shows the mission name. Leave both empty to remove them.</p>
         <div class="row"><button class="btn small primary" type="submit" data-act="sn-save" ${SN.busy ? 'disabled' : ''}>${ic('check')}Save</button>
           <button class="btn small quiet" type="button" data-act="sn-cancel">Cancel</button></div></form>`;
     return `<div class="sn-show">${n ? `<p class="sn-line">${noteTag(x, true)}</p>` : ''}
@@ -2237,7 +2237,7 @@
     pageVersion ||= st.version;                  // an engine that doesn't version the URLs: the first version this page saw
     if (st.version && st.version !== pageVersion && !st.update?.restarting && reloadForVersion(st)) return;
     if (S.restarting && (S.restarting.down || st.version !== S.restarting.from) && !st.update?.restarting) {
-      const host = S.restarting.host;           // Save Garage is back after Restart now: check the service, pick the PS5 again
+      const host = S.restarting.host;           // save-pilot-implemented is back after Restart now: check the service, pick the PS5 again
       S.restarting = null;
       api('/api/network', {}).catch(() => {});
       if (host && !st.console) {
@@ -2247,8 +2247,28 @@
     }
     const prevJob = S.lastJob;
     const job = st.job || {};
+    const prep = S.missionPrep;
+    if (prep && !prep.finished && job.kind === 'patch' && job.id !== prep.before &&
+        ['done', 'error'].includes(job.status)) {
+      const updated = st.slots?.find(row => row.file === prep.file);
+      prep.finished = true;
+      prep.message = job.status === 'error'
+        ? 'Mission preparation failed: ' + (job.error?.detail || job.error?.code || 'Check the save error.')
+        : updated?.applied?.missionCheckpoint === prep.token
+          ? 'Prepared ' + prep.title + ' on this computer. Nothing has been sent to the console.'
+          : 'Could not confirm the requested mission. Check the edited slot before sending.';
+      if (S.tab === 'missions') S.mainKey = '';
+    }
     const jobKey = job.id + ':' + job.status;
     const sig = slotsSig(st), revs = slotRevs(st);
+    for (const slot of st.slots || []) {
+      const old = S.state?.slots?.find(x => x.file === slot.file);
+      if (slot.modified !== old?.modified || slot.applied?.missionRequest !== old?.applied?.missionRequest || slot.applied?.missionOrder !== old?.applied?.missionOrder ||
+          slot.applied?.missionCheckpoint !== old?.applied?.missionCheckpoint) {
+        delete S.missions[slot.file];
+        if (S.tab === 'missions') S.mainKey = '';
+      }
+    }
     if (prevJob && prevJob !== jobKey && job.kind === 'recover' && job.status === 'done') {
       S.journeyFrom = otherPlatform(returnFrom) ? returnFrom : null;      // a save from another platform: its last step is Send back
       returnFile = null; returnTarget = null; returnFrom = null; returnAwait = null;
@@ -2339,7 +2359,7 @@
 
   // a sign-in just went through: say so, then go back to what needed it (or on to the next step)
   function signedIn() {
-    passed('Signed in', 'GarlicSaves approved Save Garage on this computer.');
+    passed('Signed in', 'GarlicSaves approved save-pilot-implemented on this computer.');
     S.manualView = S.signinFor || null;
     S.signinFor = null; S.localError = null; S.mainKey = '';
     if (returnFile) setTimeout(() => autoPackReturn(S.state), 0);
@@ -2434,7 +2454,7 @@
       const st = await api('/api/state');
       S.failures = 0; S.offline = false;
       if (S.slow) slowClear();
-      try { onState(st); } catch (e) { console.error('State', e); window.SGBoot?.problem(e); }   // a drawing problem isn't Save Garage not answering (boot-check.js shows it when the page is still empty)
+      try { onState(st); } catch (e) { console.error('State', e); window.SGBoot?.problem(e); }   // a drawing problem isn't save-pilot-implemented not answering (boot-check.js shows it when the page is still empty)
       askNetworkAgain(st);
     } catch (e) {
       if (e?.code === 'slow_answer') slowSay(e);
@@ -2485,21 +2505,21 @@
   function renderUpdate() {
     const box = $('#update'), u = S.state?.update;
     renderUpdatePill(u);
-    if (!u) { setHidden(box, true); return; }    // a Save Garage from before 1.30.0, or the savegarage.dev demo
+    if (!u) { setHidden(box, true); return; }    // a save-pilot-implemented from before 1.30.0, or the savegarage.dev demo
     updFollow(u);
     updRender();
     updMaybePrompt(u);
     const link = typeof u.notes === 'string' && u.notes.startsWith(RELEASES + '/') ? u.notes : RELEASES;
     const pct = u.status === 'downloading' && u.total > 0 && u.progress >= 0 ? Math.min(100, Math.floor(100 * u.progress / u.total)) : null;
-    const [dot, text] = S.restarting || u.restarting ? ['wait', 'Restarting Save Garage…']
+    const [dot, text] = S.restarting || u.restarting ? ['wait', 'Restarting save-pilot-implemented…']
       : u.status === 'checking' ? ['wait', 'Checking for updates…']
-      : u.status === 'downloading' ? ['wait', `Downloading Save Garage ${u.latest}`]
-      : u.status === 'ready' ? ['ok', `${u.latest} will install next time you start Save Garage.`]
-      : u.status === 'failed' ? ['bad', `Update failed: ${UPD_WHY[u.error] || UPD_WHY.internal}, Save Garage stays on ${u.current}.`]
+      : u.status === 'downloading' ? ['wait', `Downloading save-pilot-implemented ${u.latest}`]
+      : u.status === 'ready' ? ['ok', `${u.latest} will install next time you start save-pilot-implemented.`]
+      : u.status === 'failed' ? ['bad', `Update failed: ${UPD_WHY[u.error] || UPD_WHY.internal}, save-pilot-implemented stays on ${u.current}.`]
       : u.status === 'available' && u.skip === u.latest ? ['', `${u.latest} is skipped.`]
       : u.status === 'available' ? ['wait', `A new version is out: ${u.latest}.`]
       : u.status === 'check_failed' ? ['bad', 'Couldn’t reach GitHub to check for updates.']
-      : u.installed ? ['ok', `Save Garage was updated to ${u.installed}.`]
+      : u.installed ? ['ok', `save-pilot-implemented was updated to ${u.installed}.`]
       : u.status === 'current' ? ['ok', 'Up to date'] : ['', ''];
     const status = text ? `<span class="dot ${dot}"></span><span>${esc(text)}</span>${pct != null ? `<span class="pct" data-no-i18n>${pct}%</span>` : ''}` : '';
     const auto = S.updAuto ?? u.auto, busy = running(), restarting = !!(S.restarting || u.restarting);
@@ -2524,7 +2544,7 @@
     if (!u || window.SG_DEMO) { setHidden(pill, true); return; }
     const isNew = updIsNew(u) && u.latest !== u.skip && !(S.restarting || u.restarting);
     const label = isNew ? 'Update available' : `v${u.current}`;
-    const aria = isNew ? `Update available: Save Garage ${u.latest}` : `Save Garage ${u.current}. Check for updates`;
+    const aria = isNew ? `Update available: save-pilot-implemented ${u.latest}` : `save-pilot-implemented ${u.current}. Check for updates`;
     // the button's name starts with what it shows (WCAG 2.5.3): the version, then what it does, for screen readers
     const html = `${ic('refresh')}<span class="mast-pill-label"${isNew ? '' : ' data-no-i18n'}>${esc(label)}</span>${isNew ? '<span class="upd-dot" aria-hidden="true"></span>' : '<span class="vh"> Check for updates</span>'}`;
     if (pill.dataset.html !== html) { pill.innerHTML = html; pill.dataset.html = html; }
@@ -2550,7 +2570,7 @@
     const g = st.garlic;
     const sign = !g ? null : !g.signedIn ? ['wait', 'Not signed in to GarlicSaves'] : g.refused ? ['bad', 'GarlicSaves sign-in refused'] : ['ok', 'Signed in to GarlicSaves'];
     const down = S.restarting ? '' : S.offline ? '<span class="pill"><span class="dot bad"></span><b>Editor service not answering</b></span>'
-      : S.slow ? '<span class="pill"><span class="dot wait"></span><b>Save Garage is taking long to answer</b></span>' : '';
+      : S.slow ? '<span class="pill"><span class="dot wait"></span><b>save-pilot-implemented is taking long to answer</b></span>' : '';
     const html = st.localEdit ? [down,
       '<span class="pill"><span class="dot ok"></span>Editing a file on this computer</span>'].join('') : [
       down,
@@ -3135,7 +3155,7 @@
   // in its own Data Transfer copy of the saves (lib/, the download's entry), into which the file goes, encrypted again
   // from that save's own folder (sce_sys/param.sfo, chives.dat) for the PS5 account. No file can bring that copy along.
   const returnNote = () => `<div class="callout info return-note"><div class="rn-text"><p><strong><span>${slotLabel(returnFile.name)}</span>: <span>Your edited save is safe on this computer.</span></strong></p>
-      <p>To put it on your PS5, Save Garage needs one download from your PS5 first. A decrypted save file, such as one from the GarlicSaves website, has only the save: the PS5 takes a save back only inside its own copy of your saves, which a download gives. The download doesn’t change your edits.</p>
+      <p>To put it on your PS5, save-pilot-implemented needs one download from your PS5 first. A decrypted save file, such as one from the GarlicSaves website, has only the save: the PS5 takes a save back only inside its own copy of your saves, which a download gives. The download doesn’t change your edits.</p>
       <p>${S.state?.console ? 'Download from your PS5 below, or open an earlier download. Your file then replaces the same save there, or one you choose.' : 'Find your PS5 below. A recent download from it that wasn’t sent back opens by itself, and your file then replaces the same save there.'}</p></div>
       <button class="link" type="button" data-act="return-cancel">Cancel</button></div>${journey('pick', otherPlatform(returnFrom) ? returnFrom : 'ps5', true)}`;
 
@@ -3342,11 +3362,11 @@
     const kind = b.dataset.kind, id = b.dataset.id, isOpen = b.dataset.open === '1', name = b.dataset.label || '';
     const msg = kind === 'download'
       ? (isOpen
-        ? 'Delete this download from this computer? It is open right now, so Save Garage will close it. Its original backup and any recovered copies inside it will be permanently removed.'
+        ? 'Delete this download from this computer? It is open right now, so save-pilot-implemented will close it. Its original backup and any recovered copies inside it will be permanently removed.'
         : 'Delete this download from this computer? Its original backup and any recovered copies inside it will be permanently removed.')
       : kind === 'recovery'
         ? (isOpen
-          ? 'Delete this recovered copy from this computer? It is open right now, so Save Garage will close it. This cannot be undone.'
+          ? 'Delete this recovered copy from this computer? It is open right now, so save-pilot-implemented will close it. This cannot be undone.'
           : 'Delete this recovered copy from this computer? This cannot be undone.')
         : 'Delete this saved edit from this computer? This cannot be undone.';
     if (!confirm(T(msg) + (name ? '\n' + name : ''))) return;
@@ -3382,7 +3402,7 @@
   // where the downloads are kept on this computer, and its folder button (state.savesFolder, loopback only)
   const savesWhere = st => onThisComputer() && st?.savesFolder ? `<div class="saves-where"><p class="note"><span>Every download is kept in this folder, from every PS5, also after a restart:</span>
       <code dir="ltr" data-no-i18n>${esc(st.savesFolder)}</code>
-      <span>This is Save Garage’s own folder, not your browser’s Downloads folder, so a downloaded save does not appear in Downloads. Click Open the folder below to see it.</span>
+      <span>This is save-pilot-implemented’s own folder, not your browser’s Downloads folder, so a downloaded save does not appear in Downloads. Click Open the folder below to see it.</span>
       <span>Each download has its own folder there, named by its date and time, so the newest is usually at the bottom.</span></p><div class="row">${st.savesHere ? newestButton() : ''}${folderButton('')}</div></div>` : '';
   // the Connect and Download steps with no save open: the downloads already on this computer are safe and one click away
   // (1.57.0: after a restart, players saw an empty step and thought their saves were gone)
@@ -3396,7 +3416,7 @@
           <button class="btn small quiet" type="button" data-act="open-local-pick">${ic('pc')}Show my downloads</button></div></div>`;
   const savesSafe = st => onThisComputer() && st?.savesHere && !st.hasSession && !returnFile
     ? st.keptSend && !st.localEdit ? carryOn(st.keptSend) : `<div class="callout info saves-safe" role="note"><strong>Your downloads are safe on this computer.</strong>
-        <span>Save Garage keeps every download, from every PS5, even after a restart. You don’t need to find your PS5 to open one.</span>
+        <span>save-pilot-implemented keeps every download, from every PS5, even after a restart. You don’t need to find your PS5 to open one.</span>
         <div class="row"><button class="btn small" type="button" data-act="open-local-pick">${ic('pc')}Show my downloads</button>${folderButton('')}</div></div>` : '';
 
   // open a save of an earlier download, a save edited on this computer or a decrypted file, in place of what is open
@@ -3450,7 +3470,7 @@
   // the way back onto an Xbox, as it is for this page: on Windows (on the PC itself) the Xbox cloud transfer,
   // elsewhere only a pointer to it
   const XBOX_BACK_HERE = 'To send an edited save back to your Xbox, use the Xbox cloud transfer on this PC: on the Connect step, click Choose your console, then Xbox Series X|S.';
-  const XBOX_BACK_ELSEWHERE = 'Saves can go back onto an Xbox console only with the Xbox cloud transfer, which works only in Save Garage on Windows, on the PC itself. Xbox cloud storage refuses uploads from other apps.';
+  const XBOX_BACK_ELSEWHERE = 'Saves can go back onto an Xbox console only with the Xbox cloud transfer, which works only in save-pilot-implemented on Windows, on the PC itself. Xbox cloud storage refuses uploads from other apps.';
   const xboxBackHere = () => window.SGPlatformChoice?.isSupported() === true;
   const xboxBack = () => xboxBackHere()
     ? 'These files can’t go onto an Xbox console by themselves, because Xbox cloud storage refuses uploads from other apps. ' + XBOX_BACK_HERE
@@ -3647,7 +3667,7 @@
         <h3>Load the file myself</h3>
         <ol class="keys-manual-steps"><li>In your browser, open the GitHub page below and download gta6_save_tool.py.</li>
           <li>Choose Load the file myself, then choose gta6_save_tool.py.</li>
-          <li>The window to choose the file can open behind Save Garage. If nothing happens, look for it on the taskbar.</li></ol>
+          <li>The window to choose the file can open behind save-pilot-implemented. If nothing happens, look for it on the taskbar.</li></ol>
         ${keysLink()}
         <p class="note">Nothing in the file is run, and only the values are kept.</p>
         <div class="row">${keysPicker(off, attr, size)}</div></div>`;
@@ -3660,12 +3680,12 @@
           <button class="btn quiet small" type="button" data-act="keys-forget" ${busy || running() ? 'disabled' : ''}>Forget the key file</button></div>${err}`;
     }
     return `<div class="keys-body">
-        <p>Saves from an Xbox, VIctory or Whiplash are encrypted by the game. To open them, and to write saves for those platforms, Save Garage needs the values that unlock them. It doesn’t include them.</p>
-        <p>Save Garage reads them from gta6_save_tool.py, a file that alfizari publishes on GitHub, and checks them against a fingerprint it knows. Nothing in the file is run, and only the values are kept.</p>
+        <p>Saves from an Xbox, VIctory or Whiplash are encrypted by the game. To open them, and to write saves for those platforms, save-pilot-implemented needs the values that unlock them. It doesn’t include them.</p>
+        <p>save-pilot-implemented reads them from gta6_save_tool.py, a file that alfizari publishes on GitHub, and checks them against a fingerprint it knows. Nothing in the file is run, and only the values are kept.</p>
         ${keysLink()}
         <div class="row"><button class="btn primary small" type="button" data-act="keys-fetch" ${busy ? 'disabled' : ''}${busy === 'fetch' ? ' aria-busy="true"' : ''}>${ic(busy === 'fetch' ? 'spinner' : 'download')}${busy === 'fetch' ? 'Downloading…' : 'Download the key file'}</button>
           ${keysPicker(!!busy)}</div>
-        <p class="note">Download the key file gets that one file from GitHub, at the version Save Garage checks for. Nothing about you or your saves is sent, and nothing is downloaded until you click it.</p>
+        <p class="note">Download the key file gets that one file from GitHub, at the version save-pilot-implemented checks for. Nothing about you or your saves is sent, and nothing is downloaded until you click it.</p>
         ${err}</div>`;
   }
   // the key file to /api/xbox/keys: a file the player chose (Load the file myself), downloaded (fetch) or forgotten. The
@@ -3693,7 +3713,7 @@
     const xbox = from === 'xbox';
     const steps = [
       xbox && ['get', 'Download your Xbox cloud save', ['On the Xbox, play GTA VI, then go back to the Home screen so your save goes to the cloud.',
-        'Then download it on a computer with a read-only tool, such as the one below. You sign in on Microsoft’s own page, and Save Garage never sees your Microsoft account.'],
+        'Then download it on a computer with a read-only tool, such as the one below. You sign in on Microsoft’s own page, and save-pilot-implemented never sees your Microsoft account.'],
         `<a href="${XBOX_TOOL}" target="_blank" rel="noopener noreferrer" data-no-i18n>ardax12/xbox-cloud-save-downloader${ic('external', 1)}</a>`],
       ['open', 'Open the save here', [xbox ? 'Choose a folder, then the folder the tool made for GTA VI, and choose the save. Edit it if you like, and save your edits.'
         : 'Choose its file, folder or zip, and choose the save. Edit it if you like, and save your edits.']],
@@ -3706,7 +3726,7 @@
   // under the file picker: the way from an Xbox to a PS5, and the key file
   const platGuides = () => `<div class="plat-guides">
       <details class="plat-more" data-keep="pcportGuide" ${S.keep.pcportGuide ? 'open' : ''}><summary><span class="pm-text"><span>A save from a PC port of the Xbox build</span>${riskTag('platform')}</span></summary>
-        <div class="plat-more-body"><p>Save Garage can open a save from a PC port of the Xbox build. Point it at the port’s data folder for GTA VI, the one named 7952987A, or at the save file inside it, and edit it like an Xbox save.</p>
+        <div class="plat-more-body"><p>save-pilot-implemented can open a save from a PC port of the Xbox build. Point it at the port’s data folder for GTA VI, the one named 7952987A, or at the save file inside it, and edit it like an Xbox save.</p>
           <div class="callout">Keep a copy of your 7952987A folder before you put an edited save back. This is experimental and has not been tried on a real port yet.</div></div></details>
       <details class="plat-more" data-keep="xboxGuide" ${S.keep.xboxGuide ? 'open' : ''}><summary><span class="pm-text"><span>From an Xbox to a PS5</span>${riskTag('platform')}</span></summary>
         <div class="plat-more-body">${journey('get', 'xbox')}<p class="note">${xboxOneWay()}</p></div></details>
@@ -3859,7 +3879,7 @@
   // flow, vodkaexport-166). The summary names VODKA only when it is here, so the destination it adds is not a dead name.
   const downloadOut = () => `<details class="other-save plat-from-ps5" data-keep="platOut" ${S.keep.platOut ? 'open' : ''}><summary>${ic('chevron-down')}${vodkaHere() ? 'Export this save, for an Xbox, VIctory, Whiplash or VODKA' : 'Export this save, for an Xbox, VIctory or Whiplash'}</summary>
       <section class="panel local-file plat-panel" aria-labelledby="po-h"><div class="lf-head"><h2 class="h3" id="po-h">Export this save</h2>${riskTag('platform')}</div>
-        <p class="detail">Save Garage writes this save for another platform, as it is saved here. Your PS5 and this download stay as they are.</p>
+        <p class="detail">save-pilot-implemented writes this save for another platform, as it is saved here. Your PS5 and this download stay as they are.</p>
         <fieldset class="plat-dest"><legend>Where you’ll play it</legend><div class="plat-picks">${[...XBOX_FORMAT, ...vodkaDests()].map(d => destPick('download', d, platState('download').dest)).join('')}</div></fieldset>
         <div class="plat-out" data-plat-out="download">${destBody('download')}</div></section></details>`;
   // the select options are translated as they are drawn (the page's translation leaves options alone): drawn again
@@ -4024,7 +4044,7 @@
     return `<div class="file-pick enc-pick"><span class="porthole" aria-hidden="true">${ic('lock')}</span>
         <div class="fp-text"><strong>Jailbroken PS5 or no Data Transfer? Open an encrypted save</strong>
           <p>${riskTag('experimental')}</p>
-          <p class="note">For a PS5 that can’t pair or use Data Transfer. Save Garage decrypts the save with your GarlicSaves sign-in, and encrypts it again for the same PS5 user when you’re done.</p>
+          <p class="note">For a PS5 that can’t pair or use Data Transfer. save-pilot-implemented decrypts the save with your GarlicSaves sign-in, and encrypts it again for the same PS5 user when you’re done.</p>
           <ol class="how plat-steps enc-steps">
             <li><strong>With FTP, copy the save off the PS5. It is in this folder:</strong><span class="path" data-no-i18n>/user/home/&lt;user&gt;/savedata_prospero/&lt;TITLE&gt;/</span></li>
             <li><strong>Choose it here, then edit it.</strong></li>
@@ -4155,7 +4175,7 @@
       ${into && olderFile(into) ? `<div class="callout warn" data-older-file><strong>Your file looks older than the save it replaces.</strong> What you did in the game in between will be gone.
         <div><span>Time played in your file:</span> <strong>${playedText(olderFile(into).file)}</strong></div><div><span>Time played in this save:</span> <strong>${playedText(olderFile(into).save)}</strong></div></div>` : ''}
       ${cross ? '<div class="callout">This moves progress between the Autosave and a manual save. Continue in the game loads the Autosave.</div>' : ''}
-      ${into && pendingDec(into) ? `<div class="callout info return-dec"><span>Save Garage decrypts the PS5’s copy of this save first: your file goes inside it, so the PS5 takes it back. Your file and its edits stay as they are.</span>${returnAwait === into.file ? ' <span>Your file goes in as soon as this save is decrypted.</span>' : ''}</div>` : ''}
+      ${into && pendingDec(into) ? `<div class="callout info return-dec"><span>save-pilot-implemented decrypts the PS5’s copy of this save first: your file goes inside it, so the PS5 takes it back. Your file and its edits stay as they are.</span>${returnAwait === into.file ? ' <span>Your file goes in as soon as this save is decrypted.</span>' : ''}</div>` : ''}
       <div class="row"><button class="btn${first ? ' primary' : ''}" data-act="attach-local"${offer ? ` data-file="${esc(offer.file)}"` : ''} ${!into || running() || returnAwait === into?.file ? 'disabled' : ''}>${ic('send', 1)}Use your file in this save</button>
         <button class="btn quiet" data-act="return-cancel">Cancel</button></div>
       ${jobBox('recover')}</section>`;
@@ -4212,7 +4232,7 @@
         ${f.saves.length ? `<div class="fields">${f.saves.map(sv => vodkaRow(f, sv, off)).join('')}</div>`
           : '<p class="note">No story saves in this folder yet. Play VODKA and save once, then look again.</p>'}
         ${f.legacy?.length ? '<p class="note">Some saves are in VODKA’s older layout. Start VODKA once, so it updates them, then look again.</p>' : ''}</div>`).join('')
-      : '<div class="callout">Save Garage didn’t find VODKA’s saves on this PC. Choose VODKA’s save folder below.</div>';
+      : '<div class="callout">save-pilot-implemented didn’t find VODKA’s saves on this PC. Choose VODKA’s save folder below.</div>';
     const where = VODKA_WHERE[vodka.system] || '';
     const pick = `<details class="other-save" data-keep="vodkaFolder" ${!folders.length || S.keep.vodkaFolder ? 'open' : ''}><summary>${ic('chevron-down')}Choose VODKA’s save folder</summary>
         <form data-form="vodka-folder" class="vodka-pick"><label class="note" for="vodka-path">Paste the path of VODKA’s data folder, the one that holds 7952987A.</label>
@@ -4222,13 +4242,13 @@
         ${vodka.chosen ? '<button class="link" type="button" data-act="vodka-forget">Forget the folder I chose</button>' : ''}</details>`;
     return `${run}<ol class="how plat-steps"><li><strong>Open a save below. Edit it, then save your edits.</strong></li>
         <li><strong>Close VODKA. Then, under Where you’ll play it, choose VODKA and click Put it in VODKA’s saves.</strong></li>
-        <li><strong>Start VODKA and load the save. Save Garage keeps a copy of the save it replaces.</strong></li></ol>
+        <li><strong>Start VODKA and load the save. save-pilot-implemented keeps a copy of the save it replaces.</strong></li></ol>
       <p class="note">A save from your PS5 or an Xbox goes into VODKA the same way: open it here, then choose VODKA under Where you’ll play it.</p>
       ${keys}${list}<div class="row"><button class="btn small quiet" type="button" data-act="vodka-refresh" ${off}>${ic('search')}Look again</button></div>
       ${vodkaErr ? problemCard(vodkaErr, {level: 3, ctx: {errText: platErr, perm: false}}) : ''}${pick}`;
   }
   const vodkaPanel = () => `<section class="panel local-file vodka-panel" aria-labelledby="vk-h"><div class="lf-head"><h2 class="h3" id="vk-h">VODKA on this PC</h2>${riskTag('vodka')}</div>
-      <p class="detail">VODKA runs the Xbox Series version of GTA VI on a PC. Save Garage opens its saves and edits them like Xbox saves.</p>
+      <p class="detail">VODKA runs the Xbox Series version of GTA VI on a PC. save-pilot-implemented opens its saves and edits them like Xbox saves.</p>
       <div data-vodka>${vodkaBody()}</div></section>`;
   const vodkaFold = () => vodkaHere() ? `<details class="other-save" data-keep="vodka" ${S.keep.vodka ? 'open' : ''}><summary>${ic('chevron-down')}VODKA on this PC</summary>${vodkaPanel()}</details>` : '';
   // on Choose your console (Windows), under the two consoles and Open a save file from this computer
@@ -4249,15 +4269,15 @@
     vodkaLoad();
     if (!vodka) return '<p class="loading" role="status">Looking for VODKA’s saves…</p>';
     const f = vodkaFolderFor(), P = o.P;
-    if (!f) return '<div class="callout">Save Garage didn’t find VODKA’s saves on this PC. On the Connect step, open VODKA on this PC and choose VODKA’s save folder.</div>';
+    if (!f) return '<div class="callout">save-pilot-implemented didn’t find VODKA’s saves on this PC. On the Connect step, open VODKA on this PC and choose VODKA’s save folder.</div>';
     const has = f.saves.some(x => x.slot === o.slot), ready = keysReady() && !vodka.running;
     const r = P.result && P.result.target === 'vodka' && P.result.slot === o.slot ? P.result : null;
     const done = r ? `<div class="callout info plat-done" role="status" tabindex="-1"><div><strong>The save is in VODKA’s saves.</strong> <span data-no-i18n>${esc(r.slot)} · v${esc(r.version)}</span></div>
         ${r.backup ? `<div><span>A copy of the save it replaced:</span> <span class="fn" data-no-i18n>${esc(r.backup)}</span></div>` : ''}<div>Start VODKA and load the save.</div></div>` : '';
-    return `<p class="detail">Save Garage puts this save into VODKA’s saves, in the slot you choose, as a new version. VODKA reads the newest version.</p>
+    return `<p class="detail">save-pilot-implemented puts this save into VODKA’s saves, in the slot you choose, as a new version. VODKA reads the newest version.</p>
       <p class="detail"><span>VODKA’s save folder:</span> <span class="fn" data-no-i18n>${esc(f.path)}</span></p>
       ${vodka.running ? `<div class="callout warn" role="status"><strong>VODKA is running.</strong> Close VODKA, then click Look again.</div><div class="row"><button class="btn small quiet" type="button" data-act="vodka-refresh">${ic('search')}Look again</button></div>` : ''}
-      ${o.slotPick}<p class="note">${has ? 'This replaces the save in that slot. Save Garage keeps a copy of it in its own data folder first.' : 'That slot is empty in VODKA, so the save goes in as a new save.'}</p>
+      ${o.slotPick}<p class="note">${has ? 'This replaces the save in that slot. save-pilot-implemented keeps a copy of it in its own data folder first.' : 'That slot is empty in VODKA, so the save goes in as a new save.'}</p>
       <ol class="how plat-steps"><li><strong>Close VODKA, then click Put it in VODKA’s saves.</strong></li>
         <li><strong>Start VODKA and load the save. An edited save is dated now, so it is the newest save the game lists.</strong></li></ol>
       ${o.unsaved}${o.keys}<div class="row"><button class="btn primary" type="button" data-act="vodka-write" data-where="${where}" ${o.off || !ready ? 'disabled' : ''}${o.busy ? ' aria-busy="true"' : ''}>${ic(P.busy === 'vodka' ? 'spinner' : 'pc')}${P.busy === 'vodka' ? 'Writing the save…' : 'Put it in VODKA’s saves'}</button></div>${o.err}${done}`;
@@ -4337,7 +4357,7 @@
   // PS5's and Open a save file's, as before, and one line says why there is no Xbox. A choice of Xbox kept in this
   // browser (SGPlatformChoice.wantedXbox) is not used there: the same line says so, in a callout
   // 1.70.0 (h3nny0445, brascoo94, sammyc0301 and others: "it only shows find my PS5"): the line opens with their question
-  const XBOX_NEEDS_WIN = 'Xbox saves need Save Garage on Windows (it uses the Xbox app).';
+  const XBOX_NEEDS_WIN = 'Xbox saves need save-pilot-implemented on Windows (it uses the Xbox app).';
   function xboxWinNote() {
     if (!(IS_MAC || IS_LINUX) || window.SGPlatformChoice?.isSupported?.() === true) return '';
     return window.SGPlatformChoice?.wantedXbox?.()
@@ -4354,7 +4374,7 @@
     const list = S.consoles, found = !!list?.length;
     return `
       <section class="title-card st3-head">${stepChip('connect', S.state)}<h1>Find your PS5</h1>
-        <p>Save Garage talks to your PS5 over your home network, so it finds it first.</p>${gotSave()}</section>
+        <p>save-pilot-implemented talks to your PS5 over your home network, so it finds it first.</p>${gotSave()}</section>
       <div class="stack st3-body">
         ${xboxWinNote()}
         ${returnFile ? returnNote() : ''}
@@ -4461,8 +4481,8 @@
   function backupToggle(st) {
     const b = st.backupService;
     if (!b?.available) return '';
-    return `<div class="opt"><label class="toggle small"><input type="checkbox" role="switch" data-act="backup-service" aria-describedby="backup-service-help" ${b.on ? 'checked' : ''}><span class="track" aria-hidden="true"></span> Use Save Garage’s backup service if GarlicSaves is down or slow</label>
-        <p class="note" id="backup-service-help">When GarlicSaves can’t decrypt, encrypt or re-sign a save, or is slow to start it, Save Garage’s own service at savegarage.dev does it too, and the first good result is used. The save and its PSN account ID go there over HTTPS, are processed in memory and aren’t stored. When GarlicSaves’ key service can’t be reached or is slow, it also gives the transfer keys for pairing, downloading and sending back, which sends no save.</p></div>`;
+    return `<div class="opt"><label class="toggle small"><input type="checkbox" role="switch" data-act="backup-service" aria-describedby="backup-service-help" ${b.on ? 'checked' : ''}><span class="track" aria-hidden="true"></span> Use save-pilot-implemented’s backup service if GarlicSaves is down or slow</label>
+        <p class="note" id="backup-service-help">When GarlicSaves can’t decrypt, encrypt or re-sign a save, or is slow to start it, save-pilot-implemented’s own service at savegarage.dev does it too, and the first good result is used. The save and its PSN account ID go there over HTTPS, are processed in memory and aren’t stored. When GarlicSaves’ key service can’t be reached or is slow, it also gives the transfer keys for pairing, downloading and sending back, which sends no save.</p></div>`;
   }
 
   // GitHub #253, waiting in GarlicSaves' queue (state.queueWait): on by default, no limit (nolimit-161; 30 minutes before
@@ -4474,7 +4494,7 @@
     if (!q) return '';
     const caps = QUEUE_CAPS.some(([m]) => m === q.minutes) || !q.on ? QUEUE_CAPS : [...QUEUE_CAPS, [q.minutes, `${q.minutes} minutes`]];
     return `<div class="opt queue-wait-opt"><label class="toggle small"><input type="checkbox" role="switch" data-act="queue-wait" aria-describedby="queue-wait-help" ${q.on ? 'checked' : ''}><span class="track" aria-hidden="true"></span> Wait in the GarlicSaves queue when it is busy</label>
-        <p class="note" id="queue-wait-help">When GarlicSaves is overloaded, Save Garage keeps your place in its queue and carries on by itself, instead of stopping after a few seconds. Leave the page open while it waits. Cancel stops it at any time.</p>
+        <p class="note" id="queue-wait-help">When GarlicSaves is overloaded, save-pilot-implemented keeps your place in its queue and carries on by itself, instead of stopping after a few seconds. Leave the page open while it waits. Cancel stops it at any time.</p>
         ${q.on ? `<fieldset class="plat-how queue-cap"><legend>Stop waiting after</legend>
           ${caps.map(([m, label]) => `<label class="opt-row"><input type="radio" name="queue-cap" data-act="queue-cap" value="${m == null ? 'none' : m}" ${m === q.minutes ? 'checked' : ''}><span class="opt-text"><span>${esc(label)}</span></span></label>`).join('')}
         </fieldset>` : ''}</div>`;
@@ -4495,9 +4515,9 @@
   function lineToggle(st) {
     const l = st.saveLine;
     if (!l?.available) return '';
-    return `<div class="opt"><label class="toggle small"><input type="checkbox" role="switch" data-act="save-line" aria-describedby="save-line-help" ${l.on ? 'checked' : ''} ${l.forced ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> Wait in the Save Garage line when GarlicSaves is busy</label>${riskTag('experimental')}
-        <p class="note" id="save-line-help">While GarlicSaves is fine there is no wait at all. When it is overloaded or coming back from an outage, Save Garage players take turns instead of all asking at once, so it doesn’t get swamped and everyone gets through sooner. Only a ticket goes to savegarage.dev: no save, no key request, no account and no sign-in. If the line can’t be reached, Save Garage goes to GarlicSaves directly, as before.</p>
-        <p class="note">Players on older versions of Save Garage don’t wait in the line, so it works better the more players update.</p>
+    return `<div class="opt"><label class="toggle small"><input type="checkbox" role="switch" data-act="save-line" aria-describedby="save-line-help" ${l.on ? 'checked' : ''} ${l.forced ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> Wait in the save-pilot-implemented line when GarlicSaves is busy</label>${riskTag('experimental')}
+        <p class="note" id="save-line-help">While GarlicSaves is fine there is no wait at all. When it is overloaded or coming back from an outage, save-pilot-implemented players take turns instead of all asking at once, so it doesn’t get swamped and everyone gets through sooner. Only a ticket goes to savegarage.dev: no save, no key request, no account and no sign-in. If the line can’t be reached, save-pilot-implemented goes to GarlicSaves directly, as before.</p>
+        <p class="note">Players on older versions of save-pilot-implemented don’t wait in the line, so it works better the more players update.</p>
         ${l.needsQueueWait ? '<p class="note">This works together with waiting in the GarlicSaves queue, so that needs to be on too.</p>' : ''}</div>`;
   }
 
@@ -4507,11 +4527,11 @@
   function poolToggle(st) {
     const p = st.pool;
     if (!p?.available) return '';
-    return `<div class="opt"><p class="note pool-about">The Save Garage pool is a group of jailbroken PS5s that community volunteers run. A console in it does the same work GarlicSaves’ consoles do. It only ever helps when GarlicSaves is down or slow, and you can turn it off here at any time.</p>
-        <label class="toggle small"><input type="checkbox" role="switch" data-act="pool-keys" aria-describedby="pool-keys-help" ${p.keys ? 'checked' : ''}><span class="track" aria-hidden="true"></span> Use the Save Garage pool for transfer keys</label>
+    return `<div class="opt"><p class="note pool-about">The save-pilot-implemented pool is a group of jailbroken PS5s that community volunteers run. A console in it does the same work GarlicSaves’ consoles do. It only ever helps when GarlicSaves is down or slow, and you can turn it off here at any time.</p>
+        <label class="toggle small"><input type="checkbox" role="switch" data-act="pool-keys" aria-describedby="pool-keys-help" ${p.keys ? 'checked' : ''}><span class="track" aria-hidden="true"></span> Use the save-pilot-implemented pool for transfer keys</label>
         <p class="help" id="pool-keys-help">Only the 32-byte pairing handshake goes to a community console. No save, no PlayStation account ID and no sign-in are sent. This helps pairing, downloading and sending back when GarlicSaves’ key service is busy.</p>
-        <label class="toggle small"><input type="checkbox" role="switch" data-act="pool-crypt" aria-describedby="pool-crypt-help" ${p.crypt ? 'checked' : ''}><span class="track" aria-hidden="true"></span> Use the Save Garage pool to unlock and lock saves</label>
-        <p class="help" id="pool-crypt-help">Your encrypted save and its PlayStation account ID are decrypted and encrypted on a community volunteer’s jailbroken PS5, which you don’t control. They are held in that console’s memory only for the job, and are not stored or logged. This is a different thing from Save Garage’s own backup service above. Leave this off if you would rather your save never pass through a stranger’s console.</p></div>`;
+        <label class="toggle small"><input type="checkbox" role="switch" data-act="pool-crypt" aria-describedby="pool-crypt-help" ${p.crypt ? 'checked' : ''}><span class="track" aria-hidden="true"></span> Use the save-pilot-implemented pool to unlock and lock saves</label>
+        <p class="help" id="pool-crypt-help">Your encrypted save and its PlayStation account ID are decrypted and encrypted on a community volunteer’s jailbroken PS5, which you don’t control. They are held in that console’s memory only for the job, and are not stored or logged. This is a different thing from save-pilot-implemented’s own backup service above. Leave this off if you would rather your save never pass through a stranger’s console.</p></div>`;
   }
 
   // an experimental part of a tab, folded like More guns: open while something in it is picked, or when it was left open
@@ -4543,7 +4563,7 @@
     empty: 'Type your PS5’s IP address. The PS5 shows it in Settings, Network, Connection Status.',
     url: 'Type the address only, without http:// or a slash.',
     invalid: 'That isn’t an IP address or a computer name. Type the address only, without a port.',
-    not_lan: 'That address isn’t on a home network. The helper isn’t encrypted, so Save Garage only uses it on your home network.',
+    not_lan: 'That address isn’t on a home network. The helper isn’t encrypted, so save-pilot-implemented only uses it on your home network.',
     keyPort: 'The key port must be a whole number from 1 to 65535.',
     jobPort: 'The job port must be a whole number from 1 to 65535.'};
   const ownKey = st => { const o = st.ownPs5 || {}, t = S.ownTest || {};
@@ -4562,7 +4582,7 @@
     return String(v.host ?? '').trim() !== String(o.host ?? '') || String(v.keyPort).trim() !== String(o.keyPort)
       || String(v.jobPort).trim() !== String(o.jobPort) || (v.use === 'busy' ? 'busy' : 'first') !== o.use;
   }
-  const ownNote = st => ownDirty(st) ? '<p class="own-unsaved" role="status">Not saved yet. Save Garage keeps using the setting shown above until you press Save.</p>'
+  const ownNote = st => ownDirty(st) ? '<p class="own-unsaved" role="status">Not saved yet. save-pilot-implemented keeps using the setting shown above until you press Save.</p>'
     : S.own?.saved && st.ownPs5?.on ? '<p class="own-saved" role="status">Saved. It is used from now on, no restart needed.</p>' : '';
   // a field of the form changed: "Saved." goes and the note is set in place, so the field being typed in keeps focus
   function ownEdited() {
@@ -4583,8 +4603,8 @@
     const err = v.err ? `<p class="own-err" role="alert">${esc(OWN_FORM_ERR[v.err] || ERR[v.err] || ERR.internal || v.err)}</p>` : '';
     // what is in use: always the saved setting (state.ownPs5), never the form's picks; without the key file the PS5
     // only gives the transfer keys, said right under When to use it (1.62.0, GitHub #435), above when there is no form
-    const keysOnly = o.on && !o.crypto ? '<p class="note own-keys-only">This copy of Save Garage uses your PS5 for the transfer keys only, so decrypting and encrypting saves stay with GarlicSaves. With an official Save Garage download and the key file (Other platforms), your PS5 does those too.</p>' : '';
-    const state = o.on ? `<p class="own-state">${ic('check-circle')}<span>${o.use === 'first' ? 'In use: Save Garage asks your PS5 first, and GarlicSaves steps in when it fails.' : 'In use: your PS5 steps in when GarlicSaves is busy, slow or down.'}</span></p>
+    const keysOnly = o.on && !o.crypto ? '<p class="note own-keys-only">This copy of save-pilot-implemented uses your PS5 for the transfer keys only, so decrypting and encrypting saves stay with GarlicSaves. With an official save-pilot-implemented download and the key file (Other platforms), your PS5 does those too.</p>' : '';
+    const state = o.on ? `<p class="own-state">${ic('check-circle')}<span>${o.use === 'first' ? 'In use: save-pilot-implemented asks your PS5 first, and GarlicSaves steps in when it fails.' : 'In use: your PS5 steps in when GarlicSaves is busy, slow or down.'}</span></p>
       ${on ? '' : keysOnly}` : '';
     const form = !on ? '' : `<div class="own-form">
         <div class="own-fields">
@@ -4642,7 +4662,7 @@
         ${g.username ? `<p class="gs-account">GarlicSaves account: <strong data-no-i18n>${esc(g.username)}</strong>${g.priority === true ? ' <span class="chip gs-priority">Priority</span>' : ''}</p>` : ''}
         ${gsPrioLine(g)}
         ${g.accountCheck || gsPrioFrom(g) || g.configNote ? `<details class="sh-details gs-check"><summary>Show details</summary>${gsPrioFrom(g) ? `<p class="detail">${esc(gsPrioFrom(g))}</p>` : ''}${g.accountCheck ? `<pre data-no-i18n>${esc(g.accountCheck)}</pre>` : ''}${g.configNote ? `<pre data-no-i18n>${esc(g.configNote)}</pre>` : ''}</details>` : ''}
-        <p>Save Garage needs your sign-in to pair, download, save edits and send saves back.</p></section>
+        <p>save-pilot-implemented needs your sign-in to pair, download, save edits and send saves back.</p></section>
       <div class="stack st3-body">
         ${g.refused ? `<div class="pb-host" data-pb-key="signin-refused">${problemCard('key_disabled', {ctx: {kind: 'signin'}, noFix: true})}</div>` : `<p class="st3-done">${ic('check-circle')}<span>You’re signed in. Nothing more to do here.</span></p>`}
         ${err}
@@ -4664,7 +4684,7 @@
         </div>` : '';
     return `
       <section class="title-card st3-head">${chip}<h1>Sign in to GarlicSaves</h1>
-        <p>Save Garage opens and locks your saves through GarlicSaves, which needs your own account. You do this once on this computer.</p>
+        <p>save-pilot-implemented opens and locks your saves through GarlicSaves, which needs your own account. You do this once on this computer.</p>
         ${stepGuide('signin')}</section>
       <div class="stack st3-body">
         ${S.signinFor && !busy && !st.ownPs5?.alone ? `<div class="callout">${esc(ERR.not_signed_in)}</div>` : ''}
@@ -4678,28 +4698,28 @@
           <div class="bar"><span></span></div>
           <div class="row"><button class="link" data-act="signin-cancel">Cancel</button></div></div>` : `
         <div class="st3-steps"><ol class="how">
-          <li><strong>Click Sign in to GarlicSaves below.</strong><span class="path">Save Garage asks GarlicSaves for a code.</span></li>
+          <li><strong>Click Sign in to GarlicSaves below.</strong><span class="path">save-pilot-implemented asks GarlicSaves for a code.</span></li>
           <li><strong>Open the GarlicSaves page, sign in and enter the code.</strong><span class="path">You can open it on this computer or on your phone.</span></li>
-          <li><strong>Come back here.</strong><span class="path">Save Garage carries on by itself once you have approved the sign-in.</span></li>
+          <li><strong>Come back here.</strong><span class="path">save-pilot-implemented carries on by itself once you have approved the sign-in.</span></li>
         </ol></div>
-        <p class="note">Have a Priority key? You don’t enter it in Save Garage. Priority is on your GarlicSaves account, so signing in with that account is all it takes.</p>
+        <p class="note">Have a Priority key? You don’t enter it in save-pilot-implemented. Priority is on your GarlicSaves account, so signing in with that account is all it takes.</p>
         ${st3Trap('Keep this page open while you sign in.')}
         <div class="row st3-go"><button class="btn primary" data-act="signin" ${s.retryIn ? 'disabled' : ''}>${ic('sign-in', 1)}Sign in to GarlicSaves</button></div>
         ${s.retryIn ? '<p class="note" data-signin-retry></p>' : ''}`}
         ${jobBox('signin')}
         ${busy ? '' : ownFold(st)}
         <details class="other-save adv st3-fold" data-keep="signinKey" ${S.keep.signinKey ? 'open' : ''}><summary>${ic('chevron-down')}Where your sign-in is kept</summary>
-          <div class="adv-body"><p class="note">GarlicSaves gives Save Garage on this computer a key of its own. Save Garage keeps it in its data folder, readable only by you, and sends it only to GarlicSaves. It never appears on this page.</p></div></details>
+          <div class="adv-body"><p class="note">GarlicSaves gives save-pilot-implemented on this computer a key of its own. save-pilot-implemented keeps it in its data folder, readable only by you, and sends it only to GarlicSaves. It never appears on this page.</p></div></details>
       </div>`;
   }
 
   // 1.59.0: under Sign out of GarlicSaves: what it does, a sign-out waiting for a task, and where Priority comes from.
   // Only for people who already have Priority: nothing here offers or links to it (the owner's rule).
   const signoutNotes = g => [
-    S.signoutAfter ? `<div class="callout signout-after" role="status"><span>Save Garage signs out of GarlicSaves as soon as the task is done.</span>
+    S.signoutAfter ? `<div class="callout signout-after" role="status"><span>save-pilot-implemented signs out of GarlicSaves as soon as the task is done.</span>
       <button type="button" class="btn small" data-act="signout-keep">Stay signed in</button></div>` : '',
-    g.here === false ? '<p class="note">You can sign out on the computer Save Garage runs on.</p>' : '',
-    '<p class="note">Signing out forgets the key on this computer, so you can sign in with another GarlicSaves account. GarlicSaves gives apps no way to cancel a key, so Save Garage only forgets it.</p>',
+    g.here === false ? '<p class="note">You can sign out on the computer save-pilot-implemented runs on.</p>' : '',
+    '<p class="note">Signing out forgets the key on this computer, so you can sign in with another GarlicSaves account. GarlicSaves gives apps no way to cancel a key, so save-pilot-implemented only forgets it.</p>',
     // 1.70.0 (lgz0831 on Discord, one computer: "Too many installations were used in the last 24 hours"): every sign-in is a
     // new installation to GarlicSaves, which takes four of them in 24 hours (garlicsaves.com/api/docs)
     '<p class="note">GarlicSaves counts every new sign-in and takes only four in 24 hours. After that you have to wait, so sign out only to change the account.</p>',
@@ -4726,7 +4746,7 @@
     const ready = ['The PS5 is on and shows its home screen.', 'The PS5 and this computer are on the same home network.'];
     if (IS_WIN) ready.push('Windows calls this network Private, not Public.',
       `Network discovery and File and printer sharing are on for this network.<span class="path">${esc(WIN_SHARING_HOW)}</span>`);
-    if (IS_MAC) ready.push('The Mac’s firewall lets Save Garage in, and Local Network is on for it.');
+    if (IS_MAC) ready.push('The Mac’s firewall lets save-pilot-implemented in, and Local Network is on for it.');
     return `
       <section class="title-card st3-head">${stepChip('pair', st)}<h1>Pair your PS5</h1>
         <p>${keep ? 'You only do this once for each PS5.' : 'Pairing is kept for this session only.'} Pairing lets your PS5 and this computer swap saves.</p>
@@ -4741,7 +4761,7 @@
         <div class="st3-steps"><ol class="how">
           <li><strong>Click Start pairing below.</strong></li>
           <li><strong>On the PS5, open Data Transfer.</strong>${st3Screen(st3Menu(PS5_MENU_TRANSFER))}</li>
-          <li><strong>Pick “Save Garage Pairing” from the list.</strong>${st3Screen(st3Pick('Save Garage Pairing'))}
+          <li><strong>Pick “save-pilot-implemented Pairing” from the list.</strong>${st3Screen(st3Pick('save-pilot-implemented Pairing'))}
             ${st3Trap(LISTED_TWICE)}
             ${st3Trap('The PS5 then says it can’t transfer data. That’s expected: the pairing has already happened.', 'tested')}</li>
         </ol></div>
@@ -4750,13 +4770,13 @@
           ${st.paired ? `<button class="btn quiet" data-act="pair-forget" ${running() ? 'disabled' : ''}>Forget pairing</button>` : ''}
         </div>
         ${running() ? '' : st3Time(JOB_TIME.pair)}
-        ${st3Trap(`<span>Save Garage Pairing isn’t in the list?</span> ${helpLink('connect', 'not-listed', 'Check the firewall and network')}`)}
+        ${st3Trap(`<span>save-pilot-implemented Pairing isn’t in the list?</span> ${helpLink('connect', 'not-listed', 'Check the firewall and network')}`)}
         ${st3Trap(`<span>The PS5 says it can’t transfer data, and this step doesn’t show Paired?</span> ${helpLink('connect', 'ce-112069', 'What to check')}`)}
-        ${IS_MAC ? st3Trap(`<span>On a Mac, the PS5 doesn’t find Save Garage?</span> ${helpLink('connect', 'mac', 'The Mac’s firewall and Local Network')}`) : ''}
+        ${IS_MAC ? st3Trap(`<span>On a Mac, the PS5 doesn’t find save-pilot-implemented?</span> ${helpLink('connect', 'mac', 'The Mac’s firewall and Local Network')}`) : ''}
         <div data-fw-check></div>
         ${jobBox('pair')}
         ${advanced('pairAdvanced', !keep || !!st.reachOut?.on, `${reachSwitch(st, 'reach-pair-help')}<div class="opt"><label class="toggle small"><input type="checkbox" role="switch" data-pair-remember aria-describedby="pair-remember-help" ${keep ? 'checked' : ''} ${running() ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> Remember pairing across restarts</label>
-          <p class="help" id="pair-remember-help">When off, pairing is kept only until Save Garage closes.</p></div>`)}
+          <p class="help" id="pair-remember-help">When off, pairing is kept only until save-pilot-implemented closes.</p></div>`)}
       </div>`;
   }
 
@@ -4783,24 +4803,24 @@
   // (winfirewall.allow's reason), as [Why, steps]. The card then shows how to add them by hand (fwManualHTML).
   const FW_MANUAL = 'Add the rules by hand, as shown below.';
   const FW_FAIL = {
-    path: ['Save Garage’s folder path has a character a Windows Firewall rule can’t hold.',
-      ['Move the Save Garage folder to a simple path, such as a folder called SaveGarage in your user folder.', 'Start Save Garage from there and choose the button again.']],
+    path: ['save-pilot-implemented’s folder path has a character a Windows Firewall rule can’t hold.',
+      ['Move the save-pilot-implemented folder to a simple path, such as a folder called SaveGarage in your user folder.', 'Start save-pilot-implemented from there and choose the button again.']],
     powershell: ['Windows PowerShell couldn’t be started on this computer. It may be missing, or blocked by an administrator.', [FW_MANUAL]],
     timeout: ['Windows’ permission prompt was left open, so nothing was changed.',
-      [['Choose Allow Save Garage through Windows Firewall again.', 'The prompt can open behind other windows. Look for a flashing shield on the taskbar.'], 'When Windows asks, choose Yes.']],
-    elevation: ['Windows didn’t let Save Garage ask for administrator rights. This happens on an account that can’t become an administrator, or when an administrator turned it off.',
+      [['Choose Allow save-pilot-implemented through Windows Firewall again.', 'The prompt can open behind other windows. Look for a flashing shield on the taskbar.'], 'When Windows asks, choose Yes.']],
+    elevation: ['Windows didn’t let save-pilot-implemented ask for administrator rights. This happens on an account that can’t become an administrator, or when an administrator turned it off.',
       ['Sign in to Windows with an administrator account, or ask the computer’s administrator.', FW_MANUAL]],
     policy: ['An administrator’s policy on this computer (group policy, Intune or Microsoft Defender for Business) says only its own firewall rules count, so rules added here do nothing.',
-      ['Ask the administrator or your IT department to allow TCP ports 1004 and 1005 and UDP port 1006 from your home network for Save Garage.', 'Or pair and send back from another computer.']],
+      ['Ask the administrator or your IT department to allow TCP ports 1004 and 1005 and UDP port 1006 from your home network for save-pilot-implemented.', 'Or pair and send back from another computer.']],
     service: ['The Windows Defender Firewall service isn’t running, so Windows can’t add rules.',
       ['Press Windows+R, type services.msc and press Enter.', 'Open Windows Defender Firewall. Set Startup type to Automatic and click Start.', 'Come back and choose Check again.']],
     refused: ['Windows started adding the rules, but refused them.', [FW_MANUAL]],
     third_party: ['Another firewall on this computer is in charge, so Windows Firewall didn’t take the rules.',
-      ['Allow Save Garage in that firewall’s settings, as shown below.', 'Or uninstall it, if you don’t use it.']],
+      ['Allow save-pilot-implemented in that firewall’s settings, as shown below.', 'Or uninstall it, if you don’t use it.']],
     blocked: ['The rules were added, but a block rule still wins over them.', ['Turn off the block rule shown above.', 'Come back and choose Check again.']],
     unchecked: ['Windows didn’t say whether the rules are there.', ['Choose Check again.', 'If they are still missing, ' + FW_MANUAL.toLowerCase()]],
     // 1.57.0: the Save Garage rules Windows lists name another program path (a moved or older copy)
-    program: ['Windows has Save Garage rules, but they are for another copy of Save Garage, in another folder. A rule only lets in the program it names.',
+    program: ['Windows has save-pilot-implemented rules, but they are for another copy of save-pilot-implemented, in another folder. A rule only lets in the program it names.',
       [FW_MANUAL, 'You can delete the old rules in wf.msc, under Inbound Rules.']],
     missing: ['Windows said yes, but the rules still aren’t there.', [FW_MANUAL]]};
   // 1.61.0 (quebz, a PC whose networks were Public): on a Public network the failed card says that rules for private
@@ -4808,15 +4828,15 @@
   // the missing rules for private and Public networks at once (one UAC prompt), for the reasons another try can mend
   const FW_PUBLIC_RETRY = ['missing', 'program', 'unchecked'];
   const FW_PUBLIC_WHY = 'This computer’s network is also set to Public. Rules for private networks don’t apply to it, so they can’t let the PS5 in on this network.';
-  const FW_PUBLIC_STEP = ['Turn on Also allow Save Garage on Public networks, then choose Add the rules again.', 'Or set the network to Private, as the next card shows. That is the better fix.'];
+  const FW_PUBLIC_STEP = ['Turn on Also allow save-pilot-implemented on Public networks, then choose Add the rules again.', 'Or set the network to Private, as the next card shows. That is the better fix.'];
   // 1.57.0: what the check looked for (this program, the three ports, private networks), and the Save Garage rules that
   // name another program path, so a card that stays says what Windows has
   function fwCheckedHTML(f) {
     const other = f?.elsewhere || [];
-    return (f?.program ? `<p class="pb-where"><span>${f.askedPublic ? 'Save Garage looked for inbound rules that allow TCP ports 1004 and 1005 and UDP port 1006 on private and Public networks for this program:'
-        : 'Save Garage looked for inbound rules that allow TCP ports 1004 and 1005 and UDP port 1006 on private networks for this program:'}</span>
+    return (f?.program ? `<p class="pb-where"><span>${f.askedPublic ? 'save-pilot-implemented looked for inbound rules that allow TCP ports 1004 and 1005 and UDP port 1006 on private and Public networks for this program:'
+        : 'save-pilot-implemented looked for inbound rules that allow TCP ports 1004 and 1005 and UDP port 1006 on private networks for this program:'}</span>
         <code class="path" data-no-i18n dir="ltr">${esc(f.program)}</code></p>` : '')
-      + (other.length ? `<p class="pb-where"><span>${other.length === 1 ? 'Windows has a Save Garage or Python rule for another program path, which doesn’t count:' : 'Windows has Save Garage or Python rules for other program paths, which don’t count:'}</span>
+      + (other.length ? `<p class="pb-where"><span>${other.length === 1 ? 'Windows has a save-pilot-implemented or Python rule for another program path, which doesn’t count:' : 'Windows has save-pilot-implemented or Python rules for other program paths, which don’t count:'}</span>
         ${other.slice(0, 6).map(x => `<code class="path" data-no-i18n dir="ltr">${esc(x)}</code>`).join(' ')}</p>` : '');
   }
   // adding the rules by hand: Windows Security, in clicks, with this computer's path. GitHub #345: never a
@@ -4825,7 +4845,7 @@
     const prog = f?.program || '';
     return `<div class="fw-manual"><p><strong>To add the rules by hand</strong></p>
         <ol class="how"><li><strong>Open Windows Security, then Firewall &amp; network protection, then Allow an app through firewall.</strong></li>
-          <li><strong>Click Change settings, then Allow another app, then Browse.</strong>${prog ? `<span class="path">Pick Save Garage’s python.exe:</span><code class="path" data-no-i18n dir="ltr">${esc(prog)}</code>` : ''}</li>
+          <li><strong>Click Change settings, then Allow another app, then Browse.</strong>${prog ? `<span class="path">Pick save-pilot-implemented’s python.exe:</span><code class="path" data-no-i18n dir="ltr">${esc(prog)}</code>` : ''}</li>
           <li><strong>Click Add, tick Private, then click OK.</strong></li></ol>
         <p class="note">Then choose Check again, and start pairing again.</p></div>`;
   }
@@ -4833,44 +4853,44 @@
   const IS_MAC = /mac/i.test(navigator.userAgentData?.platform || navigator.platform || '');
   const IS_LINUX = !IS_WIN && !IS_MAC && /linux/i.test(navigator.userAgentData?.platform || navigator.platform || '') && !/android/i.test(navigator.userAgent || '');
   const FW_VENDOR = {
-    avast: 'Open Avast, then Menu, Settings, Protection, Firewall. Under Application rules, allow Save Garage’s python.exe, or set your home network to Private there.',
-    avg: 'Open AVG, then Menu, Settings, Full Protection, Enhanced Firewall. Under Application rules, allow Save Garage’s python.exe, or set your home network to Private there.',
-    norton: 'Open Norton, then Settings, Firewall, Program Control. Add Save Garage’s python.exe and set it to Allow.',
-    mcafee: 'Open McAfee, then My Protection, Firewall, Internet Connections for Programs. Add Save Garage’s python.exe with full access.',
-    bitdefender: 'Open Bitdefender, then Protection, Firewall, Settings. On the Rules tab, add a rule that allows Save Garage’s python.exe.',
-    eset: 'Open ESET, then Setup, Network protection, Firewall, Configure, Rules. Add an inbound rule that allows Save Garage’s python.exe.',
-    kaspersky: 'Open Kaspersky, then Settings, Security settings, Firewall, Application network rules. Set Save Garage’s python.exe to Trusted.',
-    comodo: 'Open Comodo, then Settings, Firewall, Application Rules. Add Save Garage’s python.exe as an Allowed Application.',
-    zonealarm: 'Open ZoneAlarm, then Firewall, Application Control, View Programs. Set Save Garage’s python.exe to Allow.'};
+    avast: 'Open Avast, then Menu, Settings, Protection, Firewall. Under Application rules, allow save-pilot-implemented’s python.exe, or set your home network to Private there.',
+    avg: 'Open AVG, then Menu, Settings, Full Protection, Enhanced Firewall. Under Application rules, allow save-pilot-implemented’s python.exe, or set your home network to Private there.',
+    norton: 'Open Norton, then Settings, Firewall, Program Control. Add save-pilot-implemented’s python.exe and set it to Allow.',
+    mcafee: 'Open McAfee, then My Protection, Firewall, Internet Connections for Programs. Add save-pilot-implemented’s python.exe with full access.',
+    bitdefender: 'Open Bitdefender, then Protection, Firewall, Settings. On the Rules tab, add a rule that allows save-pilot-implemented’s python.exe.',
+    eset: 'Open ESET, then Setup, Network protection, Firewall, Configure, Rules. Add an inbound rule that allows save-pilot-implemented’s python.exe.',
+    kaspersky: 'Open Kaspersky, then Settings, Security settings, Firewall, Application network rules. Set save-pilot-implemented’s python.exe to Trusted.',
+    comodo: 'Open Comodo, then Settings, Firewall, Application Rules. Add save-pilot-implemented’s python.exe as an Allowed Application.',
+    zonealarm: 'Open ZoneAlarm, then Firewall, Application Control, View Programs. Set save-pilot-implemented’s python.exe to Allow.'};
   // the rules that block Save Garage, by the name wf.msc shows, and how to turn them off
   function fwRulesHTML(f) {
     const rules = f.blockRules || [];
     const again = `<button class="btn small" type="button" data-act="fw-recheck" ${FW.busy ? 'disabled' : ''}>${ic('refresh')}Check again</button>`;
-    if (!rules.length) return `<p>Open Windows Security, then Firewall &amp; network protection, then Allow an app through firewall, and allow Python or Save Garage on private networks. Then check again.</p>
+    if (!rules.length) return `<p>Open Windows Security, then Firewall &amp; network protection, then Allow an app through firewall, and allow Python or save-pilot-implemented on private networks. Then check again.</p>
         <div class="row">${again}</div>`;
     const local = rules.filter(r => r.local);
     const meta = (k, v) => v ? `<span class="fw-meta"><span>${k}</span> <span data-no-i18n>${esc(v)}</span></span>` : '';
     return `<p>${rules.length === 1 ? 'This rule blocks it, by the name Windows Firewall shows:' : 'These rules block it, by the names Windows Firewall shows:'}</p>
         <ul class="fw-rules">${rules.map(r => `<li><strong data-no-i18n>${esc(r.name || r.id)}</strong>
           <span class="note">${meta('Program:', r.program)} ${meta('Ports:', /^any$/i.test(r.protocol) ? r.port : `${r.protocol} ${r.port}`)} ${meta('Profile:', r.profile)} ${meta('Group:', r.group)}</span>
-          ${r.anyProgram ? '<span class="note">This rule covers every program, so wf.msc doesn’t list it under Python or Save Garage.</span>' : ''}
-          ${r.from === 'policy' ? '<span class="note">Set by group policy: an administrator or your IT department controls this rule, so Save Garage can’t turn it off. Ask them to allow TCP ports 1004 and 1005 and UDP port 1006 from the PS5.</span>'
-            : !r.local ? '<span class="note">Windows or another program manages this rule, so Save Garage can’t turn it off.</span>' : ''}</li>`).join('')}</ul>
+          ${r.anyProgram ? '<span class="note">This rule covers every program, so wf.msc doesn’t list it under Python or save-pilot-implemented.</span>' : ''}
+          ${r.from === 'policy' ? '<span class="note">Set by group policy: an administrator or your IT department controls this rule, so save-pilot-implemented can’t turn it off. Ask them to allow TCP ports 1004 and 1005 and UDP port 1006 from the PS5.</span>'
+            : !r.local ? '<span class="note">Windows or another program manages this rule, so save-pilot-implemented can’t turn it off.</span>' : ''}</li>`).join('')}</ul>
         ${local.length ? `<p>To turn a rule off by hand: press Windows+R, type wf.msc and press Enter. In wf.msc, click Inbound Rules, find the rule by its name above, right-click it and pick Disable Rule. Then check again.</p>
         <div class="row"><button class="btn primary small" type="button" data-act="fw-disable" ${FW.busy ? 'disabled aria-busy="true"' : ''}>${ic(FW.busy ? 'spinner' : 'check')}${local.length === 1 ? 'Turn off this block rule' : 'Turn off these block rules'}</button>
           ${again}</div>
-        <p class="note">Windows asks for your permission first. Save Garage then turns off only the rules listed here that this computer controls. It doesn’t delete them, so you can turn them back on in wf.msc. Nothing changes if you say no.</p>`
+        <p class="note">Windows asks for your permission first. save-pilot-implemented then turns off only the rules listed here that this computer controls. It doesn’t delete them, so you can turn them back on in wf.msc. Nothing changes if you say no.</p>`
         : `<div class="row">${again}</div>`}`;
   }
   // on a Public network: the rules for Public networks too, only when the player turns this on. retry (1.61.0): inside the
   // failed card, where its button adds what is missing for private and Public networks in one go
   function fwPublicHTML(f, retry) {
     if (!f.publicMissing?.length) return '';
-    if (retry) return `<div class="opt"><label class="toggle small"><input type="checkbox" role="switch" data-fw-public aria-describedby="fw-public-help" ${FW.publicToo ? 'checked' : ''} ${FW.busy ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> Also allow Save Garage on Public networks</label>
+    if (retry) return `<div class="opt"><label class="toggle small"><input type="checkbox" role="switch" data-fw-public aria-describedby="fw-public-help" ${FW.publicToo ? 'checked' : ''} ${FW.busy ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> Also allow save-pilot-implemented on Public networks</label>
           <p class="help" id="fw-public-help">Off unless you turn it on. Only for a network you trust, such as your home network when Windows calls it Public. Setting the network to Private is the better fix.</p></div>
         ${FW.publicToo ? `<div class="row"><button class="btn small primary" type="button" data-act="fw-allow" ${FW.busy ? 'disabled aria-busy="true"' : ''}>${ic(FW.busy ? 'spinner' : 'check')}Add the rules again</button></div>
-        <p class="note">Windows asks for your permission again. Save Garage then adds the missing rules for private and Public networks, for Save Garage only and from your home network only.</p>` : ''}`;
-    return `<div class="opt"><label class="toggle small"><input type="checkbox" role="switch" data-fw-public aria-describedby="fw-public-help" ${FW.publicToo ? 'checked' : ''} ${FW.busy ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> Also allow Save Garage on Public networks</label>
+        <p class="note">Windows asks for your permission again. save-pilot-implemented then adds the missing rules for private and Public networks, for save-pilot-implemented only and from your home network only.</p>` : ''}`;
+    return `<div class="opt"><label class="toggle small"><input type="checkbox" role="switch" data-fw-public aria-describedby="fw-public-help" ${FW.publicToo ? 'checked' : ''} ${FW.busy ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> Also allow save-pilot-implemented on Public networks</label>
           <p class="help" id="fw-public-help">Off unless you turn it on. Only for a network you trust, such as your home network when Windows calls it Public. Setting the network to Private is the better fix.</p></div>
         ${FW.publicToo && !f.missing?.length && !f.blocked?.length ? `<div class="row"><button class="btn small" type="button" data-act="fw-allow" ${FW.busy ? 'disabled aria-busy="true"' : ''}>${ic(FW.busy ? 'spinner' : 'check')}Add the rules for Public networks</button></div>` : ''}`;
   }
@@ -4880,8 +4900,8 @@
     const names = new Set(fwThird(f));
     const known = (f.thirdPartyInfo || []).filter(x => names.has(x.name) && FW_VENDOR[x.vendor]);
     return (known.length ? `<ul class="fw-rules">${known.map(x => `<li><strong data-no-i18n>${esc(x.name)}</strong> <span>${FW_VENDOR[x.vendor]}</span></li>`).join('')}</ul>
-        <p class="note">Menu names can differ between versions. Save Garage’s python.exe is here:</p><p class="note"><code data-no-i18n>${esc(f.program || '')}</code></p>` : '')
-      + `<p class="note">Don’t have this firewall, or only Windows Security (Microsoft Defender)? Choose This isn’t right, and Save Garage goes on with the Windows Firewall steps.</p>
+        <p class="note">Menu names can differ between versions. save-pilot-implemented’s python.exe is here:</p><p class="note"><code data-no-i18n>${esc(f.program || '')}</code></p>` : '')
+      + `<p class="note">Don’t have this firewall, or only Windows Security (Microsoft Defender)? Choose This isn’t right, and save-pilot-implemented goes on with the Windows Firewall steps.</p>
         <div class="row"><button class="btn small" type="button" data-act="fw-not-third">This isn’t right</button></div>`;
   }
   // the card's why: the firewalls Security Center reports as on, by the name it gives, so the player can check them
@@ -4897,21 +4917,21 @@
     // 1.61.0: the failed card carries the Public option (and the Public card then doesn't, so it is on the page once)
     const failReason = FW.reason === 'third_party' && !third.length ? 'missing' : FW.reason;
     const pubInFailed = FW.result === 'failed' && !!f.public?.length && !!f.publicMissing?.length && FW_PUBLIC_RETRY.includes(failReason);
-    if (f.blocked?.length) out.push(problemCard({pb: true, code: 'firewall_blocked', tone: 'bad', title: 'Windows Firewall blocks Save Garage',
-        why: 'A rule in Windows Firewall blocks the PS5’s connections to Save Garage, so pairing and sending back can fail with CE-112025-1.',
-        steps: ['Open Windows Security, then Firewall & network protection.', 'Choose Allow an app through firewall.', 'Allow Python or Save Garage on private networks.', 'Come back and choose Check again.'],
+    if (f.blocked?.length) out.push(problemCard({pb: true, code: 'firewall_blocked', tone: 'bad', title: 'Windows Firewall blocks save-pilot-implemented',
+        why: 'A rule in Windows Firewall blocks the PS5’s connections to save-pilot-implemented, so pairing and sending back can fail with CE-112025-1.',
+        steps: ['Open Windows Security, then Firewall & network protection.', 'Choose Allow an app through firewall.', 'Allow Python or save-pilot-implemented on private networks.', 'Come back and choose Check again.'],
         help: ['connect', 'ce-112025'], guide: 'firewall', raw: 'Blocking rules: ' + f.blocked.join(', ')},
-      {level: 3, whyHtml: `<span>${esc('A rule in Windows Firewall blocks the PS5’s connections to Save Garage, so pairing and sending back can fail with CE-112025-1.')}</span>${fwRulesHTML(f)}`, fixHtml: `<button class="btn small primary" type="button" data-act="fw-recheck" ${FW.busy ? 'disabled' : ''}>${ic('refresh')}Check again</button>`}));
-    else if (f.missing?.length) out.push(`<div class="callout info"><div><strong>Windows Firewall has no rule for Save Garage</strong>
-        <p>Without one, the PS5 can’t reach Save Garage and says it can’t find the other console (CE-112025-1).</p>
-        <div class="row"><button class="btn primary small" type="button" data-act="fw-allow" ${FW.busy ? 'disabled aria-busy="true"' : ''}>${ic(FW.busy ? 'spinner' : 'check')}Allow Save Garage through Windows Firewall</button>
+      {level: 3, whyHtml: `<span>${esc('A rule in Windows Firewall blocks the PS5’s connections to save-pilot-implemented, so pairing and sending back can fail with CE-112025-1.')}</span>${fwRulesHTML(f)}`, fixHtml: `<button class="btn small primary" type="button" data-act="fw-recheck" ${FW.busy ? 'disabled' : ''}>${ic('refresh')}Check again</button>`}));
+    else if (f.missing?.length) out.push(`<div class="callout info"><div><strong>Windows Firewall has no rule for save-pilot-implemented</strong>
+        <p>Without one, the PS5 can’t reach save-pilot-implemented and says it can’t find the other console (CE-112025-1).</p>
+        <div class="row"><button class="btn primary small" type="button" data-act="fw-allow" ${FW.busy ? 'disabled aria-busy="true"' : ''}>${ic(FW.busy ? 'spinner' : 'check')}Allow save-pilot-implemented through Windows Firewall</button>
           <span class="risk caution">${sign('caution')}Experimental, not tested yet</span></div>
-        <p class="note">Windows asks for your permission first. Save Garage then adds two rules for private networks: TCP ports 1004 and 1005, and UDP port 1006, for Save Garage only and from your home network only. Nothing changes if you say no.</p>
+        <p class="note">Windows asks for your permission first. save-pilot-implemented then adds two rules for private networks: TCP ports 1004 and 1005, and UDP port 1006, for save-pilot-implemented only and from your home network only. Nothing changes if you say no.</p>
         ${f.elsewhere?.length ? fwCheckedHTML(f) : ''}
-        ${f.public?.length && !FW.publicToo ? '<p class="note">Your network is set to Public, so rules for private networks alone don’t let the PS5 in. Set it to Private, as shown below, or turn on Also allow Save Garage on Public networks.</p>' : ''}
+        ${f.public?.length && !FW.publicToo ? '<p class="note">Your network is set to Public, so rules for private networks alone don’t let the PS5 in. Set it to Private, as shown below, or turn on Also allow save-pilot-implemented on Public networks.</p>' : ''}
         ${FW.publicToo && f.publicMissing?.length ? '<p class="note">As you chose below, it also adds the same two rules for Public networks.</p>' : ''}</div></div>`);
-    else if (f.rulesRead === false && !FW.result) out.push(`<div class="callout"><div><strong>Windows didn’t let Save Garage read its firewall rules</strong>
-        <p>So Save Garage can’t tell whether the PS5 is let in. If pairing fails with CE-112025-1, allow Save Garage in Windows Firewall by hand.</p>
+    else if (f.rulesRead === false && !FW.result) out.push(`<div class="callout"><div><strong>Windows didn’t let save-pilot-implemented read its firewall rules</strong>
+        <p>So save-pilot-implemented can’t tell whether the PS5 is let in. If pairing fails with CE-112025-1, allow save-pilot-implemented in Windows Firewall by hand.</p>
         <div class="row"><button class="btn small" type="button" data-act="fw-recheck" ${FW.busy ? 'disabled' : ''}>${ic('refresh')}Check again</button></div></div></div>`);
     if (FW.result === 'added') out.push('<div class="callout info" role="status">The firewall rules were added. Start pairing again.</div>');
     else if (FW.result === 'disabled') out.push('<div class="callout info" role="status">The block rules were turned off. Start pairing again.</div>');
@@ -4919,7 +4939,7 @@
     else if (FW.result === 'failed') {
       // a firewall the player said isn't there explains nothing: the rules just aren't there
       const reason = FW.reason === 'third_party' && !third.length ? 'missing' : FW.reason;
-      const [why, steps] = FW_FAIL[reason] || ['Windows didn’t let Save Garage add its two rules.', [FW_MANUAL]];
+      const [why, steps] = FW_FAIL[reason] || ['Windows didn’t let save-pilot-implemented add its two rules.', [FW_MANUAL]];
       // 1.61.0: a Public network, and another try can mend it: the Public option is here, with its own button
       const pub = !!f.public?.length, pubHere = pub && pubInFailed;
       const ours = (f.ourRules || []).map(r => `${r.name} (${r.action || '?'}, ${r.profile}, ${r.protocol} ${r.port}, ${r.program})`);
@@ -4927,12 +4947,12 @@
         why, steps: [...(pubHere ? [FW_PUBLIC_STEP] : []), ...steps, 'Start pairing again.'], help: ['connect', 'ce-112025'], guide: 'firewall',
         raw: 'Reason: ' + (FW.reason || 'unknown') + (FW.code != null ? '. Exit code: ' + FW.code : '') + (f.missing?.length ? '. Missing: ' + f.missing.join(', ') : '') + (f.elsewhere?.length ? '. Rules for: ' + f.elsewhere.join('; ') : '')
           + '. Asked for: ' + (f.askedPublic ? 'private and Public networks' : 'private networks') + (pub ? '. Public networks: ' + f.public.join(', ') + (f.publicMissing?.length ? '. Missing on Public: ' + f.publicMissing.join(', ') : '') : '')
-          + '. Save Garage rules Windows lists: ' + (ours.length ? ours.join('; ') : 'none') + (f.rulesError ? '. Rule list error: ' + f.rulesError : '')},
+          + '. save-pilot-implemented rules Windows lists: ' + (ours.length ? ours.join('; ') : 'none') + (f.rulesError ? '. Rule list error: ' + f.rulesError : '')},
         {level: 3, whyHtml: `<span>${esc(why)}</span>${fwCheckedHTML(f)}` + (pub && FW_PUBLIC_RETRY.includes(reason) ? `<p class="pb-where"><span>${esc(FW_PUBLIC_WHY)}</span></p>` : ''),
           fixHtml: (pubHere ? fwPublicHTML(f, true) : '') + `<button class="btn small" type="button" data-act="fw-recheck" ${FW.busy ? 'disabled' : ''}>${ic('refresh')}Check again</button>`})
         + (['blocked', 'third_party', 'timeout', 'service'].includes(reason) ? '' : fwManualHTML(f)));
     }
-    else if (FW.result === 'disable_failed') out.push('<div class="callout danger" role="alert">Save Garage couldn’t turn off the block rules. Turn them off by hand in wf.msc, as shown above, then check again.</div>');
+    else if (FW.result === 'disable_failed') out.push('<div class="callout danger" role="alert">save-pilot-implemented couldn’t turn off the block rules. Turn them off by hand in wf.msc, as shown above, then check again.</div>');
     if (f.public?.length) out.push(problemCard({pb: true, code: 'firewall_public', tone: 'warn', title: 'This computer’s network is set to Public',
         why: 'Windows Firewall treats a Public network as untrusted, so rules for private networks don’t apply to it.',
         steps: ['If this is your home network, open Settings, then Network & internet.', 'Choose Wi-Fi or Ethernet, then pick your network.', 'Set Network profile type to Private.', 'Start pairing again.'],
@@ -4942,21 +4962,21 @@
     // to run). File and printer sharing off alone gets no card, only its step on the card and in the details
     const off = f.sharingOff || [];
     if (off.includes('discovery')) out.push(problemCard({pb: true, code: 'firewall_sharing', tone: 'warn', title: 'Network discovery is off for private networks',
-        why: 'Windows has Network discovery turned off for private networks, so it can keep the PS5 from finding Save Garage, even when the firewall rules are in place.',
+        why: 'Windows has Network discovery turned off for private networks, so it can keep the PS5 from finding save-pilot-implemented, even when the firewall rules are in place.',
         steps: [PAIR_SHARING, 'Come back and choose Check again.', 'Start pairing again.'], help: ['connect', 'ce-112025'],
         raw: 'Off for private networks: ' + off.map(x => ({discovery: 'Network discovery', sharing: 'File and printer sharing'})[x] || x).join(', ')},
       {level: 3, fixHtml: `<button class="btn small" type="button" data-act="fw-recheck" ${FW.busy ? 'disabled' : ''}>${ic('refresh')}Check again</button>`}));
     const left = (f.thirdPartyIgnored || []).map(x => `${x.name} (${x.why})`);
     if (third.length) out.push(problemCard({pb: true, code: 'firewall_third_party', tone: 'warn', title: 'Another firewall is installed',
         why: 'Security suites such as Avast or Norton have their own firewall, which Windows Firewall rules don’t change.',
-        steps: ['Open your security suite’s settings.', 'Allow Save Garage on your home network.', ['Or allow these from the PS5:', 'TCP ports 1004 and 1005, and UDP port 1006.']],
+        steps: ['Open your security suite’s settings.', 'Allow save-pilot-implemented on your home network.', ['Or allow these from the PS5:', 'TCP ports 1004 and 1005, and UDP port 1006.']],
         raw: 'Firewalls: ' + third.join(', ') + (left.length ? '. Left out: ' + left.join(', ') : '')},
       {level: 3, whyHtml: fwThirdWhyHTML(third), fixHtml: fwThirdPartyHTML(f)}));
     // "This isn’t right": Windows Firewall is the one in charge, so its steps are what's left (the callout above when
     // a rule is missing, the failed card's manual steps), and the player can bring the other firewall's card back
     else if (f.thirdParty?.length) out.push(`<div class="callout info" role="status"><div><strong>Going on with Windows Firewall only</strong>
         <p>${f.missing?.length || f.blocked?.length ? 'You said the other firewall isn’t on this computer, so only Windows Firewall’s steps are shown.'
-          : 'You said the other firewall isn’t on this computer. Windows Firewall already lets Save Garage in on private networks, so start pairing again.'}</p>
+          : 'You said the other firewall isn’t on this computer. Windows Firewall already lets save-pilot-implemented in on private networks, so start pairing again.'}</p>
         <div class="row"><button class="btn small quiet" type="button" data-act="fw-yes-third">Show the other firewall again</button></div></div></div>`);
     return out.join('');
   }
@@ -5020,7 +5040,7 @@
     const busy = running() ? 'disabled' : '';
     return `
       <section class="title-card st3-head"><h1>Edit your GTA VI save in your browser</h1>
-        <p>This page edits a save you already have on your device. It does not talk to a console, and it does not unlock (decrypt) saves. Upload a decrypted save, make your edits, download the edited save, then put it back on your PS5 or Xbox with the Save Garage app or another tool.</p></section>
+        <p>This page edits a save you already have on your device. It does not talk to a console, and it does not unlock (decrypt) saves. Upload a decrypted save, make your edits, download the edited save, then put it back on your PS5 or Xbox with the save-pilot-implemented app or another tool.</p></section>
       <div class="stack st3-body">
         <section class="panel">
           <h2 class="h3">1. Upload your decrypted save</h2>
@@ -5030,14 +5050,14 @@
         </section>
         <details class="other-save adv st3-fold" data-keep="webGetSave" ${S.keep.webGetSave ? 'open' : ''}><summary>${ic('chevron-down')}How do I get a decrypted save?</summary><div class="adv-body">
           <ul class="how">
-            <li><strong>Save Garage app (easiest).</strong><span>Download the free Save Garage app from <a href="https://savegarage.dev" target="_blank" rel="noopener">savegarage.dev</a>, download your save from your PS5 with it, and it keeps a decrypted copy on your computer that you can upload here.</span></li>
+            <li><strong>save-pilot-implemented app (easiest).</strong><span>Download the free save-pilot-implemented app from <a href="https://savegarage.dev" target="_blank" rel="noopener">savegarage.dev</a>, download your save from your PS5 with it, and it keeps a decrypted copy on your computer that you can upload here.</span></li>
             <li><strong>GarlicSaves.</strong><span>If you decrypt your save through GarlicSaves, upload the decrypted file it gives you.</span></li>
             <li><strong>Jailbroken PS5.</strong><span>Copy the decrypted save off the console over FTP, then upload it here.</span></li>
           </ul></div></details>
         <details class="other-save adv st3-fold" data-keep="webPutBack" ${S.keep.webPutBack ? 'open' : ''}><summary>${ic('chevron-down')}How do I put the edited save back?</summary><div class="adv-body">
           <ul class="how">
-            <li><strong>PS5.</strong><span>Use the Save Garage app on a computer: Download your save, open the edited file you got here, then Send back over Data Transfer.</span></li>
-            <li><strong>Xbox Series.</strong><span>Use the Save Garage app on a Windows PC: choose Xbox Series, then put the edited save in its slot through your Xbox cloud saves.</span></li>
+            <li><strong>PS5.</strong><span>Use the save-pilot-implemented app on a computer: Download your save, open the edited file you got here, then Send back over Data Transfer.</span></li>
+            <li><strong>Xbox Series.</strong><span>Use the save-pilot-implemented app on a Windows PC: choose Xbox Series, then put the edited save in its slot through your Xbox cloud saves.</span></li>
             <li><strong>VIctory or Whiplash (PC).</strong><span>Replace the save file in your game's save folder with the edited one, following that tool's own steps.</span></li>
           </ul>
           <p class="note">Keep a copy of your original save first.</p></div></details>
@@ -5047,7 +5067,7 @@
   // webedit-168: in the hosted editor, the bar at the top of the edit screen to save edits then download the edited save.
   function webEditBar() {
     return `<div class="callout info webedit-bar" role="note">
-        <p><strong>Editing in your browser.</strong> Make your edits, use Save edits to apply them, then download the edited save and put it back on your console with the Save Garage app.</p>
+        <p><strong>Editing in your browser.</strong> Make your edits, use Save edits to apply them, then download the edited save and put it back on your console with the save-pilot-implemented app.</p>
         <div class="row"><a class="btn primary" href="/api/webedit/download" download>${ic('download')}Download edited save</a></div>
         <p class="note">Keep a copy of your original save. Save your edits first, then download.</p></div>`;
   }
@@ -5066,8 +5086,8 @@
     return `
       <section class="title-card st3-head">${stepChip('download', S.state)}${waits ? `<h1>One more step before your file can go to the PS5</h1>
         <p><span>The PS5 takes your saves back only as a full set, so your file has to go into a download first.</span> ${kept ? '<span>Already deleted the save on your PS5? Use the download on this computer. If not, download below.</span>' : '<span>Download your saves below.</span>'} <span>Your file then replaces the same save in it, or one you choose.</span></p>` : `<h1>Download your save</h1>
-        <p>Save Garage copies your GTA VI saves from the PS5 to this computer, so you can edit them.</p>`}
-        <p class="note">Unlocking your saves falls back on its own: GarlicSaves first, then Velocity, then Save Garage. Copying them off the PS5 uses GarlicSaves, so if a download is waiting, that wait is the GarlicSaves queue, not Save Garage. Your saves stay safe on this computer.</p>
+        <p>save-pilot-implemented copies your GTA VI saves from the PS5 to this computer, so you can edit them.</p>`}
+        <p class="note">Unlocking your saves falls back on its own: GarlicSaves first, then Velocity, then save-pilot-implemented. Copying them off the PS5 uses GarlicSaves, so if a download is waiting, that wait is the GarlicSaves queue, not save-pilot-implemented. Your saves stay safe on this computer.</p>
         ${stepGuide('download')}${gotSave()}</section>
       <div class="stack st3-body">
         ${waits ? kept : ''}
@@ -5093,7 +5113,7 @@
         ${running() ? '' : st3Time(JOB_TIME.download)}
         ${jobBox('download')}
         ${advanced('dlAdvanced', S.reuse, `<div class="opt"><label class="toggle small"><input type="checkbox" role="switch" data-reuse-download aria-describedby="reuse-help" ${S.reuse ? 'checked' : ''} ${running() ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> Use an earlier download again if the saves on the PS5 look unchanged</label>
-          <p class="help" id="reuse-help">This skips copying the saves from the PS5. It goes only by the dates and sizes the PS5 reports, so it can’t see saves sent to the PS5 from another computer, another data folder or an older Save Garage. If you sent saves that way, leave this off: it would give you the older copy.</p></div>`)}
+          <p class="help" id="reuse-help">This skips copying the saves from the PS5. It goes only by the dates and sizes the PS5 reports, so it can’t see saves sent to the PS5 from another computer, another data folder or an older save-pilot-implemented. If you sent saves that way, leave this off: it would give you the older copy.</p></div>`)}
         ${onThisComputer() ? `<div class="st3-other"><p class="st3-other-h">A save from somewhere else, or an earlier download?</p><div class="row">${localButton()}</div>${localFold()}</div>` : ''}
       </div>`;
   }
@@ -5150,52 +5170,52 @@
   // engine, the savegarage.dev demo) both read "Decrypting this save…" as before. Never a time promised.
   // [panel line, short form in the row]; DEC_POOL: the same when a community console in the Save Garage pool has it
   const DEC_STAGE = {
-    turn: ['Waiting its turn: Save Garage decrypts 2 saves at a time', 'waiting its turn'],     // app.py DECRYPT_AT_ONCE
-    hold: ['Waiting until Save Garage finishes copying the download', 'waiting its turn'],
+    turn: ['Waiting its turn: save-pilot-implemented decrypts 2 saves at a time', 'waiting its turn'],     // app.py DECRYPT_AT_ONCE
+    hold: ['Waiting until save-pilot-implemented finishes copying the download', 'waiting its turn'],
     sending: ['Sending it to GarlicSaves', 'sending to GarlicSaves'],
     queue: ['Waiting in GarlicSaves’ queue', 'in GarlicSaves’ queue'],
-    limited: ['You’ve reached GarlicSaves’ limit for now, so Save Garage waits, then carries on', 'waiting for GarlicSaves’ limit'],
+    limited: ['You’ve reached GarlicSaves’ limit for now, so save-pilot-implemented waits, then carries on', 'waiting for GarlicSaves’ limit'],
     working: ['A GarlicSaves worker is decrypting it', 'a GarlicSaves worker has it'],
-    both: ['Save Garage’s backup service is trying too, alongside GarlicSaves', 'backup service trying too'],
-    fallback: ['GarlicSaves couldn’t do it, so Save Garage’s backup service is trying', 'backup service trying'],
-    backup: ['Save Garage’s backup service is working on it', 'backup service has it'],
+    both: ['save-pilot-implemented’s backup service is trying too, alongside GarlicSaves', 'backup service trying too'],
+    fallback: ['GarlicSaves couldn’t do it, so save-pilot-implemented’s backup service is trying', 'backup service trying'],
+    backup: ['save-pilot-implemented’s backup service is working on it', 'backup service has it'],
     // 1.59.1: the backup service had it alone and was busy, so Save Garage went back to GarlicSaves (the backup still tries);
     // 1.60.0: for an account with Priority (backPrio), or with Priority not known while the workers of GarlicSaves are online
-    back: ['The backup service is busy, so Save Garage went back to GarlicSaves, which is taking jobs again', 'back at GarlicSaves'],
-    backPrio: ['The backup service is busy, so Save Garage went back to GarlicSaves, where your account’s Priority still applies', 'back at GarlicSaves'],
-    backWorkers: ['The backup service is busy, so Save Garage went back to GarlicSaves, whose workers are online', 'back at GarlicSaves'],
+    back: ['The backup service is busy, so save-pilot-implemented went back to GarlicSaves, which is taking jobs again', 'back at GarlicSaves'],
+    backPrio: ['The backup service is busy, so save-pilot-implemented went back to GarlicSaves, where your account’s Priority still applies', 'back at GarlicSaves'],
+    backWorkers: ['The backup service is busy, so save-pilot-implemented went back to GarlicSaves, whose workers are online', 'back at GarlicSaves'],
     worker: ['Your PS5 is working on it', 'your PS5 has it'],
     bothWorker: ['Your PS5 is trying too, alongside GarlicSaves', 'your PS5 trying too'],
     // 1.59.4, the free wait: GarlicSaves' free queue closed (or its limit on) and the backup service busy too, so the save
     // waits and Save Garage tries both (decryptInfo.waiting: how many wait in the free queue, when its stats say)
-    waitClosed: ['Waiting for GarlicSaves’ free queue to reopen (closed now); Save Garage’s backup service is busy too, trying both', 'waiting for GarlicSaves’ free queue'],
-    waitLimited: ['Waiting for GarlicSaves’ limit to pass; Save Garage’s backup service is busy too, trying both', 'waiting for GarlicSaves’ limit'],
+    waitClosed: ['Waiting for GarlicSaves’ free queue to reopen (closed now); save-pilot-implemented’s backup service is busy too, trying both', 'waiting for GarlicSaves’ free queue'],
+    waitLimited: ['Waiting for GarlicSaves’ limit to pass; save-pilot-implemented’s backup service is busy too, trying both', 'waiting for GarlicSaves’ limit'],
     opening: ['Downloaded, opening it', 'opening it']};
   // the free wait's words with the free queue's count, when its stats give one (the panel and the send-back step)
   const freeWait = (why, n) => why === 'closed'
-    ? (Number.isInteger(n) && n >= 0 ? `Waiting for GarlicSaves’ free queue to reopen (closed now, ${n} waiting); Save Garage’s backup service is busy too, trying both` : DEC_STAGE.waitClosed[0])
+    ? (Number.isInteger(n) && n >= 0 ? `Waiting for GarlicSaves’ free queue to reopen (closed now, ${n} waiting); save-pilot-implemented’s backup service is busy too, trying both` : DEC_STAGE.waitClosed[0])
     : DEC_STAGE.waitLimited[0];
   // how long Save Garage waits (state.queueWait, the queue-wait setting under Advanced options), for the free wait
   const waitLimitNote = () => {
     const q = S.state?.queueWait || {};
-    return `${q.minutes == null ? 'Save Garage keeps waiting until you cancel.' : `Save Garage stops waiting after ${q.minutes} minutes.`} You can change this on the Sign in step, under Advanced options.`;
+    return `${q.minutes == null ? 'save-pilot-implemented keeps waiting until you cancel.' : `save-pilot-implemented stops waiting after ${q.minutes} minutes.`} You can change this on the Sign in step, under Advanced options.`;
   };
   // 1.68.0 (velofreewait-168): in a free wait the save-crypto fallback is an ordered chain (Velocity, then the Save
   // Garage backup). The engine sends the services it cycles through (c.wait.services) so the words name them and the
   // card doesn't read as idling on a closed GarlicSaves queue. The sentence is translated; the service names are proper
   // nouns kept as they are (data-no-i18n), the same as the GarlicSaves -> Velocity -> Save Garage rail above.
-  const SVC_CYCLE_NOTE = 'Save Garage is trying its other save services in turn and cycling back to the first, so your save still gets done.';
+  const SVC_CYCLE_NOTE = 'save-pilot-implemented is trying its other save services in turn and cycling back to the first, so your save still gets done.';
   const cycleNote = svc => Array.isArray(svc) && svc.length > 1
     ? `<div class="detail svc-cycle"><span>${esc(T(SVC_CYCLE_NOTE))}</span> <span data-no-i18n>(${esc(svc.join(', '))})</span></div>`
     : '';
   // awake-161 (GitHub #380): while a job or a background decrypt runs, the engine keeps the computer from sleeping
   // (state.awake, true only when the OS took it); said on each waiting card so a player leaving it overnight knows
-  const AWAKE_NOTE = 'Save Garage keeps this computer awake while it waits.';
+  const AWAKE_NOTE = 'save-pilot-implemented keeps this computer awake while it waits.';
   const awakeNote = (tag = 'div') => S.state?.awake ? `<${tag} class="detail awake-note">${esc(AWAKE_NOTE)}</${tag}>` : '';
   const DEC_POOL = {
-    both: ['A community console in the Save Garage pool is trying too, alongside GarlicSaves', 'pool console trying too'],
-    fallback: ['GarlicSaves couldn’t do it, so a community console in the Save Garage pool is trying', 'pool console trying'],
-    backup: ['A community console in the Save Garage pool is working on it', 'pool console has it']};
+    both: ['A community console in the save-pilot-implemented pool is trying too, alongside GarlicSaves', 'pool console trying too'],
+    fallback: ['GarlicSaves couldn’t do it, so a community console in the save-pilot-implemented pool is trying', 'pool console trying'],
+    backup: ['A community console in the save-pilot-implemented pool is working on it', 'pool console has it']};
   // the stages GarlicSaves has a hand in: only these get GarlicSaves right now, and its words when it is slow
   const DEC_GARLIC = ['turn', 'hold', 'sending', 'queue', 'limited', 'working', 'both', 'bothWorker', 'back', 'backPrio', 'backWorkers'];
   DEC_GARLIC.push('waitClosed', 'waitLimited');      // 1.59.4: the free wait is GarlicSaves' too
@@ -5225,7 +5245,7 @@
   // why a save decrypts much longer than usual (decryptStale), and what to do: GarlicSaves' part only where it has one
   const DEC_SLOW = {
     none: 'GarlicSaves looks down right now: it has no workers online. The save is decrypted once it is back.',
-    failed: 'GarlicSaves looks down right now: Save Garage couldn’t get its status. The save is decrypted once it is back.',
+    failed: 'GarlicSaves looks down right now: save-pilot-implemented couldn’t get its status. The save is decrypted once it is back.',
     closed: 'GarlicSaves is up, but its free queue is closed right now, so saves wait longer for a worker. That is on its side: your PS5 and your network are fine.',
     prio: 'GarlicSaves is very busy right now, so this save is still waiting for it. Your account’s Priority still applies. That is on its side: your PS5 and your network are fine.',
     up: 'GarlicSaves is up, but very busy right now, so this save is still waiting for it. That is on its side: your PS5 and your network are fine.',
@@ -5238,7 +5258,7 @@
     // #334: a save the game just wrote has its mission name inside the encrypted file, so none shows until it is decrypted
     const name = `<p class="dec-name"><span>${esc(label(s))}</span> · <span>mission name shows once it’s decrypted</span></p>`;
     const now = `<p class="dec-now">${w ? `<strong>${esc(w[0])}</strong>` : '<strong>Decrypting it</strong>'}${where ? ` · <span>${esc(where)}</span>` : ''}${when ? ` · <span class="dec-for">${esc(when)}</span>` : ''}</p>`;
-    const again = i.try > 1 ? `<p class="detail">${esc(`Retrying (try ${i.try} of ${i.tries}): the copy that came back was damaged, so Save Garage asked again.`)}</p>` : '';
+    const again = i.try > 1 ? `<p class="detail">${esc(`Retrying (try ${i.try} of ${i.tries}): the copy that came back was damaged, so save-pilot-implemented asked again.`)}</p>` : '';
     const garlic = !i.stage || DEC_GARLIC.includes(i.stage);
     const live = garlic ? gsLine(undefined, i.stage === 'waitLimited' || i.stage === 'limited') : '';
     const freeWaiting = i.stage === 'waitClosed' || i.stage === 'waitLimited';
@@ -5247,7 +5267,7 @@
       <span>Press Try again below to ask for it again from the start, or leave it waiting.</span></p>` : '';
     const others = !st.localEdit && (st.slots || []).some(x => x.file !== s.file && !pendingDec(x));
     const can = [others ? 'You can keep editing other saves meanwhile.' : '', 'Nothing is lost: the download is on this computer.',
-      'Saves Save Garage has decrypted before open at once. Only new or changed saves wait for GarlicSaves.',
+      'Saves save-pilot-implemented has decrypted before open at once. Only new or changed saves wait for GarlicSaves.',
       'Keep the save on your PS5 until right before you send it back.'].filter(Boolean);
     return `${name}${now}${again}${live}${waitNote}${awakeNote('p')}${slow}<ul class="dec-can">${can.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
   }
@@ -5324,8 +5344,8 @@
     const x = (st.slots || []).find(s => s.file === file) || (st.skipped || []).find(s => s.file === file);
     if (!x) return;
     const name = label(x) + (x.subtitle ? ': ' + missionName(x) : '');
-    const msg = [T('Remove this save from what Save Garage sends to your PS5?'), name,
-      T('Save Garage keeps it on this computer, in this download, and you can put it back at any time. Your original copies stay as they are.'),
+    const msg = [T('Remove this save from what save-pilot-implemented sends to your PS5?'), name,
+      T('save-pilot-implemented keeps it on this computer, in this download, and you can put it back at any time. Your original copies stay as they are.'),
       T('At the Send back step you delete the GTA VI save on your PS5, then send. The PS5 then has only the saves still listed here, so this save is gone from the PS5. If you turn on Try replacing without deleting the save on the PS5, it may stay there.')];
     if (dirtySlots(st).some(s => s.file === file)) msg.push(T('Edits you haven’t saved to this save are lost.'));
     if (!confirm(msg.join('\n\n'))) return;
@@ -5397,12 +5417,12 @@
     return `
       ${st.webEdit ? webEditBar() : ''}
       ${home ? head + (st.localEdit || st.webEdit ? '' : '<div data-pending-decrypt="edit"></div>') + stepGuide('edit') + autoNote + (multi ? pickHint + row : '') + removedList(st) : sectionNav(sel) + (multi ? `<details class="other-save change-save" data-keep="changeSave" ${S.keep.changeSave ? 'open' : ''}><summary>${ic('chevron-down')}Change save</summary>${row}</details>` : '')}
-      ${st.reuseSummary?.localGroup ? `<div class="callout info reused">Save Garage used an earlier download again instead of copying the saves from the PS5.${st.reuseSummary.sourceDate ? ` Download date: ${when(st.reuseSummary.sourceDate)}` : ''}</div>` : ''}
+      ${st.reuseSummary?.localGroup ? `<div class="callout info reused">save-pilot-implemented used an earlier download again instead of copying the saves from the PS5.${st.reuseSummary.sourceDate ? ` Download date: ${when(st.reuseSummary.sourceDate)}` : ''}</div>` : ''}
       ${snapshotNote(st)}
       ${st.localEdit ? '' : `${WDC_HOST}
       ${returnFile ? returnPanel(s) : ''}
       ${s.recovered && !returnFile ? `<div class="callout info recovered">This save holds your file from this computer now, and it goes to the PS5 with the rest of this download. It keeps its own mission title on the PS5.</div>${S.journeyFrom && st.recoveredSlot === s.file ? `<div class="plat-journey">${journey('send', S.journeyFrom, true)}</div>` : ''}` : ''}`}
-      ${(st.skipped || []).length ? `<div class="callout skipped"><div>Save Garage couldn’t read these saves, so they can’t be edited this time. They stay on the PS5 as they are, and you can edit the other saves as usual. Downloading again later may help.<ul class="skipped-list">${st.skipped.map(x => `
+      ${(st.skipped || []).length ? `<div class="callout skipped"><div>save-pilot-implemented couldn’t read these saves, so they can’t be edited this time. They stay on the PS5 as they are, and you can edit the other saves as usual. Downloading again later may help.<ul class="skipped-list">${st.skipped.map(x => `
         <li><span>${label(x)}</span>: <span data-no-i18n>${esc(skippedName(x))}</span>${saved(x.savedAt)}${SKIP_NOTE[x.why] ? ` <span class="note">${SKIP_NOTE[x.why]}</span>` : ''}${canRemoveSave(x, st) ? ` <button type="button" class="btn small quiet" data-act="remove-save" data-file="${esc(x.file)}" ${running() ? 'disabled' : ''}>${ic('trash')}Remove this save</button>` : ''}</li>`).join('')}</ul></div></div>` : ''}
       ${home ? taskHub(s) : ''}
       ${home && st.localEdit ? `<div class="edit-local">${xboxUI() ? window.SGXboxFlow.localPanel() : localPanel(s)}</div>` : ''}
@@ -5832,7 +5852,7 @@
       let text = JSON.stringify(Object.fromEntries(keep));
       while (text.length > 2000000 && keep.length > 1) { keep.pop(); text = JSON.stringify(Object.fromEntries(keep)); }
       localStorage.setItem(DK_LOCAL, text);
-    } catch { /* private mode, or full: the copy in Save Garage's data folder is the one */ }
+    } catch { /* private mode, or full: the copy in save-pilot-implemented's data folder is the one */ }
   }
   // each state: ask once for the drafts kept for the saves open now, then keep the drafts up to date
   function dkState(st) {
@@ -5873,7 +5893,7 @@
   }
   function dkDrop(key) {
     delete DK.offers[key]; DK.sent[key] = null; dkLocalSet(key, null);
-    api('/api/drafts', {key, draft: null}).catch(() => { /* gone with the save, or Save Garage closed */ });
+    api('/api/drafts', {key, draft: null}).catch(() => { /* gone with the save, or save-pilot-implemented closed */ });
   }
   function dkForget() {
     clearTimeout(DK.timer); DK.timer = 0;
@@ -5926,7 +5946,7 @@
     const when = at => { try { return new Date(at * 1000).toLocaleString(lang, {dateStyle: 'medium', timeStyle: 'short'}); } catch { return new Date(at * 1000).toLocaleString(); } };
     const html = list.map(([key, o, s]) => `<div class="sv3-keep-row" role="status">${ic('save')}<div class="sv3-keep-txt">
         <p class="sv3-keep-say">${esc(o.count === 1 ? `You have 1 unsaved change from ${when(o.at)}.` : `You have ${nf.format(o.count)} unsaved changes from ${when(o.at)}.`)}</p>
-        ${slotLine(s)}<p class="sv3-keep-sub">They weren’t saved before Save Garage closed or the page reloaded. Keep them to carry on where you left off.</p></div>
+        ${slotLine(s)}<p class="sv3-keep-sub">They weren’t saved before save-pilot-implemented closed or the page reloaded. Keep them to carry on where you left off.</p></div>
         <div class="row"><button type="button" class="btn primary" data-act="sv3-keep" data-key="${esc(key)}">${ic('check')}Keep them</button>
           <button type="button" class="btn quiet" data-act="sv3-drop" data-key="${esc(key)}">Discard</button></div></div>`).join('');
     if (keepEl.dataset.html !== html) { keepEl.innerHTML = html; keepEl.dataset.html = html; }
@@ -5997,7 +6017,7 @@
         <span class="help">${x.kind === 'pending'
           // BuckMe pending past 100 chunks of half the BuckMe limit (1.52.0, adam3735): larger chunks, still at most 100 entries
           ? `Up to $${nf.format(x.maxStacks)}. Above $${nf.format(x.max)}, the deposits are queued in larger amounts, each more than half your BuckMe limit, still in at most ${nf.format(x.maxEntries || 100)} entries. The game may refuse deposits above half the BuckMe limit or more than ${nf.format(x.maxEntries || 100)} entries. Not tested on a PS5 yet. Keep a copy of your save.`
-          : `Up to $${nf.format(x.maxStacks)}. Amounts above $${nf.format(x.max)} go into extra stacks the game may not let you spend: a player couldn’t make a phone payment with them. Save Garage adds at most ${nf.format(x.stackCap ?? 100)} stacks: with thousands of them, the game nearly froze whenever it paid. Use it only if you’re fine with that.`}</span></div></details>`;
+          : `Up to $${nf.format(x.maxStacks)}. Amounts above $${nf.format(x.max)} go into extra stacks the game may not let you spend: a player couldn’t make a phone payment with them. save-pilot-implemented adds at most ${nf.format(x.stackCap ?? 100)} stacks: with thousands of them, the game nearly froze whenever it paid. Use it only if you’re fine with that.`}</span></div></details>`;
     const d = draftOf(s.file), shown = x => { const dr = x && d.money[`${x.inv}:${x.idx}`]; return dr ? dr.newValue : x?.value; };
     const bank = items.find(x => x.kind === 'bank'), sav = items.find(x => x.kind === 'savings');
     const who = x => x.kind !== 'cash' ? '' : `<img class="av" src="art/${x.inv === 0 ? 'lucia' : 'jason'}-avatar-256.webp" alt="" width="256" height="256" decoding="async">`;
@@ -6005,7 +6025,7 @@
     // TODO(pb-): adopt the shared problem card from rd3-errors after the merge: mg3Problem's {what, fix, act} map onto it
     const problem = (x, key) => {
       if (x.stuck > 0) return mg3Problem('money-stuck',
-        `$${nf.format(x.stuck)} of the $${nf.format(x.value)} in your bank can’t be spent. An older version of Save Garage put it in Family Savings boxes under the bank, and the game can’t spend from those.`,
+        `$${nf.format(x.stuck)} of the $${nf.format(x.value)} in your bank can’t be spent. An older version of save-pilot-implemented put it in Family Savings boxes under the bank, and the game can’t spend from those.`,
         `Press Make it spendable. It moves as much as fits, up to $${nf.format(x.max)}, into the bank’s own money boxes.` + (extra(x) ? ' It also takes the Family Savings boxes out of the bank, so the BuckMe limit is the game’s own again.' : ''),
         `<button class="btn primary" data-act="unstick" data-inv="${x.inv}" data-idx="${x.idx}" data-value="${x.value}" data-to="${Math.min(x.value, x.max)}">Make it spendable</button>`);
       if (over(x)) return mg3Problem('money-over',
@@ -6017,7 +6037,7 @@
         ? mg3Problem('money-limit', `BuckMe shows a limit $${nf.format(x.extraLimit)} higher than the game gives you.`, 'Will be fixed. Save edits to apply it.',
             `<button class="btn" data-act="repair-undo" data-key="${key}">Undo</button>`, true)
         : mg3Problem('money-limit',
-          `BuckMe shows a limit $${nf.format(x.extraLimit)} higher than the game gives you. An older version of Save Garage put Family Savings boxes under the bank.`,
+          `BuckMe shows a limit $${nf.format(x.extraLimit)} higher than the game gives you. An older version of save-pilot-implemented put Family Savings boxes under the bank.`,
           'Press Fix the BuckMe limit. It takes those boxes out of the bank. The money in your bank stays as it is.',
           `${riskTag('untested')} <button class="btn primary" data-act="repair" data-inv="${x.inv}" data-idx="${x.idx}" data-value="${x.value}" data-stacks="${x.value > x.max ? 1 : 0}">Fix the BuckMe limit</button>`);
       return '';
@@ -6460,7 +6480,7 @@
     const head = `<div class="group guns" data-gun-scope><div class="section-head"><h2>Add guns</h2>${riskTag('experimental')}
         <p class="mg3-lead">Give Lucia or Jason guns they don’t have yet. Tick the ones you want.</p></div>
         <details class="mg3-about" data-keep="mg3AboutGuns" ${S.keep.mg3AboutGuns ? 'open' : ''}><summary>${ic('chevron-down')}<span>How adding guns works</span></summary><div class="mg3-about-body">
-        <p>Adds guns a character doesn’t have yet, each with the kit and default parts the game gives a gun you buy. Tested on a PS5: a Duke 1922 added this way was in the car’s trunk, and Jason took it and carried it. Only guns whose parts Save Garage has seen the game write are offered, and nothing a character already has is changed. Each gun takes a few inventory slots, up to ${nf.format((G?.itemMax ?? ITEM_SEEN) + (G?.itemHeadroom ?? ITEM_HEADROOM))} in all.</p>
+        <p>Adds guns a character doesn’t have yet, each with the kit and default parts the game gives a gun you buy. Tested on a PS5: a Duke 1922 added this way was in the car’s trunk, and Jason took it and carried it. Only guns whose parts save-pilot-implemented has seen the game write are offered, and nothing a character already has is changed. Each gun takes a few inventory slots, up to ${nf.format((G?.itemMax ?? ITEM_SEEN) + (G?.itemHeadroom ?? ITEM_HEADROOM))} in all.</p>
         <p>Guns come without ammo: buy some in the game, or pick some up, and refill it here next time.${amounts.length === 2 ? ` Grenades and sticky bombs come with ${nf.format(amounts[0])} and ${nf.format(amounts[1])}, as many as the game gave when they were bought.` : ''} A gun the compendium doesn’t list yet is added to it too, as the game does, which can raise STANDARD ISSUE WEAPONS and the 100% figure.</p></div>`;
     if (!G) return head + '<div class="callout">This part of the save can’t be read yet.</div></div>';
     const gearUp = sbLeft(s.file, 'jason').some(m => m.id === 'gearup')
@@ -6473,7 +6493,7 @@
       let help, ctl = '', pb = '';
       // TODO(pb-): these three refusals use mg3Problem until the shared pb- problem card lands (rd3-errors)
       if (c.problem) { help = ''; pb = mg3Problem('guns-read', esc(ERR['save_' + c.problem] || ERR.save_layout_changed), ''); }
-      else if (!c.offered.length) help = c.owned.length ? `Already has all ${nf.format(c.owned.length)} guns Save Garage can add.` : 'No guns can be added to this character.';
+      else if (!c.offered.length) help = c.owned.length ? `Already has all ${nf.format(c.owned.length)} guns save-pilot-implemented can add.` : 'No guns can be added to this character.';
       else {
         help = `${c.offered.length === 1 ? '1 gun can be added.' : `${nf.format(c.offered.length)} guns can be added.`} <span data-gun-sum="verified:${c.key}">${gunSum(c, picks, 'verified')}</span>`;
         ctl = `${mg3Grouped(c.offered, g => g.name, g => gunItem(c.key, g, picked.has(g.id), 'verified'), 'weapons guns', `mg3-gv-${c.key}`)}
@@ -6538,13 +6558,13 @@
     const finishOnly = G.characters.filter(c => !c.problem && (c.finishOnly || []).length).map(c => `<div class="callout danger guns-finish-only" role="note">
         <strong>${esc(c.name)}: these guns may not work in the game</strong>
         <ul class="weapons">${c.finishOnly.map(g => gunTile(g)).join('')}</ul>
-        <p>An earlier version of Save Garage added them with only a finish and no standard kit, a way the game never writes a gun. Look for them in your car’s trunk first. Save Garage never changes a gun a character already has, so if they aren’t there, open a download from before that edit under Earlier downloads and add them again there.</p></div>`).join('');
+        <p>An earlier version of save-pilot-implemented added them with only a finish and no standard kit, a way the game never writes a gun. Look for them in your car’s trunk first. save-pilot-implemented never changes a gun a character already has, so if they aren’t there, open a download from before that edit under Earlier downloads and add them again there.</p></div>`).join('');
     const offered = new Set(known.map(g => g.id));       // a gun one character can't be given but the other can isn't listed
     const no = [...new Map(Object.values(G.notOffered || {}).flat().filter(g => !offered.has(g.id)).map(g => [g.id, g])).values()];
     // TODO(pb-): the reason uses mg3Problem until the shared pb- problem card lands (rd3-errors)
     const left = no.length ? `<details class="plat-more mg3-cant" data-keep="mg3Cant" ${S.keep.mg3Cant ? 'open' : ''}><summary><span class="pm-text"><span>Guns that can’t be added yet</span><span class="mg3-count">${nf.format(no.length)}</span></span></summary>
       <div class="plat-more-body">${mg3Problem('guns-parts', 'Can’t be added by recipe yet, because no game save shows their default parts.',
-        'Nothing to do here for now. To get one, buy it or pick it up in the game. A later version of Save Garage may add them.')}
+        'Nothing to do here for now. To get one, buy it or pick it up in the game. A later version of save-pilot-implemented may add them.')}
       <ul class="weapons">${no.map(g => gunTile(g)).join('')}</ul></div></details>` : '';
     const adds = expOn ? `<div class="fields">${rows}</div>${copySection}${expSection}` : '';
     return head + expBar + `${gearUp}${gunFind()}${finishOnly}${adds}${variantsSection(s, G)}${expOn ? standout : ''}${armory}${expOn ? left : ''}</div>`;
@@ -6724,7 +6744,7 @@
         <div class="plat-more-body"><p class="note">The reward, ex-con and story weapons the game hands out for jobs, secrets and collectibles, such as Lyle’s H&amp;L .38 and the Little Friend W-10, each listed once. Tick one, then pick who gets it.</p>
         <p class="note">For Lucia, Jason, or both: it goes under that character’s gun and is put in use in place of the finish they had on it. That is the way tested on a PS5. A character without the gun gets the gun too. The parts, camos and platings on the gun’s own kit stay, only not in use: to put that kit back in use, open Wardrobe and gear, Weapon parts, pick the gun, and use What this gun has in this save.</p>
         <p class="note">As picking it up does: Lucia and Jason both get it, the way the game writes a pickup, in use only for the character this save was made as. Offered only for the weapons the first way can’t give, such as Gil’s Kalinga .50. Not tested on a PS5 yet.</p>
-        <p class="note">Marked tested on a PS5: it showed up in the game after Save Garage added it. The others aren’t tested on a PS5 yet. Marked edition: the game may only honour it on the edition that comes with it. Marked not seen in a game save: only edited saves have shown it so far.</p>
+        <p class="note">Marked tested on a PS5: it showed up in the game after save-pilot-implemented added it. The others aren’t tested on a PS5 yet. Marked edition: the game may only honour it on the edition that comes with it. Marked not seen in a game save: only edited saves have shown it so far.</p>
         <p class="note">Finishes you already have are never removed. Character and edition weapons, such as DWNPLY’s K17 and Donnie’s H&amp;L .38, are in their own list above.</p>
         <p class="help">Thanks to vyriith, whose PS5 test showed that a standout weapon shows up when it is the finish in use, and whose saves from just before and just after picking up Lyle’s H&amp;L .38 showed how the game writes a pickup.</p>
         <p class="help">${help}</p>${why}${storyNote}${ctl}${rest}</div></details>`;
@@ -7006,7 +7026,7 @@
           // 1.56.0: what failed is kept, and the Outfit editor, Story hairstyles and Help say it, with Try again
           S.models3d.manifest = null;
           S.models3d.error = {...m3dErrInfo(e, base), at: Date.now()};
-          console.info('3D: the Save Garage assets list did not load', S.models3d.error);
+          console.info('3D: the save-pilot-implemented assets list did not load', S.models3d.error);
         }
       }
     }
@@ -7108,7 +7128,7 @@
   }
   // why the 3D models aren't there, in a sentence or two (by kind), and the address that failed
   const M3D_WHY_LOAD = {
-    network: 'Save Garage couldn’t connect to savegarage.dev, where the 3D models and pictures are. A firewall, antivirus web protection, a proxy or a DNS filter on this PC or network may be blocking it.',
+    network: 'save-pilot-implemented couldn’t connect to savegarage.dev, where the 3D models and pictures are. A firewall, antivirus web protection, a proxy or a DNS filter on this PC or network may be blocking it.',
     cors: 'savegarage.dev answered, but something between this PC and the site changed the answer, so the page can’t read it. This is usually antivirus web protection that checks secure connections, a proxy or a network filter.',
     stalled: 'The download of the 3D models list from savegarage.dev stopped part way. The connection may be slow or unsteady.',
     slow: 'The 3D models list from savegarage.dev took too long to download. The connection may be very slow.',
@@ -7120,11 +7140,11 @@
   // 1.57.0: savegarage.dev refused the list (403) and the engine has no grant for it (assets.gate.state,
   // engine/assetgrant.py STATES), or had one that was refused: why, in the player's words
   const M3D_WHY_GATE = {
-    no_token: 'Save Garage’s 3D models are for official Save Garage releases, and this copy isn’t one (it was built from the source code or changed), so the 3D views are off. Download Save Garage from savegarage.dev to use them.',
-    refused: 'This version of Save Garage is too old for the 3D models on savegarage.dev, so the 3D views are off. Update Save Garage to use them.',
-    clock: 'Save Garage couldn’t get access to the 3D models from savegarage.dev because this computer’s date or time is wrong. Set the clock right, then try again.',
+    no_token: 'save-pilot-implemented’s 3D models are for official save-pilot-implemented releases, and this copy isn’t one (it was built from the source code or changed), so the 3D views are off. Download save-pilot-implemented from savegarage.dev to use them.',
+    refused: 'This version of save-pilot-implemented is too old for the 3D models on savegarage.dev, so the 3D views are off. Update save-pilot-implemented to use them.',
+    clock: 'save-pilot-implemented couldn’t get access to the 3D models from savegarage.dev because this computer’s date or time is wrong. Set the clock right, then try again.',
     ok: 'savegarage.dev didn’t accept this copy’s access to the 3D models (it may have run out). Try again.',
-    other: 'Save Garage couldn’t get access to the 3D models from savegarage.dev, so the 3D views are off for now. Check your internet connection, then try again.'};
+    other: 'save-pilot-implemented couldn’t get access to the 3D models from savegarage.dev, so the 3D views are off for now. Check your internet connection, then try again.'};
   // the note where a 3D view or picture would be: what failed, a hint for the Windows app, and Try again
   function m3dFailNote(cls = 'w3e-fine') {
     const E = S.models3d?.error;
@@ -7135,7 +7155,7 @@
     const gated = G && !E.offline && ((E.kind === 'http' && [401, 403].includes(E.status)) || (G !== 'ok' && E.kind === 'cors'));
     const why = gated ? (M3D_WHY_GATE[G] || M3D_WHY_GATE.other) : (M3D_WHY_LOAD[E.offline ? 'offline' : E.kind] || M3D_WHY_LOAD.other);
     const app = /^windows\//.test(S.state?.shell || '') && ['network', 'cors', 'stalled'].includes(E.kind)
-      ? `<span class="${cls}">${esc(T('If savegarage.dev opens in your browser, allow Save Garage and msedgewebview2.exe (the Windows app’s web view) in your firewall or antivirus.'))}</span>` : '';
+      ? `<span class="${cls}">${esc(T('If savegarage.dev opens in your browser, allow save-pilot-implemented and msedgewebview2.exe (the Windows app’s web view) in your firewall or antivirus.'))}</span>` : '';
     const detail = [E.where || 'savegarage.dev', E.status ? `HTTP ${E.status}` : E.kind, `${E.tries}×`].join(' · ');
     return `<span class="${cls}">${esc(T(why))}</span>${app}<span class="${cls}" data-no-i18n>${esc(detail)}</span>`
       + `<button type="button" class="btn small" data-act="m3d-retry">${ic('refresh')}<span>Try again</span></button>`;
@@ -7315,7 +7335,7 @@
   // one of the two stylesheets is on at a time, swapped in place (no reload). Kept in this browser like the Background.
   // In the Workshop look the car views show the Studio hall unless a Background was picked (viewer3d.js backdropPicked)
   const ST_LOOK_KEY = 'sg.studio.look';
-  const ST_LOOKS = [['sg', 'Save Garage'], ['mymods', 'Workshop']];
+  const ST_LOOKS = [['sg', 'save-pilot-implemented'], ['mymods', 'Workshop']];
   function stLookNow() { try { return localStorage.getItem(ST_LOOK_KEY) === 'mymods' ? 'mymods' : 'sg'; } catch { return 'sg'; } }
   function stLookHall() { return stLookNow() === 'mymods'; }
   function stLookCss(v = stLookNow()) {
@@ -7353,9 +7373,9 @@
     return !Q3.lowEnd() && !Q3.why() && Q3.current() !== 'simple';
   }
   function stHdSet(on) { try { localStorage.setItem(ST_HD_KEY, on ? '1' : '0'); } catch { /* private mode: this page only */ } }
-  const stHdSwitch = () => `<label class="st-switch" title="${esc(T('Save Garage’s own high-detail car files, from savegarage.dev, for the car on screen. Off: the lighter files. Imported 3D models still come first.'))}"><input type="checkbox" data-st-hd ${stHdOn() ? 'checked' : ''}><span>${esc(T('HD models'))}</span></label>`;
-  const M3D_WHY = {crash: 'The 3D view didn’t finish loading last time, so Save Garage switched it to Simple. You can pick another 3D quality here.',
-    lost: 'The 3D view ran out of memory, so Save Garage switched it to Simple. You can pick another 3D quality here.'};
+  const stHdSwitch = () => `<label class="st-switch" title="${esc(T('save-pilot-implemented’s own high-detail car files, from savegarage.dev, for the car on screen. Off: the lighter files. Imported 3D models still come first.'))}"><input type="checkbox" data-st-hd ${stHdOn() ? 'checked' : ''}><span>${esc(T('HD models'))}</span></label>`;
+  const M3D_WHY = {crash: 'The 3D view didn’t finish loading last time, so save-pilot-implemented switched it to Simple. You can pick another 3D quality here.',
+    lost: 'The 3D view ran out of memory, so save-pilot-implemented switched it to Simple. You can pick another 3D quality here.'};
   // the note beside a view while Simple is Save Garage's choice rather than the player's (gone with the next pick)
   const m3dWhyNote = () => { const w = Q3?.why(); return w ? `<p class="note m3d-why">${esc(T(M3D_WHY[w]))}</p>` : ''; };
   // the showroom's Paint colour input recolours the 3D render only (viewer3d.js Showroom.setPaint): it never writes to
@@ -7448,7 +7468,7 @@
   const M3D_ERR = {
     none: 'No 3D model yet.',
     offline: 'Couldn’t get the model. Check your internet connection and try again.',
-    bad: 'The model file didn’t pass Save Garage’s checks, so it isn’t shown.',
+    bad: 'The model file didn’t pass save-pilot-implemented’s checks, so it isn’t shown.',
     large: 'The model file is too large to show.',
     webgl: 'This browser can’t show 3D models (WebGL is off or not supported). If it worked before, close Save Garage completely and start it again. If that doesn’t help, update the driver of your graphics card.',
     module: 'The 3D viewer couldn’t start in this browser.',
@@ -7496,7 +7516,7 @@
       ${veh && (r.paint?.length || gv) ? `<div class="m3d-opts"><label class="m3d-opt">Paint colour <input type="color" value="${esc(gv?.configs[gvFirst]?.paint || '#b01818')}" data-m3d-paint aria-describedby="m3d-paint-note" disabled></label>` : veh && configs.length ? '<div class="m3d-opts">' : ''}${veh && configs.length ? `<label class="m3d-opt">Configuration <select data-m3d-config disabled>${gv ? '' : '<option value="">Standard</option>'}${configs.map(c => `<option value="${esc(c)}" data-no-i18n${c === gvFirst ? ' selected' : ''}>${esc(c)}${gv?.configs[c].emergency ? ' · ' + esc(T('Police or emergency')) : ''}</option>`).join('')}</select></label>` : ''}${veh && (r.paint?.length || gv || configs.length) ? '</div>' : ''}
       ${veh && (r.paint?.length || gv) ? `<p class="note m3d-paint-note" id="m3d-paint-note">${esc(T(M3D_PAINT_NOTE))}</p>` : ''}
       ${r.from === 'assets' ? `<div class="m3d-opts">${m3dQualitySel('m3d-opt', 'data-m3d-q')}</div>${m3dWhyNote()}` : ''}
-      ${r.from === 'assets' ? `<p class="note m3d-src">${esc(T('Model from Save Garage 3D assets'))} <span data-no-i18n>(${esc(host)})</span>.</p>` : ''}
+      ${r.from === 'assets' ? `<p class="note m3d-src">${esc(T('Model from save-pilot-implemented 3D assets'))} <span data-no-i18n>(${esc(host)})</span>.</p>` : ''}
       <div class="m3d-foot"></div>
     </div>`;
     const stage = d.querySelector('.m3d-stage'), msg = d.querySelector('.m3d-msg'), spin = d.querySelector('.m3d-status');
@@ -7535,7 +7555,7 @@
         if (sig.aborted || viewer !== v0) { done(); return; }
         const opts = {signal: sig, onProgress: r.from === 'assets' ? progress : null};
         const C = w3dChar(r.outfit ? who : r.who);
-        if (r.outfit && C) {                       // the Save Garage assets' character, every piece on her or him
+        if (r.outfit && C) {                       // the save-pilot-implemented assets' character, every piece on her or him
           await viewer.loadBase(m3dTier(C.base), {meshLayers: C.layers, ...opts});
           for (const id of String(info.key).split(',')) {
             const g = w3dItem(who, id);
@@ -8775,10 +8795,10 @@
     return st.k === 'add' ? ['is-add', 'plus', 'Will be added to your wardrobe',
         esc(who === 'jason' ? 'Jason doesn’t own this piece yet. Saving adds it to his wardrobe too, so the outfit can use it. This is experimental and not tested on a PS5 yet.'
           : 'Lucia doesn’t own this piece yet. Saving adds it to her wardrobe too, so the outfit can use it. This is experimental and not tested on a PS5 yet.')]
-      : st.k === 'allowed' && st.why === 'npc' ? ['is-allowed', 'sign-caution', 'Allowed (experimental)', `<span>${esc(NPC_NOTE)}</span> <span>${esc('Save Garage would normally refuse this piece. It’s saved anyway because you turned on an experimental option for this outfit under Advanced options. The game may hide the whole outfit, or drop the piece when the save loads.')}</span>`]
-      : st.k === 'allowed' ? ['is-allowed', 'sign-caution', 'Allowed (experimental)', esc('Save Garage would normally refuse this piece. It’s saved anyway because you turned on an experimental option for this outfit under Advanced options. The game may hide the whole outfit, or drop the piece when the save loads.')]
-      : st.k === 'untested' ? ['is-no', 'sign-caution', 'Not tested yet', esc('Save Garage doesn’t know yet how the game wears this piece in an outfit, so saving is refused. Experimental options can let it through: turn them on, then “Allow pieces with an untested way of wearing” under Advanced options.')]
-      : st.k === 'guess' ? ['is-allowed', 'sign-caution', 'Untested: may not show in the game', esc('No outfit the game wrote shows how it wears this piece, so Save Garage uses the way other colours of it are worn, or the usual one. You allowed such pieces under Advanced options. The game may hide the whole outfit, or show the piece differently.')]
+      : st.k === 'allowed' && st.why === 'npc' ? ['is-allowed', 'sign-caution', 'Allowed (experimental)', `<span>${esc(NPC_NOTE)}</span> <span>${esc('save-pilot-implemented would normally refuse this piece. It’s saved anyway because you turned on an experimental option for this outfit under Advanced options. The game may hide the whole outfit, or drop the piece when the save loads.')}</span>`]
+      : st.k === 'allowed' ? ['is-allowed', 'sign-caution', 'Allowed (experimental)', esc('save-pilot-implemented would normally refuse this piece. It’s saved anyway because you turned on an experimental option for this outfit under Advanced options. The game may hide the whole outfit, or drop the piece when the save loads.')]
+      : st.k === 'untested' ? ['is-no', 'sign-caution', 'Not tested yet', esc('save-pilot-implemented doesn’t know yet how the game wears this piece in an outfit, so saving is refused. Experimental options can let it through: turn them on, then “Allow pieces with an untested way of wearing” under Advanced options.')]
+      : st.k === 'guess' ? ['is-allowed', 'sign-caution', 'Untested: may not show in the game', esc('No outfit the game wrote shows how it wears this piece, so save-pilot-implemented uses the way other colours of it are worn, or the usual one. You allowed such pieces under Advanced options. The game may hide the whole outfit, or show the piece differently.')]
       : st.why === 'hides' ? ['is-no', 'sign-caution', 'Won’t show in the game', esc('A PS5 showed this piece hiding a whole outfit, so it can’t be saved.')]
       : st.why === 'state' ? ['is-no', 'sign-caution', 'Unknown way of wearing it', esc('The outfit wears this piece in a way Save Garage has never seen in the game, so it can’t be saved.')]
       : st.why === 'dropped' ? ['is-no', 'sign-caution', 'Won’t show in the game', esc('A PS5 dropped this piece from the wardrobe after loading a save, so it can’t be saved.')]
@@ -8787,7 +8807,7 @@
       : st.why === 'npc' ? ['is-no', 'sign-caution', 'NPC piece', `<span>${esc(NPC_NOTE)}</span> <span>${esc(NPC_EXP)}</span>${hint ? ` <span>${esc(npcAllowLine())}</span>` : ''}`]
       : ['is-no', 'sign-caution', 'Won’t show in the game', (st.why === 'own'
         ? esc(`${whoName(who)} doesn’t own this piece and it can’t be added to the wardrobe: it only comes with one of the game’s own outfits. An outfit mixed with pieces like this was hidden in the game, so saving is refused.`)
-        : esc(`The game hasn’t given this piece to ${whoName(who)} in any save Save Garage knows. Saving is refused while the outfit has it, so the outfit isn’t hidden in the game.`)) + (hint ? w3eAllowHint() : '')];
+        : esc(`The game hasn’t given this piece to ${whoName(who)} in any save save-pilot-implemented knows. Saving is refused while the outfit has it, so the outfit isn’t hidden in the game.`)) + (hint ? w3eAllowHint() : '')];
   }
   // 1.53.0 redesign: a piece the outfit can't be saved with, in What you're wearing: what is wrong and how to fix it,
   // in plain words, with the buttons that fix it (take it off; the rest of its game outfit; the experimental switch)
@@ -8824,7 +8844,7 @@
       const nm = `<span>${esc(`Outfit ${i + 1}`)}</span>${t && x.name !== 'Outfit' ? `<span class="w3e-slot-gn" data-no-i18n>${esc(x.name)}</span>` : ''}`;
       const flags = (x.edited ? '<span class="w3e-pill is-new">Changed</span>' : '') + (p ? `<span class="w3e-pill">${esc(p.by === 'clear' ? 'Emptied in Saved outfits' : 'From Saved outfits')}</span>` : '')
         + (sl.listed === false ? '<span class="w3e-pill">Hidden in the game</span>' : '')
-        + (sl.unknown && !x.edited ? '<span class="w3e-pill">Not known to Save Garage</span>' : '');
+        + (sl.unknown && !x.edited ? '<span class="w3e-pill">Not known to save-pilot-implemented</span>' : '');
       return card(sl.slot, nm, t ? t.kits.map(k => k[0]) : [], t ? pieces(t.kits.length) : T('Empty'), flags);
     }).join('');
     return `<div class="w3e-step"><h4 class="w3e-h wd3-h" id="w3e-slot-h"><span class="wd3-num" aria-hidden="true">2</span><span>Pick an outfit slot</span></h4>
@@ -9106,7 +9126,7 @@
     }
     if (a === 'w3e-fav-copy') {
       const text = F.exportText(L), fail = () => toast(T('Couldn’t copy the favourites. Use Download favourites instead.'), 'error');
-      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(() => toast(T('Favourites copied. Paste them into Save Garage on another computer or browser.'), 'ok'), fail); else fail();
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(() => toast(T('Favourites copied. Paste them into save-pilot-implemented on another computer or browser.'), 'ok'), fail); else fail();
       return;
     }
     if (a === 'w3e-fav-import') w3eFavImport($('[data-w3e="favtext"]')?.value ?? W3E.favText);
@@ -9114,7 +9134,7 @@
   function w3eFavImport(text) {
     const r = window.SGFavPieces?.importText(favLocal(), text);
     if (!r) return;
-    if (!r.ok) { toast(T(r.code === 'fav_room' ? 'This browser has no room left for more favourites.' : 'That isn’t a Save Garage favourites file.'), 'error'); return; }
+    if (!r.ok) { toast(T(r.code === 'fav_room' ? 'This browser has no room left for more favourites.' : 'That isn’t a save-pilot-implemented favourites file.'), 'error'); return; }
     const n = r.pieces + r.looks;
     if (!n) { toast(T('Nothing new to import: you have these favourites already.')); return; }
     W3E.favText = '';
@@ -9142,8 +9162,8 @@
     if (el.dataset.w3e === 'favfile' && el.files?.[0]) {        // a favourites file (1.58.0)
       const f = el.files[0];
       el.value = '';
-      if (f.size > 512 * 1024) { toast(T('That isn’t a Save Garage favourites file.'), 'error'); return; }
-      f.text().then(w3eFavImport, () => toast(T('That isn’t a Save Garage favourites file.'), 'error'));
+      if (f.size > 512 * 1024) { toast(T('That isn’t a save-pilot-implemented favourites file.'), 'error'); return; }
+      f.text().then(w3eFavImport, () => toast(T('That isn’t a save-pilot-implemented favourites file.'), 'error'));
     }
   }
   // after a drawing the page made by itself (the automatic check): focus back where it was
@@ -9781,7 +9801,7 @@
       ${wdLegend()}`;
   }
   // what the labels on the items mean, folded (1.53.0: it was always open under the list)
-  const wdLegend = () => wd3Fold('wd3-legend', 'What the labels mean', `<p class="note">${esc(T('These labels say how sure Save Garage is that a piece shows in the game. A piece seen in a game-written save is safe. A piece only seen in edited saves, or in the game’s data but never in a save, can still show, but the game may drop it, and whether it shows can depend on your console. They are offered so you can try them, not as a promise, so keep a backup of your save.'))}</p><dl class="wd-legend">${Object.keys(WD_TAG).map(t => `<div><dt>${wdTag(t)}</dt><dd>${WD_LEGEND[t]}</dd></div>`).join('')}</dl>`);
+  const wdLegend = () => wd3Fold('wd3-legend', 'What the labels mean', `<p class="note">${esc(T('These labels say how sure save-pilot-implemented is that a piece shows in the game. A piece seen in a game-written save is safe. A piece only seen in edited saves, or in the game’s data but never in a save, can still show, but the game may drop it, and whether it shows can depend on your console. They are offered so you can try them, not as a promise, so keep a backup of your save.'))}</p><dl class="wd-legend">${Object.keys(WD_TAG).map(t => `<div><dt>${wdTag(t)}</dt><dd>${WD_LEGEND[t]}</dd></div>`).join('')}</dl>`);
   function wdToolsStage(s, who) {
     const fixes = [wdWornFix(s, who), wdSlotsPanel(s, who), wdRemoveShops(s, who), wdRemoveClothes(s, who), wdRemoveGuns(s, who), wdFixVariants(s), wdFixInventory(s, who)].filter(Boolean).join('');
     return wd3Intro('wrench', 'Add an item by its code, change hairstyles, and fix the shops and the wardrobe.', '', `<button type="button" class="link" data-act="wd-tattoos">Tattoos are under Clothing &amp; style</button>`) + `<div class="wd-tools-grid">
@@ -9863,7 +9883,7 @@
     if (!c || c.problem || !c.slots) return '';
     const flags = c.flags || [], lines = [];
     const fl = {several: f => `several: ${f.count} rows at ${SALON_SLOTS[f.slot] || f.slot} (${f.slot}); the game keeps one`,
-      unlisted: f => `unlisted: ${f.item} at ${SALON_SLOTS[f.slot] || f.slot}, not in Save Garage's own lists, which doesn't mean it is wrong (the Remove button takes it out)`,
+      unlisted: f => `unlisted: ${f.item} at ${SALON_SLOTS[f.slot] || f.slot}, not in save-pilot-implemented's own lists, which doesn't mean it is wrong (the Remove button takes it out)`,
       tattoo_left: f => `tattoo_left: ${f.item} at tattoos, normal: the Remove button leaves it, as it leaves the tattoos bought in the game; Clothing & style > Tattoos takes it off`,
       tattoo_worn: f => `tattoo_worn: ${f.item} is worn with no row (an earlier Remove took the row and left the kit); ${f.listed ? 'the Remove button takes it off' : 'Clothing & style > Tattoos takes it off'}`,
       kept: f => `kept: ${f.item} at ${SALON_SLOTS[f.slot] || f.slot} in list ${f.list}; the Remove button can't take it out`,
@@ -9898,7 +9918,7 @@
           ? `Keep ${whoName(who)}’s hair, make-up and tattoos`
           : `Remove ${whoName(who)}’s hair, make-up and tattoos (${nf.format(rem.count)})`}</button></div>
         <p class="note">${whoName(who)} has ${esc(kinds)} in this save. A save filled with every hairstyle, make-up or tattoo (for example by “Add everything” in an older version) can stop the game’s barber, salon and tattoo shops working. This takes them all back out so the shops work again; buy the ones you want again in the game. Tested on a PS5 by albi, shadowrx_, Spiker and WWRRRYYYYY: hair and tattoos could be changed in the shops again. ${riskTag('tested')}</p>
-        ${rem.unlisted ? `<p class="note">This now also takes out hair, make-up and nail items Save Garage’s list doesn’t name, such as the game’s own story hair, which earlier versions left behind. ${riskTag('experimental')}</p>` : ''}
+        ${rem.unlisted ? `<p class="note">This now also takes out hair, make-up and nail items save-pilot-implemented’s list doesn’t name, such as the game’s own story hair, which earlier versions left behind. ${riskTag('experimental')}</p>` : ''}
         ${rem.byKind?.tattoo ? `<p class="note">A tattoo now comes out together with the part of each look that wears it, so it doesn’t stay on once its row is gone. ${riskTag('experimental')}</p>` : ''}
         ${rem.byKind?.piercing ? `<p class="note">Piercings now come out too, each together with the part of every look and outfit that wears it, so none stays on once its row is gone. Buy the ones you want again in the game. ${riskTag('experimental')}</p>` : ''}
         ${rem.wornOnly ? `<p class="note">${esc(`${nf.format(rem.wornOnly)} of these tattoos are still worn with no row left: an earlier Remove took the row and left the part the game wears.`)}</p>` : ''}
@@ -9926,11 +9946,11 @@
         <div class="row"><button class="btn${on ? ' quiet' : ''}" type="button" data-act="sc-bank" data-who="${who}" aria-pressed="${on}">${ic(on ? 'restore' : 'trash')}${on
           ? 'Keep the bank rows' : esc(`Take out the unused bank rows (${nf.format(c.bankRows)})`)}</button></div></div>` : '';
     return `<div class="wd-foot wd-slots" id="wd-slots" data-who="${who}"><h3 class="h4">Inventory slots</h3>
-        <p class="note">${esc(who === 'jason' ? `Jason has ${nf.format(c.items)} items, and Save Garage writes at most ${nf.format(cap)}.` : `Lucia has ${nf.format(c.items)} items, and Save Garage writes at most ${nf.format(cap)}.`)}${now != null && now !== c.items ? ` ${esc(`With the picks: ${nf.format(now)}.`)}` : ''}</p>
+        <p class="note">${esc(who === 'jason' ? `Jason has ${nf.format(c.items)} items, and save-pilot-implemented writes at most ${nf.format(cap)}.` : `Lucia has ${nf.format(c.items)} items, and save-pilot-implemented writes at most ${nf.format(cap)}.`)}${now != null && now !== c.items ? ` ${esc(`With the picks: ${nf.format(now)}.`)}` : ''}</p>
         <ul class="wd-slots-list">${rows}</ul>
         ${who === 'lucia' && c.groups.vehicles ? `<p class="note">${esc(CARS_IN_LUCIA)}</p>` : ''}
         ${`<p class="note">${esc(who === 'jason' ? 'To make room, remove owned clothing he doesn’t use (below), or take items out from under his guns (Weapon parts, What this gun has in this save).' : 'To make room, remove owned clothing she doesn’t use (below), or take items out from under her guns (Weapon parts, What this gun has in this save).')}</p>`}
-        <p class="note">Save Garage never takes out story items, items being worn or items in a saved outfit.</p>
+        <p class="note">save-pilot-implemented never takes out story items, items being worn or items in a saved outfit.</p>
         ${bank}</div>`;
   }
   // sc-bank: the unused bank rows out, or kept; slots-go: Tools & hair's Inventory slots, from a HUD's "full" warning
@@ -9974,7 +9994,7 @@
           ? 'Keep the Mud Club merch' : `Remove the Mud Club merch (${nf.format(mud.length)})`}</button></div>
         <p class="note">The Mud Club merch is what the merch stall in Thrillbillies sells, and nothing else in the game gives it. Remove it before that mission so the stall has an outfit to sell you. After that mission, it takes out the ones you bought there too.</p>` : ''}
         ${rows}
-        <p class="note">${keptN ? `${keptN === 1 ? '1 garment stays' : `${nf.format(keptN)} garments stay`}: ` : ''}Save Garage never removes clothing the story gives you, because the game won’t give it again and a later mission may need it. It also keeps garments being worn and garments in a saved outfit. Not tested on a PS5 yet.</p></div>`;
+        <p class="note">${keptN ? `${keptN === 1 ? '1 garment stays' : `${nf.format(keptN)} garments stay`}: ` : ''}save-pilot-implemented never removes clothing the story gives you, because the game won’t give it again and a later mission may need it. It also keeps garments being worn and garments in a saved outfit. Not tested on a PS5 yet.</p></div>`;
   }
   // "Remove weapons" (1.70.0, GitHub #858, engine removeclothes.py WEAPONS; experimental): the weapons a character keeps in
   // the car's trunk and the lockers, picked one by one or all the melee ones at once. A carried or picked up one that isn't
@@ -10626,7 +10646,7 @@
     const on = !!draftOf(s.file).fixVariants;
     const vNote = !v.count ? '' : `${esc(v.count === 1 ? 'One weapon variant in this save is in the inventory but still locked: it shows under Progress > Weapons > Variants, but the weapon locker won’t equip it.'
           : `${nf.format(v.count)} weapon variants in this save are in the inventory but still locked: they show under Progress > Weapons > Variants, but the weapon locker won’t equip them.`)}
-        Older versions of Save Garage added variants this way. This gives each one the state the game gives a variant you own, for Lucia and Jason; variants added from now on get it straight away. Confirmed on a PS5 by Necrul. ${riskTag('tested')}`;
+        Older versions of save-pilot-implemented added variants this way. This gives each one the state the game gives a variant you own, for Lucia and Jason; variants added from now on get it straight away. Confirmed on a PS5 by Necrul. ${riskTag('tested')}`;
     const gNote = !g ? '' : `${esc(g === 1 ? 'One garment in this save is in the wardrobe list but at unlock state 0, which the game doesn’t show.'
           : `${nf.format(g)} garments in this save are in the wardrobe list but at unlock state 0, which the game doesn’t show.`)}
         This gives each one the state the game gives a garment it hands out, as any wardrobe edit now does. A contributor’s PS5 kept this for 138 garments; that they then show in the wardrobe isn’t confirmed yet.`;
@@ -10660,12 +10680,12 @@
   const SH_COLOURS = [['story', 'Story dark colour'], ['keep', 'Keep her current colour']];
   // what is different when her hair can't be changed (storyhair.read's problemReason), said under the message
   const SH_REASON = {entry_missing: 'This save has no appearance entry for Lucia.',
-    entry_twice: 'This save has two appearance entries for Lucia, so Save Garage can’t tell which one the game uses.',
+    entry_twice: 'This save has two appearance entries for Lucia, so save-pilot-implemented can’t tell which one the game uses.',
     records_layout: 'Her looks aren’t stored as the list of records the game writes.',
     record_layout: 'One of her looks isn’t stored as a record with a key and a list of pieces.',
     kit_layout: 'A hair piece in one of her looks is written in a way the game doesn’t write it.',
     two_styles: 'One of her looks holds two hairstyles at once.', two_colours: 'One of her looks holds two hair colours at once.',
-    style_unknown: 'Her hair colour was found, but her hairstyle isn’t one Save Garage knows. It may come from a mod or a newer game update.'};
+    style_unknown: 'Her hair colour was found, but her hairstyle isn’t one save-pilot-implemented knows. It may come from a mod or a newer game update.'};
   // Show details: the exact rule behind a refusal or a skipped look, and its record, for a bug report
   function shDetails(c) {
     const lines = [...(c.problem ? [`${c.problem}${c.problemReason ? ': ' + c.problemReason : ''}${c.problemRecord ? ' (record ' + c.problemRecord + ')' : ''}`] : []),
@@ -10941,7 +10961,7 @@
   function ttMain(s, who) {
     const R = S.items[s.file]?.tattoos, W = S.wd;
     const intro = wd3Intro('palette', `Give ${whoName(who)} any tattoo the tattoo parlours sell, or take one off.`);
-    const how = wd3Fold('tt-how', 'How it works', `<p>The game writes a tattoo in two places: it is owned (a row in the inventory) and worn (in each of the character’s looks). Every save the game wrote has both or neither, so these switches move together: turning one on adds both, turning one off takes both out. A tattoo Save Garage’s “Add everything” added before 1.50.0 has only the row, which can stop the tattoo parlour working; turning Worn on adds the missing part.</p>
+    const how = wd3Fold('tt-how', 'How it works', `<p>The game writes a tattoo in two places: it is owned (a row in the inventory) and worn (in each of the character’s looks). Every save the game wrote has both or neither, so these switches move together: turning one on adds both, turning one off takes both out. A tattoo save-pilot-implemented’s “Add everything” added before 1.50.0 has only the row, which can stop the tattoo parlour working; turning Worn on adds the missing part.</p>
         <p>Each character has their own tattoos: Lucia’s parlours and Jason’s sell different ones, and a tattoo of the other character’s isn’t offered. Tattoos marked “The game’s own way” were seen in saves the game wrote, and are written exactly as the game writes them. The others are written the same way, but no save the game wrote has them yet, so they are experimental, and so is taking a tattoo off. None of this has been tested on a PS5 yet, so keep a backup of your save.</p>
         <p>The game’s files don’t say where on the body a tattoo goes, and have no pictures of them, so the list is by name.</p>
         <p>After loading the save, check that the tattoo shows, then save in the game, load again and open a tattoo parlour once to check it still works.</p>`);
@@ -11311,8 +11331,8 @@
   function wdNailsStage(s, who) {
     const R = S.items[s.file]?.nails, c = R?.characters?.[who];
     const intro = wd3Intro('sparkles', 'Keep the one nail polish you want and take the rest off, or go back to natural, unpolished nails. A save the game wrote keeps one nail polish; a save with every nail polish added can stop the salon working.');
-    const how = wd3Fold('wd3-nails-how', 'How it works', `<p>The game’s salon keeps exactly one nail polish for the fingernails and one for the toenails. “Add everything” in older versions put every nail polish Save Garage knew into the save, all owned and none applied, which is why they showed as bought and can stop the salon changing them. This keeps the one set you pick and takes the others out, or takes them all out for natural, unpolished nails.</p>
-        <p>The nail polishes you can keep are the ones this save already holds. Save Garage has never seen the game’s own nail polishes in a game-written save, so it can’t add a new one here: buy the one you want at the salon in the game. Nothing is added, no code is made up: only nail polish rows are taken out, the same way the Remove button works.</p>
+    const how = wd3Fold('wd3-nails-how', 'How it works', `<p>The game’s salon keeps exactly one nail polish for the fingernails and one for the toenails. “Add everything” in older versions put every nail polish save-pilot-implemented knew into the save, all owned and none applied, which is why they showed as bought and can stop the salon changing them. This keeps the one set you pick and takes the others out, or takes them all out for natural, unpolished nails.</p>
+        <p>The nail polishes you can keep are the ones this save already holds. save-pilot-implemented has never seen the game’s own nail polishes in a game-written save, so it can’t add a new one here: buy the one you want at the salon in the game. Nothing is added, no code is made up: only nail polish rows are taken out, the same way the Remove button works.</p>
         <p>Not tested on a PS5 yet. After loading the save, check the nails, save in the game, load again, and visit the salon once to check it still works. Keep a backup of your save.</p>`);
     if (!R) return intro + `<div class="callout">${esc('The nail salon can’t read this save.')}</div>`;
     if (!c || c.problem) return intro + how + wd3Problem({title: who === 'jason' ? 'Jason’s nails can’t be read in this save' : 'Lucia’s nails can’t be read in this save',
@@ -11399,7 +11419,7 @@
     const head = `<div class="bb-head">${riskTag('experimental')}${on ? '' : `<p class="note">${esc(WD_EXP_GO)}</p>`}</div>`;
     if (!c.on) return intro + head + `<p class="note">${esc('No eye colour to change on this character in this save.')}</p>`;
     return intro + head + eyeSection(s, who, R, c, on)
-      + `<p class="note">${esc('Eye colour is experimental and not tested on a console in Save Garage yet, so it may not show in the game. Keep a backup of your save.')}</p>`;
+      + `<p class="note">${esc('Eye colour is experimental and not tested on a console in save-pilot-implemented yet, so it may not show in the game. Keep a backup of your save.')}</p>`;
   }
   function onEyes(el) {
     const s = slotOf(S.slot);
@@ -11587,10 +11607,10 @@
         <button type="button" class="btn small" data-act="mc-rnpc" data-who="${who}" title="A random NPC hairstyle and hair colour in place of the ones worn now">${ic('sparkles')}NPC hair and colour</button>
         <button type="button" class="btn small" data-act="mc-rtat" data-who="${who}" title="3 random tattoos the story doesn’t sell">${ic('sparkles')}3 unique tattoos</button>
         <button type="button" class="btn small quiet" data-act="mc-alltat" data-set="npc" data-who="${who}" title="Every unique tattoo at once: a much bigger save, and the game may drop them">${esc(`Put on all unique tattoos (${nf.format(tats.length)})`)}</button>
-        <button type="button" class="btn small quiet" data-act="mc-alltat" data-set="all" data-who="${who}" title="Every tattoo Save Garage knows, both characters’ and the unique ones: a much bigger save, and the game may drop them">${esc(`Put on all tattoos (${nf.format(allTats)})`)}</button>
+        <button type="button" class="btn small quiet" data-act="mc-alltat" data-set="all" data-who="${who}" title="Every tattoo save-pilot-implemented knows, both characters’ and the unique ones: a much bigger save, and the game may drop them">${esc(`Put on all tattoos (${nf.format(allTats)})`)}</button>
         <button type="button" class="btn small quiet" data-act="mc-clear" data-who="${who}" ${nAdd ? '' : 'disabled'} title="Take off everything added here: random pieces, hair, colours, tattoos">${ic('trash')}${esc(`Remove all added (${nf.format(nAdd)})`)}</button>
       </div>
-      <p class="note">A hairstyle or colour picked here takes the place of the one worn now. Pictures are Save Garage’s own 3D shots of the hair where it has one. Colours are close guesses from their names.</p>
+      <p class="note">A hairstyle or colour picked here takes the place of the one worn now. Pictures are save-pilot-implemented’s own 3D shots of the hair where it has one. Colours are close guesses from their names.</p>
       <h4 class="mc-h">Hairstyles</h4><div class="mc-ntiles">${tiles}</div>
       <h4 class="mc-h">Hair colours</h4><div class="mc-nsws">${sw}</div>
       <details class="mc-ntats"><summary>${esc(`Unique tattoos (${nf.format(tats.length)}): click one to put it on`)}</summary><ul class="mm-chips">${tl}</ul></details>
@@ -11797,8 +11817,8 @@
     .map(t => `<li><span>${esc(t)}</span></li>`).join('')}</ol></div>`;
   // 1.59.0 (jasonlook, GitHub #328): a look written without its render-cache entries (charlooks 'cacheSkipped' in the
   // change list, read()'s 'cacheMissing'): said where the result shows, not only under Show details
-  const CL_SKIP = {lucia: 'Lucia’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.',
-    jason: 'Jason’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.'};
+  const CL_SKIP = {lucia: 'Lucia’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way save-pilot-implemented hasn’t seen. The game may not show it. Keep a backup.',
+    jason: 'Jason’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way save-pilot-implemented hasn’t seen. The game may not show it. Keep a backup.'};
   const clSkipNote = changes => [...new Set((changes || []).filter(c => c?.feature === 'charlooks' && c.cacheSkipped && CL_SKIP[c.character]).map(c => c.character))]
     .map(w => `<div class="callout warn cl-skip" role="note">${sign('caution')}<span>${esc(CL_SKIP[w])}</span></div>`).join('') + ahAfterNote(changes) + outfitRoomNote(changes) + gunFullNote(changes) + trunkSkipNote(changes);
   // 1.70.0 (GitHub #822, engine outfitdrawing.py): clothes in the saved outfits the game had no room to keep drawing data for
@@ -12101,7 +12121,7 @@
         <ul>${CL_TIPS.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
         ${clSteps(false)}
         <p>${esc('While another character’s look is on, the Barber and Story hairstyles can’t change the hair: put the own look back first.')}</p>
-        <p>${esc('Before the first look is saved, Save Garage keeps a copy of the character’s own look in this browser, and “Put back” writes it back exactly. Without that copy (another browser or computer), it puts back the look the game gives the character at the start.')}</p>`);
+        <p>${esc('Before the first look is saved, save-pilot-implemented keeps a copy of the character’s own look in this browser, and “Put back” writes it back exactly. Without that copy (another browser or computer), it puts back the look the game gives the character at the start.')}</p>`);
   // 1.65.0 (parttoggle): pairing the per-part toggles with the cache-coverage line (nsCov). Once a look is picked, a
   // part the look's coverage marks as not fully built (it would load the game's default on a spawned ped) gets a small
   // caution marker on its toggle, so it is the obvious one to untick. Nothing is auto-unticked: the parts still default
@@ -12176,8 +12196,8 @@
   const CL_HAIR_MIX = 'Want somebody else’s face or hair with this look? Find them in the list and press Only the face or Only the hair.';   // 1.69.0 (clCombine)
   const CL_WEARS = 'This look’s clothes are not part of the look. Pick them under Clothes made for a character.';
   const CL_OUTFIT_WHY = {
-    jason: 'Not for this look: its clothes are pieces only NPCs wear, and Save Garage puts those on only for looks a working save shows how to write. Jason keeps the clothes he has on. To change them with this look, use Wear it now with this look in the Outfit editor.',
-    lucia: 'Not for this look: its clothes are pieces only NPCs wear, and Save Garage puts those on only for looks a working save shows how to write. Lucia keeps the clothes she has on. To change them with this look, use Wear it now with this look in the Outfit editor.',
+    jason: 'Not for this look: its clothes are pieces only NPCs wear, and save-pilot-implemented puts those on only for looks a working save shows how to write. Jason keeps the clothes he has on. To change them with this look, use Wear it now with this look in the Outfit editor.',
+    lucia: 'Not for this look: its clothes are pieces only NPCs wear, and save-pilot-implemented puts those on only for looks a working save shows how to write. Lucia keeps the clothes she has on. To change them with this look, use Wear it now with this look in the Outfit editor.',
     none: 'Not for this look: it has no clothes of its own in the game’s data.'};
   // 1.60.0 (npcskin; Discord thread 1581189988060762162: Bailey, Cellerica Cassie and Kat show a darker or wrong skin,
   // the confirmed looks don't): a look whose skin may not match its character in the game (the engine's 'skinUnsure':
@@ -12356,10 +12376,10 @@
   // 1.70.0 (GitHub #574): why it happens is known (charlooks THE GAME KEEPS 23 ENTRIES), and the character's own look is the
   // same kits in every save, so where the look records are still there (c.faceBack) the card offers to put it back.
   const CL_NO_LOOK_TITLE = {lucia: 'Lucia’s face isn’t stored in this save', jason: 'Jason’s face isn’t stored in this save'};
-  const CL_NO_LOOK_FIX = 'The reliable fix is to restore one of your earlier downloads or backups from before the swap. Open Earlier downloads on the Download step, pick a save from before it happened and send that one back: it still has the character’s face. If this is instead a new save from before you get past the prologue, play past the prologue, save in the game and download again. Save Garage can’t rebuild a face the game has already removed, and restoring an older save won’t make an invisible swap show in the game, which is the console’s own display.';
+  const CL_NO_LOOK_FIX = 'The reliable fix is to restore one of your earlier downloads or backups from before the swap. Open Earlier downloads on the Download step, pick a save from before it happened and send that one back: it still has the character’s face. If this is instead a new save from before you get past the prologue, play past the prologue, save in the game and download again. save-pilot-implemented can’t rebuild a face the game has already removed, and restoring an older save won’t make an invisible swap show in the game, which is the console’s own display.';
   const CL_FACE_FIX = {
-    lucia: 'Save Garage can give Lucia her own face, hair and skin back. Press the button, save your edits and send the save back. This hasn’t been tried on a console yet, so keep a copy. A download from before it happened works too.',
-    jason: 'Save Garage can give Jason his own face, hair and skin back. Press the button, save your edits and send the save back. This hasn’t been tried on a console yet, so keep a copy. A download from before it happened works too.'};
+    lucia: 'save-pilot-implemented can give Lucia her own face, hair and skin back. Press the button, save your edits and send the save back. This hasn’t been tried on a console yet, so keep a copy. A download from before it happened works too.',
+    jason: 'save-pilot-implemented can give Jason his own face, hair and skin back. Press the button, save your edits and send the save back. This hasn’t been tried on a console yet, so keep a copy. A download from before it happened works too.'};
   // t1rony (GitHub #696, 27 Dec 2026): a face put back by hand in a tool of his own; after a switch to Lucia, a save and a
   // restart, the game froze once and once had Jason greyed out
   const CL_FACE_CHECK = 'Then save in the game, start it again and check that you can still switch to both characters. Keep the old save until you have.';
@@ -12858,7 +12878,7 @@
     beardColour: 'A beard colour', lashes: 'Lashes', overlay: 'Make-up or a skin overlay', skin: 'A skin tone', tattoo: 'A tattoo',
     piece: 'A piece of clothing', fingernails: 'Fingernails', toenails: 'Toenails', hands: 'Hands', feet: 'Feet', body: 'A body shape or build', teeth: 'Teeth or eye caps', item: 'An item that isn’t part of a look'};
   const AH_WARN_H = 'Experimental: a custom hash may not work.';
-  const AH_WARN = 'Save Garage writes the hash into the part you pick, the way a look’s own piece of that part is written. A hash the game doesn’t expect for that part may not show, may show wrongly, or may make the game load the character oddly.';
+  const AH_WARN = 'save-pilot-implemented writes the hash into the part you pick, the way a look’s own piece of that part is written. A hash the game doesn’t expect for that part may not show, may show wrongly, or may make the game load the character oddly.';
   const AH_BACKUP = {lucia: 'Always keep the backup of your save. To undo it, put Lucia’s own look back above.',
     jason: 'Always keep the backup of your save. To undo it, put Jason’s own look back above.'};
   const AH_AFTER = {lucia: 'Custom hashes are in Lucia’s look. If the game doesn’t show them, shows them wrongly or loads her oddly, put her own look back in NPC swap and send the save again, or use your backup.',
@@ -12899,7 +12919,7 @@
     // 1.69.0: an unknown hash says so (villevallu on Discord read "Without the game's drawing data" as a missing update)
     const own = AHN[e.hash]?.madeFor;            // 1.70.0: a piece of the game's own without a name
     const draw = AHN[e.hash]?.worn ? (AHN[e.hash].cache ? 'With the game’s drawing data' : n ? 'Without the game’s drawing data'
-      : 'Save Garage doesn’t know this hash. It may be wrong or belong to another part, and the game may not show it.') : '';
+      : 'save-pilot-implemented doesn’t know this hash. It may be wrong or belong to another part, and the game may not show it.') : '';
     return `<li class="ah-row"><span class="ah-row-part"><span>${esc(AH_PART_NAME[e.part])}</span>${slot ? ` <span aria-hidden="true">·</span> <span>${esc(slot)}</span>` : ''}</span>
         <code class="ah-row-hash" data-no-i18n>0x${esc(e.hash.toUpperCase())}</code>
         ${n ? `<span class="ah-row-name" data-no-i18n>${esc(n)}</span>` : `<span class="ah-row-name is-unknown">${esc(own ? AH_NONAME : 'Unknown hash')}</span>`}
@@ -12911,24 +12931,24 @@
     const r = A.r;
     if (!r || A.rWho !== who) return '';
     if (r.verdict === 'bad') return `<p class="note warn ah-res" role="status">${esc(AH_BAD)}</p>`;
-    if (!r.hash) return `<p class="note warn ah-res" role="status">${esc('Save Garage couldn’t check this hash. Try again.')}</p>`;   // no answer (the web demo has none)
+    if (!r.hash) return `<p class="note warn ah-res" role="status">${esc('save-pilot-implemented couldn’t check this hash. Try again.')}</p>`;   // no answer (the web demo has none)
     const head = `<p class="ah-res-h"><code data-no-i18n>0x${esc(r.hash.toUpperCase())}</code> ${r.name ? `<b data-no-i18n>${esc(r.name)}</b>` : `<b class="is-unknown">${esc(r.madeFor ? AH_NONAME : 'Unknown hash')}</b>`}
         ${r.how === 'line' ? `<span class="note" data-no-i18n>${esc(`Read from the pasted line${r.lineState ? ': version 0x' + r.lineState.toUpperCase() + ' picked below' : ''}.`)}</span>` : r.how === 'decimal' ? `<span class="note">${esc('Read as a whole number.')}</span>` : r.how === 'name' ? `<span class="note">${esc('Read as a name the game hashes.')}</span>` : r.how === 'typo' ? `<span class="note">${esc('Read with 0 and 1 in place of the letters o, i and l. A hash has only the digits 0 to 9 and the letters a to f.')}</span>` : ''}</p>`;
     let say = '', can = false;
     if (r.verdict === 'ok') {
       can = true;
-      say = `<p class="note">${esc(r.madeFor ? AH_MADE[who] : 'Save Garage knows this hash as this part.')}</p>`
-        + (r.worn ? `<p class="note">${esc(r.cache ? 'The game’s drawing data for it is known, so it goes in with it, as a look’s own piece does.' : 'Save Garage has no drawing data for it, so it goes in without it, and the game may not show it.')}</p>` : '');
+      say = `<p class="note">${esc(r.madeFor ? AH_MADE[who] : 'save-pilot-implemented knows this hash as this part.')}</p>`
+        + (r.worn ? `<p class="note">${esc(r.cache ? 'The game’s drawing data for it is known, so it goes in with it, as a look’s own piece does.' : 'save-pilot-implemented has no drawing data for it, so it goes in without it, and the game may not show it.')}</p>` : '');
     } else if (r.verdict === 'unknown' && r.version) {   // 1.69.0: a version's code pasted as a piece's (44E21C90, DAFF4881)
       say = `<p class="note warn">${esc('This is the code of a version (a colour or style) of other pieces, not a piece itself. Type the piece’s own hash, then pick the version in the box that appears.')}</p>`;
     } else if (r.verdict === 'unknown') {
       can = true;
-      say = `<p class="note warn">${esc(!r.madeFor ? 'Save Garage doesn’t know this hash, so it can’t check that it is a kit for this part.'
+      say = `<p class="note warn">${esc(!r.madeFor ? 'save-pilot-implemented doesn’t know this hash, so it can’t check that it is a kit for this part.'
         : r.madeFor !== who ? (who === 'jason' ? 'This piece from the game is made for Lucia’s body. On Jason it may not show or may look wrong.' : 'This piece from the game is made for Jason’s body. On Lucia it may not show or may look wrong.')
         : 'This piece from the game belongs to another part. Use the Part and Slot shown here.')}</p>
         <label class="check ah-anyway-box"><input type="checkbox" data-ah-anyway data-who="${who}" ${A.anyway ? 'checked' : ''} ${on ? '' : 'disabled'}><span>${esc('Write it anyway. I know it may not work.')}</span></label>`;
     } else if (r.verdict === 'wrong_part') {
-      say = `<p class="note warn"><span>${esc('Save Garage knows this hash as another part, so it isn’t written on this one:')}</span> <b>${esc(AH_WHAT[r.what] || AH_WHAT.item)}</b></p>`;
+      say = `<p class="note warn"><span>${esc('save-pilot-implemented knows this hash as another part, so it isn’t written on this one:')}</span> <b>${esc(AH_WHAT[r.what] || AH_WHAT.item)}</b></p>`;
     } else if (r.verdict === 'other_body') {
       say = `<p class="note warn">${esc(who === 'jason' ? 'This hash is made for Lucia’s body, so it isn’t written on Jason.' : 'This hash is made for Jason’s body, so it isn’t written on Lucia.')}</p>`;
     }
@@ -12949,7 +12969,7 @@
     if (can && sts.length > 1) {
       const cur = sts.includes(A.state) ? A.state : AH_BASE;
       say += `<label class="ah-f ah-f-state"><span>${esc('Version (state)')}</span><select data-ah-state data-who="${who}" ${on ? '' : 'disabled'}>${sts.map(st => `<option value="${st}" ${st === cur ? 'selected' : ''}>${esc(ahStateName(r.hash, st))}</option>`).join('')}</select></label>
-        <p class="note">${esc(`The game draws this hash in ${sts.length} versions. Pick the one to write; Base is what Save Garage writes otherwise. Experimental.`)}</p>`;
+        <p class="note">${esc(`The game draws this hash in ${sts.length} versions. Pick the one to write; Base is what save-pilot-implemented writes otherwise. Experimental.`)}</p>`;
     }
     const add = can ? `<div class="row"><button type="button" class="btn small primary" data-act="ns-ah-add" data-who="${who}" ${on ? '' : 'disabled'}>${ic('plus')}<span>${esc('Add this hash')}</span></button></div>` : '';
     return `<div class="ah-res" role="status">${head}${say}${add}</div>`;
@@ -12966,7 +12986,7 @@
         <label class="ah-f"><span>${esc('Part')}</span><select data-ah-part data-who="${who}" ${on ? '' : 'disabled'}>${opts}</select></label>${slot}
         <label class="ah-f ah-f-hash"><span>${esc('Hash')}</span><input type="text" class="ip" id="ah-hash-${who}" data-ah-hash data-who="${who}" value="${esc(A.text || '')}" maxlength="96" spellcheck="false" autocomplete="off" placeholder="${esc(T('0xABCDEF12, a number or a name'))}" aria-describedby="ah-hash-d-${who}" ${on ? '' : 'disabled'}></label>
         <button type="submit" class="btn small" ${on && !A.busy ? '' : 'disabled'}>${esc('Check this hash')}</button></form>
-      <p class="note" id="ah-hash-d-${who}">${esc('Any of these: 0xABCDEF12, abcdef12, a whole number, or a name the game hashes. Save Garage shows the hash’s name when it knows it.')}</p>`;
+      <p class="note" id="ah-hash-d-${who}">${esc('Any of these: 0xABCDEF12, abcdef12, a whole number, or a name the game hashes. save-pilot-implemented shows the hash’s name when it knows it.')}</p>`;
     const picked = list.length ? `<h4 class="ah-sub">${esc('Picked, written when you save')}</h4><ul class="ah-list">${list.map((e, i) => ahRow(who, e, i, on)).join('')}</ul>` : '';
     const inSave = !list.length && saved.length ? `<h4 class="ah-sub">${esc('In the save')}</h4><ul class="ah-list">${saved.map((e, i) => ahRow(who, e, i, false)).join('')}</ul>` : '';
     const after = saved.length || ahOn(s.file, who, c?.own) ? `<div class="callout warn ah-after" role="note">${sign('caution')}<span>${esc(AH_AFTER[who])}</span></div>` : '';
@@ -13053,12 +13073,12 @@
   // removes it (1.69.0: kept in the data folder). The paste goes to POST /api/charlooks/custom, which parses
   // it with OUR role data (dropping any kit whose role we don't know, counting clothes and make-up it won't write) and
   // stores it; the look then applies like any other. EXPERIMENTAL, not tested on a PS5 yet.
-  const ADDC_NOTE = 'Paste the line Kerosene saves under Model Changer, Saved NPCs (npc.1=cs_vicki|look:2,=...). A SixNG or Vice Outfit JSON dump works too. Save Garage reads only the face, hair and body kits it knows.';
-  const ADDC_CLOTHES = 'The look brings the face, hair and body. Its clothes are not put on with it: pick them under Clothes made for a character once it is added. Make-up and kits Save Garage doesn’t know are left out and listed.';
+  const ADDC_NOTE = 'Paste the line Kerosene saves under Model Changer, Saved NPCs (npc.1=cs_vicki|look:2,=...). A SixNG or Vice Outfit JSON dump works too. save-pilot-implemented reads only the face, hair and body kits it knows.';
+  const ADDC_CLOTHES = 'The look brings the face, hair and body. Its clothes are not put on with it: pick them under Clothes made for a character once it is added. Make-up and kits save-pilot-implemented doesn’t know are left out and listed.';
   const ADDC_SESSION = 'Added characters stay in this list on this computer, after a restart or an update too, until you remove them. They go into your save only when you pick one and save your edits.';
-  const ADDC_NOTKEPT = 'Save Garage couldn’t write them to this computer, so they go when you close it.';
-  const ADDC_DROP = {unknown: 'not a kit Save Garage knows', outfit: 'clothing (pick it under Clothes made for a character)', skin: 'make-up or a skin overlay (your own is kept)', tattoo: 'a tattoo (add it under Custom hash if you want it)',
-    mark: 'make-up, a skin overlay or a tattoo (your own is kept)', cloth: 'clothing, jewellery or nails Save Garage can’t add yet'};
+  const ADDC_NOTKEPT = 'save-pilot-implemented couldn’t write them to this computer, so they go when you close it.';
+  const ADDC_DROP = {unknown: 'not a kit save-pilot-implemented knows', outfit: 'clothing (pick it under Clothes made for a character)', skin: 'make-up or a skin overlay (your own is kept)', tattoo: 'a tattoo (add it under Custom hash if you want it)',
+    mark: 'make-up, a skin overlay or a tattoo (your own is kept)', cloth: 'clothing, jewellery or nails save-pilot-implemented can’t add yet'};
   function addcDropHtml(dropped) {
     if (!Array.isArray(dropped) || !dropped.length) return '';
     const by = {};
@@ -13074,7 +13094,7 @@
         <div class="row"><button type="button" class="btn small quiet" data-act="cl-addc-clear" data-who="${who}" ${on ? '' : 'disabled'}>${esc('Remove all added characters')}</button></div>` : '';
     const ok = r && r.ok && Array.isArray(r.added) ? r.added : null;
     const result = r ? (r.refused
-      ? `<p class="note warn addc-res" role="status">${esc(r.refused === 'no_kits' ? 'None of the kits in that paste are ones Save Garage can place in a look. Nothing was added.' : r.refused === 'too_many' ? T(`You can add up to ${r.detail || 64} characters at once. Remove one first.`) : 'That isn’t a character Save Garage can read. Paste a Kerosene Saved NPCs line, or a character JSON dump.')}</p>`
+      ? `<p class="note warn addc-res" role="status">${esc(r.refused === 'no_kits' ? 'None of the kits in that paste are ones save-pilot-implemented can place in a look. Nothing was added.' : r.refused === 'too_many' ? T(`You can add up to ${r.detail || 64} characters at once. Remove one first.`) : 'That isn’t a character save-pilot-implemented can read. Paste a Kerosene Saved NPCs line, or a character JSON dump.')}</p>`
       : ok ? `<div class="callout addc-res" role="status">${sign('tested')}<div><p>${esc(T(`${ok.length} ${ok.length === 1 ? 'character' : 'characters'} added to the list above.`))} ${esc(T('Each is written when you pick it and save.'))}${r.kept === false ? ` ${esc(ADDC_NOTKEPT)}` : ''}</p>${ok.map(x => `<p class="note"><b data-no-i18n>${esc(x.look?.name || '')}</b>${x.model ? ` <span data-no-i18n>(${esc(x.model)})</span>` : ''}</p>${addcDropHtml(x.dropped)}`).join('')}</div></div>` : '') : '';
     // 1.67.0 (rd167b): a quiet fold like Money's disclosure rows; opens when characters were added
     const open = !!added.length;
@@ -13494,9 +13514,9 @@
         const n = (r.added || []).length;
         toast(T(`${n} ${n === 1 ? 'character' : 'characters'} added to the list above. Written when you pick and save.`), 'ok');
       } else if (r && r.refused) {
-        toast(r.refused === 'no_kits' ? T('None of those kits can be placed in a look.') : r.refused === 'too_many' ? T('That is as many added characters as you can keep at once.') : T('That isn’t a character Save Garage can read.'), 'error');
+        toast(r.refused === 'no_kits' ? T('None of those kits can be placed in a look.') : r.refused === 'too_many' ? T('That is as many added characters as you can keep at once.') : T('That isn’t a character save-pilot-implemented can read.'), 'error');
       }
-    } catch { A.busy = false; toast(T('Save Garage couldn’t add that character. Try again.'), 'error'); }
+    } catch { A.busy = false; toast(T('save-pilot-implemented couldn’t add that character. Try again.'), 'error'); }
     wdRender(true);
     $(`[data-addc-text][data-who="${CSS.escape(who)}"]`)?.focus({preventScroll: true});
   }
@@ -13508,7 +13528,7 @@
         (S.wd.addc ||= {}).r = null;
         for (const f in S.items) if (S.items[f]?.charLooks) clMergeCustom(S.items[f].charLooks);
       }
-    } catch { toast(T('Save Garage couldn’t update the added characters. Try again.'), 'error'); }
+    } catch { toast(T('save-pilot-implemented couldn’t update the added characters. Try again.'), 'error'); }
     wdRender(true);
   }
 
@@ -13744,7 +13764,7 @@
   function nsWearRow(o, who, pick, on) {
     const worn = nsWearOn(o, pick), title = o.title;
     const what = ahKinds(o.custom.map(e => e.slot));
-    const miss = o.missing.length ? `<span class="ns-wear-miss">${sign('caution')}<span>${esc(T('Not included, Save Garage has no drawing data for it:'))} ${o.missing.map(k => esc(T(NSW_KIND[k]))).join(', ')}</span></span>` : '';
+    const miss = o.missing.length ? `<span class="ns-wear-miss">${sign('caution')}<span>${esc(T('Not included, save-pilot-implemented has no drawing data for it:'))} ${o.missing.map(k => esc(T(NSW_KIND[k]))).join(', ')}</span></span>` : '';
     return `<li class="ns-wear-row${worn ? ' is-on' : ''}"><div class="ns-wear-txt"><strong><span data-no-i18n>${esc(o.p.name)}</span>: <span>${esc(title)}</span></strong><span class="ns-wear-what" data-no-i18n>${what}</span>${miss}${o.by ? `<span class="ns-wear-by"><span>${esc('Pieces found by')}</span> <span data-no-i18n>${esc(o.by)}</span></span>` : ''}</div>
       <button type="button" class="btn small${worn ? '' : ' primary'}" data-act="${worn ? 'ns-wear-x' : 'ns-wear'}" data-who="${who}" data-key="${esc(o.key)}" aria-label="${esc(`${T(worn ? 'Take off' : 'Put it on')}: ${o.p.name}, ${T(title)}`)}" ${on || worn ? '' : 'disabled'}>${esc(worn ? 'Take off' : 'Put it on')}</button>
       <span class="ns-wear-more"><button type="button" class="btn small quiet" data-act="ns-wear-slot" data-who="${who}" data-key="${esc(o.key)}" aria-label="${esc(`${T('Put in an outfit slot')}: ${o.p.name}, ${T(title)}`)}" ${on ? '' : 'disabled'}>${ic('plus')}<span>Put in an outfit slot</span></button>
@@ -13988,7 +14008,7 @@
       const A = S.wd.ah || {}, r = A.r;
       if (a === 'ns-ah-x') { await onCharLooks('cl-ah-x', {dataset: {who, i: b.dataset.i}}); $('.ns-hash .ah-list button, #ns-hash-h')?.focus({preventScroll: true}); return; }
       if (!wdExp() || !r?.hash || A.rWho !== who || !['ok', 'unknown'].includes(r.verdict)) return;
-      if (r.verdict === 'unknown' && !A.anyway) { toast(T('Tick “Write it anyway” first: Save Garage doesn’t know this hash.')); $('[data-ah-anyway]')?.focus(); return; }
+      if (r.verdict === 'unknown' && !A.anyway) { toast(T('Tick “Write it anyway” first: save-pilot-implemented doesn’t know this hash.')); $('[data-ah-anyway]')?.focus(); return; }
       const st = Array.isArray(r.states) && r.states.includes(A.state) && A.state !== AH_BASE ? A.state : '';
       const e = {part: A.rPart, hash: r.hash, ...(A.rPart === 'piece' && r.slot ? {slot: r.slot} : {}), ...(r.verdict === 'unknown' ? {anyway: true} : {}), ...(st ? {state: st} : {})};
       await onCharLooks('cl-ah-add', {dataset: {who}, ahEntry: e});
@@ -14165,7 +14185,7 @@
       <div class="row"><button class="btn small${S.wd.sub === 'clothing' ? '' : ' primary'}" data-act="wd-all" ${addAllN && addAllPicked < addAllN && (cat !== 'hair' || W.hairMulti) ? '' : 'disabled'}>Add all in this category</button>
         <button class="btn small quiet" data-act="wd-none" ${pickedHere ? '' : 'disabled'}>Clear</button></div>
       <label class="toggle"><input type="checkbox" role="switch" data-wd-game ${W.game ? 'checked' : ''}><span class="track" aria-hidden="true"></span> Only items seen in a game-written save</label></div>
-      ${cat === 'gear' && W.gun && all.length ? '<p class="note">Add all in this category picks only what the game itself keeps on one gun: up to 3 kits with at most 2 weapon variants (character and story variants only with story items on), one camo, 5 parts for one slot and 34 under the standard kit. Save Garage leaves out anything past that when it saves.</p>' : ''}
+      ${cat === 'gear' && W.gun && all.length ? '<p class="note">Add all in this category picks only what the game itself keeps on one gun: up to 3 kits with at most 2 weapon variants (character and story variants only with story items on), one camo, 5 parts for one slot and 34 under the standard kit. save-pilot-implemented leaves out anything past that when it saves.</p>' : ''}
       ${cat === 'gear' && all.some(wdVariant) ? '<p class="note">Weapon variants are listed with this switch on too: they’re added already unlocked, so the weapon locker equips them (tested on a PS5 by Necrul).</p>' : ''}
       ${owned ? `<p class="note">${esc(`${nf.format(owned)} already in the inventory.`)}</p>` : ''}`;
     return wdSalonWarn(cat, who) + wdNpcNote(cat, who) + tools + `<div id="wd-items">${all.length ? wdList(s, list) : empty('Everything in this category is already in the inventory.', 'check')}</div>`;
@@ -14368,7 +14388,7 @@
       // a costume piece: no wardrobe item exists for it in the game, so the story gives none and none can be added; it is
       // worn in an outfit (items.ONLY_IN)
       const ins = mineFam && !cat.length && !tryOnOf(cur) ? gg3OnlyIn(f.items) : null;
-      const why = ins ? `<p class="gg3-why w3e-fine">${esc(ins.db ? T('Save Garage doesn’t add this piece to the wardrobe. Wear it in an outfit: try it on in the Outfit editor.')
+      const why = ins ? `<p class="gg3-why w3e-fine">${esc(ins.db ? T('save-pilot-implemented doesn’t add this piece to the wardrobe. Wear it in an outfit: try it on in the Outfit editor.')
         : ins.ins.length ? T(`The game has no wardrobe item for this piece, so it can’t be added to the wardrobe or given by the story. It only comes with ${ins.ins.join(', ')}. Wear it in an outfit: try it on in the Outfit editor, or wear the whole look from Saved outfits.`)
         : T('The game has no wardrobe item for this piece, so it can’t be added to the wardrobe or given by the story. Wear it in an outfit: try it on in the Outfit editor.'))}</p>` : '';
       return `<li class="gg3-wtile${mineFam ? '' : ' gg3-other'}" data-gg3="${esc(f.key)}">
@@ -14554,7 +14574,7 @@
     const left = sbShops(file);
     if (!left.length) return '';
     return `<div class="callout warn sb-shopnote" role="note"><p><span>${esc('Not finished yet in this save, with a step that has you buy clothes at a shop:')}</span> <span data-no-i18n>${esc(left.map(m => m.title).join(', '))}</span></p>
-        <p>${esc('With every garment already owned there may be nothing left to buy at that step, and the mission can’t go on. Save Garage doesn’t know yet which clothes those shops sell, so the bulk buttons can’t leave them out. Until those missions are done, add only the clothes you want.')}</p>
+        <p>${esc('With every garment already owned there may be nothing left to buy at that step, and the mission can’t go on. save-pilot-implemented doesn’t know yet which clothes those shops sell, so the bulk buttons can’t leave them out. Until those missions are done, add only the clothes you want.')}</p>
         ${button ? `<p class="note">${esc('Already stuck there? Remove owned clothing takes added clothes out again, so the shop has something to sell. Then play the mission again from its start.')}</p>
         <div class="row"><button type="button" class="btn small" data-act="sb-rmclothes">${ic('arrow-right', true)}Open Remove owned clothing</button></div>` : ''}</div>`;
   }
@@ -14588,7 +14608,7 @@
           wdSet(file, who, e, '', true); keys.add(e.id); room--; added++;
         }
     }
-    const msg = [left ? `${nf.format(left)} garments didn’t fit: the inventory is nearly full, so Save Garage added as many as fit within ${nf.format(WDX.limit ?? 4095)} slots.` : '',
+    const msg = [left ? `${nf.format(left)} garments didn’t fit: the inventory is nearly full, so save-pilot-implemented added as many as fit within ${nf.format(WDX.limit ?? 4095)} slots.` : '',
                  sbLeftOut(held, 0, file, titles), added ? sbShopToast(file) : ''].filter(Boolean).join(' ');
     if (msg) toast(msg);
   }
@@ -14695,7 +14715,7 @@
   const icFur = (who, q) => who === 'lucia' && FUR_RE.test(q || '') ? `<div class="callout info wd-nolucia" role="note"><p>${esc(NO_LUCIA_MASCOT)}</p></div>` : '';
   function icMain(s, who) {
     return `<div class="section-head of-head" id="ic-sec"><h3>Add by item code</h3>
-        <p>Type an item’s code to see what it is, whose it is and whether the character has it, then add it the way Save Garage adds that kind of item. Nothing changes until you save your edits.</p>
+        <p>Type an item’s code to see what it is, whose it is and whether the character has it, then add it the way save-pilot-implemented adds that kind of item. Nothing changes until you save your edits.</p>
         <p class="note">It takes a hash of 8 hexadecimal digits, with or without 0x, or an internal name. Clothes, hair, guns and other characters’ pieces are all found.</p>
         <p class="note ic-eg"><span>For example:</span> <code data-no-i18n>0x0DB60FAF</code> <code data-no-i18n>d0ca3df5</code> <code data-no-i18n>garment_costumeanimal_mr1_004_003_006</code></p></div>
       <form class="row" data-ic-form><label class="vh" for="ic-code">Item code</label>
@@ -14709,7 +14729,7 @@
     if (!r) return '';
     const hex = `<span class="fig" data-no-i18n>0x${esc(r.hash.toUpperCase())}</span>`;
     const internal = r.internal ? `<p class="note"><span>Internal name:</span> <code data-no-i18n>${esc(r.internal)}</code></p>` : '';
-    if (!r.known) return `<div class="callout danger"><p><b>${esc('Save Garage doesn’t know this code')}</b> ${hex}</p>${internal}
+    if (!r.known) return `<div class="callout danger"><p><b>${esc('save-pilot-implemented doesn’t know this code')}</b> ${hex}</p>${internal}
       <p>${esc('It isn’t in the item catalogue, the other characters’ pieces or the hair lists, so it can’t be added. Unknown codes are never written.')}</p>
       <p class="note">${esc('Check the code: 8 hexadecimal digits, with or without 0x, or an internal name.')}</p></div>`;
     const d = draftOf(s.file), c = wdChar(s.file, who), exp = wdExp(), mine = !r.who.length || r.who.includes(who);
@@ -14762,8 +14782,8 @@
         <div class="row"><button type="button" class="btn small" data-act="ic-editor">${ic('sliders')}<span>Try it on in the Outfit editor</span></button></div>`
         + exNote() + (r.trunk ? `<p class="note">${esc(MASK_TIP)}</p>` : '');
     } else {
-      act = `<p>${esc(r.why === 'hair_not_offered' ? 'This is one of the game’s hair kits, but no barber sells it and Save Garage doesn’t offer it yet, so it can’t be added.'
-        : r.why === 'other_body' ? NPC_OTHER_BODY : 'The game has this item, but Save Garage doesn’t offer it, so it can’t be added.')}</p>${r.reason ? `<p class="note" data-no-i18n>${esc(r.reason)}</p>` : ''}`;
+      act = `<p>${esc(r.why === 'hair_not_offered' ? 'This is one of the game’s hair kits, but no barber sells it and save-pilot-implemented doesn’t offer it yet, so it can’t be added.'
+        : r.why === 'other_body' ? NPC_OTHER_BODY : 'The game has this item, but save-pilot-implemented doesn’t offer it, so it can’t be added.')}</p>${r.reason ? `<p class="note" data-no-i18n>${esc(r.reason)}</p>` : ''}`;
     }
     const head = r.head && r.route !== 'none' ? `<p class="note">${esc(HEAD_TIP)}</p>` : '';   // 1.61.0 (HEAD_TIP)
     return `<div class="callout${r.route === 'none' ? ' danger' : ''}">${top}${act}${head}${fur}${others}</div>`;
@@ -14817,15 +14837,15 @@
   // verified against game-written saves; any other slot needs the box ticked (the engine refuses it otherwise)
   const EQ = {r: {}, busy: false, q: '', slot: {}};        // per-save lookup result: EQ.r[file] = {who, hash, item, preview, refused, error}; EQ.slot[hash] = its slot
   function eqForget(file) { if (file) delete EQ.r[file]; else { EQ.r = {}; EQ.q = ''; } }
-  const eqErr = {bad_hash: 'That isn’t a hash: use 1 to 8 hexadecimal digits, such as 0xD63D6549.', unknown_item: 'Save Garage doesn’t know this item, so it won’t write it. Manual, unknown hashes are never written.',
+  const eqErr = {bad_hash: 'That isn’t a hash: use 1 to 8 hexadecimal digits, such as 0xD63D6549.', unknown_item: 'save-pilot-implemented doesn’t know this item, so it won’t write it. Manual, unknown hashes are never written.',
     not_compatible: 'This item isn’t for this character.', not_owned: 'The character doesn’t have this item. Tick “Add it to the wardrobe if missing”.',
     unverified_slot: 'No game-written save shows this kind of item worn, so writing it is unverified. Tick the box to try it anyway.',
     no_wardrobe_row: 'The item isn’t in the wardrobe list at its own slot (a locker copy can’t be worn), so there is nothing to equip.', no_vest: 'There is no armour vest in the wardrobe to wear.',
     unknown_state: 'Garments in this slot are worn in states other than the usual one, and this save doesn’t show which one this item uses, so it won’t be written.',
     kept_elsewhere: 'In this save the game keeps what is worn at this slot outside the outfit (as it does for hats and glasses), so Equip item by hash won’t write it. Use a saved outfit and an in-game wardrobe instead.',
     same_slot: 'Two items for the same slot are staged; only one can be worn.',
-    hides_outfit: 'On a PS5 this item made the game hide a whole saved outfit, and didn’t show when put on this way, so Save Garage won’t put it on.',
-    equip_layout: 'This save’s wardrobe or worn outfit isn’t laid out the way Save Garage expects, so nothing can be equipped. If another tool edited this save, try a save the game wrote itself, or look under Fix a problem.', verify_failed: 'The change did not read back as planned, so nothing was written.'};
+    hides_outfit: 'On a PS5 this item made the game hide a whole saved outfit, and didn’t show when put on this way, so save-pilot-implemented won’t put it on.',
+    equip_layout: 'This save’s wardrobe or worn outfit isn’t laid out the way save-pilot-implemented expects, so nothing can be equipped. If another tool edited this save, try a save the game wrote itself, or look under Fix a problem.', verify_failed: 'The change did not read back as planned, so nothing was written.'};
   function eqMain(s, who) {
     const r = EQ.r[s.file], d = draftOf(s.file).equip?.[who] || {}, mine = r && r.who === who ? r : null, it = mine?.item;
     const staged = [...(d.equip || []).map(h => ['Equip', h]), ...(d.unequip || []).map(h => ['Unequip', h])];
@@ -14921,7 +14941,7 @@
     if (file) { delete OE.data[file]; delete OE.sel[file]; delete OE.check[file]; delete OE.hist[file]; }
     else { OE.data = {}; OE.sel = {}; OE.check = {}; OE.hist = {}; OE.q = ''; }
   }
-  const oeErr = {not_compatible: 'A garment in it is for the other character.', unverified_garment: 'It holds a garment the game hasn’t written for this character and that isn’t in the catalogue, so Save Garage won’t write it. Remove it, or allow such garments for this outfit (experimental).',
+  const oeErr = {not_compatible: 'A garment in it is for the other character.', unverified_garment: 'It holds a garment the game hasn’t written for this character and that isn’t in the catalogue, so save-pilot-implemented won’t write it. Remove it, or allow such garments for this outfit (experimental).',
     unwritten_garment: 'It holds a garment the game hasn’t written for this character. It is written because you allowed it for this outfit: the game may hide the whole outfit or drop the piece when the save loads.',
     unowned_garment: 'It holds a garment the character doesn’t own and can’t be given (a costume piece without a wardrobe item), outside the game outfit it comes with. Remove it, or allow such garments for this outfit (experimental).',
     garment_dropped: 'It holds a garment a PS5 dropped from the wardrobe after loading a save. It stays refused even for this outfit. Remove it.',
@@ -14930,10 +14950,10 @@
     bad_state: 'A garment’s StateName is a value the game never writes.', bad_label: 'The name is a value the game has no text for.',
     unknown_state: 'A garment’s StateName (how it’s worn) isn’t one the game has used for it.', unknown_label: 'The name isn’t one of the game’s outfit names this save or the bundled outfits use.',
     unverified_flag: 'The flag has a value no game-written record shows here. Set it back to 0.', unnamed_outfit: 'An outfit with garments needs a name.', too_many_kits: 'Too many garments for one outfit.',
-    outfits_layout: 'The saved outfits in this save aren’t laid out the way Save Garage expects. If another tool edited this save, try a save the game wrote itself, or look under Fix a problem.', bad_export: 'That isn’t an outfit exported by Save Garage.', not_offered: 'That isn’t an outfit slot.',
+    outfits_layout: 'The saved outfits in this save aren’t laid out the way save-pilot-implemented expects. If another tool edited this save, try a save the game wrote itself, or look under Fix a problem.', bad_export: 'That isn’t an outfit exported by save-pilot-implemented.', not_offered: 'That isn’t an outfit slot.',
     bad_hash: 'That isn’t a valid hash.', bad_request: 'The outfit isn’t valid (each garment once, hashes in hex, no flag without garments).',
     slot_worn: 'That slot is the outfit the character is wearing; it can’t be edited here.',
-    slot_unknown: 'That outfit slot holds a record Save Garage doesn’t know; it can only be emptied.'};
+    slot_unknown: 'That outfit slot holds a record save-pilot-implemented doesn’t know; it can only be emptied.'};
   async function oeLoad(file, force) {
     if (OE.data[file] && !force) return;
     OE.data[file] = {loading: true};
@@ -15108,7 +15128,7 @@
     unverified_flag: 'The outfit’s number (flag) isn’t one the game wrote. Set it back to 0 under Advanced options.',
     unnamed_outfit: 'An outfit with clothes needs a name. Pick one under Advanced options.', too_many_kits: 'That’s too many pieces for one outfit.',
     slot_worn: 'This is the outfit being worn right now, so it can’t be changed here.',
-    slot_unknown: 'Save Garage doesn’t know this outfit’s record, so it can only be emptied here.'};
+    slot_unknown: 'save-pilot-implemented doesn’t know this outfit’s record, so it can only be emptied here.'};
   const oeSays = code => oeSay[code] || oeErr[code] || code;
   // 1.53.0 redesign: the save line's refusal as a problem card (wd3Problem): the piece by its name, what is wrong (the
   // friendly words above), how to fix it, and the button that does (Take it off; Open Advanced options)
@@ -15281,7 +15301,7 @@
       const kitHit = !maskHit && oeKitTrunk(s.file, kits);     // 1.57.0: a try-on kit's own car trunk tip (KIT_TIP)
       const photoHit = oePhotoLocked(D_, t?.label);            // 1.61.0 (GitHub #401): the Stripper or Nudist label (PHOTO_TIP)
       const top = `${photoHit ? photoTipNote() : ''}${maskHit ? maskTipNote() : kitHit ? `<div class="w3e-note is-trunk" role="note">${ic('car')}<div><p>${esc(KIT_TIP)}</p></div></div>` : trunkHit ? `<p class="w3e-note">${ic('info')}<span>${esc(TRUNK_TIP)}</span></p>` : ''}${armourHit ? `<p class="w3e-note">${ic('info')}<span>${esc(ARMOUR_TIP)}</span></p>` : ''}${vestHit ? `<p class="w3e-note">${ic('info')}<span>${esc(VEST_TIP)}</span></p>` : ''}${headHit ? `<p class="w3e-note">${ic('info')}<span>${esc(HEAD_TIP)}</span></p>` : ''}${bareHit ? `<p class="w3e-note">${ic('info')}<span>${esc(BARE_UPDATE_NOTE)}</span></p>` : ''}${oeHasNotShown(s.file, who, kits) ? notShownNote() : ''}${c.slots[i].listed === false ? `<p class="w3e-note">${ic('info')}<span>${esc('The game doesn’t show this outfit at the wardrobe, so changes here won’t show in the game.')}</span></p>` : ''}
-        ${c.slots[i].unknown ? `<p class="w3e-note">${ic('info')}<span>${esc('Save Garage doesn’t know this outfit’s record (pieces with no outfit name, probably written by another tool), so it can’t be changed here. Empty this outfit under Advanced options clears it (experimental).')}</span></p>` : ''}
+        ${c.slots[i].unknown ? `<p class="w3e-note">${ic('info')}<span>${esc('save-pilot-implemented doesn’t know this outfit’s record (pieces with no outfit name, probably written by another tool), so it can’t be changed here. Empty this outfit under Advanced options clears it (experimental).')}</span></p>` : ''}
         ${heldOutfit && !staged && !c.slots[i].unknown ? `<p class="w3e-note oe-premade">${ic('info')}<span>${esc(OE_PREMADE)}</span></p>` : ''}
         ${staged ? `<div class="w3e-note is-info">${ic('info')}<div><p>${esc(staged.by === 'clear' ? 'Saved outfits will empty this outfit when you save.'
           : `Saved outfits will put ${staged.name} here when you save${staged.by === 'replace' ? ', in place of what is here' : ''}.`)}
@@ -15312,7 +15332,7 @@
             <p class="w3e-fine" id="oe-flag-help">The flag is a number the game keeps with each outfit. Nobody knows yet what it does, so leave it at 0 unless the game set another number.</p></div>
           ${kits.length ? `<div class="w3e-adv-sec"><h5>How each piece is worn</h5><p class="w3e-fine">Some pieces can be worn more than one way, like a jacket open or closed. Leave these as they are unless you know what you need.</p>
             <ul class="w3e-states">${stateRows}</ul></div>` : ''}
-          <div class="w3e-adv-sec w3e-anyitem" data-oe-anyitem><h5>Add any item</h5><div class="callout danger w3e-force-warn" role="alert"><strong>${esc(T('Warning: forcing a piece the game did not give you'))}</strong><div>${esc(T('This can make the outfit not show in the game, load a default look or a wrong skin, not carry to a console, or in rare cases stop a save loading. It is best effort from community data, it changes the bytes in your save, and it is not tested on a console. Keep a backup first.'))}</div></div><p class="w3e-fine">For codes (hashes) from other tools. Add the code to an outfit above, not the one your character is wearing right now. It shows as "other" when Save Garage does not list the item by name, which is normal. The check says if the game can show it; a piece with an untested way of wearing needs the allow-untested option below turned on.</p>
+          <div class="w3e-adv-sec w3e-anyitem" data-oe-anyitem><h5>Add any item</h5><div class="callout danger w3e-force-warn" role="alert"><strong>${esc(T('Warning: forcing a piece the game did not give you'))}</strong><div>${esc(T('This can make the outfit not show in the game, load a default look or a wrong skin, not carry to a console, or in rare cases stop a save loading. It is best effort from community data, it changes the bytes in your save, and it is not tested on a console. Keep a backup first.'))}</div></div><p class="w3e-fine">For codes (hashes) from other tools. Add the code to an outfit above, not the one your character is wearing right now. It shows as "other" when save-pilot-implemented does not list the item by name, which is normal. The check says if the game can show it; a piece with an untested way of wearing needs the allow-untested option below turned on.</p>
             <div class="w3e-adv-row"><input type="text" class="in" data-oe="hash" aria-label="${esc(T('Add any item'))}" placeholder="${esc(T('Type or paste an item code (8 hex), or a whole line with its version'))}" autocomplete="off" spellcheck="false" maxlength="300" data-no-i18n${W3E.code ? ` value="${esc(W3E.code)}"` : ''}>
               <button type="button" class="btn small" data-act="oe-add-hash">${ic('plus')}<span>Add</span></button></div>
             <div class="w3e-anyinfo" data-oe-addinfo${oeAnyPreview(who, W3E.code) ? '' : ' hidden'}>${oeAnyPreview(who, W3E.code)}</div>
@@ -15399,7 +15419,7 @@
     else if (np) say(drawn ? `${npcName(np) || '0x' + id.toUpperCase()}: ${drawn}` : `${npcName(np) || '0x' + id.toUpperCase()}: ${T(NPC_NOTE)} ${np.confirmed ? npcOkLine(np) : T(NPC_EXP)}${allowed ? '' : ' ' + T(npcAllowLine())}`);
     else if (maskLine) say(T(maskTip));
     else if (drawn) say(`${T('Added.')} ${drawn}`);
-    else if (!known.name && !st) say(allowed ? 'Added. Save Garage doesn’t know this code: it is saved only because you are forcing a piece the game hasn’t given.' : 'Added. Save Garage doesn’t know this code, so the outfit can’t be saved with it unless you allow such pieces (experimental).');
+    else if (!known.name && !st) say(allowed ? 'Added. save-pilot-implemented doesn’t know this code: it is saved only because you are forcing a piece the game hasn’t given.' : 'Added. save-pilot-implemented doesn’t know this code, so the outfit can’t be saved with it unless you allow such pieces (experimental).');
     if (!many) wdRender(true);
   }
   async function onOutfitEditor(a, b) {
@@ -15586,10 +15606,10 @@
   const oshErr = {share_empty: 'Paste a code first, or open an outfit file.',
     share_too_long: 'That is too long to be an outfit code. Outfit codes are under 1,500 characters.',
     share_not_code: 'That isn’t an outfit code. Outfit codes start with SG2-L- or SG1-L- (Lucia), SG2-J- or SG1-J- (Jason).',
-    share_version: 'This code or file was made by a newer version of Save Garage. Update Save Garage, then try again.',
+    share_version: 'This code or file was made by a newer version of save-pilot-implemented. Update save-pilot-implemented, then try again.',
     share_checksum: 'This code doesn’t add up: a character is wrong or missing. Copy the whole code again and paste it, or if you typed it, check each character.',
     share_bad_code: 'This code adds up, but what is in it isn’t a valid outfit, so it wasn’t read.',
-    share_bad_file: 'That file isn’t a valid Save Garage outfit file, so it wasn’t read.',
+    share_bad_file: 'That file isn’t a valid save-pilot-implemented outfit file, so it wasn’t read.',
     share_too_big: 'That file is too big for an outfit file (more than 50 outfits, or over 256 KB).'};
   const oshSays = code => oshErr[code] || oeErr[code] || 'Couldn’t read that outfit.';
   function oshReset(file) { Object.assign(OSH, {file, open: false, text: '', err: null, detail: '', list: null, pick: 0, who: '', slot: '', allow: false, allowSet: false, autoAllow: null, check: null, checking: false, reading: null, src: ''}); }
@@ -15872,7 +15892,7 @@
     setTimeout(() => URL.revokeObjectURL(link.href), 5000);
   }
   // the slots a shared outfit may go into: listed, and not the one being worn (the editor never rewrites that one)
-  const oshSlots = c => c.slots.filter(sl => sl.listed !== false && !sl.unknown && sl.slot !== c.current?.slot);   // never a slot Save Garage doesn't know (outfits.py UNKNOWN SLOTS)
+  const oshSlots = c => c.slots.filter(sl => sl.listed !== false && !sl.unknown && sl.slot !== c.current?.slot);   // never a slot save-pilot-implemented doesn't know (outfits.py UNKNOWN SLOTS)
   const oshPicked = () => OSH.list?.[OSH.pick] || null;
   // the outfit as it goes into that slot: its flag and name fitted (SGOutfitShare.fit), the allow switch when on
   const oshFit = (o, c, slot) => window.SGOutfitShare.fit(o, (c?.labels || []).map(l => l.hash), c?.slots.find(x => x.slot === slot)?.flag || 0);
@@ -16303,7 +16323,7 @@
   // 1.61.0 (Discord, 12 and 13 Dec: the fur mask, the rat mask and the furry head gone after a load or when the outfit is
   // put on; engine outfits.py HEAD TIP): the novelty heads and masks, the Mascot outfit's head and the try-on masksnovelty
   // pieces, are what the game takes off most, even at the car trunk. Said where they are picked ('headPieces', r.head)
-  const HEAD_TIP = 'The game often takes novelty heads and masks off, such as the mascot heads and the animal masks: players found them gone after a load or when the outfit was put on, even at the car trunk. Save Garage writes the mask as you pick it, and nothing in the save can make the game keep it on.';
+  const HEAD_TIP = 'The game often takes novelty heads and masks off, such as the mascot heads and the animal masks: players found them gone after a load or when the outfit was put on, even at the car trunk. save-pilot-implemented writes the mask as you pick it, and nothing in the save can make the game keep it on.';
   const headTipLi = ids => ids?.length ? `<li class="of-head">${esc(HEAD_TIP)}</li>` : '';
   const oeHeads = file => new Set(OE.data[file]?.headPieces || []);
   // 1.61.0 (GitHub #401; engine outfits.py PHOTO LOCK): the game greys out most of Photo Studio while the Stripper or a
@@ -16323,7 +16343,7 @@
   // 1.57.0 (GitHub #263, larcoix on Xbox; engine tryonpieces.NOT_SHOWN, 'notShown'): Vicki's high-heeled combat boots left
   // Lucia barefoot, worn directly and from the car trunk, so they are no longer offered. A save that holds them on her
   // gets this calm note on that outfit, not a block
-  const NOT_SHOWN_NOTE = 'On an Xbox, Lucia ended up barefoot in Vicki’s high-heeled combat boots, so Save Garage doesn’t offer them. On a PS5 one player does see them on her. If she is barefoot in your game, pick one of her own shoes instead.';
+  const NOT_SHOWN_NOTE = 'On an Xbox, Lucia ended up barefoot in Vicki’s high-heeled combat boots, so save-pilot-implemented doesn’t offer them. On a PS5 one player does see them on her. If she is barefoot in your game, pick one of her own shoes instead.';
   const oeHasNotShown = (file, who, kits) => { const n = new Set(OE.data[file]?.notShown?.[who] || []); return (kits || []).some(k => n.has(Array.isArray(k) ? k[0] : k?.id ?? k)); };
   const notShownNote = () => `<p class="w3e-note">${ic('info')}<span>${esc(NOT_SHOWN_NOTE)}</span></p>`;
   const oeHasBare = (file, kits) => { const b = oeBarePieces(file); return (kits || []).some(k => b.has(Array.isArray(k) ? k[0] : k?.id ?? k)); };
@@ -16353,9 +16373,9 @@
   // will be, and is changed there (one slot is never changed by both)
   // the outfit slots Save Garage doesn't know (outfits.py UNKNOWN SLOTS, 1.53.0): each named, left as it is, and what
   // still works; one such slot no longer blocks the others
-  const ofUnknownLine = sl => sl.pieces === 1 ? `Outfit slot ${nf.format(sl.number)}: 1 piece with no outfit name, a record Save Garage doesn’t know. It is left as it is.`
-    : sl.pieces ? `Outfit slot ${nf.format(sl.number)}: ${nf.format(sl.pieces)} pieces with no outfit name, a record Save Garage doesn’t know. It is left as it is.`
-    : `Outfit slot ${nf.format(sl.number)}: an empty record with a number, which Save Garage doesn’t know. It is left as it is.`;
+  const ofUnknownLine = sl => sl.pieces === 1 ? `Outfit slot ${nf.format(sl.number)}: 1 piece with no outfit name, a record save-pilot-implemented doesn’t know. It is left as it is.`
+    : sl.pieces ? `Outfit slot ${nf.format(sl.number)}: ${nf.format(sl.pieces)} pieces with no outfit name, a record save-pilot-implemented doesn’t know. It is left as it is.`
+    : `Outfit slot ${nf.format(sl.number)}: an empty record with a number, which save-pilot-implemented doesn’t know. It is left as it is.`;
   const ofUnknownNote = c => c.unknownSlots?.length ? `<div class="callout of-unknown" role="status">${c.unknownSlots.map(sl => `<p>${esc(ofUnknownLine(sl))}</p>`).join('')}
       <p class="note">${esc('Everything else still works: add outfits to the other slots, change them in the Outfit editor, and add Story outfits. To empty it, choose Clear this slot (experimental) under Your outfit slots.')}</p></div>` : '';
   function ofSlotRow(c, file, r, titleDisp, titleOf) {
@@ -16394,7 +16414,7 @@
         ${status ? `<span class="ga-flag new">${esc(status)}</span>` : ''}
         <span class="of-slot-kits">${pieces}</span>
         ${r.listed === false ? '<span class="note">The game doesn’t list this slot at the wardrobe, so an outfit in it doesn’t show.</span>' : ''}
-        ${r.unknown && !r.edited ? '<span class="note">Save Garage doesn’t know this record (pieces with no outfit name, probably written by another tool), so it leaves it as it is unless you clear it. Clearing writes the game’s own empty outfit and is not tested on a PS5.</span>' : ''}</span>
+        ${r.unknown && !r.edited ? '<span class="note">save-pilot-implemented doesn’t know this record (pieces with no outfit name, probably written by another tool), so it leaves it as it is unless you clear it. Clearing writes the game’s own empty outfit and is not tested on a PS5.</span>' : ''}</span>
       <span class="of-slot-acts">${h.kits.length ? `<button type="button" class="btn small quiet" data-act="of-slot-preview" data-key="${esc(key)}" aria-expanded="${open}">${ic('eye')}<span>${open ? 'Hide preview' : 'Preview'}</span></button>` : ''}
         ${oshCan(oshResolve(`ofs:${who}:${r.slot}`)) ? oshMenu(`ofs:${who}:${r.slot}`, ofSlotNum(r)) : ''}${ctl}</span>${preview}</li>`;
   }
@@ -16464,7 +16484,7 @@
         ${wd3Fold('wd3-of-about', 'How it works', `<p>Copies ready-made saved outfits into Lucia’s and Jason’s outfit slots: the outfits of two finished saves from other players, and ${nf.format(ps5('lucia') || 18)} of Lucia’s and ${nf.format(ps5('jason') || 7)} of Jason’s that were tested on a PS5. Each outfit goes into an empty outfit slot, up to the ${nf.format(lim)} the game shows, and a slot you already use can be emptied or replaced with any of them below.</p>
         <p class="note">Add an outfit to a car trunk (Add to trunk) to keep props like goggles, tanks, masks and bandanas.</p>
         <p class="note"><a href="${esc(dcInvite())}" data-sg-discord target="_blank" rel="noopener noreferrer">See every outfit in the Discord’s outfit showcase.${ic('external', 1)}</a></p>
-        <p class="note of-limit">The game shows ${nf.format(lim)} saved outfits per character (“${nf.format(lim)}/${nf.format(lim)} outfits created”), so Save Garage fills ${nf.format(lim)} of the ${nf.format(O?.slots || 11)} outfit slots at most, starting from the first empty one.</p>`)}</div>`;
+        <p class="note of-limit">The game shows ${nf.format(lim)} saved outfits per character (“${nf.format(lim)}/${nf.format(lim)} outfits created”), so save-pilot-implemented fills ${nf.format(lim)} of the ${nf.format(O?.slots || 11)} outfit slots at most, starting from the first empty one.</p>`)}</div>`;
     if (!O) return head + '<div class="callout">This part of the save can’t be read yet.</div>';
     const c = O.characters.find(x => x.key === who);
     if (!c || c.problem) return head + `<div class="callout danger">${esc(ERR['save_' + (c?.problem || 'outfits_layout')] || ERR.save_outfits_layout)}${c?.problemDetail ? `<br><span class="note" data-no-i18n>${esc(c.problemDetail)}</span>` : ''}</div>`;
@@ -16519,7 +16539,7 @@
     const artCount = Object.keys(S.outfitArt?.items || {}).length + Object.keys(ART.outfits || {}).length;
     const artTip = `<details class="of-art-tip"><summary>${ic('image')}<span>Local outfit screenshots</span><span class="ga-flag" data-no-i18n>${nf.format(artCount)}</span></summary>
       <div class="of-art-tip-body">
-        <p class="note">Set photo keeps a screenshot you pick on this computer, in Save Garage’s data folder. Nothing is uploaded.</p>
+        <p class="note">Set photo keeps a screenshot you pick on this computer, in save-pilot-implemented’s data folder. Nothing is uploaded.</p>
         <p class="note">You can also put your own PS5 screenshots (PNG, JPG or WebP) in its outfit-art folder, or in the app’s ui/art/outfits folder, named after the outfit, for example:</p>
         <p class="note of-art-names" data-no-i18n><code>l-9c0b9d3b.png</code> <code>lucia-diver.webp</code> <code>lucia-slot-1.jpg</code></p>
         <div class="row"><button type="button" class="btn small quiet" data-act="of-art-refresh">${ic('refresh')}Refresh screenshots</button></div>
@@ -16552,7 +16572,7 @@
       ${c.over ? `<div class="callout of-over" role="status">All ${nf.format(c.inUse)} outfit slots are in use, but the game shows ${nf.format(lim)}, so one of these outfits may not show.</div>` : ''}
       ${ofUnknownNote(c)}
       ${c.leftovers ? `<p class="note of-leftovers">${c.leftovers === 1 ? 'One outfit slot holds a name but no garments: the game emptied it and doesn’t list it.'
-        : esc(`${nf.format(c.leftovers)} outfit slots hold a name but no garments: the game emptied them and doesn’t list them.`)} Save Garage counts these as empty and may put an outfit there (not tested on a PS5 yet).</p>` : ''}
+        : esc(`${nf.format(c.leftovers)} outfit slots hold a name but no garments: the game emptied them and doesn’t list them.`)} save-pilot-implemented counts these as empty and may put an outfit there (not tested on a PS5 yet).</p>` : ''}
       ${viewBar}
       <div class="wd3-view-body">${view === 'story' ? ofStory(s, c) : view === 'slots' ? (slots || `<div class="of-slots"><h4>Your outfit slots</h4>${empty('No outfit slots are in use yet.', 'hanger')}</div>`) + ofDraw(s, who) + ofTrunk(s, who) : `${readyView}${ofModded(s, c)}`}</div>`;
   }
@@ -16919,17 +16939,17 @@
   const GA_LEGEND = {garage_seen: 'Its kind of vehicle is parked in garages the game wrote.', garage_unseen: 'Never seen in a garage the game wrote: it may not spawn.',
     edition: 'Edition, GTA+ or pack vehicle.', record: 'Comes with a complete stock or saved parts record so the car spawns with wheels, doors and bodywork.',
     norecord: 'No game save has a parts record for it yet, so it arrives without wheels. Only with Experimental on.',
-    police: 'Can be added with a patrol car’s markings and light bar, as Neon Tide adds it. Pick the car, then choose the police look. Tested on a PS5: both cars arrive with the police look and can be fuelled. Save Garage adds them without a tracker, so a mod shop should customise them. Tested on a PS5: a mod shop took cars Save Garage added without a tracker, and cars it took the tracker out of (someasshole found what a tracker is).',
+    police: 'Can be added with a patrol car’s markings and light bar, as Neon Tide adds it. Pick the car, then choose the police look. Tested on a PS5: both cars arrive with the police look and can be fuelled. save-pilot-implemented adds them without a tracker, so a mod shop should customise them. Tested on a PS5: a mod shop took cars save-pilot-implemented added without a tracker, and cars it took the tracker out of (someasshole found what a tracker is).',
     variant: 'One of the game’s own police cars (its Law & Order set), from research by someasshole. Added the police look’s way, without the tracker the game gives it. Only with Experimental on.',
     config: 'One of the game’s own police or emergency car looks, read from the game’s vehicle data. Added the police look’s way, without a tracker. Only with Experimental on.',
     slicktop: 'A police car with no roof light bar.',
-    gamebuild: 'No game save has a parts record for it, so Save Garage writes the game’s own version of the car from its vehicle data. Not tested on a PS5 yet. Only with Experimental on.'};
+    gamebuild: 'No game save has a parts record for it, so save-pilot-implemented writes the game’s own version of the car from its vehicle data. Not tested on a PS5 yet. Only with Experimental on.'};
   // the police variants (garage.py POLICE VARIANTS): the game's own police looks, each a catalogue row of its own with
   // Experimental on, said tested or not as a PS5 showed it (ps5 'savegarage': added by Save Garage and tested on the
   // owner's PS5, 5 Dec 2026: the Enforcer Coquette, the Valiant Tempesta and the '19 Buffalo slicktop, config 7)
   const gaVariant = (m, id) => (m?.policeVariants || []).find(v => v.id === id);
   const GA_VARIANT_PS5 = 'Tested on PS5';
-  const GA_VARIANT_PS5_WHY = 'Added by Save Garage and tested on a PS5: delivered and working.';
+  const GA_VARIANT_PS5_WHY = 'Added by save-pilot-implemented and tested on a PS5: delivered and working.';
   const GA_VARIANT_UNTESTED = 'Not tested on a PS5 yet';
   // 1.70.0 (GitHub #859, mattia39casti, PS5): "Tested" is about the car itself. A livery put on the '19 Buffalo slicktop didn't show
   const gaLiveryTag = (model, slicktop) => slicktop && model === '36f2d2cf' ? `<span class="wd-tag" title="${esc(T('On one player’s PS5 a livery put on the unmarked ’19 Buffalo didn’t show.'))}">Livery may not show</span>` : '';
@@ -16986,7 +17006,7 @@
   // 1.68.0 (interiorlock-168): the most common follow-up on a given safehouse is "I own it but cannot go inside". That
   // is the game's own state: a save edit can mark the property owned and give its parking, but it cannot unlock the
   // interior the story has not opened yet, and a give leaves Jason's Key Lento house burnt (gaHouseHTML brings it back).
-  const GA_BREAK_INTERIOR = 'Giving a safehouse marks it as owned and gives its parking, but the game may keep its interior locked until the story opens it, and Save Garage can’t force the inside open. Jason’s Key Lento house stays burnt after a give: Restore Jason’s house above is what brings it back, once the story is finished.';
+  const GA_BREAK_INTERIOR = 'Giving a safehouse marks it as owned and gives its parking, but the game may keep its interior locked until the story opens it, and save-pilot-implemented can’t force the inside open. Jason’s Key Lento house stays burnt after a give: Restore Jason’s house above is what brings it back, once the story is finished.';
   const GA_BREAK_WARN = 'Not part of "give all". Giving this out of story order can break the map and the valet. Tick it on its own only if you know your chapter needs it. It may be owned with its parking but its interior stay locked, which is the game’s own state.';
   const GA_PRIO = {garage: 0, unavailable: 0, safehouse: 1, story: 1, edition: 2};   // garage.py fills garages in this order
   // a class's name on the page: the catalogue's Sports reads Sports cars (Sports alone is a challenge category, translated so)
@@ -17739,19 +17759,19 @@
     share_not_code: 'That isn’t a vehicle code. Vehicle codes start with SGV2- or SGV1-.',
     share_outfit_code: 'That is an outfit code. Import it in the Outfit editor, under Wardrobe.',
     // 1.70.0 (Discord, 25 Dec: an SGT3 code tried here): the Car Editor Studio's own preset codes, parts and no car
-    share_hq_code: 'That is a preset code made with high-quality 3D car models, and Save Garage doesn’t come with those. Ask for the car’s vehicle code instead (it starts with SGV2): it works here for everyone.',
+    share_hq_code: 'That is a preset code made with high-quality 3D car models, and save-pilot-implemented doesn’t come with those. Ask for the car’s vehicle code instead (it starts with SGV2): it works here for everyone.',
     share_preset_code: 'That is a preset code: it holds the parts of a car, not a whole car. Open your car in the Car Editor Studio, click Presets and paste it there.',
-    share_version: 'This code or file was made by a newer version of Save Garage. Update Save Garage, then try again.',
+    share_version: 'This code or file was made by a newer version of save-pilot-implemented. Update save-pilot-implemented, then try again.',
     share_checksum: 'This code doesn’t add up: a character is wrong or missing. Copy the whole code again and paste it.',
     share_bad_code: 'This code adds up, but what is in it isn’t a valid car, so it wasn’t read.',
-    share_bad_file: 'That file isn’t a valid Save Garage vehicle file, so it wasn’t read.',
+    share_bad_file: 'That file isn’t a valid save-pilot-implemented vehicle file, so it wasn’t read.',
     share_too_big: 'That file is too big for a vehicle file (more than 40 cars, or over 1 MB).',
-    share_base_changed: 'This code was written against a car build this version of Save Garage has differently. Ask for the vehicle file instead.',
-    share_unknown_model: 'This car’s model isn’t one Save Garage knows.',
-    model_held_back: 'Save Garage doesn’t add this model: it crashed the game on a PS5.',
+    share_base_changed: 'This code was written against a car build this version of save-pilot-implemented has differently. Ask for the vehicle file instead.',
+    share_unknown_model: 'This car’s model isn’t one save-pilot-implemented knows.',
+    model_held_back: 'save-pilot-implemented doesn’t add this model: it crashed the game on a PS5.',
     share_edition_car: 'This is an edition car. Add edition cars under Edition & Special.',
     share_edition_missing: 'This car comes with a game edition this save doesn’t have.',
-    share_tracker: 'This car carries a tracker. Save Garage never writes trackers, so it can’t go in.',
+    share_tracker: 'This car carries a tracker. save-pilot-implemented never writes trackers, so it can’t go in.',
     share_wrong_part: 'This car has a mod row of another model. The code may be damaged, or made for another car.',
     share_foreign_row: 'This car carries something that isn’t a car part, such as a gun, a garment or another vehicle, so it can’t be added.',
     share_not_parked: 'Park this vehicle in a garage in the game before sharing it.',
@@ -17765,7 +17785,7 @@
     no_free_spot: 'No free spot left. Pick a car to replace instead.',
     spot_taken: 'That spot is taken. Pick another spot or a car to replace.',
     vehicle_limit: 'The phone lists at most 40 vehicles. Pick a car to replace instead.',
-    item_limit: 'Adding this car’s parts would take the inventory past Save Garage’s safe item limit. That limit isn’t the free slots the game shows, but the most items the game is known to save safely. Remove owned clothing or gun parts the character doesn’t use, or pick fewer items.',
+    item_limit: 'Adding this car’s parts would take the inventory past save-pilot-implemented’s safe item limit. That limit isn’t the free slots the game shows, but the most items the game is known to save safely. Remove owned clothing or gun parts the character doesn’t use, or pick fewer items.',
     stale_item: 'That car isn’t in this save any more. Load the save again.',
     bad_spot: 'That spot can’t take this car. Pick another one.',
     not_owned: 'This save doesn’t own that garage yet. Pick a spot in a garage it owns, or a car to replace.',
@@ -17979,7 +17999,7 @@
       : pl?.error ? `<p class="w3e-save-bad">${ic('sign-caution')}<span>${esc(vshSays(pl.error))}</span></p>`
       : VSH.checking || !tr ? `<p>${esc(T('Checking it against this save…'))}</p>`
       : tr.refused ? `<p class="w3e-save-bad">${ic('sign-caution')}<span>${esc(vshSays(tr.refused))}</span></p>`
-      : `<p>${ic('check-circle')}<span><span>${esc(T('This code is for:'))} <span data-no-i18n>${esc(title)}</span>.</span> <span>${esc(T('It goes in: Save Garage tried the whole change on this save and read the car back exactly.'))}</span></span></p>`;
+      : `<p>${ic('check-circle')}<span><span>${esc(T('This code is for:'))} <span data-no-i18n>${esc(title)}</span>.</span> <span>${esc(T('It goes in: save-pilot-implemented tried the whole change on this save and read the car back exactly.'))}</span></span></p>`;
     const ok = !!(VSH.target && tr && !tr.refused && !VSH.checking && !pl?.error);
     const notes = vshNotes(G, x);
     // MODEL MISMATCH (sharecodemodel-164): a code pasted to replace a car of another model. The player may expect the
@@ -18037,7 +18057,7 @@
         ${v.shareable && v.key ? vshMenu(v.key, label) : `<span class="w3e-fine vsh-why" title="${esc(T(vshSays(why)))}">${esc(T(VSH_WHY_SHORT[why] || 'Can’t be shared'))}</span>`}</li>`;
     }).join('');
     return `<div class="group vsh"><div class="section-head"><h3>Import a shared car</h3>${riskTag('share')}
-        <p>Paste a code someone shared (it starts with SGV2- or SGV1-), or open a vehicle file (.sgvehicle.json). You see the car and what Save Garage’s checks say about it in this save before anything changes. It goes in with its parts, upgrades, plate and phone-app name, under new identities of this save.</p></div>
+        <p>Paste a code someone shared (it starts with SGV2- or SGV1-), or open a vehicle file (.sgvehicle.json). You see the car and what save-pilot-implemented’s checks say about it in this save before anything changes. It goes in with its parts, upgrades, plate and phone-app name, under new identities of this save.</p></div>
       ${input}${err}${prev}${pending}${vshReadyHTML()}</div>
       <div class="group vsh"><div class="section-head"><h3>Share your cars</h3>${riskTag(ok.some(v => v.where === 'storage') ? 'experimental' : 'share')}
         <p>Share a parked, personal or phone-list vehicle with its own parts record. The code includes its saved build, plate and phone name. It leaves out identifiers, trackers and cargo.</p></div>
@@ -18066,9 +18086,9 @@
       const c = r.cars[0], left = r.cars.filter(x => x.editsLeftOut), withEd = r.cars.some(x => x.withEdits);
       // what the code holds besides the save: the changes made here, or why they aren't in it (the edit refused, or
       // the edit takes the car out of its garage spot)
-      const extra = left.length ? ` ${T(r.edits && r.edits !== 'applied' ? 'Your changes in Save Garage couldn’t be added to it, so it is the car as the save holds it. Save shows which change is refused.'
+      const extra = left.length ? ` ${T(r.edits && r.edits !== 'applied' ? 'Your changes in save-pilot-implemented couldn’t be added to it, so it is the car as the save holds it. Save shows which change is refused.'
           : 'Your changes take this car out of its garage spot, so it is the car as the save holds it.')}`
-        : withEd ? ` ${T('It has your changes to this car in Save Garage.')}` : '';
+        : withEd ? ` ${T('It has your changes to this car in save-pilot-implemented.')}` : '';
       if (a === 'vsh-dup') {
         vshReset(s.file); VSH.text = c.code; S.ga.sub = 'share';
         await vshRead(s.file, 'code', c.code);
@@ -18276,8 +18296,8 @@
     // a car with no trunk row (one added before 1.57.0) is offered the model's size in one click
     const selM = X.byId.get(sel.model), ownSize = selM?.trunk || 0, ownEst = selM?.trunkFrom === 'estimate';
     const estNote = ownEst && st.size === ownSize && (sel.where === 'new' || !(sel.trunk?.size))
-      ? `<p class="note gtr-est">${esc(`Estimated size: the game’s files give no trunk size for this model, so Save Garage gives it ${ownSize} slots, the smallest trunk the game uses. Pick another size above if the game shows a different one.`)}</p>` : '';
-    const ownOffer = ownSize ? `<p class="note" style="margin:.35rem 0 0">${esc(ownEst ? `Save Garage’s estimate for this model is a ${ownSize}-slot trunk: the game’s files give no size for it.` : `The game gives this model a ${ownSize}-slot trunk.`)}</p>
+      ? `<p class="note gtr-est">${esc(`Estimated size: the game’s files give no trunk size for this model, so save-pilot-implemented gives it ${ownSize} slots, the smallest trunk the game uses. Pick another size above if the game shows a different one.`)}</p>` : '';
+    const ownOffer = ownSize ? `<p class="note" style="margin:.35rem 0 0">${esc(ownEst ? `save-pilot-implemented’s estimate for this model is a ${ownSize}-slot trunk: the game’s files give no size for it.` : `The game gives this model a ${ownSize}-slot trunk.`)}</p>
       <p style="margin:.5rem 0 0"><button type="button" class="btn small primary" data-act="ga-tr-size" data-guid="${esc(sel.guid)}" data-size="${ownSize}">${esc(`Add a ${ownSize}-slot trunk`)}</button></p>` : '';
     const byIdx = new Map(st.slots.map(sl => [sl.slotIndex, sl]));
     // Add-commodity dropdown: remember each slot's pick (S.ga.trunkAddc, keyed guid:slot) so a redraw of the tab
@@ -18645,12 +18665,12 @@
   const GA_TRACKER_STATE = {unlocked: 'Already unlocked in this save.',
     done: 'Randy’s Mamba mission is done in this save, so the game has unlocked it already.',
     too_early: 'Not available yet: this save is from before Randy’s showroom contact.',
-    layout: 'This save’s unlock lists don’t look the way Save Garage expects, so this is left alone.'};
+    layout: 'This save’s unlock lists don’t look the way save-pilot-implemented expects, so this is left alone.'};
   // GitHub #196 (1.56.0): on a finished save the switch is on and greyed out, and read as the way to take trackers out
   // of cars ("no message when the remove tracker toggle is pressed"). It says now that it doesn't, and the cars' own
   // tracker removal has a button for every car at once (the same "untrack" as Remove tracker on each car)
   const GA_TRACKER_UNLOCK_ONLY = 'This switch only unlocks tracker removal in the story. It doesn’t take trackers out of cars: for that, use Remove every tracker below, or Remove tracker on one car.';
-  const GA_TRACKER_CARS = 'Remove every tracker takes the tracker out of each car here that Save Garage can, when you save. Tested on a PS5 on cars in a garage, not yet on aircraft, military vehicles or cars in a safehouse’s parking.';
+  const GA_TRACKER_CARS = 'Remove every tracker takes the tracker out of each car here that save-pilot-implemented can, when you save. Tested on a PS5 on cars in a garage, not yet on aircraft, military vehicles or cars in a safehouse’s parking.';
   const GA_TRACKER_SOME = 'Some trackers can’t be taken out here. Each of those cars says why on its card.';
   function gaTrackerCars(s) {
     const G = S.garage[s.file], g = gaDraft(s.file), withT = (G.vehicles || []).filter(v => v.trackerKind);
@@ -18697,7 +18717,7 @@
   // Experimental: not tested on a PS5
   const GA_NUM = {
     title: 'Cars that share a record number',
-    help: 'Every vehicle in a save has a record number of its own. These added cars have the same number as another vehicle, the way earlier Save Garage versions and other editors added some cars. A player reports that ScooterBrothers then delivered the other car instead, and that car lost its plate.',
+    help: 'Every vehicle in a save has a record number of its own. These added cars have the same number as another vehicle, the way earlier save-pilot-implemented versions and other editors added some cars. A player reports that ScooterBrothers then delivered the other car instead, and that car lost its plate.',
     fix: 'Give each its own number changes only that number in the added car’s record. The other vehicle keeps its number. Not tested on a PS5 yet: keep a backup, then call one of these cars once to check.',
     on: 'Each added car listed here gets a number of its own when you save.',
     exp: 'Turn on Experimental at the top to use this.',
@@ -18729,17 +18749,17 @@
     integrated: 'This car has a standard tracker, so a mod shop can refuse it.',
     military: 'This vehicle has a military tracker. On a PS5 a called P-996 LAZER with one couldn’t climb above about 30,000 feet.',
     aircraft: 'This aircraft has a tracker. On a PS5 a called P-996 LAZER with one couldn’t climb above about 30,000 feet.'};
-  const GA_TRACKER_ADDS = 'Save Garage adds it without a tracker, so a mod shop should customise it.';
-  const GA_TRACKER_TESTED = 'Tested on a PS5: a mod shop took cars Save Garage added without a tracker, and cars it took the tracker out of (someasshole found what a tracker is).';
+  const GA_TRACKER_ADDS = 'save-pilot-implemented adds it without a tracker, so a mod shop should customise it.';
+  const GA_TRACKER_TESTED = 'Tested on a PS5: a mod shop took cars save-pilot-implemented added without a tracker, and cars it took the tracker out of (someasshole found what a tracker is).';
   // why Remove tracker isn't offered on a car, one line per rule (garage.py _car_trackers' why; 1.56.0, GitHub #196:
   // "Remove tracker isn't available on any car that comes with a tracker", and up to 1.55.0 four of the rules shared
   // the one line about the record's layout)
-  const GA_TRACKER_WHY = {not_parked: 'Save Garage takes a tracker out only of a car parked in one of your garages.',
-    impound: 'This car is in an impound lot, and Save Garage takes a tracker out only of a car parked in one of your garages.',
-    parking: 'This car is in a safehouse’s parking. Save Garage takes its tracker out there only with Experimental on.',
-    no_record: 'Save Garage can’t take this tracker out: the car has no parts record of its own.',
-    shared: 'Save Garage can’t take this tracker out: the car shares its parts record with another vehicle.'};
-  const GA_TRACKER_CANT = 'Save Garage can’t take this tracker out: the car’s record isn’t laid out the way it expects.';
+  const GA_TRACKER_WHY = {not_parked: 'save-pilot-implemented takes a tracker out only of a car parked in one of your garages.',
+    impound: 'This car is in an impound lot, and save-pilot-implemented takes a tracker out only of a car parked in one of your garages.',
+    parking: 'This car is in a safehouse’s parking. save-pilot-implemented takes its tracker out there only with Experimental on.',
+    no_record: 'save-pilot-implemented can’t take this tracker out: the car has no parts record of its own.',
+    shared: 'save-pilot-implemented can’t take this tracker out: the car shares its parts record with another vehicle.'};
+  const GA_TRACKER_CANT = 'save-pilot-implemented can’t take this tracker out: the car’s record isn’t laid out the way it expects.';
   // a car in a safehouse's parking with Experimental on (garage.py REMOVE TRACKER 1.56.0: trackerExp)
   const GA_TRACKER_PARKING = 'This car is in a safehouse’s parking. Experimental: taking a tracker out there isn’t tested on a PS5 yet.';
   // whether Remove tracker is offered on a car now: a garage car, or one in a safehouse's parking with Experimental on
@@ -18994,7 +19014,7 @@
       : v.trackerWhy === 'parking' ? 'Turn on Experimental at the top of this tab, then select Change this car and Remove tracker.'
       : v.trackerWhy === 'impound' ? 'Get the car back from the impound lot in the game, park it in one of your garages, save, then open that save here again.'
       : v.trackerWhy === 'not_parked' ? 'Park the car in one of your garages in the game, save, then open the save here again.'
-      : 'Remove the car here and add it again under Add a car: Save Garage adds cars without a tracker.';
+      : 'Remove the car here and add it again under Add a car: save-pilot-implemented adds cars without a tracker.';
     return `<p class="ga3-problem-fix ga3-fix-line"><b>How to fix it:</b> <span>${fix}</span></p>`;
   }
   // Parked-car customization summary strip: compact plate tag + installed/pending upgrade chips at a glance
@@ -19130,10 +19150,10 @@
   }
   // the red tag, after the 1.45.0 PS5 test (a car added the 1.44.1 way had no tag and took mods): what to do about an
   // old car that has one. The 1.45.0 bar and per-car button that cleared a save bit are gone: that bit isn't the cause.
-  const GA_TAG_NOTE = 'Cars added by Save Garage 1.42.2 or later don’t get the red tag. If a car added by an older version has one and can’t be customised, remove it here and add it again.';
+  const GA_TAG_NOTE = 'Cars added by save-pilot-implemented 1.42.2 or later don’t get the red tag. If a car added by an older version has one and can’t be customised, remove it here and add it again.';
   const GA_TAG_HELP = {
-    added: 'Earlier Save Garage versions and other editors set a flag on the cars they added that the game sets only on a car it hasn’t registered to you. It is the likeliest cause of the red tag that stops a car being customised.',
-    game: 'The game itself set this flag. Save Garage leaves it alone.'};
+    added: 'Earlier save-pilot-implemented versions and other editors set a flag on the cars they added that the game sets only on a car it hasn’t registered to you. It is the likeliest cause of the red tag that stops a car being customised.',
+    game: 'The game itself set this flag. save-pilot-implemented leaves it alone.'};
   function gaTagBar(file, plan) {
     const G = S.garage[file], g = gaDraft(file);
     const cars = [...plan.spots.values()].map(o => o.car?.v).filter(v => v && v.untagEdit && v.key && !g.remove[v.spotId] && !g.replace[v.spotId]);
@@ -19535,11 +19555,11 @@
   const gaNoPlate = (v, id = '') => `<span class="ga-mini-plate is-none"${id ? ` id="${id}"` : ''} title="${esc(T(GA_NO_PLATE_HELP[gaNoPlateKind(v)]))}">${esc(GA_NO_PLATE[gaNoPlateKind(v)])}</span>`;
   // why a parked car's plate can't be changed here (garage.py _plates' why)
   const GA_PLATE_WHY = {
-    not_parked: 'Save Garage changes the plate of a car in one of your garage spots. This one stands somewhere else, such as a safehouse’s parking, so its plate is left as it is. Park it in a garage spot and save in the game, then you can change it.',
+    not_parked: 'save-pilot-implemented changes the plate of a car in one of your garage spots. This one stands somewhere else, such as a safehouse’s parking, so its plate is left as it is. Park it in a garage spot and save in the game, then you can change it.',
     no_record: 'This car has no car record yet, so it has no plate in the save. The game gives it one the first time it comes out. Park it in a garage and save in the game, then you can change it.',
-    shared: 'Another car shares this car’s record, so Save Garage leaves its plate alone.',
-    layout: 'This car’s record isn’t laid out the way the game writes one, so Save Garage leaves its plate alone.',
-    called: 'This vehicle is parked as a ScooterBrothers call: its garage spot holds the road car it is called as, and only its record is this vehicle’s. Save Garage can’t change the plate of a called vehicle yet, so it leaves it alone.'};
+    shared: 'Another car shares this car’s record, so save-pilot-implemented leaves its plate alone.',
+    layout: 'This car’s record isn’t laid out the way the game writes one, so save-pilot-implemented leaves its plate alone.',
+    called: 'This vehicle is parked as a ScooterBrothers call: its garage spot holds the road car it is called as, and only its record is this vehicle’s. save-pilot-implemented can’t change the plate of a called vehicle yet, so it leaves it alone.'};
   // BULK PLATES (1.57.0; Discord, "Change all car plates at once"): one plate text, plate design or frame for many cars
   // at once. Each car gets exactly the per-car edit its own controls make: the text as a plate edit (g.plates, PLATES,
   // tested on a PS5) on a car whose plate can be changed (plateEdit), the design and the frame as Mod shop picks (g.mods,
@@ -19749,21 +19769,21 @@
     stale_item: 'This car isn’t in the save any more.',
     not_parked: 'Its parts can only be changed while it is parked in one of your garage spots.',
     no_record: 'It has no car record yet, so the save holds no parts for it.',
-    shared: 'Another car shares its record, so Save Garage leaves it alone.',
-    record_shared: 'Another car shares its record, so Save Garage leaves it alone.',
+    shared: 'Another car shares its record, so save-pilot-implemented leaves it alone.',
+    record_shared: 'Another car shares its record, so save-pilot-implemented leaves it alone.',
     layout: 'Its record isn’t laid out the way the game writes one.',
     street_record: 'Its record isn’t laid out the way the game writes one.',
-    no_slots: 'Save Garage has no Mod shop parts for this model.',
+    no_slots: 'save-pilot-implemented has no Mod shop parts for this model.',
     paint_layout: 'Its paint isn’t stored the way a paint finish needs.',
     paint_pns: 'It has a Pay ’n’ Spray respray, and how the game takes a paint finish over one isn’t known.',
     no_slot: 'This model has no such slot in the Mod shop.',
     not_offered: 'This model doesn’t have this part.',
     other_model: 'A part of another model.',
     locked: 'The save holds this slot twice, so it is left alone.',
-    refused: 'Save Garage’s checks refused this change on this car.'};
+    refused: 'save-pilot-implemented’s checks refused this change on this car.'};
   const BP_ERR = {preset_read_only: 'Neither the parts nor the paint of this car can be changed here, so there is nothing to save.',
     preset_empty: 'This car has no parts or paint finish to save.', preset_gone: 'This preset isn’t kept any more. Pick another one.',
-    preset_not_kept: 'Save Garage couldn’t write its data folder, so the preset wasn’t kept.'};
+    preset_not_kept: 'save-pilot-implemented couldn’t write its data folder, so the preset wasn’t kept.'};
   const bpWhy = x => `${T(BP_WHY[x.why] || BP_WHY.refused)}${x.detail ? ` (${x.detail})` : ''}`;
   const bpPart = x => x.name || x.part;
   function bpLoad(force) {
@@ -19823,7 +19843,7 @@
           ${P.undo ? `<button type="button" class="btn small quiet" data-bp="undo">${ic('restore')}${esc(T('Undo'))}</button>` : ''}
           ${P.done ? `<span class="ga-flag new" role="status">${esc((P.done === 1 ? T('Changed on 1 car') : T('Changed on {0} cars').replace('{0}', nf.format(P.done))) + '. ' + T('Not saved yet.'))}</span>` : ''}</div>
         ${exp ? '' : `<p class="ge-fine">${esc(T('Turn on Experimental at the top of the Garage tab to apply a build preset.'))}</p>`}
-        ${P.err ? `<p class="callout warn" role="alert">${esc(T(BP_ERR[P.err] || 'Save Garage’s checks refused this change on this car.'))}${BP_ERR[P.err] ? '' : ` <span data-no-i18n>(${esc(P.err)})</span>`}</p>` : ''}
+        ${P.err ? `<p class="callout warn" role="alert">${esc(T(BP_ERR[P.err] || 'save-pilot-implemented’s checks refused this change on this car.'))}${BP_ERR[P.err] ? '' : ` <span data-no-i18n>(${esc(P.err)})</span>`}</p>` : ''}
         ${result}
       </div></details>`;
   }
@@ -20100,7 +20120,7 @@
     if (!v?.key || v.driveWhy === 'no_drive_sets') return '';
     const G = S.garage[file], head = 'Drive: front, all or rear';
     if (!v.driveEdit) {
-      if (!G?.drives || !['not_parked', 'no_record', 'police_spec'].includes(v.driveWhy)) return '';   // a car whose drive Save Garage can't read (the GTA+ Elegy, a shared record) has no section
+      if (!G?.drives || !['not_parked', 'no_record', 'police_spec'].includes(v.driveWhy)) return '';   // a car whose drive save-pilot-implemented can't read (the GTA+ Elegy, a shared record) has no section
       const why = v.driveWhy === 'not_parked' || v.driveWhy === 'no_record'
         ? 'Park it in a garage spot in the game, save, then open the save here again.' : GA_DRIVE_WHY.police_spec;
       return `<div class="ga-mod-sec ga-drive-sec"><div class="ga-mod-sec-head"><span class="ga-mod-sec-title">${esc(T(head))}</span></div>
@@ -20192,7 +20212,7 @@
       secs.push(`<div class="ga-mod-sec"><div class="ga-mod-sec-head"><span class="ga-mod-sec-title">Other installed parts</span><span class="ga-mod-ro">In save</span></div>
         <div class="ga-parts-list">${pills}</div></div>`);
     }
-    if (!secs.length) secs.push(`<p class="note">${esc(T('Save Garage can’t change this car’s plate or upgrades.'))} ${v.record ? '' : esc(T(GA_NO_PLATE_HELP.none))}</p>`);
+    if (!secs.length) secs.push(`<p class="note">${esc(T('save-pilot-implemented can’t change this car’s plate or upgrades.'))} ${v.record ? '' : esc(T(GA_NO_PLATE_HELP.none))}</p>`);
     secs.push(ga3MoreActs(file, v, o, sid));
     return `<div class="ga-mod-panel" id="${sid}-mod" role="region" aria-labelledby="${sid}-n">${secs.join('')}</div>`;
   }
@@ -20260,7 +20280,7 @@
   // 1.62.0 (Discord, biggestcomet41: "unchecking call with scooter bros literally just deletes it when loading the
   // game"): Save Garage deletes nothing when the box is unticked, it adds the vehicle under its own item, but players
   // report the game then removes it as the save loads. So unticking asks first, and the note under the box says so
-  const GA_CALL_OFF_GONE = 'Players report the game removes such a vehicle when the save loads, so it is gone from the garage and from Save Garage too.';
+  const GA_CALL_OFF_GONE = 'Players report the game removes such a vehicle when the save loads, so it is gone from the garage and from save-pilot-implemented too.';
   const GA_CALL_OFF_ASK = 'This vehicle can only be reached in the game as a ScooterBrothers call. Without the call it goes in under its own name, which ScooterBrothers doesn’t list, and players report the game removes it when the save loads. Untick Call it with ScooterBrothers anyway?';
   const GA_CALL_DUP = 'You already have this road car, or another vehicle is called as it, so ScooterBrothers may show two cars with this name. Pick a road car you don’t own.';
   const GA_SPECIAL_CALL = 'Call these from a wide open area, such as a field or an empty car park, away from traffic: they are very large. If the game crashes when one is delivered, remove it under Your garages and tell us your console and where you called it.';
@@ -20381,7 +20401,7 @@
         <p>Puts a car in a free spot, as the game parks one. Where a save holds a record of the model’s look and parts, the car comes with it. A car added with a record was tested on a PS5: the game delivered it when asked. Without one, the game has to make the record when the car first comes out, which a PS5 test still has to show.</p>
         <p>Turbo, transmission and nitrous can be added to parked cars under Your garages, tested on a PS5. In the Car Editor Studio, parked cars and cars you add here can also take engine stages, transmission levels and boost: experimental, not tested on a PS5.</p></div>
       ${expOn
-        ? `<div class="callout danger">${esc('With Experimental on, the picker also lists vehicles the game keeps no story-mode way to own: aircraft, boats, construction machines, military and emergency vehicles. A car added from one has no wheels until the game rebuilds it, which it can’t do for these, and adding one can make GTA VI refuse to load the save. Save Garage keeps a backup, but add one at a time and load the game to check before you rely on it.')}</div>`
+        ? `<div class="callout danger">${esc('With Experimental on, the picker also lists vehicles the game keeps no story-mode way to own: aircraft, boats, construction machines, military and emergency vehicles. A car added from one has no wheels until the game rebuilds it, which it can’t do for these, and adding one can make GTA VI refuse to load the save. save-pilot-implemented keeps a backup, but add one at a time and load the game to check before you rely on it.')}</div>`
         : unseenHeld ? ga3Problem(esc('Some vehicles aren’t shown: aircraft, boats, trains, military and emergency vehicles, and other kinds never kept in a game garage. The game has no story-mode way to own them, so a car added from one spawns with no wheels and can stop the save loading.'), esc(T('To add one anyway, turn on Experimental at the top of this tab.')), ga3ExpBtn()) : ''}
       ${!repFor ? gaBlockNote(s.file, plan) + gaManyNote(s.file, plan) : ''}
       ${repGoes}${goes}${pickList}
@@ -20625,7 +20645,7 @@
       : ga3Problem(T('A configuration can only replace a car parked inside a standard garage.'), T('Cancel this replacement and pick a car in a standard garage, or add this configuration to a free spot instead.'), `<button class="btn small" data-act="ga-repl-cancel">${esc(T('Cancel'))}</button>`)) : '';
     return `<div class="group ga-standouts" id="ga-standouts"><div class="section-head"><h3>Standout vehicles</h3>${riskTag('experimental')}
         <p>The game’s standout looks of ordinary cars, each with its own parts and wheels, from DKSus17’s research. Each recipe is checked before anything is written, and each car goes in without a tracker, into a free spot of a garage you already own.</p>
-        <p>Tested on a PS5 by DKSus17 (4 December 2026, firmware 14.40): all of these loaded, worked and stayed after saving and reloading, added by an earlier Save Garage. This version adds them the same way but without a tracker, which a PS5 has not shown yet. Photos by DKSus17.</p></div>
+        <p>Tested on a PS5 by DKSus17 (4 December 2026, firmware 14.40): all of these loaded, worked and stayed after saving and reloading, added by an earlier save-pilot-implemented. This version adds them the same way but without a tracker, which a PS5 has not shown yet. Photos by DKSus17.</p></div>
       ${gaPoliceStandoutNote(G)}
       ${exp ? '' : ga3Problem('Standout vehicles are added only with Experimental on.', 'Turn on Experimental at the top of this tab.', ga3ExpBtn(), 'so-exp-note')}
       ${rep || room ? '' : gaBlockNote(s.file, plan, 'limit', false, 'so-limit-note')}
@@ -20928,7 +20948,7 @@
     const clear = picks.length ? `<button type="button" class="btn small quiet" data-act="ga-pol-clear">${esc(T(`Clear these picks (${nf.format(picks.length)})`))}</button>` : '';
     const hint = !repMode && capNow > 0 && miss.length > capNow ? `<span class="gp-bulk-note">${esc(T(`Only ${nf.format(capNow)} fit now: free spots and the ${nf.format(G.maxVehicles || 40)}-vehicle limit.`))}</span>` : '';
     return `<div class="group gp"><div class="section-head"><h3>Police and emergency vehicles</h3>${riskTag('caution')}
-        <p>Every police and emergency look Save Garage can add: a patrol car’s or the game’s own police parts (light bar where it has one, markings, lamps) on the normal car, so it takes fuel and a mod shop can work on it. Each goes in without a tracker. Pick a spot for it under Cars to add, as in Add a car.</p>
+        <p>Every police and emergency look save-pilot-implemented can add: a patrol car’s or the game’s own police parts (light bar where it has one, markings, lamps) on the normal car, so it takes fuel and a mod shop can work on it. Each goes in without a tracker. Pick a spot for it under Cars to add, as in Add a car.</p>
         <p>Tested on a PS5: the Police ’19 Buffalo and Police Tempesta, the Enforcer Coquette, the Valiant Tempesta and the ’19 Buffalo slicktop (config 7) are delivered and work, and Remove tracker works on them. The other looks are not tested yet.</p>
         <p>The Police Lowline was tested on a PS5 by NexusRisen: delivered, takes fuel, and an auto body shop customised it.</p>
         <p>New in this version, only with Experimental on and not tested on a PS5 yet: the Police Montagne, an unmarked Montagne, more of the game’s Lowline, Granger, Police Riot and Ambulance looks, and the police spec cards. A car on its police spec is an unmarked police car to the game: on a PS5 traffic made way for a Bison 1800 on its police spec (tested by ALT-F4-sudo). It takes no fuel and no mods while on it. A car you own can be switched under Your garages, Change this car.</p>
@@ -20992,8 +21012,8 @@
     const livs = src.gv && G3D_MOD_SYNC ? G3D_MOD_SYNC.slotOptions(src.gv, LIVERY_SLOT, src.cfg).filter(p => src.gv.decals[p]) : [];
     const liv = P.livery?.[look.id] || ownLiv;
     const host = (() => { try { return new URL(S.models3d?.assets?.base || '').host; } catch { return ''; } })();
-    const srcNote = src.gv ? `<span>${esc(T('Model from Save Garage 3D assets'))}</span> <span data-no-i18n>(${esc(host)})</span>.${src.exactCfg ? '' : ` <span>${esc(`This car’s game configuration isn’t in the 3D assets yet, so configuration ${src.cfg} is shown.`)}</span>`}`
-      : src.one ? `<span>${esc(T('Model from Save Garage 3D assets'))}</span> <span data-no-i18n>(${esc(host)})</span>.`
+    const srcNote = src.gv ? `<span>${esc(T('Model from save-pilot-implemented 3D assets'))}</span> <span data-no-i18n>(${esc(host)})</span>.${src.exactCfg ? '' : ` <span>${esc(`This car’s game configuration isn’t in the 3D assets yet, so configuration ${src.cfg} is shown.`)}</span>`}`
+      : src.one ? `<span>${esc(T('Model from save-pilot-implemented 3D assets'))}</span> <span data-no-i18n>(${esc(host)})</span>.`
       : src.wait ? '<span>Looking for a 3D model…</span>' : '<span>No 3D model yet.</span>';
     const dis = loaded && !GP.busy ? '' : 'disabled';
     const tool = (a, label, icon) => `<button type="button" class="btn small quiet" data-act="ga-pol-3d" data-do="${a}" ${dis}>${icon}${label}</button>`;
@@ -21587,7 +21607,7 @@
       <label class="ge-force-tog"><input type="checkbox" data-act="ge-force" data-key="${esc(car.v.key)}"${on ? ' checked' : ''}${live ? '' : ' disabled'}>
         <span>${esc(T('Write a part even when the game lists no slot or option for it on this model'))}</span></label>
       ${live ? '' : `<p class="note">${esc(T('Turn on Experimental above to use it.'))}</p>`}
-      <p class="callout warn">${esc(T('Off unless you turn it on. With it on, Save Garage writes the part you pick into this car even when this model has no slot or option for it. The game can crash, revert the car, or just not show the part. Offline only. Keep a backup of your save.'))}</p></section>`;
+      <p class="callout warn">${esc(T('Off unless you turn it on. With it on, save-pilot-implemented writes the part you pick into this car even when this model has no slot or option for it. The game can crash, revert the car, or just not show the part. Offline only. Keep a backup of your save.'))}</p></section>`;
   }
   // EXPCODES' FORK: Merge Cars, the Garage tab beside the Mod shop: the same 3D studio with the Workbench. The Mod shop
   // tab keeps Save Garage's own editor (geEditor below, unchanged from 1.55.0)
@@ -21607,8 +21627,8 @@
       : car.kind === 'car' && !car.v.modEdit ? ({not_parked: 'This car isn’t parked in a garage spot, so its mods can’t be changed here.',
       no_record: 'This car has no record yet, so there is nothing to write its mods into. Call it once in the game and park it in a garage.',
       shared: 'Another car shares this car’s record, so its mods are left alone.', street_record: 'The game holds this car’s record in its street form, so its mods are left alone. Park it in a garage in the game and save.',
-      layout: 'This car’s record doesn’t look the way Save Garage expects, so its mods are left alone.', no_slots: 'The game has no mod slots for this model.',
-      called: 'This vehicle is parked as a ScooterBrothers call: its garage spot holds the road car it is called as, and only its record is this vehicle’s. Save Garage can’t change the parts of a called vehicle yet, so its mods are left alone. Adding it without the call doesn’t help: players report the game then removes it when the save loads.'}[(car.v?.callOnly && car.v.modWhy === 'layout' ? 'called' : car.v.modWhy)] || 'This car’s mods can’t be changed.')
+      layout: 'This car’s record doesn’t look the way save-pilot-implemented expects, so its mods are left alone.', no_slots: 'The game has no mod slots for this model.',
+      called: 'This vehicle is parked as a ScooterBrothers call: its garage spot holds the road car it is called as, and only its record is this vehicle’s. save-pilot-implemented can’t change the parts of a called vehicle yet, so its mods are left alone. Adding it without the call doesn’t help: players report the game then removes it when the save loads.'}[(car.v?.callOnly && car.v.modWhy === 'layout' ? 'called' : car.v.modWhy)] || 'This car’s mods can’t be changed.')
       : car.kind === 'add' && !canWrite ? 'A car added without a record has no parts to change. Pick the car record for it under Add a car.' : '';
     // 1.53.0: how to fix it, where the reason above doesn't say
     const tryOn = 'You can still try parts on it in 3D here, but they won’t be written.';
@@ -21621,7 +21641,7 @@
     const sw = src.gv && G3D_MOD_SYNC ? G3D_MOD_SYNC.swatches(src.gv, src.cfg) : [];
     const paint = E.paint[car.id] || (src.gv ? src.gv.configs[src.cfg]?.paint : null);
     const asm = src.gv && G3D_MOD_SYNC ? pmAsm(s.file, car, src, tier, view) : null;
-    const srcNote = src.gv || src.one ? `<span>${esc(T('Model from Save Garage 3D assets'))}</span> <span data-no-i18n>(${esc(host)})</span>.`
+    const srcNote = src.gv || src.one ? `<span>${esc(T('Model from save-pilot-implemented 3D assets'))}</span> <span data-no-i18n>(${esc(host)})</span>.`
       : src.wait ? '<span>Looking for a 3D model…</span>' : '<span>No 3D model yet.</span>';
     const live = canWrite && expOn;
     // a slot's row: its icon, its name, the part picked (Stock first); a part with no 3D model says so
@@ -21773,7 +21793,7 @@
   // The save keeps no configuration number for a car, only its part words (garage.py A PARKED CAR'S CONFIGURATION), so
   // the list says beside it that it is shown only, not written. Here, in the studio's block, as the studio's and the
   // Mod shop's 3D options both draw it
-  const GE_CFG_NOTE = 'Only the 3D view changes. The save keeps no configuration number for a car, only its parts, so Save Garage doesn’t write a configuration and in the game the car keeps its own. To change the car, change its parts.';
+  const GE_CFG_NOTE = 'Only the 3D view changes. The save keeps no configuration number for a car, only its parts, so save-pilot-implemented doesn’t write a configuration and in the game the car keeps its own. To change the car, change its parts.';
   function geCfgSel(src, cfgs) {
     if (!src.gv || cfgs.length < 2) return '';
     return `<label class="m3d-opt">Look <select data-ge-sel="cfg" aria-describedby="ge-cfg-note" ${GE.busy ? 'disabled' : ''}>${cfgs.map(c => `<option value="${esc(c)}"${c === src.cfg ? ' selected' : ''}>${esc(T(`Game configuration ${c}`))}${src.gv.configs[c].emergency ? ' · ' + esc(T('Police or emergency')) : ''}</option>`).join('')}</select></label>
@@ -21946,7 +21966,7 @@
             <label class="toggle exp-switch"><input type="checkbox" role="switch" data-ga-exp><span class="track" aria-hidden="true"></span> ${sign('caution')}<strong>Experimental</strong></label></div>` : ''}
           ${why ? ga3Problem(esc(T(why)), fix ? esc(T(fix)) : '') : ''}
           <div class="st-card"><div class="st-card-k">${esc(T('Car'))}</div><div class="st-card-v" data-no-i18n>${esc(car.label)}</div><div class="st-card-s">${esc(car.where)}</div></div>
-          <div class="st-card"><div class="st-card-k">${esc(T('3D model'))}</div><div class="st-card-v">${esc(T(GE?.tier === 'hd' && GE.hdBody ? 'Save Garage HD model' : GE?.tier === 'hd' ? 'Save Garage model, HD parts' : 'Save Garage model'))}</div>${typeof stHdSwitch === 'function' ? stHdSwitch() + stHdNote() : ''}</div>
+          <div class="st-card"><div class="st-card-k">${esc(T('3D model'))}</div><div class="st-card-v">${esc(T(GE?.tier === 'hd' && GE.hdBody ? 'save-pilot-implemented HD model' : GE?.tier === 'hd' ? 'save-pilot-implemented model, HD parts' : 'save-pilot-implemented model'))}</div>${typeof stHdSwitch === 'function' ? stHdSwitch() + stHdNote() : ''}</div>
           <div class="st-card"><div class="st-card-k">${esc(T('Changes on this car'))}</div><div class="st-card-v">${nf.format(n)}</div>
             ${n && car.kind !== 'model' ? `<button type="button" class="st-chip" data-act="ge-reset">${ic('restore')}${esc(T('Undo changes to this car'))}</button>` : ''}
             ${stFreshN(s, car) ? `<button type="button" class="st-chip" data-act="st-fresh" ${live ? '' : 'disabled'} title="${esc(T('Every part back to the car’s factory one, on this car only, through the Mod shop. Written when you save edits.'))}">${ic('restore')}${esc(T('Back to factory'))}</button>` : ''}</div>
@@ -21955,7 +21975,7 @@
             ${geCfgSel(src, cfgs)}
             ${gpSirenOpts(vw, 'ge', GE.busy)}
             ${m3dWhyNote()}
-            <p class="st-card-s m3d-src">${src.gv || src.one ? `<span>${esc(T('Model from Save Garage 3D assets'))}</span> <span data-no-i18n>(${esc(host)})</span>.` : src.wait ? '<span>Looking for a 3D model…</span>' : '<span>No 3D model yet.</span>'}</p></div>
+            <p class="st-card-s m3d-src">${src.gv || src.one ? `<span>${esc(T('Model from save-pilot-implemented 3D assets'))}</span> <span data-no-i18n>(${esc(host)})</span>.` : src.wait ? '<span>Looking for a 3D model…</span>' : '<span>No 3D model yet.</span>'}</p></div>
           ${stStatsUi(s, car)}
           ${car.kind === 'car' ? gaCondCtl(s.file, car.v) : ''}
           ${trunk ? `<button type="button" class="st-row" data-act="st-exit" data-to="trunks" data-guid="${esc(car.v.guid || '')}"><span class="st-row-n">${ic('trunk')}${esc(T('Trunk'))}</span><span class="st-row-v">${esc(T('Opens the Trunks tab'))}</span>${ic('chevron-right')}</button>` : ''}
@@ -22047,8 +22067,8 @@
   const ST_MOD_WHY = {not_parked: 'This car isn’t parked in a garage spot, so its mods can’t be changed here.',
     no_record: 'This car has no record yet, so there is nothing to write its mods into. Call it once in the game and park it in a garage.',
     shared: 'Another car shares this car’s record, so its mods are left alone.', street_record: 'The game holds this car’s record in its street form, so its mods are left alone. Park it in a garage in the game and save.',
-    layout: 'This car’s record doesn’t look the way Save Garage expects, so its mods are left alone.', no_slots: 'The game has no mod slots for this model.',
-    called: 'This vehicle is parked as a ScooterBrothers call: its garage spot holds the road car it is called as, and only its record is this vehicle’s. Save Garage can’t change the parts of a called vehicle yet, so its mods are left alone. Adding it without the call doesn’t help: players report the game then removes it when the save loads.'};
+    layout: 'This car’s record doesn’t look the way save-pilot-implemented expects, so its mods are left alone.', no_slots: 'The game has no mod slots for this model.',
+    called: 'This vehicle is parked as a ScooterBrothers call: its garage spot holds the road car it is called as, and only its record is this vehicle’s. save-pilot-implemented can’t change the parts of a called vehicle yet, so its mods are left alone. Adding it without the call doesn’t help: players report the game then removes it when the save loads.'};
   function stWhy(car, canWrite) {
     if (car.kind === 'model') return ['Add this car to write its parts. You can try them on here.', ''];
     if (car.kind === 'add') return canWrite ? ['', ''] : [car.a.edition ? ST_WHY_EDITION : car.a.standout ? ST_WHY_STANDOUT
@@ -22081,7 +22101,7 @@
     const head = `<h4 class="st-gh">${ic('trunk')}${esc(T('Trunk'))}</h4>`;
     if (car.kind === 'model') return `${head}<p class="st-note">${esc(T('Add this car to give it a trunk. The Trunks tab edits the trunks of the cars in your save and of the ones being added.'))}</p>`;
     const v = car.kind === 'car' ? car.v : gaTrunkNew(s.file).find(x => x.pick === car.a);
-    if (!v?.guid) return `${head}<p class="st-note">${esc(T('This car has no trunk Save Garage can edit.'))}</p>`;
+    if (!v?.guid) return `${head}<p class="st-note">${esc(T('This car has no trunk save-pilot-implemented can edit.'))}</p>`;
     const st = gaTrunkState(s.file, v);
     return `${head}<div class="st-card"><div class="st-card-k">${esc(T(st.size ? 'Trunk slots used' : 'No trunk yet'))}</div>
         ${st.size ? `<div class="st-card-v" data-no-i18n>${nf.format(st.slots.length)} / ${nf.format(st.size)}</div>` : ''}
@@ -22135,8 +22155,8 @@
   // drive are shown instead.
   const VS_ADD = {engine: 0.05, induction: 0.10, transmission: 0.04};   // per engine stage, a turbo or supercharger, per transmission level
   const VS_BARS = [['speed', 'Top speed'], ['accel', 'Acceleration'], ['brake', 'Braking']];
-  const VS_NOTE = 'An estimate of the game’s own bars, worked out by Save Garage from this model’s handling data and the upgrades fitted. What each upgrade adds is Save Garage’s guess: the game’s own amounts aren’t in its data. A save holds the parts, never a number, so a car’s handling can’t be changed.';
-  const VS_NOTE_DRIVE = 'An estimate of the game’s own bars, worked out by Save Garage from the handling set this car is on and the upgrades fitted. What each upgrade adds is Save Garage’s guess: the game’s own amounts aren’t in its data.';
+  const VS_NOTE = 'An estimate of the game’s own bars, worked out by save-pilot-implemented from this model’s handling data and the upgrades fitted. What each upgrade adds is save-pilot-implemented’s guess: the game’s own amounts aren’t in its data. A save holds the parts, never a number, so a car’s handling can’t be changed.';
+  const VS_NOTE_DRIVE = 'An estimate of the game’s own bars, worked out by save-pilot-implemented from the handling set this car is on and the upgrades fitted. What each upgrade adds is save-pilot-implemented’s guess: the game’s own amounts aren’t in its data.';
   const VS_TRACTION = 'Traction isn’t estimated: in GTA VI the grip comes from the tyres, and their data isn’t available.';
   const VS_POOL = h => !!h && h.torque > 0 && h.mass >= 150 && h.mass <= 5000 && h.drag > 0 && (h.gears > 0 || !!h.electric) && typeof h.drive === 'number';
   function vsScore(h, lv) {
@@ -22327,7 +22347,7 @@
   // holds none of them, so there is nothing to change on it. The draft keeps g.condition[key] = {repair, refuel, clean}
   const GA_COND_WHY = {parked: 'Parked in a garage: the save keeps only its parts and plate, so it holds no fuel, dirt or damage for it.',
     no_record: 'This car has no record in the save, so it holds no fuel, dirt or damage for it.',
-    shared: 'Two cars use this car’s record, so Save Garage leaves its condition alone.', layout: 'Save Garage can’t read this car’s condition.'};
+    shared: 'Two cars use this car’s record, so save-pilot-implemented leaves its condition alone.', layout: 'save-pilot-implemented can’t read this car’s condition.'};
   // CONDITION: a draft entry is a real edit when it asks for a repair, refuel or clean, or carries a fuel LEVEL (0..1).
   // The fuel level is only ever set on a car whose record already carries fuel (a street-form car out in the world).
   const gaCondOk = x => !!x && typeof x === 'object' && (['repair', 'refuel', 'clean'].some(k => x[k] === true) || (typeof x.fuel === 'number' && x.fuel >= 0 && x.fuel <= 1));
@@ -22446,7 +22466,7 @@
     [/^(lights|headlights|sirens|searchlight|exhaust_vfx)/, 'lights'], [/^(plate|plaques)/, 'plate'], [/^(roof|bonnet|induction|snorkel|aerials)/, 'top'],
     [/^(truckbed|towing|exhaust|cargo|utility|fuel_tank)/, 'rear'],
     [/^(doors|boot|bodyshell|heli_body|wing|sidestep|mudflaps|arch_covers|curbfeelers|windows|badges|sticker|flag|kits|body_kit|chassis|bumper|splitter|skirt|diffuser|grill|bullbars|skidplate|spoiler|main_trim)/, 'sides']];
-  const ST_EXTRA_NOTE = 'The Mod shop has no list for this part, so Save Garage can’t write it. Every option the game lists for this car is here to see; try them on a car from All vehicles.';
+  const ST_EXTRA_NOTE = 'The Mod shop has no list for this part, so save-pilot-implemented can’t write it. Every option the game lists for this car is here to see; try them on a car from All vehicles.';
   const ST_EXTRA_TRY = 'The Mod shop has no list for this part: try its options on here. They are never written.';
   const ST_EXTRA_SAVE = 'The Mod shop has no list for this part. A pick is saved as the car’s part words.';
   // lists of add-ons a car does without: they offer None, which takes the part's word out of the record again (rim lights
@@ -22848,7 +22868,7 @@
   }
   const ST_PRE_ERR = {empty: 'Paste a preset code first.', vehicle: 'That is the code of a whole car. Paste it in the Garage tab, under Import a shared car.',
     outfit: 'That is an outfit code. Import it in the Outfit editor, under Wardrobe.', not: 'That isn’t a preset code. Preset codes start with SGP.',
-    version: 'This preset code is from another version of Save Garage. Update Save Garage to read it.', bad: 'This preset code is incomplete or was changed. Copy it again in full.',
+    version: 'This preset code is from another version of save-pilot-implemented. Update save-pilot-implemented to read it.', bad: 'This preset code is incomplete or was changed. Copy it again in full.',
     // presetcode-160 (Discord thread 1581183661271678986): a high-quality studio code pasted here, and any other code
     // pasted in the high-quality studio (stPreReadHq)
     // 1.70.0 (Discord, 26 Dec: logan_16963, bohdolla, havnsaks): most of such a code's parts (86% in 65 shared codes) are
@@ -24176,7 +24196,7 @@
       const paint = E.paint[car.id] || (src.gv ? src.gv.configs[src.cfg]?.paint : null);
       const extra = ({
         car: `<div class="st-card"><div class="st-card-k">${esc(T('Car'))}</div><div class="st-card-v" data-no-i18n>${esc(car.label)}</div><div class="st-card-s">${esc(car.where)}</div></div>
-          <div class="st-card"><div class="st-card-k">${esc(T('3D model'))}</div><div class="st-card-v">${hq && hq !== 'wait' ? esc(T('High quality')) : hq === 'wait' ? esc(T('Loading…')) : esc(T('Save Garage model'))}</div>
+          <div class="st-card"><div class="st-card-k">${esc(T('3D model'))}</div><div class="st-card-v">${hq && hq !== 'wait' ? esc(T('High quality')) : hq === 'wait' ? esc(T('Loading…')) : esc(T('save-pilot-implemented model'))}</div>
             <div class="st-card-s">${hq && hq !== 'wait' ? esc(`${nf.format(hq.pieces.length)} parts drawn${hq.missing.length ? `, ${nf.format(hq.missing.length)} not on this PC yet (Import 3D models, at the top)` : ''}`) : esc(T('No high-quality model of this car on this PC yet. Import 3D models, at the top, brings them in.'))}</div>
             <label class="st-switch"><input type="checkbox" data-st-hq ${mmHqOn() ? 'checked' : ''}><span>${esc(T('Use high-quality models'))}</span></label></div>
           <div class="st-card"><div class="st-card-k">${esc(T('Changes on this car'))}</div><div class="st-card-v">${nf.format(stCountHq(s, car))}</div>
@@ -24239,8 +24259,8 @@
   // the data folder's mm-hq by the engine (mmhq.py: linked or copied, then indexed). The studio draws from it at once: every option
   // list, the rims, fitment and handling from other cars, presets, share codes and Merge.
   const ST_IMP_ERR = {no_cars: 'No car with a 3D model in there. Each car needs its .glb and its two .opts.json lists.', no_folder: 'That folder or zip file isn’t there.',
-    cant_read: 'That folder can’t be read.', bad_zip: 'That zip file can’t be read. It may be damaged, still downloading, or password-protected.', busy: 'An import is already running.', forbidden: 'Importing only works on the computer Save Garage runs on.',
-    no_ui: 'Save Garage can’t find its own folder to put the files in.', failed: 'The import stopped before it finished.'};
+    cant_read: 'That folder can’t be read.', bad_zip: 'That zip file can’t be read. It may be damaged, still downloading, or password-protected.', busy: 'An import is already running.', forbidden: 'Importing only works on the computer save-pilot-implemented runs on.',
+    no_ui: 'save-pilot-implemented can’t find its own folder to put the files in.', failed: 'The import stopped before it finished.'};
   // no high-quality car files on this PC: a window in the middle of the studio says so, why it matters and where to
   // bring them in from. Not now (or closing the picker) puts it away until Save Garage is started again
   const stImpAskOff = () => { try { return sessionStorage.getItem('mm-hq-ask') === '0'; } catch { return !!ST.askOff; } };
@@ -24277,7 +24297,7 @@
       return `<div class="st-imp-box" role="dialog" aria-label="${esc(T('Import 3D models'))}">${head}
         <p class="st-imp-st" role="status">${esc(T('Imported'))}: ${counts(got, true)}</p>
         <p class="st-imp-sum"><span data-no-i18n>${nf.format(got.files || 0)}</span> ${esc(T('files in all'))}${r.cars > got.cars || r.files > got.files ? ` · ${esc(T('with what was already here'))}: <span data-no-i18n>${nf.format(r.cars || 0)}</span> ${esc(T('cars'))}, <span data-no-i18n>${nf.format(r.files || 0)}</span> ${esc(T('files'))}` : ''}</p>
-        <p class="st-note">${esc(T('The studio now uses them: every option list and rim, fitment and handling from other cars, presets, share codes and Merge.'))}${r.table ? '' : ' ' + esc(T('No colour table (gta6-table.json) came with the files, so the paint list stays Save Garage’s own.'))}</p>
+        <p class="st-note">${esc(T('The studio now uses them: every option list and rim, fitment and handling from other cars, presets, share codes and Merge.'))}${r.table ? '' : ' ' + esc(T('No colour table (gta6-table.json) came with the files, so the paint list stays save-pilot-implemented’s own.'))}</p>
         <div class="st-imp-f"><span class="st-sp"></span><button type="button" class="st-done" data-act="st-hq-close">${ic('check')}${esc(T('Done'))}</button></div></div>`;
     }
     const size = n => n >= 1e9 ? `${(n / 1e9).toFixed(1)} GB` : `${Math.max(1, Math.round(n / 1e6))} MB`;
@@ -24288,8 +24308,8 @@
       : f && f.cars ? `${[['cars', 'cars'], ['parts', 'parts'], ['rims', 'rims']].filter(([k]) => f[k]).map(([k, w]) => `${nf.format(f[k])} ${T(w)}`).join(' · ')} · ${nf.format(f.files)} ${T('files')}`
       : f && f.files ? `${nf.format(f.files)} ${T('files')} · ${T('no whole car in here: part of a split zip? They are added to the files you already have.')}` : T(I.zip ? 'No 3D car files in this zip.' : 'No 3D car files in this folder.');
     return `<div class="st-imp-box" role="dialog" aria-label="${esc(T('Import 3D models'))}">${head}
-      <p class="st-note"><b>${esc(T('You don’t need this to see the cars in 3D: Save Garage loads its own 3D models from the internet. Use it only if you have your own 3D files.'))}</b></p>
-      <p class="st-note">${esc(T('Pick the folder or the zip file on this computer that holds your high-quality 3D car files, for example mm-hq.zip in your Downloads. A zip is unpacked into Save Garage; a folder is linked (copied when on another drive). Nothing is changed in what you pick.'))}</p>
+      <p class="st-note"><b>${esc(T('You don’t need this to see the cars in 3D: save-pilot-implemented loads its own 3D models from the internet. Use it only if you have your own 3D files.'))}</b></p>
+      <p class="st-note">${esc(T('Pick the folder or the zip file on this computer that holds your high-quality 3D car files, for example mm-hq.zip in your Downloads. A zip is unpacked into save-pilot-implemented; a folder is linked (copied when on another drive). Nothing is changed in what you pick.'))}</p>
       <p class="st-note">${esc(T(ST_PACK_NOTE))}</p>
       <div class="st-imp-path"><label class="st-search"><input type="text" data-st-imp-path data-no-i18n value="${esc(I.path || '')}" placeholder="${esc(T('Paste the path of a folder or zip, then press Enter'))}" autocomplete="off" spellcheck="false"></label><button type="button" class="st-chip" data-act="st-hq-path">${esc(T('Open'))}</button></div>
       ${I.err ? `<p class="st-imp-err" role="alert">${esc(T(I.err))}${I.detail ? ` <span data-no-i18n>${esc(I.detail)}</span>` : ''}</p>` : ''}
@@ -24371,7 +24391,7 @@
     for (const r of rows.sort((a, b) => a.cls.localeCompare(b.cls) || a.name.localeCompare(b.name))) { if (!by.has(r.cls)) by.set(r.cls, []); by.get(r.cls).push(r); }
     const sel = S.ga.ge.sel;
     return `<div class="st-ph"><button type="button" class="st-back" data-act="st-all" aria-label="Back">${ic('chevron-right')}</button><h3>${esc(T('All vehicles'))}</h3><span class="st-ph-n">${nf.format(rows.length)}</span></div>
-      <p class="st-note">${esc(T('Any vehicle of the game, to try on in 3D. Add to my garage, at the top, puts the one on screen in a free spot with what you changed on it, and Save writes it all at once. HQ: drawn from the high-quality files with every option; the rest from Save Garage’s own models.'))}</p>
+      <p class="st-note">${esc(T('Any vehicle of the game, to try on in 3D. Add to my garage, at the top, puts the one on screen in a free spot with what you changed on it, and Save writes it all at once. HQ: drawn from the high-quality files with every option; the rest from save-pilot-implemented’s own models.'))}</p>
       <div class="st-list">${[...by].map(([c, rs]) => `<h4 class="st-gh">${esc(T(c))} <span class="st-only">${nf.format(rs.length)}</span></h4>${rs.map(r => `<button type="button" class="st-opt${sel === 'm:' + r.h ? ' is-on' : ''}" data-act="st-pickcar" data-m="${r.h}"><span class="st-opt-n" data-no-i18n>${esc(r.name)}</span>${r.hq ? '<span class="st-tag">HQ</span>' : ''}</button>`).join('')}`).join('')}</div>`;
   }
   // EXPCODES' FORK: MERGE IN 3D. Any part of another car (its high-quality files' categories) on this car: it takes the place
@@ -25675,7 +25695,7 @@
   }
   function stMergeHq(s, car, hq, X) {
     const head = `<h4 class="st-gh">${PM_BADGE} ${esc(T('Merge cars'))} <span class="st-only">${esc(T('Experimental'))}</span></h4>`;
-    if (!hq || hq === 'wait') return `<div class="st-list">${head}<p class="st-note">${esc(T(hq === 'wait' ? 'Loading…' : 'Merging in high quality needs a car with high-quality files. For this one use the Workbench (More), which merges on Save Garage’s models.'))}</p>
+    if (!hq || hq === 'wait') return `<div class="st-list">${head}<p class="st-note">${esc(T(hq === 'wait' ? 'Loading…' : 'Merging in high quality needs a car with high-quality files. For this one use the Workbench (More), which merges on save-pilot-implemented’s models.'))}</p>
       <button type="button" class="st-row" data-act="st-exit" data-to="merge"><span class="st-row-n">${esc(T('Workbench: parts from other cars'))}</span><span class="st-row-v"></span>${ic('chevron-right')}</button></div>`;
     const writes = pmWrites(s.file, car), from = ST.mgFrom, hex = w => (w >>> 0).toString(16).padStart(8, '0');
     const drawn = new Set(hq.merged.filter(m => m.drawn).map(m => hex(m.w)));
@@ -26242,7 +26262,7 @@
   const stViewTab = () => `<button type="button" class="st-rail-b${ST.cat === 'view' ? ' is-on' : ''}" data-act="st-cat" data-cat="view" aria-pressed="${ST.cat === 'view'}">
         <span class="st-rail-ic">${ic('sliders')}</span><span class="st-rail-t">${esc(T('3D viewer'))}</span></button>`;
   const stViewPanel = () => `<div class="st-list"><h4 class="st-gh">${esc(T('3D viewer settings'))}</h4><div class="st-card st-card-3d st-view-card">${m3dQualitySel()}${m3dBackdropSel()}${stLookSel()}${stHdSwitch()}
-    <p class="st-note">${esc(T('HD models: Save Garage’s own high-detail car files, made from the game’s files and loaded from savegarage.dev for the car on screen. Nothing to download first. Off on phones and slow connections unless you switch it on. Cars brought in with Import 3D models still use those files.'))}</p>${stHdNote()}</div></div>`;
+    <p class="st-note">${esc(T('HD models: save-pilot-implemented’s own high-detail car files, made from the game’s files and loaded from savegarage.dev for the car on screen. Nothing to download first. Off on phones and slow connections unless you switch it on. Cars brought in with Import 3D models still use those files.'))}</p>${stHdNote()}</div></div>`;
   // 1.60.0: why the car on screen isn't in HD although HD models is on
   function stHdNote() {
     const car = typeof geCar === 'function' ? geCar() : null;
@@ -26388,7 +26408,7 @@
     const file = s.file, cars = (S.garage[file]?.vehicles || []);
     let orig;
     try { orig = (await api('/api/mymods/origwords?file=' + encodeURIComponent(file)))?.words || {}; }
-    catch { alert('Start fresh needs Save Garage restarted once (new engine route). Close and reopen it, then try again.'); return; }
+    catch { alert('Start fresh needs save-pilot-implemented restarted once (new engine route). Close and reopen it, then try again.'); return; }
     const g = gaDraft(file); g.mm = {}; if (S.ga.ge) S.ga.ge.pm = {}; PM.donor = {}; PM.pick = {};
     let n = 0, parts = 0; const names = [];
     for (const v of cars) {
@@ -26721,7 +26741,7 @@
   }
   function pmPresets(s, car) {
     const set = pmStore(s.file, car), X = gaIndex(S.garage[s.file]);
-    const list = PM_PRESETS.filter(p => MM_CAT_OF[p.id] !== 'glitch' && (p.combo ? p.combo.every(id => pmGarage()[PM_PRESETS.find(x => x.id === id)?.from]) : pmGarage()[p.from] && mmPresetOk(p)));   // EXPCODES' FORK: tyre glitch liveries live in the Liveries tab only; 1.57.0: a glitch only where Save Garage's 3D data has its words
+    const list = PM_PRESETS.filter(p => MM_CAT_OF[p.id] !== 'glitch' && (p.combo ? p.combo.every(id => pmGarage()[PM_PRESETS.find(x => x.id === id)?.from]) : pmGarage()[p.from] && mmPresetOk(p)));   // EXPCODES' FORK: tyre glitch liveries live in the Liveries tab only; 1.57.0: a glitch only where save-pilot-implemented's 3D data has its words
     if (!list.length) return '';
     const catOf = p => MM_CAT_OF[p.id] || 'fun', on = p => pmPresetOn(set, p);
     const inCat = (p, c) => c === 'all' || (c === 'on' ? on(p) : catOf(p) === c);
@@ -27045,7 +27065,7 @@
       : ({not_parked: 'CAN’T BE SAVED on this car: it isn’t parked in one of your garages. Park it in a garage in the game, save, download again. What you pick is only shown in 3D.',
           no_record: 'CAN’T BE SAVED on this car: the save has no record for it. Pick a car parked in one of your garages. What you pick is only shown in 3D.',
           shared: 'CAN’T BE SAVED on this car: two cars share its record. What you pick is only shown in 3D.',
-          called: 'CAN’T BE SAVED on this vehicle: it is parked as a ScooterBrothers call, and Save Garage can’t change the parts of a called vehicle yet. What you pick is only shown in 3D.'}[(car.v?.callOnly && car.v.modWhy === 'layout' ? 'called' : car.v.modWhy)]
+          called: 'CAN’T BE SAVED on this vehicle: it is parked as a ScooterBrothers call, and save-pilot-implemented can’t change the parts of a called vehicle yet. What you pick is only shown in 3D.'}[(car.v?.callOnly && car.v.modWhy === 'layout' ? 'called' : car.v.modWhy)]
         || `CAN’T BE SAVED on this car (${car.v.modWhy || 'unknown reason'}). What you pick is only shown in 3D.`);
     return `<p class="pm-warn mm-warn">${esc(note)}</p>`;
   }
@@ -27066,7 +27086,7 @@
   // Garage opens, not the heavy 3D view). Without it a pick does nothing, so say which of the three reasons it is rather
   // than a bare "Load the 3D view": the catalogue failed (offline or a blocked connection, with Try again), it is still
   // loading, or it loaded but this car has no 3D model of its own to build on.
-  const MM_NO_CATALOGUE = 'Merge Cars fits parts from Save Garage’s 3D parts catalogue, and that catalogue hasn’t loaded. Until it does, picking a part here does nothing, because the parts come from it. An offline connection, or a firewall, antivirus or network filter blocking savegarage.dev, is the usual reason.';
+  const MM_NO_CATALOGUE = 'Merge Cars fits parts from save-pilot-implemented’s 3D parts catalogue, and that catalogue hasn’t loaded. Until it does, picking a part here does nothing, because the parts come from it. An offline connection, or a firewall, antivirus or network filter blocking savegarage.dev, is the usual reason.';
   const MM_CATALOGUE_LOADING = 'Loading the 3D parts catalogue. Merge Cars needs it before you can pick parts.';
   const MM_CAR_NO_3D = 'This car has no 3D model yet, so there are no parts to merge onto it here.';
   function mmNoParts(src) {
@@ -27696,9 +27716,9 @@
   // (removal.cars). A tick takes it back out in this edit; Preview tries the removal on a copy
   // (POST /api/garage/remove-preview) and lists every record it changes, nothing written. The story's garages, the
   // safehouses and the edition garages are never listed: the story or an edition gives them
-  const GA_ORIGIN = {given: 'Given by Save Garage', bought: 'Bought in the game', unknown: 'Who gave it isn’t clear'};
+  const GA_ORIGIN = {given: 'Given by save-pilot-implemented', bought: 'Bought in the game', unknown: 'Who gave it isn’t clear'};
   const GA_ORIGIN_WHY = {
-    guids: 'Its rows carry the numbers Save Garage gives a garage it adds.',
+    guids: 'Its rows carry the numbers save-pilot-implemented gives a garage it adds.',
     zero_entries: 'The bank history has a $0 Vice City Real Estate entry for every garage you own, so none was bought.',
     full_history: 'The bank history goes back to the start and has no Vice City Real Estate purchase, so none was bought.',
     paid_entries: 'The bank history has a Vice City Real Estate purchase for each of these garages.'};
@@ -27724,7 +27744,7 @@
     const preview = !pv ? '' : pv.busy ? '<p class="note" role="status">Checking what would change…</p>'
       : res?.ok ? `<div class="callout"><p>Nothing is written until you save. Saving would change these records:</p>
           <pre class="ga-unown-log" tabindex="0" data-no-i18n>${esc((res.log || []).map(x => `${x.label}${x.from !== undefined && x.from !== '' ? `: ${x.from} -> ${x.to}` : ''}`).join('\n'))}</pre></div>`
-      : `<div class="callout danger"><p>${esc(ERR['save_' + (res?.refused || '')] || 'Save Garage couldn’t check this removal.')}</p>${res?.detail ? `<p class="note" data-no-i18n>${esc(res.detail)}</p>` : ''}</div>`;
+      : `<div class="callout danger"><p>${esc(ERR['save_' + (res?.refused || '')] || 'save-pilot-implemented couldn’t check this removal.')}</p>${res?.detail ? `<p class="note" data-no-i18n>${esc(res.detail)}</p>` : ''}</div>`;
     return `<div class="ga-unown" id="ga-unown"><div class="section-head"><h4>Remove a garage</h4>${riskTag('experimental')}
         <p>Takes back a Vice City Real Estate garage you didn’t buy, so it isn’t yours any more. It removes what giving it wrote: the garage’s records, one off the Properties owned count, and the $0 Vice City Real Estate entry in the bank history if there is one. Garages the story or an edition gives can’t be removed. Not tested on a PS5 yet.</p></div>
       ${exp ? '<p class="note">Tick the garages to remove, then select Save edits at the bottom of the page.</p>' : '<p class="note">Turn on Experimental at the top of the Garage tab to remove a garage.</p>'}
@@ -27756,7 +27776,7 @@
     const preview = !pv ? '' : pv.busy ? '<p class="note" role="status">Checking what would change…</p>'
       : res?.ok ? `<div class="callout"><p>Nothing is written until you save. Saving would change these records:</p>
           <pre class="ga-unown-log" tabindex="0" data-no-i18n>${esc((res.log || []).map(x => `${x.label}${x.from !== undefined && x.from !== '' ? `: ${x.from} -> ${x.to}` : ''}`).join('\n'))}</pre></div>`
-      : `<div class="callout danger"><p>${esc(ERR['save_' + (res?.refused || '')] || 'Save Garage couldn’t check this removal.')}</p>${res?.detail ? `<p class="note" data-no-i18n>${esc(res.detail)}</p>` : ''}</div>`;
+      : `<div class="callout danger"><p>${esc(ERR['save_' + (res?.refused || '')] || 'save-pilot-implemented couldn’t check this removal.')}</p>${res?.detail ? `<p class="note" data-no-i18n>${esc(res.detail)}</p>` : ''}</div>`;
     return `<div class="ga-unown ga-recover" id="ga-recover"><div class="section-head"><h4>Undo an out-of-order safehouse give</h4>${riskTag('experimental')}
         <p>For a save where "give every property" or giving a story safehouse early broke things: every past and future home shows on the map at once, or the Y Hotel valet (car service) stopped working. This takes the extra safehouses and garages back out, the way a player’s PS5 recovery did, and keeps the Y Hotel so its valet can work again. It leaves the Properties owned count and the bank history as the game wrote them, and deletes no car. Keep a backup first. Not fully tested on a PS5 yet.</p>
         <p>Homes and garages the story gave you are in this list too. If nothing is wrong on your map, leave them alone.</p></div>
@@ -27820,7 +27840,7 @@
       : h.enclosureMissing && !on ? '<p class="note">The house is back in this save already, but without Dolores’ enclosure, and with holes in the roof for some players. Restore it once more to fix both. Two players confirmed that it works.</p>'
       : on ? '<p class="note">The house comes back when you save your edits and load the save on your console.</p>' : '';
     return `<div class="ga-unown ga-house" id="ga-house"><div class="section-head"><h4>Restore Jason’s house</h4>${riskTag('experimental')}
-        <p>Brings Jason’s Key Lento house back after the story burnt it down: standing again and yours, with its parking and its icon on the map. Players worked this out and had it running on their own consoles. Save Garage hasn’t tested it on a console yet.</p></div>
+        <p>Brings Jason’s Key Lento house back after the story burnt it down: standing again and yours, with its parking and its icon on the map. Players worked this out and had it running on their own consoles. save-pilot-implemented hasn’t tested it on a console yet.</p></div>
       ${offer ? `<ul class="note ga-house-notes">
         <li>Lucia can’t sleep or shower there, and Jason can’t call her from inside the house. Just outside the door it works.</li>
         <li>Leave the home before you switch to the other character. For one Xbox player the game froze when the other one was in the penthouse.</li>
@@ -28118,7 +28138,7 @@
         esc('Remove a car under Your garages to add another.'), here ? '' : '<button type="button" class="btn small" data-act="ga-sub" data-sub="mine">Your garages</button>', id);
     }
     if (why === 'parkpick') {
-      return card(`<span>${esc('The only free spots left are outside parking.')}</span> <span>${esc('ScooterBrothers can’t deliver cars from there, and they may not show up.')}</span> <span>${esc('Save Garage doesn’t put a car there by itself.')}</span>`,
+      return card(`<span>${esc('The only free spots left are outside parking.')}</span> <span>${esc('ScooterBrothers can’t deliver cars from there, and they may not show up.')}</span> <span>${esc('save-pilot-implemented doesn’t put a car there by itself.')}</span>`,
         esc('Free a spot inside a garage, or give a garage under Garages and properties. To put a car in the parking anyway, pick its spot with Add a car here under Your garages.'),
         '<button type="button" class="btn small" data-act="ga-sub" data-sub="mine">Your garages</button>' + props);
     }
@@ -28336,7 +28356,7 @@
     const [box, L, R] = gaPlateHalves(el);
     if (!G || !box || !L || !R || (to && box.contains(to))) return;
     const g = gaDraft(s.file), l = L.value.toUpperCase(), r = R.value.toUpperCase(), pick = el.dataset.gaPickPlate !== undefined;
-    if (!l && !r ? pick : !gaPlateProblem(l, r)) return;      // nothing typed: a car added keeps Save Garage's plate
+    if (!l && !r ? pick : !gaPlateProblem(l, r)) return;      // nothing typed: a car added keeps save-pilot-implemented's plate
     let h = {l: '', r: ''};
     if (el.dataset.gaPickPlate === undefined) {
       const v = (G.vehicles || []).find(x => x.key === el.dataset.gaPlate), p = v && g.plates[v.key];
@@ -29043,7 +29063,7 @@
         <p class="cp3-sub">${exp ? 'Experiments are on, so this picks them too. Turn off Experimental at the top of this tab to pick only what is tested.'
           : 'Safe means tested on a PS5. Experiments stay off unless you turn on Experimental at the top of this tab.'}</p>
         ${P.data && !P.data.ok && !P.busy ? previewFailureCallout(failed, P.data.detail, d) : ''}
-        <p class="note clamp comp-notes"><span>Each pick marks things found and completed the way the game records them, sets the counters to match, and works the 100% figure out again. Prize money, rewards and trophies aren’t given.</span> <span>Tested on a PS5 with every pick at once: the save loads and plays, and the game’s 100% screen shows every line as written. Gym memberships and map discoveries show in the game’s stats too. The game shows the 100% figure about one point higher than the one worked out here. Not checked yet: gold on each shooting-range course, the stunt icons and the Fleeca - Tequesta vault on the map, and the compendium’s own pages.</span> <span>Experiments marked “Try it” are what the 100% saves show: collectible tables marked found in bulk (the underwater and WAiNK scan targets, the unnamed ones, Kenton’s sets) and counters set with no tasks or operations behind them (optional tasks, gang operations). They make the checklist read 100% but play nothing: no rewards, items or unlocks come with them.</span> <span>The underwater and WAiNK scan targets are left out until the story is complete, and the unnamed collectibles (cocaine flamingos and playlists) until all five of Wyman’s cars are collected too: among the unnamed ones are the wrecks Wyman’s Classic Car Collection waits for, and marking those found leaves that mission stuck.</span> <span>The game records each underwater and WAiNK scan (such as billboards and utility markings) on the map as you play. Save Garage can’t set that per scan, so those targets can still show as unscanned on the in-game map, and can’t be rescanned once that activity is over.</span><span>Unique Playlists is the same: the game unlocks its tab in the Collections menu only once you scan one of its posters in the game. Save Garage can set the line to done but can’t set that poster scan, so the Unique Playlists tab can stay locked until you scan a poster in the game.</span></p>
+        <p class="note clamp comp-notes"><span>Each pick marks things found and completed the way the game records them, sets the counters to match, and works the 100% figure out again. Prize money, rewards and trophies aren’t given.</span> <span>Tested on a PS5 with every pick at once: the save loads and plays, and the game’s 100% screen shows every line as written. Gym memberships and map discoveries show in the game’s stats too. The game shows the 100% figure about one point higher than the one worked out here. Not checked yet: gold on each shooting-range course, the stunt icons and the Fleeca - Tequesta vault on the map, and the compendium’s own pages.</span> <span>Experiments marked “Try it” are what the 100% saves show: collectible tables marked found in bulk (the underwater and WAiNK scan targets, the unnamed ones, Kenton’s sets) and counters set with no tasks or operations behind them (optional tasks, gang operations). They make the checklist read 100% but play nothing: no rewards, items or unlocks come with them.</span> <span>The underwater and WAiNK scan targets are left out until the story is complete, and the unnamed collectibles (cocaine flamingos and playlists) until all five of Wyman’s cars are collected too: among the unnamed ones are the wrecks Wyman’s Classic Car Collection waits for, and marking those found leaves that mission stuck.</span> <span>The game records each underwater and WAiNK scan (such as billboards and utility markings) on the map as you play. save-pilot-implemented can’t set that per scan, so those targets can still show as unscanned on the in-game map, and can’t be rescanned once that activity is over.</span><span>Unique Playlists is the same: the game unlocks its tab in the Collections menu only once you scan one of its posters in the game. save-pilot-implemented can set the line to done but can’t set that poster scan, so the Unique Playlists tab can stay locked until you scan a poster in the game.</span></p>
       </div>`;
   }
 
@@ -29094,7 +29114,7 @@
     let act = '', prob = '', hint2 = '';
     if (full && raise) act = `<button class="btn small pick${picked ? ' on' : ''}" data-act="line-pick" data-line="${esc(l.key)}" aria-pressed="${picked}">${picked ? 'Picked' : 'Raise to gold'}</button>`;
     else if (again && picked) act = `<button class="btn small pick on" data-act="line-pick" data-line="${esc(l.key)}" aria-pressed="true">Picked</button><small class="tested">Will be applied again.</small>`;
-    else if (again) act = `<span class="done-mark">Done, can be updated</span> <button class="btn small" data-act="line-again" data-line="${esc(l.key)}">Apply again</button><small class="tested">This version of Save Garage writes more for this line.</small>`;
+    else if (again) act = `<span class="done-mark">Done, can be updated</span> <button class="btn small" data-act="line-again" data-line="${esc(l.key)}">Apply again</button><small class="tested">This version of save-pilot-implemented writes more for this line.</small>`;
     else if (full && l.key === 'racechallenges' && rtOff(s.file)) { const on = !!draftOf(s.file).completion.raceTrials?.recount, C = rtOff(s.file);
       act = `<span class="done-mark">Done</span> <button class="btn small pick${on ? ' on' : ''}" data-act="rt-recount" aria-pressed="${on}">${on ? RT_RECOUNT.on : RT_RECOUNT.btn}</button>${expMark()}<small class="tested">${esc(`Gold medals in this save: ${nf.format(C.golds)} of ${nf.format(l.of)}.`)}</small>`;
       hint2 = `<p class="cp3-hint">${sign('caution')}<span>${RT_RECOUNT.why}</span></p>`; }
@@ -29281,17 +29301,17 @@
   // edit changes, and what may happen in the game
   const ME_EXP = {noPawsClause: ['Re-offering it puts back what the save held before you met Chase: it removes the encounter’s own lock and the three records that mark it as over, and restores the one that waits for it. Nothing else in the save changes: the news article and the furry account’s post stay.',
                                  'The encounter can come back at night on Miramar Drive in Crosstown. One player saved Chase this time and got the Furry DW-9. Nobody knows yet whether you get it a second time.',
-                                 'magvlas found the lock and played the whole encounter again after making this change by hand (GitHub #862). Save Garage’s own switch hasn’t been tested on a console yet, so keep a copy of your save.',
+                                 'magvlas found the lock and played the whole encounter again after making this change by hand (GitHub #862). save-pilot-implemented’s own switch hasn’t been tested on a console yet, so keep a copy of your save.',
                                  'If you used this switch in an older version and Chase didn’t come back, use it again: older versions left the lock in the save.']};
   ME_HELP.growlerKeypad = 'A Chapter 3 side task: solve the laptop in Boobie’s apartment to get the code for the keypad at the Del Rio Boulevard Garage, and win Vanessa’s Growler and the garage. The apartment closes when Chapter 3 ends.';   // growlerkeypad.py, #531
   ME_EXP.growlerKeypad = ['Re-offering it puts the save in the state the game has right after the laptop is solved: its steps in the list of tasks and in the story, five flags, and one entry in what the characters know. You don’t get the car or the garage from the edit: you open the keypad in the game.',
-                          'Save Garage doesn’t have the code from the laptop, so look it up before you go there.',
+                          'save-pilot-implemented doesn’t have the code from the laptop, so look it up before you go there.',
                           'Found with StackTheFennec’s and angelbanderasudg’s saves (GitHub #531). angelbanderasudg made the same change by hand on an Xbox in Chapter 5, and the keypad worked and the Growler stayed. Not tested on a PS5 yet, so keep a copy of your save.'];
   // what the Growler's other states mean: it has no post, and its keypad can be waiting already
   const ME_GROWLER = {not_reached: 'This save hasn’t reached this task yet.', open: 'Not missed in this save: you can still solve the laptop before Chapter 3 ends.',
                       opened: 'The keypad is ready in this save: go to the Del Rio Boulevard Garage and enter the code.',
                       done: 'Done in this save: the keypad is open and the Growler was claimed.', owned: 'This save has the Del Rio Boulevard Garage already.'};
-  const ME_NO_FIX = 'There is no fix from the save yet. A later version of Save Garage may add one.';
+  const ME_NO_FIX = 'There is no fix from the save yet. A later version of save-pilot-implemented may add one.';
   const ME_AGAIN = {noPawsClause: 'Re-offered already in this save: the records that mark the encounter as over are cleared.'};
   const ME_STATE = {not_reached: 'The post hasn’t appeared in this save yet, so there’s nothing to re-offer.',
                     opened: 'This post is already marked read in this save.',
@@ -29325,7 +29345,7 @@
         + (picked ? (post ? `<fieldset class="me-modes"><legend class="vh">Which value to write</legend>${meMode(ev, 'read', mode)}${meMode(ev, 'delivered', mode)}</fieldset>` : '')
           + `<span class="note">Will be re-offered. Save edits to apply it.</span>` : '');
       else if (state === 'missed') {   // missed, and no way back from the save: what is wrong, and what can be done
-        const [why, fix] = post ? [ME_POST_STATE.missed, ME_NO_FIX] : ev.reason === 'early' ? ['The game hasn’t written yet that Chase is dead, so it’s too early to bring this one back.', 'Play on until the news in the game’s phone reports it, save, and open that save here.'] : !exp || ev.reason === 'not_working' ? ['Save Garage can’t bring this one back yet: the record that would re-arm it is still unknown.', ME_NO_FIX]
+        const [why, fix] = post ? [ME_POST_STATE.missed, ME_NO_FIX] : ev.reason === 'early' ? ['The game hasn’t written yet that Chase is dead, so it’s too early to bring this one back.', 'Play on until the news in the game’s phone reports it, save, and open that save here.'] : !exp || ev.reason === 'not_working' ? ['save-pilot-implemented can’t bring this one back yet: the record that would re-arm it is still unknown.', ME_NO_FIX]
           : ev.alreadyOn ? [ME_AGAIN[ev.key] || '', ME_EXP[ev.key]?.[1] || ''] : [ERR.save_event_layout, 'Download the save from your PS5 again and open it here once more.'];
         body = cp3Problem(post ? `<span>${esc(why)}</span>` : `<span>${esc(ME_STATE.missed)}</span>${why ? ` <span>${esc(why)}</span>` : ''}`, esc(fix));
       } else body = `<span class="why">${esc((ev.key === 'growlerKeypad' && ME_GROWLER[state]) || (state === 'done' && ME_DONE[ev.key]) || ME_STATE[state] || ME_STATE.unknown)}</span>`;
@@ -29542,7 +29562,7 @@
   function storyBlockFix(s) {
     const C = S.comp[s.file].storyBlock;
     if (!C) return '<p class="note">This part of the save can’t be read yet.</p>';
-    if (!C.known) return `<div class="callout">${esc('This save’s story progress can’t be read, so Save Garage can’t tell which missions are still to come.')}</div>`;
+    if (!C.known) return `<div class="callout">${esc('This save’s story progress can’t be read, so save-pilot-implemented can’t tell which missions are still to come.')}</div>`;
     const picked = new Set(draftOf(s.file).completion.storyBlock?.missions || []);
     const who = w => w === 'jason' ? 'Jason' : 'Lucia';
     const card = m => {
@@ -29573,7 +29593,7 @@
   // and trousers; #358: Watch It's "Buy one of the outfits" at Nola): a mission whose shop step sells clothes Save Garage
   // has no item list for can't be listed above. Remove owned clothing takes bought clothes out (not the story's), so
   // the shop has something to sell again
-  const sbNotListed = file => `<div class="callout info sb-notlisted" role="note">${sbShops(file).length ? `<p><span>${esc('Not finished yet in this save, with a step that has you buy clothes at a shop:')}</span> <span data-no-i18n>${esc(sbShops(file).map(m => m.title).join(', '))}</span></p>` : ''}<p>${esc('Stuck at a clothes shop step that isn’t listed here, such as buying an outfit at Nola in Watch It (Chapter 4)? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.')}</p>
+  const sbNotListed = file => `<div class="callout info sb-notlisted" role="note">${sbShops(file).length ? `<p><span>${esc('Not finished yet in this save, with a step that has you buy clothes at a shop:')}</span> <span data-no-i18n>${esc(sbShops(file).map(m => m.title).join(', '))}</span></p>` : ''}<p>${esc('Stuck at a clothes shop step that isn’t listed here, such as buying an outfit at Nola in Watch It (Chapter 4)? save-pilot-implemented doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.')}</p>
       <p>${esc('Remove owned clothing takes out clothes that were added, so the shop has something to sell again. The clothes the story gives stay. Then play the mission again from its start.')}</p>
       <div class="row"><button type="button" class="btn small" data-act="sb-rmclothes">${ic('arrow-right', true)}Open Remove owned clothing</button></div></div>`;
 
@@ -29635,7 +29655,7 @@
     };
     const list = C.locations || [], keys = hideoutWatchKeys(s);
     return `<div class="group"><div class="section-head"><h3>Gang hideout watches</h3>${riskTag('experimental')}
-        <p><span>For a gang hideout that keeps saying its key items aren’t all collected when only a luxury watch is left (issue #116). The pickup seems not to count when the character already owns that watch, usually from Add everything in the Wardrobe of an older Save Garage. This takes that watch out of the wardrobe, so picking it up in the hideout can give it again.</span> <span>Experimental: not tested on a PS5. Only the watch garments are removed; the gang operation itself isn’t changed. Watches from hideouts already looted, Jason’s watch from the Halifax mission and watches known to come from a luxury watch collectible are kept (${nf.format((C.keep || []).length)} in this save). Keep a copy of this save.</span></p></div>
+        <p><span>For a gang hideout that keeps saying its key items aren’t all collected when only a luxury watch is left (issue #116). The pickup seems not to count when the character already owns that watch, usually from Add everything in the Wardrobe of an older save-pilot-implemented. This takes that watch out of the wardrobe, so picking it up in the hideout can give it again.</span> <span>Experimental: not tested on a PS5. Only the watch garments are removed; the gang operation itself isn’t changed. Watches from hideouts already looted, Jason’s watch from the Halifax mission and watches known to come from a luxury watch collectible are kept (${nf.format((C.keep || []).length)} in this save). Keep a copy of this save.</span></p></div>
         <div class="fields">${keys}${list.length ? list.map(card).join('') : keys ? '' : '<p class="note">No hideout in this save has a luxury watch left to pick up.</p>'}</div></div>`;
   }
 
@@ -29665,7 +29685,7 @@
         : 'Take it in the game, then download the save again.';
     for (const x of list('items_left')) pb.push(cp3Problem(`${names([x])}: <span>${watchOnly(x) ? 'only a luxury watch you’ve seen there isn’t taken yet:' : 'something you’ve seen there isn’t taken yet:'}</span> <span data-no-i18n>${esc(left(x).join(', '))}</span>.`,
       esc(heldFix(x))));
-    if (list('no_record').length) pb.push(cp3Problem(`<span>The game has no record of these yet:</span> ${names(list('no_record'))}.`, esc('Play them in the game. Save Garage can only clear an operation the game has a record of.')));
+    if (list('no_record').length) pb.push(cp3Problem(`<span>The game has no record of these yet:</span> ${names(list('no_record'))}.`, esc('Play them in the game. save-pilot-implemented can only clear an operation the game has a record of.')));
     if (list('out_of_step').length) pb.push(cp3Problem(`<span>Their records don’t agree, so they’re left alone:</span> ${names(list('out_of_step'))}.`, esc('Clear them in the game.')));
     return `<details class="cp3-details cp3-why" data-keep="compGangsWhy" ${S.keep.compGangsWhy ? 'open' : ''}><summary>${n === 1 ? 'Why 1 isn’t offered' : `Why ${nf.format(n)} aren’t offered`}</summary>${pb.join('')}</details>`;
   }
@@ -29709,7 +29729,7 @@
         <p><span>Marks optional tasks this save has on offer as done, the way the game records a finished one: the task’s record, its objective and its map pin. Each one counts towards OPTIONAL TASKS COMPLETED.</span> <span>Only tasks the game recorded in game-written saves are listed, and only those this save offers now. Choice tasks, where taking one option closes the others, and the events under Missed events are never written.</span> <span>The Kitty Litter labs and the mission Spin on This are left out too: the game only offers the mission after you’ve destroyed enough labs yourself.</span> <span>Tested on a PS5 by NexusRisen: the save loads and plays. Not tested: whether the game still offers a recorded task, gives its reward, or carries on a side-mission strand. Keep a copy of the save.</span></p></div>
       <p class="note">${n('done')} done, ${n('offered')} on offer now, ${n('not_offered')} not offered yet, ${nf.format((C.count?.withdrawn || 0) + (C.count?.refused || 0))} closed in this save.</p>`;
     if (!exp) return `<div class="group">${head}${cp3Problem(esc('This is an experiment, and experiments are off.'), esc('Turn on Experimental at the top of this tab.')) + compExpBtn()}</div>`;
-    if (!offered.length) return `<div class="group">${head}<p class="note">This save has no optional task on offer that Save Garage can record.</p></div>`;
+    if (!offered.length) return `<div class="group">${head}<p class="note">This save has no optional task on offer that save-pilot-implemented can record.</p></div>`;
     const row = x => `<label class="opt-row ot-row"><input type="checkbox" data-ot-task="${esc(x.id)}" ${picked.has(x.id) ? 'checked' : ''}>
         <span class="opt-text"><span data-no-i18n>${esc(x.title || x.id)}</span><small>${esc(OT_KIND[x.kind] || '')}</small></span></label>`;
     return `<div class="group">${head}
@@ -29761,7 +29781,7 @@
       + (picked ? `<span class="note">${esc('Will be given. Save edits to apply it.')}</span>` : '');
     const row = x => `<li class="hp-step${x.given ? ' is-done' : ''}">${x.name ? `<span data-no-i18n>${esc(x.name)}</span> <small>${esc(RR_KIND[x.kind] || x.kind)}</small>` : `<span>${esc('Tattoo with no name in the game’s text')}</span>`} <b>${x.given ? esc('Given') : esc('Not given yet')}</b></li>`;
     return `<div class="group"><div class="section-head"><h3>Shooting range rewards</h3>${riskTag('experimental')}
-        <p><span>Gold at the shooting ranges comes with rewards: the exclusive Pocketblast DSG and Nightmare KZ-59, the Stainless Steel, Gold Plating and Bronze Plating finishes, five gun wraps and two tattoos, to buy or apply at the range stores and the tattoo parlour.</span> <span>The game gives them when a challenge ends at a range, so gold that Save Garage wrote has none of them until you start a challenge at each range.</span> <span>This gives them the way the game records them: on the character this save was made as, once each, only with gold on every course.</span> <span>Experimental: not tested on a PS5 yet.</span> <span>Keep a copy of your save.</span></p></div>
+        <p><span>Gold at the shooting ranges comes with rewards: the exclusive Pocketblast DSG and Nightmare KZ-59, the Stainless Steel, Gold Plating and Bronze Plating finishes, five gun wraps and two tattoos, to buy or apply at the range stores and the tattoo parlour.</span> <span>The game gives them when a challenge ends at a range, so gold that save-pilot-implemented wrote has none of them until you start a challenge at each range.</span> <span>This gives them the way the game records them: on the character this save was made as, once each, only with gold on every course.</span> <span>Experimental: not tested on a PS5 yet.</span> <span>Keep a copy of your save.</span></p></div>
         <div class="fields"><div class="field"><div class="name"><span>${esc(`Range rewards in this save: ${C.given} of ${C.total}`)}</span></div>
         <div class="inputs">${ctl}<ul class="hp-steps">${(C.rewards || []).map(row).join('')}</ul></div></div></div></div>`;
   }
@@ -29789,9 +29809,9 @@
         <div class="inputs">${ctl}</div></div>`;
     };
     const repair = again && exp && !(again.choice.groups || []).every(g => tick.has(g))
-      ? `<div class="row"><span class="done-mark">Done, can be updated</span> <button class="btn small" data-act="stunt-tick-again">Apply again</button><small class="tested">Save Garage marked some of these done without the tick on the map.</small></div>` : '';
+      ? `<div class="row"><span class="done-mark">Done, can be updated</span> <button class="btn small" data-act="stunt-tick-again">Apply again</button><small class="tested">save-pilot-implemented marked some of these done without the tick on the map.</small></div>` : '';
     return `<div class="group"><div class="section-head"><h3>Stunt challenges on the map</h3>${riskTag('ps5Player')}
-        <p><span>On the game’s map, each stunt jump shows its challenge with a tick box, and each base jump shows Par Time Beaten.</span> <span>The game ticks it when you land the jump with its challenge, or beat the par time.</span> <span>Mark all done counts a stunt as done the way landing it does, so the game’s Stunts progress reads it done while the box on the map stays empty.</span> <span>This ticks the box the way the game records it, and marks the stunt done too.</span> <span>Top speed, distance and best time stay at 0, because Save Garage doesn’t make up a run you didn’t do.</span> <span>Under-the-bridge and knife flights are left as they are, because no save shows how the game records their challenges.</span> <span>Tested on a PS5 by obossip-pixel: the challenge boxes and Par Time Beaten showed ticked on the game’s map.</span> <span>Keep a copy of your save.</span></p></div>
+        <p><span>On the game’s map, each stunt jump shows its challenge with a tick box, and each base jump shows Par Time Beaten.</span> <span>The game ticks it when you land the jump with its challenge, or beat the par time.</span> <span>Mark all done counts a stunt as done the way landing it does, so the game’s Stunts progress reads it done while the box on the map stays empty.</span> <span>This ticks the box the way the game records it, and marks the stunt done too.</span> <span>Top speed, distance and best time stay at 0, because save-pilot-implemented doesn’t make up a run you didn’t do.</span> <span>Under-the-bridge and knife flights are left as they are, because no save shows how the game records their challenges.</span> <span>Tested on a PS5 by obossip-pixel: the challenge boxes and Par Time Beaten showed ticked on the game’s map.</span> <span>Keep a copy of your save.</span></p></div>
         ${exp ? '' : cp3Problem(esc('This is an experiment, and experiments are off.'), esc('Turn on Experimental at the top of this tab.')) + compExpBtn()}${repair}
         <div class="fields">${c.groups.filter(g => STUNT_TICK[g.id] && g.count).map(row).join('')}</div></div>`;
   }
@@ -29882,7 +29902,7 @@
         <div class="cp3-exp-head"><h3 id="cp3-exp-h">Experiments</h3>${expMark()}</div>
         <p class="cp3-risk">${sign('caution')}<span>Not fully tested on a PS5 yet. They may do nothing in the game, or need a fix later. Keep a copy of your save.</span></p>
         ${exp ? '' : `<div class="row cp3-exp-off"><span class="note">${esc(T('Turn on Experimental at the top of this tab.'))}</span>${compExpBtn()}</div>`}
-        <p class="note clamp comp-notes"><span>Experiments marked “Try it” are what the 100% saves show: collectible tables marked found in bulk (the underwater and WAiNK scan targets, the unnamed ones, Kenton’s sets) and counters set with no tasks or operations behind them (optional tasks, gang operations). They make the checklist read 100% but play nothing: no rewards, items or unlocks come with them.</span> <span>The underwater and WAiNK scan targets are left out until the story is complete, and the unnamed ones until all five of Wyman’s cars are collected too: among the unnamed ones are the wrecks Wyman’s Classic Car Collection waits for, and marking those scanned leaves that mission stuck.</span> <span>The game records each underwater and WAiNK scan (such as billboards and utility markings) on the map as you play. Save Garage can’t set that per scan, so those targets can still show as unscanned on the in-game map, and can’t be rescanned once that activity is over.</span><span>Unique Playlists is the same: the game unlocks its tab in the Collections menu only once you scan one of its posters in the game. Save Garage can set the line to done but can’t set that poster scan, so the Unique Playlists tab can stay locked until you scan a poster in the game.</span></p>
+        <p class="note clamp comp-notes"><span>Experiments marked “Try it” are what the 100% saves show: collectible tables marked found in bulk (the underwater and WAiNK scan targets, the unnamed ones, Kenton’s sets) and counters set with no tasks or operations behind them (optional tasks, gang operations). They make the checklist read 100% but play nothing: no rewards, items or unlocks come with them.</span> <span>The underwater and WAiNK scan targets are left out until the story is complete, and the unnamed ones until all five of Wyman’s cars are collected too: among the unnamed ones are the wrecks Wyman’s Classic Car Collection waits for, and marking those scanned leaves that mission stuck.</span> <span>The game records each underwater and WAiNK scan (such as billboards and utility markings) on the map as you play. save-pilot-implemented can’t set that per scan, so those targets can still show as unscanned on the in-game map, and can’t be rescanned once that activity is over.</span><span>Unique Playlists is the same: the game unlocks its tab in the Collections menu only once you scan one of its posters in the game. save-pilot-implemented can set the line to done but can’t set that poster scan, so the Unique Playlists tab can stay locked until you scan a poster in the game.</span></p>
         <div class="cp3-folds">
         ${sm ? cp3Fold('compTasks', S.keep.compTasks || d.sidemissions, 'Record optional tasks', exp ? `${nf.format(sm.count?.offered || 0)} on offer now` : 'Only with Experimental on', optionalTasks(s), !!d.sidemissions) : ''}
         ${g ? cp3Fold('compGangs', S.keep.compGangs || d.gangs?.clear_found, 'Clear gang operations already found', exp ? (gOk === 1 ? '1 can be cleared' : `${nf.format(gOk)} can be cleared`) : 'Only with Experimental on', gangClear(s), !!d.gangs?.clear_found?.length) : ''}
@@ -29930,7 +29950,7 @@
   // ---- Export progress (1.60.0, Discord feature requests): what this save has done and not done, as a JSON or CSV file
   // for online map and checklist trackers (GET /api/progress-export, engine/progexport.py). Read only: the engine reads
   // the save as the Completion tab does and writes nothing; the file has no account names or paths in it.
-  const progressExportPart = () => `<div class="group prog-export"><p>Download what this save has done and not done: stunts, collectibles, activities, missions and the completion checklist, each item marked done or not, with its place on the map where Save Garage knows it. Use it with an online map or checklist tracker.</p>
+  const progressExportPart = () => `<div class="group prog-export"><p>Download what this save has done and not done: stunts, collectibles, activities, missions and the completion checklist, each item marked done or not, with its place on the map where save-pilot-implemented knows it. Use it with an online map or checklist tracker.</p>
       <p class="note">Read only: nothing in your save is changed, and the file has no account names or file paths in it. Edits you haven’t saved yet aren’t in it.</p>
       <div class="row"><button type="button" class="btn" data-act="progress-export" data-fmt="json">${ic('download')}Download JSON</button>
         <button type="button" class="btn" data-act="progress-export" data-fmt="csv">${ic('download')}Download CSV</button></div></div>`;
@@ -30182,7 +30202,7 @@
     const off = cp3Problem(esc('This is an experiment, and experiments are off.'), esc('Turn on Experimental at the top of this tab.')) + compExpBtn();
     const onU = rep.includes('magazine_styles_unlock'), onB = rep.includes('magazine_styles_back');
     const unlockField = `<div class="field"><div class="name">Unlock magazine styles in the stores ${riskTag('experimental')}
-        <span class="help">When you scan a style magazine with WAiNK, the game marks it found and unlocks its style in the stores. Older versions of Save Garage marked the magazines found but didn’t unlock the styles, so DISCOVERED STYLES reads full, the salon doesn’t sell them, and scanning the magazine again does nothing.</span>
+        <span class="help">When you scan a style magazine with WAiNK, the game marks it found and unlocks its style in the stores. Older versions of save-pilot-implemented marked the magazines found but didn’t unlock the styles, so DISCOVERED STYLES reads full, the salon doesn’t sell them, and scanning the magazine again does nothing.</span>
         <span class="help">This unlocks Jason’s 7 magazine hairstyles, Lucia’s 7 and her 8 make-up looks, for each group whose magazines are all found. The magazine tattoos aren’t unlocked, because which tattoos each magazine gives isn’t known yet: put their scans back below and scan them in the game.</span>
         <span class="help">${ms.problem ? 'This part of the save can’t be read yet.' : ms.toUnlock === 1 ? '1 style can be unlocked in this save.' : ms.toUnlock ? `${nf.format(ms.toUnlock)} styles can be unlocked in this save.` : 'Nothing to unlock in this save: every group with all its magazines found is unlocked already.'}</span>
         <span class="help">Experimental and not tested on a PS5: whether the salon and the barbers then sell them. Keep a copy of your save.</span></div>
@@ -30284,7 +30304,7 @@
       : l.key === 'bret' ? 'Sets the count only: deck progress isn’t in the save.'
       // 1.61.0 (#278): the gold edit writes no best time (the gold target times aren't known), so a slower run the
       // player finishes becomes the record and sets the medal back down, map included
-      : l.key === 'racechallenges' ? 'Sets the checklist count. It does not make each challenge show as gold or won in the game: that is read from the game’s own records, which only fill in when you finish the challenge at gold in the game, not from a save edit. Where Save Garage writes a challenge’s gold medal, it can’t write a best time with it, since the gold target times aren’t known. So if you finish that challenge in the game slower than gold, the game sets its medal back down, on the map too. To keep gold, quit or fail the challenge instead of finishing it.'
+      : l.key === 'racechallenges' ? 'Sets the checklist count. It does not make each challenge show as gold or won in the game: that is read from the game’s own records, which only fill in when you finish the challenge at gold in the game, not from a save edit. Where save-pilot-implemented writes a challenge’s gold medal, it can’t write a best time with it, since the gold target times aren’t known. So if you finish that challenge in the game slower than gold, the game sets its medal back down, on the map too. To keep gold, quit or fail the challenge instead of finishing it.'
       : 'Sets the checklist count; the individual results aren’t written, since no save has one played to copy.';
     // more of an activity's help, a sentence of its own (1.69.0: #723 Bret's decks, #278 the red LED headlights)
     // 1.70.0: races (kiranastarr on Discord: Yago's missions opened in chapter 2 instead of 3)
@@ -30303,7 +30323,7 @@
         <div class="inputs">${!vc.done_line && chosen.has('vc') ? '<span class="note">Will be completed. Save edits to apply it.</span> <button class="btn small" data-act="act-line-undo" data-value="vc">Undo</button>'
           : `<button class="btn small" data-act="act-line" data-value="vc" ${!vc.available || vc.done_line ? 'disabled' : ''}>${vc.done_line ? 'Done' : 'Apply'}</button>`}</div></div>` : '';
     const acts = `<div class="group"><div class="section-head"><h3>Activities</h3>${open.length > 1 ? '<button class="btn small" data-act="act-line" data-value="all">Complete all</button>' : ''}<p>Races, ranges, video games, pool, mini golf, drone trials and Bret’s target decks. Prize money and trophies for them aren’t given.</p></div>
-      <div class="fields">${lines.map(l => `<div class="field${l.key === 'shootingranges' ? ' srfield' : ''}"><div class="name">${esc(label(l.label))}<span class="help">${count(l)} ${help(l)}${oldSilver(l) ? ' Save Garage 1.36 wrote these medals as gold; the game reads them as silver.' : ''}</span>${more[l.key] ? `<span class="help">${esc(more[l.key])}</span>` : ''}${l.key === 'racechallenges' ? riskTag('xboxPlayer') : ''}${l.key === 'shootingranges' ? rrNote(s) : ''}${l.key === 'shootingranges' ? rcNote(l) : ''}</div>
+      <div class="fields">${lines.map(l => `<div class="field${l.key === 'shootingranges' ? ' srfield' : ''}"><div class="name">${esc(label(l.label))}<span class="help">${count(l)} ${help(l)}${oldSilver(l) ? ' save-pilot-implemented 1.36 wrote these medals as gold; the game reads them as silver.' : ''}</span>${more[l.key] ? `<span class="help">${esc(more[l.key])}</span>` : ''}${l.key === 'racechallenges' ? riskTag('xboxPlayer') : ''}${l.key === 'shootingranges' ? rrNote(s) : ''}${l.key === 'shootingranges' ? rcNote(l) : ''}</div>
         <div class="inputs">${chosen.has(l.key) ? `<span class="note">${l.key === 'shootingranges' && d.activities2.medals ? (Object.keys(d.activities2.medals).length === 1 ? '1 course will change.' : `${nf.format(Object.keys(d.activities2.medals).length)} courses will change.`) : l.key === 'shootingranges' && d.activities2.courses ? (d.activities2.courses.length === 1 ? '1 course will get gold.' : `${nf.format(d.activities2.courses.length)} courses will get gold.`) : 'Will be completed.'} Save edits to apply it.</span> <button class="btn small" data-act="act-line-undo" data-value="${l.key}">Undo</button>`
           : canRaise(l) ? `<button class="btn small" data-act="act-line" data-value="${l.key}">Raise to gold</button>`
           : l.counter >= l.of && C.again?.[l.key] ? `<span class="done-mark">Done, can be updated</span> <button class="btn small" data-act="act-line" data-value="${l.key}">Apply again</button>`
@@ -30674,7 +30694,7 @@
     else if (F) {
       const todo = F.missing || F.visitedMissing;
       help = (F.known >= F.mapTotal ? `Clears the fog of war from the whole map, all ${nf.format(F.mapTotal)} regions. This save has ${nf.format(F.regions)} uncovered, and ${nf.format(F.missing)} are still covered.`
-        : `Clears the fog of war from the regions Save Garage knows so far, about ${nf.format(F.known)} of the map’s ${nf.format(F.mapTotal)}; the others stay covered until you explore them. This save has ${nf.format(F.regions)} uncovered, and ${nf.format(F.missing)} of the known ones are still covered.`)
+        : `Clears the fog of war from the regions save-pilot-implemented knows so far, about ${nf.format(F.known)} of the map’s ${nf.format(F.mapTotal)}; the others stay covered until you explore them. This save has ${nf.format(F.regions)} uncovered, and ${nf.format(F.missing)} of the known ones are still covered.`)
         + ' Every named region is marked as visited too, as the game does when it has revealed the whole map itself.';
       ctl = d.fog === 'known' ? pp3Waiting('Will be revealed.', 'data-act="world-undo" data-what="fog"')
         : `<button class="btn small" data-act="world-fill" data-what="fog" ${todo ? '' : 'disabled'}>${todo ? 'Reveal the map' : F.known >= F.mapTotal ? 'Whole map revealed' : 'All known regions revealed'}</button>`;
@@ -30691,7 +30711,7 @@
           : 'Every named region is visited already in this save, so there is none to leave.'}</span>`;
       leave = worldField('Reveal the map, but leave one region', 'fogLeave', lhelp, lctl, 'For the trophy The Goodtime State: the map is revealed except one region you pick, and the game uncovers that one when you go there.');
     }
-    const line = !F || F.problem ? '' : F.known >= F.mapTotal ? 'Clears the fog of war, so the whole map shows.' : 'Clears the fog of war from the regions Save Garage knows.';
+    const line = !F || F.problem ? '' : F.known >= F.mapTotal ? 'Clears the fog of war, so the whole map shows.' : 'Clears the fog of war from the regions save-pilot-implemented knows.';
     return `<section class="group pp3-group" aria-labelledby="pp3-map-h"><div class="section-head"><h3 id="pp3-map-h">Time of day and the map</h3></div><div class="pp3-cards">${time}${worldField('Reveal the map', 'tested', help, ctl, line)}${leave}</div></section>`;
   }
 
@@ -30735,7 +30755,7 @@
         + (P.add.length ? `<details class="cp3-details"${a.size ? ' open' : ''}><summary>${esc(`Add a contact this save doesn’t have (${P.add.length})`)}</summary><p class="note">${esc('A contact you meet later in the story may call about something that hasn’t started yet. Add only the ones you need.')}</p>${P.add.map(x => row(x, 'add', a)).join('')}</details>` : '')
         + (r.size + a.size ? `<span class="note">${esc(`${r.size + a.size} picked. Save edits to apply them.`)}</span>` : '');
     }
-    const phelp = 'Puts a contact the story took off the phones back on them, or adds a contact this save doesn’t have yet, on the phones the game gives that contact. Only contacts Save Garage has seen in saves the game wrote. Experimental: not tested on a PS5. The game may take a contact off again, and a contact the story took away may be gone for a reason, so keep a backup of your save.';
+    const phelp = 'Puts a contact the story took off the phones back on them, or adds a contact this save doesn’t have yet, on the phones the game gives that contact. Only contacts save-pilot-implemented has seen in saves the game wrote. Experimental: not tested on a PS5. The game may take a contact off again, and a contact the story took away may be gone for a reason, so keep a backup of your save.';
     const phone = worldField('Phone contacts', 'experimental', phelp, `<div class="ct-list">${pctl}</div>`, P && !P.problem ? esc(`Contacts on the phones in this save: ${P.onPhones}.`) : '');
     return `<section class="group pp3-group" aria-labelledby="pp3-radio-h"><div class="section-head"><h3 id="pp3-radio-h">Radio and phone</h3></div><div class="pp3-cards">${radio}${vault}${news}${phone}</div></section>`;
   }
@@ -31220,7 +31240,7 @@
     const stuck = LEVELS.filter(a => c.levels[a].stuck);
     const fixed = stuck.length && stuck.every(a => dl[a] === c.levels[a].max);
     const fix = !stuck.length ? '' : fixed ? '<span class="note">Will be fixed. Save edits to apply it.</span>'
-      : pp3Problem('This level is above what Save Garage writes, which can leave it stuck in the game.', 'Fix the level sets it to the highest level the game allows.')
+      : pp3Problem('This level is above what save-pilot-implemented writes, which can leave it stuck in the game.', 'Fix the level sets it to the highest level the game allows.')
         + `<button class="btn small primary" data-act="world-fill" data-what="levelsFix" data-who="${key}">Fix the level</button>`;
     return worldField(name, 'experimental', help,
       `<div class="levels">${cells}</div><div class="world-acts"><button class="btn small" data-act="world-fill" data-what="levels" data-who="${key}" ${atMax ? 'disabled' : ''}>Max all</button>${fix}</div>`, line);
@@ -31314,11 +31334,11 @@
     const statsOk = [p, r].every(Number.isInteger);
     const held = statsOk
       ? `The save holds different values for this: ${n(a)} and ${n(m)} in the character’s attributes, ${n(p)} and ${n(r)} in the stats.`
-      : `The save holds different values for this: ${n(a)} and ${n(m)} in the character’s attributes, and the stats don’t hold it the way Save Garage expects.`;
+      : `The save holds different values for this: ${n(a)} and ${n(m)} in the character’s attributes, and the stats don’t hold it the way save-pilot-implemented expects.`;
     const hi = Math.max(...[a, m, p, r].filter(Number.isInteger));
     const why = x.canLineUp
-      ? `Save Garage edits a bar from 0 to ${G.max}, so it can’t edit this one as it is. Save Garage can line them up: all four are set to the value you pick.`
-      : 'Save Garage can’t line them up in this save, so it is left as it is.';
+      ? `save-pilot-implemented edits a bar from 0 to ${G.max}, so it can’t edit this one as it is. save-pilot-implemented can line them up: all four are set to the value you pick.`
+      : 'save-pilot-implemented can’t line them up in this save, so it is left as it is.';
     const shorter = x.canLineUp && hi > G.max ? `<p class="note">${esc(`A value below ${n(hi)} makes the longer copies shorter.`)}</p>` : '';
     const id = `w-${q}-${key}`, init = Math.min(G.max, Math.max(0, Number.isInteger(a) ? a : 0));
     const ctl = !x.canLineUp ? '' : pick != null
@@ -31353,7 +31373,7 @@
       worn: `Wears the vest now: armour ${nf2.format(V.armour)} of ${nf2.format(V.max)}.` + (V.armour < V.max ? ' Fill armour above tops it up.' : ''),
       stored: `Isn’t wearing the vest now. The game keeps ${nf2.format(V.armour)} of ${nf2.format(V.max)} armour for it and shows armour only while the vest is on: put it on at a wardrobe in the game.`
         + (V.armour < V.max ? ' Fill armour above fills the kept armour.' : ''), no_vest: ERR.save_no_vest}[V.state]
-      || 'The armour in this save doesn’t look the way Save Garage expects, so it is left alone.';
+      || 'The armour in this save doesn’t look the way save-pilot-implemented expects, so it is left alone.';
     rows += worldField('Vest', 'tested', vhelp, V.state !== 'can_add' ? '' : dc.vest ? pending('vest', 'Will be added.')
       : `<button class="btn small" data-act="world-fill" data-what="vest" data-who="${c.key}">Add a vest</button>`);
     // 1.70.0 (#818): the armour kept for the vest above the game's 150 (player.py strongVest)
@@ -31415,14 +31435,14 @@
     if (R.problem) {
       help = (R.value != null ? `Now ${R.value}. ` : '') + (ERR['save_' + R.problem] || ERR.save_layout_changed);
       if (canForce) {
-        help += ` Save Garage can override that and max the relationship out to ${got}/${lvl}. It stays unlocked until the game re-locks it (replaying the final mission locks it back in). Warning: unlocking a lower relationship lets it decay during normal play until you replay the finale.`;
+        help += ` save-pilot-implemented can override that and max the relationship out to ${got}/${lvl}. It stays unlocked until the game re-locks it (replaying the final mission locks it back in). Warning: unlocking a lower relationship lets it decay during normal play until you replay the finale.`;
         ctl = pp3Problem(ERR['save_' + R.problem] || ERR.save_layout_changed, `Max it out overrides that and sets ${got}/${lvl}. Warning: unlocking it lets the relationship decay until you replay the finale.`)
           + (d.relationshipForce
             ? pp3Waiting(`Will be maxed out to ${got}/${lvl}.`, 'data-act="world-undo" data-what="relationshipForce"')
             : `<button class="btn small" data-act="world-fill" data-what="relationshipForce">Max it out (${got}/${lvl})</button>`);
       } else if (R.problem === 'relationship_locked' && maxed) {
-        help += ` Already maxed at ${got}/${lvl}, so Save Garage keeps the story lock intact to prevent decay.`;
-        ctl = pp3Problem(ERR['save_' + R.problem] || ERR.save_layout_changed, `Already maxed at ${got}/${lvl}; Save Garage keeps the story lock so it won’t decay.`)
+        help += ` Already maxed at ${got}/${lvl}, so save-pilot-implemented keeps the story lock intact to prevent decay.`;
+        ctl = pp3Problem(ERR['save_' + R.problem] || ERR.save_layout_changed, `Already maxed at ${got}/${lvl}; save-pilot-implemented keeps the story lock so it won’t decay.`)
           + `<button class="btn small" data-act="world-fill" data-what="relationshipForce" disabled>Already maxed (${got}/${lvl})</button>`;
       }
     } else {
@@ -31430,7 +31450,7 @@
       ctl = worldCell({what: 'relationship', label: 'Score', min: R.lowerCap, max: R.cap, step: 1, value: d.relationship ?? R.value, init: R.value, was: String(R.value), changed: d.relationship != null,
         bar: barPct(d.relationship ?? R.value, R.cap), extra: `<button class="btn small" data-act="pp3-max" data-for="w-relationship-both">Max</button>`});
       // relationship level 4 in the save, which only Save Garage before 1.69.0 wrote (GitHub #640, #671)
-      if (tooHigh) ctl = pp3Problem('An older Save Garage set the relationship level higher than the game knows, so the game can show it at its lowest.', 'Repair it, and the relationship goes to the top level the game uses.')
+      if (tooHigh) ctl = pp3Problem('An older save-pilot-implemented set the relationship level higher than the game knows, so the game can show it at its lowest.', 'Repair it, and the relationship goes to the top level the game uses.')
         + (d.relationshipForce ? pp3Waiting('The relationship level will be repaired.', 'data-act="world-undo" data-what="relationshipForce"')
           : '<button class="btn small" data-act="world-fill" data-what="relationshipForce">Repair the relationship level</button>' + ctl);   // the repair sets the score too, so no score beside it
     }
@@ -31762,7 +31782,7 @@
     platinum: 'The PS5 awards this once every other trophy is earned, so there is nothing in the save to set.',
     waink: 'The save doesn’t record which spots are scanned, so this can’t be set here.',
     gangs: 'A gang clear is written in several places and hands out its own rewards, so it isn’t safe to set here.',
-    mirror: 'This tracks your Criminal Profile, which looks like the trophy mirror Save Garage never edits.',
+    mirror: 'This tracks your Criminal Profile, which looks like the trophy mirror save-pilot-implemented never edits.',
     gym: 'The World tab takes Lucia’s strength to level 5 and Jason’s to level 4. Jason’s last level has to come from the gym in the game, because a level 5 written into the save gets stuck.',
     cards: 'The game counts a card set when a card you pick up completes it. Cards marked found in the Completion tab don’t count, so on a PS5 this trophy stayed at 0 of 3. Collect the cards in the game. If an older edit marked every card found, Put one card per set back on the map (Completion tab, Experimental) first.'};
   const TROPHY_REASON_ORDER = ['story', 'oneoff', 'gym', 'cards', 'money', 'hundred', 'waink', 'gangs', 'mirror', 'platinum'];
@@ -31883,7 +31903,7 @@
         </div></details></div></div>`;
     const setBlock = `<section class="cp3-trset" aria-labelledby="cp3-tr-set"><div class="section-head"><h2 id="cp3-tr-set">Trophies you can set here</h2>
         <p>Setting one puts its progress to the game’s own total in your save, then the game decides the trophy when you next play.</p>
-        <p>${esc('So a trophy such as Fair Game can show done here while it has not popped in the game. That is expected, not a bug: the trophy comes from the game’s own records, usually the next time the real thing happens, such as the next hunt for Bret. Save Garage sets the save progress behind it, never the trophy.')}</p></div>
+        <p>${esc('So a trophy such as Fair Game can show done here while it has not popped in the game. That is expected, not a bug: the trophy comes from the game’s own records, usually the next time the real thing happens, such as the next hunt for Bret. save-pilot-implemented sets the save progress behind it, never the trophy.')}</p></div>
         <p class="cp3-sub">All of these are tested on a PS5 unless marked.</p>
         <ul class="cp3-list">${settable.map(t => trophyRow(s, t)).join('')}</ul></section>`;
     const A = data.awards, picked = !!draftOf(s.file).completion.awards;
@@ -31892,7 +31912,7 @@
         <p class="cp3-of-big">Done in this save: <strong>${nf.format(A.done)} of ${nf.format(A.of)}</strong></p>
         <div class="cp3-main">${A.done >= A.of ? '<span class="done-mark">All done</span>' : picked ? '<span class="cp3-picked">Marked to be set. Save edits to apply it.</span> <button class="btn" data-act="awards-undo">Undo</button>'
           : `<button class="btn pick" data-act="awards-add">Set all ${nf.format(A.of)} awards</button>`}</div>
-        <p class="note">Your save holds ${nf.format(A.of)} profile-wide awards, one fewer than the trophy list, and they carry over to a new playthrough the way trophies do. They are very likely the save’s copy of the trophy list, but their names are unknown, so they can only be set all together, not one per trophy. A 100% completion save has all of them. Save Garage can’t edit the trophies themselves.</p></section>`;
+        <p class="note">Your save holds ${nf.format(A.of)} profile-wide awards, one fewer than the trophy list, and they carry over to a new playthrough the way trophies do. They are very likely the save’s copy of the trophy list, but their names are unknown, so they can only be set all together, not one per trophy. A 100% completion save has all of them. save-pilot-implemented can’t edit the trophies themselves.</p></section>`;
     const not = list.filter(t => !t.settable);
     const groups = TROPHY_REASON_ORDER.map(kind => {
       const rows = not.filter(t => t.reason === kind);
@@ -31921,6 +31941,126 @@
   // shown for missions done, and for the rest only when the player asks.
   const MS = {ch: {}, f: 'all', q: '', sort: 'order', spoil: false, open: new Set(), art: null, pics: {}, artBase: '', artBusy: false, drawn: new Set()};
   const MS_CREDIT = 'https://www.gtabase.com/gta-6/missions/';
+  let msCheckpoint = null;
+  let msCheckpointRequest = 0;
+  // Compare completion sets, never infer a playable flow command from a mission ID.
+  function msFindStart(d, target) {
+    const main = d.missions.filter(m => !m.optional);
+    const pos = main.findIndex(m => m.id === target);
+    if (pos < 0) return null;
+    const matches = [];
+    for (const row of d.library || []) {
+      if (!Array.isArray(row.done) || !row.nextId || row.done.includes(target)) continue;
+      const next = main.findIndex(m => m.id === row.nextId);
+      if (next < 0 || next > pos || row.chapter > main[pos].chapter) continue;
+      const done = new Set(row.done);
+      const left = main.slice(0, pos).filter(m => !done.has(m.id) && m.chapter >= row.chapter);
+      const later = main.slice(pos + 1).filter(m => done.has(m.id));
+      matches.push({row, left, later, direct: next === pos});
+    }
+    return matches.sort((a, b) => Number(b.direct) - Number(a.direct) ||
+      (a.left.length + a.later.length) - (b.left.length + b.later.length) ||
+      a.left.length - b.left.length)[0] || null;
+  }
+
+  function msStartPicker(d, cp) {
+    if (!d.library?.some(r => Array.isArray(r.done))) return '';
+    const target = cp?.target, match = target && msFindStart(d, target);
+    const options = d.missions.filter(m => !m.optional).map(m => {
+      const first = d.library.some(r => r.nextId === m.id);
+      return `<option value="${esc(m.id)}" ${m.id === target ? 'selected' : ''}>Ch. ${m.chapter} · ${esc(m.title)}${first ? ' · Next in records' : ''}</option>`;
+    }).join('');
+    const preview = !target ? '' : !match ? '<p role="status">No earlier checkpoint in this library. Browse for a save from before this mission.</p>' :
+      `<div role="status"><p><strong>${match.direct ? 'Next in completion records' : 'Earlier checkpoint only'}</strong> · ${esc(match.row.title)} (${esc(match.row.slot)}). Applying loads this checkpoint. The game decides when the mission starts.</p>
+      ${match.left.length ? `<details><summary>${match.left.length} earlier missions still open in story order</summary><ol>${match.left.map(m => `<li>${esc(m.title)}</li>`).join('')}</ol></details>` : ''}
+      ${match.later.length ? `<p>Already completed out of order · ${match.later.map(m => esc(m.title)).join(', ')}</p>` : ''}</div>`;
+    return `<p><label>Find a starting point for a mission <select data-ms-goal style="max-width:100%"><option value="">Choose a main mission</option>${options}</select></label></p>${preview}`;
+  }
+  function msGraphPicker(s, d, pending) {
+    if (!d.graphTargets?.length) return '<p>Direct mission editing requires the local story graph and Node.js.</p>';
+    const saved = s.applied?.missionCheckpoint || '';
+    const chosen = ['graph','rescue'].includes(saved.split('/')[0]) && d.missions.find(m => m.id === saved.split('/')[1] && d.graphOffers?.includes(m.id));
+    const mainList = d.missions.filter(m => !m.optional);
+    const missing = mainList.filter(m => !d.graphTargets.includes(m.id));
+    const offers = mainList.filter(m => d.graphOffers?.includes(m.id));
+    return `<section class="callout warn"><h3>Choose a mission · Experimental</h3>
+      ${d.prisonSource ? '<p role="alert"><strong>Prologue world detected.</strong> The player can still load in prison even when later missions appear in the records. For missions after Gone Fishing, recovery uses the built-in Gone Fishing world and keeps your money and inventory. It replaces other world progress, including map, contacts and unlocks. Export to an unused slot.</p>' : '<p>Moves your open save forward or back until the selected mission is offered. Keeps your money, inventory, vehicles and side-task records. No second save is needed.</p>'}
+      <p>The game may require a call, travel or a character switch. Skipping can miss rewards and contacts, and rewinding can leave later events in place. The ending follows the default branch. What’s in the Bag? switches to Lucia at the chapter 2 starting point.</p>
+      ${chosen ? `<p role="status"><strong>${esc(chosen.title)}</strong> is on offer in the edited file. Export to a spare slot. Load menu · ${esc(s.applied?.checkpointMenu?.selectorTitle || 'Last known checkpoint')}.</p>` : ''}
+      ${offers.length ? `<p>On offer in the file · ${offers.map(m => esc(m.title)).join(', ')}</p>` : ''}
+      <label>Story mission <select data-ms-graph style="max-width:100%" ${pending ? 'disabled' : ''}><option value="">Choose a mission</option>
+      ${mainList.map((m,i) => `<option value="${esc(m.id)}" ${d.graphTargets.includes(m.id) ? '' : 'disabled'}>${i+1}. Ch. ${m.chapter} · ${esc(m.title)}${d.graphTargets.includes(m.id) ? '' : ' · Unavailable'}</option>`).join('')}</select></label>
+      <p>${mainList.length-missing.length} of ${mainList.length} targets mapped. ${missing.length ? 'Unavailable · '+missing.map(m => esc(m.title)+' (Ch. '+m.chapter+')').join(', ') : ''}</p>
+      <p><label><input type="checkbox" data-ms-graph-risk ${pending ? 'disabled' : ''}> I have a backup and accept ${d.prisonSource ? 'replacing world progress for missions after Gone Fishing' : 'changes to story progress'}.</label></p>
+      <p role="status" data-ms-feedback>${esc(S.missionPrep?.file === s.file && S.missionPrep.selection === S.state.selectionId ? S.missionPrep.message : '')}</p>
+      <button type="button" class="btn primary" data-ms-act="graph"  disabled>Prepare mission</button>
+      ${pending ? '<p>Save or discard pending edits first.</p>' : ''}
+      </section>`;
+  }
+  function msSingleSave(s, d, pending) {
+    if (!d.presets?.length) return '';
+    const saved = s.applied?.missionCheckpoint;
+    const m = typeof saved === 'string' && /^(preset|carry)\//.test(saved) && d.missions.find(x => x.id === saved.split('/')[1]);
+    return `<section class="callout warn"><h3>Built-in checkpoints</h3>
+      <p>Choose the next mission according to completion records. The game decides when its marker appears. No second save is needed.</p>
+      ${m ? `<p>Prepared ${esc(m.title)}. ${saved.startsWith('carry/') ? 'Used checkpoint progress.' : 'Kept side-task records.'} Export to a spare slot.</p>` : ''}
+      <label>Next mission ← checkpoint <select data-ms-preset ${pending ? 'disabled' : ''}><option value="">Choose a mission</option>
+      ${d.missions.filter(m => d.presets.includes(m.id)).map(m => `<option value="${esc(m.id)}">Ch. ${m.chapter} · ${esc(m.title)} ← ${esc(d.presetTitles?.[m.id] || "Checkpoint")}</option>`).join('')}</select></label>
+      <p><label>Progress <select data-ms-transfer ${pending ? 'disabled' : ''}>
+        <option value="preset">Keep my side-task records, money and inventory</option>
+        <option value="carry">Use checkpoint progress, keep my money and inventory</option>
+      </select></label></p>
+      <p data-ms-effect>Changes world state and story progress. Side events may change and the old mission marker may stay active.</p>
+      <p><label><input type="checkbox" data-ms-preset-risk ${pending ? 'disabled' : ''}> I have a backup and accept these changes.</label></p>
+      <button type="button" class="btn primary" data-ms-act="preset" disabled>Apply mission</button>
+      ${pending ? '<p>Save or discard pending edits first.</p>' : ''}
+      </section>`;
+  }
+  function msCheckpointPanel(s) {
+    if (!S.state?.localEdit || S.state.xboxCloudSession) {
+      const d = msOf(s.file);
+      if (!d?.ps5Picker) return '<p class="note">Choose a manual PS5 save or open a local save to change mission progress.</p>';
+      if (d.prisonSource) return '<p class="note">Prison recovery is unavailable for PS5 transfers.</p>';
+      return '<p class="note">PS5 transfer: untested. Keep the complete original download. The console menu title may stay unchanged.</p>'
+        + msGraphPicker(s, d, dirty(s) && editCount(draftOf(s.file), s.file) > 0);
+    }
+    const cp = msCheckpoint?.file === s.file && msCheckpoint?.selection === S.state?.selectionId ? msCheckpoint : null;
+    const pending = dirty(s) && editCount(draftOf(s.file), s.file) > 0;
+    const d = msOf(s.file);
+    const changed = s.applied?.missionOrder || s.applied?.missionCheckpoint;
+    const choices = d.library || [];
+    const selected = choices.find(r => cp?.token === 'library/' + r.id);
+    return `${msGraphPicker(s, d, pending)}<details><summary>Other options · Checkpoint transfers</summary>${msSingleSave(s, d, pending)}<section class="callout warn">
+      <h3>Switch story checkpoint</h3>
+      <p>Choose a story transfer or a full save. Keep a backup. Some supplied saves used Menyoo mission skips.</p>
+      ${changed ? '<p><strong>Export and reopen the edited save before making other edits.</strong></p>' : ''}
+      ${msStartPicker(d, cp)}
+      ${choices.length ? `<label>Saved checkpoint <select data-ms-library style="max-width:100%"><option value="">Choose a checkpoint</option>
+      ${choices.map(r => `<option value="${esc(r.id)}" ${selected === r ? 'selected' : ''}>Ch. ${r.chapter} · ${esc(r.title)} · ${esc(r.slot)} · ${r.percent}%</option>`).join('')}</select></label>
+      <p class="note">Titles and percentages come from the save menu. Load the selected point to continue from there.</p>` : ''}
+      <label class="btn small file-btn">Browse for another save<input type="file" data-ms-checkpoint></label>
+      ${cp?.error ? `<p role="alert">${esc(cp.error)}</p>` : ''}
+      ${cp?.token ? `<p>Next by completion records · <strong data-no-i18n>${esc(cp.title || 'No next mission identified')}</strong>. The game determines the active mission.</p>
+      <label>What to transfer <select data-ms-mode>
+        <option value="story" ${!cp.full ? 'selected' : ''}>Story only · keep my money and inventory (experimental)</option>
+        <option value="full" ${cp.full ? 'selected' : ''}>Full save · replace my progress</option>
+      </select></label>
+      ${!cp.full ? '<p>Moves story flow, spawn, heist state, main mission records and known flags. Keeps your balances, inventory and side task records. Some events may conflict or fail to start. Your percentage can differ from the checkpoint.</p>' : ''}
+      ${cp.full && d.canKeepCash ? `<p><label><input type="checkbox" data-ms-cash ${cp.keepCash ? 'checked' : ''}> Keep my current wallet cash where supported</label></p>` : ''}
+      <label><input type="checkbox" data-ms-checkpoint-confirm ${cp.confirm ? 'checked' : ''}> ${cp.full ? 'I understand this replaces the entire save in the edited copy.' : 'I understand this experimental transfer can disrupt story or side events.'}</label>
+      <p><button type="button" class="btn primary" data-ms-act="checkpoint-apply" ${!cp.confirm || pending || running() ? 'disabled' : ''}>Apply checkpoint</button></p>` : ''}
+      ${pending ? '<p>Save or discard your pending edits before switching.</p>' : ''}
+      </section></details><details class="ms-how"><summary>Advanced · Edit completion records only</summary><section class="callout warn">
+      <h3>Edit completion records only · Experimental</h3>
+      <p>This does not move your playable checkpoint. Marks earlier main missions complete and clears later ones in story order. Updates chapter and known story flags. Side missions stay unchanged. Scripted events, rewards and mission markers may be missing. Progress can get stuck. Use a backup.</p>
+      ${changed ? '<p><strong>Export and reopen the edited save before making other edits.</strong></p>' : ''}
+      ${pending ? '<p>Save or discard pending edits before switching.</p>' : ''}
+      <label>First unfinished mission <select data-ms-target ${pending || !d.known ? 'disabled' : ''}><option value="">Choose a mission</option>
+      ${d.missions.filter(m => !m.optional).map(m => `<option value="${esc(m.id)}" ${m.id === d.upNext ? 'disabled' : ''}>${m.chapter} · ${esc(m.title)}</option>`).join('')}</select></label>
+      <p><label><input type="checkbox" data-ms-risk> I understand this may break story progression.</label></p>
+      <button type="button" class="btn small" data-ms-act="order-apply" disabled>Save completion records</button>
+      </section></details>`;
+  }
   const msOf = file => S.missions?.[file];
   const msPct = d => d.percent != null ? d.percent : d.percentFromRecords;
   const msTime = ms => { const t = Math.round(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60;
@@ -31975,7 +32115,7 @@
   function msCard(d, m) {
     const next = d.upNext === m.id && !m.optional, state = m.done ? 'is-done' : next ? 'is-next' : 'is-left';
     const pill = m.done ? `<span class="ms-pill is-done">${ic('check')}<span>Done</span></span>`
-      : next ? `<span class="ms-pill is-next">${ic('flag')}<span>Up next</span></span>` : `<span class="ms-pill">${ic('lock')}<span>Not played yet</span></span>`;
+      : next ? `<span class="ms-pill is-next">${ic('flag')}<span>Next by records</span></span>` : `<span class="ms-pill">${ic('lock')}<span>Not played yet</span></span>`;
     const open = MS.open.has(m.id), long = (m.bio || '').length > 160;
     const bio = m.bio && (m.done || MS.spoil) ? `<p class="ms-bio${long && !open ? ' is-clamped' : ''}" id="ms-bio-${esc(m.id)}" data-bio-src="${esc(m.bioSource || 'game')}" data-no-i18n>${esc(m.bio)}</p>${long
       ? `<button type="button" class="ms-more" data-ms-act="more" data-id="${esc(m.id)}" aria-expanded="${open}" aria-controls="ms-bio-${esc(m.id)}">${open ? 'Less' : 'More'}</button>` : ''}` : '';
@@ -32008,11 +32148,13 @@
     msArtLoad();
     const total = d.missions.filter(m => !m.optional), totalDone = total.filter(m => m.done).length;
     const cur = d.chapter || 1, sel = MS.ch[s.file] || cur, C = d.chapters.find(c => c.n === sel) || d.chapters[0];
-    const next = d.known ? d.missions.find(m => m.id === d.upNext && !m.optional) : null;
+    const token = s.applied?.missionCheckpoint || '';
+    const requested = ['graph','rescue'].includes(token.split('/')[0]) && d.graphOffers?.includes(token.split('/')[1]) && d.missions.find(m => m.id === token.split('/')[1]);
+    const next = requested || (d.known ? d.missions.find(m => m.id === d.upNext && !m.optional) : null);
     const heroN = next ? next.chapter : cur, curC = d.chapters.find(c => c.n === heroN) || C;
     const pct = msPct(d);
-    const head = next ? `<p class="ms-hero-k"><span class="ms-hero-ch">${esc(`Chapter ${next.chapter}`)}</span><span>The chapter you’re in</span></p>
-        <h3 class="ms-hero-t" id="ms-hero-h"><span class="ms-hero-lbl">Up next:</span> <span data-no-i18n>${esc(next.title)}</span></h3>
+    const head = next ? `<p class="ms-hero-k"><span class="ms-hero-ch">${esc(`Chapter ${next.chapter}`)}</span><span>${requested ? 'Selected mission in the edited save' : 'The chapter you’re in · Estimated from completion records'}</span></p>
+        <h3 class="ms-hero-t" id="ms-hero-h"><span class="ms-hero-lbl">${requested ? 'On offer' : 'Up next:'}</span> <span data-no-i18n>${esc(next.title)}</span></h3>
         <p class="ms-hero-sub"><span>${esc(`${curC.done} of ${curC.of} story missions done in this chapter`)}</span><span>${esc(`${totalDone} of ${total.length} in the whole story`)}</span></p>
         ${next.bio && MS.spoil ? `<p class="ms-hero-bio" data-no-i18n>${esc(next.bio)}</p>` : ''}`
       : d.known ? `<p class="ms-hero-k"><span class="ms-hero-ch">${esc(`Chapter ${cur}`)}</span></p><h3 class="ms-hero-t" id="ms-hero-h">Story finished</h3>
@@ -32037,8 +32179,8 @@
         <p>A mission is done when the save holds the game’s completion record for it, or, for the few the game writes no record for, when its stats say it was passed. The chapter you’re in comes from the save’s story flow.</p>
         <p>The order in a chapter is the usual play order. Some missions can be played in another order, and side missions marked as counting for the story add to the load menu’s percentage too.</p>
         <p>Mission titles are the game’s own text, in English, and so are most descriptions. Where the game has none, the description is a short summary written from GTABase.com’s mission guide. The chapter pictures are the game’s loading screens.</p></details>`;
-    return `<div class="ms-page mx-page"><header class="mx-head"><p class="mx-eyebrow">Edit</p><h2 class="mx-title">Missions</h2><p class="mx-lead">Each chapter of the story, the missions this save has done and what comes next. Nothing here changes your save.</p></header>
-      ${warn}${hero}${road}
+    return `<div class="ms-page mx-page"><header class="mx-head"><p class="mx-eyebrow">Edit</p><h2 class="mx-title">Missions</h2><p class="mx-lead">Each chapter of the story, the missions this save has done and what comes next.</p></header>
+      ${msCheckpointPanel(s)}${warn}${hero}${road}
       <section class="ms-ch" id="ms-ch" role="tabpanel" aria-labelledby="ms-tab-${C.n}" data-ms-file="${esc(s.file)}">
         <div class="ms-ch-head"><h3 class="ms-ch-t">${esc(`Chapter ${C.n}`)}</h3><p class="ms-ch-c"><span>${esc(`${C.done} of ${C.of} story missions done`)}</span>${C.optionalOf ? `<span>${esc(`${C.optionalDone} of ${C.optionalOf} side missions done`)}</span>` : ''}</p></div>
         <div data-ms-body>${msChapterBody(d, C.n)}</div>
@@ -32069,6 +32211,46 @@
       MS.ch[file] = Number(b.dataset.ch);
       msRefresh();
       $(`#ms-tab-${b.dataset.ch}`)?.focus({preventScroll: true});
+    } else if (a === 'graph') {
+      const s = slotOf(file), id = main.querySelector('[data-ms-graph]')?.value;
+      if (!id || !s || !msOf(file)?.graphTargets?.includes(id) || !main.querySelector('[data-ms-graph-risk]')?.checked ||
+          running() || S.saving || (dirty(s) && editCount(draftOf(file), file))) return;
+      b.disabled = true;
+      const token = (msOf(file).prisonSource && !['int_prolo','int_chase'].includes(id) ? 'rescue/' : 'graph/') + id;
+      const title = msOf(file).missions.find(m => m.id === id)?.title || id;
+      const prep = S.missionPrep = {file, token, title, selection: S.state.selectionId,
+        before: S.state.job?.id, message: 'Preparing ' + title + '...'};
+      const feedback = main.querySelector('[data-ms-feedback]');
+      if (feedback) feedback.textContent = prep.message;
+      saveAct('/api/patch', {slot:file, selectionId:prep.selection, missionCheckpoint:token, storyOnly:true}).then(() => {
+        if (S.localError && !prep.finished) {
+          prep.finished = true;
+          prep.message = 'Mission request failed: ' + (S.localError.detail || S.localError.code);
+          if (feedback) feedback.textContent = prep.message;
+          b.disabled = false;
+        }
+      }).catch(saveCrash);
+    } else if (a === 'preset') {
+      const s = slotOf(file), id = main.querySelector('[data-ms-preset]')?.value;
+      if (!id || !s || !msOf(file)?.presets?.includes(id) || !main.querySelector('[data-ms-preset-risk]')?.checked ||
+          running() || S.saving || (dirty(s) && editCount(draftOf(file), file))) return;
+      b.disabled = true;
+      const mode = main.querySelector('[data-ms-transfer]')?.value;
+      if (!['preset', 'carry'].includes(mode)) return;
+      saveAct('/api/patch', {slot: file, selectionId: S.state.selectionId, missionCheckpoint: mode + '/' + id, storyOnly: true});
+    } else if (a === 'order-apply') {
+      const s = slotOf(file), target = main.querySelector('[data-ms-target]')?.value;
+      if (!target || !main.querySelector('[data-ms-risk]')?.checked || !s || running() || S.saving ||
+          (dirty(s) && editCount(draftOf(file), file))) return;
+      b.disabled = true;
+      saveAct('/api/patch', {slot: file, selectionId: S.state.selectionId, missionOrder: target, experimental: true});
+    } else if (a === 'checkpoint-apply') {
+      const cp = msCheckpoint, s = slotOf(S.slot);
+      if (!cp?.token || !cp.confirm || !s || cp.file !== s.file || cp.selection !== S.state?.selectionId ||
+          (dirty(s) && editCount(draftOf(s.file), s.file)) || running() || S.saving) return;
+      cp.confirm = false;
+      msRefresh();
+      saveAct('/api/patch', {slot: s.file, selectionId: S.state.selectionId, missionCheckpoint: cp.token, storyOnly: !cp.full, keepCash: !!cp.full && !!cp.keepCash});
     } else if (a === 'f') { MS.f = b.dataset.f; msRefresh(true); }
     else if (a === 'sort') { MS.sort = b.dataset.sort; msRefresh(true); }
     else if (a === 'more') { const id = b.dataset.id; if (MS.open.has(id)) MS.open.delete(id); else MS.open.add(id); msRefresh(true); }
@@ -32086,7 +32268,79 @@
   document.addEventListener('input', e => {
     if (e.target.matches?.('[data-ms-q]')) { MS.q = e.target.value; msRefresh(true); }
   });
-  document.addEventListener('change', e => {
+  document.addEventListener('change', async e => {
+    if (e.target.matches?.('[data-ms-graph], [data-ms-graph-risk]')) {
+      const risk = main.querySelector('[data-ms-graph-risk]');
+      if (e.target.matches('[data-ms-graph]')) risk.checked = false;
+      main.querySelector('[data-ms-act="graph"]').disabled = !main.querySelector('[data-ms-graph]').value || !risk.checked || running() || !!S.saving;
+      return;
+    }
+    if (e.target.matches?.('[data-ms-preset], [data-ms-preset-risk], [data-ms-transfer]')) {
+      if (!e.target.matches('[data-ms-preset-risk]')) main.querySelector('[data-ms-preset-risk]').checked = false;
+      main.querySelector('[data-ms-effect]').textContent = main.querySelector('[data-ms-transfer]').value === 'carry'
+        ? 'Replaces all other progress in the edited copy, including side tasks, vehicles, map and unlocks. Only money and inventory carry over. Export to a spare slot.'
+        : 'Changes world state and story progress. Side events may change and the old mission marker may stay active.';
+      main.querySelector('[data-ms-act="preset"]').disabled = !main.querySelector('[data-ms-preset]').value ||
+        !main.querySelector('[data-ms-preset-risk]').checked || running() || !!S.saving;
+      return;
+    }
+    if (e.target.matches?.('[data-ms-target], [data-ms-risk]')) {
+      main.querySelector('[data-ms-act="order-apply"]').disabled = !main.querySelector('[data-ms-target]').value ||
+        !main.querySelector('[data-ms-risk]').checked || running() || !!S.saving;
+      return;
+    }
+    if (e.target.matches?.('[data-ms-goal]')) {
+      ++msCheckpointRequest;
+      const target = e.target.value, row = msFindStart(msOf(S.slot), target)?.row;
+      msCheckpoint = target ? {file: S.slot, selection: S.state.selectionId, target,
+        token: row ? 'library/' + row.id : null, title: row?.next, confirm: false, full: false} : null;
+      msRefresh();
+      main.querySelector('[data-ms-goal]')?.focus({preventScroll: true});
+      return;
+    }
+    if (e.target.matches?.('[data-ms-library]')) {
+      ++msCheckpointRequest;
+      const row = msOf(S.slot)?.library?.find(r => r.id === e.target.value);
+      msCheckpoint = row ? {file: S.slot, selection: S.state.selectionId, token: 'library/' + row.id, title: row.next} : null;
+      msRefresh();
+      return;
+    }
+    if (e.target.matches?.('[data-ms-mode]')) {
+      if (msCheckpoint) {
+        msCheckpoint.full = e.target.value === 'full';
+        msCheckpoint.confirm = false;
+        msRefresh();
+      }
+      return;
+    }
+    if (e.target.matches?.('[data-ms-cash]')) {
+      if (msCheckpoint) msCheckpoint.keepCash = e.target.checked;
+      return;
+    }
+    if (e.target.matches?.('[data-ms-checkpoint]')) {
+      const file = e.target.files[0], s = slotOf(S.slot), selection = S.state?.selectionId;
+      e.target.value = '';
+      if (!file || !s || !selection) return;
+      const request = ++msCheckpointRequest;
+      msCheckpoint = null;
+      msRefresh();
+      try {
+        if (file.size < 16 || file.size > 32 * 1024 * 1024) throw new Error('Invalid size');
+        const blob = new Blob([await file.arrayBuffer()], {type: 'application/octet-stream'});
+        const r = await api('/api/mission-checkpoint?selectionId=' + encodeURIComponent(selection), blob);
+        if (request === msCheckpointRequest) msCheckpoint = {...r, file: s.file, selection, confirm: false};
+      } catch (err) {
+        if (request === msCheckpointRequest) msCheckpoint = {file: s.file, selection, error: 'Could not read this checkpoint. Choose a decrypted JSAV or a supported PC story save file.'};
+      }
+      if (request === msCheckpointRequest && S.slot === s.file && S.tab === 'missions') msRefresh();
+      return;
+    }
+    if (e.target.matches?.('[data-ms-checkpoint-confirm]')) {
+      if (msCheckpoint) msCheckpoint.confirm = e.target.checked;
+      const b = main.querySelector('[data-ms-act="checkpoint-apply"]'), s = slotOf(S.slot);
+      if (b && s) b.disabled = !e.target.checked || (dirty(s) && !!editCount(draftOf(s.file), s.file)) || running();
+      return;
+    }
     if (!e.target.matches?.('[data-ms-spoil]')) return;
     MS.spoil = e.target.checked;
     const s = slotOf(S.slot), d = s && msOf(s.file), h = main.querySelector('.ms-hero-b'), next = d?.missions.find(m => m.id === d.upNext);
@@ -32219,7 +32473,7 @@
     const target = sendTarget(st);
     return `<details class="panel st3-acct" data-keep="sendAcct" ${target || S.keep.sendAcct ? 'open' : ''}><summary><h2 class="h3">Send to another account on this PS5</h2>${ic('chevron-down')}</summary>
       <p class="detail">The saves are signed for the account you pick, through GarlicSaves, before they go to the PS5. The account you downloaded from keeps its own saves.</p>
-      <p class="note">Signing keeps each save’s encrypted image as it is, so Save Garage can check the size it declares for one copy only, not every save it signs.</p>
+      <p class="note">Signing keeps each save’s encrypted image as it is, so save-pilot-implemented can check the size it declares for one copy only, not every save it signs.</p>
       <div class="saves" role="group" aria-label="Send to"><button class="save" data-act="sendto" data-user="" aria-pressed="${!target}"><span class="t" data-no-i18n>${esc(st.user?.name || '')}</span></button>${others.map(u => `
         <button class="save" data-act="sendto" data-user="${esc(u.id)}" aria-pressed="${target?.id === u.id}"><span class="t" data-no-i18n>${esc(u.name)}</span></button>`).join('')}</div></details>`;
   }
@@ -32228,11 +32482,11 @@
   // this download that a PS Plus cloud copy fails on (CE-100028-1), and one action that re-packs only those saves. The
   // page asks /api/cloud-check once per download (and again after a re-pack or an edit); nothing changes until Re-pack.
   const CLOUD_PROBLEM = {
-    unpacked: 'Stored uncompressed, about 3 times the size the game writes. An older Save Garage (before 1.49.0) or another editor sent it back like this.',
+    unpacked: 'Stored uncompressed, about 3 times the size the game writes. An older save-pilot-implemented (before 1.49.0) or another editor sent it back like this.',
     room: 'Its save file is far bigger than the save inside needs: room an older send-back left behind.',
-    stale_revision: 'The save inside is newer than the PS5’s own details about it (save date, save count and revision). An older Save Garage or another editor changed the save without renewing them.',
-    allocation_repair: 'Its image is bigger than its param.sfo declares, the pattern Save Garage 1.50.0 repairs.',
-    allocation_mismatch: 'Its image isn’t the size its param.sfo declares, in a way Save Garage can’t repair. A re-pack won’t fix this one: in the game, save over this slot from a save that works, or delete it on the PS5.',
+    stale_revision: 'The save inside is newer than the PS5’s own details about it (save date, save count and revision). An older save-pilot-implemented or another editor changed the save without renewing them.',
+    allocation_repair: 'Its image is bigger than its param.sfo declares, the pattern save-pilot-implemented 1.50.0 repairs.',
+    allocation_mismatch: 'Its image isn’t the size its param.sfo declares, in a way save-pilot-implemented can’t repair. A re-pack won’t fix this one: in the game, save over this slot from a save that works, or delete it on the PS5.',
     oversized: 'Its image is bigger than the game makes this kind of save. A re-pack makes its param.sfo declare that size.',
     // its param.sfo declares that size already (or the slot was re-packed): a re-pack keeps an image's size, so it has
     // nothing left to change (PR #146; a PS Plus copy re-packed on 1.52.0 still didn't download, CE-107174-0)
@@ -32258,7 +32512,7 @@
     if (!host) return;
     const r = C.report, busy = running();
     const head = `<div class="lf-head"><h2 class="h3" id="cloud-h">Check my saves for cloud problems</h2></div>
-      <p class="detail">If a PS Plus cloud copy of your saves won’t download (CE-100028-1), a save sent back by an older Save Garage may be the cause. This checks every save of this download. Nothing changes until you choose to re-pack.</p>`;
+      <p class="detail">If a PS Plus cloud copy of your saves won’t download (CE-100028-1), a save sent back by an older save-pilot-implemented may be the cause. This checks every save of this download. Nothing changes until you choose to re-pack.</p>`;
     let body = '';
     if (C.busy) body = '<p class="note" role="status">Checking your saves…</p>';
     else if (C.error) body = `<div class="callout danger" role="alert">${esc(ERR[C.error] || ERR.internal)}</div>`;
@@ -32313,14 +32567,14 @@
     if (!r || !['missing', 'elsewhere', 'unchecked'].includes(r.status) || C.hidden === C.sig) { host.innerHTML = ''; return; }
     const name = f => { const sl = (st.slots || []).find(y => y.file === f) || {file: f, inner: f}; return `<strong>${esc(label(sl))}</strong>`; };
     if (r.status === 'unchecked') {
-      host.innerHTML = '<div class="callout info wd-check" role="note">Some saves could not be read, so Save Garage could not check whether your earlier clothing edit is missing.</div>';
+      host.innerHTML = '<div class="callout info wd-check" role="note">Some saves could not be read, so save-pilot-implemented could not check whether your earlier clothing edit is missing.</div>';
       return;
     }
     const missing = r.status === 'missing';
     host.innerHTML = `<div class="callout ${missing ? 'danger' : 'info'} wd-check" role="alert"><div>
       <h2 class="h3">${missing ? 'Your earlier clothing edit isn’t in these saves' : 'Your earlier clothing edit is in another save'}</h2>
-      <p>${missing ? 'Save Garage gave clothes to a save in an earlier download, but none of the saves the PS5 sent this time has them. So the game can’t show them, whichever save you load.'
-        : 'Save Garage gave clothes to a save in an earlier download. That save doesn’t have them now, but another save does. Load that one from Load Game in the game.'}</p>
+      <p>${missing ? 'save-pilot-implemented gave clothes to a save in an earlier download, but none of the saves the PS5 sent this time has them. So the game can’t show them, whichever save you load.'
+        : 'save-pilot-implemented gave clothes to a save in an earlier download. That save doesn’t have them now, but another save does. Load that one from Load Game in the game.'}</p>
       <ul><li><span>Edited:</span> ${name(r.file)} <span>in the download of</span> ${when(r.download)}</li>
         ${missing ? '' : `<li><span>Has the clothes now:</span> ${r.holding.map(name).join(', ')}</li>`}</ul>
       ${missing ? `<p>Usually the send-back didn’t finish, PS Plus auto-sync put an older copy back, or another save (one from someone else, for example) replaced it.</p>
@@ -32368,18 +32622,18 @@
   function prepCard(st, job, to) {
     const state = prepState(st, job, to);
     if (state === 'ready') return `<div class="callout send-prep ready" role="status" data-send-prep="ready"><strong>Your save is ready to send</strong>
-      <p>Save Garage packed it on this computer before you change anything on your PS5.</p></div>`;
+      <p>save-pilot-implemented packed it on this computer before you change anything on your PS5.</p></div>`;
     if (state === 'running') return `<div class="callout send-prep" role="status" data-send-prep="running"><strong>Getting your save ready to send</strong>
-      <p>Save Garage packs your edited save first, before you change anything on your PS5. Keep the save on your PS5 for now.</p>
+      <p>save-pilot-implemented packs your edited save first, before you change anything on your PS5. Keep the save on your PS5 for now.</p>
       <div class="row"><button class="link" type="button" data-act="cancel">Cancel</button></div></div>${jobBox('send-prep')}`;
     if (state === 'failed') {
       const service = PREP_SERVICE.test(job.error?.code || '');
       return `<div class="callout danger send-prep" role="alert" data-send-prep="failed"><strong>Don’t delete the save on your PS5 yet.</strong>
         <p>${service ? 'GarlicSaves (and the backup) couldn’t prepare your save right now; nothing is lost. Try again later.'
-          : 'Save Garage couldn’t get your save ready to send; nothing is lost. The card below says why.'}</p>
+          : 'save-pilot-implemented couldn’t get your save ready to send; nothing is lost. The card below says why.'}</p>
         <div class="row"><button class="btn small primary" type="button" data-act="send-prep">${ic('refresh')}Try again</button></div></div>${jobBox('send-prep')}`;
     }
-    if (state === 'needed') return `<div class="callout send-prep" data-send-prep="needed"><strong>First, Save Garage gets your save ready to send.</strong>
+    if (state === 'needed') return `<div class="callout send-prep" data-send-prep="needed"><strong>First, save-pilot-implemented gets your save ready to send.</strong>
       <p>Keep the save on your PS5 for now. The step to delete it comes once your save is ready.</p>
       <div class="row"><button class="btn small primary" type="button" data-act="send-prep" ${running() ? 'disabled' : ''}>Get it ready</button></div></div>${jobBox('send-prep')}`;
     return '';
@@ -32419,23 +32673,23 @@
   const poolOffer = code => gsPrio() || (['send_keys_late', 'key_gate_cap'].includes(code) && keyBlock(S.state)) ? '' : poolSkip(S.state?.pool);
   function waitSupport(st) {
     const skip = poolSkip(st?.pool);
-    return `<div class="wait-extra">${skip}<div class="wait-support"><p>Save Garage is free and made by a very small team. If it helps you, a tip or VIP keeps it going.</p>
+    return `<div class="wait-extra">${skip}<div class="wait-support"><p>save-pilot-implemented is free and made by a very small team. If it helps you, a tip or VIP keeps it going.</p>
       <div class="row"><button class="btn small quiet" type="button" data-act="support" aria-haspopup="dialog">${ic('heart')}Support the project</button>
         <a class="btn small quiet" href="${VIP_URL}" ${LINK_OUT} data-act="vip">${ic('gem')}Get VIP</a></div>
       <p class="wait-support-note">VIP is £15, paid once. While the offer lasts it comes with 1 month of GarlicSaves Priority, which skips GarlicSaves’ free queue.</p></div></div>`;
   }
   function keyBusyCard(k, during) {
-    const wait = k.seconds ? `<p data-key-wait>Save Garage asks GarlicSaves again in ${ago(k.seconds)}.</p>` : '';
+    const wait = k.seconds ? `<p data-key-wait>save-pilot-implemented asks GarlicSaves again in ${ago(k.seconds)}.</p>` : '';
     const title = k.why === 'worker' ? 'Your PS5’s helper isn’t answering' : k.why === 'unreachable' ? 'Can’t reach GarlicSaves'
-      : k.why === 'limited' ? 'You’ve reached GarlicSaves’ limit for now' : k.why === 'paused' ? 'Save Garage is giving GarlicSaves a moment'
+      : k.why === 'limited' ? 'You’ve reached GarlicSaves’ limit for now' : k.why === 'paused' ? 'save-pilot-implemented is giving GarlicSaves a moment'
       : k.why === 'closed' ? 'GarlicSaves’ free queue is closed right now' : k.why === 'down' ? 'GarlicSaves has no workers online' : 'GarlicSaves is busy right now';
     // 1.60.0 (sendkeys-160): the free queue closed, or no worker online, by GarlicSaves' stats (state.keyService)
     const what = k.why === 'limited' ? 'This limit affects only your sign-in and lifts by itself.'
-      : k.why === 'paused' ? 'GarlicSaves was too slow for the last few key requests, so Save Garage holds off for a moment instead of adding to its queue.'
-      : ['closed', 'down'].includes(k.why) ? `A PS5 waits only about ${PS5_KEY_MINUTES} minutes for its transfer keys, and GarlicSaves can’t send them right away now. Save Garage shows the delete step once it can.` : '';
+      : k.why === 'paused' ? 'GarlicSaves was too slow for the last few key requests, so save-pilot-implemented holds off for a moment instead of adding to its queue.'
+      : ['closed', 'down'].includes(k.why) ? `A PS5 waits only about ${PS5_KEY_MINUTES} minutes for its transfer keys, and GarlicSaves can’t send them right away now. save-pilot-implemented shows the delete step once it can.` : '';
     return `<div class="callout key-busy" role="status"><div><strong>${title}</strong>
       ${k.why === 'worker' ? '<p>Check GarlicTransfer’s helper is still running on your PS5, or sign in to GarlicSaves so it can step in.</p>' : ''}${what ? `<p>${what}</p>` : ''}
-      ${during ? '' : '<p>Don’t delete your PS5 save yet. Try again in a few minutes.</p>'}${wait}${k.why === 'worker' ? '' : gsLine('gs-live', k.why === 'limited')}<p>Your edits are safe in Save Garage.</p>
+      ${during ? '' : '<p>Don’t delete your PS5 save yet. Try again in a few minutes.</p>'}${wait}${k.why === 'worker' ? '' : gsLine('gs-live', k.why === 'limited')}<p>Your edits are safe in save-pilot-implemented.</p>
       ${during ? '' : `<div class="row"><button class="btn small" type="button" data-act="key-check" ${S.keyCheck?.busy ? 'disabled' : ''}>${ic('refresh')}Check again</button>${guideLink(k.why === 'unreachable' ? 'signin' : 'garlicsaves')}</div>`}
       ${during || k.why === 'worker' ? '' : waitSupport(S.state)}</div></div>`;
   }
@@ -32454,7 +32708,7 @@
     return `<div class="callout warn kept-send" role="note" data-kept-send>
       <strong>Already deleted the GTA VI save on your PS5?</strong>
       <p>${k.edited ? 'Your edits are still on this computer, in an earlier download. Open it, then send it back to the PS5.'
-        : 'Save Garage keeps every download on this computer. Open your last download and send it back: the PS5 gets your saves as they were when you downloaded them.'}</p>
+        : 'save-pilot-implemented keeps every download on this computer. Open your last download and send it back: the PS5 gets your saves as they were when you downloaded them.'}</p>
       <p class="detail">Download date: ${when(k.date)}</p>
       ${k.sent ? '<p class="detail">This download was sent to the PS5 before.</p>' : ''}
       <p class="detail">Don’t download again until the PS5 has a GTA VI save: a download now finds nothing to edit.</p>
@@ -32466,7 +32720,7 @@
   // Download. The file goes into this download instead (open-kept, then autoPackReturn): no new download is needed.
   const keptFileCard = k => `<div class="callout warn kept-send kept-file" role="note" data-kept-send data-kept-file>
       <strong>Already deleted the GTA VI save on your PS5?</strong>
-      <p>Don’t download: the PS5 has no save left to give, so a download finds nothing. Your file can go into a download Save Garage kept on this computer instead.</p>
+      <p>Don’t download: the PS5 has no save left to give, so a download finds nothing. Your file can go into a download save-pilot-implemented kept on this computer instead.</p>
       <p>Your file replaces the same save in it. The other saves go back as they are in that download.</p>
       <p class="detail">Download date: ${when(k.date)}</p>
       ${k.sent ? '<p class="detail">This download was sent to the PS5 before.</p>' : ''}
@@ -32539,7 +32793,7 @@
         <div class="stack"><div class="callout danger" role="alert">${esc(ERR.incomplete_backup)}</div>
           <div class="row"><button class="btn primary" data-act="go" data-view="download">${ic('download')}Download save</button>
             <button class="btn danger" data-act="restore" ${running() ? 'disabled' : ''}>${ic('restore')}Undo all edits</button></div>${st.backupWhy && !(job.kind === 'restore' && job.status === 'error')
-              ? `<details class="log pb-details" data-keep="backupWhy" ${S.keep.backupWhy ? 'open' : ''}><summary>${ic('chevron-down')}<span>Show details</span></summary><div class="pb-raw"><pre tabindex="0" data-no-i18n>${esc(`Save Garage ${st.version || ''}\nError code: incomplete_backup\n${st.backupWhy}`)}</pre></div></details>` : ''}${jobBox('restore')}</div>`;
+              ? `<details class="log pb-details" data-keep="backupWhy" ${S.keep.backupWhy ? 'open' : ''}><summary>${ic('chevron-down')}<span>Show details</span></summary><div class="pb-raw"><pre tabindex="0" data-no-i18n>${esc(`save-pilot-implemented ${st.version || ''}\nError code: incomplete_backup\n${st.backupWhy}`)}</pre></div></details>` : ''}${jobBox('restore')}</div>`;
     if (done) {
       return `<section class="title-card st3-head st3-success"><span class="st3-ok-mark" aria-hidden="true">${ic('check')}</span><span class="chip">Done</span><h1>Your save is back on the PS5</h1>
           <p>Start GTA VI and load the save you edited. Check the values in the game before you play on.</p></section>
@@ -32552,7 +32806,7 @@
               <li><strong>Click Put the originals back.</strong><span class="path">This swaps your untouched saves back in.</span></li>
               <li><strong>Send the save to the PS5 again from this page.</strong></li></ol></div>
             <div class="row"><button class="btn danger" data-act="restore" ${running() ? 'disabled' : ''}>${ic('restore')}Put the originals back</button></div>
-            <p class="note">Your backup is the original save, which Save Garage keeps on this computer. Don’t upload the edited save to PS Plus cloud storage as a backup for now: one player’s edited save wouldn’t download back from the cloud (CE-100028-1), while the original did.</p></div></details>
+            <p class="note">Your backup is the original save, which save-pilot-implemented keeps on this computer. Don’t upload the edited save to PS Plus cloud storage as a backup for now: one player’s edited save wouldn’t download back from the cloud (CE-100028-1), while the original did.</p></div></details>
           ${jobBox('restore')}
           ${supportCard()}
         </div>`;
@@ -32679,7 +32933,7 @@
     const people = PEOPLE.map(([name, where, what]) => `<li><b data-no-i18n>${esc(name)}</b>${where ? ` <span>${where}</span>` : ''}<span class="what">${what}</span></li>`).join('');
     return `${sideBack(S.state)}
       <section class="title-card"><h1>Credits</h1>
-        <p>Save Garage builds on the work of the projects and people below.</p>
+        <p><span data-no-i18n>save-pilot-implemented by <a href="https://github.com/Dimos11" target="_blank" rel="noopener">Dimos11</a> is an unofficial modified version of Save Garage. NotHGM does not develop, review or support this version.<br>Based on Save Garage by NotHGM (<a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener">https://github.com/NotHGM/save-garage</a>)</span></p><p data-no-i18n>Mission switching and release integration by Dimosthenis Vasilkaridis (Dimos11). Story planner adapted from Ethan Aldrich&#39;s gta6-save-editor (MIT).</p>
         <p class="note">Come say hello in the Save Garage community: <a href="${esc(dcInvite())}" data-sg-discord target="_blank" rel="noopener noreferrer">${esc('Join our Discord')}</a></p></section>
       <div class="credits">
         <section aria-labelledby="cr-code"><h2 id="cr-code">Built on</h2>
@@ -32704,7 +32958,7 @@
           <p>The 3D views use Save Garage’s own 3D models, exported from the game’s files and hosted at savegarage.dev, not bundled with the app. The viewer uses three.js, MIT licence, and meshoptimizer by Arseny Kapoulkine, MIT licence. The Teleport map’s city models come from GTA VI Explorer (six.mics.dev) by Mic Scripts, a fan website about the game’s files.</p>
           <ul class="src-links" data-no-i18n><li>${outLink('https://six.mics.dev', 'six.mics.dev')}</li><li>${outLink('vendor/three/LICENSE', 'three.js LICENSE')}</li><li>${outLink('vendor/meshoptimizer/LICENSE.md', 'meshoptimizer LICENSE')}</li></ul></section>
         <section aria-labelledby="cr-type"><h2 id="cr-type">Fonts and icons</h2>
-          <p>Archivo and Onest, SIL Open Font License 1.1. Icons from Lucide, ISC licence, and the GitHub mark from Simple Icons, CC0. The wordmark, the app icon and the gun and ammo icons were drawn for Save Garage.</p>
+          <p>Archivo and Onest, SIL Open Font License 1.1. Icons from Lucide, ISC licence, and the GitHub mark from Simple Icons, CC0. The fork uses the Save Pilot icon. The gun and ammo icons were drawn for Save Garage.</p>
           <ul class="src-links" data-no-i18n><li>${outLink('fonts/Archivo-OFL.txt', 'Archivo-OFL.txt')}</li><li>${outLink('fonts/Onest-OFL.txt', 'Onest-OFL.txt')}</li><li>${outLink('icons-LICENSE.txt', 'icons-LICENSE.txt')}</li></ul></section>
         <section aria-labelledby="cr-map"><h2 id="cr-map">Teleport map</h2>
           <p>The Teleport tab’s map and ground heights are derived from the game’s own files: its height map, water, roads and navigation mesh. Save Garage’s own tool turns them into small height grids and lines; the game files themselves aren’t included. The 3D map is drawn with three.js (version 170), MIT licence.</p>
@@ -32847,7 +33101,7 @@
   // what to check when sending back fails with NW-102248-7 or NW-102264-5, or sits at "PS5 connected", in this order:
   // [the step, what Help says under it]. The callout under the job box lists the steps alone.
   const NW_CHECKS = [
-    ['Update Save Garage.', para('Click Check for updates at the bottom of the page. An earlier update fixed NW-102248-7 on some consoles.')],
+    ['Update save-pilot-implemented.', para('Click Check for updates at the bottom of the page. An earlier update fixed NW-102248-7 on some consoles.')],
     ['Turn off any VPN or proxy on this computer, including the “TUN” and “system proxy” modes of proxy apps.',
       para('If you need it to reach GarlicSaves, set it to bypass the local network (LAN) instead.')],
     ['Keep the PS5 and this computer on the same home network, not guest Wi-Fi.',
@@ -32855,24 +33109,24 @@
     ['Turn IPv6 on for the network adapter this computer uses.', osSteps()],
     // GitHub #345: never a command to paste. The Pair step's button adds the rules (UAC prompt), or Windows
     // Security does it in clicks; the network profile in Settings
-    ['On Windows, set the network to Private and let Save Garage through Windows Firewall.',
+    ['On Windows, set the network to Private and let save-pilot-implemented through Windows Firewall.',
       para('When Windows Firewall asks about Python, allow it on private networks.',
-        'Or go to the Pair step and choose Allow Save Garage through Windows Firewall. Windows asks for your permission, then Save Garage adds its rules for private networks. The button shows when the rules are missing.')
+        'Or go to the Pair step and choose Allow save-pilot-implemented through Windows Firewall. Windows asks for your permission, then save-pilot-implemented adds its rules for private networks. The button shows when the rules are missing.')
       + `<div class="row"><button class="btn small" type="button" data-act="go" data-view="pair">${ic('pair')}Go to Pair</button></div>`
       + para('Or allow it by hand in Windows Security:')
       + howList([['Open Windows Security, then Firewall &amp; network protection, then Allow an app through firewall.'],
-        ['Click Change settings, then Allow another app, then Browse.', 'Pick Save Garage’s python.exe: in the folder Save Garage is installed in, open app, then python.'],
+        ['Click Change settings, then Allow another app, then Browse.', 'Pick save-pilot-implemented’s python.exe: in the folder save-pilot-implemented is installed in, open app, then python.'],
         ['Click Add, tick Private, then click OK.']])
       + para('To set the network to Private, open Settings, then Network &amp; internet. Choose Wi-Fi or Ethernet, pick your network, and set Network profile type to Private.')],
-    ['If a security suite is installed, add an exception for Save Garage instead of turning it off.'],
+    ['If a security suite is installed, add an exception for save-pilot-implemented instead of turning it off.'],
     ['If it still fails, turn on Send over IPv4 on the Send back step and try again.',
       para('Some PS5s ask to get the save over IPv6, which some home networks block. This gives the PS5 the answer older versions gave, so the save comes over IPv4.')]];
-  const AGAIN = 'Keep this page open. Search again on the PS5 and select Save Garage.';
+  const AGAIN = 'Keep this page open. Search again on the PS5 and select save-pilot-implemented.';
   const AFTER_DELETE = `${PS5_DELETE}, then pick Grand Theft Auto VI.`;
   // CE-120064-3 with the save deleted already: a download lists what the PS5 still has, which settles it
   const DELETED_ALREADY = [
     ['Look as the right PS5 user.', 'Each user of the PS5 has their own saves. Switch to the user this save goes to and check that Grand Theft Auto VI is gone from the list there too.'],
-    ['Let Save Garage check.', 'Cancel this send and start a download once. “No GTA VI save was found on the PS5” means it is really gone. If the download finds one, delete that one. Your edited save stays under Earlier downloads.'],
+    ['Let save-pilot-implemented check.', 'Cancel this send and start a download once. “No GTA VI save was found on the PS5” means it is really gone. If the download finds one, delete that one. Your edited save stays under Earlier downloads.'],
     ['Nothing found? Restart the PS5 and send again.', 'In the PS5’s Control Center, choose Power, then Restart PS5. Then open your save under Earlier downloads and send it back.']];
   // [group, heading, icon, mirrored right to left, [[answer id, question, answer], ...]]
   const HELP = [
@@ -32880,58 +33134,58 @@
       ['not-found', 'Find my PS5 finds nothing', para('Check that the PS5 is on and that both devices are on the same home network, not a guest Wi-Fi network.',
         'Then type the PS5’s IP address instead. To find it on the PS5, open Settings, then Network, then Connection Status, then View Connection Status.',
         'When Windows Firewall asks about Python, allow it on private networks.')],
-      ['not-listed', 'The PS5 doesn’t list Save Garage Pairing',
+      ['not-listed', 'The PS5 doesn’t list save-pilot-implemented Pairing',
         para('Check that the PS5 and this computer are on the same network, and that your firewall allows TCP ports 1004 and 1005 and UDP port 1006 from the PS5.',
-          'On Windows, also turn on Network discovery and File and printer sharing under Private networks: Settings, then Network &amp; internet, then Advanced network settings, then Advanced sharing settings. A player’s PS5 listed Save Garage only after that.',
+          'On Windows, also turn on Network discovery and File and printer sharing under Private networks: Settings, then Network &amp; internet, then Advanced network settings, then Advanced sharing settings. A player’s PS5 listed save-pilot-implemented only after that.',
           'Still not listed on Windows? Turn on Internet Connection Sharing: press Win + R, open ncpa.cpl, open the Properties of the adapter that has internet, then Sharing, and tick Allow other network users to connect. A player’s pairing worked after that.')],
       ['listed-twice', 'Save Garage is in the PS5’s list twice', para('Pick the one with the PS5 icon, usually the top one. Some PS5s list the same computer a second time with a flatter PS4 icon. Leave that one alone.')],
       ['ce-112025', 'The PS5 says it can’t find the other console (CE-112025-1) when pairing',
-        para('The PS5 looked for Save Garage on the network and didn’t find it. These helped other players, in this order:')
-        + howList([['Click Start pairing first, then open Data Transfer on the PS5 within 5 minutes.', 'The PS5 only finds Save Garage while the Pair step waits for it. If the PS5 already shows the error, go back and open Data Transfer again.'],
-          ['Let Save Garage through this computer’s firewall.', 'Windows: set the network to Private, then use Allow Save Garage through Windows Firewall on the Pair step. Mac: see the answer below about the Mac’s firewall and Local Network. Linux: allow TCP ports 1004 and 1005 and UDP port 1006.'],
+        para('The PS5 looked for save-pilot-implemented on the network and didn’t find it. These helped other players, in this order:')
+        + howList([['Click Start pairing first, then open Data Transfer on the PS5 within 5 minutes.', 'The PS5 only finds save-pilot-implemented while the Pair step waits for it. If the PS5 already shows the error, go back and open Data Transfer again.'],
+          ['Let save-pilot-implemented through this computer’s firewall.', 'Windows: set the network to Private, then use Allow save-pilot-implemented through Windows Firewall on the Pair step. Mac: see the answer below about the Mac’s firewall and Local Network. Linux: allow TCP ports 1004 and 1005 and UDP port 1006.'],
           ['On Windows, turn on Network discovery and File and printer sharing.', esc(WIN_SHARING_HOW)],
           ['Use your home network, not guest, school, college or hotel Wi-Fi.', 'Those networks, and routers with client isolation or AP isolation on, keep devices apart, so the PS5 can’t see this computer. Turn off any VPN on this computer too.'],
           ['Test with your phone’s hotspot.', 'Connect the PS5 and this computer to it and pair there. If that works, the router or the network is the cause. Pairing only has to work once.'],
-          ['Pair again from the start.', 'If the Pair step shows Forget pairing, choose it. Restart the PS5 and Save Garage, then click Start pairing.']])],
+          ['Pair again from the start.', 'If the Pair step shows Forget pairing, choose it. Restart the PS5 and save-pilot-implemented, then click Start pairing.']])],
       // 1.61.0 (pairhints-161: reconot, 6kaine, GitHub #206 and #190): the PS5's CE-112069-9, "can't transfer data"
       ['ce-112069', 'The PS5 says it can’t transfer data (CE-112069-9)',
-        para('Right after you pick Save Garage Pairing, this is expected once the Pair step shows Paired. At any other time, the PS5 couldn’t reach Save Garage on this computer. Check these, in this order:')
-        + howList([['Pick Save Garage in Data Transfer, not another PS5.', 'Save Garage Pairing on the Pair step, and Save Garage when you download or send back. Start the step in Save Garage first, so it waits for the PS5. Data Transfer also lists other PS5 consoles nearby.'],
-          ['Let Save Garage through this computer’s firewall.', 'Windows: set the network to Private, then use Allow Save Garage through Windows Firewall on the Pair step. Mac: see the answer below about the Mac’s firewall and Local Network. Linux: allow TCP ports 1004 and 1005 and UDP port 1006.'],
+        para('Right after you pick save-pilot-implemented Pairing, this is expected once the Pair step shows Paired. At any other time, the PS5 couldn’t reach save-pilot-implemented on this computer. Check these, in this order:')
+        + howList([['Pick save-pilot-implemented in Data Transfer, not another PS5.', 'save-pilot-implemented Pairing on the Pair step, and save-pilot-implemented when you download or send back. Start the step in save-pilot-implemented first, so it waits for the PS5. Data Transfer also lists other PS5 consoles nearby.'],
+          ['Let save-pilot-implemented through this computer’s firewall.', 'Windows: set the network to Private, then use Allow save-pilot-implemented through Windows Firewall on the Pair step. Mac: see the answer below about the Mac’s firewall and Local Network. Linux: allow TCP ports 1004 and 1005 and UDP port 1006.'],
           ['On Windows, turn on Network discovery and File and printer sharing.', esc(WIN_SHARING_HOW)],
           PAIR_NETWORK,
           ['A Chromebook can’t do this.', 'Its Linux runs on a network of its own inside the Chromebook, which the PS5 can’t reach. Use a Windows PC, a Mac or a Linux PC on the same network.']])],
       // 1.70.0: CE-112026-2, "Can't connect to your other console", after Save Garage was picked in the PS5's list (about nine
       // players on Discord, 8 to 26 Dec 2026). None of them has said what helped, so these are the ways the connection fails
       ['ce-112026', 'The PS5 says it can’t connect to the other console (CE-112026-2)',
-        para('The PS5 saw Save Garage on the network, but then couldn’t connect to it. The saves Save Garage has downloaded are safe on this computer. Check these, in this order:')
-        + howList([['Start the step in Save Garage first, then pick it on the PS5.', 'Start pairing on the Pair step, or Send save to PS5 when you send back. The PS5 can connect only while that step waits for it. If the PS5 already shows the error, go back and open Data Transfer again.'],
-          ['Let Save Garage through this computer’s firewall.', 'Windows: set the network to Private, then use Allow Save Garage through Windows Firewall on the Pair step. Mac: see the answer below about the Mac’s firewall and Local Network. Linux: allow TCP ports 1004 and 1005 and UDP port 1006.'],
+        para('The PS5 saw save-pilot-implemented on the network, but then couldn’t connect to it. The saves save-pilot-implemented has downloaded are safe on this computer. Check these, in this order:')
+        + howList([['Start the step in save-pilot-implemented first, then pick it on the PS5.', 'Start pairing on the Pair step, or Send save to PS5 when you send back. The PS5 can connect only while that step waits for it. If the PS5 already shows the error, go back and open Data Transfer again.'],
+          ['Let save-pilot-implemented through this computer’s firewall.', 'Windows: set the network to Private, then use Allow save-pilot-implemented through Windows Firewall on the Pair step. Mac: see the answer below about the Mac’s firewall and Local Network. Linux: allow TCP ports 1004 and 1005 and UDP port 1006.'],
           PAIR_NETWORK,
-          ['Pair again from the start.', 'If the Pair step shows Forget pairing, choose it. Restart the PS5 and Save Garage, then click Start pairing.']])],
+          ['Pair again from the start.', 'If the Pair step shows Forget pairing, choose it. Restart the PS5 and save-pilot-implemented, then click Start pairing.']])],
       // 1.70.0 (Discord thread "Cant connect to network": ibleed2013, 9 to 12 Dec 2026, and funi_kiwami, 28 Dec). Why the PS5 does
       // it isn't known
       ['nw-102379', 'The PS5 can’t join your Wi-Fi after a transfer (NW-102379-2)',
-        para('This message comes from the PS5’s own network settings, and Save Garage doesn’t change those. Still, two players had it after a transfer. This helped one of them:')
+        para('This message comes from the PS5’s own network settings, and save-pilot-implemented doesn’t change those. Still, two players had it after a transfer. This helped one of them:')
         + howList([['Forget every saved Wi-Fi network on the PS5, your own too.', 'You find them in the PS5’s Settings, under Network. Have your Wi-Fi password ready.'],
           ['Restart the PS5, then join your Wi-Fi again.', 'For the other player only the 5 GHz network kept failing, and the 2.4 GHz one worked.']])
         + para('Your saves are not affected.')],
-      ['mac', 'On a Mac, the PS5 doesn’t find Save Garage',
-        para('macOS has two settings that can keep the PS5 away from Save Garage. Check both, then click Start pairing again:')
-        + howList([['Firewall: open System Settings, then Network, then Firewall.', 'If it is on, click Options. Turn off Block all incoming connections, and set Save Garage to Allow incoming connections. With the zip version, allow Python. If it isn’t listed, add it with the + button. On macOS 12 and older this is in System Preferences, Security & Privacy, Firewall.'],
-          ['Local Network: open System Settings, then Privacy & Security, then Local Network.', 'Turn on Save Garage. With the zip version, which starts in Terminal, turn on Terminal. This is on macOS 15 and later.'],
-          ['Close Save Garage and open it again.', 'macOS applies these settings to programs it starts after the change.'],
+      ['mac', 'On a Mac, the PS5 doesn’t find save-pilot-implemented',
+        para('macOS has two settings that can keep the PS5 away from save-pilot-implemented. Check both, then click Start pairing again:')
+        + howList([['Firewall: open System Settings, then Network, then Firewall.', 'If it is on, click Options. Turn off Block all incoming connections, and set save-pilot-implemented to Allow incoming connections. With the zip version, allow Python. If it isn’t listed, add it with the + button. On macOS 12 and older this is in System Preferences, Security & Privacy, Firewall.'],
+          ['Local Network: open System Settings, then Privacy & Security, then Local Network.', 'Turn on save-pilot-implemented. With the zip version, which starts in Terminal, turn on Terminal. This is on macOS 15 and later.'],
+          ['Close save-pilot-implemented and open it again.', 'macOS applies these settings to programs it starts after the change.'],
           ['Still not found? Use a cable, or test with your phone’s hotspot.', 'Some Wi-Fi networks don’t pass the PS5’s search on to a Mac.']])],
       ['permission', 'Pairing or sending fails at once with a permission error',
-        para('On Linux, ports below 1024 need permission. Allow them while you use Save Garage, and set them back afterwards:') + codeBox('linux-ports', 'Linux', LINUX_PORTS)],
-      ['ports', quote('Ports 1004 to 1006 are already in use.'), para('Close any other save-transfer tool or another copy of Save Garage.')]]],
+        para('On Linux, ports below 1024 need permission. Allow them while you use save-pilot-implemented, and set them back afterwards:') + codeBox('linux-ports', 'Linux', LINUX_PORTS)],
+      ['ports', quote('Ports 1004 to 1006 are already in use.'), para('Close any other save-transfer tool or another copy of save-pilot-implemented.')]]],
     ['signin', 'Signing in to GarlicSaves', 'sign-in', 1, [
       ['code-expired', quote('The code expired before the sign-in was approved.'),
         para('Click Sign in to GarlicSaves again for a new code, and enter it on GarlicSaves before the time shown runs out.')],
       ['refused', quote('GarlicSaves sign-in refused'),
-        para('It may have been turned off, or it may have expired. Click Sign in again and approve Save Garage on GarlicSaves once more, then try again.')],
-      ['offline', quote('GarlicSaves can’t be reached from here'), para('GarlicSaves, the service that encrypts and decrypts saves, didn’t answer this computer. Save Garage asks again every minute, and the note goes away once it answers. Check your internet connection and turn a VPN off. GarlicSaves may also be down for a while.')],
-      ['vip-priority', 'Does paying make a transfer faster? Save Garage VIP and GarlicSaves Priority',
+        para('It may have been turned off, or it may have expired. Click Sign in again and approve save-pilot-implemented on GarlicSaves once more, then try again.')],
+      ['offline', quote('GarlicSaves can’t be reached from here'), para('GarlicSaves, the service that encrypts and decrypts saves, didn’t answer this computer. save-pilot-implemented asks again every minute, and the note goes away once it answers. Check your internet connection and turn a VPN off. GarlicSaves may also be down for a while.')],
+      ['vip-priority', 'Does paying make a transfer faster? save-pilot-implemented VIP and GarlicSaves Priority',
         para('VIP on the Save Garage Discord: the VIP role with its own icon, GIFs in chat and an exclusive VIP chat. £15, paid once. While the offer lasts, it comes with 1 month of GarlicSaves Priority.',
           'How fast a transfer goes depends on GarlicSaves, the service that unlocks and locks your save. GarlicSaves has its own Priority, which skips its free queue, so when the free queue is busy a Priority transfer usually goes through right away. Without that month, VIP doesn’t make transfers faster.')
         + `<p>How to get your month of Priority</p>${vipSteps()}` + para('Already have VIP? You can claim the month too, while passes are available.')]]],
@@ -32942,19 +33196,19 @@
           'If the PS5 went into rest mode or turned off, the download stops with “Your PS5 closed the connection at the power button step”. Turn it on, restart it from its Power menu, then download again.',
           'On a PS5 that was just reset or set up, sign in with the account that has the GTA VI save first, then pair again on the Pair step.')],
       ['key-busy', quote('GarlicSaves’ key service didn’t answer in time.'),
-        para('The GarlicSaves consoles that work out the transfer keys were busy. Before the power prompt, Save Garage tries once more by itself. If that fails too, wait a minute and download again. Nothing is wrong with your PS5 or Save Garage.')],
+        para('The GarlicSaves consoles that work out the transfer keys were busy. Before the power prompt, save-pilot-implemented tries once more by itself. If that fails too, wait a minute and download again. Nothing is wrong with your PS5 or save-pilot-implemented.')],
       ['limited', quote('GarlicSaves is getting too many requests right now, so it is briefly limiting them.'),
-        para('GarlicSaves takes only so many requests a minute from each sign-in. Before the power prompt, Save Garage waits as long as GarlicSaves asks, about a minute, and tries once more by itself. If that is limited too, wait a minute and try again. Nothing is wrong with your PS5 or Save Garage.')],
+        para('GarlicSaves takes only so many requests a minute from each sign-in. Before the power prompt, save-pilot-implemented waits as long as GarlicSaves asks, about a minute, and tries once more by itself. If that is limited too, wait a minute and try again. Nothing is wrong with your PS5 or save-pilot-implemented.')],
       ['no-answer', quote('The PS5 didn’t answer.'), para('Go back to the PS5 home screen, make sure no other tool is using Data Transfer, and try again.')],
       ['unreadable', 'Some saves couldn’t be read',
-        para('GarlicSaves now and then sends back a damaged copy of a save. Save Garage asks for it again twice. Saves that are still damaged are left out. They stay on the PS5 as they are, and you can edit the other saves as usual. Downloading again later may help.')],
+        para('GarlicSaves now and then sends back a damaged copy of a save. save-pilot-implemented asks for it again twice. Saves that are still damaged are left out. They stay on the PS5 as they are, and you can edit the other saves as usual. Downloading again later may help.')],
       // 1.70.0 (waje0558, Discord, 27 Dec 2026, asked three times how to change the PSN account): the account is the saves' own
       ['other-account', 'How do I switch to another PS5 account?',
-        para('Save Garage has no account switch. It shows the PS5 account your downloaded saves belong to. What to do depends on what you want:')
+        para('save-pilot-implemented has no account switch. It shows the PS5 account your downloaded saves belong to. What to do depends on what you want:')
         + howList([['To edit another account’s saves, download again.', 'On the PS5, open GTA VI with that account, make a manual save and close the game fully. Then download. If more than one account has a GTA VI save, the download asks which one you want.'],
           ['To put this save on another account, choose it when you send back.', 'On the Send back step, open Send to another account on this PS5 and pick the account. It shows there when the PS5 has more than one user.']])],
       ['empty', 'A save is empty',
-        para('A save slot can be on the PS5 with nothing in it yet, such as the Autosave of a PS5 account that opened GTA VI but hasn’t saved. Save Garage leaves an empty save out, and it stays on the PS5 as it is.',
+        para('A save slot can be on the PS5 with nothing in it yet, such as the Autosave of a PS5 account that opened GTA VI but hasn’t saved. save-pilot-implemented leaves an empty save out, and it stays on the PS5 as it is.',
           'In the game, make a manual save, close the game fully, then download again. If you play on another PS5 account, choose that account when you download.')]]],
     ['edit', 'Editing', 'gauge', 0, [
       ['which-save', 'Which save should I edit?',
@@ -32996,13 +33250,13 @@
       // 1.57.0 (Discord: "how do I add from hash code", "how do I enter the outfit ids"): Add by item code
       ['item-code', 'How do I add an item by its code?',
         para('Open Wardrobe and gear, then Tools & hair, and type the code under Add by item code. It takes a hash of 8 hexadecimal digits, with or without 0x, or the internal name another tool shows. Clothes, hair, guns, costume pieces and other characters’ pieces are all found.',
-          'It says what the item is, whose it is, whether the character has it and whether the game has ever written it, then adds it the way Save Garage adds that kind of item: to the wardrobe, in the Barber, with a game outfit under Saved outfits, or in the Outfit editor.',
-          'An item Save Garage has never seen the game write that way needs Experimental options: keep a backup of your save. A code Save Garage doesn’t know is never written.',
-          'Codes of other characters’ outfit pieces are named too, with who wears them and whose body they suit. The game shows such a piece only with drawing data, which Save Garage adds when you save, as long as there is room for it. The Outfit editor adds one by its code when you turn on its experimental “Allow pieces the game hasn’t given”.')],
+          'It says what the item is, whose it is, whether the character has it and whether the game has ever written it, then adds it the way save-pilot-implemented adds that kind of item: to the wardrobe, in the Barber, with a game outfit under Saved outfits, or in the Outfit editor.',
+          'An item save-pilot-implemented has never seen the game write that way needs Experimental options: keep a backup of your save. A code save-pilot-implemented doesn’t know is never written.',
+          'Codes of other characters’ outfit pieces are named too, with who wears them and whose body they suit. The game shows such a piece only with drawing data, which save-pilot-implemented adds when you save, as long as there is room for it. The Outfit editor adds one by its code when you turn on its experimental “Allow pieces the game hasn’t given”.')],
       // 1.70.0 (Discord: phantomslayer._, kelvin04154, sleepietv, 26 Dec 2026): added jets looked for under their own name, or
       // parked without the call, which never list (GA_CALL_OFF, GA_CALL_NOTE)
       ['jet-call', 'My jet or helicopter isn’t in ScooterBrothers',
-        howList([['Look for a road car’s name, not the aircraft’s.', 'Save Garage adds a plane or helicopter in the place of a road car, for example a Banshee, and ScooterBrothers lists it under that car’s name. In Your garages its card says Called as, with the name.'],
+        howList([['Look for a road car’s name, not the aircraft’s.', 'save-pilot-implemented adds a plane or helicopter in the place of a road car, for example a Banshee, and ScooterBrothers lists it under that car’s name. In Your garages its card says Called as, with the name.'],
           ['If its card doesn’t say Called as, remove it and add it again.', 'A plane or helicopter that is only parked in a garage never shows in ScooterBrothers. When you add it, leave Call it with ScooterBrothers ticked. This is experimental, so keep a copy of your save.'],
           ['Call it outside, in a wide open area.', 'Stay away from buildings, and don’t open the garage door where it is parked: it can explode.']])],
       ['zero', 'A balance of 0 can’t be edited', para('The game doesn’t store an empty balance. Get a little money in the game, save, and download again.')],
@@ -33012,29 +33266,29 @@
       // 1.54.0 (issue #172): the 3D quality, here too, for a view that never gets as far as its own menu
       ['3d-quality', 'The 3D view is slow, or the page reloads when a 3D view opens',
         () => para('Pick a lighter 3D quality. Simple shows the light models with smaller pictures and without the game’s room behind them, for phones and computers with little memory. Normal adds the room. High shows the high-detail models, which need a strong graphics card and plenty of memory, and loads only when you click Load the 3D view.',
-          'Save Garage keeps your choice in this browser, and switches to Simple by itself when a 3D view runs out of memory. Edits you haven’t saved are kept before a 3D view loads: if the page reloads, it offers them back.')
+          'save-pilot-implemented keeps your choice in this browser, and switches to Simple by itself when a 3D view runs out of memory. Edits you haven’t saved are kept before a 3D view loads: if the page reloads, it offers them back.')
           + `<div class="row help-3dq">${m3dQualitySel()}</div>`]]],
     ['send', 'Sending back', 'send', 1, [
       ['nw', 'Sending back fails with NW-102248-7, NW-102264-5 or NW-102265-6, or stops after “PS5 connected”',
         para('This is nearly always caused by the network on this computer or at home. Check these, in this order:') + howList(NW_CHECKS)
-        + para('Running Save Garage as administrator isn’t needed. Only Allow Save Garage through Windows Firewall asks for administrator rights, and Windows asks you first.', AGAIN)],
+        + para('Running save-pilot-implemented as administrator isn’t needed. Only Allow save-pilot-implemented through Windows Firewall asks for administrator rights, and Windows asks you first.', AGAIN)],
       // 1.70.0 (cpt.donut1 and others on Discord ask what the code means, often after deleting the save on the PS5)
       ['nwkeys', 'Sending back fails with NW-102254-4',
-        para('The PS5 stopped waiting for the transfer keys. GarlicSaves makes those keys, and this happens when its key service is slow or busy. Nothing is wrong with your PS5 or Save Garage.',
+        para('The PS5 stopped waiting for the transfer keys. GarlicSaves makes those keys, and this happens when its key service is slow or busy. Nothing is wrong with your PS5 or save-pilot-implemented.',
           'Your saves are safe on this computer. Nothing has to be edited again.',
-          'Keep this page open, wait a few minutes, then pick Save Garage on the PS5 again. If it keeps happening, try again later in the day.')],
+          'Keep this page open, wait a few minutes, then pick save-pilot-implemented on the PS5 again. If it keeps happening, try again later in the day.')],
       // 1.70.0: CE-107189-6 after 100% (lfc.bren, 8 Dec 2026, "connection ended" with every file sent: Wi-Fi in place of the
       // cable did it; j7am; stefonlywins)
       ['ce-107189', 'The PS5 reaches 100%, then says it can’t transfer data (CE-107189-6)',
         para('The files went over, but the connection broke off at the very end. We don’t know the cause yet. Your saves are safe on this computer. Try these, in this order:')
-        + howList([['Send again from the start.', 'If Save Garage still says it is sending, choose Cancel. Then click Send save to PS5 again, and tick User data only on the PS5.'],
+        + howList([['Send again from the start.', 'If save-pilot-implemented still says it is sending, choose Cancel. Then click Send save to PS5 again, and tick User data only on the PS5.'],
           ['Connect the PS5 the other way.', 'If it is on a network cable, try Wi-Fi, and the other way round, on the same router. For one player it failed every time by cable and went through on Wi-Fi.'],
           PAIR_NETWORK])],
       // 1.70.0 (CE-107174-0: #218, #319, #755; still being asked on Discord, once with the PS5 save already deleted)
       ['cloud-copy', 'The PS Plus cloud copy won’t download (CE-107174-0)',
         para('PS Plus cloud storage sometimes refuses to give back a copy of an edited save. The save on the PS5 itself can still be fine and load in the game, so don’t delete it.',
           'Load the edited save in the game, save over it in the same slot, then upload it to the cloud again and try the download. This helped two players, but not everyone.',
-          'No save left on the PS5? Save Garage keeps your original and your edited saves on this computer, and you can send one of them back.')],
+          'No save left on the PS5? save-pilot-implemented keeps your original and your edited saves on this computer, and you can send one of them back.')],
       ['ipv6', quote('This transfer needs IPv6 on the local network.'),
         para('Some PS5 consoles fetch the save over IPv6, even when everything else uses IPv4. The page names the network adapter this computer uses for the PS5 and says how to turn IPv6 on for it. Nothing needs to change on the router.', AGAIN)],
       ['nothing', 'The PS5 says there’s nothing to transfer, or stops before any file arrives',
@@ -33042,11 +33296,11 @@
         + para('Deleted it already?') + howList(DELETED_ALREADY.map(x => x.map(esc)))
         + para('Data Transfer also has to be opened by the PS5 user the save goes to. Each user has their own saves.')
         + para('If PS Plus auto-sync is on for GTA VI, it can put the save back from cloud storage after you delete it. Turn off auto-sync for GTA VI until you know the edited save works.',
-          'The Japan-only PS5 Digital Edition 日本語専用 can also refuse a send-back for another reason. It asks for a detail of your account, which Save Garage reads from the PS5 during a download. Download once, even if no GTA VI save is found, then send back again.')],
+          'The Japan-only PS5 Digital Edition 日本語専用 can also refuse a send-back for another reason. It asks for a detail of your account, which save-pilot-implemented reads from the PS5 during a download. Download once, even if no GTA VI save is found, then send back again.')],
       ['no-power', 'The PS5 asks me to press the power button on the other PS5',
         para(NO_POWER + ' ' + NO_POWER_WHY,
-          'When you send a save back, your PS5 receives it, and the other console is Save Garage. Only a download needs your PS5’s power button, because then your PS5 is the one sending. This page tells you when.',
-          'If you pressed it, turn the PS5 on again, open Data Transfer and pick Save Garage again. If this page no longer waits for the PS5, click Send save to PS5 first.')],
+          'When you send a save back, your PS5 receives it, and the other console is save-pilot-implemented. Only a download needs your PS5’s power button, because then your PS5 is the one sending. This page tells you when.',
+          'If you pressed it, turn the PS5 on again, open Data Transfer and pick save-pilot-implemented again. If this page no longer waits for the PS5, click Send save to PS5 first.')],
       ['user-data', 'The PS5 asks what to transfer', para('Tick User data only, and leave Console Settings unticked. It’s the right option for sending your saves back. On a PS5 in Italian, leave Impostazioni della console unticked.')],
       // 1.60.0 (Discord, damehonorine): Console Settings ticked in Data Transfer left the PS5's headset on chat audio
       // only, so the game had no sound; All Audio under Output to Headphones fixed it. Also the Done card's last line.
@@ -33055,7 +33309,7 @@
         + howList([['On the PS5, open Settings, then Sound, then Audio Output.'], ['Set Output to Headphones to All Audio.', 'With Chat Audio, the headset plays only party chat.']])
         + para('Next time, tick User data only in Data Transfer and leave Console Settings unticked.')],
       ['where', 'Where are my downloads and backups on this computer?',
-        () => para('Save Garage keeps every download on this computer: the original saves from your PS5, the backup it checks before a send-back, and your edits. They stay there after a restart, from every PS5 and every pairing, and only go when you delete them yourself.',
+        () => para('save-pilot-implemented keeps every download on this computer: the original saves from your PS5, the backup it checks before a send-back, and your edits. They stay there after a restart, from every PS5 and every pairing, and only go when you delete them yourself.',
           'Open a save on this computer lists them all, even before you find your PS5. A send-back that fails leaves them there too, so you can send again.')
           + (onThisComputer() ? `${savesWhere(S.state)}${S.state?.savesFolder ? '' : `<div class="row">${folderButton('')}</div>`}` : '')],
       ['wont-load', 'If the save won’t load',
@@ -33066,48 +33320,48 @@
     // so the warning names the risk in two parts without any line reading like an instruction. The footer already
     // links the source and official releases; this says it in plain words where people look when a warning worries them.
     ['safety', 'Downloads and safety', 'lock', 0, [
-      ['is-safe', 'Is Save Garage safe, and what happens to my save?',
-        para('Save Garage keeps none of your saves, passwords or accounts. The Safety page says what goes where, who sees it and what the ban risk is.')
+      ['is-safe', 'Is save-pilot-implemented safe, and what happens to my save?',
+        para('save-pilot-implemented keeps none of your saves, passwords or accounts. The Safety page says what goes where, who sees it and what the ban risk is.')
         + `<div class="row"><button class="btn small" type="button" data-act="go" data-view="safety">${ic('lock')}Open the Safety page</button></div>`],
-      ['safe-download', 'Is Save Garage safe to download?',
-        para('Only download Save Garage from savegarage.dev or its official GitHub releases. Those are the only official downloads. If you got Save Garage from anywhere else, delete it and get it again from one of these.',
-          'The Windows build is not code signed, so Windows Defender or SmartScreen may warn you the first time you open it. This is expected for a small open source tool, and it does not mean the file is harmful. Save Garage is open source, so you can read all of the code on GitHub.',
-          'Save Garage will never ask you to paste or run a command to make it work or to clear a security warning. If a comment, a video or a message tells you to do that, it is a scam. Do not do it.',
-          'A scam going round posts fake PowerShell fixes and asks people to copy them in. No real fix for Save Garage works that way, so if you see one, ignore it.')],
+      ['safe-download', 'Is save-pilot-implemented safe to download?',
+        para('Only download save-pilot-implemented from savegarage.dev or its official GitHub releases. Those are the only official downloads. If you got save-pilot-implemented from anywhere else, delete it and get it again from one of these.',
+          'The Windows build is not code signed, so Windows Defender or SmartScreen may warn you the first time you open it. This is expected for a small open source tool, and it does not mean the file is harmful. save-pilot-implemented is open source, so you can read all of the code on GitHub.',
+          'save-pilot-implemented will never ask you to paste or run a command to make it work or to clear a security warning. If a comment, a video or a message tells you to do that, it is a scam. Do not do it.',
+          'A scam going round posts fake PowerShell fixes and asks people to copy them in. No real fix for save-pilot-implemented works that way, so if you see one, ignore it.')],
       // 1.70.0 (keoma0851 on Discord: the uninstaller said "Error launching installer"; NSIS says so when its copy in the
       // temp folder can't start). desktop/windows/installer/SaveGarage.nsi: where the program and the data are
-      ['uninstall', 'How do I uninstall Save Garage?',
-        para('On Windows, open Settings, then Apps, then Installed apps. Find Save Garage there and choose Uninstall. On a Mac, quit Save Garage and move it from Applications to the Bin.',
-          'If Windows says “Error launching installer”, restart the computer and try again from Settings. If that doesn’t help, close Save Garage and delete the program yourself: type %LOCALAPPDATA%\\Programs into the address bar of File Explorer and delete the Save Garage folder there, or the folder you picked when you installed it.',
-          'Your downloaded saves and backups are in another folder and stay, unless you tick “Also delete my Save Garage data”. Keep them as long as a save is missing on your PS5.',
+      ['uninstall', 'How do I uninstall save-pilot-implemented?',
+        para('On Windows, open Settings, then Apps, then Installed apps. Find save-pilot-implemented there and choose Uninstall. On a Mac, quit save-pilot-implemented and move it from Applications to the Bin.',
+          'If Windows says “Error launching installer”, restart the computer and try again from Settings. If that doesn’t help, close save-pilot-implemented and delete the program yourself: type %LOCALAPPDATA%\\Programs into the address bar of File Explorer and delete the save-pilot-implemented folder there, or the folder you picked when you installed it.',
+          'Your downloaded saves and backups are in another folder and stay, unless you tick “Also delete my save-pilot-implemented data”. Keep them as long as a save is missing on your PS5.',
           'Uninstalling doesn’t undo edits in the game, because they are in the save itself. To undo them, send your original save back first.')]]],
     ['updates', 'Updates', 'refresh', 0, [
-      ['update', 'How do I update Save Garage?',
-        para('With Update automatically on, Save Garage checks for a new version when it starts and every 6 hours, and downloads it in the background. When one is out, it shows what’s new, and Update and restart installs it straight away. Later asks again the next time you start Save Garage, and Skip this version waits for the one after.',
+      ['update', 'How do I update save-pilot-implemented?',
+        para('With Update automatically on, save-pilot-implemented checks for a new version when it starts and every 6 hours, and downloads it in the background. When one is out, it shows what’s new, and Update and restart installs it straight away. Later asks again the next time you start save-pilot-implemented, and Skip this version waits for the one after.',
           'With Update automatically off, it checks only when you click Check for updates, and downloads a new version only when you click Update and restart. Every update is signed by the maintainer and checked before it installs. Updates never touch your saves, your backups or your sign-in.',
           'The version button at the top of the page shows the version you have and checks for updates.')
         + `<div class="row"><button class="btn small" type="button" data-act="update-check">${ic('refresh')}Check for updates</button></div>`],
       ['update-failed', 'The bottom of the page says “Update failed”',
-        para('Nothing changed, and Save Garage stays on the version you have. A download that didn’t finish or failed a check is tried again at the next check, or when you click Check for updates. The file update/update.log in the data folder says what happened.')],
+        para('Nothing changed, and save-pilot-implemented stays on the version you have. A download that didn’t finish or failed a check is tried again at the next check, or when you click Check for updates. The file update/update.log in the data folder says what happened.')],
       ['github', quote('Couldn’t reach GitHub to check for updates.'),
-        para('Save Garage keeps working on the version you have. It checks again when it starts and every 6 hours, or when you click Check for updates.')]]],
+        para('save-pilot-implemented keeps working on the version you have. It checks again when it starts and every 6 hours, or when you click Check for updates.')]]],
     // 1.37.0: tips, through the Support dialog (its links open the website; Help itself links out only to the guide)
     ['privacy', 'Privacy', 'lock', 0, [
       ['models3d', '3D: where do the models come from?',
-        () => para('The 3D views (View in 3D, the Outfit editor and Saved outfits, the Garage’s 3D editor) use Save Garage’s own 3D models, exported from the game’s files and hosted at savegarage.dev/assets3d/. The page asks savegarage.dev for a model when you open one, with nothing about you or your save, and your browser may keep it in its cache. Nothing is asked of any other site.')
-          + para('The models are for official Save Garage releases: before the first one, Save Garage asks savegarage.dev for a pass that shows it is one. The pass lasts a day or two, is the same for every copy of Save Garage, and carries nothing about you, this computer or your save.')
+        () => para('The 3D views (View in 3D, the Outfit editor and Saved outfits, the Garage’s 3D editor) use save-pilot-implemented’s own 3D models, exported from the game’s files and hosted at savegarage.dev/assets3d/. The page asks savegarage.dev for a model when you open one, with nothing about you or your save, and your browser may keep it in its cache. Nothing is asked of any other site.')
+          + para('The models are for official save-pilot-implemented releases: before the first one, save-pilot-implemented asks savegarage.dev for a pass that shows it is one. The pass lasts a day or two, is the same for every copy of save-pilot-implemented, and carries nothing about you, this computer or your save.')
           + para('An item without a model is marked “No 3D model yet”. Without the models (no internet, or a browser without WebGL) an outfit shows as a list.')
           + (S.models3d?.error ? `<p class="note m3d-fail">${m3dFailNote('m3d-fail-line')}</p>` : '')]]],
-    ['support', 'Supporting Save Garage', 'heart', 0, [
-      ['tips', 'How can I support Save Garage?',
-        para('Save Garage is made and run by HGM, with the contributors who open pull requests. It is a lot of work for a very small team, and donations are what keep it going and free.',
+    ['support', 'Supporting save-pilot-implemented', 'heart', 0, [
+      ['tips', 'How can I support save-pilot-implemented?',
+        para('save-pilot-implemented is made and run by HGM, with the contributors who open pull requests. It is a lot of work for a very small team, and donations are what keep it going and free.',
           'To leave a tip, click Support at the top of the page or the button below. Each choice opens savegarage.dev in your browser.',
           'You can also get VIP on the Save Garage Discord, £15 paid once, with Get VIP below. While the offer lasts, it comes with 1 month of GarlicSaves Priority.',
           'Or get a custom role on the Save Garage Discord, £10 paid once, with Get a custom role below: your own name and colour, cosmetic only with no extra permissions. It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.')
         + `<div class="row"><button class="btn small" type="button" data-act="support" aria-haspopup="dialog">${ic('heart')}Support Save Garage</button>`
         + `<a class="btn small" href="https://savegarage.dev/vip" target="_blank" rel="noopener noreferrer" data-act="vip">${ic('gem')}Get VIP</a>`
         + `<a class="btn small" href="https://savegarage.dev/custom-roles" target="_blank" rel="noopener noreferrer" data-act="roles">${ic('palette')}Get a custom role</a></div>`
-        + para('Tipping is up to you, and every feature stays free. Reporting a problem or telling a friend about Save Garage helps too.')]]]];
+        + para('Tipping is up to you, and every feature stays free. Reporting a problem or telling a friend about save-pilot-implemented helps too.')]]]];
 
   // Usage view (owner tool, not linked anywhere): open #usage in the address bar. Shows how the decryption service is
   // answering and, when a personal worker is set, how often it has stepped in. Reads state only; no controls.
@@ -33160,7 +33414,7 @@
       <div class="help">
         <nav class="help-toc" aria-label="Help"><ol>${toc}</ol></nav>
         <div class="help-groups">${groups}
-          <p class="note help-more">More answers are on the Save Garage website: <a href="https://savegarage.dev/guide#troubleshooting" target="_blank" rel="noopener noreferrer" data-no-i18n>savegarage.dev</a></p>
+          <p class="note help-more">More answers are on the save-pilot-implemented website: <a href="https://savegarage.dev/guide#troubleshooting" target="_blank" rel="noopener noreferrer" data-no-i18n>savegarage.dev</a></p>
           <div class="row"><button class="btn primary" data-act="go" data-view="back">Continue${ic('arrow-right', 1)}</button></div>
         </div>
       </div>`;
@@ -33259,7 +33513,7 @@
     ['Open a save someone sent you', ['Download'], 'friend friends modded mod someone sent another save other persons save someone elses someones discord website shared downloaded import file save file sarc sarc0000 memory.dat load got received put where add', {view: 'download', open: 'localPick', find: 'Open a save on this computer'}],
     ['Sign in', ['Sign in'], 'garlicsaves login account code sign out', {view: 'signin'}],
     ['Pair', ['Pair'], 'pairing save garage pairing data transfer ps5', {view: 'pair'}],
-    ['Allow Save Garage through Windows Firewall', ['Pair'], 'firewall windows ports 1004 1005 1006 ce-112025-1 private network blocked python avast', {view: 'pair', find: 'Windows Firewall'}],
+    ['Allow save-pilot-implemented through Windows Firewall', ['Pair'], 'firewall windows ports 1004 1005 1006 ce-112025-1 private network blocked python avast', {view: 'pair', find: 'Windows Firewall'}],
     ['Download save', ['Download'], 'download get save from ps5 power button', {view: 'download'}],
     ['Use an earlier download again if the saves on the PS5 look unchanged', ['Download', 'Advanced options'], 'reuse earlier download skip copying', {view: 'download', open: 'dlAdvanced'}],
     // 1.70.0 (jsiccy on Discord: "how do I change the name of a save")
@@ -33462,7 +33716,7 @@
     ['A car has a tracker or a red tag', 'Unlock tracker removal, or take a car’s tag off.', {tab: 'garage', ga: 'mine', find: 'Tracker removal'}],
     ['The PS Plus cloud copy won’t download (CE-100028-1)', 'Check my saves for cloud problems finds and re-packs those saves.', {view: 'send', find: 'Check my saves for cloud problems'}],
     ['Sending back fails or stops', 'What the PS5’s messages mean, and what to change.', {help: ['send', 'nw']}],
-    ['The PS5 doesn’t list Save Garage Pairing', 'Firewall, network and the Windows sharing setting.', {help: ['connect', 'not-listed']}]];
+    ['The PS5 doesn’t list save-pilot-implemented Pairing', 'Firewall, network and the Windows sharing setting.', {help: ['connect', 'not-listed']}]];
   const fold = t => String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, '');
   const stripTags = h => String(h).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
   // every entry, with the Help answers added (their questions, under Help and their group)
@@ -33473,7 +33727,7 @@
     for (const [t, line, go, k = ''] of FIXES) list.push({t, w: [W_EDIT, 'Fix a problem'], k: fold(`${line} ${k}`), go, line});
     return list;
   }
-  const FIND_START = ['Open a save on this computer', 'Which save should I edit?', 'Bank account', 'Unlock all clothing for both', 'Add a car', 'Import a shared car', 'Import a shared outfit', 'My outfits', 'Play as another character', 'Body sliders', 'Allow Save Garage through Windows Firewall', 'What does Experimental mean?', 'My edits don’t show in the game'];
+  const FIND_START = ['Open a save on this computer', 'Which save should I edit?', 'Bank account', 'Unlock all clothing for both', 'Add a car', 'Import a shared car', 'Import a shared outfit', 'My outfits', 'Play as another character', 'Body sliders', 'Allow save-pilot-implemented through Windows Firewall', 'What does Experimental mean?', 'My edits don’t show in the game'];
   // 1.61.x (qolfind-161: about 25 players asked where a code goes, "where do I put the outfit code", "0x88... shirt"): a
   // pasted car code, outfit code or 8 digit hex hash gives the places it goes as the first results, the code carried into
   // that place's box (go.paste, findPaste). Nothing is read or written until the player does it there.
@@ -33544,7 +33798,7 @@
       findDlg.innerHTML = `<section class="find-box" aria-labelledby="find-h"><div class="find-head"><h2 class="vh" id="find-h">Find a feature</h2>
           <label class="find-field">${ic('search')}<span class="vh">Find a feature</span><input type="search" id="find-q" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="find-list" placeholder="Find a feature: money, underglow, VIctory, firewall…" autocomplete="off" spellcheck="false"></label>
           <button type="button" class="btn small quiet find-x" data-find-close>Close</button></div>
-        <p class="find-hint" id="find-hint"><span>Every option of Save Garage is here, even the ones under a fold or in another step.</span> <span>Paste a car code, an outfit code or an item hash to see where it goes.</span></p>
+        <p class="find-hint" id="find-hint"><span>Every option of save-pilot-implemented is here, even the ones under a fold or in another step.</span> <span>Paste a car code, an outfit code or an item hash to see where it goes.</span></p>
         <ul class="find-list" id="find-list" role="listbox" aria-label="Results" aria-describedby="find-hint"></ul>
         <p class="vh" role="status" id="find-live"></p></section>`;
       document.body.append(findDlg);
@@ -34031,9 +34285,9 @@
   function updHead(u, mode) {
     const icon = {current: 'check-circle', check_failed: 'danger', failed: 'danger'}[mode] || 'refresh';
     const isNew = !['current', 'checking', 'check_failed'].includes(mode);
-    const title = mode === 'current' ? 'Save Garage is up to date' : mode === 'checking' ? 'Checking for updates…'
-      : mode === 'check_failed' ? 'Couldn’t check for updates' : mode === 'restarting' ? `Installing Save Garage ${u.latest || ''}`.trim()
-      : `Save Garage ${u.latest} is out`;
+    const title = mode === 'current' ? 'save-pilot-implemented is up to date' : mode === 'checking' ? 'Checking for updates…'
+      : mode === 'check_failed' ? 'Couldn’t check for updates' : mode === 'restarting' ? `Installing save-pilot-implemented ${u.latest || ''}`.trim()
+      : `save-pilot-implemented ${u.latest} is out`;
     const sub = mode === 'current' ? `You have version ${u.current}. ${updChecked(u)}`.trim() : `You have version ${u.current}.`;
     return `<div class="upd-head${isNew ? ' is-new' : ''}${mode === 'current' ? ' is-ok' : ''}"><span class="porthole" aria-hidden="true">${ic(icon)}</span>
         <div class="upd-title"><h2 id="upd-title" tabindex="-1">${esc(title)}</h2><p class="upd-sub" id="upd-sub">${esc(sub)}</p></div></div>`;
@@ -34060,19 +34314,19 @@
     let status = '', actions = '';
     if (S.updErr) status = `<div class="callout danger" role="alert">${esc(ERR[S.updErr] || ERR.internal)}</div>`;
     if (mode === 'restarting') {
-      status = `<div class="upd-progress"><p class="upd-step">Restarting Save Garage. This page comes back by itself.</p><div class="bar"><span></span></div></div>`;
+      status = `<div class="upd-progress"><p class="upd-step">Restarting save-pilot-implemented. This page comes back by itself.</p><div class="bar"><span></span></div></div>`;
     } else if (mode === 'downloading') {
       const verify = u.phase === 'verify';
       status = `<div class="upd-progress"><p class="upd-step">${verify ? 'Checking the download against the signed checksums…' : 'Downloading…'}${!verify && pct != null ? `<span class="pct" data-no-i18n>${pct}%</span>` : ''}</p>
           <div class="bar${!verify && pct != null ? ' fixed' : ''}"${!verify && pct != null ? ` role="progressbar" aria-label="Download" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"` : ''}><span${!verify && pct != null ? ` style="width:${Math.max(3, pct)}%"` : ''}></span></div>
-          ${want ? `<p class="note">${busy ? 'Save Garage restarts once it is ready and the current task has finished.' : 'Save Garage restarts by itself once it is ready.'}</p>` : ''}</div>`;
+          ${want ? `<p class="note">${busy ? 'save-pilot-implemented restarts once it is ready and the current task has finished.' : 'save-pilot-implemented restarts by itself once it is ready.'}</p>` : ''}</div>`;
       actions = (want ? '' : go('Update and restart')) + later + skip;
     } else if (mode === 'ready') {
-      status = `<p class="upd-ok">${ic('check-circle')}<span>Downloaded and checked. It installs when Save Garage starts again.</span></p>`
-        + (busy ? `<p class="note">${want ? 'Save Garage restarts once the current task has finished.' : 'Wait for the current task to finish to restart.'}</p>` : '');
+      status = `<p class="upd-ok">${ic('check-circle')}<span>Downloaded and checked. It installs when save-pilot-implemented starts again.</span></p>`
+        + (busy ? `<p class="note">${want ? 'save-pilot-implemented restarts once the current task has finished.' : 'Wait for the current task to finish to restart.'}</p>` : '');
       actions = go('Update and restart') + later + skip;
     } else if (mode === 'failed') {
-      status ||= `<div class="callout danger" role="alert">The update didn’t install: ${esc(UPD_WHY[u.error] || UPD_WHY.internal)}. Save Garage stays on ${esc(u.current)}.</div>`;
+      status ||= `<div class="callout danger" role="alert">The update didn’t install: ${esc(UPD_WHY[u.error] || UPD_WHY.internal)}. save-pilot-implemented stays on ${esc(u.current)}.</div>`;
       actions = go('Try again') + later + skip;
     } else if (mode === 'available') {
       actions = go('Update and restart') + later + skip;
@@ -34085,7 +34339,7 @@
       status = `<div class="upd-progress"><div class="bar"><span></span></div></div>`;
       actions = close;
     } else if (mode === 'check_failed') {
-      status = `<p class="upd-why">Save Garage couldn’t reach GitHub. It keeps working on the version you have.</p>`;
+      status = `<p class="upd-why">save-pilot-implemented couldn’t reach GitHub. It keeps working on the version you have.</p>`;
       actions = `<button class="btn primary" type="button" data-act="update-check">Try again</button>` + close;
     } else {
       actions = `<button class="btn" type="button" data-act="update-check">${ic('refresh')}Check again</button>` + close;
@@ -34113,9 +34367,9 @@
       el.innerHTML = html; el.dataset.html = html; el.hidden = !html; redrawn = true;
     }
     // for screen readers: each new step once (the progress itself is not read out every second)
-    const say = {checking: 'Checking for updates…', current: 'Save Garage is up to date', check_failed: 'Couldn’t check for updates',
+    const say = {checking: 'Checking for updates…', current: 'save-pilot-implemented is up to date', check_failed: 'Couldn’t check for updates',
       downloading: u.phase === 'verify' ? 'Checking the download against the signed checksums…' : 'Downloading…',
-      ready: 'Downloaded and checked. It installs when Save Garage starts again.', restarting: 'Restarting Save Garage. This page comes back by itself.'}[mode] || '';
+      ready: 'Downloaded and checked. It installs when save-pilot-implemented starts again.', restarting: 'Restarting save-pilot-implemented. This page comes back by itself.'}[mode] || '';
     const sr = d.querySelector('.upd-say');
     if (sr.dataset.said !== say) { sr.dataset.said = say; sr.textContent = say; }
     d.dataset.mode = mode;
@@ -34183,7 +34437,7 @@
     const u = S.state?.update;
     if (!u) return;
     const unsaved = (S.state?.slots || []).some(x => editCount(draftOf(x.file), x.file) && dirty(x));
-    if (unsaved && !S.updAsked && !confirm(T('Restart Save Garage now? Edits you haven’t saved here are lost.'))) return;
+    if (unsaved && !S.updAsked && !confirm(T('Restart save-pilot-implemented now? Edits you haven’t saved here are lost.'))) return;
     S.updAsked = true; S.updErr = null; S.updWant = u.latest;
     if (u.action === 'restart' && u.canRestart && !running()) { updRestart(); return; }
     if (u.action === 'restart') { updRender(); return; }   // after the task: onState restarts it
@@ -34237,14 +34491,14 @@
         <span><button class="btn small" data-act="upload-ipv4">${ic('send')}Switch it on and send again</button></span></li>`;
   }
   // 1.57.0: a Mac's firewall can let the PS5's first connection in and still be the reason no data connection comes
-  const MAC_FIREWALL = 'On a Mac, open System Settings, then Network, then Firewall, then Options, and allow incoming connections for Save Garage (for the browser version, for Python). Also allow Local Network for it in Privacy & Security.';
+  const MAC_FIREWALL = 'On a Mac, open System Settings, then Network, then Firewall, then Options, and allow incoming connections for save-pilot-implemented (for the browser version, for Python). Also allow Local Network for it in Privacy & Security.';
   function uploadNetworkHelp(hint) {
     const on = !!S.ipv4;
     if (hint?.code === 'ipv4_fallback') {
       // the automatic IPv4 fallback: no data connection came after the IPv6 answer, so the send switched to IPv4 itself
-      return `<div class="callout ipv6" role="status"><strong>The PS5 didn’t fetch the save over IPv6, so Save Garage switched to IPv4.</strong>
-        <div>The PS5 was told to fetch the save from this computer’s IPv6 address and didn’t connect within 20 seconds. Save Garage ended that try and now gives the PS5 its IPv4 address. It remembers this for this PS5.</div>
-        <div>If the PS5 shows an error, choose OK, then search again on the PS5 and select Save Garage. Keep this page open.</div>
+      return `<div class="callout ipv6" role="status"><strong>The PS5 didn’t fetch the save over IPv6, so save-pilot-implemented switched to IPv4.</strong>
+        <div>The PS5 was told to fetch the save from this computer’s IPv6 address and didn’t connect within 20 seconds. save-pilot-implemented ended that try and now gives the PS5 its IPv4 address. It remembers this for this PS5.</div>
+        <div>If the PS5 shows an error, choose OK, then search again on the PS5 and select save-pilot-implemented. Keep this page open.</div>
         <div class="row">${helpLink('send', 'nw', 'More help')}${guideLink('ipv6')}</div></div>`;
     }
     if (hint?.code === 'ipv6_no_global') {
@@ -34254,7 +34508,7 @@
       // it says nothing is lost and what is known to work, a network that gives this computer a global IPv6 address.
       return `<div class="callout ipv6" role="status"><strong>This PS5 wants the save over IPv6, and this computer has no main IPv6 address.</strong>
         <div>The PS5 connected over IPv4, then asked for the newer kind of answer, which sends the save over IPv6. On this network this computer has only a link-local IPv6 address, and the PS5 is not reaching it.</div>
-        <div>${hint.ipv4Tried ? 'Save Garage also gave it the older IPv4 answer. PS5s that ask for the newer answer usually turn that down (NW-102265-6).'
+        <div>${hint.ipv4Tried ? 'save-pilot-implemented also gave it the older IPv4 answer. PS5s that ask for the newer answer usually turn that down (NW-102265-6).'
           : 'Send over IPv4 rarely helps here: PS5s that ask for the newer answer usually turn the IPv4 answer down (NW-102265-6).'}</div>
         <div>Nothing is lost. Your edited save and the original stay on this computer, and you can send again from this page at any time.</div>
         ${ipv6Ways()}
@@ -34272,10 +34526,10 @@
     if (hint?.code === 'ipv6_data_unreached') {
       return `<div class="callout ipv6" role="status"><strong>The PS5 connected, but the IPv6 data connection has not reached TCP port 1005.</strong>
         <div>Use the same home network on both devices. Check for guest Wi-Fi or client isolation.</div>
-        ${hint.platform === 'win32' ? '<div>On Windows, set your home network to Private, and choose Allow Save Garage through Windows Firewall on the Pair step.</div>' : ''}
+        ${hint.platform === 'win32' ? '<div>On Windows, set your home network to Private, and choose Allow save-pilot-implemented through Windows Firewall on the Pair step.</div>' : ''}
         ${hint.platform === 'darwin' ? `<div>${esc(MAC_FIREWALL)}</div>` : ''}
         <ol class="how">${ipv4Step(on)}</ol>
-        <div>Keep this page open. Search again on the PS5 and select Save Garage.</div>
+        <div>Keep this page open. Search again on the PS5 and select save-pilot-implemented.</div>
         <div class="row">${helpLink('send', 'nw', 'More help')}${guideLink('ipv6')}</div></div>`;
     }
     if (hint?.code !== 'local_ipv6') return '';
@@ -34285,7 +34539,7 @@
       <ol class="how"><li><strong>${hint.adapter ? 'Turn on IPv6 for this network adapter:' : 'Turn IPv6 on for the network adapter this computer uses.'}</strong>
         ${hint.adapter ? `<span class="path"><span>Network adapter</span>: <b data-no-i18n>${esc(hint.adapter)}</b></span>` : ''}
         <span class="path">${esc(steps)}</span></li>${ipv4Step(on)}</ol>
-      <div>Keep this page open. Search again on the PS5 and select Save Garage.</div>
+      <div>Keep this page open. Search again on the PS5 and select save-pilot-implemented.</div>
       <div class="row">${helpLink('send', 'ipv6', 'More help')}${guideLink('ipv6')}</div></div></div>`;
   }
 
@@ -34320,10 +34574,10 @@
   const WAIT_HELP_AFTER = 45;
   function uploadWaitHelp(job) {
     if (job.kind !== 'upload' || job.stage !== 'waiting_console' || job.hint || (job.stageElapsed ?? 0) < WAIT_HELP_AFTER) return '';
-    const lead = job.ps5 === 'search' ? 'The PS5 found Save Garage but hasn’t connected to it.'
+    const lead = job.ps5 === 'search' ? 'The PS5 found save-pilot-implemented but hasn’t connected to it.'
       : job.ps5 ? 'The PS5 connected, then stopped before the save.' : 'No PS5 has connected yet.';
     const mac = IS_MAC ? `<li><strong>A firewall on this computer.</strong><span class="path">${esc(MAC_FIREWALL)}</span></li>`
-      : `<li><strong>A firewall on this computer.</strong><span class="path">Allow Save Garage through the firewall or antivirus on this computer for private networks.</span></li>`;
+      : `<li><strong>A firewall on this computer.</strong><span class="path">Allow save-pilot-implemented through the firewall or antivirus on this computer for private networks.</span></li>`;
     // pairhints-161: a PS5 that asks for IPv6, on a computer with no main IPv6 address there (v6Need): the router's IPv6
     // first, then Send over IPv4; with IPv4 on already, what to change instead
     const v6 = v6Need(logText(job), pbCtx('upload'));
@@ -34338,7 +34592,7 @@
         <li><strong>The PS5 isn’t on the same network as this computer.</strong><span class="path">${esc(PB_NETWORK)} No VPN on this computer.</span></li>
         ${mac}
         ${ipv6}</ol>
-      <div>On the PS5: ${esc(PS5_TRANSFER)}. Pick Save Garage when it appears.</div>
+      <div>On the PS5: ${esc(PS5_TRANSFER)}. Pick save-pilot-implemented when it appears.</div>
       <div class="row">${helpLink('send', 'nw', 'More help')}</div></div>`;
   }
 
@@ -34364,7 +34618,7 @@
         : 'The PS5 stopped before any file arrived. If it says there is no data to transfer (CE-120064-3), a GTA VI save is still on the PS5.';
     const steps = [...(hint === 'upload_overwrite_rejected' ? ['Turn off “Try replacing without deleting the save on the PS5” on the Send back step.'] : []),
       ['Delete the GTA VI save on the PS5.', AFTER_DELETE], ['Turn off auto-sync for GTA VI, so PS Plus doesn’t put the save back.'],
-      ['Start Data Transfer on the PS5 again and pick Save Garage.', `${PS5_TRANSFER}, then pick “Save Garage” and choose Start Transfer.`]];
+      ['Start Data Transfer on the PS5 again and pick save-pilot-implemented.', `${PS5_TRANSFER}, then pick “save-pilot-implemented” and choose Start Transfer.`]];
     return `<div class="callout danger no-files" role="alert"><strong class="no-files-title">The PS5 didn’t take the save</strong>
       <div>${esc(lead)}</div>
       ${again ? NO_FILES_AGAIN : ''}
@@ -34384,11 +34638,11 @@
     const region = why.why === 'region', name = n => `<strong data-no-i18n>${esc(n)}</strong>`;
     const steps = region ? [
       ['Sign in to PlayStation Network on the PS5.', 'Do it as the PS5 user this save goes to.'],
-      ['Cancel this send and start a download once.', 'Save Garage reads the detail from the PS5 then. It’s fine if the download finds no GTA VI save.'],
+      ['Cancel this send and start a download once.', 'save-pilot-implemented reads the detail from the PS5 then. It’s fine if the download finds no GTA VI save.'],
       ['Open your save under Earlier downloads and send it back.', 'The detail goes with it this time.']] : [
       ['Switch to the user this save goes to on the PS5.', 'Or cancel this send and pick the other user under “Send to another account on this PS5” on the Send back step.'],
       ['Delete the GTA VI save of that user, if there still is one.', AFTER_DELETE],
-      ['Start Data Transfer on the PS5 again and pick Save Garage.', `${PS5_TRANSFER}, then pick “Save Garage” and choose Start Transfer.`]];
+      ['Start Data Transfer on the PS5 again and pick save-pilot-implemented.', `${PS5_TRANSFER}, then pick “save-pilot-implemented” and choose Start Transfer.`]];
     return `<div class="callout danger no-files" role="alert"><strong class="no-files-title">${region ? 'This PS5 wants a detail of your account first' : 'Data Transfer seems to run as another PS5 user'}</strong>
       <div>${esc(region ? 'PS5s sold only for Japan ask for a detail of your account before they take a save, and your downloads don’t have it. That is most likely why the PS5 stopped (CE-120064-3), not a save left on it.'
         : 'The PS5 stopped before any file (CE-120064-3). It can do that when Data Transfer is opened by another user than the one the save goes to.')}</div>
@@ -34409,8 +34663,8 @@
   // note goes, a backup or pool source says so, and none of it shows after the PS5 has connected and moved on.
   // GarlicSaves' late answer ("answered too late") is no answer here.
   const KEY_FROM = [[/^Key service: answered in ([\d.]+) s/, 'garlic'],
-    [/^Key service: Save Garage's backup key service answered in ([\d.]+) s/, 'backup'],
-    [/^Key service: a community console in the Save Garage pool answered in ([\d.]+) s/, 'pool'],
+    [/^Key service: save-pilot-implemented's backup key service answered in ([\d.]+) s/, 'backup'],
+    [/^Key service: a community console in the save-pilot-implemented pool answered in ([\d.]+) s/, 'pool'],
     [/^Key service: your PS5 answered in ([\d.]+) s/, 'own']];
   function sendKeys(job) {
     const log = job?.log || [];
@@ -34428,19 +34682,19 @@
   const sendLimited = job => (job?.log || []).map(x => String(x?.m || '')).filter(m => m.startsWith('Key service:')).slice(-2).some(m => m.startsWith('Key service: rate limited by GarlicSaves'));
   // where the keys came from, said plainly: a note while the send waits for the PS5 (backup or pool only: GarlicSaves is
   // the usual source and the user's own PS5 has workerNote), and a line in Show details for every source
-  const KEY_SOURCE_NOTE = {backup: 'Keys came from Save Garage’s backup service, so GarlicSaves being busy doesn’t hold up this send.',
-    pool: 'Keys came from a community console in the Save Garage pool, so GarlicSaves being busy doesn’t hold up this send.'};
-  const KEY_SOURCE_LINE = {garlic: 'Transfer keys came from GarlicSaves in {0} s.', backup: 'Transfer keys came from Save Garage’s backup service in {0} s.',
-    pool: 'Transfer keys came from a community console in the Save Garage pool in {0} s.', own: 'Transfer keys came from your own PS5 in {0} s.'};
+  const KEY_SOURCE_NOTE = {backup: 'Keys came from save-pilot-implemented’s backup service, so GarlicSaves being busy doesn’t hold up this send.',
+    pool: 'Keys came from a community console in the save-pilot-implemented pool, so GarlicSaves being busy doesn’t hold up this send.'};
+  const KEY_SOURCE_LINE = {garlic: 'Transfer keys came from GarlicSaves in {0} s.', backup: 'Transfer keys came from save-pilot-implemented’s backup service in {0} s.',
+    pool: 'Transfer keys came from a community console in the save-pilot-implemented pool in {0} s.', own: 'Transfer keys came from your own PS5 in {0} s.'};
   function sendKeyNotes(job, refusal) {
-    const sources = job.keyNote === 'sources' ? '<div class="callout">GarlicSaves’ transfer keys are slow right now, so Save Garage asks its other key sources first.</div>' : '';
+    const sources = job.keyNote === 'sources' ? '<div class="callout">GarlicSaves’ transfer keys are slow right now, so save-pilot-implemented asks its other key sources first.</div>' : '';
     if (job.kind !== 'upload') return sources;            // a download's, as before
     if (refusal || !KEY_WAIT_STAGES.includes(job.stage)) return '';
     const k = sendKeys(job);
     if (k?.by) return KEY_SOURCE_NOTE[k.by] ? `<p class="note key-from" role="status">${ic('check-circle')}<span>${esc(KEY_SOURCE_NOTE[k.by])}</span></p>` : '';
     return `${sources}
-      ${job.keyBusy && sendLimited(job) ? `<div class="callout key-slow"><div>${esc(RATE_LIMITED)}</div><div>${esc(RATE_LIMITED_AGAIN)}</div>${gsReset()}</div>` : job.keyBusy ? `<div class="callout key-slow"><div>GarlicSaves’ key service is slow or busy right now, so the PS5 may give up and show NW-102254-4. Nothing is wrong with your PS5 or Save Garage.</div>
-        <div>Keep this page open, wait a few minutes, then pick Save Garage on the PS5 again. Show details lists each try.</div></div>` : ''}`;
+      ${job.keyBusy && sendLimited(job) ? `<div class="callout key-slow"><div>${esc(RATE_LIMITED)}</div><div>${esc(RATE_LIMITED_AGAIN)}</div>${gsReset()}</div>` : job.keyBusy ? `<div class="callout key-slow"><div>GarlicSaves’ key service is slow or busy right now, so the PS5 may give up and show NW-102254-4. Nothing is wrong with your PS5 or save-pilot-implemented.</div>
+        <div>Keep this page open, wait a few minutes, then pick save-pilot-implemented on the PS5 again. Show details lists each try.</div></div>` : ''}`;
   }
   function keySourceLine(job) {
     const k = job.kind === 'upload' ? sendKeys(job) : null;
@@ -34549,7 +34803,7 @@
   // hidden and the job needs them (ALERT_STAGES) or ends. The words are the job box's own (STAGE).
   const ALERT_STAGES = ['need_power', 'choose_account', 'waiting_console', 'pair_waiting_console', 'pair_key_retry'];
   const ALERT_SHORT = {key_rate_wait: 'Waiting for GarlicSaves’ limit', key_gate: 'Waiting for GarlicSaves', console_connected: 'PS5 connected'};
-  const ALERT_TITLE = 'Save Garage';                          // index.html's <title>, as i18n.js sets it
+  const ALERT_TITLE = 'save-pilot-implemented';                          // index.html's <title>, as i18n.js sets it
   const JA = {last: null, seenEnd: '', on: null, watching: false};
   const canAlert = () => typeof Notification !== 'undefined' && window.isSecureContext !== false;
   const alertsOn = () => {
@@ -34706,7 +34960,7 @@
   // a send-back's steps still to come, in words that say they haven't happened (1.56.0: rapidcarcano87 pasted the list
   // of steps of a send-back waiting at "Waiting for Data Transfer", and he and the support bot read its last step, "Your
   // save is back on the PS5", as done)
-  const STAGE_NEXT = {console_connected: 'Next: the PS5 connects', transferring: 'Next: Save Garage sends your save',
+  const STAGE_NEXT = {console_connected: 'Next: the PS5 connects', transferring: 'Next: save-pilot-implemented sends your save',
     uploaded: 'Last: the PS5 confirms it took every file'};
   // pipeline (GitHub #588): a job's steps drawn as a CI pipeline (GitLab style): each step a status icon (passed, running, pending
   // while it waits in a queue, failed, not started yet) joined by a line, the current one with its time so far.
@@ -34732,13 +34986,13 @@
   // Save Garage console (pool or backup) and the rest. role="img" + aria-label names the active one without the
   // screen reader reading every node. A redraw (every second, for the elapsed time) does not re-animate: only a real
   // switch moves the marker, then it settles.
-  const PL_SVC_NAME = ['GarlicSaves', 'Velocity', 'Save Garage'];   // the rail's three nodes, in failover order
-  const PL_SVC_SEG = {garlic: 0, velocity: 1, pool: 2, backup: 2};  // where each service sits on the rail (pool and backup share Save Garage)
+  const PL_SVC_NAME = ['GarlicSaves', 'Velocity', 'save-pilot-implemented'];   // the rail's three nodes, in failover order
+  const PL_SVC_SEG = {garlic: 0, velocity: 1, pool: 2, backup: 2};  // where each service sits on the rail (pool and backup share save-pilot-implemented)
   const PL_SVC_AT = {};             // the rail's last position per job+save, so a switch animates and a plain redraw does not
   const PL_SVC_MS = 520;            // the hand-off window, a touch over the CSS slide: one switch animates, then it settles
   const plSvcPos = i => `${((i + 0.5) / PL_SVC_NAME.length * 100).toFixed(2)}%`;   // a node's centre along the rail
   function cryptoRail(key, at) {
-    if (at === 'worker') {          // the user's own PS5: its own calm chip, not the GarlicSaves -> Save Garage ladder
+    if (at === 'worker') {          // the user's own PS5: its own calm chip, not the GarlicSaves -> save-pilot-implemented ladder
       delete PL_SVC_AT[key];
       return `<p class="pl-svc pl-svc-own" role="img" aria-label="${esc(T('Handling the save: {0}').replace('{0}', T('Your PS5')))}">
         <span class="pl-svc-dot" aria-hidden="true"></span><span class="pl-svc-own-n">${esc(T('Your PS5'))}</span></p>`;
@@ -34786,14 +35040,14 @@
   // turn is held, and "Don't wait" only when something else can do the job (canSkip). Cancel is the job's own.
   // Why the line is holding people (state.job.line.why, from the line service), in the player's words
   const SGLINE_WHY = {
-    down: 'GarlicSaves isn’t answering right now. You keep your place, and Save Garage starts you as soon as it’s back.',
-    busy: 'GarlicSaves is very busy: none of its consoles is free right now. Save Garage players take turns instead of all asking at once, so it doesn’t get swamped and everyone gets through sooner.',
-    slow: 'GarlicSaves’ queue is long right now. Save Garage players take turns, so it doesn’t get any longer and everyone gets through sooner.',
-    share: 'GarlicSaves is busy, and Save Garage keeps only so many jobs in its queue at once, so its other users get through too. You go as soon as a place frees up.',
-    hold: 'GarlicSaves asked everyone to wait a moment. Save Garage starts you as soon as it says go.',
-    turns: 'The line keeps Save Garage players from all asking GarlicSaves at once, so it doesn’t get swamped and everyone gets through sooner.',
-    keys: 'GarlicSaves’ transfer keys are slow right now. Save Garage starts your turn once they answer quickly again, so the PS5 doesn’t give up.',
-    line_down: 'Save Garage’s line isn’t answering, so you’ll go straight to GarlicSaves in a moment.'};
+    down: 'GarlicSaves isn’t answering right now. You keep your place, and save-pilot-implemented starts you as soon as it’s back.',
+    busy: 'GarlicSaves is very busy: none of its consoles is free right now. save-pilot-implemented players take turns instead of all asking at once, so it doesn’t get swamped and everyone gets through sooner.',
+    slow: 'GarlicSaves’ queue is long right now. save-pilot-implemented players take turns, so it doesn’t get any longer and everyone gets through sooner.',
+    share: 'GarlicSaves is busy, and save-pilot-implemented keeps only so many jobs in its queue at once, so its other users get through too. You go as soon as a place frees up.',
+    hold: 'GarlicSaves asked everyone to wait a moment. save-pilot-implemented starts you as soon as it says go.',
+    turns: 'The line keeps save-pilot-implemented players from all asking GarlicSaves at once, so it doesn’t get swamped and everyone gets through sooner.',
+    keys: 'GarlicSaves’ transfer keys are slow right now. save-pilot-implemented starts your turn once they answer quickly again, so the PS5 doesn’t give up.',
+    line_down: 'save-pilot-implemented’s line isn’t answering, so you’ll go straight to GarlicSaves in a moment.'};
   // 02-research 4.4: a padded range in steps, never seconds; the line pads it and the app only lets it rise slowly
   const ETA_STEPS = [2, 5, 10, 15, 20, 30, 45, 60];
   const etaStep = sec => ETA_STEPS.find(m => m >= Math.ceil(sec / 60)) ?? Infinity;
@@ -34811,8 +35065,8 @@
     if (l.state === 'admitted') {
       if (l.lane !== 'transfer') return '';
       const mins = Math.max(1, Math.ceil((l.startIn || 0) / 60));
-      return `<div class="callout line-turn" role="status"><strong>${send ? 'It’s your turn. Start Data Transfer on your PS5 now.' : 'It’s your turn. Save Garage is connecting to your PS5.'}</strong>
-        ${send ? `<div>Save Garage holds your turn for ${mins} more minutes. If you miss it, you go back one place, not to the end.</div>` : ''}</div>`;
+      return `<div class="callout line-turn" role="status"><strong>${send ? 'It’s your turn. Start Data Transfer on your PS5 now.' : 'It’s your turn. save-pilot-implemented is connecting to your PS5.'}</strong>
+        ${send ? `<div>save-pilot-implemented holds your turn for ${mins} more minutes. If you miss it, you go back one place, not to the end.</div>` : ''}</div>`;
     }
     // an honest ETA: none while GarlicSaves is down, "working out" until the line has measured a few turns
     const where = l.position != null ? `You’re number ${l.position} in line` : '';
@@ -34820,44 +35074,44 @@
       : l.etaRough ? 'Working out how long' : etaText(l.etaLow, l.eta);
     // say it up front when the wait looks longer than the player lets Save Garage wait (02-research 4.5)
     const past = l.eta != null && !l.etaRough && l.limit && l.eta > l.limit * 60
-      ? `<div>That is longer than Save Garage is set to wait (${l.limit} minutes). You can let it wait longer on the Sign in step, under Advanced options, or come back later.</div>` : '';
+      ? `<div>That is longer than save-pilot-implemented is set to wait (${l.limit} minutes). You can let it wait longer on the Sign in step, under Advanced options, or come back later.</div>` : '';
     const rose = l.etaRose ? '<div class="detail">The wait went up because GarlicSaves slowed down.</div>' : '';
-    const keep = l.lane === 'transfer' ? `<div>${send ? 'Save Garage is keeping a turn for your send-back, so the transfer keys come in time.' : 'Save Garage is keeping a turn for your download, so the transfer keys come in time.'}</div>` : '';
+    const keep = l.lane === 'transfer' ? `<div>${send ? 'save-pilot-implemented is keeping a turn for your send-back, so the transfer keys come in time.' : 'save-pilot-implemented is keeping a turn for your download, so the transfer keys come in time.'}</div>` : '';
     const next = l.state === 'next' && l.lane === 'transfer'
-      ? `<div class="line-next" role="status"><strong>Get your PS5 ready, you’re next.</strong> ${send ? 'Turn it on and open Data Transfer, but don’t start it until Save Garage says so.' : 'Make sure it is on.'}</div>` : '';
+      ? `<div class="line-next" role="status"><strong>Get your PS5 ready, you’re next.</strong> ${send ? 'Turn it on and open Data Transfer, but don’t start it until save-pilot-implemented says so.' : 'Make sure it is on.'}</div>` : '';
     const why = SGLINE_WHY[l.why] || (l.garlic === 'down' ? SGLINE_WHY.down : SGLINE_WHY.turns);
     const skip = l.canSkip ? `<div class="row"><button class="link" data-act="line-skip">${l.lane === 'transfer' ? 'Don’t wait, start now' : 'Use the backup service now'}</button></div>` : '';
-    return `<div class="callout queue-wait line-wait"><strong>Waiting in the Save Garage line</strong>
+    return `<div class="callout queue-wait line-wait"><strong>Waiting in the save-pilot-implemented line</strong>
       <div class="detail"><span class="m">Waited ${esc(ago(l.waited || 0))}</span>${where ? ` · <span>${esc(where)}</span>` : ''}${when ? ` · <span>${esc(when)}</span>` : ''}</div>
       ${next}${keep}<div>${esc(why)}</div>${gsLine()}${past}${rose}
       ${l.eta != null && !l.etaRough ? '<div class="detail">This updates as the line moves.</div>' : ''}
-      <div>${esc(SAFE_HERE)} You can leave this open and do something else. Your place is kept, even if you restart Save Garage within 5 minutes.</div>${awakeNote()}${skip}</div>`;
+      <div>${esc(SAFE_HERE)} You can leave this open and do something else. Your place is kept, even if you restart save-pilot-implemented within 5 minutes.</div>${awakeNote()}${skip}</div>`;
   };
 
   // 1.60.0 (sendkeys-160): a send-back waiting before its PS5 step until GarlicSaves can send the transfer keys right away
   // (state.job.keyGate: why, seconds, waited, limit). The PS5 only waits about PS5_KEY_MINUTES for them, and each of its
   // tries needs keys of its own, so the player isn't asked to start Data Transfer before then. Nothing is sent meanwhile.
   const KEY_GATE_WHY = {limited: 'You’ve reached GarlicSaves’ limit for now. It lifts by itself.',
-    paused: 'GarlicSaves was too slow for the last few key requests, so Save Garage holds off for a moment instead of adding to its queue.',
+    paused: 'GarlicSaves was too slow for the last few key requests, so save-pilot-implemented holds off for a moment instead of adding to its queue.',
     closed: 'GarlicSaves’ free queue is closed right now, so a key request would only wait in it.',
     busy: 'GarlicSaves is very busy right now, so a key request would only wait in its queue.',
     down: 'GarlicSaves has no workers online right now.',
-    unreachable: 'Save Garage can’t reach GarlicSaves right now.'};
+    unreachable: 'save-pilot-implemented can’t reach GarlicSaves right now.'};
   // 1.70.0 (Discord, 25 Dec, five VIP buyers in one night): at GarlicSaves' limit on an account without Priority, how the
   // month that comes with VIP reaches the account. Only for a player who has VIP already; it offers and links nothing
   const vipLinkHint = limited => !limited || gsPrio() || !S.state?.garlic?.stored ? '' : `<div class="detail vip-link-hint">
-      <strong>Do you have VIP on the Save Garage Discord?</strong>
+      <strong>Do you have VIP on the save-pilot-implemented Discord?</strong>
       <span>Your month of GarlicSaves Priority starts once your Discord is linked there. Sign in on garlicsaves.com with the account you use here, and click “Link with Discord”. Then press Check my account again on the Sign in step.</span></div>`;
   const keyGateBox = job => {
     const g = job.keyGate;
     if (job.stage !== 'key_gate' || !g) return '';
     return `<div class="callout queue-wait key-gate" data-key-gate><strong>Waiting for GarlicSaves before we start the PS5 step</strong>
       <div class="detail"><span class="m">Waited ${esc(ago(g.waited || 0))}</span></div>
-      <div>${esc(KEY_GATE_WHY[g.why] || KEY_GATE_WHY.busy)}</div>${g.seconds ? `<div>Save Garage asks GarlicSaves again in ${esc(ago(g.seconds))}.</div>` : ''}${gsLine(undefined, g.why === 'limited')}${vipLinkHint(g.why === 'limited')}
+      <div>${esc(KEY_GATE_WHY[g.why] || KEY_GATE_WHY.busy)}</div>${g.seconds ? `<div>save-pilot-implemented asks GarlicSaves again in ${esc(ago(g.seconds))}.</div>` : ''}${gsLine(undefined, g.why === 'limited')}${vipLinkHint(g.why === 'limited')}
       <div><strong>Don’t start Data Transfer on your PS5 yet.</strong></div>
-      <div>Your PS5 waits only about ${PS5_KEY_MINUTES} minutes for its transfer keys, so Save Garage starts the PS5 step once GarlicSaves can send them right away. It tells you when.</div>
+      <div>Your PS5 waits only about ${PS5_KEY_MINUTES} minutes for its transfer keys, so save-pilot-implemented starts the PS5 step once GarlicSaves can send them right away. It tells you when.</div>
       <div>Your saves are safe on this computer. Don’t delete anything more on your PS5 while you wait.</div>
-      <div class="detail">${g.limit == null ? 'Save Garage keeps waiting until you cancel.' : `Save Garage stops waiting after ${g.limit} minutes.`} You can change this on the Sign in step, under Advanced options.</div>${awakeNote()}</div>`;
+      <div class="detail">${g.limit == null ? 'save-pilot-implemented keeps waiting until you cancel.' : `save-pilot-implemented stops waiting after ${g.limit} minutes.`} You can change this on the Sign in step, under Advanced options.</div>${awakeNote()}</div>`;
   };
 
   // GitHub #253: a pairing, download or send-back waiting in GarlicSaves' queue for its transfer keys (state.job.queue):
@@ -34865,15 +35119,15 @@
   // and when Save Garage stops waiting (the queue-wait setting). Cancel is the job's own, under it.
   // 1.70.0 (k47. on Discord, 28 Dec: with the pool's switch on, his stuck transfer went through): a pairing or a download that
   // waits offers that switch right here (poolSkip). A send-back doesn't: its PS5 waits already, and the pool is no promise.
-  const queueWho = {limited: 'You’ve reached GarlicSaves’ limit for now, so Save Garage waits a moment before asking again.',
-    held: 'Save Garage is pausing its requests for a moment, so it doesn’t add to the queue.',
+  const queueWho = {limited: 'You’ve reached GarlicSaves’ limit for now, so save-pilot-implemented waits a moment before asking again.',
+    held: 'save-pilot-implemented is pausing its requests for a moment, so it doesn’t add to the queue.',
     running: 'A GarlicSaves console has your request now.',
-    retry: 'The PS5 stopped waiting, so Save Garage asks again by itself.'};
+    retry: 'The PS5 stopped waiting, so save-pilot-implemented asks again by itself.'};
   const queueBox = job => {
     const q = job.queue;
     if (!q) return '';
     const where = q.position != null ? `Number ${q.position} in the queue` : q.eta != null ? `About ${ago(q.eta)} to go` : '';
-    const again = job.stage === 'pair_key_retry' ? 'On the PS5, select Save Garage Pairing again. Save Garage keeps listening.'
+    const again = job.stage === 'pair_key_retry' ? 'On the PS5, select save-pilot-implemented Pairing again. save-pilot-implemented keeps listening.'
       : q.retryIn != null ? `Asking again in ${q.retryIn} s` : '';
     // (no live region: the time waited changes every second; the step's own name says what is going on)
     const who = job.stage === 'pair_key_retry' ? '' : queueWho[q.status] || '';
@@ -34883,9 +35137,9 @@
       <div>${q.status === 'limited' ? 'GarlicSaves sets this limit. Your PS5 and your network are fine, and your saves are safe on this computer.'
         : 'GarlicSaves is very busy right now. That is on its side: your PS5 and your network are fine, and your saves are safe on this computer.'}</div>${vipLinkHint(q.status === 'limited')}
       ${job.kind === 'upload' || gsPrio() ? '' : poolSkip(S.state?.pool)}
-      ${job.kind === 'upload' ? `<div class="detail">Your PS5 waits only about ${PS5_KEY_MINUTES} minutes on its Data Transfer screen. If GarlicSaves can’t send the keys by then, the PS5 stops, and Save Garage then tells you what to do next.</div>${awakeNote()}</div>`
-        : `<div>You can leave this open and do something else. Save Garage keeps your place and carries on by itself.</div>
-      <div class="detail">${q.limit == null ? 'Save Garage keeps waiting until you cancel.' : `Save Garage stops waiting after ${q.limit} minutes.`} You can change this on the Sign in step, under Advanced options.</div>${awakeNote()}</div>`}`;
+      ${job.kind === 'upload' ? `<div class="detail">Your PS5 waits only about ${PS5_KEY_MINUTES} minutes on its Data Transfer screen. If GarlicSaves can’t send the keys by then, the PS5 stops, and save-pilot-implemented then tells you what to do next.</div>${awakeNote()}</div>`
+        : `<div>You can leave this open and do something else. save-pilot-implemented keeps your place and carries on by itself.</div>
+      <div class="detail">${q.limit == null ? 'save-pilot-implemented keeps waiting until you cancel.' : `save-pilot-implemented stops waiting after ${q.limit} minutes.`} You can change this on the Sign in step, under Advanced options.</div>${awakeNote()}</div>`}`;
   };
 
   // which service is working on a save's decrypt, encrypt or re-sign (state.job.crypto, 1.51.0), for how long, and its
@@ -34900,22 +35154,22 @@
       // state.job.crypto[key].by names which off-device service is working, so a community console in the pool reads
       // as such and not as the maintainer's own backup service (app.py crypto_kw)
       const pool = c.by && /pool/.test(c.by);
-      const backupWho = pool ? 'A community console in the Save Garage pool is working on it' : 'Save Garage’s backup service is working on it';
-      const tryingWho = pool ? 'Trying a community console in the Save Garage pool' : 'Trying the backup service';
+      const backupWho = pool ? 'A community console in the save-pilot-implemented pool is working on it' : 'save-pilot-implemented’s backup service is working on it';
+      const tryingWho = pool ? 'Trying a community console in the save-pilot-implemented pool' : 'Trying the backup service';
       // 1.59.4, the free wait: GarlicSaves' free queue closed (or its limit on) and the backup service busy too
       const waiting = c.wait && (c.wait.why === 'closed' || c.wait.why === 'limited');
       // 1.62.0 (backoff-162): in a free wait, between two looks at the busy backup service (its status, a few bytes; the
       // save goes only once it has a free place), when it is asked again (state.job.crypto[key].backupIn, app.py)
       const againIn = Number.isInteger(c.backupIn) && c.backupIn >= 0 && (waiting || c.service === 'backup') ? c.backupIn : null;
-      const busyAgain = againIn == null ? '' : pool ? `The Save Garage pool is busy, checking again in ${againIn} s`
-        : `Save Garage’s backup service is busy, checking again in ${againIn} s`;
+      const busyAgain = againIn == null ? '' : pool ? `The save-pilot-implemented pool is busy, checking again in ${againIn} s`
+        : `save-pilot-implemented’s backup service is busy, checking again in ${againIn} s`;
       const who = waiting ? freeWait(c.wait.why, c.wait.waiting)
         : busyAgain && c.service === 'backup' ? busyAgain
         : c.service === 'backup' ? backupWho
         : c.service === 'worker' ? 'Your PS5 is working on it'
-        : c.status === 'sending' && job.line ? 'Waiting in the Save Garage line'
+        : c.status === 'sending' && job.line ? 'Waiting in the save-pilot-implemented line'
         : c.status === 'sending' ? 'Sending it to GarlicSaves'
-        : c.status === 'limited' ? 'You’ve reached GarlicSaves’ limit for now, so Save Garage waits, then carries on'
+        : c.status === 'limited' ? 'You’ve reached GarlicSaves’ limit for now, so save-pilot-implemented waits, then carries on'
         : c.status === 'running' || c.status === 'done' ? 'GarlicSaves is working on it'
         : 'Waiting in GarlicSaves’ queue';
       const where = waiting || c.service === 'backup' || c.service === 'worker' ? '' : c.position != null ? `Number ${c.position} in the queue`
@@ -34928,8 +35182,8 @@
     const long = list.some(([, c]) => (c.wait || ['queued', 'pending', 'limited'].includes(c.status) && c.service !== 'backup' && c.service !== 'worker')
       && (c.elapsed || 0) >= CRYPTO_QUEUE_NOTE);
     const limited = list.some(([, c]) => c.status === 'limited' || c.wait?.why === 'limited');
-    const note = long ? `<div class="detail queue-note">${limited ? 'GarlicSaves’ limit holds this up. It isn’t your PS5 or your network. Keep this page open. Save Garage keeps your place and carries on by itself.'
-      : 'GarlicSaves is overloaded right now. This isn’t your PS5 or your network. Keep this page open. Save Garage keeps your place and carries on by itself.'}</div>${gsLine(undefined, limited)}${vipLinkHint(limited)}` : '';
+    const note = long ? `<div class="detail queue-note">${limited ? 'GarlicSaves’ limit holds this up. It isn’t your PS5 or your network. Keep this page open. save-pilot-implemented keeps your place and carries on by itself.'
+      : 'GarlicSaves is overloaded right now. This isn’t your PS5 or your network. Keep this page open. save-pilot-implemented keeps your place and carries on by itself.'}</div>${gsLine(undefined, limited)}${vipLinkHint(limited)}` : '';
     const waits = long || list.some(([, c]) => c.wait);       // awake-161: a long wait says the computer is kept awake
     return `${rows}${note}${waits ? awakeNote() : ''}<div class="row"><button class="link" data-act="cancel">Cancel</button></div>`;
   }
@@ -34951,10 +35205,10 @@
   // Send back step (sendSinceNote), also say not to play GTA VI on the PS5 meanwhile (NO_PLAY): on a send-back the PS5
   // only asks for the files Save Garage offers and tells nothing about the save it has now, so a save made in the game
   // after the download can't be found before it is replaced. Shown on the phone too (noPlay isn't about this computer).
-  const CLOSE_OK = 'You can close Save Garage. Your PS5 save is untouched, and your download stays on this PC.';
-  const CLOSE_OK_WAIT = 'You can close Save Garage safely, nothing is lost: your PS5 save is untouched and your download stays on this PC. But you’ll lose your place in the wait and have to start it again.';
-  const LINE_KEEPS = 5;           // minutes the Save Garage line keeps a place for a closed app (saveline.RESUME_FOR)
-  const CLOSE_OK_LINE = `You can close Save Garage safely, nothing is lost: your PS5 save is untouched and your download stays on this PC. Your place in the line is kept for ${LINE_KEEPS} minutes after you close it, then you have to start the wait again.`;
+  const CLOSE_OK = 'You can close save-pilot-implemented. Your PS5 save is untouched, and your download stays on this PC.';
+  const CLOSE_OK_WAIT = 'You can close save-pilot-implemented safely, nothing is lost: your PS5 save is untouched and your download stays on this PC. But you’ll lose your place in the wait and have to start it again.';
+  const LINE_KEEPS = 5;           // minutes the save-pilot-implemented line keeps a place for a closed app (saveline.RESUME_FOR)
+  const CLOSE_OK_LINE = `You can close save-pilot-implemented safely, nothing is lost: your PS5 save is untouched and your download stays on this PC. Your place in the line is kept for ${LINE_KEEPS} minutes after you close it, then you have to start the wait again.`;
   const NO_PLAY = 'Don’t play GTA VI on the PS5 until your edited save is back: anything you save in the game meanwhile gets replaced.';
   const CRYPTO_FAIL = /^(garlic_|key_|backup_unreachable$|decrypt|resign_failed$|enc_cow_failed$)/;     // GarlicSaves', the backup service's
   const closeOkLine = (text = CLOSE_OK) => `<p class="note close-ok">${esc(text)}</p>`;
@@ -34989,7 +35243,7 @@
     return `${eta ? `<div class="detail eta">${eta}</div>` : ''}${cryptoLines(job)}${closeOk(job)}<div class="detail">${stageList(job)}</div>${noPlay(job)}`;
   };
   // a step Save Garage's backup service did because GarlicSaves couldn't (state.job.backup); Show details names it
-  const backupNote = job => (job.backup || []).length ? `<div class="callout backup-used"><div>GarlicSaves couldn’t do a step of this job in time, so Save Garage’s backup service at savegarage.dev did it. The save was processed in memory there and not stored.</div></div>` : '';
+  const backupNote = job => (job.backup || []).length ? `<div class="callout backup-used"><div>GarlicSaves couldn’t do a step of this job in time, so save-pilot-implemented’s backup service at savegarage.dev did it. The save was processed in memory there and not stored.</div></div>` : '';
   // what the player's own PS5 did in this job (state.job.worker, 1.56.0): the transfer keys, a decrypt, an encrypt or a re-sign
   const workerNote = job => (job.worker || []).length ? `<p class="own-did">${ic('console')}<span>Your own PS5 did part of this job. Show details says which steps.</span></p>` : '';
   // tabindex: a long log scrolls inside its box, so the keyboard can scroll it too
@@ -35149,7 +35403,7 @@
     const sk = autoSkipped(job);
     if (!sk || !dirtySlots(S.state).some(x => x.file === sk.file)) return '';
     const name = f => { const x = slotOf(f); return x ? `${label(x)} (${f})` : f; };
-    const raw = [...(job.saved || []).map(f => 'Saved: ' + name(f)), `Not saved: ${name(sk.file)}, ${sk.code}${sk.detail ? ': ' + sk.detail : ''}. Its edits stay unsaved in Save Garage; it is sent back without them.`,
+    const raw = [...(job.saved || []).map(f => 'Saved: ' + name(f)), `Not saved: ${name(sk.file)}, ${sk.code}${sk.detail ? ': ' + sk.detail : ''}. Its edits stay unsaved in save-pilot-implemented; it is sent back without them.`,
       '', ...(job.log || []).map(l => typeof l === 'string' ? l : l?.m || '')].join('\n');
     const send = xboxUI() ? '' : `<button type="button" class="btn small primary" data-act="go" data-view="send">${ic('send', 1)}Send without the Autosave</button>`;
     return problemCard({pb: true, code: sk.code, key: 'autosave_skipped', tone: 'warn', raw}, {compact: true, title: 'Saved, except the Autosave',
@@ -35543,7 +35797,7 @@
     }
     if (a === 'pb-copy') {                      // Show details: the details, with the version and system, for a report
       const pre = b.closest('.pb-raw')?.querySelector('pre'), card = b.closest('.pb-card');
-      const text = [`Save Garage ${S.state?.version || PAGE_VERSION || ''}`.trim(), navigator.userAgentData?.platform || navigator.platform || '',
+      const text = [`save-pilot-implemented ${S.state?.version || PAGE_VERSION || ''}`.trim(), navigator.userAgentData?.platform || navigator.platform || '',
         card ? 'Problem: ' + card.dataset.pb : '', pre?.textContent || ''].filter(Boolean).join('\n');
       const done = () => { b.innerHTML = `${ic('check')}${esc(T('Copied.'))}`; };
       const select = () => { const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
@@ -35612,7 +35866,7 @@
         .catch(e => { b.checked = !on; problemToast(e, {title: PB_SETTING}); });
       return;
     }
-    if (a === 'end-send-tool') {                // portleft-160: the port_in_use card: end Save Garage's own earlier send, send again
+    if (a === 'end-send-tool') {                // portleft-160: the port_in_use card: end save-pilot-implemented's own earlier send, send again
       b.disabled = true;
       (async () => {
         let r = null;
@@ -35647,7 +35901,7 @@
       })();
       return;
     }
-    if (a === 'save-line') {                    // the Save Garage line, saved in data/config.json as saveLine (true only)
+    if (a === 'save-line') {                    // the save-pilot-implemented line, saved in data/config.json as saveLine (true only)
       const on = b.checked;
       api('/api/line/settings', {on}).then(v => { if (S.state) S.state.saveLine = v; })
         .catch(e => { b.checked = !on; problemToast(e, {title: PB_SETTING}); }).finally(() => { S.mainKey = ''; renderMain(); });
@@ -35777,11 +36031,11 @@
     if (a === 'signin-done') { S.manualView = null; S.signinFor = null; S.mainKey = ''; renderRoute(); renderMain(); renderJob(); renderPending(); main.focus(); return; }
     if (a === 'signout') {                      // forgets the key on this computer (config.json); never in the middle of a task
       if (running() || S.state?.garlic?.inUse) {  // 1.59.0: says why, and offers to sign out once the task is done
-        if (!confirm(T('A task is running and still needs your GarlicSaves sign-in, so Save Garage won’t sign out in the middle of it. Sign out as soon as it is done?'))) return;
+        if (!confirm(T('A task is running and still needs your GarlicSaves sign-in, so save-pilot-implemented won’t sign out in the middle of it. Sign out as soon as it is done?'))) return;
         S.signoutAfter = true; S.mainKey = ''; renderMain();
         return;
       }
-      if (!confirm(T('Sign out of GarlicSaves? Save Garage forgets its key on this computer, and you’ll need to sign in again to pair, download, save edits or send saves back.'))) return;
+      if (!confirm(T('Sign out of GarlicSaves? save-pilot-implemented forgets its key on this computer, and you’ll need to sign in again to pair, download, save edits or send saves back.'))) return;
       signOut();
       return;
     }
@@ -35882,7 +36136,7 @@
     if (a === 'choose-account') { act('/api/choose-account', {owner: b.dataset.owner, ...(b.dataset.title ? {title: b.dataset.title} : {})}); return; }
     if (a === 'cancel') { act('/api/cancel'); return; }
     if (a === 'job-alerts') { jobAlertsSet(b.dataset.on === '1'); return; }
-    if (a === 'line-skip') { act('/api/line/skip'); return; }    // leave the Save Garage line: a fallback does the job
+    if (a === 'line-skip') { act('/api/line/skip'); return; }    // leave the save-pilot-implemented line: a fallback does the job
     if (a === 'update-check') {                 // checks now, and the prompt shows what it finds
       updCheck(b); return;
     }
@@ -35892,7 +36146,7 @@
     }
     if (a === 'update-go') { updGo(); return; }
     if (a === 'update-close') { updDlg?.close(); return; }
-    if (a === 'update-later') {                 // not until Save Garage starts again (a download under way goes on)
+    if (a === 'update-later') {                 // not until save-pilot-implemented starts again (a download under way goes on)
       const v = S.state?.update?.latest;
       try { if (v) sessionStorage.setItem(UPD_LATER, v); } catch { /* private mode */ }
       S.updWant = null;
@@ -35908,10 +36162,10 @@
       return;
     }
     if (a === 'update-page') { setTimeout(() => updDlg?.close()); return; }   // the release page opens in the browser
-    if (a === 'update-restart') {               // Save Garage starts again and installs the update; refused while a task runs
+    if (a === 'update-restart') {               // save-pilot-implemented starts again and installs the update; refused while a task runs
       if (running()) return;
       const unsaved = (S.state?.slots || []).some(x => editCount(draftOf(x.file), x.file) && dirty(x));
-      if (unsaved && !confirm(T('Restart Save Garage now? Edits you haven’t saved here are lost.'))) return;
+      if (unsaved && !confirm(T('Restart save-pilot-implemented now? Edits you haven’t saved here are lost.'))) return;
       updRestart();
       return;
     }
@@ -35947,7 +36201,7 @@
       return;
     }
     if (a === 'stash-originals') {               // keepedits: the edits kept in a copy of this download, then the originals put back to send
-      if (running() || !confirm(T('Send the saves as they were downloaded? Save Garage first keeps a copy of this download with your edits, so you can open it and send them later.'))) return;
+      if (running() || !confirm(T('Send the saves as they were downloaded? save-pilot-implemented first keeps a copy of this download with your edits, so you can open it and send them later.'))) return;
       b.disabled = true;
       api('/api/stash-edits', {}).then(r => {
         toast(T('Your edits are kept in a copy of this download. Putting the originals back to send…'), 'ok');
@@ -36911,7 +37165,7 @@
         if (all[who]?.freeze != null) ch.freeze = all[who].freeze;
         if (Object.keys(ch).length) all[who] = ch; else delete all[who];
         if (Object.keys(all).length) d.levels = all; else delete d.levels;
-      } else if (what === 'levelsFix') {          // a level stuck past what Save Garage writes: its top, in both places (levels.py)
+      } else if (what === 'levelsFix') {          // a level stuck past what save-pilot-implemented writes: its top, in both places (levels.py)
         const c = w.levels?.characters?.find(x => x.key === who), all = d.levels || {}, ch = all[who] || {};
         for (const a of LEVELS) { const x = c?.levels?.[a]; if (x?.stuck) ch[a] = x.max; }
         if (ch.muscle != null) delete ch.body;      // the strength write repairs the body too (levels.py BODY STUCK)
@@ -37228,7 +37482,7 @@
     S.saving = {file: body.slot || null, at: Date.now()};
     renderPending();
     return api(path, body).then(() => api('/api/state').then(onState).catch(() => { /* the next poll shows the job */ }), e => {
-      const code = e?.code;                    // no code: fetch itself failed (Save Garage closed, or no answer in time)
+      const code = e?.code;                    // no code: fetch itself failed (save-pilot-implemented closed, or no answer in time)
       S.localError = !code ? {code: 'request_failed', detail: String(e?.message || e || ''), at: Date.now()}
         : code === 'forbidden' ? {code: 'save_page_old', detail: code, at: Date.now()}
         : /^(bad_request|internal|not_found)$/.test(code) ? {code: 'save_unexpected', detail: [code, e.detail].filter(Boolean).join(': '), at: Date.now()}
@@ -37296,8 +37550,8 @@
   })();
   lanQr();
   $('#quit').addEventListener('click', () => {
-    if (!confirm(T('Quit Save Garage? Edits you haven\u2019t saved here are lost.'))) return;
-    dkFlush(false).then(() => api('/api/quit', {})).then(() => { document.body.innerHTML = '<main id="main"><section class="title-card"><h1>Save Garage has closed</h1><p>You can close this tab.</p></section></main>'; })
+    if (!confirm(T('Quit save-pilot-implemented? Edits you haven\u2019t saved here are lost.'))) return;
+    dkFlush(false).then(() => api('/api/quit', {})).then(() => { document.body.innerHTML = '<main id="main"><section class="title-card"><h1>save-pilot-implemented has closed</h1><p>You can close this tab.</p></section></main>'; })
       .catch(e => problemToast(e));
   });
 
