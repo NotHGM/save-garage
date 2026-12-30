@@ -13675,5 +13675,15 @@
 "The game hides the skin under high boots.": "A játék elrejti a bőrt a magas szárú csizma alatt.",
 "When the boots themselves are not drawn yet, the legs are missing too.": "Ha maga a csizma még nem jelenik meg, a lábak is hiányoznak.",
 "Load the changed save twice without closing the game.": "Töltsd be kétszer a módosított mentést a játék bezárása nélkül.",
-"If it stays, wear fewer special pieces at once.": "Ha így marad, viselj egyszerre kevesebb különleges darabot."
+"If it stays, wear fewer special pieces at once.": "Ha így marad, viselj egyszerre kevesebb különleges darabot.",
+"All are done, but the game counts {0} of {1}.": "Mind megvan, de a játék {0}/{1}-ot számol.",
+"Set the game’s count right": "A játék számlálójának kijavítása",
+"The game’s count is behind": "A játék számlálója lemaradt",
+"Stunt challenges are stuck at {0} of {1}": "Az ugratókihívások elakadtak: {0}/{1}",
+"Open Stunt challenges on the map, with Experimental on.": "Nyisd meg az „Ugratókihívások a térképen” részt bekapcsolt Kísérleti móddal.",
+"It ticks a challenge that is missing.": "Ott kipipálható a hiányzó kihívás.",
+"If all are ticked and the game still counts one less, press Set the game’s count right.": "Ha mind ki van pipálva, és a játék mégis eggyel kevesebbet számol, nyomd meg „A játék számlálójának kijavítása” gombot.",
+"You don’t need every WAiNK place: the game is done at {0}.": "Nem kell minden WAiNK-hely: a játéknak {0} elég.",
+"After the No Flusher mission, the No Flusher Tags you haven’t scanned are gone, as one player found.": "A No Flusher küldetés után a be nem szkennelt No Flusher Tags eltűnnek, ahogy egy játékos tapasztalta.",
+"In a test on a PC, a switch still ended at the penthouse.": "Egy PC-s próbán a váltás továbbra is a penthouse-ban ért véget."
 }

@@ -13675,5 +13675,15 @@
 "The game hides the skin under high boots.": "ゲームはロングブーツの下の肌を非表示にします。",
 "When the boots themselves are not drawn yet, the legs are missing too.": "ブーツ自体がまだ描画されていないと、脚も見えません。",
 "Load the changed save twice without closing the game.": "ゲームを閉じずに、変更したセーブを2回ロードしてください。",
-"If it stays, wear fewer special pieces at once.": "直らない場合は、同時に着る特別なアイテムを減らしてください。"
+"If it stays, wear fewer special pieces at once.": "直らない場合は、同時に着る特別なアイテムを減らしてください。",
+"All are done, but the game counts {0} of {1}.": "すべて達成済みですが、ゲームの集計は{0}/{1}です。",
+"Set the game’s count right": "ゲームの集計を直す",
+"The game’s count is behind": "ゲームの集計が足りない",
+"Stunt challenges are stuck at {0} of {1}": "スタントチャレンジが{0}/{1}で止まっている",
+"Open Stunt challenges on the map, with Experimental on.": "「実験的」をオンにして「マップ上のスタントチャレンジ」を開いてください。",
+"It ticks a challenge that is missing.": "足りないチャレンジはそこでチェックできます。",
+"If all are ticked and the game still counts one less, press Set the game’s count right.": "すべてチェック済みなのにゲームの集計が1つ少ないときは、「ゲームの集計を直す」を押してください。",
+"You don’t need every WAiNK place: the game is done at {0}.": "WAiNKの場所は全部でなくてもよく、{0}か所で達成になります。",
+"After the No Flusher mission, the No Flusher Tags you haven’t scanned are gone, as one player found.": "あるプレイヤーによると、No Flusherのミッションの後は、スキャンしていないNo Flusher Tagsは消えます。",
+"In a test on a PC, a switch still ended at the penthouse.": "PCでのテストでは、切り替えるとまだペントハウスでした。"
 }

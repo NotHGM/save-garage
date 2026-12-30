@@ -13675,5 +13675,15 @@
 "The game hides the skin under high boots.": "تخفي اللعبة الجلد تحت الأحذية الطويلة.",
 "When the boots themselves are not drawn yet, the legs are missing too.": "إذا لم تكن الأحذية نفسها قد رُسمت بعد، تختفي الساقان أيضًا.",
 "Load the changed save twice without closing the game.": "حمّل الحفظ المعدّل مرتين دون إغلاق اللعبة.",
-"If it stays, wear fewer special pieces at once.": "إذا استمر الأمر، فارتدِ قطعًا خاصة أقل في وقت واحد."
+"If it stays, wear fewer special pieces at once.": "إذا استمر الأمر، فارتدِ قطعًا خاصة أقل في وقت واحد.",
+"All are done, but the game counts {0} of {1}.": "كلها منجزة، لكن اللعبة تحسب {0} من {1}.",
+"Set the game’s count right": "تصحيح عدّ اللعبة",
+"The game’s count is behind": "عدّ اللعبة متأخر",
+"Stunt challenges are stuck at {0} of {1}": "تحديات الحركات الاستعراضية عالقة عند {0} من {1}",
+"Open Stunt challenges on the map, with Experimental on.": "افتح «تحديات الحركات الاستعراضية على الخريطة» مع تشغيل «تجريبي».",
+"It ticks a challenge that is missing.": "يحدد التحدي الناقص.",
+"If all are ticked and the game still counts one less, press Set the game’s count right.": "إذا كانت كلها محددة وما زالت اللعبة تحسب أقل بواحد، فاضغط «تصحيح عدّ اللعبة».",
+"You don’t need every WAiNK place: the game is done at {0}.": "لا تحتاج إلى كل أماكن WAiNK: يكفي اللعبة {0}.",
+"After the No Flusher mission, the No Flusher Tags you haven’t scanned are gone, as one player found.": "بعد مهمة No Flusher تختفي علامات No Flusher Tags التي لم تمسحها، كما اكتشف أحد اللاعبين.",
+"In a test on a PC, a switch still ended at the penthouse.": "في اختبار على الحاسوب، انتهى التبديل في البنتهاوس كما كان."
 }

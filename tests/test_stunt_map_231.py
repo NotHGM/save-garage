@@ -77,6 +77,32 @@ class Reads(unittest.TestCase):
         self.assertEqual({k: g[k]['markedUnticked'] for k in g}, {'jumps': 0, 'base': 0, 'bridges': 0})
 
 
+class CountBehind(unittest.TestCase):
+    """1.71.0 (GitHub #956, Ravenzh1212): every challenge done, and the game's menu stays at 129 of 130, Leonard at 12 of 13."""
+    def stuck(self):
+        edits = savedit.stunt_edits(savedit.section(OLD_WRITE, money.SEC_STAT), PICK['groups'], PICK['options'])
+        b = savedit.apply(OLD_WRITE, {'stats': edits})[0]
+        ref = savedit._stunt_index(savedit.section(b, money.SEC_STAT))
+        low = []
+        for q, n in (('stuntjumps', 129), ('stuntjumpleonardcountylocations', 12)):
+            r = ref('stuntjumpchallengescompleted', q)
+            low.append(dict({k: r[k] for k in ('group', 'row', 'base', 'qual', 'owner', 'value')}, newValue=n))
+        return b, savedit.apply(b, {'stats': low})[0]
+
+    def test_said_and_set_right(self):
+        whole, stuck = self.stuck()
+        self.assertIsNone(groups(whole)['jumps']['countOff'])
+        self.assertEqual(groups(stuck)['jumps']['countOff'], {'has': 129, 'counts': 2})
+        self.assertIsNone(groups(stuck)['base']['countOff'])
+        edits = savedit.stunt_edits(savedit.section(stuck, money.SEC_STAT), ['jumps'], {'challenges': True})
+        self.assertEqual(len(edits), 2)
+        self.assertEqual(savedit.apply(stuck, {'stats': edits})[0], whole)
+
+    def test_nothing_said_while_one_is_open(self):
+        for b in (OLD_WRITE, played_save(), stats_save()):
+            self.assertEqual({k: g['countOff'] for k, g in groups(b).items()}, {'jumps': None, 'base': None, 'bridges': None})
+
+
 class Ticks(unittest.TestCase):
     """The tick written the way the game writes it: completionstate 3 and the counters, nothing made up."""
     def test_written_as_the_game_does(self):

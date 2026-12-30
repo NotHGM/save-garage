@@ -13675,5 +13675,15 @@
 "The game hides the skin under high boots.": "O jogo esconde a pele sob as botas altas.",
 "When the boots themselves are not drawn yet, the legs are missing too.": "Se as próprias botas ainda não aparecem, as pernas também somem.",
 "Load the changed save twice without closing the game.": "Carregue o save alterado duas vezes sem fechar o jogo.",
-"If it stays, wear fewer special pieces at once.": "Se continuar, use menos peças especiais ao mesmo tempo."
+"If it stays, wear fewer special pieces at once.": "Se continuar, use menos peças especiais ao mesmo tempo.",
+"All are done, but the game counts {0} of {1}.": "Todos estão feitos, mas o jogo conta {0} de {1}.",
+"Set the game’s count right": "Corrigir a contagem do jogo",
+"The game’s count is behind": "A contagem do jogo está atrasada",
+"Stunt challenges are stuck at {0} of {1}": "Os desafios das manobras travaram em {0} de {1}",
+"Open Stunt challenges on the map, with Experimental on.": "Abra “Desafios das manobras no mapa” com Experimental ligado.",
+"It ticks a challenge that is missing.": "Ali você marca um desafio que esteja faltando.",
+"If all are ticked and the game still counts one less, press Set the game’s count right.": "Se todos estiverem marcados e o jogo ainda contar um a menos, aperte “Corrigir a contagem do jogo”.",
+"You don’t need every WAiNK place: the game is done at {0}.": "Você não precisa de todos os locais do WAiNK: para o jogo bastam {0}.",
+"After the No Flusher mission, the No Flusher Tags you haven’t scanned are gone, as one player found.": "Depois da missão No Flusher, os No Flusher Tags não escaneados somem, como um jogador notou.",
+"In a test on a PC, a switch still ended at the penthouse.": "Num teste no PC, a troca ainda terminava na cobertura."
 }

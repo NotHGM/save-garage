@@ -13675,5 +13675,15 @@
 "The game hides the skin under high boots.": "遊戲會隱藏高筒靴下面的皮膚。",
 "When the boots themselves are not drawn yet, the legs are missing too.": "如果靴子本身還沒有顯示，腿部也會消失。",
 "Load the changed save twice without closing the game.": "不關閉遊戲，將修改後的存檔讀取兩次。",
-"If it stays, wear fewer special pieces at once.": "如果仍然如此，請同時少穿一些特殊部件。"
+"If it stays, wear fewer special pieces at once.": "如果仍然如此，請同時少穿一些特殊部件。",
+"All are done, but the game counts {0} of {1}.": "全部已完成，但遊戲只計了 {0}/{1}。",
+"Set the game’s count right": "修正遊戲的計數",
+"The game’s count is behind": "遊戲的計數偏少",
+"Stunt challenges are stuck at {0} of {1}": "特技挑戰卡在 {0}/{1}",
+"Open Stunt challenges on the map, with Experimental on.": "開啟「實驗性」，再打開「地圖上的特技挑戰」。",
+"It ticks a challenge that is missing.": "缺少的挑戰可以在那裡勾選。",
+"If all are ticked and the game still counts one less, press Set the game’s count right.": "如果全部已勾選，遊戲仍少計一個，請按「修正遊戲的計數」。",
+"You don’t need every WAiNK place: the game is done at {0}.": "不需要找齊所有 WAiNK 地點：遊戲只要 {0} 個。",
+"After the No Flusher mission, the No Flusher Tags you haven’t scanned are gone, as one player found.": "有玩家發現，完成 No Flusher 任務後，未掃描的 No Flusher Tags 會消失。",
+"In a test on a PC, a switch still ended at the penthouse.": "在一次 PC 測試中，切換後仍然回到頂層公寓。"
 }

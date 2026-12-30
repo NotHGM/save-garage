@@ -13675,5 +13675,15 @@
 "The game hides the skin under high boots.": "Het spel verbergt de huid onder hoge laarzen.",
 "When the boots themselves are not drawn yet, the legs are missing too.": "Als de laarzen zelf nog niet getekend zijn, ontbreken de benen ook.",
 "Load the changed save twice without closing the game.": "Laad de gewijzigde save twee keer zonder het spel te sluiten.",
-"If it stays, wear fewer special pieces at once.": "Blijft het zo, draag dan minder speciale stukken tegelijk."
+"If it stays, wear fewer special pieces at once.": "Blijft het zo, draag dan minder speciale stukken tegelijk.",
+"All are done, but the game counts {0} of {1}.": "Ze zijn allemaal gedaan, maar het spel telt er {0} van {1}.",
+"Set the game’s count right": "De telling van het spel rechtzetten",
+"The game’s count is behind": "De telling van het spel loopt achter",
+"Stunt challenges are stuck at {0} of {1}": "Stuntuitdagingen blijven steken op {0} van {1}",
+"Open Stunt challenges on the map, with Experimental on.": "Open ‘Stuntuitdagingen op de kaart’ met Experimenteel aan.",
+"It ticks a challenge that is missing.": "Daar vink je een ontbrekende uitdaging af.",
+"If all are ticked and the game still counts one less, press Set the game’s count right.": "Zijn ze allemaal afgevinkt en telt het spel er nog steeds één minder, druk dan op ‘De telling van het spel rechtzetten’.",
+"You don’t need every WAiNK place: the game is done at {0}.": "Je hebt niet elke WAiNK-plek nodig: voor het spel is {0} genoeg.",
+"After the No Flusher mission, the No Flusher Tags you haven’t scanned are gone, as one player found.": "Na de No Flusher-missie zijn de No Flusher Tags die je niet hebt gescand weg, merkte een speler.",
+"In a test on a PC, a switch still ended at the penthouse.": "Bij een test op een pc kwam je na het wisselen nog steeds in het penthouse uit."
 }

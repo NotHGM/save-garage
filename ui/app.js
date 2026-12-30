@@ -29332,7 +29332,7 @@
         <p class="note">${notes.map(x => `<span>${esc(T(x))}</span>`).join(' ')}</p>`;
     };
     return `<div class="ga-routine"><p class="note">${esc(T('After the story, the one you aren’t playing spends the day around the penthouse.'))} ${esc(T('You can pick one of these instead.'))}</p>
-        ${live('yhotel', 'Lucia and Jason live at the Y Hotel', ['With this on, they have their days from Chapter 4 back, so after a switch you often find them at or near the Y Hotel.', 'One player has it on a PS5 and saw nothing wrong outside.', 'It only works with the Y Hotel open.'])}
+        ${live('yhotel', 'Lucia and Jason live at the Y Hotel', ['With this on, they have their days from Chapter 4 back, so after a switch you often find them at or near the Y Hotel.', 'One player has it on a PS5 and saw nothing wrong outside.', 'In a test on a PC, a switch still ended at the penthouse.', 'It only works with the Y Hotel open.'])}
         ${live('bayside', 'Lucia and Jason live at the Bayside Apartment', ['With this on, they have their days from Chapter 3 back.', 'One player has it on an Xbox and says it works fine.', 'It only works with the Bayside Apartment open.'])}</div>`;
   }
   function gaHomesHTML(s) {
@@ -31346,13 +31346,18 @@
   const STUNT_TICK = {jumps: 'challenges', base: 'basePar'};
   const STUNT_TICK_NAME = {jumps: (n, of) => `Stunt jump challenges done: ${n} of ${of}`, base: (n, of) => `Base jump par times beaten: ${n} of ${of}`};
   const stuntTicksLeft = file => (S.comp[file]?.stunts?.groups || []).filter(g => STUNT_TICK[g.id] && g.count).reduce((n, g) => n + g.count - g.doneExtra, 0);
+  // 1.71.0 (GitHub #956): all ticked, and the game's own count says less (countOff): the same edit sets the counts right
+  const stuntCountOff = file => (S.comp[file]?.stunts?.groups || []).some(g => STUNT_TICK[g.id] && g.countOff);
   function stuntTicks(s) {
     const c = S.comp[s.file].stunts;
     if (!c) return '<p class="note">This part of the save can’t be read yet.</p>';
     const exp = compExpOn(s.file), tick = S.stuntTick[s.file] || new Set(), again = S.comp[s.file].again?.stuntTicks;
     const row = g => {
-      const left = g.count - g.doneExtra, on = tick.has(g.id);
-      const ctl = !left ? `<span class="note">${esc('All ticked')}</span>`
+      const left = g.count - g.doneExtra, on = tick.has(g.id), off = left ? null : g.countOff;
+      const ctl = !left && !off ? `<span class="note">${esc('All ticked')}</span>`
+        : off ? `<span class="note">${esc(`All are done, but the game counts ${nf.format(off.has ?? 0)} of ${nf.format(g.count)}.`)}</span>`
+          + (exp ? `<label class="toggle"><input type="checkbox" role="switch" data-act="stunt-tick" data-group="${esc(g.id)}" ${on ? 'checked' : ''}><span class="track" aria-hidden="true"></span> ${esc('Set the game’s count right')}</label>` : '')
+          + (on ? `<span class="note">${esc('Will be fixed. Save edits to apply it.')}</span>` : '')
         : !exp ? ''
         : `<label class="toggle"><input type="checkbox" role="switch" data-act="stunt-tick" data-group="${esc(g.id)}" ${on ? 'checked' : ''}><span class="track" aria-hidden="true"></span> ${esc(`Tick the ${nf.format(left)} left`)}</label>`
           + (on ? `<span class="note">${esc('Will be ticked. Save edits to apply it.')}</span>` : '');
@@ -31466,7 +31471,7 @@
         ${cp3Fold('compHeists', S.keep.compHeists ?? (hpOk || hpIntel || hpCrates), 'Heist prep', !hp || hp.problem ? '' : hpCrates && !hpOk && !hpIntel ? 'The crates mark can be added in this save' : hpCrates ? 'A fix is offered for this save' : hpOk && hpIntel ? 'Cell towers and Monty’s intel can be added in this save' : hpOk ? 'Cell towers can be added in this save' : hpIntel ? 'Monty’s intel can be added in this save' : 'Read only for this save', heistPrep(s), !!(d.heistPrep?.towers || d.heistPrep?.intel || d.heistPrep?.crates))}
         ${si ? cp3Fold('compShopIntros', S.keep.compShopIntros ?? siPick, 'Mod shop intros', si.problem ? '' : !si.missing ? 'All recorded as seen' : exp ? `${nf.format(si.missing)} not seen yet` : 'Only with Experimental on', shopIntros(s), siPick) : ''}
         ${rr ? cp3Fold('compRangeRewards', S.keep.compRangeRewards ?? (rrPick || !!rr.canGive), 'Shooting range rewards', rr.problem ? '' : !rr.missing ? 'All given' : exp ? `${nf.format(rr.missing)} not given yet` : 'Only with Experimental on', rangeRewards(s), rrPick) : ''}
-        ${C.stunts ? cp3Fold('compStuntTicks', S.keep.compStuntTicks ?? (stPick || stAgain), 'Stunt challenges on the map', !stLeft ? 'All ticked' : stAgain ? 'A repair is offered for this save' : exp ? `${nf.format(stLeft)} not ticked yet` : 'Only with Experimental on', stuntTicks(s), stPick) : ''}
+        ${C.stunts ? cp3Fold('compStuntTicks', S.keep.compStuntTicks ?? (stPick || stAgain || stuntCountOff(s.file)), 'Stunt challenges on the map', !stLeft && stuntCountOff(s.file) ? 'The game’s count is behind' : !stLeft ? 'All ticked' : stAgain ? 'A repair is offered for this save' : exp ? `${nf.format(stLeft)} not ticked yet` : 'Only with Experimental on', stuntTicks(s), stPick) : ''}
         ${ec ? cp3Fold('compEncounters', S.keep.compEncounters ?? ecPick, 'Street encounters', ec.problem ? '' : !ecOk ? 'Nothing to reset in this save' : !exp ? 'Only with Experimental on' : ecOk === 1 ? '1 can be reset' : `${nf.format(ecOk)} can be reset`, encounterReset(s), ecPick) : ''}
         ${C.restock ? cp3Fold('compRestock', S.keep.compRestock ?? !!d.restock, 'Fill robbed places again', C.restock.problem ? '' : !C.restock.recent ? 'Nothing to fill in this save.' : !exp ? 'Only with Experimental on' : `${nf.format(C.restock.recent)} can be filled`, restockPlaces(s), !!d.restock) : ''}
         </div></section>`;
@@ -32169,7 +32174,8 @@
         <td>${n < of ? `<button type="button" class="btn small" data-act="map-left" data-cat="${id}" aria-label="${esc(`${T('Show what’s left')}: ${name}`)}">${ic('pin')}<span>Show what’s left</span></button>` : '<span>Done</span>'}</td></tr>`;
     });
     return `<div class="group" id="left-on-map"><div class="section-head"><h3>Things to find on the map</h3><p>Your save knows which ones you have. The button opens the map with only the ones still left.</p></div>
-      <table class="raw"><thead><tr><th>Collectible</th><th>Found</th><th><span class="vh">Show what’s left</span></th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+      <table class="raw"><thead><tr><th>Collectible</th><th>Found</th><th><span class="vh">Show what’s left</span></th></tr></thead><tbody>${rows.join('')}</tbody></table>
+      <p class="note"><span>You don’t need every WAiNK place: the game is done at 100.</span> <span>After the No Flusher mission, the No Flusher Tags you haven’t scanned are gone, as one player found.</span></p></div>`;
   }
   // the buttons are far down a long page, and tpReveal leaves a page alone that is scrolled past the map
   function toMap() {
@@ -35236,6 +35242,7 @@
     ['I still see my old look or old hair in the game', 'In the game open Load Game and pick the save you changed. Still old? Load another save, then this one again, two or three times.', {help: ['edit', 'old-look']}, 'old look old hair still lucia still jason not changed npc swap doesnt show didnt work same face vicki not showing load twice reload'],
     ['The hair, make-up or tattoo shop is stuck', 'Take out the hair, make-up and tattoos an older edit filled the save with.', {tab: 'wardrobe', wd: 'tools', find: 'Why the salon may be stuck'}],
     ['Lucia’s look broke after a story hairstyle', 'Put back the piercings and make-up the game expects.', {tab: 'wardrobe', wd: 'tools', find: 'Fix Lucia’s look after a story hairstyle'}],
+    ['Stunt challenges are stuck at 129 of 130', 'Open Stunt challenges on the map, with Experimental on. It ticks a challenge that is missing. If all are ticked and the game still counts one less, press Set the game’s count right.', {tab: 'completion'}, 'stunt jumps stuck 129/130 128/130 stunt jump missing 12/13 leonard county kelly county 28/29 stunts bugged'],
     ['Legs are invisible with high boots', 'The game hides the skin under high boots. When the boots themselves are not drawn yet, the legs are missing too. Load the changed save twice without closing the game. If it stays, wear fewer special pieces at once.', {tab: 'wardrobe'}, 'invisible legs no legs missing legs thigh high boots tall boots knee high boots legs gone legs dont render legs disappear'],
     ['A look from NPC swap is sunburnt in the game', 'Put the look on again with Update this look and keep the box Leave out the skin marks ticked: these marks turned the skin red. If it is still red, tick Keep Jason’s own skin (or Lucia’s).', {tab: 'npcswap'}, 'sunburn sunburned burnt burned red skin darker tanned wrong skin tone raul vicki mandy drequan cal kat'],
     // trev.swervin on Discord (30 Dec 2026), GitHub #400

@@ -13675,5 +13675,15 @@
 "The game hides the skin under high boots.": "Oyun, uzun çizmelerin altındaki teni gizler.",
 "When the boots themselves are not drawn yet, the legs are missing too.": "Çizmelerin kendisi henüz çizilmediyse bacaklar da görünmez.",
 "Load the changed save twice without closing the game.": "Değiştirilmiş kaydı oyunu kapatmadan iki kez yükleyin.",
-"If it stays, wear fewer special pieces at once.": "Böyle kalırsa aynı anda daha az özel parça giyin."
+"If it stays, wear fewer special pieces at once.": "Böyle kalırsa aynı anda daha az özel parça giyin.",
+"All are done, but the game counts {0} of {1}.": "Hepsi tamam, ama oyun {0}/{1} sayıyor.",
+"Set the game’s count right": "Oyunun sayacını düzelt",
+"The game’s count is behind": "Oyunun sayacı geride",
+"Stunt challenges are stuck at {0} of {1}": "Akrobasi meydan okumaları {0}/{1} sayısında takıldı",
+"Open Stunt challenges on the map, with Experimental on.": "Deneysel açıkken “Haritadaki akrobasi meydan okumaları” bölümünü açın.",
+"It ticks a challenge that is missing.": "Eksik bir meydan okuma orada işaretlenir.",
+"If all are ticked and the game still counts one less, press Set the game’s count right.": "Hepsi işaretliyse ve oyun yine de bir eksik sayıyorsa “Oyunun sayacını düzelt”e basın.",
+"You don’t need every WAiNK place: the game is done at {0}.": "Tüm WAiNK yerleri gerekmez: oyun için {0} yeterli.",
+"After the No Flusher mission, the No Flusher Tags you haven’t scanned are gone, as one player found.": "Bir oyuncunun gördüğüne göre No Flusher görevinden sonra taranmamış No Flusher Tags kayboluyor.",
+"In a test on a PC, a switch still ended at the penthouse.": "PC’deki bir denemede geçiş yine çatı katında bitti."
 }

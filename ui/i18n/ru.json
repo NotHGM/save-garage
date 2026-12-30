@@ -13675,5 +13675,15 @@
 "The game hides the skin under high boots.": "Игра скрывает кожу под высокими сапогами.",
 "When the boots themselves are not drawn yet, the legs are missing too.": "Если сами сапоги ещё не отрисованы, ног тоже не видно.",
 "Load the changed save twice without closing the game.": "Загрузи изменённое сохранение дважды, не закрывая игру.",
-"If it stays, wear fewer special pieces at once.": "Если не помогло, надень меньше особых вещей сразу."
+"If it stays, wear fewer special pieces at once.": "Если не помогло, надень меньше особых вещей сразу.",
+"All are done, but the game counts {0} of {1}.": "Все выполнены, но игра засчитывает {0} из {1}.",
+"Set the game’s count right": "Исправить счётчик игры",
+"The game’s count is behind": "Счётчик игры отстаёт",
+"Stunt challenges are stuck at {0} of {1}": "Испытания трюков застряли на {0} из {1}",
+"Open Stunt challenges on the map, with Experimental on.": "Открой «Испытания трюков на карте» с включённым «Экспериментально».",
+"It ticks a challenge that is missing.": "Там можно отметить недостающее испытание.",
+"If all are ticked and the game still counts one less, press Set the game’s count right.": "Если отмечены все, а игра всё равно засчитывает на одно меньше, нажми «Исправить счётчик игры».",
+"You don’t need every WAiNK place: the game is done at {0}.": "Не нужны все места WAiNK: игре хватает {0}.",
+"After the No Flusher mission, the No Flusher Tags you haven’t scanned are gone, as one player found.": "После миссии No Flusher неотсканированные No Flusher Tags пропадают, как заметил один игрок.",
+"In a test on a PC, a switch still ended at the penthouse.": "В проверке на ПК переключение всё ещё приводило в пентхаус."
 }

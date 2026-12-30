@@ -13675,5 +13675,15 @@
 "The game hides the skin under high boots.": "Gra ukrywa skórę pod wysokimi butami.",
 "When the boots themselves are not drawn yet, the legs are missing too.": "Gdy same buty nie są jeszcze narysowane, brakuje też nóg.",
 "Load the changed save twice without closing the game.": "Wczytaj zmieniony zapis dwa razy bez zamykania gry.",
-"If it stays, wear fewer special pieces at once.": "Jeśli to nie pomoże, załóż naraz mniej specjalnych części."
+"If it stays, wear fewer special pieces at once.": "Jeśli to nie pomoże, załóż naraz mniej specjalnych części.",
+"All are done, but the game counts {0} of {1}.": "Wszystkie są zrobione, ale gra liczy {0} z {1}.",
+"Set the game’s count right": "Popraw licznik gry",
+"The game’s count is behind": "Licznik gry jest zaniżony",
+"Stunt challenges are stuck at {0} of {1}": "Wyzwania wyczynów utknęły na {0} z {1}",
+"Open Stunt challenges on the map, with Experimental on.": "Otwórz „Wyzwania wyczynów na mapie” z włączoną opcją Eksperymentalne.",
+"It ticks a challenge that is missing.": "Tam zaznaczysz brakujące wyzwanie.",
+"If all are ticked and the game still counts one less, press Set the game’s count right.": "Jeśli wszystkie są zaznaczone, a gra wciąż liczy o jedno mniej, naciśnij „Popraw licznik gry”.",
+"You don’t need every WAiNK place: the game is done at {0}.": "Nie potrzebujesz każdego miejsca WAiNK: grze wystarczy {0}.",
+"After the No Flusher mission, the No Flusher Tags you haven’t scanned are gone, as one player found.": "Po misji No Flusher niezeskanowane No Flusher Tags znikają, jak zauważył jeden z graczy.",
+"In a test on a PC, a switch still ended at the penthouse.": "W teście na PC po przełączeniu nadal lądowało się w penthousie."
 }
