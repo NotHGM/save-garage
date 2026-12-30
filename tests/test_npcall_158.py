@@ -316,7 +316,7 @@ class Api(unittest.TestCase):
         # 1.60.0 (npcskin): 'skinUnsure' on 281 looks, 5 KB. 1.62.0 (gangpeds): 90 more looks (PTT Youngin$, San4San
         # hairstyles), about 40 KB. 1.65.0: the catalogue kept growing, about 713 KB; plus (cachecover) a compact
         # 'coverage' summary on every look, about 125 KB. The cap is a bloat guard (lazy-loaded, not on the first page).
-        self.assertLess(len(json.dumps(g)), 1_060_000)     # 1.69.0: with each look's own clothes (npcoutfits) and the library's 105 looks
+        self.assertLess(len(json.dumps(g)), 1_120_000)     # 1.69.0: with each look's own clothes (npcoutfits) and the library's 105 looks; 1.71.0: 346 more outfits
         app = (ROOT / 'engine' / 'app.py').read_text(encoding='utf-8')
         self.assertIn("charlooks.read(b, lazy=True)", app)
         self.assertIn("path == '/api/charlooks/presets'", app)
