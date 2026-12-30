@@ -13351,5 +13351,9 @@
 "No damage at all": "Hiç hasar yok",
 "No damage at all gives it {0}.": "“Hiç hasar yok” yeleğe {0} zırh verir.",
 "This only shows it.": "Burada yalnızca gösterilir.",
-"To change it, close the studio, open this car under Your garages and use Drive: front, all or rear.": "Değiştirmek için stüdyoyu kapatın, bu aracı “Garajlarınız” altında açın ve “Çekiş: ön, dört çeker veya arka” seçeneğini kullanın."
+"To change it, close the studio, open this car under Your garages and use Drive: front, all or rear.": "Değiştirmek için stüdyoyu kapatın, bu aracı “Garajlarınız” altında açın ve “Çekiş: ön, dört çeker veya arka” seçeneğini kullanın.",
+"Only if you already emptied the safe there and it still counts as full.": "Yalnızca oradaki kasayı zaten boşalttıysanız ve hâlâ dolu sayılıyorsa.",
+"The safe is marked as emptied too, and its money isn’t added.": "Kasa da boşaltılmış olarak işaretlenir, parası eklenmez.",
+"Already took all of it?": "Hepsini zaten aldınız mı?",
+"Clear gang operations already found, with Experimental on, can mark the safe and the watch as taken.": "“Zaten bulunmuş çete operasyonlarını temizle”, “Deneysel” açıkken kasayı ve saati alınmış olarak işaretleyebilir."
 }

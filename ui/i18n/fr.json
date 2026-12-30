@@ -13351,5 +13351,9 @@
 "No damage at all": "Aucun dégât",
 "No damage at all gives it {0}.": "« Aucun dégât » lui en donne {0}.",
 "This only shows it.": "C’est seulement affiché ici.",
-"To change it, close the studio, open this car under Your garages and use Drive: front, all or rear.": "Pour le changer, ferme le studio, ouvre cette voiture dans « Tes garages » et utilise « Transmission : avant, intégrale ou arrière »."
+"To change it, close the studio, open this car under Your garages and use Drive: front, all or rear.": "Pour le changer, ferme le studio, ouvre cette voiture dans « Tes garages » et utilise « Transmission : avant, intégrale ou arrière ».",
+"Only if you already emptied the safe there and it still counts as full.": "Seulement si tu as déjà vidé le coffre là-bas et qu’il compte toujours comme plein.",
+"The safe is marked as emptied too, and its money isn’t added.": "Le coffre est aussi marqué comme vidé, et son argent n’est pas ajouté.",
+"Already took all of it?": "Tu as déjà tout pris ?",
+"Clear gang operations already found, with Experimental on, can mark the safe and the watch as taken.": "« Terminer les opérations de gang déjà trouvées », avec « Expérimental » activé, peut marquer le coffre et la montre comme pris."
 }

@@ -13351,5 +13351,9 @@
 "No damage at all": "Helemaal geen schade",
 "No damage at all gives it {0}.": "‘Helemaal geen schade’ geeft het {0}.",
 "This only shows it.": "Hier zie je het alleen.",
-"To change it, close the studio, open this car under Your garages and use Drive: front, all or rear.": "Sluit de studio, open deze auto bij ‘Je garages’ en gebruik ‘Aandrijving: voor, alle wielen of achter’ om het te wijzigen."
+"To change it, close the studio, open this car under Your garages and use Drive: front, all or rear.": "Sluit de studio, open deze auto bij ‘Je garages’ en gebruik ‘Aandrijving: voor, alle wielen of achter’ om het te wijzigen.",
+"Only if you already emptied the safe there and it still counts as full.": "Alleen als je de kluis daar al hebt leeggehaald en hij nog steeds als vol telt.",
+"The safe is marked as emptied too, and its money isn’t added.": "De kluis wordt ook als leeggehaald gemarkeerd, en het geld komt er niet bij.",
+"Already took all of it?": "Heb je alles al meegenomen?",
+"Clear gang operations already found, with Experimental on, can mark the safe and the watch as taken.": "‘Al gevonden bendeoperaties afronden’ kan met ‘Experimenteel’ aan de kluis en het horloge als meegenomen markeren."
 }

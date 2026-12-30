@@ -13351,5 +13351,9 @@
 "No damage at all": "ダメージなし",
 "No damage at all gives it {0}.": "「ダメージなし」では{0}になります。",
 "This only shows it.": "ここでは表示だけです。",
-"To change it, close the studio, open this car under Your garages and use Drive: front, all or rear.": "変更するには、スタジオを閉じて「あなたのガレージ」でこの車を開き、「駆動方式：前輪、四輪、後輪」を使ってください。"
+"To change it, close the studio, open this car under Your garages and use Drive: front, all or rear.": "変更するには、スタジオを閉じて「あなたのガレージ」でこの車を開き、「駆動方式：前輪、四輪、後輪」を使ってください。",
+"Only if you already emptied the safe there and it still counts as full.": "そこの金庫をすでに空にしたのに、まだ中身ありと扱われている場合だけ選んでください。",
+"The safe is marked as emptied too, and its money isn’t added.": "金庫も空にした扱いになり、中のお金は追加されません。",
+"Already took all of it?": "もう全部取りましたか？",
+"Clear gang operations already found, with Experimental on, can mark the safe and the watch as taken.": "「実験的」をオンにすると、「発見済みのギャング拠点を制圧済みにする」で金庫と腕時計を取得済みにできます。"
 }

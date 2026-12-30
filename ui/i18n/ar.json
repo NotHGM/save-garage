@@ -13351,5 +13351,9 @@
 "No damage at all": "بلا أي ضرر",
 "No damage at all gives it {0}.": "«بلا أي ضرر» يمنحها {0}.",
 "This only shows it.": "هذا للعرض فقط.",
-"To change it, close the studio, open this car under Your garages and use Drive: front, all or rear.": "لتغييره، أغلق الاستوديو وافتح هذه السيارة ضمن «مرائبك» واستخدم «الدفع: أمامي أو رباعي أو خلفي»."
+"To change it, close the studio, open this car under Your garages and use Drive: front, all or rear.": "لتغييره، أغلق الاستوديو وافتح هذه السيارة ضمن «مرائبك» واستخدم «الدفع: أمامي أو رباعي أو خلفي».",
+"Only if you already emptied the safe there and it still counts as full.": "فقط إذا أفرغت الخزنة هناك بالفعل وما زالت تُحسب ممتلئة.",
+"The safe is marked as emptied too, and its money isn’t added.": "تُعلَّم الخزنة أيضًا كأنها أُفرغت، ولا يُضاف مالها.",
+"Already took all of it?": "هل أخذت كل شيء بالفعل؟",
+"Clear gang operations already found, with Experimental on, can mark the safe and the watch as taken.": "يمكن لـ«إنهاء عمليات العصابات التي وُجدت»، مع تشغيل «تجريبي»، تعليم الخزنة والساعة كأنهما أُخذتا."
 }

@@ -30265,12 +30265,13 @@
     const what = `<span>${esc('The watch this hideout gives isn’t in the wardrobe, so owning it isn’t what stops the pickup and there is no watch to remove:')}</span> <span data-no-i18n>${esc(`${e.who === 'jason' ? 'Jason' : 'Lucia'}: ${e.label || e.name}`)}</span>`
       + (x.keyFound ? ` <span>${esc('Its luxury watch collectible is already marked found, and the pickup doesn’t register then.')}</span>` : '');
     let fix;
-    if (l.watch116) fix = l.watch116Basis === 'give'
+    if (l.safeToo) fix = 'Already took all of it? Clear gang operations already found, with Experimental on, can mark the safe and the watch as taken.';
+    else if (l.watch116) fix = l.watch116Basis === 'give'
       ? 'Pick it up in the game. If it still doesn’t register, Clear gang operations already found, with Experimental on, can clear this hideout: the watch is marked as picked up and added to the wardrobe.'
       : 'Clear gang operations already found, with Experimental on, can clear this hideout: its watch is marked as picked up.';
     else if (rest.length) fix = 'Take everything else you’ve seen there in the game first, then download the save again. Clear gang operations already found, with Experimental on, can then clear it, the watch included.';
     else fix = 'Pick it up in the game.';
-    return cp3Problem(what, esc(fix)) + (rest.length && !l.watch116 ? `<span class="note"><span>${esc('Still to take there:')}</span> <span data-no-i18n>${esc(rest.join(', '))}</span></span>` : '');
+    return cp3Problem(what, esc(fix)) + (rest.length && (!l.watch116 || l.safeToo) ? `<span class="note"><span>${esc('Still to take there:')}</span> <span data-no-i18n>${esc(rest.join(', '))}</span></span>` : '');
   }
   function hideoutWatches(s) {
     const C = S.comp[s.file].hideoutWatches;
@@ -30355,12 +30356,13 @@
     if (!offered.length) return `<div class="group">${head}<p class="note">No gang operation in this save can be cleared this way.</p>${foot}</div>`;
     // gangs.py PALMER: 'give' (the watch Save Garage knows, not owned, its collectible not found) is only for a pickup
     // that doesn't register, so it says so and 'Pick all' leaves it out
-    const gcNote = x => !x.watch116 ? '' : x.watch116Basis === 'give'
+    const gcSafe = x => x.safeToo ? `<small><span>${esc('Only if you already emptied the safe there and it still counts as full. The safe is marked as emptied too, and its money isn’t added.')}</span> <span>${esc('Still to take there:')}</span> <span data-no-i18n>${esc(x.safeToo.join(', '))}</span></small>` : '';
+    const gcNote = x => !x.watch116 ? '' : gcSafe(x) + (x.watch116Basis === 'give'
       ? '<small>Only if picking up its luxury watch in the game doesn’t register. The watch is marked as picked up, added to the wardrobe and marked found as a collectible, the way the game records the pickup. Not tested on a PS5.</small>'
-      : `<small>Its luxury watch is marked as picked up (issue #116).${x.watch116Basis === 'key' ? ' It was already marked found as a collectible, so the watch isn’t added to the wardrobe.' : ''}</small>`;
+      : `<small>Its luxury watch is marked as picked up (issue #116).${x.watch116Basis === 'key' ? ' It was already marked found as a collectible, so the watch isn’t added to the wardrobe.' : ''}</small>`);
     const row = x => `<label class="opt-row ot-row"><input type="checkbox" data-gc-loc="${esc(x.id)}" ${picked.has(x.id) ? 'checked' : ''}>
         <span class="opt-text"><span data-no-i18n>${esc(x.label || x.owner || x.id)}</span><small data-no-i18n>${esc(byGang[x.gang] || x.gang || '')}</small>${gcNote(x)}</span></label>`;
-    const nAll = offered.filter(x => x.watch116Basis !== 'give').length;
+    const nAll = offered.filter(x => x.watch116Basis !== 'give' && !x.safeToo).length;
     return `<div class="group">${head}
       <div class="row">${nAll ? `<button class="btn small" data-act="gc-all">Pick all ${nf.format(nAll)}</button>` : ''}${picked.size ? '<button class="btn small" data-act="gc-none">Clear picks</button>' : ''}</div>
       ${picked.size ? `<p class="note">${nf.format(picked.size)} picked. Save edits to apply them.</p>` : ''}
@@ -37031,7 +37033,7 @@
     if (a === 'gc-all' || a === 'gc-none') {    // gang operations already found, cleared (gangs.py, experimental)
       const s = slotOf(S.slot), g = S.comp[s.file]?.gangs;
       // a hideout the clear would give its watch to (gangs.py PALMER, basis 'give') only when picked by itself
-      setGangClear(s.file, a === 'gc-all' ? (g?.locations || []).filter(x => x.canClear && x.watch116Basis !== 'give').map(x => x.id) : []);
+      setGangClear(s.file, a === 'gc-all' ? (g?.locations || []).filter(x => x.canClear && x.watch116Basis !== 'give' && !x.safeToo).map(x => x.id) : []);
       return;
     }
     if (a === 'ot-all' || a === 'ot-none') {

@@ -62,10 +62,15 @@ class Synthetic(unittest.TestCase):
         _, x = self.read(True, {})
         self.assertEqual(x['clearWhy'], 'items_left')
 
-    def test_the_safe_left_too_says_what_it_will_be(self):
+    def test_the_safe_left_too_is_offered_on_the_players_word(self):
+        # 1.71.0 (sk666, #314; phheruhl on Discord): emptied in the game, and the save never recorded it
         for keys, after in (({PALMER: False}, 'give'), ({PALMER: True}, 'key')):
-            _, x = self.read(False, keys)
-            self.assertEqual((x['clearWhy'], x.get('watch116'), x['watchAfter'], x['watchMapped']), ('items_left', None, after, True))
+            b, x = self.read(False, keys)
+            self.assertEqual((x['clearWhy'], x['canClear'], x['watch116Basis'], x['watchAfter'], x['watchMapped']), (None, True, after, after, True))
+            self.assertEqual((len(x['watch116']), x['safeToo']), (2, ['Safe']))
+            with mock.patch.object(HW, '_owned', return_value=NONE), mock.patch.object(G, '_watch_keys', return_value=keys):
+                _, log = G.apply(b, {'clear_found': 'all', 'experimental': True})
+            self.assertNotIn(x['id'], [e['id'] for e in log if e['what'] == 'gang_clear'], 'never part of all')
 
     def test_all_leaves_a_give_hideout_out(self):
         b, x = self.read(True, {PALMER: False})
@@ -125,7 +130,21 @@ class StuckCopyOfA5(unittest.TestCase):
         h2 = next(x for x in HW.read(stuck(self.a5, safe=False))['locations'] if x['owner'] == PALMER)
         self.assertEqual(h2['othersLeft'], ['Safe'])
         x = loc(G.read(stuck(self.a5, safe=False)), PALMER)
-        self.assertEqual((x['clearWhy'], x['watchAfter']), ('items_left', 'give'))
+        self.assertEqual((x['clearWhy'], x['watch116Basis'], x['safeToo']), (None, 'give', ['Safe']))
+
+    def test_the_clear_empties_the_safe_too(self):
+        b = stuck(self.a5, safe=False)
+        x = loc(G.read(b), PALMER)
+        o, gang = fl.joaat(PALMER), fl.joaat('lapolillanegra')
+        val = lambda d: [fl.Stats(fl.Save(d).text(fl.STATS)).value('uniqueitemsfound', q, w) for q, w in ((0, o), (gang, G.STORY), ('allgangs', G.STORY))]
+        n0, cash = val(b), [m['value'] for m in money.scan(b)['items']]
+        out, log = G.apply(b, {'clear_found': [x['id']], 'experimental': True})
+        y = loc(G.read(out), PALMER)
+        self.assertTrue(y['cleared'] and y['inSync'] and all(s['taken'] for s in y['items']))
+        self.assertEqual(val(out), [n + 2 for n in n0], 'the safe and the watch, each counted once')
+        self.assertEqual([m['value'] for m in money.scan(out)['items']], cash, 'no money added')
+        self.assertIn(ELITE, HW._owned(out)[0]['lucia'])
+        self.assertTrue(any('safe emptied' in str(e.get('label')) for e in log), log)
 
     def test_the_clear_gives_the_watch_and_marks_its_key(self):
         x = loc(G.read(self.b), PALMER)

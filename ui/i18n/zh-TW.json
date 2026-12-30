@@ -13351,5 +13351,9 @@
 "No damage at all": "完全不受傷害",
 "No damage at all gives it {0}.": "「完全不受傷害」會給它 {0}。",
 "This only shows it.": "這裡只是顯示。",
-"To change it, close the studio, open this car under Your garages and use Drive: front, all or rear.": "要變更，請關閉工作室，在「你的車庫」中打開這輛車，使用「驅動：前驅、四驅或後驅」。"
+"To change it, close the studio, open this car under Your garages and use Drive: front, all or rear.": "要變更，請關閉工作室，在「你的車庫」中打開這輛車，使用「驅動：前驅、四驅或後驅」。",
+"Only if you already emptied the safe there and it still counts as full.": "只有在你已經清空那裡的保險箱、而它仍被算作裝滿時才選。",
+"The safe is marked as emptied too, and its money isn’t added.": "保險箱也會標記為已清空，裡面的錢不會加入。",
+"Already took all of it?": "已經全部拿走了？",
+"Clear gang operations already found, with Experimental on, can mark the safe and the watch as taken.": "開啟「實驗性」後，「清除已發現的幫派據點」可以把保險箱和手錶標記為已拿走。"
 }

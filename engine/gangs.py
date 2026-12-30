@@ -131,6 +131,11 @@ tell a pickup that didn't register from one not tried yet. Every hideout whose w
 marked when the save holds it not found (the pairing above; 115 game-written saves). A location with a watch and other
 items left gets watchAfter, the basis it will have once the others are taken, and watchMapped, so the page says which.
 Not tested on a PS5: the garment and key written by the clear.
+A SAFE TOO (1.71.0; sk666 in GitHub #314 and phheruhl on Discord, both Palmer: the safe emptied in the game long ago and
+the watch picked up, and after a load neither is recorded, so the clear refused it over the safe): a hideout with nothing
+left but its watch and safes is offered when the watch has a basis (watchAfter), with 'safeToo' (the safes' names). The
+clear takes those slots like the watch's, each counted once in uniqueitemsfound, as the game counts a safe (A5's saves);
+the safe's cash isn't given. Never part of 'all': the save can't tell a safe that was emptied from one that wasn't.
 
 WHICH 39 COUNT (settled in round 16)
   PowerPyx lists the 39 by gang in the game's menu order, with their map names: Kingfishers 3, Kolt & Associates 5,
@@ -539,6 +544,12 @@ def read(b):
     for o, (slots_left, basis) in _watch116(b, locations).items():
         x = next(x for x in locations if x['owner'] == o)
         x.update(canClear=True, clearWhy=None, watch116=slots_left, watch116Basis=basis)
+    for x in locations:                                # A SAFE TOO (1.71.0): picked by itself only, on the player's word
+        left = [sl for sl in x['items'] if sl['item'] and not sl['taken']]
+        safes = [sl['item'] for sl in left if str(sl['item']).endswith('Safe')]
+        if x['clearWhy'] == 'items_left' and x.get('watchAfter') and safes \
+                and len(safes) + sum(sl['item'] in WATCH_LABELS for sl in left) == len(left):
+            x.update(canClear=True, clearWhy=None, watch116=[sl['slot'] for sl in left], watch116Basis=x['watchAfter'], safeToo=safes)
     gangs = []
     for key, q, display, cat in GANGS:
         counters = {k: stat(base, q) for k, base in PER_GANG}
@@ -608,8 +619,8 @@ def _clear_found(b, want):
     import checklist
     r = read(b)
     offered = {x['id']: x for x in r['locations'] if x['canClear']}
-    if want == 'all':                                   # a 'give' hideout only when picked by itself (PALMER)
-        ids = sorted(i for i, x in offered.items() if x.get('watch116Basis') != 'give')
+    if want == 'all':                                   # a 'give' hideout, or one with a safe left, only when picked by itself
+        ids = sorted(i for i, x in offered.items() if x.get('watch116Basis') != 'give' and not x.get('safeToo'))
     else:
         if not isinstance(want, list) or not all(isinstance(x, str) for x in want):
             raise fl.FeatureError('bad_request')
@@ -679,7 +690,8 @@ def _clear_found(b, want):
             st.set('successfulhits', 0, 1, lab + ': successful hits', o)
         for slot in x.get('watch116') or []:
             q = int(slot, 16)
-            if not st.set(B_SLOT_TAKEN, q, True, lab + ': watch picked up', o):
+            seen = next((sl['item'] for sl in x['items'] if sl['slot'] == slot), None)
+            if not st.set(B_SLOT_TAKEN, q, True, lab + (': watch picked up' if seen in WATCH_LABELS or not x.get('safeToo') else ': safe emptied'), o):
                 raise fl.FeatureError('layout_changed')
             st.set('uniqueitemsfound', 0, (st.value('uniqueitemsfound', 0, o) or 0) + 1, lab + ': items found', o)
     sums = {}

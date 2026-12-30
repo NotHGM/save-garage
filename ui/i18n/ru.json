@@ -13351,5 +13351,9 @@
 "No damage at all": "Без урона",
 "No damage at all gives it {0}.": "«Без урона» даёт ему {0}.",
 "This only shows it.": "Здесь это только показано.",
-"To change it, close the studio, open this car under Your garages and use Drive: front, all or rear.": "Чтобы изменить, закройте студию, откройте эту машину в разделе «Твои гаражи» и используйте «Привод: передний, полный или задний»."
+"To change it, close the studio, open this car under Your garages and use Drive: front, all or rear.": "Чтобы изменить, закройте студию, откройте эту машину в разделе «Твои гаражи» и используйте «Привод: передний, полный или задний».",
+"Only if you already emptied the safe there and it still counts as full.": "Только если вы уже опустошили там сейф, а он всё ещё считается полным.",
+"The safe is marked as emptied too, and its money isn’t added.": "Сейф тоже будет отмечен как опустошённый, его деньги не добавятся.",
+"Already took all of it?": "Уже всё забрали?",
+"Clear gang operations already found, with Experimental on, can mark the safe and the watch as taken.": "«Зачистить уже найденные операции банд» при включённом «Экспериментально» может отметить сейф и часы как взятые."
 }
