@@ -455,7 +455,8 @@ def _count(v):
 def image_geometry(layout):
     """The image's geometry from chives.json (a dict): {'blocks', 'blockSize', 'bytes', 'version', 'mode', 'fsExt', 'sfo':
     (savedata, system) from its "sfo" copy or None}, or None when it doesn't say (an older decrypt, no pfs) or isn't a
-    PS5 save. A geometry that contradicts itself (block count times block size isn't the size it gives) is refused."""
+    PS5 save. A geometry that contradicts itself (block count times block size isn't the size it gives) is refused, but
+    for an image cut off inside its last block (IMAGE CUT SHORT): 'short' is then the bytes it lacks, else 0."""
     if not isinstance(layout, dict) or str(layout.get('platform', 'PS5')).upper() != 'PS5':
         return None
     pfs = layout.get('pfs')
@@ -465,14 +466,31 @@ def image_geometry(layout):
     if blocks is None or bs is None:
         return None
     size = layout.get('original_image_size_bytes')
-    if size is not None and size != blocks * bs:
+    short = image_short(layout)
+    if size is not None and size != blocks * bs and not short:
         raise EncSaveError('enc_bad_layout', 'chives.json: %r blocks of %r bytes, but %r bytes' % (blocks, bs, size))
     copy = layout.get('sfo')
     sfo_copy = None
     if isinstance(copy, dict) and ('savedata_blocks' in copy or 'system_blocks' in copy):
         sfo_copy = (copy.get('savedata_blocks'), copy.get('system_blocks'))
     return {'blocks': blocks, 'blockSize': bs, 'bytes': blocks * bs, 'version': pfs.get('version'),
-            'mode': pfs.get('mode_raw'), 'fsExt': pfs.get('fs_ext'), 'sfo': sfo_copy}
+            'mode': pfs.get('mode_raw'), 'fsExt': pfs.get('fs_ext'), 'sfo': sfo_copy, 'short': short}
+
+
+# IMAGE CUT SHORT (1.71.0; jaydbx, GitHub #954): a save another editor had written came off the PS5 as an image of
+# 8,388,588 bytes, 20 less than the 128 blocks its own header names, on every download. GarlicSaves decrypts it, and the
+# save inside reads and edits as any other, but each send-back stopped at enc_bad_layout. What is encrypted is a new image
+# of the header's block count, not the old file, so only the number in chives.json is wrong. The header is believed when
+# less than one block is missing, on the PS5 geometry we know; normalize_allocation then writes the full size. An image
+# that lacks a block or more, or is longer than its header says, is refused as before. Not tested on a PS5 yet.
+def image_short(layout):
+    """The bytes the image of chives.json (a dict) lacks in its last block, or 0: it lacks none, or can't be told."""
+    pfs = layout.get('pfs') if isinstance(layout, dict) else None
+    if not isinstance(pfs, dict) or pfs.get('version') != PS5_PFS_VERSION or pfs.get('block_size_bytes') != PFS_BLOCK:
+        return 0
+    blocks, size = _count(pfs.get('block_count')), _count(layout.get('original_image_size_bytes'))
+    missing = blocks * PFS_BLOCK - size if blocks and size else 0
+    return missing if 0 < missing < PFS_BLOCK else 0
 
 
 # ---------------------------------------------------------------- the worker's CoW rebuild (JobFailed 'Cannot finalize the populated CoW image')
@@ -519,6 +537,8 @@ def cow_geometry(top):
                                          ('blocks', 'block_count'), ('fsExt', 'fs_ext'))}
         g['backups'] = pfs.get('backup_header_count', 0)          # the worker reads a missing one as 0
         g['bytes'] = layout.get('original_image_size_bytes')
+        if image_short(layout):                                   # IMAGE CUT SHORT: the size normalize_allocation writes
+            g['bytes'] += image_short(layout)
         g['source'] = 'chives.json'
         return g
     try:
@@ -604,7 +624,7 @@ def check_allocation(top):
         return {'status': 'unchecked', 'why': 'chives.json gives no PS5 image geometry'}
     savedata, system = counts
     out = {'imageBlocks': geo['blocks'], 'imageBytes': geo['bytes'], 'savedata': savedata, 'system': system,
-           'newSavedata': savedata, 'newImageBlocks': geo['blocks']}
+           'newSavedata': savedata, 'newImageBlocks': geo['blocks'], **({'short': geo['short']} if geo['short'] else {})}
     detail = 'image %d blocks, param.sfo %d savedata + %d system' % (geo['blocks'], savedata, system)
     if geo['blockSize'] != PFS_BLOCK:
         raise EncSaveError('enc_bad_layout', detail + ', blocks of %d bytes' % geo['blockSize'])
@@ -662,6 +682,11 @@ def normalize_allocation(top):
     check_cow(top, size=False)
     if report['status'] not in ('repair', 'align'):
         check_cow(top)
+        if report.get('short'):                                   # IMAGE CUT SHORT: the size its own header gives it
+            path = os.path.join(top, 'chives.json')
+            layout = _read_json(path)
+            layout['original_image_size_bytes'] = report['imageBytes']
+            _replace(path, (json.dumps(layout, indent=2) + '\n').encode('utf-8'))
         return report
     resize = report['newImageBlocks'] != report['imageBlocks']
     sfo_path, layout_path = os.path.join(top, 'sce_sys', 'param.sfo'), os.path.join(top, 'chives.json')
@@ -674,10 +699,10 @@ def normalize_allocation(top):
     copy = isinstance(layout.get('sfo'), dict) and 'savedata_blocks' in layout['sfo']
     if copy:
         layout['sfo']['savedata_blocks'] = report['newSavedata']
-    if resize:
+    if resize or report.get('short'):
         layout['pfs']['block_count'] = report['newImageBlocks']
         layout['original_image_size_bytes'] = report['newImageBlocks'] * PFS_BLOCK
-    new_layout = (json.dumps(layout, indent=2) + '\n').encode('utf-8') if copy or resize else None
+    new_layout = (json.dumps(layout, indent=2) + '\n').encode('utf-8') if copy or resize or report.get('short') else None
     _replace(sfo_path, new_sfo)
     try:
         if new_layout is not None:
@@ -702,6 +727,8 @@ def allocation_line(name, report):
         name, report['imageBlocks'], report['savedata'], report['system'])
     old, new = report.get('imageBlocks'), report.get('newImageBlocks', report.get('imageBlocks'))
     image = (', image %d -> %d blocks, a data region the encrypt worker can finish' % (old, new)) if new != old else ''
+    if report.get('short'):
+        line += ' (the image on the console was %d bytes short in its last block, so the full size is used)' % report['short']
     if report['status'] == 'repaired':
         return line + '; SAVEDATA_BLOCKS %d -> %d%s.' % (report['savedata'], report['newSavedata'], image)
     if report['status'] in ('repair', 'align'):

@@ -181,6 +181,38 @@ class Normalize(unittest.TestCase):
         with self.assertRaises(E.EncSaveError):
             E.check_allocation(str(top))
 
+    def test_an_image_cut_short_in_its_last_block_gets_its_full_size(self):
+        """jaydbx, GitHub #954: chives.json: 128 blocks of 65536 bytes, but 8388588 bytes."""
+        for savedata, blocks, status in ((64, 128, 'ok'), (64, 192, 'repaired')):     # and with the counts repair
+            top = folder(self.root / str(blocks), savedata, 64, blocks)
+            geo = layout(blocks, 64, savedata)
+            geo['original_image_size_bytes'] -= 20
+            (top / 'chives.json').write_text(json.dumps(geo))
+            before = snapshot(top)
+            self.assertEqual(E.check_allocation(str(top))['short'], 20)
+            self.assertEqual(snapshot(top), before)                        # a check writes nothing
+            report = E.normalize_allocation(str(top))
+            self.assertEqual(report['status'], status)
+            self.assertIn('20 bytes short', E.allocation_line('x', report))
+            after = snapshot(top)
+            doc = json.loads(after['chives.json'])
+            self.assertEqual(doc['original_image_size_bytes'], blocks * BLOCK)
+            self.assertEqual(doc['pfs'], geo['pfs'])
+            if status == 'ok':
+                self.assertEqual([k for k in after if after[k] != before[k]], ['chives.json'])
+            again = E.normalize_allocation(str(top))
+            self.assertEqual((again['status'], 'short' in again, snapshot(top)), ('ok', False, after))
+
+    def test_an_image_missing_more_than_that_is_refused(self):
+        for off, more in ((-BLOCK, {}), (20, {}), (-20, {'version': 1})):
+            top = folder(self.root / ('%d%d' % (off, len(more))), 64, 64, 128)
+            geo = layout(128, 64, 64, **more)
+            geo['original_image_size_bytes'] += off
+            (top / 'chives.json').write_text(json.dumps(geo))
+            with self.assertRaises(E.EncSaveError) as c:
+                E.normalize_allocation(str(top))
+            self.assertEqual(c.exception.code, 'enc_bad_layout')
+
     def test_unknown_geometry_is_unchecked(self):
         top = folder(self.root, 64, 64, 128)
         before = snapshot(top)
