@@ -58,6 +58,23 @@ class OutfitArtEndpoint(unittest.TestCase):
                 self.assertEqual(status, 200)
                 self.assertEqual(json.loads(body), {'items': {}})
 
+    def test_showroom_photos_work_with_empty_data_and_allow_local_overrides(self):
+        photos = ROOT / 'ui' / 'art' / 'vehicle-sheets'
+        with tempfile.TemporaryDirectory() as tmp, patch.object(app, 'DATA', Path(tmp)):
+            items = app.outfit_art_manifest()['items']
+            files = sorted(photos.glob('*.webp'))
+            self.assertTrue(files)
+            for photo in files:
+                with self.subTest(photo=photo.name):
+                    self.assertRegex(photo.name, r'^carweb-[a-f0-9]{8}-[a-f0-9]{8}\.webp$')
+                    self.assertTrue(items[photo.stem].startswith('/api/outfit-art/showroom/'))
+                    self.assertEqual(get_raw(items[photo.stem]), (200, 'image/webp', photo.read_bytes()))
+            photo = files[0]
+            key = photo.stem
+            local = app.outfit_art_save(key, b'\x89PNG\r\n\x1a\nuser')
+            self.assertTrue(local['items'][key].startswith('/api/outfit-art/' + key + '.png'))
+            self.assertEqual(app.outfit_art_remove(key)['items'][key], items[key])
+
     def test_scans_ui_and_data_with_priority_and_filters(self):
         with tempfile.TemporaryDirectory() as tmp:
             ui_dir = Path(tmp) / 'ui'

@@ -5,6 +5,12 @@ images in this folder show Grand Theft Auto VI. GTA VI and everything shown in t
 Take-Two Interactive. They are not covered by Save Garage's licence (the GNU GPL v3): the GPL covers Save
 Garage's own code and drawings only.
 
+## Vehicle sheet showroom photos
+
+The 250 WebP photos in `vehicle-sheets/` came from the vehicle pages on [GTABoss](https://gtaboss.gg/).
+The source folder records the download date as 29 December 2026 and describes the collection as for personal use.
+The filenames pair the model and preset hashes used by the Garage catalogue.
+
 ## Standout vehicle captures
 
 DKSus17 took the 53 images in `standouts/` on his own PlayStation 5 (firmware 14.40) on 4 December 2026, for pull

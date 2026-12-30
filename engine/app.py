@@ -4849,9 +4849,10 @@ def outfit_art_remove(key):
 
 
 def outfit_art_manifest():
-    """Local user-supplied outfit screenshots in ui/art/outfits/ or <DATA>/outfit-art/ (read only: stem -> URL)."""
+    """Map bundled previews and local screenshots to URLs. Local files take precedence."""
     items = {}
-    sources = ((UI / 'art' / 'outfits', 'art/outfits/'), (DATA / 'outfit-art', '/api/outfit-art/'))
+    sources = ((UI / 'art' / 'vehicle-sheets', '/api/outfit-art/showroom/'),
+               (UI / 'art' / 'outfits', 'art/outfits/'), (DATA / 'outfit-art', '/api/outfit-art/'))
     for folder, prefix in sources:
         if not folder.is_dir():
             continue
@@ -4880,15 +4881,19 @@ def outfit_art_manifest():
 
 
 def outfit_art_file(name):
-    """Serve one validated image file from <DATA>/outfit-art/, or None if missing or invalid."""
+    """Serve one validated local or bundled preview, or None if missing or invalid."""
     clean = unquote(name or '')
+    if clean.startswith('showroom/'):
+        folder = (UI / 'art' / 'vehicle-sheets').resolve()
+        clean = clean[len('showroom/'):]
+    else:
+        folder = (DATA / 'outfit-art').resolve()
     if not _OUTFIT_ART_NAME.fullmatch(clean):
         return None
     ext = Path(clean).suffix.lower()
     ctype = OUTFIT_ART_EXTS.get(ext)
     if not ctype:
         return None
-    folder = (DATA / 'outfit-art').resolve()
     if not folder.is_dir():
         return None
     target = (folder / clean).resolve()
