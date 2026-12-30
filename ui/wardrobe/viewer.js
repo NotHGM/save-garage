@@ -161,13 +161,15 @@ export function create(ctx = {}) {
     return ok;
   }
   // 1.71.0: the hair on the head in another colour: the one the Hairstyles panel shows (hairInk: {a, b}, null when it shows
-  // none), else the one picked on the Barber page (host.hairNow().ink). Every hair in the view shares it (H.hairTint)
+  // none), else the one picked on the Barber page (host.hairNow().ink), else the drawn NPC look's own (C.ink, from the
+  // assets' index). Every hair in the view shares it (H.hairTint)
   const hairInk = {lucia: null, jason: null};
   function inkHair(draw = false) {
     if (!M?.H || !hairShared) return;
     let x = hairInk[who];
     if (!x) { try { x = host.hairNow?.(who)?.ink || null; } catch { x = null; } }
-    if (M.H.hairTint(hairShared, x?.a || null, x?.b || null) && draw) redraw();
+    if (!x?.a) x = C?.ink || null;
+    if (M.H.hairTint(hairShared, x?.a || null, x?.b || null, x?.ra || null, x?.rb || null) && draw) redraw();
   }
   function tintHair(w, ink) { if (w !== 'lucia' && w !== 'jason') return; hairInk[w] = ink?.a ? {a: ink.a, b: ink.b || null} : null; if (w === who) inkHair(true); }
   function npcIndex() {
@@ -685,7 +687,7 @@ export function create(ctx = {}) {
       const [nid, hid] = npcWant.split('|'), idx = (await npcIndex())?.[w], n = nid ? idx?.[nid] : null, hair = hid ? idx?.[hid] : null;
       if (w !== who || cj !== charJob) return;                  // another character was asked for meanwhile
       C = M.N.charFor(C, n) || C;
-      if (hair?.hair && hair.strands) C = {...C, hair: hair.hair};
+      if (hair?.hair && hair.strands) C = {...C, hair: hair.hair, ink: hair.ink || null};
     }
     const v = view;
     const job = ++dressJob;

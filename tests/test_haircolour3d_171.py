@@ -79,10 +79,12 @@ const U = hair.material.uniforms, V = brows.material.uniforms, R = hair.geometry
 const on = H.hairTint(shared, '#141412', '#ad0562'), again = H.hairTint(shared, '#141412', '#ad0562');
 const a = [U.sgTint.value, U.sgTintB.value.getHexString(), V.sgTint.value, U.sgHead.value, V.sgHead.value, U.sgLum.value > 0.05];
 const plain = (H.hairTint(shared, '#d6bd8a'), U.sgTintB.value.getHexString()), off = (H.hairTint(shared, null), U.sgTint.value), bad = (H.hairTint(shared, 'red;}'), U.sgTint.value);
+const roots = [H.hairTint(shared, '#b4164f', null, '#121212'), U.sgRootA.value.getHexString(), U.sgRootB.value.getHexString(), H.hairTint(shared, '#b4164f'), U.sgRootA.value.getHexString()]; H.hairTint(shared, null);
 const lock = [...R].filter(x => x >= 2).length / R.length, brow = [...brows.geometry.getAttribute('iR').array].some(x => x >= 2);
-console.log(JSON.stringify({on, again, a, plain, off, bad, lock, brow}));''', cwd=d)
+console.log(JSON.stringify({on, again, a, roots, plain, off, bad, lock, brow}));''', cwd=d)
         self.assertEqual([out['on'], out['again']], [True, False])
         self.assertEqual(out['a'], [1, 'ad0562', 1, 1, 0, True], 'shared by every strand, used on the head only')
+        self.assertEqual(out['roots'], [True, '121212', '121212', True, 'b4164f'], 'roots in their own colour, or the tips\'')
         self.assertEqual([out['plain'], out['off'], out['bad']], ['d6bd8a', 0, 0])
         self.assertTrue(0.2 < out['lock'] < 0.45, out['lock'])
         self.assertFalse(out['brow'])

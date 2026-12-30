@@ -121,7 +121,7 @@ const FRAG = /* glsl */`
 #include <lights_pars_begin>
 uniform vec3 sgAmbient; uniform vec3 sgRim; uniform float sgFade; uniform float sgFadeSide; uniform float sgSpec;
 uniform float sgStochastic; uniform float sgSeed;
-uniform vec3 sgTintA; uniform vec3 sgTintB; uniform float sgTint; uniform float sgHead; uniform float sgLum;
+uniform vec3 sgTintA; uniform vec3 sgTintB; uniform vec3 sgRootA; uniform vec3 sgRootB; uniform float sgTint; uniform float sgHead; uniform float sgLum;
 varying vec3 vCol; varying float vT; varying float vCov; varying vec3 vTan; varying vec3 vPos; varying float vSide; varying float vOcc; varying float vId; varying float vStreak;
 float sgHash(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
 // a random number per pixel, per strand and per pass (pcg3d): strands over the same pixel draw independently
@@ -167,7 +167,8 @@ void main() {
   vec3 warm = vCol * SG_WARM;
   vec3 col = warm * (dot(vCol, vec3(0.2126, 0.7152, 0.0722)) / max(1e-5, dot(warm, vec3(0.2126, 0.7152, 0.0722))));
   // another colour: that colour in place of the file's, a strand lighter or darker than the hair's mean stays so
-  if (sgTint * sgHead > 0.5) col = mix(sgTintA, sgTintB, vStreak) * clamp(dot(vCol, vec3(0.2126, 0.7152, 0.0722)) / max(1e-5, sgLum), 0.55, 1.7);
+  // (its roots in their own colour, as the game's colour sets have them, turning into the tip's along the strand)
+  if (sgTint * sgHead > 0.5) col = mix(mix(sgRootA, sgTintA, smoothstep(0.0, 0.6, vT)), mix(sgRootB, sgTintB, smoothstep(0.0, 0.6, vT)), vStreak) * clamp(dot(vCol, vec3(0.2126, 0.7152, 0.0722)) / max(1e-5, sgLum), 0.55, 1.7);
   vec3 outC = (sgAmbient + ambientLightColor) * col * ao * mix(0.35, 1.0, occ);
   IncidentLight L;
   #if NUM_DIR_LIGHTS > 0
@@ -220,17 +221,24 @@ void main() {
 // shared uniforms of every hair material in one view (the view keeps them current: size, ambient)
 export function sharedUniforms(THREE) {
   return {sgRes: {value: new THREE.Vector2(800, 600)}, sgAmbient: {value: new THREE.Color(0.16, 0.16, 0.17)}, sgMinPx: {value: 1},
-    sgTint: {value: 0}, sgTintA: {value: new THREE.Color(0, 0, 0)}, sgTintB: {value: new THREE.Color(0, 0, 0)}};
+    sgTint: {value: 0}, sgTintA: {value: new THREE.Color(0, 0, 0)}, sgTintB: {value: new THREE.Color(0, 0, 0)},
+    sgRootA: {value: new THREE.Color(0, 0, 0)}, sgRootB: {value: new THREE.Color(0, 0, 0)}};
 }
 const HEXC = /^#[0-9a-f]{6}$/;
 // the hair on the head of everything drawn with these shared uniforms in another colour: a, and b for its streaks
-// ('#rrggbb'; null: the files' own colour again). Answers whether that changed anything
-export function hairTint(shared, a, b = null) {
+// ('#rrggbb'; null: the files' own colour again), with the roots' colours ra and rb when they differ. Answers whether that
+// changed anything
+export function hairTint(shared, a, b = null, ra = null, rb = null) {
   if (!shared?.sgTint) return false;
-  const on = HEXC.test(a || ''), was = `${shared.sgTint.value}${shared.sgTintA.value.getHexString()}${shared.sgTintB.value.getHexString()}`;
+  const now = () => `${shared.sgTint.value}${['sgTintA', 'sgTintB', 'sgRootA', 'sgRootB'].map(k => shared[k].value.getHexString()).join('')}`;
+  const on = HEXC.test(a || ''), was = now(), two = HEXC.test(b || '');
   shared.sgTint.value = on ? 1 : 0;
-  if (on) { shared.sgTintA.value.set(a); shared.sgTintB.value.set(HEXC.test(b || '') ? b : a); }
-  return was !== `${shared.sgTint.value}${shared.sgTintA.value.getHexString()}${shared.sgTintB.value.getHexString()}`;
+  if (on) {
+    shared.sgTintA.value.set(a); shared.sgTintB.value.set(two ? b : a);
+    shared.sgRootA.value.set(HEXC.test(ra || '') ? ra : a);
+    shared.sgRootB.value.set(HEXC.test(rb || '') ? rb : two ? b : HEXC.test(ra || '') ? ra : a);
+  }
+  return was !== now();
 }
 // the locks that take the streaks: about a third of STREAK_LOCKS equal parts around the head, spread evenly
 export const STREAK_LOCKS = 26;

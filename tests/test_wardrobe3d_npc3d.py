@@ -48,7 +48,8 @@ INDEX = {
                       'base': {'file': 'npc/lucia/mandy.n1.glb', 'bytes': 700000, 'triangles': 38000,
                                'mesh_layers': {'cabdb7bff241a3ec': 'c31870ed', '78189d0486205147': 'b4d9d470', 'bad': 'zz'},
                                'hd': {'file': 'npc/hd/lucia/mandy.n1.glb', 'bytes': 1800000}},
-                      'hair': {'file': 'npc/lucia/mandy_hair.glb', 'bytes': 900000}, 'skin': ['upper', 'lower', 'tail']},
+                      'hair': {'file': 'npc/lucia/mandy_hair.glb', 'bytes': 900000, 'hd': {'file': 'npc/hd/lucia/mandy_hair.glb', 'bytes': 2000000},
+                               'ink': ['#ad9670', None, '#3f3325', 'red;}']}, 'skin': ['upper', 'lower', 'tail']},
             'ped_0036febb': {'base': {'file': 'npc/lucia/ped_0036febb.n1.glb', 'bytes': 1}, 'skin': []},
             'escape': {'base': {'file': 'npc/../manifest.json', 'bytes': 1}},
             'other': {'base': {'file': 'characters/lucia/base.glb', 'bytes': 1}},
@@ -84,6 +85,9 @@ console.log(JSON.stringify({ix, bad: [N.readIndex({format: 'other'}, base), N.re
         self.assertEqual(m['base']['web'], {'url': 'https://assets.test/a3d/npc/lucia/mandy.n1.glb', 'size': 700000, 'meshopt': True})
         self.assertEqual(m['base']['hd']['url'], 'https://assets.test/a3d/npc/hd/lucia/mandy.n1.glb')
         self.assertEqual(m['hair']['web']['url'], 'https://assets.test/a3d/npc/lucia/mandy_hair.glb')
+        self.assertEqual(m['hair']['hd']['url'], 'https://assets.test/a3d/npc/hd/lucia/mandy_hair.glb')           # 1.71.0: dense hair at High
+        self.assertEqual(m['ink'], {'a': '#ad9670', 'b': None, 'ra': '#3f3325', 'rb': None})                     # and her own hair colour
+        self.assertNotIn('ink', ix['lucia']['ped_0036febb'])
         self.assertEqual(m['layers'], {'cabdb7bff241a3ec': 'c31870ed', '78189d0486205147': 'b4d9d470'})
         self.assertEqual(m['skin'], ['upper', 'lower'])
         self.assertIsNone(ix['lucia']['ped_0036febb']['hair'])
@@ -99,6 +103,7 @@ console.log(JSON.stringify({ix, bad: [N.readIndex({format: 'other'}, base), N.re
         self.assertEqual(C['hair']['web']['url'], 'https://assets.test/a3d/npc/lucia/mandy_hair.glb')
         self.assertEqual((C['poses'], C['shape'], C['npc']), ({'p': 'q'}, '63c708e9', 'mandy'))   # the player's shapes stay
         self.assertEqual(C['layers'], {'cabdb7bff241a3ec': 'c31870ed', '78189d0486205147': 'b4d9d470'})
+        self.assertEqual(C['ink']['a'], '#ad9670')
         self.assertIsNone(self.r['none'])
         self.assertIsNone(self.r['plain']['hair'])                    # no hair file: no default hair, never the player's
 
@@ -113,6 +118,7 @@ class Wiring(unittest.TestCase):
     def test_viewer_draws_the_npc_model(self):
         js = (WD / 'viewer.js').read_text('utf-8')
         self.assertIn("import(`./viewer-npc.js${v}`)", js)
+        self.assertIn('if (!x?.a) x = C?.ink || null;', js)            # no colour picked on the page: the look's own
         self.assertIn('M.N.charFor(C, n) || C', js)                    # the NPC's base and hair, else the player's
         self.assertIn('!underSkin(id)', js)                            # the outfit's body skin under the NPC's own
         self.assertIn('npcNow(who) !== npcWant', js)                   # another model picked: drawn again
