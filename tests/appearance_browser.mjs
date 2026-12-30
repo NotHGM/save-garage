@@ -681,7 +681,9 @@ for (const [width, size] of [[320, '100'], [390, '150'], [1280, '100']]) {
     result.picked = await tabs.count();
     // In a short window the last tab is below the fold. Picking it should bring it back into view.
     await pg.setViewportSize({ width: 640, height: 480 });
+    // 1.71.0: All stats and Save data stand after Fix a problem, and both ask the server for this made-up save.
     await pg.keyboard.press('End');
+    for (let i = 0; i < 2; i++) await pg.keyboard.press('ArrowLeft');
     await pg.keyboard.press('Enter');
     result.returned = await nav.locator('#tab-fix').evaluate(reachable);
     await toggle.focus();
@@ -698,6 +700,7 @@ for (const [width, size] of [[320, '100'], [390, '150'], [1280, '100']]) {
     result.phone = await tabs.count();
     result.phoneButton = await toggle.isVisible();
     await nav.locator('#tab-money').press('End');
+    for (let i = 0; i < 2; i++) await pg.keyboard.press('ArrowLeft');
     await pg.setViewportSize({ width: 844, height: 390 });
     await settle(pg);
     result.rotated = await nav.locator('#tab-fix').evaluate(el => el === document.activeElement && el.offsetWidth > 0);
