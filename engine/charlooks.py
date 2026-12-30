@@ -3194,6 +3194,17 @@ def _cache_extras(t, who, st, new, drawn, looked, look, whole, out, info, gone=(
     elif st['cache'] is not None:
         cspan, entries = st['cache']
         blank = [EMPTY_ENTRY if e in NK_ENTRIES else e for e in entries]
+        # 1.71.0 (ridiona on Discord, 30 December 2026: another NPC's hair on Niko, and Jason's face came back): a recipe's
+        # entries went out with any later write, and those of its head and eyes are in no built set, so nothing put them back.
+        # What the character still wears of the recipe's face keeps its entry, beside what this write draws (the clothes get
+        # theirs from outfitdrawing.py)
+        if nk_on:
+            has = {k for k, _ in drawn if k in cache}
+            keep = {_kitid(e): e for e in entries if e in NK_ENTRIES and _kitid(e) not in has}
+            stay = [x for x in new if x[0] in keep and _role(who, x[0])]
+            if stay:
+                cache = {**cache, **{k: keep[k] for k, _ in stay}}
+                drawn = drawn + stay
         fitted = False
         try:
             ours = [_kitid(e) for e in entries]
