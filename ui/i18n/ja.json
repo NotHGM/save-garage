@@ -11352,7 +11352,6 @@
 "If you pick Restart Mission near the end of VCIA Takedown and save after that, a character you need doesn’t appear at the start any more, and the mission can’t go on.": "VCIA Takedown の終わり近くで「Restart Mission」を選び、そのあとセーブすると、必要なキャラクターが最初に現れなくなり、ミッションが進まなくなります。",
 "What it changes: the characters who die in this mission leave the save’s list of dead characters. Everyone else on that list stays, and nothing else in the save changes.": "変更内容: このミッションで死亡するキャラクターが、セーブの死亡リストから外れます。リストのほかのキャラクターはそのままで、セーブのほかの部分は何も変わりません。",
 "After loading the save: start VCIA Takedown again from the beginning. Keep the save from before.": "セーブをロードしたら、VCIA Takedown を最初からもう一度始めてください。前のセーブは残しておいてください。",
-"Experimental: xPiwi found it, and the mission runs again with it on one PS5.": "試験的: xPiwi が見つけた方法で、1台の PS5 でミッションが再び進むようになりました。",
 "If it stays like this and garlicsaves.com doesn’t open in your browser either, your internet provider may be blocking it, as some in Russia do. Another network or a VPN can help then.": "この状態が続き、ブラウザでも garlicsaves.com が開かない場合は、ロシアの一部のプロバイダーのように、インターネットプロバイダーがブロックしている可能性があります。その場合は、別のネットワークか VPN で解決することがあります。",
 "A player sent VODKA saves to a normal PS5 with Data Transfer, and they loaded.": "あるプレイヤーがVODKAのセーブをData Transferで通常のPS5に送り、読み込めました。",
 "Kirk’s Skunk Apeology 101 closed after three attempts": "KirkのSkunk Apeology 101が3回の挑戦で閉じた",
@@ -14866,5 +14865,6 @@
 "On a save from late in the story it worked.": "ストーリー終盤のセーブでは使えました。",
 "No change in the game?": "ゲームで変わりませんか？",
 "On Lucia’s and Jason’s own face it didn’t show up to 1.70.0.": "LuciaとJasonの元の顔では、1.70.0まで表示されませんでした。",
-"If you picked one then, pick it again and tell us what you see.": "そのとき選んだ場合は、もう一度選んで、どう見えるか教えてください。"
+"If you picked one then, pick it again and tell us what you see.": "そのとき選んだ場合は、もう一度選んで、どう見えるか教えてください。",
+"Proven on a PS5: xPiwi found it and played the mission to its end with it.": "PS5で確認済み: xPiwi が見つけ、これでミッションを最後までプレイしました。"
 }

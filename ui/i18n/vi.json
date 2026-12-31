@@ -11352,7 +11352,6 @@
 "If you pick Restart Mission near the end of VCIA Takedown and save after that, a character you need doesn’t appear at the start any more, and the mission can’t go on.": "Nếu bạn chọn “Restart Mission” khi gần hết VCIA Takedown rồi lưu game, một nhân vật bạn cần sẽ không còn xuất hiện ở đầu nhiệm vụ và nhiệm vụ không thể tiếp tục.",
 "What it changes: the characters who die in this mission leave the save’s list of dead characters. Everyone else on that list stays, and nothing else in the save changes.": "Những gì thay đổi: các nhân vật chết trong nhiệm vụ này được đưa ra khỏi danh sách nhân vật đã chết của bản lưu. Mọi nhân vật khác trong danh sách vẫn giữ nguyên, và không có gì khác trong bản lưu thay đổi.",
 "After loading the save: start VCIA Takedown again from the beginning. Keep the save from before.": "Sau khi tải bản lưu: bắt đầu lại VCIA Takedown từ đầu. Hãy giữ bản lưu trước đó.",
-"Experimental: xPiwi found it, and the mission runs again with it on one PS5.": "Thử nghiệm: xPiwi đã tìm ra cách này, và nhiệm vụ chạy lại được trên một máy PS5.",
 "If it stays like this and garlicsaves.com doesn’t open in your browser either, your internet provider may be blocking it, as some in Russia do. Another network or a VPN can help then.": "Nếu vẫn như vậy và garlicsaves.com cũng không mở được trong trình duyệt của bạn, có thể nhà cung cấp internet đang chặn trang này, như một số nhà mạng ở Nga. Khi đó, một mạng khác hoặc VPN có thể giúp được.",
 "A player sent VODKA saves to a normal PS5 with Data Transfer, and they loaded.": "Một người chơi đã gửi bản lưu VODKA sang một máy PS5 thường bằng Data Transfer, và chúng đã tải được.",
 "Kirk’s Skunk Apeology 101 closed after three attempts": "Skunk Apeology 101 của Kirk bị đóng sau ba lần thử",
@@ -14866,5 +14865,6 @@
 "On a save from late in the story it worked.": "Trên bản lưu ở cuối cốt truyện thì nó hoạt động.",
 "No change in the game?": "Trong game không có gì thay đổi?",
 "On Lucia’s and Jason’s own face it didn’t show up to 1.70.0.": "Với khuôn mặt gốc của Lucia và Jason, màu da không hiện cho đến bản 1.70.0.",
-"If you picked one then, pick it again and tell us what you see.": "Nếu lúc đó bạn đã chọn, hãy chọn lại và cho chúng tôi biết bạn thấy gì."
+"If you picked one then, pick it again and tell us what you see.": "Nếu lúc đó bạn đã chọn, hãy chọn lại và cho chúng tôi biết bạn thấy gì.",
+"Proven on a PS5: xPiwi found it and played the mission to its end with it.": "Đã được chứng minh trên PS5: xPiwi tìm ra và đã chơi nhiệm vụ đến hết với cách này."
 }

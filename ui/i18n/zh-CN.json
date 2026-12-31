@@ -11355,7 +11355,6 @@
 "If you pick Restart Mission near the end of VCIA Takedown and save after that, a character you need doesn’t appear at the start any more, and the mission can’t go on.": "如果你在 VCIA Takedown 快结束时选择“Restart Mission”，之后又保存了游戏，你需要的一个角色就不会再在开头出现，任务也无法继续。",
 "What it changes: the characters who die in this mission leave the save’s list of dead characters. Everyone else on that list stays, and nothing else in the save changes.": "会更改什么：在这个任务中死亡的角色会从存档的死亡名单中移除。名单上的其他角色保持不变，存档的其他内容也不变。",
 "After loading the save: start VCIA Takedown again from the beginning. Keep the save from before.": "加载存档后：从头重新开始 VCIA Takedown。请保留之前的存档。",
-"Experimental: xPiwi found it, and the mission runs again with it on one PS5.": "实验性：由 xPiwi 发现，在一台 PS5 上任务用它又能正常进行了。",
 "If it stays like this and garlicsaves.com doesn’t open in your browser either, your internet provider may be blocking it, as some in Russia do. Another network or a VPN can help then.": "如果一直这样，而且浏览器也打不开 garlicsaves.com，可能是你的网络运营商屏蔽了它，俄罗斯的一些运营商就是如此。这时换一个网络或使用 VPN 可能有用。",
 "A player sent VODKA saves to a normal PS5 with Data Transfer, and they loaded.": "有玩家用 Data Transfer 把 VODKA 存档发送到普通 PS5，并成功加载。",
 "Kirk’s Skunk Apeology 101 closed after three attempts": "Kirk 的 Skunk Apeology 101 在三次尝试后关闭",
@@ -14869,5 +14868,6 @@
 "On a save from late in the story it worked.": "在剧情后期的存档上可以正常使用。",
 "No change in the game?": "游戏里没有变化？",
 "On Lucia’s and Jason’s own face it didn’t show up to 1.70.0.": "用 Lucia 和 Jason 自己的脸时，在 1.70.0 及之前的版本中不会显示。",
-"If you picked one then, pick it again and tell us what you see.": "如果你当时选过，请重新选择，并告诉我们你看到的效果。"
+"If you picked one then, pick it again and tell us what you see.": "如果你当时选过，请重新选择，并告诉我们你看到的效果。",
+"Proven on a PS5: xPiwi found it and played the mission to its end with it.": "已在 PS5 上证实：由 xPiwi 发现，并用它把任务玩到了最后。"
 }

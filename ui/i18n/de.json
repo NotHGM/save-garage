@@ -11352,7 +11352,6 @@
 "If you pick Restart Mission near the end of VCIA Takedown and save after that, a character you need doesn’t appear at the start any more, and the mission can’t go on.": "Wenn du kurz vor dem Ende von VCIA Takedown „Restart Mission“ wählst und danach speicherst, erscheint am Anfang eine Figur nicht mehr, die du brauchst, und die Mission geht nicht weiter.",
 "What it changes: the characters who die in this mission leave the save’s list of dead characters. Everyone else on that list stays, and nothing else in the save changes.": "Was sich ändert: Die Figuren, die in dieser Mission sterben, kommen von der Liste der toten Figuren im Spielstand. Alle anderen auf der Liste bleiben, und sonst ändert sich nichts im Spielstand.",
 "After loading the save: start VCIA Takedown again from the beginning. Keep the save from before.": "Nach dem Laden des Spielstands: Starte VCIA Takedown noch einmal von vorn. Behalte den Spielstand von vorher.",
-"Experimental: xPiwi found it, and the mission runs again with it on one PS5.": "Experimentell: xPiwi hat es herausgefunden, und die Mission läuft damit auf einer PS5 wieder.",
 "If it stays like this and garlicsaves.com doesn’t open in your browser either, your internet provider may be blocking it, as some in Russia do. Another network or a VPN can help then.": "Wenn es so bleibt und garlicsaves.com auch in deinem Browser nicht öffnet, blockiert es vielleicht dein Internetanbieter, wie es manche in Russland tun. Dann kann ein anderes Netzwerk oder ein VPN helfen.",
 "A player sent VODKA saves to a normal PS5 with Data Transfer, and they loaded.": "Ein Spieler hat VODKA-Spielstände per Data Transfer an eine normale PS5 geschickt, und sie wurden geladen.",
 "Kirk’s Skunk Apeology 101 closed after three attempts": "Kirks Skunk Apeology 101 nach drei Versuchen geschlossen",
@@ -14866,5 +14865,6 @@
 "On a save from late in the story it worked.": "Mit einem Spielstand von spät in der Story ging es.",
 "No change in the game?": "Keine Veränderung im Spiel?",
 "On Lucia’s and Jason’s own face it didn’t show up to 1.70.0.": "Mit dem eigenen Gesicht von Lucia und Jason war er bis 1.70.0 nicht zu sehen.",
-"If you picked one then, pick it again and tell us what you see.": "Hast du damals einen gewählt, wähle ihn noch einmal und sag uns, was du siehst."
+"If you picked one then, pick it again and tell us what you see.": "Hast du damals einen gewählt, wähle ihn noch einmal und sag uns, was du siehst.",
+"Proven on a PS5: xPiwi found it and played the mission to its end with it.": "Auf einer PS5 bewiesen: xPiwi hat es herausgefunden und die Mission damit zu Ende gespielt."
 }

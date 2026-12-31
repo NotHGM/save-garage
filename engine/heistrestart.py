@@ -17,8 +17,9 @@ WHAT OUR SAVES SHOW (27 Dec 2026)
   the list without the mission's completion record is something the game doesn't leave behind in normal play.
 
 WHAT WAS TESTED (xPiwi, PS5, game 1.003.001)
-  He took exactly these five records out and sent the save back: the character was there and the mission ran normally. One
-  save on one console.
+  He took exactly these five records out and sent the save back: the character was there, and he played the mission to its
+  end and the story on from there. One save on one console. What this module writes for that save is byte for byte the
+  file he had made by hand (he checked with 1.70.0, 31 Dec 2026).
 
 WHAT IT WRITES
   The records of the five leave the list. Every other record stays as it is, and so does the rest of the save.

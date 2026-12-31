@@ -32361,7 +32361,7 @@
   SF_HELP.heistRestart = 'If you pick Restart Mission near the end of VCIA Takedown and save after that, a character you need doesn’t appear at the start any more, and the mission can’t go on.';
   SF_WHAT.heistRestart = 'What it changes: the characters who die in this mission leave the save’s list of dead characters. Everyone else on that list stays, and nothing else in the save changes.';
   SF_AFTER.heistRestart = 'After loading the save: start VCIA Takedown again from the beginning. Keep the save from before.';
-  SF_CREDIT.heistRestart = 'Experimental: xPiwi found it, and the mission runs again with it on one PS5.';
+  SF_CREDIT.heistRestart = 'Proven on a PS5: xPiwi found it and played the mission to its end with it.';
   SF_EXP.push('heistRestart');
   const SF_KIRK = {stuck: 'This save is stuck here: all three attempts are used up and the mission isn’t done.',   // kirkskunk.py
                    clear: 'Not stuck: this save doesn’t show the sign of this bug.',

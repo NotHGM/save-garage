@@ -11352,7 +11352,6 @@
 "If you pick Restart Mission near the end of VCIA Takedown and save after that, a character you need doesn’t appear at the start any more, and the mission can’t go on.": "Jeśli pod koniec VCIA Takedown wybierzesz „Restart Mission”, a potem zapiszesz grę, potrzebna postać nie pojawia się już na początku i misja nie może iść dalej.",
 "What it changes: the characters who die in this mission leave the save’s list of dead characters. Everyone else on that list stays, and nothing else in the save changes.": "Co to zmienia: postacie, które giną w tej misji, znikają z listy martwych postaci w zapisie. Wszystkie inne na tej liście zostają i nic więcej w zapisie się nie zmienia.",
 "After loading the save: start VCIA Takedown again from the beginning. Keep the save from before.": "Po wczytaniu zapisu: zacznij VCIA Takedown jeszcze raz od początku. Zachowaj poprzedni zapis.",
-"Experimental: xPiwi found it, and the mission runs again with it on one PS5.": "Eksperymentalne: odkrył to xPiwi i z tą poprawką misja znów działa na jednym PS5.",
 "If it stays like this and garlicsaves.com doesn’t open in your browser either, your internet provider may be blocking it, as some in Russia do. Another network or a VPN can help then.": "Jeśli to się nie zmienia, a garlicsaves.com nie otwiera się też w przeglądarce, być może blokuje je twój dostawca internetu, jak robią to niektórzy w Rosji. Wtedy może pomóc inna sieć lub VPN.",
 "A player sent VODKA saves to a normal PS5 with Data Transfer, and they loaded.": "Jeden z graczy wysłał zapisy z VODKA na zwykłą PS5 przez Data Transfer i wczytały się.",
 "Kirk’s Skunk Apeology 101 closed after three attempts": "Skunk Apeology 101 Kirka zamknięta po trzech próbach",
@@ -14866,5 +14865,6 @@
 "On a save from late in the story it worked.": "Na zapisie z końcówki fabuły działało.",
 "No change in the game?": "Nic się nie zmieniło w grze?",
 "On Lucia’s and Jason’s own face it didn’t show up to 1.70.0.": "Na własnej twarzy Lucii i Jasona nie było go widać do wersji 1.70.0.",
-"If you picked one then, pick it again and tell us what you see.": "Jeśli wtedy wybrano odcień, wybierz go ponownie i napisz nam, co widzisz."
+"If you picked one then, pick it again and tell us what you see.": "Jeśli wtedy wybrano odcień, wybierz go ponownie i napisz nam, co widzisz.",
+"Proven on a PS5: xPiwi found it and played the mission to its end with it.": "Sprawdzone na PS5: xPiwi to odkrył i z tą poprawką przeszedł misję do końca."
 }

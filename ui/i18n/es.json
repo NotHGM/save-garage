@@ -11352,7 +11352,6 @@
 "If you pick Restart Mission near the end of VCIA Takedown and save after that, a character you need doesn’t appear at the start any more, and the mission can’t go on.": "Si eliges «Restart Mission» cerca del final de VCIA Takedown y guardas después, un personaje que necesitas ya no aparece al principio y la misión no puede seguir.",
 "What it changes: the characters who die in this mission leave the save’s list of dead characters. Everyone else on that list stays, and nothing else in the save changes.": "Qué cambia: los personajes que mueren en esta misión salen de la lista de personajes muertos de la partida. Los demás de esa lista se quedan, y no cambia nada más en la partida.",
 "After loading the save: start VCIA Takedown again from the beginning. Keep the save from before.": "Después de cargar la partida: empieza VCIA Takedown de nuevo desde el principio. Conserva la partida anterior.",
-"Experimental: xPiwi found it, and the mission runs again with it on one PS5.": "Experimental: lo descubrió xPiwi, y con esto la misión vuelve a funcionar en una PS5.",
 "If it stays like this and garlicsaves.com doesn’t open in your browser either, your internet provider may be blocking it, as some in Russia do. Another network or a VPN can help then.": "Si sigue así y garlicsaves.com tampoco se abre en tu navegador, puede que tu proveedor de internet lo bloquee, como hacen algunos en Rusia. En ese caso puede ayudar otra red o una VPN.",
 "A player sent VODKA saves to a normal PS5 with Data Transfer, and they loaded.": "Un jugador envió partidas de VODKA a una PS5 normal con Data Transfer y se cargaron.",
 "Kirk’s Skunk Apeology 101 closed after three attempts": "Skunk Apeology 101 de Kirk se cerró tras tres intentos",
@@ -14866,5 +14865,6 @@
 "On a save from late in the story it worked.": "En una partida de la parte final de la historia funcionó.",
 "No change in the game?": "¿No cambia nada en el juego?",
 "On Lucia’s and Jason’s own face it didn’t show up to 1.70.0.": "Con la cara propia de Lucia y Jason no se veía hasta la versión 1.70.0.",
-"If you picked one then, pick it again and tell us what you see.": "Si elegiste uno entonces, elígelo otra vez y cuéntanos qué ves."
+"If you picked one then, pick it again and tell us what you see.": "Si elegiste uno entonces, elígelo otra vez y cuéntanos qué ves.",
+"Proven on a PS5: xPiwi found it and played the mission to its end with it.": "Probado en una PS5: lo descubrió xPiwi y con esto jugó la misión hasta el final."
 }

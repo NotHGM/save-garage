@@ -11352,7 +11352,6 @@
 "If you pick Restart Mission near the end of VCIA Takedown and save after that, a character you need doesn’t appear at the start any more, and the mission can’t go on.": "VCIA Takedown’ın sonuna yakın “Restart Mission” seçip ardından kaydedersen, ihtiyacın olan bir karakter artık başta ortaya çıkmaz ve görev ilerleyemez.",
 "What it changes: the characters who die in this mission leave the save’s list of dead characters. Everyone else on that list stays, and nothing else in the save changes.": "Neyi değiştirir: bu görevde ölen karakterler kayıttaki ölü karakterler listesinden çıkar. Listedeki diğer herkes kalır ve kayıtta başka hiçbir şey değişmez.",
 "After loading the save: start VCIA Takedown again from the beginning. Keep the save from before.": "Kaydı yükledikten sonra: VCIA Takedown’a en baştan yeniden başla. Önceki kaydı sakla.",
-"Experimental: xPiwi found it, and the mission runs again with it on one PS5.": "Deneysel: bunu xPiwi buldu ve görev bununla bir PS5’te yeniden çalışıyor.",
 "If it stays like this and garlicsaves.com doesn’t open in your browser either, your internet provider may be blocking it, as some in Russia do. Another network or a VPN can help then.": "Böyle devam ederse ve garlicsaves.com tarayıcında da açılmıyorsa, Rusya’daki bazıları gibi internet sağlayıcın onu engelliyor olabilir. O zaman başka bir ağ veya bir VPN işe yarayabilir.",
 "A player sent VODKA saves to a normal PS5 with Data Transfer, and they loaded.": "Bir oyuncu VODKA kayıtlarını Data Transfer ile normal bir PS5’e gönderdi ve kayıtlar yüklendi.",
 "Kirk’s Skunk Apeology 101 closed after three attempts": "Kirk’ün Skunk Apeology 101 görevi üç denemeden sonra kapandı",
@@ -14866,5 +14865,6 @@
 "On a save from late in the story it worked.": "Hikâyenin sonlarından bir kayıtta çalıştı.",
 "No change in the game?": "Oyunda değişiklik yok mu?",
 "On Lucia’s and Jason’s own face it didn’t show up to 1.70.0.": "Lucia ve Jason’ın kendi yüzünde 1.70.0 sürümüne kadar görünmüyordu.",
-"If you picked one then, pick it again and tell us what you see.": "O zaman bir ton seçtiysen yeniden seç ve ne gördüğünü bize söyle."
+"If you picked one then, pick it again and tell us what you see.": "O zaman bir ton seçtiysen yeniden seç ve ne gördüğünü bize söyle.",
+"Proven on a PS5: xPiwi found it and played the mission to its end with it.": "Bir PS5’te kanıtlandı: xPiwi bunu buldu ve görevi bununla sonuna kadar oynadı."
 }

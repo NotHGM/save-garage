@@ -11352,7 +11352,6 @@
 "If you pick Restart Mission near the end of VCIA Takedown and save after that, a character you need doesn’t appear at the start any more, and the mission can’t go on.": "Если выбрать «Restart Mission» ближе к концу VCIA Takedown и затем сохраниться, нужный персонаж больше не появляется в начале, и миссия не может продолжиться.",
 "What it changes: the characters who die in this mission leave the save’s list of dead characters. Everyone else on that list stays, and nothing else in the save changes.": "Что меняется: персонажи, которые погибают в этой миссии, исчезают из списка погибших в сохранении. Все остальные в этом списке остаются, и больше ничего в сохранении не меняется.",
 "After loading the save: start VCIA Takedown again from the beginning. Keep the save from before.": "После загрузки сохранения: начни VCIA Takedown заново с самого начала. Прежнее сохранение оставь.",
-"Experimental: xPiwi found it, and the mission runs again with it on one PS5.": "Экспериментально: это нашёл xPiwi, и с этим миссия снова идёт на одной PS5.",
 "If it stays like this and garlicsaves.com doesn’t open in your browser either, your internet provider may be blocking it, as some in Russia do. Another network or a VPN can help then.": "Если так и продолжается, а garlicsaves.com не открывается и в браузере, возможно, его блокирует твой интернет-провайдер, как делают некоторые в России. Тогда может помочь другая сеть или VPN.",
 "A player sent VODKA saves to a normal PS5 with Data Transfer, and they loaded.": "Один игрок отправил сохранения VODKA на обычную PS5 через Data Transfer, и они загрузились.",
 "Kirk’s Skunk Apeology 101 closed after three attempts": "Skunk Apeology 101 Kirk закрыта после трёх попыток",
@@ -14866,5 +14865,6 @@
 "On a save from late in the story it worked.": "На сохранении из конца сюжета это работало.",
 "No change in the game?": "В игре ничего не изменилось?",
 "On Lucia’s and Jason’s own face it didn’t show up to 1.70.0.": "На собственных лицах Lucia и Jason он не был виден до версии 1.70.0 включительно.",
-"If you picked one then, pick it again and tell us what you see.": "Если ты выбрал тон тогда, выбери его снова и расскажи нам, что видишь."
+"If you picked one then, pick it again and tell us what you see.": "Если ты выбрал тон тогда, выбери его снова и расскажи нам, что видишь.",
+"Proven on a PS5: xPiwi found it and played the mission to its end with it.": "Проверено на PS5: xPiwi нашёл это и прошёл с этим миссию до конца."
 }

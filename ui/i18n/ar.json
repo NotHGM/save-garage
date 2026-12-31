@@ -11352,7 +11352,6 @@
 "If you pick Restart Mission near the end of VCIA Takedown and save after that, a character you need doesn’t appear at the start any more, and the mission can’t go on.": "إذا اخترت “Restart Mission” قرب نهاية VCIA Takedown ثم حفظت بعد ذلك، فلن تظهر في البداية شخصية تحتاجها، ولن تستطيع المهمة أن تستمر.",
 "What it changes: the characters who die in this mission leave the save’s list of dead characters. Everyone else on that list stays, and nothing else in the save changes.": "ما الذي يتغير: الشخصيات التي تموت في هذه المهمة تُزال من قائمة الشخصيات الميتة في الحفظ. يبقى كل الآخرين في القائمة، ولا يتغير أي شيء آخر في الحفظ.",
 "After loading the save: start VCIA Takedown again from the beginning. Keep the save from before.": "بعد تحميل الحفظ: ابدأ VCIA Takedown من جديد من البداية. احتفظ بالحفظ السابق.",
-"Experimental: xPiwi found it, and the mission runs again with it on one PS5.": "تجريبي: اكتشفه xPiwi، والمهمة تعمل به من جديد على جهاز PS5 واحد.",
 "If it stays like this and garlicsaves.com doesn’t open in your browser either, your internet provider may be blocking it, as some in Russia do. Another network or a VPN can help then.": "إذا استمر الأمر هكذا ولم يفتح garlicsaves.com في متصفحك أيضًا، فقد يكون مزوّد الإنترنت لديك يحجبه، كما يفعل بعضهم في روسيا. قد تساعدك عندها شبكة أخرى أو VPN.",
 "A player sent VODKA saves to a normal PS5 with Data Transfer, and they loaded.": "أرسل أحد اللاعبين حفظات VODKA إلى جهاز PS5 عادي باستخدام Data Transfer، وتم تحميلها.",
 "Kirk’s Skunk Apeology 101 closed after three attempts": "أُغلقت مهمة Skunk Apeology 101 الخاصة بـ Kirk بعد ثلاث محاولات",
@@ -14866,5 +14865,6 @@
 "On a save from late in the story it worked.": "ونجح ذلك في حفظ من أواخر القصة.",
 "No change in the game?": "لا تغيير في اللعبة؟",
 "On Lucia’s and Jason’s own face it didn’t show up to 1.70.0.": "مع الوجه الأصلي لـ Lucia وJason لم يكن يظهر حتى الإصدار 1.70.0.",
-"If you picked one then, pick it again and tell us what you see.": "إذا اخترت لونًا في ذلك الوقت، فاختره مرة أخرى وأخبرنا بما تراه."
+"If you picked one then, pick it again and tell us what you see.": "إذا اخترت لونًا في ذلك الوقت، فاختره مرة أخرى وأخبرنا بما تراه.",
+"Proven on a PS5: xPiwi found it and played the mission to its end with it.": "مُثبت على PS5: اكتشفه xPiwi ولعب المهمة معه حتى نهايتها."
 }

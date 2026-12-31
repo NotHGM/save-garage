@@ -11352,7 +11352,6 @@
 "If you pick Restart Mission near the end of VCIA Takedown and save after that, a character you need doesn’t appear at the start any more, and the mission can’t go on.": "Als je vlak voor het einde van VCIA Takedown ‘Restart Mission’ kiest en daarna opslaat, verschijnt een personage dat je nodig hebt niet meer aan het begin en kan de missie niet verder.",
 "What it changes: the characters who die in this mission leave the save’s list of dead characters. Everyone else on that list stays, and nothing else in the save changes.": "Wat het verandert: de personages die in deze missie sterven gaan van de lijst met dode personages in de save. Alle anderen op die lijst blijven staan en verder verandert er niets in de save.",
 "After loading the save: start VCIA Takedown again from the beginning. Keep the save from before.": "Na het laden van de save: begin VCIA Takedown opnieuw vanaf het begin. Bewaar de save van ervoor.",
-"Experimental: xPiwi found it, and the mission runs again with it on one PS5.": "Experimenteel: xPiwi heeft het gevonden, en de missie werkt er weer mee op één PS5.",
 "If it stays like this and garlicsaves.com doesn’t open in your browser either, your internet provider may be blocking it, as some in Russia do. Another network or a VPN can help then.": "Blijft het zo en opent garlicsaves.com ook niet in je browser, dan blokkeert je internetprovider het misschien, zoals sommige in Rusland doen. Een ander netwerk of een VPN kan dan helpen.",
 "A player sent VODKA saves to a normal PS5 with Data Transfer, and they loaded.": "Een speler stuurde VODKA-saves met Data Transfer naar een gewone PS5, en ze werden geladen.",
 "Kirk’s Skunk Apeology 101 closed after three attempts": "Kirks Skunk Apeology 101 gesloten na drie pogingen",
@@ -14866,5 +14865,6 @@
 "On a save from late in the story it worked.": "Op een save van laat in het verhaal werkte het wel.",
 "No change in the game?": "Geen verandering in het spel?",
 "On Lucia’s and Jason’s own face it didn’t show up to 1.70.0.": "Met het eigen gezicht van Lucia en Jason was hij tot en met 1.70.0 niet te zien.",
-"If you picked one then, pick it again and tell us what you see.": "Koos je er toen een, kies hem dan opnieuw en vertel ons wat je ziet."
+"If you picked one then, pick it again and tell us what you see.": "Koos je er toen een, kies hem dan opnieuw en vertel ons wat je ziet.",
+"Proven on a PS5: xPiwi found it and played the mission to its end with it.": "Bewezen op een PS5: xPiwi heeft het gevonden en de missie er tot het einde mee gespeeld."
 }

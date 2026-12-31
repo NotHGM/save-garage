@@ -11352,7 +11352,6 @@
 "If you pick Restart Mission near the end of VCIA Takedown and save after that, a character you need doesn’t appear at the start any more, and the mission can’t go on.": "Si tu choisis « Restart Mission » vers la fin de VCIA Takedown et que tu sauvegardes ensuite, un personnage dont tu as besoin n’apparaît plus au début et la mission ne peut pas continuer.",
 "What it changes: the characters who die in this mission leave the save’s list of dead characters. Everyone else on that list stays, and nothing else in the save changes.": "Ce que ça change : les personnages qui meurent dans cette mission quittent la liste des personnages morts de la sauvegarde. Tous les autres y restent, et rien d’autre ne change dans la sauvegarde.",
 "After loading the save: start VCIA Takedown again from the beginning. Keep the save from before.": "Après le chargement de la sauvegarde : relance VCIA Takedown depuis le début. Garde la sauvegarde d’avant.",
-"Experimental: xPiwi found it, and the mission runs again with it on one PS5.": "Expérimental : trouvé par xPiwi, et la mission fonctionne à nouveau avec ça sur une PS5.",
 "If it stays like this and garlicsaves.com doesn’t open in your browser either, your internet provider may be blocking it, as some in Russia do. Another network or a VPN can help then.": "Si ça continue et que garlicsaves.com ne s’ouvre pas non plus dans ton navigateur, ton fournisseur d’accès le bloque peut-être, comme certains en Russie. Un autre réseau ou un VPN peut alors aider.",
 "A player sent VODKA saves to a normal PS5 with Data Transfer, and they loaded.": "Un joueur a envoyé des sauvegardes VODKA vers une PS5 normale avec Data Transfer, et elles se sont chargées.",
 "Kirk’s Skunk Apeology 101 closed after three attempts": "Skunk Apeology 101 de Kirk fermée après trois essais",
@@ -14866,5 +14865,6 @@
 "On a save from late in the story it worked.": "Sur une sauvegarde de la fin de l’histoire, cela a marché.",
 "No change in the game?": "Rien ne change dans le jeu ?",
 "On Lucia’s and Jason’s own face it didn’t show up to 1.70.0.": "Avec le visage d’origine de Lucia et Jason, elle ne s’affichait pas jusqu’à la version 1.70.0.",
-"If you picked one then, pick it again and tell us what you see.": "Si tu en avais choisi une, choisis-la à nouveau et dis-nous ce que tu vois."
+"If you picked one then, pick it again and tell us what you see.": "Si tu en avais choisi une, choisis-la à nouveau et dis-nous ce que tu vois.",
+"Proven on a PS5: xPiwi found it and played the mission to its end with it.": "Prouvé sur une PS5 : xPiwi l’a trouvé et a joué la mission jusqu’au bout avec ça."
 }

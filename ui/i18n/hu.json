@@ -11352,7 +11352,6 @@
 "If you pick Restart Mission near the end of VCIA Takedown and save after that, a character you need doesn’t appear at the start any more, and the mission can’t go on.": "Ha a VCIA Takedown vége felé a Restart Mission lehetőséget választod, és utána mentesz, egy szükséges karakter már nem jelenik meg az elején, és a küldetés nem folytatható.",
 "What it changes: the characters who die in this mission leave the save’s list of dead characters. Everyone else on that list stays, and nothing else in the save changes.": "Mit módosít: azok a karakterek, akik ebben a küldetésben meghalnak, lekerülnek a mentés halottlistájáról. Mindenki más rajta marad, és semmi más nem változik a mentésben.",
 "After loading the save: start VCIA Takedown again from the beginning. Keep the save from before.": "A mentés betöltése után: kezdd el újra a VCIA Takedownt az elejétől. Tartsd meg a korábbi mentést.",
-"Experimental: xPiwi found it, and the mission runs again with it on one PS5.": "Kísérleti: xPiwi találta, és egy PS5-ön ezzel újra működik a küldetés.",
 "If it stays like this and garlicsaves.com doesn’t open in your browser either, your internet provider may be blocking it, as some in Russia do. Another network or a VPN can help then.": "Ha ez így marad, és a garlicsaves.com a böngésződben sem nyílik meg, lehet, hogy az internetszolgáltatód blokkolja, ahogy Oroszországban néhányan teszik. Ilyenkor egy másik hálózat vagy VPN segíthet.",
 "A player sent VODKA saves to a normal PS5 with Data Transfer, and they loaded.": "Egy játékos VODKA-mentéseket küldött egy normál PS5-re Adatátvitellel, és betöltődtek.",
 "Kirk’s Skunk Apeology 101 closed after three attempts": "Kirk Skunk Apeology 101 küldetése három próbálkozás után bezárult",
@@ -14866,5 +14865,6 @@
 "On a save from late in the story it worked.": "Egy, a történet vége felé készült mentésben működött.",
 "No change in the game?": "Nincs változás a játékban?",
 "On Lucia’s and Jason’s own face it didn’t show up to 1.70.0.": "Lucia és Jason saját arcával az 1.70.0-s verzióig nem látszott.",
-"If you picked one then, pick it again and tell us what you see.": "Ha akkor választottál egyet, válaszd ki újra, és írd meg, mit látsz."
+"If you picked one then, pick it again and tell us what you see.": "Ha akkor választottál egyet, válaszd ki újra, és írd meg, mit látsz.",
+"Proven on a PS5: xPiwi found it and played the mission to its end with it.": "PS5-ön bizonyított: xPiwi találta, és ezzel végigjátszotta a küldetést."
 }
