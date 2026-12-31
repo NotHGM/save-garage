@@ -1985,7 +1985,7 @@
     gunsExp: null, consExp: null,
     wd: {who: 'lucia', sub: 'clothing', cat: 'tops', gearCat: 'weapons', q: '', gun: null, partKind: '', game: false, story: false, watch: false, view: 'grid', ofQ: '', ofFilter: 'all', ofOpen: {}, limit: 120,
          body3d: true},                          // Body sliders' 3D preview: open from the start, until it is closed
-    garage: {}, ga: {q: '', cls: '', sort: '', seen: false, view: 'grid', limit: 60, exp: null, target: null, replaceFor: null, moveFor: '', open: {}, trunkAddc: {}, trunkItem: {}, trunkQty: {},
+    garage: {}, ga: {q: '', cls: '', sort: '', seen: false, view: 'grid', limit: 60, exp: null, target: null, replaceFor: null, moveFor: '', open: {}, trunkAddc: {}, trunkItem: {}, trunkQty: {}, trunkAnimal: {},
                      sub: 'mine', mineQ: '', garageKey: '', looseFilter: '', propFilter: 'all',
                      pol: {group: '', sel: null, want: false, tier: null, lights: false, cfg: {}, paint: {}, garage: '', spot: '', owner: ''},
                      ge: {sel: '', want: false, tier: null, cfg: {}, paint: {}, look: {}, tint: {}, wt: {}}},
@@ -19499,12 +19499,36 @@
         <table><thead><tr><th>Buyer</th><th>Narcotics</th><th>Jewelry</th><th>Marked bills</th></tr></thead><tbody>${cat.buyers.map(b => `
         <tr><th scope="row" data-no-i18n>${esc(b.name)}</th><td>${esc(pct(b.narcotics))}</td><td>${esc(pct(b.jewelry))}</td><td>${esc(pct(b.bills))}</td></tr>`).join('')}</tbody></table></div>` : ''}</div></details>`;
   }
+  // HUNTED ANIMALS (engine/huntanimals.py; GitHub #1007 by pedrolara-boop, PS5): one animal is one slot, quantity 1. Its
+  // item says the condition too, so another condition is another item. Every item of them -> [the animal, its condition]
+  const GA_TR_COND = {pristine: 'Pristine', good: 'Good', ruined: 'Ruined'};
+  const gaTrunkAnimals = cat => new Map((cat.animals || []).flatMap(a => Object.keys(GA_TR_COND).map(c => [a[c], [a, c]])));
+  // the condition picker of an animal: Pristine and Good, and Ruined only while it is the one the save has
+  const gaTrunkCond = (cur, attrs) => `<select aria-label="${esc(T('Condition'))}" ${attrs}>${Object.keys(GA_TR_COND).filter(c => c !== 'ruined' || c === cur).map(c => `<option value="${c}"${c === cur ? ' selected' : ''}>${esc(T(GA_TR_COND[c]))}</option>`).join('')}</select>`;
+  function gaTrunkAnimalRow(cat, guid, slot) {
+    if (!cat.animals?.length) return '';
+    const key = `hunt:${guid}:${slot}`, want = S.ga.trunkAnimal?.[`${guid}:${slot}`] || {}, groups = [...new Set(cat.animals.map(a => a.group))];
+    return `<details class="gtr-raw gtr-hunt" data-keep="${esc(key)}" ${S.keep[key] ? 'open' : ''}><summary>${esc(T('Put in a hunted animal'))}</summary>
+      <div class="gtr-item-row"><select aria-label="${esc(T('Animal'))}" data-ga-tr-animal="${esc(guid)}" data-slot="${slot}">${groups.map(g => `<optgroup label="${esc(T(g))}">${cat.animals.filter(a => a.group === g).map(a => `<option value="${esc(a.pristine)}"${a.pristine === want.id ? ' selected' : ''}>${esc(a.label)}</option>`).join('')}</optgroup>`).join('')}</select>
+        ${gaTrunkCond(want.cond || 'pristine', `class="gtr-cond" data-ga-tr-acond="${esc(guid)}" data-slot="${slot}"`)}
+        <button type="button" class="btn small" data-act="ga-tr-animal" data-guid="${esc(guid)}" data-slot="${slot}">${esc(T('Put animal'))}</button></div></details>`;
+  }
+  // what Bret does with them, under the slots: what the player who tried it saw, and what nobody has
+  const gaTrunkHuntHelp = cat => !cat.animals?.length ? '' : `<details class="gtr-worth" data-keep="huntHelp" ${S.keep.huntHelp ? 'open' : ''}><summary>${esc(T('Hunted animals for Bret'))}</summary>
+      <p class="note">${riskTagText('caution', T('Experimental'))} ${esc(T('A player on a PS5 added animals this way, one per car, and Bret bought them. A target deck was completed with them. Not tried yet: every animal, several in one trunk, and an Xbox.'))}</p>
+      <ul class="note">
+        <li>${esc(T('Drive the car to Bret as Jason and sell the animal there. Bret’s quest has to have started in your save.'))}</li>
+        <li>${esc(T('An animal only counts for a target deck while that deck is open. Bret also buys animals no deck asks for.'))}</li>
+        <li>${esc(T('Selling one animal can sell the others in the same vehicle. Keep animals for a later deck in another car.'))}</li>
+        <li>${esc(T('Pristine pays more than Good. Bret won’t buy a ruined animal.'))}</li>
+        <li>${esc(T('Boars, bears, alligators and crocodiles aren’t in the list. In the game, Bret picks up the heavy ones himself.'))}</li>
+      </ul></details>`;
   function gaTrunks(s) {
     if (!S.models3d) m3dLoad();
     const G = S.garage[s.file], X = gaIndex(G), cat = G.trunkCatalog || {sizes: [0, 2, 4, 6, 10], bags: [], commodities: [], presets: []};
     const bagById = new Map((cat.bags || []).map(b => [b.id, b]));
     const commById = new Map((cat.commodities || []).map(c => [c.id, c]));
-    const itemById = new Map((cat.items || []).map(x => [x.id, x]));
+    const itemById = new Map((cat.items || []).map(x => [x.id, x])), animals = gaTrunkAnimals(cat);
     const vehs = [...(G.vehicles || []), ...gaTrunkNew(s.file)].sort((a, b) => {
       const ta = gaTrunkState(s.file, a), tb = gaTrunkState(s.file, b);
       if (ta.staged !== tb.staged) return ta.staged ? -1 : 1;
@@ -19557,7 +19581,7 @@
     const sizePills = [...(noneSizes ? [] : cat.sizes || [0, 2, 4, 6, 10]), ...sizes16].map(n =>
       `<button type="button" class="gtr-sz${st.size === n ? ' is-on' : ''}" data-act="ga-tr-size" data-guid="${esc(sel.guid)}" data-size="${n}">${n === 0 ? 'None' : n === 10 ? '10 ★' : `${n}`}</button>`
     ).join('');
-    const note16 = sizes16.length ? `<p class="note gtr-16">${riskTag('experimental')} <span>${esc(T('Experimental, tested on a PS5 by a player: up to 16 bags; only 10 loose bags stay on the ground at once.'))}</span></p>` : '';
+    const note16 = sizes16.length ? `<p class="note gtr-16"><span>${esc(T('Experimental, tested on a PS5 by a player: up to 16 bags; only 10 loose bags stay on the ground at once.'))}</span></p>` : '';
     // a preset's worth from the catalogue's unit values (what testers were paid at a fence; none where it isn't known)
     const preWorth = pid => gaWorthText(gaLootWorth(commById, (cat.presets || []).find(x => x.id === pid)?.contents));
     const quickPresets = [
@@ -19585,8 +19609,17 @@
 
     const slotCards = [];
     for (let i = 0; i < st.size; i++) {
-      const sl = byIdx.get(i);
-      if (sl) {
+      const sl = byIdx.get(i), hunt = sl && !(sl.contents || []).length && animals.get(sl.item);
+      if (hunt) {
+        slotCards.push(`<div class="gtr-slot">
+          <div class="gtr-slot-h">
+            <div class="gtr-slot-title"><span class="gtr-slot-n">Slot ${i + 1}</span><span class="gtr-slot-name">${esc(hunt[0].label)}</span><span class="gtr-slot-hex">0x${esc(sl.item)}</span></div>
+            <button type="button" class="btn small quiet" data-act="ga-tr-rmslot" data-guid="${esc(sel.guid)}" data-slot="${i}">Remove</button>
+          </div>
+          <label class="gtr-hunt-cond"><span>${esc(T('Condition'))}</span>${gaTrunkCond(hunt[1], `class="gtr-cond" data-ga-tr-hcond="${esc(sel.guid)}" data-slot="${i}"`)}</label>
+          ${hunt[1] === 'ruined' ? `<p class="note">${esc(T('Bret won’t buy a ruined animal.'))}</p>` : ''}
+        </div>`);
+      } else if (sl) {
         const isBag = bagById.has(sl.item), bagWorth = (sl.contents || []).length > 1 ? gaWorthText(gaLootWorth(commById, sl.contents)) : '';
         const lbl = bagById.get(sl.item)?.label || itemById.get(sl.item)?.label || commById.get(sl.item)?.label || ('Item ' + sl.item);
         const rows = (sl.contents || []).map((c, ci) => {
@@ -19638,6 +19671,7 @@
             <input class="gtr-qty" type="number" id="tr-itemq-${esc(sel.guid)}-${i}" min="1" max="${qtyMax}" value="${esc(String(trunkQtyFor(`i:${sel.guid}:${i}`, 1)))}" data-ga-tr-iqty="${esc(sel.guid)}" data-slot="${i}" aria-label="Item quantity">
             <button type="button" class="btn small" data-act="ga-tr-putitem" data-guid="${esc(sel.guid)}" data-slot="${i}">Put item</button>
           </div>` : ''}
+          ${gaTrunkAnimalRow(cat, sel.guid, i)}
           <details class="gtr-raw">
             <summary>Experimental: put raw item hash</summary>
             <div class="gtr-raw-row">
@@ -19686,9 +19720,9 @@
           </div>
           ${st.staged ? `<button type="button" class="btn small quiet" data-act="ga-tr-reset" data-guid="${esc(sel.guid)}">Reset vehicle</button>` : ''}
         </div>
-        ${estNote}${st.size > 0 ? `${noneNote}<p class="note gtr-exp">${riskTag('ps5')} <span>Stash bags with their loot were loaded on a PS5 and an Xbox. Any other item in a trunk slot is experimental: no game-written save has one there.</span></p>
+        ${estNote}${st.size > 0 ? `${noneNote}<p class="note gtr-exp">${riskTag('ps5')} <span>Stash bags with their loot were loaded on a PS5 and an Xbox. Any other item in a trunk slot is experimental.</span></p>
           ${worth.unknown ? `<p class="note gtr-unknown">${esc(T('Some of the loot here has no known value, so it isn’t counted.'))}</p>` : ''}
-          <div class="gtr-grid">${slotCards.join('')}</div>${gaLootTables(cat)}`
+          <div class="gtr-grid">${slotCards.join('')}</div>${gaTrunkHuntHelp(cat)}${gaLootTables(cat)}`
           : `<div class="gtr-empty-box"><p style="margin:0 0 .35rem"><strong>No trunk storage on this vehicle.</strong></p>${none ? noneNote : `<p class="note" style="margin:0">${sizes16.length ? 'Pick 2, 4, 6, 10 or 16 slots above to add a trunk to this vehicle.' : 'Pick 2, 4, 6 or 10 slots above to add a trunk to this vehicle.'}</p>`}${ownOffer}</div>`}
       </section>
     </div>`;
@@ -19755,6 +19789,15 @@
       tr.slots.push({slotIndex: slot, item: itemId, qty: q, contents: []});
       gaTidy(s.file); gaTrunkRender(); return;
     }
+    if (a === 'ga-tr-animal') {
+      const pick = S.ga.trunkAnimal?.[`${guid}:${slot}`] || {}, all = G.trunkCatalog?.animals || [];
+      const an = all.find(x => x.pristine === pick.id) || all[0];
+      if (!an) return;
+      const tr = gaTrunkEnsure(s.file, v);
+      tr.slots = tr.slots.filter(x => x.slotIndex !== slot);
+      tr.slots.push({slotIndex: slot, item: an[pick.cond === 'good' ? 'good' : 'pristine'], qty: 1, contents: []});
+      gaTidy(s.file); gaTrunkRender(); return;
+    }
     if (a === 'ga-tr-raw') {
       const rawIn = ($(`#tr-raw-${guid}-${slot}`)?.value || '').trim().toLowerCase().replace(/^0x/, '');
       const rawQ = Math.max(1, Math.min(qtyMax, parseInt($(`#tr-rawq-${guid}-${slot}`)?.value || '1', 10) || 1));
@@ -19797,6 +19840,19 @@
     if (d.gaTrItem !== undefined) {   // remember the Pick-any-item pick the same way (no re-render: do not steal focus)
       (S.ga.trunkItem ||= {})[`${d.gaTrItem}:${Number(d.slot)}`] = el.value;
       return;
+    }
+    if (d.gaTrAnimal !== undefined || d.gaTrAcond !== undefined) {   // remember the animal and its condition the same way
+      const pick = (S.ga.trunkAnimal ||= {})[`${d.gaTrAnimal ?? d.gaTrAcond}:${Number(d.slot)}`] ||= {};
+      pick[d.gaTrAnimal !== undefined ? 'id' : 'cond'] = el.value;
+      return;
+    }
+    if (d.gaTrHcond !== undefined) {   // an animal in the trunk gets another condition: the same animal's other item
+      const v = gaTrunkVeh(s.file, d.gaTrHcond);
+      if (!v) return;
+      const tr = gaTrunkEnsure(s.file, v), sl = tr.slots.find(x => x.slotIndex === Number(d.slot));
+      const an = sl && gaTrunkAnimals(G.trunkCatalog || {}).get(sl.item)?.[0];
+      if (an?.[el.value]) sl.item = an[el.value];
+      gaTidy(s.file); gaTrunkRender(); return;
     }
     if (d.gaTrAqty !== undefined || d.gaTrIqty !== undefined) {   // remember the Add/Put quantity the same way (no re-render)
       const guid = d.gaTrAqty ?? d.gaTrIqty, kind = d.gaTrAqty !== undefined ? 'a' : 'i';
@@ -36549,6 +36605,11 @@
     ['Car Editor Studio', [W_EDIT, W_GA], 'mod shop mods car colour color body paint two tone rim colour rim color gold rims chrome rims underglow neon wheels rims spoiler bumper tint paint plate tuning bigger big huge monster truck offroad off road wheel size sizing tires tyres camber stance wheel spacing wider rear axle wheels stick out wide stance track width spacers decal decals livery liveries unique livery standout livery charred toros livery wrap fitment stanced suspension lift kit lowered drift drag donk windscreen', {tab: 'garage', ga: 'studio'}],
     ['Paint finish', [W_EDIT, W_GA, 'Car Editor Studio'], 'paint finish type holographic hologram rainbow chameleon colour color shift flip flop pearlescent iridescent glitter giorgio zorrusso', {tab: 'garage', ga: 'studio', stcat: 'paint', find: 'Paint finish'}],
     ['Add a car', [W_EDIT, W_GA], 'add car cars vehicle new spawn bike pulsebike rocket bike fast car supercar sports car get a car new car motorbike', {tab: 'garage', ga: 'add'}],
+    ['Trunks', [W_EDIT, W_GA], 'trunk boot stash bag bags loot put money drugs cocaine marked bills jewelry in a car trunk size bigger slots storage narcotics', {tab: 'garage', ga: 'trunks'}],
+    ['Fill many trunks at once', [W_EDIT, W_GA, 'Trunks'], 'fill all trunks every car loot bags at once', {tab: 'garage', ga: 'trunks', find: 'Fill many trunks at once'}],
+    ['What the loot is worth', [W_EDIT, W_GA, 'Trunks'], 'loot price prices value sell fence buyer how much is worth tyrone yasmani dunk marked bills cocaine', {tab: 'garage', ga: 'trunks', open: 'lootWorth', find: 'What the loot is worth'}],
+    ['Hunted animals for Bret', [W_EDIT, W_GA, 'Trunks'], 'hunt hunting animal animals carcass bret vogel target deck killtelligence sell pristine good condition deer muskrat rabbit fox panther coyote', {tab: 'garage', ga: 'trunks', open: 'huntHelp', find: 'Hunted animals for Bret'}],
+    ['Vehicle sheets', [W_EDIT, W_GA], 'vehicle sheet all numbers of a car top speed torque weight version paint parts list', {tab: 'garage', ga: 'sheet'}],
     ['Import a shared car', [W_EDIT, W_GA, 'Share & import'], 'share code paste sgv sgv2 sgv1 car vehicle friend import file sgvehicle', {tab: 'garage', ga: 'share', find: 'Import a shared car'}],
     ['Duplicate a car', [W_EDIT, W_GA, 'Your garages'], 'duplicate dupe copy clone second same car twice another one like it two of the same vehicle', {tab: 'garage', ga: 'mine', find: 'Share'}, 'Press Share on the car, then Duplicate, and pick a free spot.'],
     ['Fire truck', [W_EDIT, W_GA, 'Share & import'], 'fire truck firetruck tanker benson fire department ready made car', {tab: 'garage', ga: 'share', find: 'Ready-made cars'}],
@@ -41292,7 +41353,7 @@
     if (el.dataset.pmDonor !== undefined || el.dataset.pmSlot !== undefined || el.dataset.pmKit !== undefined) pmSelect(el);   // EXPCODES' FORK: PART MERGE
     if (el.dataset.gaTrb !== undefined) { gaTrunkBulkChange(el); return; }
     if (el.dataset.gshPhoto !== undefined) { const f = el.files?.[0]; el.value = ''; gaPhotoSave(el.dataset.gshPhoto, f); return; }
-    if (el.dataset.gaTrSize !== undefined || el.dataset.gaTrCqty !== undefined || el.dataset.gaTrCval !== undefined || el.dataset.gaTrSqty !== undefined || el.dataset.gaTrAqty !== undefined || el.dataset.gaTrIqty !== undefined || el.dataset.gaTrItem !== undefined || el.dataset.gaTrAddc !== undefined) gaTrunkChange(el);
+    if (el.dataset.gaTrSize !== undefined || el.dataset.gaTrCqty !== undefined || el.dataset.gaTrCval !== undefined || el.dataset.gaTrSqty !== undefined || el.dataset.gaTrAqty !== undefined || el.dataset.gaTrIqty !== undefined || el.dataset.gaTrAnimal !== undefined || el.dataset.gaTrAcond !== undefined || el.dataset.gaTrHcond !== undefined || el.dataset.gaTrItem !== undefined || el.dataset.gaTrAddc !== undefined) gaTrunkChange(el);
     if (el.dataset.gaSpot !== undefined || el.dataset.gaRecord !== undefined || el.dataset.gaPolice !== undefined || el.dataset.gaGive !== undefined || el.dataset.gaExp !== undefined
         || el.dataset.gaSeen !== undefined || el.dataset.gaSort !== undefined || el.dataset.gaUp !== undefined || el.dataset.gaEng !== undefined || el.dataset.gaBulletproof !== undefined || el.dataset.gaGun !== undefined || el.dataset.gaCond !== undefined || el.dataset.gaTracker !== undefined || el.dataset.gaSirenBar !== undefined || el.dataset.gaSirenLivery !== undefined
         || el.dataset.gaSirenLights !== undefined || el.dataset.gaSirenSound !== undefined || el.dataset.gaSirenMusic !== undefined || el.dataset.gaOwner !== undefined || el.dataset.gaPickOwner !== undefined

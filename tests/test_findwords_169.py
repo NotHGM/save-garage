@@ -27,6 +27,8 @@ WANT = {
         'reset gang operations': 'Fill gang hideouts again', 'rob the gang hideout again': 'Fill gang hideouts again', 'key valuables back': 'Fill gang hideouts again',   # geek_x, Discord, 31 Dec 2026
         'modded outfit wont save': 'The game won’t save my outfit: not all clothes are owned', 'more garage slots': 'Garages and properties', 'garage full': 'Garages and properties',   # 415z.nick, apollodasungod, 31 Dec 2026
         'purple coquette': 'Game configuration looks', 'coquette d10': 'Game configuration looks',   # psykokwak1313, Discord, 31 Dec 2026
+        'trunk': 'Trunks', 'stash bag': 'Trunks', 'bigger trunk': 'Trunks', 'how much is loot worth': 'What the loot is worth',   # 1.71.0: the Trunks tab had no entry
+        'sell animals to bret': 'Hunted animals for Bret', 'target deck': 'Hunted animals for Bret', 'hunting': 'Hunted animals for Bret',   # GitHub #1007
         'police car fuel': 'My police car can’t be filled up at a gas station', 'cant refill police car': 'My police car can’t be filled up at a gas station',   # ghostxpilot, Discord, 31 Dec 2026
         'invisible legs': 'Legs are invisible with high boots', 'legs disappear with boots': 'Legs are invisible with high boots',   # sippin0nduty, Discord, 30 Dec 2026
         'monster truck wheels': 'Car Editor Studio', 'huge tires': 'Car Editor Studio', 'put monster truck tyres on a car': 'Car Editor Studio',   # noskiii0400, nmhusker

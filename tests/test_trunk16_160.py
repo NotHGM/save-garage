@@ -225,7 +225,7 @@ class TheTrunksTab(unittest.TestCase):
         body = JS[JS.index('  function gaTrunks(s) {'):JS.index('  function gaTrunkRender() {')]
         self.assertIn("const sizes16 = noneSizes ? [] : (cat.sizesExp || [16]).filter(n => gaExpSaved() || (sel.trunk?.size || 0) === n);", body)
         self.assertIn('[...(noneSizes ? [] : cat.sizes || [0, 2, 4, 6, 10]), ...sizes16]', body)
-        self.assertIn("riskTag('experimental')} <span>${esc(T('%s'))}" % NOTE, body)
+        self.assertIn("<span>${esc(T('%s'))}" % NOTE, body)          # 1.71.0: no "not tested on a PS5 yet" in front of it
         self.assertIn('${note16}', body)
         self.assertIn(KEYS['Pick {0}, {1}, {2}, {3} or {4} slots above to add a trunk to this vehicle.'], body)
         tidy = JS[JS.index('  function gaTidy(file) {'):JS.index('  // MOVING CARS (garage.py; pull request #171')]

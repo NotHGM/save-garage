@@ -1265,6 +1265,7 @@ import gamenames
 import garagedata as gd
 import garagedrive as gdr
 import garagetrunks as gtr
+import huntanimals
 import garagemods as gmods
 import garagepaint as gpaint
 import garagepartswap as gps
@@ -1426,7 +1427,9 @@ TRUNK_CATALOG = {
     'commodities': list(TRUNK_COMMODITIES),
     'buyers': list(TRUNK_BUYERS),
     'presets': list(TRUNK_PRESETS),
+    'animals': huntanimals.catalog(J),                  # hunted animals, for Bret (huntanimals.py; experimental)
 }
+_TRUNK_ANIMAL_BY_ID = {a[c]: {'label': '%s (%s)' % (a['label'], c.capitalize())} for a in TRUNK_CATALOG['animals'] for c in ('pristine', 'good', 'ruined')}
 _TRUNK_ITEMS_CACHE = None
 
 
@@ -5383,7 +5386,8 @@ def _choice(choice):
         trunks.append({'guid': vg, 'size': tsize, 'slots': tslots})
     # TRUNKS (pull request #227, 1.57.0): a stash bag in a trunk slot, with its loot, is what game-written saves hold (every
     # trunk slot row in 17 owner saves is one of the three bags) and was loaded on a PS5 and an Xbox; any other item in a
-    # trunk slot (a weapon, a consumable, loose loot, a raw item hash) no game-written save has, so EXPERIMENTAL only
+    # trunk slot (a weapon, a consumable, loose loot, a raw item hash) no game-written save has, so EXPERIMENTAL only;
+    # so are hunted animals (huntanimals.py), which the game does write there
     # trunk; the same for the trunk of a car this edit adds ("trunkEdit" on the add, TRUNKS OF ADDED CARS)
     if not exp and any(sl['item'] not in TRUNK_BAG_ITEMS for tr in trunks + [a['trunk_edit'] for a in out if a.get('trunk_edit')]
                        for sl in tr['slots'] or ()):
@@ -7687,7 +7691,7 @@ def _trunk_view(v, r):
     for c in v['kids'].get(tr['guid'], ()):
         chx = fl.hexid(c['item'])
         bag = _TRUNK_BAG_BY_ID.get(chx)
-        comm_direct = _TRUNK_COMM_BY_ID.get(chx)
+        comm_direct = _TRUNK_COMM_BY_ID.get(chx) or _TRUNK_ANIMAL_BY_ID.get(chx)
         label = (bag['label'] if bag else comm_direct['label'] if comm_direct else None) or ('0x' + chx)
         contents = []
         for sub in v['kids'].get(c['guid'], ()):
@@ -7741,7 +7745,7 @@ def _apply_trunks(b, req):
         if over:
             rows = [{'item': fl.hexid(o['item']), 'qty': o['qty'], 'bag': fl.hexid(o['bag']) if o['bag'] is not None else None,
                      'name': (_TRUNK_COMM_BY_ID.get(fl.hexid(o['item'])) or _TRUNK_BAG_BY_ID.get(fl.hexid(o['item']))
-                              or {'label': '0x' + fl.hexid(o['item'])})['label']} for o in over]
+                              or _TRUNK_ANIMAL_BY_ID.get(fl.hexid(o['item'])) or {'label': '0x' + fl.hexid(o['item'])})['label']} for o in over]
             log.append({'what': 'garage', 'step': 'trunk', 'guid': '%016x' % edit['guid'], 'skipped': 'qty_over',
                         'vehicle': vlabel, 'qtyMax': TRUNK_QTY_MAX, 'over': rows,
                         'label': 'Trunk left as it is: %s (%s; a trunk slot or bag takes 1 to %d)' % (
