@@ -14468,5 +14468,16 @@
 "Days later moves the game’s clock forward, as sleeping does: cooldowns and restocks run out, and fitness, food and energy can drop too.": "Gün sonra, uyumak gibi oyunun saatini ileri alır: beklemeler ve yenilenmeler biter; kondisyon, yemek ve enerji de düşebilir.",
 "Bikini": "Bikini",
 "Boxer briefs": "Boxer",
-"Workout clothes": "Antrenman kıyafeti"
+"Workout clothes": "Antrenman kıyafeti",
+"Who you fought, and how it ended.": "Kiminle dövüştüğün ve nasıl bittiği.",
+"Stores, registers and safes you robbed.": "Soyduğun mağazalar, yazar kasalar ve kasalar.",
+"Vehicles you stole, destroyed, repaired and registered.": "Çaldığın, yok ettiğin, onardığın ve kaydettirdiğin araçlar.",
+"Food, trips and races": "Yemek, yolculuk ve yarışlar",
+"What you ate, drank and smoked, and how you got around.": "Ne yiyip içtiğin, ne tüttürdüğün ve nasıl dolaştığın.",
+"Money spent": "Harcanan para",
+"Records of money you spent or lost.": "Harcadığın veya kaybettiğin paranın kayıtları.",
+"Changing these does not add or take money.": "Bunları değiştirmek para eklemez veya almaz.",
+"A counter from the game’s own stats screens.": "Oyunun kendi istatistik ekranlarından bir sayaç.",
+"A record of money you spent or lost.": "Harcadığın veya kaybettiğin paranın bir kaydı.",
+"Changing it does not add or take money.": "Bunu değiştirmek para eklemez veya almaz."
 }

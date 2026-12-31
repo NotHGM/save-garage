@@ -14468,5 +14468,16 @@
 "Days later moves the game’s clock forward, as sleeping does: cooldowns and restocks run out, and fitness, food and energy can drop too.": "A Nappal később előreállítja a játék óráját, ahogy az alvás is: a várakozási idők és az árufeltöltések lejárnak, de az erőnlét, az éhség és az energia is csökkenhet.",
 "Bikini": "Bikini",
 "Boxer briefs": "Boxeralsó",
-"Workout clothes": "Edzőruha"
+"Workout clothes": "Edzőruha",
+"Who you fought, and how it ended.": "Kikkel harcoltál, és mi lett a vége.",
+"Stores, registers and safes you robbed.": "Üzletek, pénztárgépek és széfek, amelyeket kiraboltál.",
+"Vehicles you stole, destroyed, repaired and registered.": "Járművek, amelyeket elloptál, megsemmisítettél, megjavítottál és regisztráltál.",
+"Food, trips and races": "Étel, utazás és versenyek",
+"What you ate, drank and smoked, and how you got around.": "Mit ettél, ittál és szívtál, és hogyan közlekedtél.",
+"Money spent": "Elköltött pénz",
+"Records of money you spent or lost.": "Feljegyzések az elköltött vagy elvesztett pénzről.",
+"Changing these does not add or take money.": "Ezek módosítása nem ad és nem vesz el pénzt.",
+"A counter from the game’s own stats screens.": "Számláló a játék saját statisztikai képernyőiről.",
+"A record of money you spent or lost.": "Feljegyzés az elköltött vagy elvesztett pénzről.",
+"Changing it does not add or take money.": "Ennek módosítása nem ad és nem vesz el pénzt."
 }

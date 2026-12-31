@@ -14468,5 +14468,16 @@
 "Days later moves the game’s clock forward, as sleeping does: cooldowns and restocks run out, and fitness, food and energy can drop too.": "الأيام اللاحقة تقدّم ساعة اللعبة كما يفعل النوم: تنتهي فترات الانتظار وإعادة التعبئة، وقد تنخفض اللياقة والطعام والطاقة أيضًا.",
 "Bikini": "بيكيني",
 "Boxer briefs": "سروال داخلي",
-"Workout clothes": "ملابس التمرين"
+"Workout clothes": "ملابس التمرين",
+"Who you fought, and how it ended.": "من قاتلت وكيف انتهى الأمر.",
+"Stores, registers and safes you robbed.": "المتاجر وصناديق النقد والخزائن التي سرقتها.",
+"Vehicles you stole, destroyed, repaired and registered.": "المركبات التي سرقتها ودمّرتها وأصلحتها وسجّلتها.",
+"Food, trips and races": "الطعام والرحلات والسباقات",
+"What you ate, drank and smoked, and how you got around.": "ما أكلته وشربته ودخّنته وكيف تنقّلت.",
+"Money spent": "المال المنفق",
+"Records of money you spent or lost.": "سجلات المال الذي أنفقته أو خسرته.",
+"Changing these does not add or take money.": "تغييرها لا يضيف مالًا ولا يأخذه.",
+"A counter from the game’s own stats screens.": "عدّاد من شاشات إحصاءات اللعبة نفسها.",
+"A record of money you spent or lost.": "سجل للمال الذي أنفقته أو خسرته.",
+"Changing it does not add or take money.": "تغييره لا يضيف مالًا ولا يأخذه."
 }

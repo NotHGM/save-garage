@@ -14468,5 +14468,16 @@
 "Days later moves the game’s clock forward, as sleeping does: cooldowns and restocks run out, and fitness, food and energy can drop too.": "«Дней спустя» переводит часы игры вперёд, как сон: ожидание и пополнение заканчиваются, но форма, еда и энергия тоже могут упасть.",
 "Bikini": "Бикини",
 "Boxer briefs": "Боксеры",
-"Workout clothes": "Спортивная одежда"
+"Workout clothes": "Спортивная одежда",
+"Who you fought, and how it ended.": "С кем были бои и чем они закончились.",
+"Stores, registers and safes you robbed.": "Ограбленные магазины, кассы и сейфы.",
+"Vehicles you stole, destroyed, repaired and registered.": "Угнанный, уничтоженный, починенный и зарегистрированный транспорт.",
+"Food, trips and races": "Еда, поездки и гонки",
+"What you ate, drank and smoked, and how you got around.": "Что было съедено, выпито и выкурено и как вы передвигались.",
+"Money spent": "Потраченные деньги",
+"Records of money you spent or lost.": "Записи о потраченных и потерянных деньгах.",
+"Changing these does not add or take money.": "Их изменение не добавляет и не отнимает деньги.",
+"A counter from the game’s own stats screens.": "Счётчик с экранов статистики самой игры.",
+"A record of money you spent or lost.": "Запись о потраченных или потерянных деньгах.",
+"Changing it does not add or take money.": "Её изменение не добавляет и не отнимает деньги."
 }

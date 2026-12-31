@@ -14468,5 +14468,16 @@
 "Days later moves the game’s clock forward, as sleeping does: cooldowns and restocks run out, and fitness, food and energy can drop too.": "「何日後」は、眠ったときと同じようにゲームの時計を進めます。待ち時間や補充は終わりますが、体力づくり、食事、エネルギーも下がることがあります。",
 "Bikini": "ビキニ",
 "Boxer briefs": "ボクサーブリーフ",
-"Workout clothes": "トレーニングウェア"
+"Workout clothes": "トレーニングウェア",
+"Who you fought, and how it ended.": "戦った相手とその結果。",
+"Stores, registers and safes you robbed.": "強盗した店、レジ、金庫。",
+"Vehicles you stole, destroyed, repaired and registered.": "盗んだ、壊した、修理した、登録した乗り物。",
+"Food, trips and races": "食事・移動・レース",
+"What you ate, drank and smoked, and how you got around.": "飲食、喫煙、移動の記録。",
+"Money spent": "使ったお金",
+"Records of money you spent or lost.": "使ったお金や失ったお金の記録です。",
+"Changing these does not add or take money.": "変更してもお金は増えも減りもしません。",
+"A counter from the game’s own stats screens.": "ゲームの統計画面にあるカウンターです。",
+"A record of money you spent or lost.": "使ったお金や失ったお金の記録の1つです。",
+"Changing it does not add or take money.": "これを変更してもお金は増えも減りもしません。"
 }

@@ -14468,5 +14468,16 @@
 "Days later moves the game’s clock forward, as sleeping does: cooldowns and restocks run out, and fitness, food and energy can drop too.": "「幾天後」會像睡覺一樣把遊戲時鐘往前撥：冷卻和補貨會結束，體能、食物和精力也可能下降。",
 "Bikini": "比基尼",
 "Boxer briefs": "平口內褲",
-"Workout clothes": "健身服"
+"Workout clothes": "健身服",
+"Who you fought, and how it ended.": "你和誰戰鬥過，結果如何。",
+"Stores, registers and safes you robbed.": "你搶過的商店、收銀機和保險箱。",
+"Vehicles you stole, destroyed, repaired and registered.": "你偷走、摧毀、修理和登記過的載具。",
+"Food, trips and races": "飲食、出行和比賽",
+"What you ate, drank and smoked, and how you got around.": "你吃過、喝過、抽過什麼，以及如何出行。",
+"Money spent": "花掉的錢",
+"Records of money you spent or lost.": "你花掉或失去的錢的紀錄。",
+"Changing these does not add or take money.": "變更這些不會增加或減少金錢。",
+"A counter from the game’s own stats screens.": "來自遊戲自身統計畫面的計數器。",
+"A record of money you spent or lost.": "一項你花掉或失去的錢的紀錄。",
+"Changing it does not add or take money.": "變更它不會增加或減少金錢。"
 }

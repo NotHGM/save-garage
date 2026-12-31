@@ -14468,5 +14468,16 @@
 "Days later moves the game’s clock forward, as sleeping does: cooldowns and restocks run out, and fitness, food and energy can drop too.": "며칠 뒤는 잠을 잔 것처럼 게임 시계를 앞으로 돌립니다. 대기 시간과 재입고가 끝나고, 체력 단련, 음식, 에너지도 떨어질 수 있습니다.",
 "Bikini": "비키니",
 "Boxer briefs": "사각 팬티",
-"Workout clothes": "운동복"
+"Workout clothes": "운동복",
+"Who you fought, and how it ended.": "누구와 싸웠고 어떻게 끝났는지.",
+"Stores, registers and safes you robbed.": "턴 가게, 계산대, 금고.",
+"Vehicles you stole, destroyed, repaired and registered.": "훔치고, 부수고, 수리하고, 등록한 차량.",
+"Food, trips and races": "음식, 이동, 레이스",
+"What you ate, drank and smoked, and how you got around.": "먹고 마시고 피운 것, 그리고 이동한 방법.",
+"Money spent": "쓴 돈",
+"Records of money you spent or lost.": "쓰거나 잃은 돈의 기록이에요.",
+"Changing these does not add or take money.": "바꿔도 돈이 늘거나 줄지 않아요.",
+"A counter from the game’s own stats screens.": "게임의 통계 화면에 있는 카운터예요.",
+"A record of money you spent or lost.": "쓰거나 잃은 돈의 기록 중 하나예요.",
+"Changing it does not add or take money.": "이 값을 바꿔도 돈이 늘거나 줄지 않아요."
 }

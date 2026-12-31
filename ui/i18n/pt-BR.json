@@ -14468,5 +14468,16 @@
 "Days later moves the game’s clock forward, as sleeping does: cooldowns and restocks run out, and fitness, food and energy can drop too.": "Dias depois adianta o relógio do jogo, como dormir: esperas e reposições terminam, e condicionamento, comida e energia também podem cair.",
 "Bikini": "Biquíni",
 "Boxer briefs": "Cueca boxer",
-"Workout clothes": "Roupa de treino"
+"Workout clothes": "Roupa de treino",
+"Who you fought, and how it ended.": "Quem você enfrentou e como terminou.",
+"Stores, registers and safes you robbed.": "Lojas, caixas e cofres que você roubou.",
+"Vehicles you stole, destroyed, repaired and registered.": "Veículos que você roubou, destruiu, consertou e registrou.",
+"Food, trips and races": "Comida, viagens e corridas",
+"What you ate, drank and smoked, and how you got around.": "O que você comeu, bebeu e fumou, e como se deslocou.",
+"Money spent": "Dinheiro gasto",
+"Records of money you spent or lost.": "Registros do dinheiro que você gastou ou perdeu.",
+"Changing these does not add or take money.": "Alterar estes valores não dá nem tira dinheiro.",
+"A counter from the game’s own stats screens.": "Um contador das telas de estatísticas do próprio jogo.",
+"A record of money you spent or lost.": "Um registro do dinheiro que você gastou ou perdeu.",
+"Changing it does not add or take money.": "Alterá-lo não dá nem tira dinheiro."
 }
