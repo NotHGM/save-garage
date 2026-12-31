@@ -33,6 +33,7 @@
       memory: ['Your browser ran out of memory.', 'Close other tabs, then start again. The edits you saved are still here.'],
       stopped: ['Save Garage stopped.', 'Start again to carry on. The edits you saved are still here.'],
     }[kind];
+    if (!SG.kept && /^(memory|stopped)$/.test(kind)) why[1] = 'This tab can’t keep your edits after a reload.';
     box.replaceChildren(el('strong', 'sgweb-h', why[0]), el('p', 'sgweb-text', why[1]));
     const again = el('button', 'btn primary', 'Start again'), app = el('a', 'btn quiet', 'Get the Save Garage app'), acts = el('div', 'sgweb-acts');
     again.type = 'button'; app.href = '/download';
