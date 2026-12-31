@@ -457,6 +457,10 @@ class Cards(unittest.TestCase):
         self.assertIn('${powerStuckHint(job)}', job)
         self.assertIn('not the PS button on the controller', job)
         self.assertNotIn('Hold the PS5 power button', JS)
+        # 1.71.0: a download starts from the home screen, never from the PS5's Data Transfer menu
+        self.assertIn('<p class="power-home">${POWER_HOME}</p>', job)
+        self.assertIn('POWER_HOME', between(JS, "['power', 'The power button step times out", "['key-busy'"))
+        self.assertIn('Go back out of it first', re.search(r"const POWER_HOME = '([^']+)'", JS).group(1))
 
     def test_firewall_failure_reasons_all_have_words(self):
         engine = set(re.findall(r'^#   ([a-z_]+) ', (ROOT / 'engine' / 'winfirewall.py').read_text('utf-8'), re.M))
@@ -503,6 +507,7 @@ def new_texts():
         'Press the power button on the PS5 for about one second',
         'Use the button on the console itself, not the PS button on the controller. Then let go: the PS5 beeps after you let go and restarts into transfer mode by itself. Holding it longer turns the PS5 off. You have about 5 minutes.',
         'When this page asks, press the power button on the PS5 for about one second, then let go. It beeps after you let go.',
+        'Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.',
         'Nothing was changed, because Windows’ permission prompt was declined. To add the rules, choose the button again and answer Yes.',
         'Windows didn’t let Save Garage add its two rules.', 'Start pairing again.', 'Check again',
         'The Mac’s firewall lets Save Garage in, and Local Network is on for it.',

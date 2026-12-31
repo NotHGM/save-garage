@@ -598,6 +598,7 @@ h2.h3 { font-size: calc(var(--sg-display-scale) * var(--sg-text-h3)); }
 .power { display: grid; grid-template-columns: auto 1fr; gap: var(--sg-space-4); align-items: center; padding: var(--sg-space-4); border-radius: var(--sg-radius-md);
   background: rgb(246 215 50 / .07); border: 1px solid rgb(246 215 50 / .4); color: var(--sg-text-2); }
 .power svg { width: 2.75rem; height: 2.75rem; }
+.power .power-home { margin: var(--sg-space-2) 0 0; }
 .power svg path, .power svg line { stroke: var(--sg-sign-yellow); stroke-width: 4; fill: none; stroke-linecap: round; }
 .power strong { display: block; margin-bottom: .2rem; font: var(--sg-display-weight) calc(var(--sg-display-scale) * var(--sg-text-h3))/1.15 var(--sg-font-display); font-stretch: var(--sg-display-stretch); color: var(--sg-sign-yellow-text); }
 .accounts { display: grid; gap: var(--sg-space-3); padding: var(--sg-space-4); border-radius: var(--sg-radius-md); background: var(--sg-surface-2); border: 1px solid var(--sg-line-2); }

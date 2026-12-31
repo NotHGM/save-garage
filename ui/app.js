@@ -35173,6 +35173,8 @@
     ['Let Save Garage check.', 'Cancel this send and start a download once. “No GTA VI save was found on the PS5” means it is really gone. If the download finds one, delete that one. Your edited save stays under Earlier downloads.'],
     ['Nothing found? Restart the PS5 and send again.', 'In the PS5’s Control Center, choose Power, then Restart PS5. Then open your save under Earlier downloads and send it back.']];
   // [group, heading, icon, mirrored right to left, [[answer id, question, answer], ...]]
+  // 1.71.0 (kat_2003: four presses while the PS5 sat in its Data Transfer menu, where a download never starts)
+  const POWER_HOME = 'Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.';
   const HELP = [
     ['connect', 'Connecting and pairing', 'console', 0, [
       ['not-found', 'Find my PS5 finds nothing', para('Check that the PS5 is on and that both devices are on the same home network, not a guest Wi-Fi network.',
@@ -35236,6 +35238,7 @@
     ['download', 'Downloading', 'download', 0, [
       ['power', 'The power button step times out, does nothing or ends the download',
         para('Download again. When this page asks, press the power button on the PS5 itself (not the PS button on the controller) for about one second, then let go. It beeps after you let go. Holding it longer turns the PS5 off. You have about 5 minutes.',
+          POWER_HOME,
           'If nothing happens after you press it, check that the PS5 is on its home screen, not in rest mode, with GTA VI closed. Then choose Cancel, restart the PS5 from its Power menu (Control Center, then Power, then Restart PS5) and download again.',
           'If the PS5 went into rest mode or turned off, the download stops with “Your PS5 closed the connection at the power button step”. Turn it on, restart it from its Power menu, then download again.',
           'On a PS5 that was just reset or set up, sign in with the account that has the GTA VI save first, then pair again on the Pair step.')],
@@ -37031,7 +37034,7 @@
             <div class="bar ${pct != null ? 'fixed' : ''}"><span ${pct != null ? `style="width:${pct}%"` : ''}></span></div>
             ${stageList(job)}
             ${job.needPower ? `<div class="power"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M15 12a16 16 0 1 0 18 0"/><line x1="24" y1="5" x2="24" y2="22"/></svg>
-              <div><strong>Press the power button on the PS5 for about one second</strong>Use the button on the console itself, not the PS button on the controller. Then let go: the PS5 beeps after you let go and restarts into transfer mode by itself. Holding it longer turns the PS5 off. You have about 5 minutes.</div></div>
+              <div><strong>Press the power button on the PS5 for about one second</strong>Use the button on the console itself, not the PS button on the controller. Then let go: the PS5 beeps after you let go and restarts into transfer mode by itself. Holding it longer turns the PS5 off. You have about 5 minutes.<p class="power-home">${POWER_HOME}</p></div></div>
               ${powerStuckHint(job)}` : ''}
             ${job.stage === 'choose_account' && job.accounts ? accountPicker(job.accounts) : ''}
             ${uploadNetworkHelp(job.hint)}
