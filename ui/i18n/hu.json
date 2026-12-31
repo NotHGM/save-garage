@@ -7557,7 +7557,6 @@
 "Option": "Opció",
 "Part from another car taken off": "Másik autóról leszerelt alkatrész",
 "The Mod shop doesn’t sell these for this car. A pick is saved as the car’s part words.": "A tuningműhely ehhez az autóhoz nem árul ilyen alkatrészeket. A kiválasztás az autó alkatrészadataiként kerül mentésre.",
-"This car has no list of its own for these. Each opens the list of a car that has it, put on through Merge. Whether the game applies it on this car is not tested: keep a backup.": "Ehhez az autóhoz nincs saját lista ezekből. Mindegyik egy olyan autó listáját nyitja meg, amely rendelkezik az adott alkatrésszel; az alkatrész az Összevonás funkcióval helyezhető fel. Nem tesztelték, hogy a játék alkalmazza-e ezen az autón, ezért készíts biztonsági másolatot.",
 "from": "ettől",
 "in the save": "a mentésben",
 "not drawn in 3D": "3D-ben nem jelenik meg",
@@ -14677,5 +14676,8 @@
 "Full protection picked (5 of 5).": "Teljes védelem kiválasztva (5/5).",
 "Select again to undo.": "A visszavonáshoz válaszd ki újra.",
 "Make this car bulletproof, with both grades (5 of 5).": "Tedd golyóállóvá ezt az autót, mindkét fokozattal (5/5).",
-"Players say the game drops the second grades after a ScooterBrothers call.": "Játékosok szerint a játék egy ScooterBrothers-hívás után eltávolítja a második fokozatokat."
+"Players say the game drops the second grades after a ScooterBrothers call.": "Játékosok szerint a játék egy ScooterBrothers-hívás után eltávolítja a második fokozatokat.",
+"Press one to pick a value, such as a wider wheel.": "Nyomj meg egyet, és válassz értéket, például szélesebb kereket.",
+"This car has no values of its own for these, so they come from another car.": "Ennek az autónak ezekhez nincs saját értéke, ezért egy másik autóról jönnek.",
+"Whether the game uses them on this car is not tested: keep a backup.": "Nincs kipróbálva, hogy a játék használja-e ezeket ezen az autón: őrizz meg egy biztonsági mentést."
 }

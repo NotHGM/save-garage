@@ -7557,7 +7557,6 @@
 "Option": "Вариант",
 "Part from another car taken off": "Деталь другой машины снята",
 "The Mod shop doesn’t sell these for this car. A pick is saved as the car’s part words.": "Мод-мастерская не продаёт их для этой машины. Выбор сохраняется как слова деталей машины.",
-"This car has no list of its own for these. Each opens the list of a car that has it, put on through Merge. Whether the game applies it on this car is not tested: keep a backup.": "У этой машины нет своего списка для этого. Каждый открывает список машины, у которой он есть, и ставится через слияние. Применит ли игра его к этой машине, не проверено: сохраните копию.",
 "from": "от",
 "in the save": "в сохранении",
 "not drawn in 3D": "не отображается в 3D",
@@ -14677,5 +14676,8 @@
 "Full protection picked (5 of 5).": "Выбрана полная защита (5 из 5).",
 "Select again to undo.": "Выбери ещё раз, чтобы отменить.",
 "Make this car bulletproof, with both grades (5 of 5).": "Сделать эту машину пуленепробиваемой, с обоими уровнями (5 из 5).",
-"Players say the game drops the second grades after a ScooterBrothers call.": "Игроки говорят, что после вызова ScooterBrothers игра убирает вторые уровни."
+"Players say the game drops the second grades after a ScooterBrothers call.": "Игроки говорят, что после вызова ScooterBrothers игра убирает вторые уровни.",
+"Press one to pick a value, such as a wider wheel.": "Нажми на строку и выбери значение, например колесо пошире.",
+"This car has no values of its own for these, so they come from another car.": "У этой машины нет своих значений для этого, поэтому они берутся с другой машины.",
+"Whether the game uses them on this car is not tested: keep a backup.": "Не проверено, использует ли их игра на этой машине: сохрани резервную копию."
 }

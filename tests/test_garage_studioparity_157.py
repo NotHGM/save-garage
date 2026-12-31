@@ -83,6 +83,8 @@ eval(take("  // ---- EXPCODES' FORK: CAR EDITOR STUDIO", '  function geEditor(s,
   assert.match(h, /Fitment from other cars/);
   assert.match(h, /data-act="st-fit" data-m="11223344" data-slot="wheel_width">/);
   assert.match(h, /data-act="st-fit" data-m="11223344" data-slot="wheel_width_front">/);
+  // 1.71.0: the row shows what the car has now, not the name of the car the list comes from (it read as the value)
+  assert.match(h, /data-slot="wheel_width"><span class="st-row-n">[^<]*<\\/span><span class="st-row-v"[^>]*>Factory<\\/span>/);
   assert.doesNotMatch(h, /data-slot="wheel_camber"/);
   stAct({dataset: {act: 'st-fit', m: '11223344', slot: 'wheel_width'}});
   assert.equal(ST.cat, 'merge'); assert.equal(ST.mgFrom, '11223344'); assert.equal(ST.mgCat, 'wheel_width');

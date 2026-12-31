@@ -7557,7 +7557,6 @@
 "Option": "خيار",
 "Part from another car taken off": "أُزيلت قطعة من سيارة أخرى",
 "The Mod shop doesn’t sell these for this car. A pick is saved as the car’s part words.": "متجر التعديل لا يبيع هذه لهذه السيارة. يُحفظ الاختيار ككلمات قطع السيارة.",
-"This car has no list of its own for these. Each opens the list of a car that has it, put on through Merge. Whether the game applies it on this car is not tested: keep a backup.": "لا تملك هذه السيارة قائمة خاصة بها لهذه. كل واحدة تفتح قائمة سيارة تملكها، وتوضع عبر الدمج. لم يُختبر هل تطبقها اللعبة على هذه السيارة: احتفظ بنسخة احتياطية.",
 "from": "من",
 "in the save": "في الحفظ",
 "not drawn in 3D": "غير مرسوم بالعرض ثلاثي الأبعاد",
@@ -14677,5 +14676,8 @@
 "Full protection picked (5 of 5).": "تم اختيار الحماية الكاملة (5 من 5).",
 "Select again to undo.": "اخترها مرة أخرى للتراجع.",
 "Make this car bulletproof, with both grades (5 of 5).": "اجعل هذه السيارة مضادة للرصاص، بالدرجتين معًا (5 من 5).",
-"Players say the game drops the second grades after a ScooterBrothers call.": "يقول لاعبون إن اللعبة تزيل الدرجة الثانية بعد طلب من ScooterBrothers."
+"Players say the game drops the second grades after a ScooterBrothers call.": "يقول لاعبون إن اللعبة تزيل الدرجة الثانية بعد طلب من ScooterBrothers.",
+"Press one to pick a value, such as a wider wheel.": "اضغط على واحد لاختيار قيمة، مثل عجلة أعرض.",
+"This car has no values of its own for these, so they come from another car.": "ليست لهذه السيارة قيم خاصة بها هنا، لذلك تأتي من سيارة أخرى.",
+"Whether the game uses them on this car is not tested: keep a backup.": "لم يُختبر ما إذا كانت اللعبة تستخدمها على هذه السيارة: احتفظ بنسخة احتياطية."
 }

@@ -7583,7 +7583,6 @@
 "Option": "Tùy chọn",
 "Part from another car taken off": "Một phần từ chiếc xe khác đã được tháo ra",
 "The Mod shop doesn’t sell these for this car. A pick is saved as the car’s part words.": "Cửa hàng Mod không bán những thứ này cho chiếc xe này. Một lựa chọn được lưu dưới dạng các từ của ô tô.",
-"This car has no list of its own for these. Each opens the list of a car that has it, put on through Merge. Whether the game applies it on this car is not tested: keep a backup.": "Chiếc xe này không có danh sách riêng cho những thứ này. Mỗi người mở danh sách một chiếc xe có nó, đưa vào thông qua Hợp nhất. Việc trò chơi có áp dụng nó trên chiếc xe này hay không vẫn chưa được kiểm tra: hãy sao lưu.",
 "from": "từ",
 "in the save": "trong bản lưu",
 "not drawn in 3D": "không được vẽ ở chế độ 3D",
@@ -14677,5 +14676,8 @@
 "Full protection picked (5 of 5).": "Đã chọn bảo vệ đầy đủ (5/5).",
 "Select again to undo.": "Chọn lại để hoàn tác.",
 "Make this car bulletproof, with both grades (5 of 5).": "Làm xe này chống đạn, với cả hai cấp (5/5).",
-"Players say the game drops the second grades after a ScooterBrothers call.": "Người chơi nói rằng trò chơi bỏ các cấp thứ hai sau khi gọi ScooterBrothers."
+"Players say the game drops the second grades after a ScooterBrothers call.": "Người chơi nói rằng trò chơi bỏ các cấp thứ hai sau khi gọi ScooterBrothers.",
+"Press one to pick a value, such as a wider wheel.": "Nhấn vào một dòng để chọn giá trị, chẳng hạn bánh xe rộng hơn.",
+"This car has no values of its own for these, so they come from another car.": "Xe này không có giá trị riêng cho các mục này, nên chúng lấy từ một xe khác.",
+"Whether the game uses them on this car is not tested: keep a backup.": "Chưa thử xem game có dùng chúng trên xe này không: hãy giữ một bản sao lưu."
 }

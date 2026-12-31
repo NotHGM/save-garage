@@ -25056,15 +25056,17 @@
   function stFitMove(s, car, X) {
     const cd = stCarData(car.model), sd = stData();
     if (!cd || !sd) return '';
+    // 1.71.0 (bigliquidg on Discord): the row says what the car has now. It named the car the list comes from, which read
+    // as the value ("Wheel width: '81 Walton"); that car stands at the top of the list the row opens
     const rows = ST_FIT_SLOTS.filter(k => !(cd.o?.[k] || []).length).map(k => {
       let best = null, n = 0;
       for (const [h, c] of Object.entries(sd.cars)) if (h !== car.model && (c.o?.[k] || []).length > n) { n = c.o[k].length; best = h; }
       if (!best) return '';
       const on = stMgMine(s, car).find(([, m]) => m.fit === k)?.[1];
-      return `<button type="button" class="st-row${on ? ' is-changed' : ''}" data-act="st-fit" data-m="${best}" data-slot="${k}"><span class="st-row-n">${esc(T(ST_SLOT_NAMES[k] || k))}</span><span class="st-row-v" data-no-i18n>${esc(on ? stName(s.file, on.part) || T('On') : stCarName(X, best))}</span>${ic('chevron-right')}</button>`;
+      return `<button type="button" class="st-row${on ? ' is-changed' : ''}" data-act="st-fit" data-m="${best}" data-slot="${k}"><span class="st-row-n">${esc(T(ST_SLOT_NAMES[k] || k))}</span><span class="st-row-v" data-no-i18n>${esc(on ? stName(s.file, on.part) || T('On') : T('Factory'))}</span>${ic('chevron-right')}</button>`;
     }).join('');
     return rows ? `<h4 class="st-gh">${PM_BADGE} ${esc(T('Fitment from other cars'))} ${riskTag('experimental')}</h4>
-      <p class="st-note">${esc(T('This car has no list of its own for these. Each opens the list of a car that has it, put on through Merge. Whether the game applies it on this car is not tested: keep a backup.'))}</p>${rows}` : '';
+      <p class="st-note">${esc(T('Press one to pick a value, such as a wider wheel. This car has no values of its own for these, so they come from another car. Whether the game uses them on this car is not tested: keep a backup.'))}</p>${rows}` : '';
   }
   // ---- EXPCODES' FORK 1.57.0 (garagefeel): HANDLING FROM OTHER CARS, from expcodes' fork
   // (github.com/expcodes/save-garage, my-mods 2740dc0: ST_HAND, ST_HAND_WHAT, stHandUi, stHandList; GPL-3.0, credited

@@ -7557,7 +7557,6 @@
 "Option": "Optie",
 "Part from another car taken off": "Onderdeel van een andere auto eraf",
 "The Mod shop doesn’t sell these for this car. A pick is saved as the car’s part words.": "De modshop verkoopt deze niet voor deze auto. Een keuze wordt opgeslagen als onderdeelwoorden van de auto.",
-"This car has no list of its own for these. Each opens the list of a car that has it, put on through Merge. Whether the game applies it on this car is not tested: keep a backup.": "Deze auto heeft hier geen eigen lijst voor. Elk opent de lijst van een auto die hem heeft, aangebracht via Samenvoegen. Of het spel het op deze auto toepast is niet getest: bewaar een back-up.",
 "from": "van",
 "in the save": "in de save",
 "not drawn in 3D": "niet in 3D getoond",
@@ -14677,5 +14676,8 @@
 "Full protection picked (5 of 5).": "Volledige bescherming gekozen (5 van 5).",
 "Select again to undo.": "Selecteer opnieuw om het ongedaan te maken.",
 "Make this car bulletproof, with both grades (5 of 5).": "Maak deze auto kogelvrij, met beide niveaus (5 van 5).",
-"Players say the game drops the second grades after a ScooterBrothers call.": "Spelers zeggen dat het spel de tweede niveaus weghaalt na een ScooterBrothers-oproep."
+"Players say the game drops the second grades after a ScooterBrothers call.": "Spelers zeggen dat het spel de tweede niveaus weghaalt na een ScooterBrothers-oproep.",
+"Press one to pick a value, such as a wider wheel.": "Druk op een regel om een waarde te kiezen, zoals een breder wiel.",
+"This car has no values of its own for these, so they come from another car.": "Deze auto heeft hiervoor geen eigen waarden, dus ze komen van een andere auto.",
+"Whether the game uses them on this car is not tested: keep a backup.": "Of het spel ze op deze auto gebruikt, is niet getest: bewaar een back-up."
 }

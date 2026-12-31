@@ -7557,7 +7557,6 @@
 "Option": "Seçenek",
 "Part from another car taken off": "Başka bir arabadan gelen parça çıkarıldı",
 "The Mod shop doesn’t sell these for this car. A pick is saved as the car’s part words.": "Mod dükkânı bu araba için bunları satmıyor. Bir seçim, arabanın parça sözcükleri olarak kaydedilir.",
-"This car has no list of its own for these. Each opens the list of a car that has it, put on through Merge. Whether the game applies it on this car is not tested: keep a backup.": "Bu arabanın bunlar için kendi listesi yok. Her biri, o parçaya sahip bir arabanın listesini açar ve parça Birleştir ile takılır. Oyunun bunu bu arabaya uygulayıp uygulamadığı test edilmedi: bir yedek saklayın.",
 "from": "kaynak",
 "in the save": "kayıtta",
 "not drawn in 3D": "3D’de çizilmez",
@@ -14677,5 +14676,8 @@
 "Full protection picked (5 of 5).": "Tam koruma seçildi (5/5).",
 "Select again to undo.": "Geri almak için yeniden seç.",
 "Make this car bulletproof, with both grades (5 of 5).": "Bu aracı iki kademeyle birlikte kurşun geçirmez yap (5/5).",
-"Players say the game drops the second grades after a ScooterBrothers call.": "Oyuncular, bir ScooterBrothers çağrısından sonra oyunun ikinci kademeleri kaldırdığını söylüyor."
+"Players say the game drops the second grades after a ScooterBrothers call.": "Oyuncular, bir ScooterBrothers çağrısından sonra oyunun ikinci kademeleri kaldırdığını söylüyor.",
+"Press one to pick a value, such as a wider wheel.": "Bir değer seçmek için bir satıra bas, örneğin daha geniş bir jant.",
+"This car has no values of its own for these, so they come from another car.": "Bu arabanın bunlar için kendi değeri yok, bu yüzden başka bir arabadan geliyor.",
+"Whether the game uses them on this car is not tested: keep a backup.": "Oyunun bunları bu arabada kullanıp kullanmadığı denenmedi: bir yedek sakla."
 }

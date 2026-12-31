@@ -7560,7 +7560,6 @@
 "Option": "选项",
 "Part from another car taken off": "已移除其他车的部件",
 "The Mod shop doesn’t sell these for this car. A pick is saved as the car’s part words.": "改装店不为这辆车出售这些。选择会作为车的部件词保存。",
-"This car has no list of its own for these. Each opens the list of a car that has it, put on through Merge. Whether the game applies it on this car is not tested: keep a backup.": "这辆车没有这些的自有列表。每项会打开拥有它的车的列表,通过合并加上。游戏是否会在这辆车上生效尚未测试:请备份。",
 "from": "来自",
 "in the save": "在存档中",
 "not drawn in 3D": "不在 3D 中显示",
@@ -14680,5 +14679,8 @@
 "Full protection picked (5 of 5).": "已选择完整防护（5/5）。",
 "Select again to undo.": "再次选择即可撤销。",
 "Make this car bulletproof, with both grades (5 of 5).": "让这辆车防弹，并装上两个等级（5/5）。",
-"Players say the game drops the second grades after a ScooterBrothers call.": "玩家说，用 ScooterBrothers 叫车后，游戏会去掉第二个等级。"
+"Players say the game drops the second grades after a ScooterBrothers call.": "玩家说，用 ScooterBrothers 叫车后，游戏会去掉第二个等级。",
+"Press one to pick a value, such as a wider wheel.": "按一行来选择数值，例如更宽的车轮。",
+"This car has no values of its own for these, so they come from another car.": "这辆车没有自己的数值，所以取自另一辆车。",
+"Whether the game uses them on this car is not tested: keep a backup.": "游戏是否会在这辆车上使用它们尚未测试：请保留备份。"
 }

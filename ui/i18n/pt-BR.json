@@ -7557,7 +7557,6 @@
 "Option": "Opção",
 "Part from another car taken off": "Peça de outro carro removida",
 "The Mod shop doesn’t sell these for this car. A pick is saved as the car’s part words.": "A oficina não vende estas para este carro. Uma escolha é salva como palavras de peça do carro.",
-"This car has no list of its own for these. Each opens the list of a car that has it, put on through Merge. Whether the game applies it on this car is not tested: keep a backup.": "Este carro não tem lista própria para estes. Cada um abre a lista de um carro que tem, colocada pela Mescla. Não foi testado se o jogo aplica neste carro: guarde um backup.",
 "from": "de",
 "in the save": "no save",
 "not drawn in 3D": "não aparece em 3D",
@@ -14677,5 +14676,8 @@
 "Full protection picked (5 of 5).": "Proteção completa escolhida (5 de 5).",
 "Select again to undo.": "Selecione de novo para desfazer.",
 "Make this car bulletproof, with both grades (5 of 5).": "Deixar este carro à prova de balas, com os dois níveis (5 de 5).",
-"Players say the game drops the second grades after a ScooterBrothers call.": "Jogadores dizem que o jogo tira os segundos níveis depois de uma chamada ao ScooterBrothers."
+"Players say the game drops the second grades after a ScooterBrothers call.": "Jogadores dizem que o jogo tira os segundos níveis depois de uma chamada ao ScooterBrothers.",
+"Press one to pick a value, such as a wider wheel.": "Pressione uma linha para escolher um valor, como uma roda mais larga.",
+"This car has no values of its own for these, so they come from another car.": "Este carro não tem valores próprios para isso, então eles vêm de outro carro.",
+"Whether the game uses them on this car is not tested: keep a backup.": "Não foi testado se o jogo usa esses valores neste carro: guarde um backup."
 }
