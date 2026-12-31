@@ -1,8 +1,14 @@
 @echo off
-rem Builds build_out\dist\SaveGarage\SaveGarage.exe. Needs: pip install -r requirements.txt pyinstaller
+rem Builds build_out\dist\SaveGarage\SaveGarage.exe. Creates a virtual environment on first run and installs PyInstaller in it.
 cd /d "%~dp0.."
 set ROOT=%CD%
-python -m PyInstaller "%ROOT%\engine\main.py" --name SaveGarage --noconsole --onedir --noconfirm --clean ^
+if not exist .venv\Scripts\python.exe (
+  python -m venv .venv || exit /b 1
+)
+rem A virtual environment made with uv has no pip
+.venv\Scripts\python -m ensurepip >nul || exit /b 1
+.venv\Scripts\python -m pip install -q -r requirements.txt pyinstaller || exit /b 1
+.venv\Scripts\python -m PyInstaller "%ROOT%\engine\main.py" --name SaveGarage --noconsole --onedir --noconfirm --clean ^
   --icon "%ROOT%\assets\icon.ico" ^
   --distpath "%ROOT%\build_out\dist" --workpath "%ROOT%\build_out\work" --specpath "%ROOT%\build_out" ^
   --paths "%ROOT%\engine" ^
