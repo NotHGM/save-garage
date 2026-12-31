@@ -14421,5 +14421,8 @@
 "Can’t be changed in this save": "لا يمكن تغييرها في هذا الحفظ",
 "The story has locked the relationship.": "قفلت القصة العلاقة.",
 "Max it out overrides that, and it can go down again until you replay the finale.": "رفعها إلى الأقصى يتجاوز ذلك، وقد تنخفض من جديد حتى تعيد لعب النهاية.",
-"At this point in the story the relationship goes up to {0}.": "في هذه المرحلة من القصة تصل العلاقة إلى {0}."
+"At this point in the story the relationship goes up to {0}.": "في هذه المرحلة من القصة تصل العلاقة إلى {0}.",
+"Weight 2 to 4 is off while strength is at the top.": "الوزن من 2 إلى 4 غير متاح ما دامت القوة عند الأقصى.",
+"With Lucia’s strength at level 5 the game always keeps the lowest weight, so another one would leave the body stuck.": "عندما تكون قوة Lucia في المستوى 5 تُبقي اللعبة دائمًا أقل وزن، وأي وزن آخر يجعل الجسم عالقًا.",
+"Lower strength to 4 and choose the weight": "خفض القوة إلى 4 واختيار الوزن"
 }

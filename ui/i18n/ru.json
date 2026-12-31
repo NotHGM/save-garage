@@ -14421,5 +14421,8 @@
 "Can’t be changed in this save": "В этом сохранении нельзя изменить",
 "The story has locked the relationship.": "Сюжет заблокировал отношения.",
 "Max it out overrides that, and it can go down again until you replay the finale.": "Установка максимума обходит это, и они могут снова падать, пока ты не переиграешь финал.",
-"At this point in the story the relationship goes up to {0}.": "На этом этапе сюжета отношения растут до {0}."
+"At this point in the story the relationship goes up to {0}.": "На этом этапе сюжета отношения растут до {0}.",
+"Weight 2 to 4 is off while strength is at the top.": "Вес от 2 до 4 недоступен, пока сила на максимуме.",
+"With Lucia’s strength at level 5 the game always keeps the lowest weight, so another one would leave the body stuck.": "При силе Лусии 5 уровня игра всегда держит самый низкий вес, поэтому другой заблокировал бы тело.",
+"Lower strength to 4 and choose the weight": "Снизить силу до 4 и выбрать вес"
 }

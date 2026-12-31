@@ -14421,5 +14421,8 @@
 "Can’t be changed in this save": "Bu kayıtta değiştirilemez",
 "The story has locked the relationship.": "Hikâye ilişkiyi kilitledi.",
 "Max it out overrides that, and it can go down again until you replay the finale.": "En yükseğe çıkarmak bunu aşar ve finali yeniden oynayana kadar tekrar düşebilir.",
-"At this point in the story the relationship goes up to {0}.": "Hikâyenin bu noktasında ilişki en çok {0} olur."
+"At this point in the story the relationship goes up to {0}.": "Hikâyenin bu noktasında ilişki en çok {0} olur.",
+"Weight 2 to 4 is off while strength is at the top.": "Güç en üstteyken 2 ile 4 arası kilo kapalıdır.",
+"With Lucia’s strength at level 5 the game always keeps the lowest weight, so another one would leave the body stuck.": "Lucia’nın gücü 5. seviyedeyken oyun her zaman en düşük kiloyu tutar; başka bir kilo vücudu takılı bırakır.",
+"Lower strength to 4 and choose the weight": "Gücü 4’e indir ve kiloyu seç"
 }

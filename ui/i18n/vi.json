@@ -14421,5 +14421,8 @@
 "Can’t be changed in this save": "Không thể thay đổi trong bản lưu này",
 "The story has locked the relationship.": "Cốt truyện đã khóa mối quan hệ.",
 "Max it out overrides that, and it can go down again until you replay the finale.": "Tăng tối đa sẽ bỏ qua khóa này, và nó có thể giảm lại cho đến khi bạn chơi lại phần kết.",
-"At this point in the story the relationship goes up to {0}.": "Ở thời điểm này của cốt truyện, mối quan hệ lên đến {0}."
+"At this point in the story the relationship goes up to {0}.": "Ở thời điểm này của cốt truyện, mối quan hệ lên đến {0}.",
+"Weight 2 to 4 is off while strength is at the top.": "Cân nặng 2 đến 4 không dùng được khi sức mạnh ở mức cao nhất.",
+"With Lucia’s strength at level 5 the game always keeps the lowest weight, so another one would leave the body stuck.": "Khi sức mạnh của Lucia ở cấp 5, trò chơi luôn giữ cân nặng thấp nhất, nên mức khác sẽ làm cơ thể bị kẹt.",
+"Lower strength to 4 and choose the weight": "Giảm sức mạnh xuống 4 và chọn cân nặng"
 }

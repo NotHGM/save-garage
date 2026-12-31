@@ -14421,5 +14421,8 @@
 "Can’t be changed in this save": "Ebben a mentésben nem módosítható",
 "The story has locked the relationship.": "A történet zárolta a kapcsolatot.",
 "Max it out overrides that, and it can go down again until you replay the finale.": "A maximumra állítás ezt felülírja, és újra csökkenhet, amíg újra nem játszod a finálét.",
-"At this point in the story the relationship goes up to {0}.": "A történet ezen pontján a kapcsolat legfeljebb {0} lehet."
+"At this point in the story the relationship goes up to {0}.": "A történet ezen pontján a kapcsolat legfeljebb {0} lehet.",
+"Weight 2 to 4 is off while strength is at the top.": "A 2-4. testsúly nem választható, amíg az erő a maximumon van.",
+"With Lucia’s strength at level 5 the game always keeps the lowest weight, so another one would leave the body stuck.": "Ha Lucia ereje 5. szintű, a játék mindig a legkisebb testsúlyt tartja, más súlytól a test beragadna.",
+"Lower strength to 4 and choose the weight": "Erő csökkentése 4-re és a testsúly kiválasztása"
 }

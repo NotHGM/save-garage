@@ -14421,5 +14421,8 @@
 "Can’t be changed in this save": "このセーブデータでは変更できません",
 "The story has locked the relationship.": "ストーリーが関係をロックしています。",
 "Max it out overrides that, and it can go down again until you replay the finale.": "最大にするとこのロックが外れ、フィナーレをもう一度プレイするまで下がることがあります。",
-"At this point in the story the relationship goes up to {0}.": "ストーリーのこの時点では、関係の上限は{0}です。"
+"At this point in the story the relationship goes up to {0}.": "ストーリーのこの時点では、関係の上限は{0}です。",
+"Weight 2 to 4 is off while strength is at the top.": "筋力が最大の間は、体重2から4を選べません。",
+"With Lucia’s strength at level 5 the game always keeps the lowest weight, so another one would leave the body stuck.": "Luciaの筋力がレベル5のとき、ゲームは常に最低の体重を保ちます。ほかの体重にすると体型が固まってしまいます。",
+"Lower strength to 4 and choose the weight": "筋力を4に下げて体重を選ぶ"
 }

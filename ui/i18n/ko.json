@@ -14421,5 +14421,8 @@
 "Can’t be changed in this save": "이 세이브에서는 바꿀 수 없어요",
 "The story has locked the relationship.": "스토리가 관계를 잠갔어요.",
 "Max it out overrides that, and it can go down again until you replay the finale.": "최대로 올리면 잠금을 무시하고, 마지막 임무를 다시 할 때까지 다시 내려갈 수 있어요.",
-"At this point in the story the relationship goes up to {0}.": "스토리의 이 시점에서는 관계가 {0}까지 올라가요."
+"At this point in the story the relationship goes up to {0}.": "스토리의 이 시점에서는 관계가 {0}까지 올라가요.",
+"Weight 2 to 4 is off while strength is at the top.": "근력이 최대인 동안에는 체중 2~4를 고를 수 없어요.",
+"With Lucia’s strength at level 5 the game always keeps the lowest weight, so another one would leave the body stuck.": "Lucia의 근력이 레벨 5이면 게임은 항상 가장 낮은 체중을 유지해요. 다른 체중이면 몸이 멈춘 채로 남아요.",
+"Lower strength to 4 and choose the weight": "근력을 4로 낮추고 체중 고르기"
 }

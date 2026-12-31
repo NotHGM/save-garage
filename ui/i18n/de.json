@@ -14421,5 +14421,8 @@
 "Can’t be changed in this save": "In diesem Spielstand nicht änderbar",
 "The story has locked the relationship.": "Die Story hat die Beziehung gesperrt.",
 "Max it out overrides that, and it can go down again until you replay the finale.": "Auf Max. setzen umgeht das, und sie kann wieder sinken, bis du das Finale noch einmal spielst.",
-"At this point in the story the relationship goes up to {0}.": "An dieser Stelle der Story geht die Beziehung bis {0}."
+"At this point in the story the relationship goes up to {0}.": "An dieser Stelle der Story geht die Beziehung bis {0}.",
+"Weight 2 to 4 is off while strength is at the top.": "Gewicht 2 bis 4 ist aus, solange die Stärke auf dem Höchstwert ist.",
+"With Lucia’s strength at level 5 the game always keeps the lowest weight, so another one would leave the body stuck.": "Mit Lucias Stärke auf Stufe 5 behält das Spiel immer das niedrigste Gewicht, ein anderes würde den Körper hängen lassen.",
+"Lower strength to 4 and choose the weight": "Stärke auf 4 senken und das Gewicht wählen"
 }

@@ -14421,5 +14421,8 @@
 "Can’t be changed in this save": "此存檔中無法變更",
 "The story has locked the relationship.": "劇情鎖定了關係。",
 "Max it out overrides that, and it can go down again until you replay the finale.": "調滿會略過這個鎖定，在你重玩最終任務之前它可能再次下降。",
-"At this point in the story the relationship goes up to {0}.": "在劇情的這個階段，關係最高到 {0}。"
+"At this point in the story the relationship goes up to {0}.": "在劇情的這個階段，關係最高到 {0}。",
+"Weight 2 to 4 is off while strength is at the top.": "力量處於最高時，體重 2 到 4 無法選擇。",
+"With Lucia’s strength at level 5 the game always keeps the lowest weight, so another one would leave the body stuck.": "Lucia 的力量為 5 級時，遊戲總是保持最低體重，換成其他體重會讓身體卡住。",
+"Lower strength to 4 and choose the weight": "把力量降到 4 並選擇體重"
 }

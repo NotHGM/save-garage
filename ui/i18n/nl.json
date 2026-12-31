@@ -14421,5 +14421,8 @@
 "Can’t be changed in this save": "Kan in deze save niet worden gewijzigd",
 "The story has locked the relationship.": "Het verhaal heeft de relatie vergrendeld.",
 "Max it out overrides that, and it can go down again until you replay the finale.": "Op max zetten omzeilt dat, en ze kan weer dalen tot je de finale opnieuw speelt.",
-"At this point in the story the relationship goes up to {0}.": "Op dit punt in het verhaal gaat de relatie tot {0}."
+"At this point in the story the relationship goes up to {0}.": "Op dit punt in het verhaal gaat de relatie tot {0}.",
+"Weight 2 to 4 is off while strength is at the top.": "Gewicht 2 tot 4 staat uit zolang de kracht op het hoogste niveau is.",
+"With Lucia’s strength at level 5 the game always keeps the lowest weight, so another one would leave the body stuck.": "Met Lucia’s kracht op niveau 5 houdt de game altijd het laagste gewicht aan; een ander gewicht zou het lichaam laten vastlopen.",
+"Lower strength to 4 and choose the weight": "Kracht naar 4 verlagen en het gewicht kiezen"
 }
