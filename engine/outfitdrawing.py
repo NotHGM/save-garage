@@ -21,6 +21,13 @@ glasses, a watch, rings or a chain (small()). An outfit without its rings still 
 doesn't. So the small pieces of outfits that aren't worn come after every garment, and the entry Save Garage wrote for one
 makes room for a garment when nothing else is left. What is worn right now keeps everything.
 
+LUCIA'S CLOTHES IN JASON'S PLACES (1.71.0; dari.anis and more on Discord: "NPC swap consumes most of the drawing-data slots",
+Vicki alone takes 20 of the 23). The game draws a garment of Lucia's when its entry is only in Jason's list: the owner wore
+the Bravo Security uniform on the PC version that way (31 Dec 2026, six entries in his list, none in hers). His has 9 to
+23 empty places in the game's own saves. So what finds no place in hers goes there (share()), as long as firstload.SPARE
+places of his stay empty; Jason's own clothes come first. The other way round isn't known, so his clothes stay in his list.
+Every edit takes hers out of his list first (firstload.strip) and share() puts them back at its end.
+
 THE GAME'S OWN OUTFITS. A record under another name than the plain "Outfit" is one the game made (Dirt Bike, a heist's
 gear). Their pieces have no entry in any of the 206 saves on hand (0 of 71 for the most common) and the game draws them, so
 they get none here and leave the room to the player's, unless the edit changes that very outfit. A piece in there that had
@@ -200,25 +207,83 @@ def apply(b, who=L.WHO, before=None, picked=None):
     return b, log
 
 
+def shared(t):
+    """{kit: entry}: Lucia's garments whose drawing data is only in Jason's list (LUCIA'S CLOTHES IN JASON'S PLACES)."""
+    import firstload
+    try:
+        st = L.worn_state(t, 'jason')
+        if not st['cache'] or len(st['cache'][1]) < L.CACHE_N:
+            return {}
+        es = {L._kitid(e): bytes(e) for e in st['cache'][1][:L.CACHE_N]}
+        es = {k: e for k, e in es.items() if garment(k) and _ours(k, e)}
+        if not es:
+            return {}
+        his, hers, drawn = firstload._held(t, 'jason'), firstload._held(t, 'lucia'), _drawn(t, 'lucia')
+    except (fl.FeatureError, KeyError, ValueError, IndexError, TypeError, StopIteration):
+        return {}
+    return {k: e for k, e in es.items() if k in hers and k not in his and k not in drawn}
+
+
+def share(b, log, kept=None, before=None, colours=None):
+    """The last step but one of an edit: the garments of Lucia's that found no place in her list (log: apply's) into the
+    empty places of Jason's. kept: those firstload.strip took out of it; an edit that leaves her clothes alone only puts
+    these back. before: the save before the edit, for a colour of its own; colours: {kit: preset or None} the edit picks
+    (garmentcolour.py). -> (bytes, log), with the pieces that got a place taken out of the log's 'noRoom'."""
+    import firstload
+    kept = kept or {}
+    note = next((x for x in log if x.get('step') == 'drawn' and x.get('character') == 'lucia'), None)
+    t = firstload._text(b) if note and note['noRoom'] or kept else None
+    es = firstload._lists(t) if t else None
+    if not es:
+        return b, log
+    drawn = {L._kitid(e) for e in es['lucia'][:L.CACHE_N]}
+    want = list(note['noRoom']) if note else []
+    if not want:                                             # her clothes weren't touched, or all of them fit
+        held = _outfits(t, 'lucia')[1]
+        want = [k for k in kept if k in held and k not in drawn]
+    was = firstload._text(before) if before else None
+    own = {**(_own(was, 'lucia') if was else {}), **kept}
+    if colours:
+        import garmentcolour
+        own.update({k: L.CUSTOM_CACHE[k] if p is None else garmentcolour.coloured(k, p) for k, p in colours.items() if k in want})
+    there = {L._kitid(e) for e in es['jason'][:L.CACHE_N]}   # his own garment too: one entry does for both
+    todo, got = [k for k in want if k not in there], list(es['jason'])
+    n = firstload.put(got, [own.get(k, L.CUSTOM_CACHE[k]) for k in todo])
+    lost, placed = todo[n:], [k for k in want if k not in todo[n:]]
+    b = firstload.write(b, t, firstload._put(t, 'jason', got))
+    log = list(log)
+    new = [k for k in placed if k not in kept]
+    if note:
+        log[log.index(note)] = {**note, 'to': note['to'] + len(new), 'pieces': note['pieces'] + new, 'noRoom': lost, 'shared': placed}
+    elif lost:                                               # Jason's own look or clothes needed the places
+        log.append({'what': 'outfits', 'step': 'drawn', 'character': 'lucia', 'from': '', 'to': 0, 'pieces': [], 'shared': placed,
+                    'label': 'Drawing data for clothes in saved outfits (%s)' % NAME['lucia'], 'noRoom': lost, 'experimental': True})
+    for i, x in enumerate(log):
+        if x.get('step') == 'colour' and x.get('character') == 'lucia' and set(x['noRoom']) & set(placed):
+            done = [k for k in x['noRoom'] if k in placed]
+            log[i] = {**x, 'to': x['to'] + len(done), 'pieces': x['pieces'] + done, 'noRoom': [k for k in x['noRoom'] if k not in placed]}
+    return b, log
+
+
 def room(b, before, edit, looks=None):
     """For the Outfit editor before anything is saved: {character: {'left': [[piece, its slot (charlookshash.SLOTS)
     or None, whether it is small()]]}}: the pieces without room for their drawing data, of the characters the edit changes, in
     the save as the edit leaves it. looks: the Character looks picked in the same edit (1.71.0: Vicki takes most of the
     places, and until then nothing said so before the save was written)."""
     import firstload
-    out, b, before = {}, firstload.strip(b)[0], firstload.strip(before)[0]      # 1.71.0: lent places are free places
+    b, had = firstload.strip(b)                              # 1.71.0: lent places are free places
+    before, had0 = firstload.strip(before)
     if isinstance(looks, dict) and looks:
         try:
             b = L.apply(b, looks)[0]
         except (fl.FeatureError, KeyError, ValueError, IndexError, TypeError, AttributeError, StopIteration):
             pass                                             # Save edits says what is wrong with the look
-    for w in ('lucia', 'jason'):
-        slots = (edit.get(w) or {}).get('slots') if isinstance(edit.get(w), dict) else None
-        if not slots:
-            continue
-        _, log = apply(b, {w: list(slots)}, before)
-        out[w] = {'left': [[k, (H.where_of(k) or {}).get('slot'), small(k)] for x in log for k in x['noRoom']]}
-    return out
+    who = {w: list(edit[w]['slots']) for w in ('lucia', 'jason') if isinstance(edit.get(w), dict) and edit[w].get('slots')}
+    if not who:
+        return {}
+    b, log = apply(b, who, before)
+    log = share(b, log, had.get('shared') or had0.get('shared'), before)[1]
+    return {w: {'left': [[k, (H.where_of(k) or {}).get('slot'), small(k)] for x in log if x['character'] == w for k in x['noRoom']]} for w in who}
 
 
 def missing(b):
@@ -227,12 +292,24 @@ def missing(b):
     the 'outfitDraw' edit (savedit.py) puts in, and those without. A save another editor wrote is the usual case. A
     character with nothing missing isn't in it."""
     import firstload
-    out, t = {}, fl.Save(firstload.strip(b)[0]).text(L.LOOKS)
+    b, had = firstload.strip(b)
+    out, t, kept = {}, fl.Save(b).text(L.LOOKS), had.get('shared', {})
     for w in ('lucia', 'jason'):
         try:
             plan = _plan(t, w, own=_own(t, w))
         except (fl.FeatureError, KeyError, ValueError, IndexError, TypeError, StopIteration):
             continue
-        if plan and (plan[2] or plan[3]):
-            out[w] = {n: [[k, (H.where_of(k) or {}).get('slot'), small(k)] for k in ks] for n, ks in (('add', plan[2]), ('left', plan[3]))}
+        if not plan:
+            continue
+        add, left = plan[2], plan[3]
+        if w == 'lucia' and left:                            # what fits into Jason's places (share)
+            st = L.worn_state(t, 'jason')
+            there = {L._kitid(e) for e in st['cache'][1][:L.CACHE_N]} if st['cache'] else set()
+            add, left = ([k for k in ks if k not in there] for ks in (add, left))      # his own garment: one entry does
+            empty = sum(L._kitid(e) == '00000000' for e in st['cache'][1][:L.CACHE_N]) if st['cache'] else 0
+            n = max(0, empty - firstload.SPARE)
+            add, left = add + left[:n], left[n:]
+        add, left = ([k for k in ks if w != 'lucia' or k not in kept] for ks in (add, left))
+        if add or left:
+            out[w] = {n: [[k, (H.where_of(k) or {}).get('slot'), small(k)] for k in ks] for n, ks in (('add', add), ('left', left))}
     return out

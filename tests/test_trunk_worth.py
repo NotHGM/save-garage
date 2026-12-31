@@ -71,14 +71,14 @@ console.log(JSON.stringify({t5: t(['Marked Bills T5', 99]), weed: t(['Weed', 99]
     def test_a_bags_worth(self):
         o = self.out
         self.assertEqual(o['t5'], '$17,820')
-        self.assertEqual(o['weed'], '$44,550 to $59,400 *')
+        self.assertEqual(o['weed'], 'from $44,550 to $59,400 *')
         self.assertEqual(o['one'], '$210 *')
         self.assertEqual((o['none'], o['empty']), ('', ''))
         self.assertEqual(o['unknown'], [False, True, False])
         self.assertTrue(o['stranger'])
 
     def test_a_trunks_worth_leaves_out_what_isnt_known(self):
-        self.assertEqual(self.out['trunk'], '$22,320 to $23,820 *')          # 17,820 and ten weed; the T1 bills aren't counted
+        self.assertEqual(self.out['trunk'], 'from $22,320 to $23,820 *')          # 17,820 and ten weed; the T1 bills aren't counted
 
     def test_the_tables_have_every_loot_and_buyer(self):
         for c in C:
@@ -87,7 +87,7 @@ console.log(JSON.stringify({t5: t(['Marked Bills T5', 99]), weed: t(['Weed', 99]
         self.assertIn('~67%', self.out['tables'])
 
     def test_every_language(self):
-        words = re.findall(r"T\('((?:[^'\\\\])+)'\)", func('gaLootTables')) + ['{0} to {1}', 'What the loot is worth', 'A bag of 99',
+        words = re.findall(r"T\('((?:[^'\\\\])+)'\)", func('gaLootTables')) + ['from {0} to {1}', 'What the loot is worth', 'A bag of 99',
             'Some of the loot here has no known value, so it isn’t counted.']
         self.assertEqual(len(words), 8)
         for p in (HERE.parent / 'ui' / 'i18n').glob('*.json'):

@@ -56,7 +56,8 @@ class Engine(unittest.TestCase):
         self.assertEqual(savedit.apply(self.bare, ask('jason'))[0], self.bare)
 
     def test_no_room(self):
-        at, parts = sorted(slots(self.whole)), [fam('lucia', p, 9) for p in ('tops', 'bottoms', 'feet')]
+        at, parts = sorted(slots(self.whole)), [fam('lucia', p, 9) for p in ('tops', 'bottoms', 'feet', 'tops', 'bottoms', 'feet')]
+        parts[3:] = [fam('lucia', p, 9, sum(parts, [])) for p in ('tops', 'bottoms', 'feet')]      # 54: more than both lists hold
         b = outfiteditor.apply(self.whole, edit({at[i]: [p[i] for p in parts] for i in range(9)})['outfitEditor'])[0]
         got = D.missing(b)['lucia']
         self.assertTrue(got['add'] and got['left'])

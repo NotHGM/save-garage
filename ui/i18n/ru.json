@@ -9952,7 +9952,6 @@
 "Protection": "Защита",
 "To see the new look in the game:": "Чтобы увидеть новую внешность в игре:",
 "Open Load Game and pick the save you edited. Not Continue, and not the Autosave: only the save you edited has the new look.": "Откройте «Загрузить игру» и выберите сохранение, которое вы изменили. Не «Продолжить» и не автосохранение: новая внешность есть только в измененном сохранении.",
-"Still look like Jason or Lucia, or have the old hair? Load that same save once more. The game sometimes builds the old look on the first load. Nothing in the save changes between loads.": "Всё ещё выглядите как Jason или Lucia, или волосы остались прежними? Загрузите это же сохранение ещё раз. Игра иногда собирает старую внешность при первой загрузке. Между загрузками в сохранении ничего не меняется.",
 "Then make a manual save in the game as the new look, and load that save from now on.": "Затем сделайте в игре ручное сохранение с новой внешностью и дальше загружайте его.",
 "If anything still looks wrong, put the own look back.": "Если что-то всё ещё выглядит неправильно, верните собственную внешность.",
 "Face piercings bought at the shop come off with another character’s face, as in the saves that work on PS5 and Xbox. Putting the own look back returns them.": "Пирсинг лица, купленный в магазине, снимается вместе с лицом другого персонажа, как в сохранениях, которые работают на PS5 и Xbox. Возврат собственной внешности возвращает его.",
@@ -13288,7 +13287,6 @@
 "How do I use it?": "Как этим пользоваться?",
 "Get in and hold L1 (LB on an Xbox): players say a crosshair shows. Or open the weapon wheel in the car: players say the car’s guns are in it.": "Сядь в машину и удерживай L1 (LB на Xbox): игроки говорят, что появляется прицел. Или открой в машине колесо оружия: игроки говорят, что оружие машины там.",
 "Has it been tried?": "Кто-нибудь это проверял?",
-"Players put guns like these on normal cars and drove them. We haven’t tried it ourselves, so we can’t say every gun shoots on every car.": "Игроки ставили такое оружие на обычные машины и ездили на них. Сами мы это не проверяли, поэтому не можем сказать, что каждое оружие стреляет на каждой машине.",
 "How do I take it off?": "Как это снять?",
 "Pick None here and save again. The rest of the car stays as it is.": "Выбери здесь «Нет» и сохрани ещё раз. Остальное в машине не изменится.",
 "Can I share the car?": "Можно поделиться машиной?",
@@ -13296,8 +13294,6 @@
 "Aircraft and boats can’t get these guns.": "На самолёты, вертолёты и лодки это оружие поставить нельзя.",
 "In the game somebody in another seat fires this turret, not the driver. On your car it may sit too low, or only be for looks.": "В игре из этой турели стреляет не водитель, а кто-то на другом сиденье. На твоей машине она может стоять слишком низко или быть только для вида.",
 "The big launcher is wider than most cars and stands high above the back. It takes the place of a roof turret.": "Большая пусковая установка шире большинства машин и высоко торчит над задней частью. Она занимает место турели на крыше.",
-"This one brings an ammo box with it, which can stick out inside the car.": "Вместе с этим ставится ящик с патронами, который может торчать внутри машины.",
-"Puts a gun of the game’s armed vehicles on this car. We haven’t tried it in the game ourselves. Keep a copy of your save.": "Ставит на эту машину оружие с вооружённого транспорта из игры. Сами мы это в игре не проверяли. Сохрани копию своего сохранения.",
 "Aircraft and boats can’t get these guns, so nothing was written.": "На самолёты, вертолёты и лодки это оружие поставить нельзя, поэтому ничего не записано.",
 "That gun can’t go on this car. Pick another one in the Garage.": "Это оружие нельзя поставить на эту машину. Выбери другое на вкладке «Гараж».",
 "This vehicle always has its own gun, so it can’t be taken off.": "У этого транспорта всегда есть своё оружие, поэтому снять его нельзя.",
@@ -14294,5 +14290,10 @@
 "Narcotics": "Наркотики",
 "Jewelry": "Украшения",
 "Marked bills": "Меченые купюры",
-"Some of the loot here has no known value, so it isn’t counted.": "У части добычи здесь нет известной цены, поэтому она не учитывается."
+"Some of the loot here has no known value, so it isn’t counted.": "У части добычи здесь нет известной цены, поэтому она не учитывается.",
+"from {0} to {1}": "от {0} до {1}",
+"On a PC we put the Buzzard’s machine guns on a Kit Car: only their mounts and a black ammo box showed, and nothing fired. One player’s guns only worked after switching characters and back. A roof turret is the safer pick.": "На ПК мы поставили пулемёты Buzzard на Kit Car: появились только крепления и чёрный ящик с патронами, и ничего не стреляло. У одного игрока оружие заработало только после переключения на другого персонажа и обратно. Турель на крыше надёжнее.",
+"Roof turrets work: ours fired on a ’92 Patriot on a PC, and players use one on other cars on a PS5. The guns for the sides didn’t show or fire in our own test.": "Турели на крыше работают: наша стреляла на ’92 Patriot на ПК, а игроки ставят её на другие машины на PS5. Оружие по бокам в нашей проверке не появилось и не стреляло.",
+"Puts a gun of the game’s armed vehicles on this car. Keep a copy of your save.": "Ставит на эту машину оружие с вооружённой техники из игры. Сохрани копию своего сохранения.",
+"Invisible, without a head, or still the old look? That is normal the first time, above all for Jason. Load that same save once more, without closing the game in between.": "Персонаж невидимый, без головы или всё ещё со старой внешностью? В первый раз это нормально, особенно у Jason. Загрузи то же сохранение ещё раз, не закрывая игру."
 }

@@ -9952,7 +9952,6 @@
 "Protection": "보호",
 "To see the new look in the game:": "새 외형을 게임에서 보려면:",
 "Open Load Game and pick the save you edited. Not Continue, and not the Autosave: only the save you edited has the new look.": "게임 불러오기를 열고 수정한 세이브를 고르세요. 계속하기나 자동 저장이 아닙니다. 새 외형은 수정한 세이브에만 있습니다.",
-"Still look like Jason or Lucia, or have the old hair? Load that same save once more. The game sometimes builds the old look on the first load. Nothing in the save changes between loads.": "아직 Jason이나 Lucia 모습이거나 머리가 예전 그대로인가요? 같은 세이브를 한 번 더 불러오세요. 게임이 첫 번째 불러오기에서 예전 외형을 만들 때가 있습니다. 불러오는 사이에 세이브는 바뀌지 않습니다.",
 "Then make a manual save in the game as the new look, and load that save from now on.": "그다음 새 외형인 상태로 게임에서 수동 저장하고, 앞으로는 그 세이브를 불러오세요.",
 "If anything still looks wrong, put the own look back.": "그래도 이상해 보이면 본인 외형으로 되돌리세요.",
 "Face piercings bought at the shop come off with another character’s face, as in the saves that work on PS5 and Xbox. Putting the own look back returns them.": "상점에서 산 얼굴 피어싱은 다른 캐릭터의 얼굴로 바꾸면 빠집니다. PS5와 Xbox에서 작동하는 세이브와 같습니다. 본인 외형으로 되돌리면 다시 돌아옵니다.",
@@ -13288,7 +13287,6 @@
 "How do I use it?": "어떻게 쓰나요?",
 "Get in and hold L1 (LB on an Xbox): players say a crosshair shows. Or open the weapon wheel in the car: players say the car’s guns are in it.": "차에 타서 L1(Xbox에서는 LB)을 길게 누르세요. 플레이어들 말로는 조준점이 나타납니다. 또는 차 안에서 무기 휠을 여세요. 플레이어들 말로는 차의 무기가 거기에 있습니다.",
 "Has it been tried?": "누가 시험해 봤나요?",
-"Players put guns like these on normal cars and drove them. We haven’t tried it ourselves, so we can’t say every gun shoots on every car.": "플레이어들이 이런 무기를 일반 차에 달고 운전했습니다. 저희가 직접 시험해 보지는 않아서 모든 무기가 모든 차에서 발사된다고는 말할 수 없습니다.",
 "How do I take it off?": "어떻게 떼나요?",
 "Pick None here and save again. The rest of the car stays as it is.": "여기서 ‘없음’을 고르고 다시 저장하세요. 차의 나머지는 그대로입니다.",
 "Can I share the car?": "이 차를 공유할 수 있나요?",
@@ -13296,8 +13294,6 @@
 "Aircraft and boats can’t get these guns.": "항공기와 보트에는 이 무기를 달 수 없습니다.",
 "In the game somebody in another seat fires this turret, not the driver. On your car it may sit too low, or only be for looks.": "게임에서는 운전자가 아니라 다른 자리에 앉은 사람이 이 포탑을 쏩니다. 내 차에서는 너무 낮게 달리거나 장식일 뿐일 수 있습니다.",
 "The big launcher is wider than most cars and stands high above the back. It takes the place of a roof turret.": "대형 발사기는 대부분의 차보다 넓고 뒤쪽 위로 높이 솟습니다. 지붕 포탑 자리를 대신합니다.",
-"This one brings an ammo box with it, which can stick out inside the car.": "이 무기에는 탄약 상자가 함께 달리는데, 차 안으로 튀어나올 수 있습니다.",
-"Puts a gun of the game’s armed vehicles on this car. We haven’t tried it in the game ourselves. Keep a copy of your save.": "게임의 무장 차량에 있는 무기를 이 차에 답니다. 저희가 게임에서 직접 시험해 보지는 않았습니다. 세이브 사본을 보관해 두세요.",
 "Aircraft and boats can’t get these guns, so nothing was written.": "항공기와 보트에는 이 무기를 달 수 없어서 아무것도 기록하지 않았습니다.",
 "That gun can’t go on this car. Pick another one in the Garage.": "그 무기는 이 차에 달 수 없습니다. 차고에서 다른 것을 고르세요.",
 "This vehicle always has its own gun, so it can’t be taken off.": "이 차량에는 항상 고유한 무기가 있어서 뗄 수 없습니다.",
@@ -14294,5 +14290,10 @@
 "Narcotics": "마약",
 "Jewelry": "보석",
 "Marked bills": "표시된 지폐",
-"Some of the loot here has no known value, so it isn’t counted.": "이곳의 전리품 일부는 가치를 알 수 없어 계산에 넣지 않았습니다."
+"Some of the loot here has no known value, so it isn’t counted.": "이곳의 전리품 일부는 가치를 알 수 없어 계산에 넣지 않았습니다.",
+"from {0} to {1}": "{0}~{1}",
+"On a PC we put the Buzzard’s machine guns on a Kit Car: only their mounts and a black ammo box showed, and nothing fired. One player’s guns only worked after switching characters and back. A roof turret is the safer pick.": "PC에서 Buzzard의 기관총을 Kit Car에 달아 보니 거치대와 검은 탄약 상자만 보였고 아무것도 발사되지 않았어요. 한 플레이어는 캐릭터를 바꿨다가 돌아온 뒤에야 무기가 작동했어요. 지붕 포탑이 더 안전한 선택이에요.",
+"Roof turrets work: ours fired on a ’92 Patriot on a PC, and players use one on other cars on a PS5. The guns for the sides didn’t show or fire in our own test.": "지붕 포탑은 작동해요. PC에서 ’92 Patriot에 단 포탑이 발사됐고, PS5에서는 다른 차에 달아 쓰는 플레이어도 있어요. 옆쪽 무기는 저희 테스트에서 보이지도, 발사되지도 않았어요.",
+"Puts a gun of the game’s armed vehicles on this car. Keep a copy of your save.": "게임의 무장 차량에 있는 무기를 이 차에 달아요. 세이브 사본을 보관해 두세요.",
+"Invisible, without a head, or still the old look? That is normal the first time, above all for Jason. Load that same save once more, without closing the game in between.": "안 보이거나, 머리가 없거나, 아직 예전 모습인가요? 처음에는 정상이고 특히 Jason이 그래요. 게임을 닫지 말고 같은 세이브를 한 번 더 불러오세요."
 }

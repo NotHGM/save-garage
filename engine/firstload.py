@@ -13,14 +13,22 @@ with 9 or 10 entries that were new, written five ways:
   Ali     her new entries in Jason's list as well ........... there on the first load
   Cassie  the same, and Lucia before Jason in the section ... there on the first load
   Jada    her entries in a save loaded before ............... there on the first load
-So the entries of one character go into the other one's list too, into places that are empty. The game's own saves leave
+So Lucia's entries go into Jason's list too, into places that are empty. The game's own saves leave
 Jason 9 to 23 of them and Lucia 0 to 22 (median 19 and 16, 414 saves), and in none of them do the two lists share an entry, so
 an entry of one character that the other one has nowhere in his looks is always one of ours: lent() finds them, and
 every edit takes them out first (strip) and puts them back at its end (lend), so they never use up a place somebody needs.
 
-WHAT IS NOT KNOWN. Jason's looks in Lucia's list, and both of them changed at once, are the same rule the other way round,
-not seen in the game yet. When there isn't room for all, the head, eyes, hair, hands and feet go first, then the
-clothes; what is left out needs the second load, as before."""
+JASON'S LOOKS STILL NEED THE SECOND LOAD (the owner, 31 December 2026). Three men with all or half of their entries in Lucia's
+list as well (Kodak in a save that starts as Jason, Raymond in one that starts as Lucia, in the places Lucia's worked in
+Jason's list, and Big Mike with Lucia first in the section) were invisible on the first load and right on the second. So
+nothing of his is lent any more; what an earlier 1.71.0 lent is taken out.
+
+When there isn't room for all of hers, the head, eyes, hair, hands and feet go first, then the clothes; what is left
+out needs the second load, as before (Vicki with Raymond as Jason: his own look fills his list, and she was invisible once).
+
+A GARMENT ONLY JASON'S LIST HAS (the same test: Lucia in the Bravo Security uniform, its six entries in his list and none in
+hers, had all of it on): outfitdrawing.py shared() and share() keep her clothes there when her own list is full. strip()
+takes those out too, share() puts them in again before lend() uses the places that are left."""
 import json
 
 import charlooks as L
@@ -90,12 +98,18 @@ def _text(b):
 
 
 def strip(b):
-    """(bytes without the lent entries, {who: [kit]} that were taken out). The bytes themselves when there are none."""
+    """(bytes without the lent and the shared entries, {who: [kit]} of the lent ones that were taken out, with 'shared':
+    {kit: entry} when there are some). The bytes themselves when there are none."""
+    import outfitdrawing
     t = _text(b)
     out = lent(t) if t else {}
-    if not out:
+    kept = outfitdrawing.shared(t) if t else {}
+    if not out and not kept:
         return b, {}
-    for who, kits in out.items():
+    gone = {**out, 'jason': [*out.get('jason', ()), *kept]}
+    if kept:
+        out['shared'] = kept
+    for who, kits in gone.items():
         es = L.worn_state(t, who)['cache'][1]
         t = _put(t, who, [L.EMPTY_ENTRY if i < L.CACHE_N and L._kitid(e) in kits else e for i, e in enumerate(es)])
     return _write(b, t), out
@@ -120,7 +134,7 @@ def lend(before, b, had):
     if not es or not es0:
         return b
     new = t
-    for who in L.WHO:
+    for who in ('lucia',):                                  # JASON'S LOOKS STILL NEED THE SECOND LOAD
         o = OTHER[who]
         was = {L._kitid(e) for e in es0[who][:L.CACHE_N]}
         want = _want(t, who, es[who])
@@ -130,21 +144,37 @@ def lend(before, b, had):
             want = [e for e in want if L._kitid(e) in had.get(o, ())]
         got = list(es[o])
         there = {L._kitid(e) for e in got}
-        free = [i for i in range(L.CACHE_N) if L._kitid(got[i]) == '00000000']
-        for e in want:
-            if L._kitid(e) in there:
-                continue
-            if len(free) <= SPARE:
-                break
-            zone = L.ROLES.get(L._kitid(e)) in L.ZONE_ROLES       # head, eyes, hair, hands, feet, lashes: from entry 12
-            at = next((i for i in free if (L.CACHE_A <= i < L.CACHE_A + L.CACHE_B) == zone), free[0])
-            got[at] = bytes(e)
-            free.remove(at)
+        put(got, [e for e in want if L._kitid(e) not in there])
         if got != es[o]:
             new = _put(new, o, got)
+    return write(b, t, new)
+
+
+def same(b, new, had):
+    """Whether new, which has no lent entries, holds the same drawing data as b apart from those (had): its places aside."""
+    x, y = _lists(_text(b)), _lists(_text(new))
+    left = {w: sorted(e for e in x[w] if L._kitid(e) not in ('00000000', *had.get(w, ()))) for w in x}
+    return left == {w: sorted(e for e in y[w] if L._kitid(e) != '00000000') for w in y}
+
+
+def put(got, es):
+    """The entries es into the empty places of the list got, as many as fit beside SPARE; how many went in."""
+    free = [i for i in range(L.CACHE_N) if L._kitid(got[i]) == '00000000']
+    for n, e in enumerate(es):
+        if len(free) <= SPARE:
+            return n
+        zone = L.ROLES.get(L._kitid(e)) in L.ZONE_ROLES           # head, eyes, hair, hands, feet, lashes: from entry 12
+        at = next((i for i in free if (L.CACHE_A <= i < L.CACHE_A + L.CACHE_B) == zone), free[0])
+        got[at] = bytes(e)
+        free.remove(at)
+    return len(es)
+
+
+def write(b, t, new):
+    """b with the Looks section new in place of t: nothing but the two lists may differ."""
     if new == t:
         return b
-    x, y = json.loads(t), json.loads(new)                   # nothing but the two lists may differ
+    x, y = json.loads(t), json.loads(new)
     for j in (x, y):
         for c in j[fl.CODE][fl.key(L.LOOKS)][L.K_OUTFITS]:
             c.pop(L.K_CACHE, None)

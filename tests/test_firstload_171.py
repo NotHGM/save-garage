@@ -2,6 +2,7 @@
 
 The owner's test on the PC version (30 December 2026): of five women nobody had loaded in that session, the two written as
 before were invisible until the second load, the two with their new entries in Jason's list as well were there at once.
+Three of Jason's looks written the other way round (31 December) still needed the second load, so his are not lent.
 """
 import json
 import os
@@ -76,12 +77,23 @@ class Synthetic(Checks, unittest.TestCase):
     def setUpClass(cls):
         cls.b = MB.synthetic()[0]
 
-    def test_a_look_of_either(self):
+    def test_a_look_of_hers(self):
         self.lent_right(self.b, 'lucia', 'mandy')
-        self.lent_right(self.b, 'jason', 'hitman')
+
+    def test_nothing_of_his(self):
+        out = savedit.apply(self.b, look(jason='hitman'))[0]
+        self.assertTrue(new(self.b, out, 'jason'))
+        self.assertEqual(ids(out, 'lucia'), ids(self.b, 'lucia'))
+        old = text(out)                                                      # what an earlier 1.71.0 lent goes out
+        his = [e for k, e in entries(out, 'jason').items() if k in new(self.b, out, 'jason')][:5]
+        es = list(L.worn_state(old, 'lucia')['cache'][1])
+        self.assertEqual(F.put(es, his), 5)
+        was = F.write(out, old, F._put(old, 'lucia', es))
+        self.assertEqual(len(F.lent(text(was))['lucia']), 5)
+        self.assertEqual(ids(savedit.apply(was, look(lucia='viper'))[0], 'lucia'), ids(savedit.apply(out, look(lucia='viper'))[0], 'lucia'))
 
     def test_taken_out_it_is_the_edit_alone(self):
-        for ed in (look(lucia='mandy'), look(lucia='viper'), look(jason='hitman'), look(lucia='viper', jason='hitman')):
+        for ed in (look(lucia='mandy'), look(lucia='viper'), look(lucia='viper', jason='hitman')):
             import money
             alone = savedit._apply(self.b, ed, money.item_counts(self.b))[0]
             out = savedit.apply(self.b, ed)[0]
@@ -91,11 +103,9 @@ class Synthetic(Checks, unittest.TestCase):
     def test_both_at_once(self):
         out = savedit.apply(self.b, look(lucia='viper', jason='hitman'))[0]
         for who in L.WHO:
-            fresh = new(self.b, out, who)
-            self.assertTrue({k for k in fresh if L.ROLES.get(k) == 'head'})
-            for k in fresh:
-                if L.ROLES.get(k) == 'head':
-                    self.assertIn(k, entries(out, F.OTHER[who]))
+            heads = {k for k in new(self.b, out, who) if L.ROLES.get(k) == 'head'}
+            self.assertTrue(heads)
+            self.assertEqual(heads & set(entries(out, F.OTHER[who])), heads if who == 'lucia' else set())
 
     def test_the_way_back_leaves_nothing(self):
         own = L.read(self.b)['characters']['lucia']['own']

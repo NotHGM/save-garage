@@ -12374,7 +12374,7 @@
   const CL_STEPS_H = 'To see the new look in the game:';
   const CL_STEP_LOAD = 'Open Load Game and pick the save you edited. Not Continue, and not the Autosave: only the save you edited has the new look.';
   const CL_STEP_AUTO = 'Load it with Continue before you load anything else.';
-  const CL_STEP_AGAIN = 'Still look like Jason or Lucia, or have the old hair? Load that same save once more. The game sometimes builds the old look on the first load. Nothing in the save changes between loads.';
+  const CL_STEP_AGAIN = 'Invisible, without a head, or still the old look? That is normal the first time, above all for Jason. Load that same save once more, without closing the game in between.';
   const CL_STEP_KEEP = 'Then make a manual save in the game as the new look, and load that save from now on.';
   const CL_STEP_WRONG = 'If anything still looks wrong, put the own look back.';
   // the honest expectation for a face or NPC swap on console: the look is written to the save, but the game may show it
@@ -19319,8 +19319,8 @@
     }
     return w;
   }
-  // "$17,820", "$44,550 to $59,400 *", or '' when there is nothing with a value
-  const gaWorthText = w => !w.lo ? '' : (w.hi > w.lo ? T('{0} to {1}').replace('{0}', '$' + nf.format(w.lo)).replace('{1}', '$' + nf.format(w.hi)) : '$' + nf.format(w.lo)) + (w.star ? ' *' : '');
+  // "$17,820", "from $44,550 to $59,400 *", or '' when there is nothing with a value
+  const gaWorthText = w => !w.lo ? '' : (w.hi > w.lo ? T('from {0} to {1}').replace('{0}', '$' + nf.format(w.lo)).replace('{1}', '$' + nf.format(w.hi)) : '$' + nf.format(w.lo)) + (w.star ? ' *' : '');
   const gaTrunkWorth = (G, slots) => gaLootWorth(new Map((G.trunkCatalog?.commodities || []).map(c => [c.id, c])), (slots || []).flatMap(sl => sl.contents || []));
   // the two tables behind the star: every loot, and what each buyer pays
   function gaLootTables(cat) {
@@ -23519,7 +23519,7 @@
       <button type="button" class="st-row st-row-wide${pending ? ' is-changed' : n ? ' is-mod' : ''}" data-act="st-armor" aria-pressed="${n >= 3}"${why ? ' disabled' : ''}><span class="st-row-n">${esc(T('Make Bulletproof'))}</span><span class="st-row-v" data-no-i18n>${esc(n ? val : pending ? val : T('Off, press to turn on'))}</span></button>
       <p class="st-note">${esc(T(why || 'Both grades of tyres and armour can be stacked from this car in Your garages.'))}${!why && x.v?.protectionWeak ? ' ' + esc(T(GA_BP_WEAK)) : ''}${!why && x.v?.protectionTyresDropped ? ' ' + esc(T(GA_BP_DROPPED)) : ''}</p>`;
   }
-  // GUNS ON A CAR (engine/carguns.py, garage.py's "guns"; experimental, not tried by Save Garage): one list per place a gun
+  // GUNS ON A CAR (engine/carguns.py, garage.py's "guns"; experimental): one list per place a gun
   // goes. read() names the guns (carGuns), what a car has (guns.on) and what it can get (guns.offer); the draft keeps
   // g.guns[key] = {place: gun, or null for none}, only where it differs from the save
   const GA_GUN_PLACES = {turret: 'Roof turret', sides: 'Guns, rockets and missiles', wing: 'More guns', doors: 'Door guns', panels: 'Sides of the cabin'};
@@ -23530,8 +23530,10 @@
   const GA_GUN_AIR_TRIED = 'A player mixed the parts of a Valkyrie by hand and flew it on a PS5. We haven’t tried it ourselves.';
   const GA_GUN_FIRES = {gun: 'Machine guns', rockets: 'Rockets', missiles: 'Missiles', 'gun+rockets': 'Machine guns and rockets', 'gun+missiles': 'Machine guns and missiles',
     'gun+missiles+rockets': 'Big launcher: machine gun, rockets and missiles', '': 'Doesn’t shoot'};
+  // the owner on the PC version, 31 Dec 2026 (the Buzzard's gun set on a Kit Car); nkhowell93's Pulse bike on a PS5
+  const GA_GUN_SIDES_PC = 'On a PC we put the Buzzard’s machine guns on a Kit Car: only their mounts and a black ammo box showed, and nothing fired. One player’s guns only worked after switching characters and back. A roof turret is the safer pick.';
   const GA_GUN_HOW = [['How do I use it?', 'Get in and hold L1 (LB on an Xbox): players say a crosshair shows. Or open the weapon wheel in the car: players say the car’s guns are in it.'],
-    ['Has it been tried?', 'Players put guns like these on normal cars and drove them. We haven’t tried it ourselves, so we can’t say every gun shoots on every car.'],
+    ['Has it been tried?', 'Roof turrets work: ours fired on a ’92 Patriot on a PC, and players use one on other cars on a PS5. The guns for the sides didn’t show or fire in our own test.'],
     ['How do I take it off?', 'Pick None here and save again. The rest of the car stays as it is.'],
     ['Can I share the car?', 'Yes. A share code for this car has its guns in it.']];
   const gaGunsOk = set => !!set && typeof set === 'object' && !!Object.keys(set).length && Object.entries(set).every(([sl, w]) => sl in GA_GUN_PLACES && (w === null || /^[0-9a-f]{8}$/.test(w)));
@@ -23591,10 +23593,10 @@
     };
     const notes = air ? [now.doors && v.model === 'a09e15fd' || now.turret ? 'Somebody in the back fires a door gun, not the pilot.' : ''].filter(Boolean) : [picked.some(p => p.fires.length && !p.driver && p.model !== v.model) ? 'In the game somebody in another seat fires this turret, not the driver. On your car it may sit too low, or only be for looks.' : '',
       picked.some(p => p.fires.length === 3 && p.model !== v.model) ? 'The big launcher is wider than most cars and stands high above the back. It takes the place of a roof turret.' : '',
-      picked.some(p => p.slot === 'sides' && p.driver && p.fires.length < 3 && p.fires.includes('gun')) ? 'This one brings an ammo box with it, which can stick out inside the car.' : ''].filter(Boolean);
+      picked.some(p => p.slot === 'sides' && p.driver && p.fires.length < 3 && p.model !== v.model) ? GA_GUN_SIDES_PC : ''].filter(Boolean);
     return `<div class="ga-mod-sec ga-guns">${head(`${edited ? `<button type="button" class="btn small quiet" data-act="ga-guns-reset" data-key="${k}">${ic('restore')}Reset</button>` : ''}`)}
       <div class="ga-guns-pick">${Object.keys(GA_GUN_PLACES).map(list).join('')}</div>
-      <div id="${id}-note"><p class="ga-mod-note">${esc(T(air ? 'Pick each of this helicopter’s own parts by itself. We haven’t tried it in the game ourselves. Keep a copy of your save.' : 'Puts a gun of the game’s armed vehicles on this car. We haven’t tried it in the game ourselves. Keep a copy of your save.'))}</p>
+      <div id="${id}-note"><p class="ga-mod-note">${esc(T(air ? 'Pick each of this helicopter’s own parts by itself. We haven’t tried it in the game ourselves. Keep a copy of your save.' : 'Puts a gun of the game’s armed vehicles on this car. Keep a copy of your save.'))}</p>
         ${notes.map(t => `<p class="ga-mod-note">${esc(T(t))}</p>`).join('')}</div>
       <details class="cp3-details"><summary>${esc(T('How it works'))}</summary>${(air ? [GA_GUN_HOW[0], [GA_GUN_HOW[1][0], GA_GUN_AIR_TRIED], [GA_GUN_HOW[2][0], 'Pick None here and save again.']] : GA_GUN_HOW).map(([q, a]) => `<p class="ga-mod-note"><b>${esc(T(q))}</b> ${esc(T(a))}</p>`).join('')}</details></div>`;
   }
@@ -35243,7 +35245,7 @@
             ['In NPC swap, pick Lucia or Jason, turn on Experimental options if it asks, then click Select on a character.', 'Leave Her clothes, in the outfit she wears ticked to wear her outfit too.'],
             ['Save your edits, then send the save back.'],
             ['Open Load Game and pick the save you edited. Not Continue, and not the Autosave: only the save you edited has the new look.', 'Load the save as Jason, then switch to Lucia.'],
-            ['Still look like Jason or Lucia, or have the old hair? Load that same save once more. The game sometimes builds the old look on the first load. Nothing in the save changes between loads.', 'Another save slot may keep the look until you load that slot again.'],
+            ['Invisible, without a head, or still the old look? That is normal the first time, above all for Jason. Load that same save once more, without closing the game in between.', 'Another save slot may keep the look until you load that slot again.'],
             ['Then make a manual save in the game as the new look, and load that save from now on.'],
             // 1.70.0 (toshibro, Discord, 27 Dec 2026: old outfits from the trunk brought a glitched Lucia face, new ones didn't)
             ['Want other clothes? Save them as a new outfit in the game while the new look is on.', 'A player reports that outfits saved before the look, and the game’s ready-made ones, bring a broken Lucia face back until you change again. Outfits saved with the look on work.']])

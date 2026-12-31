@@ -52,7 +52,7 @@ PICKLE = pathlib.Path('/home/helm/sandbox/gamefiles/work/playaswrite158/records.
 # game-written saves whose Jason has one barber hairstyle row (and his own look on)
 ROWS = [DEV / 'SARC0001', DEV / 'SARC0005', DEV / 'SARC0002']
 # 1.61.0 (npcapply): the load words are now three steps (test_npcapply_161); the second is the "load it again" one
-LOAD = 'Still look like Jason or Lucia, or have the old hair? Load that same save once more. The game sometimes builds the old look on the first load. Nothing in the save changes between loads.'
+LOAD = 'Invisible, without a head, or still the old look? That is normal the first time, above all for Jason. Load that same save once more, without closing the game in between.'
 SKIP = {w: '%s’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in '
            'a way Save Garage hasn’t seen. The game may not show it. Keep a backup.' % P.NAME[w] for w in L.WHO}
 NOW_WARN = 'Written without the game’s drawing data'

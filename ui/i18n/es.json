@@ -9952,7 +9952,6 @@
 "Protection": "Protección",
 "To see the new look in the game:": "Para ver el nuevo aspecto en el juego:",
 "Open Load Game and pick the save you edited. Not Continue, and not the Autosave: only the save you edited has the new look.": "Abre Cargar partida y elige la partida que editaste. No uses Continuar ni el guardado automático: solo la partida que editaste tiene el nuevo aspecto.",
-"Still look like Jason or Lucia, or have the old hair? Load that same save once more. The game sometimes builds the old look on the first load. Nothing in the save changes between loads.": "¿Sigues pareciendo Jason o Lucia, o tienes el pelo de antes? Vuelve a cargar esa misma partida. A veces el juego monta el aspecto antiguo en la primera carga. En la partida no cambia nada entre cargas.",
 "Then make a manual save in the game as the new look, and load that save from now on.": "Después haz un guardado manual en el juego con el nuevo aspecto y carga esa partida a partir de ahora.",
 "If anything still looks wrong, put the own look back.": "Si algo sigue viéndose mal, devuelve el aspecto propio.",
 "Face piercings bought at the shop come off with another character’s face, as in the saves that work on PS5 and Xbox. Putting the own look back returns them.": "Los piercings de la cara comprados en la tienda se quitan con la cara de otro personaje, como en las partidas que funcionan en PS5 y Xbox. Al devolver el aspecto propio, vuelven.",
@@ -13288,7 +13287,6 @@
 "How do I use it?": "¿Cómo se usa?",
 "Get in and hold L1 (LB on an Xbox): players say a crosshair shows. Or open the weapon wheel in the car: players say the car’s guns are in it.": "Sube al coche y mantén pulsado L1 (LB en una Xbox): los jugadores dicen que aparece una mira. O abre la rueda de armas dentro del coche: los jugadores dicen que las armas del coche están ahí.",
 "Has it been tried?": "¿Lo ha probado alguien?",
-"Players put guns like these on normal cars and drove them. We haven’t tried it ourselves, so we can’t say every gun shoots on every car.": "Hay jugadores que han puesto armas como estas en coches normales y los han conducido. Nosotros no lo hemos probado, así que no podemos decir que cada arma dispare en cada coche.",
 "How do I take it off?": "¿Cómo se quita?",
 "Pick None here and save again. The rest of the car stays as it is.": "Elige «Ninguna» aquí y vuelve a guardar. El resto del coche se queda como está.",
 "Can I share the car?": "¿Puedo compartir el coche?",
@@ -13296,8 +13294,6 @@
 "Aircraft and boats can’t get these guns.": "Los aviones, helicópteros y barcos no pueden llevar estas armas.",
 "In the game somebody in another seat fires this turret, not the driver. On your car it may sit too low, or only be for looks.": "En el juego, esta torreta la dispara alguien en otro asiento, no el conductor. En tu coche puede quedar demasiado baja o ser solo decorativa.",
 "The big launcher is wider than most cars and stands high above the back. It takes the place of a roof turret.": "El lanzador grande es más ancho que la mayoría de los coches y sobresale mucho por encima de la parte trasera. Ocupa el lugar de una torreta en el techo.",
-"This one brings an ammo box with it, which can stick out inside the car.": "Esta trae una caja de munición que puede sobresalir dentro del coche.",
-"Puts a gun of the game’s armed vehicles on this car. We haven’t tried it in the game ourselves. Keep a copy of your save.": "Pone en este coche un arma de los vehículos armados del juego. Nosotros no lo hemos probado en el juego. Guarda una copia de tu partida.",
 "Aircraft and boats can’t get these guns, so nothing was written.": "Los aviones, helicópteros y barcos no pueden llevar estas armas, así que no se ha escrito nada.",
 "That gun can’t go on this car. Pick another one in the Garage.": "Esa arma no se puede poner en este coche. Elige otra en el Garaje.",
 "This vehicle always has its own gun, so it can’t be taken off.": "Este vehículo siempre lleva su propia arma, así que no se puede quitar.",
@@ -14294,5 +14290,10 @@
 "Narcotics": "Narcóticos",
 "Jewelry": "Joyas",
 "Marked bills": "Billetes marcados",
-"Some of the loot here has no known value, so it isn’t counted.": "Parte del botín de aquí no tiene un valor conocido, así que no se cuenta."
+"Some of the loot here has no known value, so it isn’t counted.": "Parte del botín de aquí no tiene un valor conocido, así que no se cuenta.",
+"from {0} to {1}": "de {0} a {1}",
+"On a PC we put the Buzzard’s machine guns on a Kit Car: only their mounts and a black ammo box showed, and nothing fired. One player’s guns only worked after switching characters and back. A roof turret is the safer pick.": "En un PC pusimos las ametralladoras del Buzzard en un Kit Car: solo se veían los soportes y una caja de munición negra, y nada disparó. A un jugador las armas solo le funcionaron tras cambiar de personaje y volver. Una torreta en el techo es la opción más segura.",
+"Roof turrets work: ours fired on a ’92 Patriot on a PC, and players use one on other cars on a PS5. The guns for the sides didn’t show or fire in our own test.": "Las torretas de techo funcionan: la nuestra disparó en un ’92 Patriot en un PC, y hay jugadores que usan una en otros coches en una PS5. Las armas de los lados no se vieron ni dispararon en nuestra prueba.",
+"Puts a gun of the game’s armed vehicles on this car. Keep a copy of your save.": "Pone un arma de los vehículos armados del juego en este coche. Guarda una copia de tu partida.",
+"Invisible, without a head, or still the old look? That is normal the first time, above all for Jason. Load that same save once more, without closing the game in between.": "¿Invisible, sin cabeza o todavía con el aspecto anterior? Es normal la primera vez, sobre todo con Jason. Carga esa misma partida otra vez, sin cerrar el juego entre medias."
 }

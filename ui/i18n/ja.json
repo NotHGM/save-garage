@@ -9952,7 +9952,6 @@
 "Protection": "保護",
 "To see the new look in the game:": "新しい外観をゲームで表示するには:",
 "Open Load Game and pick the save you edited. Not Continue, and not the Autosave: only the save you edited has the new look.": "「ゲームをロード」を開き、編集したセーブを選んでください。「コンティニュー」やオートセーブではありません。新しい外観があるのは編集したセーブだけです。",
-"Still look like Jason or Lucia, or have the old hair? Load that same save once more. The game sometimes builds the old look on the first load. Nothing in the save changes between loads.": "まだJasonやLuciaのまま、または元の髪のままですか? 同じセーブをもう一度ロードしてください。ゲームは最初のロードで元の外観を作ることがあります。ロードの間にセーブの中身は変わりません。",
 "Then make a manual save in the game as the new look, and load that save from now on.": "そのあと新しい外観のままゲーム内で手動セーブし、今後はそのセーブをロードしてください。",
 "If anything still looks wrong, put the own look back.": "それでもおかしな点があれば、本人の外観に戻してください。",
 "Face piercings bought at the shop come off with another character’s face, as in the saves that work on PS5 and Xbox. Putting the own look back returns them.": "ショップで買った顔のピアスは、ほかのキャラクターの顔にすると外れます。PS5とXboxで動作するセーブと同じです。本人の外観に戻すと元に戻ります。",
@@ -13288,7 +13287,6 @@
 "How do I use it?": "使い方は？",
 "Get in and hold L1 (LB on an Xbox): players say a crosshair shows. Or open the weapon wheel in the car: players say the car’s guns are in it.": "車に乗ってL1（XboxではLB）を長押しします。プレイヤーの話では照準が表示されます。または車内でウェポンホイールを開きます。プレイヤーの話では車の武器がそこにあります。",
 "Has it been tried?": "試した人はいますか？",
-"Players put guns like these on normal cars and drove them. We haven’t tried it ourselves, so we can’t say every gun shoots on every car.": "このような武器を普通の車に付けて運転したプレイヤーがいます。私たち自身は試していないので、どの武器もどの車でも撃てるとは言えません。",
 "How do I take it off?": "外すには？",
 "Pick None here and save again. The rest of the car stays as it is.": "ここで「なし」を選んでもう一度保存します。車のほかの部分はそのままです。",
 "Can I share the car?": "この車を共有できますか？",
@@ -13296,8 +13294,6 @@
 "Aircraft and boats can’t get these guns.": "航空機とボートにはこれらの武器を付けられません。",
 "In the game somebody in another seat fires this turret, not the driver. On your car it may sit too low, or only be for looks.": "ゲームではこの砲塔を撃つのは運転手ではなく、別の席の人です。あなたの車では位置が低すぎたり、見た目だけになったりするかもしれません。",
 "The big launcher is wider than most cars and stands high above the back. It takes the place of a roof turret.": "大型ランチャーはほとんどの車より幅が広く、後部の上に高く突き出します。屋根の砲塔の代わりに付きます。",
-"This one brings an ammo box with it, which can stick out inside the car.": "これには弾薬箱が付いてきて、車内に飛び出すことがあります。",
-"Puts a gun of the game’s armed vehicles on this car. We haven’t tried it in the game ourselves. Keep a copy of your save.": "ゲームの武装車両の武器をこの車に付けます。私たち自身はゲームで試していません。セーブデータのコピーを取っておいてください。",
 "Aircraft and boats can’t get these guns, so nothing was written.": "航空機とボートにはこれらの武器を付けられないため、何も書き込みませんでした。",
 "That gun can’t go on this car. Pick another one in the Garage.": "その武器はこの車に付けられません。ガレージで別のものを選んでください。",
 "This vehicle always has its own gun, so it can’t be taken off.": "この車両には必ず専用の武器が付いているため、外せません。",
@@ -14294,5 +14290,10 @@
 "Narcotics": "麻薬",
 "Jewelry": "宝石",
 "Marked bills": "マーク付き紙幣",
-"Some of the loot here has no known value, so it isn’t counted.": "ここには価値が分からない戦利品があり、計算に含まれていません。"
+"Some of the loot here has no known value, so it isn’t counted.": "ここには価値が分からない戦利品があり、計算に含まれていません。",
+"from {0} to {1}": "{0}～{1}",
+"On a PC we put the Buzzard’s machine guns on a Kit Car: only their mounts and a black ammo box showed, and nothing fired. One player’s guns only worked after switching characters and back. A roof turret is the safer pick.": "PCでBuzzardのマシンガンをKit Carに付けたところ、台座と黒い弾薬箱しか表示されず、何も発射されませんでした。あるプレイヤーは、キャラクターを切り替えて戻すと使えるようになりました。ルーフタレットのほうが確実です。",
+"Roof turrets work: ours fired on a ’92 Patriot on a PC, and players use one on other cars on a PS5. The guns for the sides didn’t show or fire in our own test.": "ルーフタレットは使えます。PCでは’92 Patriotで発射でき、PS5ではほかの車で使っているプレイヤーもいます。側面の武器は、私たちのテストでは表示も発射もされませんでした。",
+"Puts a gun of the game’s armed vehicles on this car. Keep a copy of your save.": "ゲームの武装車両の武器をこの車に付けます。セーブのコピーを残しておいてください。",
+"Invisible, without a head, or still the old look? That is normal the first time, above all for Jason. Load that same save once more, without closing the game in between.": "姿が見えない、頭がない、または前の見た目のままですか？最初は普通のことで、特にJasonでよく起こります。ゲームを閉じずに、同じセーブをもう一度ロードしてください。"
 }

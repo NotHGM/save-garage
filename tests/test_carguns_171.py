@@ -348,7 +348,7 @@ class ThePage(unittest.TestCase):
         self.assertNotIn('<select', self.o['off'])
         self.assertEqual(self.o['offPick'], {})
         self.assertIn('[experimental]', self.o['ctl'])
-        self.assertIn('We haven’t tried it in the game ourselves. Keep a copy of your save.', self.o['ctl'])
+        self.assertIn('on this car. Keep a copy of your save.', self.o['ctl'])
         self.assertIn('players say', self.o['ctl'])
 
     def test_the_lists(self):

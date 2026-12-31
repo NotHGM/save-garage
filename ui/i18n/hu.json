@@ -9952,7 +9952,6 @@
 "Protection": "Védelem",
 "To see the new look in the game:": "Az új külső megjelenítéséhez a játékban:",
 "Open Load Game and pick the save you edited. Not Continue, and not the Autosave: only the save you edited has the new look.": "Nyisd meg a Játék betöltése menüt, és válaszd ki a szerkesztett mentést. Ne a Folytatás vagy az Automatikus mentés lehetőséget válaszd: az új külsőt csak a szerkesztett mentés tartalmazza.",
-"Still look like Jason or Lucia, or have the old hair? Load that same save once more. The game sometimes builds the old look on the first load. Nothing in the save changes between loads.": "Még mindig Jasonra vagy Luciára hasonlít, vagy a régi frizurája van? Töltsd be még egyszer ugyanazt a mentést. A játék néha első betöltéskor a régi külsőt állítja vissza. A mentés tartalma a két betöltés között nem változik.",
 "Then make a manual save in the game as the new look, and load that save from now on.": "Ezután készíts a játékban egy kézi mentést az új külsővel, és ezentúl azt a mentést töltsd be.",
 "If anything still looks wrong, put the own look back.": "Ha valami továbbra sem megfelelő, állítsd vissza a saját külsőt.",
 "Face piercings bought at the shop come off with another character’s face, as in the saves that work on PS5 and Xbox. Putting the own look back returns them.": "A boltban vásárolt arcpiercingek eltűnnek, ha egy másik karakter arcát használod, ahogy a PS5-ön és Xboxon működő mentéseknél is. A saját külső visszaállításával újra megjelennek.",
@@ -13288,7 +13287,6 @@
 "How do I use it?": "Hogyan használom?",
 "Get in and hold L1 (LB on an Xbox): players say a crosshair shows. Or open the weapon wheel in the car: players say the car’s guns are in it.": "Szállj be, és tartsd nyomva az L1-et (Xboxon az LB-t): a játékosok szerint megjelenik egy célkereszt. Vagy nyisd meg a fegyverkereket az autóban: a játékosok szerint ott vannak az autó fegyverei.",
 "Has it been tried?": "Kipróbálta már valaki?",
-"Players put guns like these on normal cars and drove them. We haven’t tried it ourselves, so we can’t say every gun shoots on every car.": "Játékosok tettek ilyen fegyvereket átlagos autókra, és vezették is őket. Mi magunk nem próbáltuk, ezért nem tudjuk megmondani, hogy minden fegyver minden autón lő-e.",
 "How do I take it off?": "Hogyan veszem le?",
 "Pick None here and save again. The rest of the car stays as it is.": "Válaszd itt a „Nincs” lehetőséget, és ments újra. Az autó többi része marad, ahogy van.",
 "Can I share the car?": "Megoszthatom az autót?",
@@ -13296,8 +13294,6 @@
 "Aircraft and boats can’t get these guns.": "Repülőkre, helikopterekre és hajókra nem tehetők fel ezek a fegyverek.",
 "In the game somebody in another seat fires this turret, not the driver. On your car it may sit too low, or only be for looks.": "A játékban ezzel a toronnyal valaki egy másik ülésről lő, nem a sofőr. A te autódon lehet, hogy túl alacsonyan ül, vagy csak dísz.",
 "The big launcher is wider than most cars and stands high above the back. It takes the place of a roof turret.": "A nagy kilövő szélesebb a legtöbb autónál, és magasan a hátulja fölé nyúlik. A tetőn lévő lövegtorony helyére kerül.",
-"This one brings an ammo box with it, which can stick out inside the car.": "Ezzel egy lőszeres láda is jár, ami kilóghat az autó belsejében.",
-"Puts a gun of the game’s armed vehicles on this car. We haven’t tried it in the game ourselves. Keep a copy of your save.": "A játék felfegyverzett járműveinek egyik fegyverét teszi erre az autóra. Mi magunk nem próbáltuk ki a játékban. Tarts meg egy másolatot a mentésedről.",
 "Aircraft and boats can’t get these guns, so nothing was written.": "Repülőkre, helikopterekre és hajókra nem tehetők fel ezek a fegyverek, ezért semmi sem lett beírva.",
 "That gun can’t go on this car. Pick another one in the Garage.": "Ez a fegyver nem tehető erre az autóra. Válassz másikat a Garázsban.",
 "This vehicle always has its own gun, so it can’t be taken off.": "Ennek a járműnek mindig megvan a saját fegyvere, ezért nem vehető le.",
@@ -14294,5 +14290,10 @@
 "Narcotics": "Kábítószer",
 "Jewelry": "Ékszer",
 "Marked bills": "Jelölt bankjegyek",
-"Some of the loot here has no known value, so it isn’t counted.": "Az itteni zsákmány egy részének nincs ismert értéke, ezért nem számít bele."
+"Some of the loot here has no known value, so it isn’t counted.": "Az itteni zsákmány egy részének nincs ismert értéke, ezért nem számít bele.",
+"from {0} to {1}": "{0} és {1} között",
+"On a PC we put the Buzzard’s machine guns on a Kit Car: only their mounts and a black ammo box showed, and nothing fired. One player’s guns only worked after switching characters and back. A roof turret is the safer pick.": "PC-n a Buzzard géppuskáit egy Kit Carra tettük: csak a tartók és egy fekete lőszeresláda látszott, és semmi sem lőtt. Egy játékosnál a fegyverek csak akkor működtek, miután karaktert váltott, majd vissza. A tetőre szerelt lövegtorony a biztosabb választás.",
+"Roof turrets work: ours fired on a ’92 Patriot on a PC, and players use one on other cars on a PS5. The guns for the sides didn’t show or fire in our own test.": "A tetőre szerelt lövegtornyok működnek: a miénk egy ’92 Patrioton lőtt PC-n, és játékosok más autókon is használják PS5-ön. Az oldalsó fegyverek a tesztünkben nem látszottak és nem is lőttek.",
+"Puts a gun of the game’s armed vehicles on this car. Keep a copy of your save.": "A játék felfegyverzett járműveinek egyik fegyverét teszi erre az autóra. Tarts meg egy másolatot a mentésedről.",
+"Invisible, without a head, or still the old look? That is normal the first time, above all for Jason. Load that same save once more, without closing the game in between.": "Láthatatlan, nincs feje, vagy még a régi kinézete van? Elsőre ez normális, főleg Jasonnál. Töltsd be ugyanazt a mentést még egyszer, úgy, hogy közben nem zárod be a játékot."
 }

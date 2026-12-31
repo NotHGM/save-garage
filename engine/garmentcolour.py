@@ -106,6 +106,9 @@ def read(b):
             p = preset_of(e)
             if p and p != preset_of(L.CUSTOM_CACHE[k]):
                 got[k] = p
+        for k, e in D.shared(t).items() if w == 'lucia' else ():      # her clothes in Jason's places
+            if takes(k) and preset_of(e) != preset_of(L.CUSTOM_CACHE[k]):
+                got[k] = preset_of(e)
         out[w] = got
     return out
 

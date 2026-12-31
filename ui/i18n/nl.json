@@ -9952,7 +9952,6 @@
 "Protection": "Bescherming",
 "To see the new look in the game:": "Zo zie je de nieuwe look in de game:",
 "Open Load Game and pick the save you edited. Not Continue, and not the Autosave: only the save you edited has the new look.": "Open Spel laden en kies de save die je hebt bewerkt. Niet Doorgaan en niet de automatisch opgeslagen savegame: alleen de bewerkte save heeft de nieuwe look.",
-"Still look like Jason or Lucia, or have the old hair? Load that same save once more. The game sometimes builds the old look on the first load. Nothing in the save changes between loads.": "Zie je er nog uit als Jason of Lucia, of heb je nog het oude haar? Laad dezelfde save nog een keer. De game bouwt bij de eerste keer laden soms de oude look op. Tussen het laden verandert er niets in de save.",
 "Then make a manual save in the game as the new look, and load that save from now on.": "Maak daarna in de game een handmatige save met de nieuwe look en laad voortaan die save.",
 "If anything still looks wrong, put the own look back.": "Ziet iets er dan nog verkeerd uit, zet dan de eigen look terug.",
 "Face piercings bought at the shop come off with another character’s face, as in the saves that work on PS5 and Xbox. Putting the own look back returns them.": "Gezichtspiercings die in de winkel gekocht zijn, gaan eraf met het gezicht van een ander personage, zoals in de saves die werken op PS5 en Xbox. De eigen look terugzetten brengt ze terug.",
@@ -13288,7 +13287,6 @@
 "How do I use it?": "Hoe gebruik ik het?",
 "Get in and hold L1 (LB on an Xbox): players say a crosshair shows. Or open the weapon wheel in the car: players say the car’s guns are in it.": "Stap in en houd L1 ingedrukt (LB op een Xbox): spelers zeggen dat er dan een vizier verschijnt. Of open in de auto het wapenwiel: spelers zeggen dat de wapens van de auto daarin staan.",
 "Has it been tried?": "Heeft iemand het geprobeerd?",
-"Players put guns like these on normal cars and drove them. We haven’t tried it ourselves, so we can’t say every gun shoots on every car.": "Spelers hebben zulke wapens op gewone auto’s gezet en ermee gereden. Wij hebben het zelf niet geprobeerd, dus we kunnen niet zeggen dat elk wapen op elke auto schiet.",
 "How do I take it off?": "Hoe haal ik het eraf?",
 "Pick None here and save again. The rest of the car stays as it is.": "Kies hier ‘Geen’ en sla opnieuw op. De rest van de auto blijft zoals hij is.",
 "Can I share the car?": "Kan ik de auto delen?",
@@ -13296,8 +13294,6 @@
 "Aircraft and boats can’t get these guns.": "Vliegtuigen, helikopters en boten kunnen deze wapens niet krijgen.",
 "In the game somebody in another seat fires this turret, not the driver. On your car it may sit too low, or only be for looks.": "In de game schiet iemand op een andere stoel met deze geschutskoepel, niet de bestuurder. Op jouw auto zit hij misschien te laag of is hij alleen voor de sier.",
 "The big launcher is wider than most cars and stands high above the back. It takes the place of a roof turret.": "De grote werper is breder dan de meeste auto’s en steekt achter hoog boven de auto uit. Hij komt in de plaats van een geschutskoepel op het dak.",
-"This one brings an ammo box with it, which can stick out inside the car.": "Hier hoort een munitiekist bij, die in de auto kan uitsteken.",
-"Puts a gun of the game’s armed vehicles on this car. We haven’t tried it in the game ourselves. Keep a copy of your save.": "Zet een wapen van de bewapende voertuigen uit de game op deze auto. Wij hebben het zelf niet in de game geprobeerd. Bewaar een kopie van je savegame.",
 "Aircraft and boats can’t get these guns, so nothing was written.": "Vliegtuigen, helikopters en boten kunnen deze wapens niet krijgen, dus er is niets geschreven.",
 "That gun can’t go on this car. Pick another one in the Garage.": "Dat wapen kan niet op deze auto. Kies een ander in de Garage.",
 "This vehicle always has its own gun, so it can’t be taken off.": "Dit voertuig heeft altijd zijn eigen wapen, dus dat kan er niet af.",
@@ -14294,5 +14290,10 @@
 "Narcotics": "Drugs",
 "Jewelry": "Sieraden",
 "Marked bills": "Gemarkeerde biljetten",
-"Some of the loot here has no known value, so it isn’t counted.": "Een deel van de buit hier heeft geen bekende waarde en telt dus niet mee."
+"Some of the loot here has no known value, so it isn’t counted.": "Een deel van de buit hier heeft geen bekende waarde en telt dus niet mee.",
+"from {0} to {1}": "{0} tot {1}",
+"On a PC we put the Buzzard’s machine guns on a Kit Car: only their mounts and a black ammo box showed, and nothing fired. One player’s guns only worked after switching characters and back. A roof turret is the safer pick.": "Op een pc zetten we de machinegeweren van de Buzzard op een Kit Car: alleen de houders en een zwarte munitiekist waren te zien, en er schoot niets. Bij één speler werkten de wapens pas nadat hij van personage had gewisseld en weer terug. Een geschutskoepel op het dak is de veiligste keuze.",
+"Roof turrets work: ours fired on a ’92 Patriot on a PC, and players use one on other cars on a PS5. The guns for the sides didn’t show or fire in our own test.": "Geschutskoepels op het dak werken: die van ons schoot op een ’92 Patriot op een pc, en spelers gebruiken er een op andere auto’s op een PS5. De wapens voor de zijkanten waren in onze test niet te zien en schoten niet.",
+"Puts a gun of the game’s armed vehicles on this car. Keep a copy of your save.": "Zet een wapen van de bewapende voertuigen van het spel op deze auto. Bewaar een kopie van je save.",
+"Invisible, without a head, or still the old look? That is normal the first time, above all for Jason. Load that same save once more, without closing the game in between.": "Onzichtbaar, zonder hoofd of nog het oude uiterlijk? De eerste keer is dat normaal, vooral bij Jason. Laad diezelfde save nog een keer, zonder het spel tussendoor af te sluiten."
 }

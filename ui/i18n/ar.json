@@ -9952,7 +9952,6 @@
 "Protection": "الحماية",
 "To see the new look in the game:": "لترى المظهر الجديد في اللعبة:",
 "Open Load Game and pick the save you edited. Not Continue, and not the Autosave: only the save you edited has the new look.": "افتح تحميل اللعبة واختر ملف الحفظ الذي عدّلته. لا تستخدم متابعة ولا الحفظ التلقائي: ملف الحفظ الذي عدّلته وحده فيه المظهر الجديد.",
-"Still look like Jason or Lucia, or have the old hair? Load that same save once more. The game sometimes builds the old look on the first load. Nothing in the save changes between loads.": "ما زلت تبدو مثل Jason أو Lucia، أو الشعر القديم باقٍ؟ حمّل ملف الحفظ نفسه مرة أخرى. أحيانًا تبني اللعبة المظهر القديم في التحميل الأول. لا يتغير شيء في ملف الحفظ بين مرات التحميل.",
 "Then make a manual save in the game as the new look, and load that save from now on.": "بعد ذلك احفظ يدويًا في اللعبة بالمظهر الجديد، وحمّل ذلك الحفظ من الآن فصاعدًا.",
 "If anything still looks wrong, put the own look back.": "إذا بقي أي شيء يبدو خاطئًا، فأعِد المظهر الأصلي.",
 "Face piercings bought at the shop come off with another character’s face, as in the saves that work on PS5 and Xbox. Putting the own look back returns them.": "حُليّ الثقوب في الوجه التي اشتُريت من المتجر تُزال مع وجه شخصية أخرى، كما في ملفات الحفظ التي تعمل على PS5 وXbox. إعادة المظهر الأصلي تُرجعها.",
@@ -13288,7 +13287,6 @@
 "How do I use it?": "كيف أستخدمه؟",
 "Get in and hold L1 (LB on an Xbox): players say a crosshair shows. Or open the weapon wheel in the car: players say the car’s guns are in it.": "اركب السيارة واضغط مطولًا على L1 (أو LB على Xbox): يقول اللاعبون إن علامة تصويب تظهر. أو افتح عجلة الأسلحة داخل السيارة: يقول اللاعبون إن أسلحة السيارة موجودة فيها.",
 "Has it been tried?": "هل جرّبه أحد؟",
-"Players put guns like these on normal cars and drove them. We haven’t tried it ourselves, so we can’t say every gun shoots on every car.": "ركّب لاعبون أسلحة كهذه على سيارات عادية وقادوها. لم نجرّب ذلك بأنفسنا، لذلك لا يمكننا القول إن كل سلاح يطلق النار على كل سيارة.",
 "How do I take it off?": "كيف أزيله؟",
 "Pick None here and save again. The rest of the car stays as it is.": "اختر «لا شيء» هنا واحفظ مرة أخرى. تبقى بقية السيارة كما هي.",
 "Can I share the car?": "هل يمكنني مشاركة السيارة؟",
@@ -13296,8 +13294,6 @@
 "Aircraft and boats can’t get these guns.": "لا يمكن تركيب هذه الأسلحة على الطائرات والقوارب.",
 "In the game somebody in another seat fires this turret, not the driver. On your car it may sit too low, or only be for looks.": "في اللعبة يطلق هذا البرج شخص في مقعد آخر، وليس السائق. على سيارتك قد يكون منخفضًا أكثر من اللازم، أو للمظهر فقط.",
 "The big launcher is wider than most cars and stands high above the back. It takes the place of a roof turret.": "القاذف الكبير أعرض من معظم السيارات ويرتفع عاليًا فوق المؤخرة. وهو يحل محل برج السقف.",
-"This one brings an ammo box with it, which can stick out inside the car.": "يأتي هذا مع صندوق ذخيرة قد يبرز داخل السيارة.",
-"Puts a gun of the game’s armed vehicles on this car. We haven’t tried it in the game ourselves. Keep a copy of your save.": "يضع على هذه السيارة سلاحًا من مركبات اللعبة المسلحة. لم نجرّب ذلك في اللعبة بأنفسنا. احتفظ بنسخة من ملف حفظك.",
 "Aircraft and boats can’t get these guns, so nothing was written.": "لا يمكن تركيب هذه الأسلحة على الطائرات والقوارب، لذلك لم يُكتب أي شيء.",
 "That gun can’t go on this car. Pick another one in the Garage.": "لا يمكن تركيب هذا السلاح على هذه السيارة. اختر سلاحًا آخر في المرآب.",
 "This vehicle always has its own gun, so it can’t be taken off.": "لهذه المركبة سلاحها الخاص دائمًا، لذلك لا يمكن إزالته.",
@@ -14294,5 +14290,10 @@
 "Narcotics": "المخدرات",
 "Jewelry": "المجوهرات",
 "Marked bills": "الأوراق المعلّمة",
-"Some of the loot here has no known value, so it isn’t counted.": "بعض الغنيمة هنا ليست له قيمة معروفة، لذا لا يُحتسب."
+"Some of the loot here has no known value, so it isn’t counted.": "بعض الغنيمة هنا ليست له قيمة معروفة، لذا لا يُحتسب.",
+"from {0} to {1}": "من {0} إلى {1}",
+"On a PC we put the Buzzard’s machine guns on a Kit Car: only their mounts and a black ammo box showed, and nothing fired. One player’s guns only worked after switching characters and back. A roof turret is the safer pick.": "على الكمبيوتر وضعنا رشاشات Buzzard على Kit Car: لم تظهر سوى الحوامل وصندوق ذخيرة أسود، ولم يُطلق شيء. لدى أحد اللاعبين لم تعمل الأسلحة إلا بعد التبديل إلى الشخصية الأخرى والعودة. برج السقف هو الخيار الأضمن.",
+"Roof turrets work: ours fired on a ’92 Patriot on a PC, and players use one on other cars on a PS5. The guns for the sides didn’t show or fire in our own test.": "أبراج السقف تعمل: أطلق برجنا النار على ’92 Patriot على الكمبيوتر، ويستخدمها لاعبون على سيارات أخرى على PS5. أما أسلحة الجانبين فلم تظهر ولم تُطلق النار في اختبارنا.",
+"Puts a gun of the game’s armed vehicles on this car. Keep a copy of your save.": "يضع سلاحًا من مركبات اللعبة المسلحة على هذه السيارة. احتفظ بنسخة من ملف الحفظ.",
+"Invisible, without a head, or still the old look? That is normal the first time, above all for Jason. Load that same save once more, without closing the game in between.": "الشخصية غير مرئية أو بلا رأس أو ما زالت بالشكل القديم؟ هذا طبيعي في المرة الأولى، وخاصة مع Jason. حمّل ملف الحفظ نفسه مرة أخرى دون إغلاق اللعبة بين المرتين."
 }

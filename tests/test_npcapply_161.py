@@ -24,8 +24,8 @@ LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 't
 HEAD = 'To see the new look in the game:'
 LOAD = 'Open Load Game and pick the save you edited. Not Continue, and not the Autosave: only the save you edited has the new look.'
 AUTO = 'Load it with Continue before you load anything else.'
-AGAIN = ('Still look like Jason or Lucia, or have the old hair? Load that same save once more. The game sometimes builds '
-         'the old look on the first load. Nothing in the save changes between loads.')
+AGAIN = ('Invisible, without a head, or still the old look? That is normal the first time, above all for Jason.'
+         ' Load that same save once more, without closing the game in between.')
 KEEP = 'Then make a manual save in the game as the new look, and load that save from now on.'
 WRONG = 'If anything still looks wrong, put the own look back.'
 PIERCE = ('Face piercings bought at the shop come off with another character’s face, as in the saves that work on PS5 '

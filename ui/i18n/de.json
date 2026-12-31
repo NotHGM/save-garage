@@ -9952,7 +9952,6 @@
 "Protection": "Schutz",
 "To see the new look in the game:": "So siehst du den neuen Look im Spiel:",
 "Open Load Game and pick the save you edited. Not Continue, and not the Autosave: only the save you edited has the new look.": "Öffne „Spiel laden“ und wähle den Spielstand, den du bearbeitet hast. Nicht „Fortsetzen“ und nicht die automatische Speicherung: Nur der bearbeitete Spielstand hat den neuen Look.",
-"Still look like Jason or Lucia, or have the old hair? Load that same save once more. The game sometimes builds the old look on the first load. Nothing in the save changes between loads.": "Siehst du noch aus wie Jason oder Lucia, oder sind die alten Haare noch da? Lade denselben Spielstand noch einmal. Das Spiel baut beim ersten Laden manchmal den alten Look. Am Spielstand ändert sich zwischen den Ladevorgängen nichts.",
 "Then make a manual save in the game as the new look, and load that save from now on.": "Speichere dann im Spiel manuell mit dem neuen Look und lade ab jetzt diesen Spielstand.",
 "If anything still looks wrong, put the own look back.": "Wenn dann noch etwas falsch aussieht, setze den eigenen Look wieder ein.",
 "Face piercings bought at the shop come off with another character’s face, as in the saves that work on PS5 and Xbox. Putting the own look back returns them.": "Im Laden gekaufte Gesichtspiercings gehen mit dem Gesicht eines anderen Charakters ab, wie in den Spielständen, die auf PS5 und Xbox funktionieren. Wenn du den eigenen Look wieder einsetzt, kommen sie zurück.",
@@ -13288,7 +13287,6 @@
 "How do I use it?": "Wie benutze ich das?",
 "Get in and hold L1 (LB on an Xbox): players say a crosshair shows. Or open the weapon wheel in the car: players say the car’s guns are in it.": "Steig ein und halte L1 gedrückt (LB auf einer Xbox): Spieler sagen, dass dann ein Fadenkreuz erscheint. Oder öffne im Auto das Waffenrad: Spieler sagen, dass die Waffen des Autos dort zu finden sind.",
 "Has it been tried?": "Hat das schon jemand ausprobiert?",
-"Players put guns like these on normal cars and drove them. We haven’t tried it ourselves, so we can’t say every gun shoots on every car.": "Spieler haben solche Waffen an normale Autos gebaut und sind damit gefahren. Wir selbst haben es nicht ausprobiert und können deshalb nicht sagen, ob jede Waffe an jedem Auto schießt.",
 "How do I take it off?": "Wie bekomme ich sie wieder ab?",
 "Pick None here and save again. The rest of the car stays as it is.": "Wähl hier „Keine“ und speichere noch einmal. Der Rest des Autos bleibt, wie er ist.",
 "Can I share the car?": "Kann ich das Auto teilen?",
@@ -13296,8 +13294,6 @@
 "Aircraft and boats can’t get these guns.": "Flugzeuge, Hubschrauber und Boote können diese Waffen nicht bekommen.",
 "In the game somebody in another seat fires this turret, not the driver. On your car it may sit too low, or only be for looks.": "Im Spiel feuert jemand auf einem anderen Sitz mit diesem Geschützturm, nicht der Fahrer. An deinem Auto sitzt er vielleicht zu tief oder ist nur Deko.",
 "The big launcher is wider than most cars and stands high above the back. It takes the place of a roof turret.": "Der große Werfer ist breiter als die meisten Autos und ragt hinten weit nach oben. Er ersetzt den Geschützturm auf dem Dach.",
-"This one brings an ammo box with it, which can stick out inside the car.": "Dazu gehört eine Munitionskiste, die im Auto herausragen kann.",
-"Puts a gun of the game’s armed vehicles on this car. We haven’t tried it in the game ourselves. Keep a copy of your save.": "Baut eine Waffe von den bewaffneten Fahrzeugen des Spiels an dieses Auto. Wir selbst haben es im Spiel nicht ausprobiert. Behalte eine Kopie deines Spielstands.",
 "Aircraft and boats can’t get these guns, so nothing was written.": "Flugzeuge, Hubschrauber und Boote können diese Waffen nicht bekommen, deshalb wurde nichts geschrieben.",
 "That gun can’t go on this car. Pick another one in the Garage.": "Diese Waffe passt nicht an dieses Auto. Wähl in der Garage eine andere.",
 "This vehicle always has its own gun, so it can’t be taken off.": "Dieses Fahrzeug hat immer seine eigene Waffe, sie lässt sich nicht abnehmen.",
@@ -14294,5 +14290,10 @@
 "Narcotics": "Drogen",
 "Jewelry": "Schmuck",
 "Marked bills": "Markierte Scheine",
-"Some of the loot here has no known value, so it isn’t counted.": "Ein Teil der Beute hier hat keinen bekannten Wert und wird daher nicht mitgezählt."
+"Some of the loot here has no known value, so it isn’t counted.": "Ein Teil der Beute hier hat keinen bekannten Wert und wird daher nicht mitgezählt.",
+"from {0} to {1}": "{0} bis {1}",
+"On a PC we put the Buzzard’s machine guns on a Kit Car: only their mounts and a black ammo box showed, and nothing fired. One player’s guns only worked after switching characters and back. A roof turret is the safer pick.": "Auf einem PC haben wir die Maschinengewehre des Buzzard an ein Kit Car gebaut: Zu sehen waren nur die Halterungen und eine schwarze Munitionskiste, und nichts hat geschossen. Bei einem Spieler gingen die Waffen erst, nachdem er die Figur gewechselt hatte und wieder zurück. Ein Dachgeschütz ist die sicherere Wahl.",
+"Roof turrets work: ours fired on a ’92 Patriot on a PC, and players use one on other cars on a PS5. The guns for the sides didn’t show or fire in our own test.": "Dachgeschütze funktionieren: Unseres hat auf einem ’92 Patriot auf einem PC geschossen, und Spieler nutzen eins auf anderen Autos auf einer PS5. Die Waffen für die Seiten waren in unserem Test weder zu sehen, noch haben sie geschossen.",
+"Puts a gun of the game’s armed vehicles on this car. Keep a copy of your save.": "Setzt eine Waffe der bewaffneten Fahrzeuge des Spiels auf dieses Auto. Behalte eine Kopie deines Spielstands.",
+"Invisible, without a head, or still the old look? That is normal the first time, above all for Jason. Load that same save once more, without closing the game in between.": "Unsichtbar, ohne Kopf oder noch der alte Look? Das ist beim ersten Mal normal, vor allem bei Jason. Lade denselben Spielstand noch einmal, ohne das Spiel dazwischen zu schließen."
 }

@@ -9952,7 +9952,6 @@
 "Protection": "Koruma",
 "To see the new look in the game:": "Yeni görünümü oyunda görmek için:",
 "Open Load Game and pick the save you edited. Not Continue, and not the Autosave: only the save you edited has the new look.": "Oyun Yükle’yi açın ve düzenlediğiniz kaydı seçin. Devam et değil, otomatik kayıt da değil: yeni görünüm yalnızca düzenlediğiniz kayıtta var.",
-"Still look like Jason or Lucia, or have the old hair? Load that same save once more. The game sometimes builds the old look on the first load. Nothing in the save changes between loads.": "Hâlâ Jason ya da Lucia gibi mi görünüyorsunuz, ya da saç eski mi? Aynı kaydı bir kez daha yükleyin. Oyun ilk yüklemede bazen eski görünümü kurar. Yüklemeler arasında kayıtta hiçbir şey değişmez.",
 "Then make a manual save in the game as the new look, and load that save from now on.": "Sonra oyunda yeni görünümle manuel bir kayıt yapın ve bundan sonra o kaydı yükleyin.",
 "If anything still looks wrong, put the own look back.": "Bir şey hâlâ yanlış görünürse kendi görünümü geri koyun.",
 "Face piercings bought at the shop come off with another character’s face, as in the saves that work on PS5 and Xbox. Putting the own look back returns them.": "Dükkândan alınan yüz piercingleri başka bir karakterin yüzüyle birlikte çıkar, PS5 ve Xbox’ta çalışan kayıtlarda olduğu gibi. Kendi görünümü geri koymak onları geri getirir.",
@@ -13288,7 +13287,6 @@
 "How do I use it?": "Nasıl kullanırım?",
 "Get in and hold L1 (LB on an Xbox): players say a crosshair shows. Or open the weapon wheel in the car: players say the car’s guns are in it.": "Arabaya binin ve L1’i (Xbox’ta LB) basılı tutun: oyuncular bir nişangâh çıktığını söylüyor. Ya da arabada silah çarkını açın: oyuncular arabanın silahlarının orada olduğunu söylüyor.",
 "Has it been tried?": "Deneyen oldu mu?",
-"Players put guns like these on normal cars and drove them. We haven’t tried it ourselves, so we can’t say every gun shoots on every car.": "Oyuncular bunun gibi silahları normal arabalara takıp sürdü. Biz kendimiz denemedik, bu yüzden her silahın her arabada ateş ettiğini söyleyemeyiz.",
 "How do I take it off?": "Nasıl çıkarırım?",
 "Pick None here and save again. The rest of the car stays as it is.": "Burada “Yok” seçeneğini seçin ve yeniden kaydedin. Arabanın geri kalanı olduğu gibi kalır.",
 "Can I share the car?": "Arabayı paylaşabilir miyim?",
@@ -13296,8 +13294,6 @@
 "Aircraft and boats can’t get these guns.": "Uçaklara, helikopterlere ve teknelere bu silahlar takılamaz.",
 "In the game somebody in another seat fires this turret, not the driver. On your car it may sit too low, or only be for looks.": "Oyunda bu tareti sürücü değil, başka bir koltuktaki biri ateşler. Sizin arabanızda fazla alçakta durabilir ya da yalnızca süs olabilir.",
 "The big launcher is wider than most cars and stands high above the back. It takes the place of a roof turret.": "Büyük fırlatıcı çoğu arabadan geniştir ve arka tarafın çok üstüne çıkar. Tavan taretinin yerini alır.",
-"This one brings an ammo box with it, which can stick out inside the car.": "Bununla birlikte, arabanın içinde dışarı taşabilen bir cephane kutusu gelir.",
-"Puts a gun of the game’s armed vehicles on this car. We haven’t tried it in the game ourselves. Keep a copy of your save.": "Bu arabaya oyundaki silahlı araçlardan bir silah takar. Bunu oyunda kendimiz denemedik. Kaydınızın bir kopyasını saklayın.",
 "Aircraft and boats can’t get these guns, so nothing was written.": "Uçaklara, helikopterlere ve teknelere bu silahlar takılamaz, bu yüzden hiçbir şey yazılmadı.",
 "That gun can’t go on this car. Pick another one in the Garage.": "Bu silah bu arabaya takılamaz. Garaj’da başka birini seçin.",
 "This vehicle always has its own gun, so it can’t be taken off.": "Bu aracın her zaman kendi silahı vardır, bu yüzden çıkarılamaz.",
@@ -14294,5 +14290,10 @@
 "Narcotics": "Uyuşturucular",
 "Jewelry": "Mücevherler",
 "Marked bills": "İşaretli banknotlar",
-"Some of the loot here has no known value, so it isn’t counted.": "Buradaki ganimetin bir kısmının bilinen değeri yok, bu yüzden sayılmaz."
+"Some of the loot here has no known value, so it isn’t counted.": "Buradaki ganimetin bir kısmının bilinen değeri yok, bu yüzden sayılmaz.",
+"from {0} to {1}": "{0} ile {1} arası",
+"On a PC we put the Buzzard’s machine guns on a Kit Car: only their mounts and a black ammo box showed, and nothing fired. One player’s guns only worked after switching characters and back. A roof turret is the safer pick.": "Bir PC’de Buzzard’ın makineli tüfeklerini bir Kit Car’a taktık: yalnızca bağlantıları ve siyah bir mühimmat kutusu göründü, hiçbir şey ateş etmedi. Bir oyuncuda silahlar ancak karakter değiştirip geri dönünce çalıştı. Tavandaki taret daha güvenli bir seçim.",
+"Roof turrets work: ours fired on a ’92 Patriot on a PC, and players use one on other cars on a PS5. The guns for the sides didn’t show or fire in our own test.": "Tavan taretleri çalışıyor: bizimki bir PC’de ’92 Patriot üzerinde ateş etti, oyuncular da PS5’te başka arabalarda kullanıyor. Yanlara takılan silahlar kendi testimizde ne göründü ne de ateş etti.",
+"Puts a gun of the game’s armed vehicles on this car. Keep a copy of your save.": "Oyundaki silahlı araçların bir silahını bu arabaya takar. Kaydının bir kopyasını sakla.",
+"Invisible, without a head, or still the old look? That is normal the first time, above all for Jason. Load that same save once more, without closing the game in between.": "Görünmez mi, başı mı yok, yoksa hâlâ eski görünümde mi? İlk seferde bu normal, özellikle Jason’da. Arada oyunu kapatmadan aynı kaydı bir kez daha yükle."
 }

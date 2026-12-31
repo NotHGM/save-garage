@@ -531,7 +531,12 @@ def apply(b, edits):
         import firstload                              # 1.71.0 (firstload.py): the drawing data one character holds for the
         b0, had = firstload.strip(b)                  # other one goes out before the edit and in again after it
         out, log = _apply(b0, edits, items0)
-        return (b, log) if out == b0 else (firstload.lend(b0, out, had), log)
+        import outfitdrawing                          # Lucia's clothes without a place in her list go into Jason's (1.71.0)
+        gc = edits.get('garmentColour')
+        new, log = outfitdrawing.share(out, log, had.get('shared'), b0, gc.get('lucia') if isinstance(gc, dict) else None)
+        if out == b0 and (new == b0 or firstload.same(b, new, had)):      # the edit changed nothing: the file as it came
+            return b, log
+        return firstload.lend(b0, new, had), log
 
 
 def _apply(b, edits, items0):

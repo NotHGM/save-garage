@@ -1,5 +1,5 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Guns on a car the player owns (the Garage's "Guns on this car"; EXPERIMENTAL, NOT TESTED ON A CONSOLE BY SAVE GARAGE).
+"""Guns on a car the player owns (the Garage's "Guns on this car"; EXPERIMENTAL).
 Data and word lists only: garage.py's "guns" edit writes them.
 
 WHAT A MOUNTED GUN IS. One part word (tag 1) in the vehicle's record, like a bumper. In the game's vehicle data a part
@@ -39,7 +39,10 @@ WHO CAN'T: other aircraft and boats (ScooterBrothers doesn't deliver an aircraft
 and trailers.
 
 What the record can't say: whether the game draws the part where one expects on a car without the mount, or lets a seat
-fire it there. Players on a PS5 put the '92 Patriot's turret and the Buzzard's sets on cars, and called them.
+fire it there. Players on a PS5 put the '92 Patriot's turret, the APC's and the Buzzard's sets on cars, and called them.
+SEEN ON THE PC VERSION (the owner, 31 December 2026): the '92 Patriot's turret, put on one by this edit, shows and fires. The
+Buzzard's machine guns (0f8dde1e) on a Kit Car: the two mounts beside the sills with their belts and the black ammo box
+through the roof, no barrels, and nothing fires. The page says so with every set for the sides.
 """
 
 TURRET, SIDES = 'turret', 'sides'

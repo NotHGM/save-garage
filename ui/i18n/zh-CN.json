@@ -9955,7 +9955,6 @@
 "Protection": "防护",
 "To see the new look in the game:": "要在游戏中看到新外观：",
 "Open Load Game and pick the save you edited. Not Continue, and not the Autosave: only the save you edited has the new look.": "打开“读取游戏”，选你编辑过的存档。不要用“继续”，也不要用自动存档：只有你编辑过的存档有新外观。",
-"Still look like Jason or Lucia, or have the old hair? Load that same save once more. The game sometimes builds the old look on the first load. Nothing in the save changes between loads.": "看起来还是 Jason 或 Lucia，或者还是原来的头发？再读取一次同一个存档。游戏有时会在第一次读取时构建旧外观。两次读取之间存档里的内容没有任何变化。",
 "Then make a manual save in the game as the new look, and load that save from now on.": "然后以新外观在游戏中手动存档，以后都读取那个存档。",
 "If anything still looks wrong, put the own look back.": "如果还有任何不对，请恢复角色自己的外观。",
 "Face piercings bought at the shop come off with another character’s face, as in the saves that work on PS5 and Xbox. Putting the own look back returns them.": "在商店买的面部穿孔会随另一个角色的脸一起去掉，和在 PS5 和 Xbox 上可用的存档一样。恢复角色自己的外观会把它们带回来。",
@@ -13291,7 +13290,6 @@
 "How do I use it?": "怎么使用？",
 "Get in and hold L1 (LB on an Xbox): players say a crosshair shows. Or open the weapon wheel in the car: players say the car’s guns are in it.": "上车后按住 L1（Xbox 上是 LB）：有玩家说会出现准星。或者在车里打开武器轮盘：有玩家说车上的武器就在里面。",
 "Has it been tried?": "有人试过吗？",
-"Players put guns like these on normal cars and drove them. We haven’t tried it ourselves, so we can’t say every gun shoots on every car.": "有玩家把这类武器装到普通车上并开过。我们自己没有试过，所以不能保证每种武器在每辆车上都能射击。",
 "How do I take it off?": "怎么拆下来？",
 "Pick None here and save again. The rest of the car stays as it is.": "在这里选“无”，然后重新保存。车的其他部分保持不变。",
 "Can I share the car?": "可以分享这辆车吗？",
@@ -13299,8 +13297,6 @@
 "Aircraft and boats can’t get these guns.": "飞机、直升机和船不能装这些武器。",
 "In the game somebody in another seat fires this turret, not the driver. On your car it may sit too low, or only be for looks.": "在游戏里，使用这个炮塔射击的是坐在其他座位的人，不是司机。装在你的车上，它可能位置太低，或者只是装饰。",
 "The big launcher is wider than most cars and stands high above the back. It takes the place of a roof turret.": "大型发射器比大多数车都宽，而且高高立在车尾上方。它会占用车顶炮塔的位置。",
-"This one brings an ammo box with it, which can stick out inside the car.": "这个会附带一个弹药箱，可能会在车内露出来。",
-"Puts a gun of the game’s armed vehicles on this car. We haven’t tried it in the game ourselves. Keep a copy of your save.": "把游戏里武装载具的武器装到这辆车上。我们自己没有在游戏里试过。请保留一份存档副本。",
 "Aircraft and boats can’t get these guns, so nothing was written.": "飞机、直升机和船不能装这些武器，所以什么都没有写入。",
 "That gun can’t go on this car. Pick another one in the Garage.": "这件武器不能装在这辆车上。请在“车库”里另选一件。",
 "This vehicle always has its own gun, so it can’t be taken off.": "这辆载具始终带有自己的武器，所以不能拆下来。",
@@ -14297,5 +14293,10 @@
 "Narcotics": "毒品",
 "Jewelry": "珠宝",
 "Marked bills": "标记钞票",
-"Some of the loot here has no known value, so it isn’t counted.": "这里有些战利品没有已知价值，因此未计入。"
+"Some of the loot here has no known value, so it isn’t counted.": "这里有些战利品没有已知价值，因此未计入。",
+"from {0} to {1}": "{0} 至 {1}",
+"On a PC we put the Buzzard’s machine guns on a Kit Car: only their mounts and a black ammo box showed, and nothing fired. One player’s guns only worked after switching characters and back. A roof turret is the safer pick.": "我们在 PC 上把 Buzzard 的机枪装到 Kit Car 上：只显示了支架和一个黑色弹药箱，什么都打不出来。有一位玩家的武器在切换角色再切回来之后才能用。车顶炮塔是更稳妥的选择。",
+"Roof turrets work: ours fired on a ’92 Patriot on a PC, and players use one on other cars on a PS5. The guns for the sides didn’t show or fire in our own test.": "车顶炮塔可以用：我们在 PC 上用 ’92 Patriot 开过火，也有玩家在 PS5 上把它装在别的车上用。两侧的武器在我们的测试中既没显示也打不响。",
+"Puts a gun of the game’s armed vehicles on this car. Keep a copy of your save.": "把游戏里武装载具的一种武器装到这辆车上。请保留一份存档副本。",
+"Invisible, without a head, or still the old look? That is normal the first time, above all for Jason. Load that same save once more, without closing the game in between.": "角色隐形、没有头，或者还是旧外观？第一次出现这种情况很正常，尤其是 Jason。中途不要关闭游戏，再加载一次同一个存档。"
 }
