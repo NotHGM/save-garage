@@ -9,6 +9,7 @@ import synth  # noqa: F401  (adds engine/ to sys.path)
 import missionbios_gtabase
 import missions
 import missiontext as T
+import missiontext_i18n
 import nodescript  # noqa: E402
 
 UI = Path(__file__).resolve().parents[1] / 'ui' / 'app.js'
@@ -31,8 +32,8 @@ class Text(unittest.TestCase):
             self.assertTrue(m['bio'] in bios or m['id'] in T.EN, m['id'])
 
     def test_what_the_page_gets(self):
-        self.assertEqual(set(missions._about('int_prolo')), {'pt-BR'})
-        self.assertEqual(set(missions._about('com_dlr_cook')), {'en', 'pt-BR'})
+        self.assertEqual(set(missions._about('int_prolo')), {'pt-BR', *missiontext_i18n.TEXT})
+        self.assertEqual(set(missions._about('com_dlr_cook')), {'en', 'pt-BR', *missiontext_i18n.TEXT})
         self.assertIsNone(missions._about('nothing'))
         self.assertEqual(missions._chapter_titles()['2'], 'Paradise Lost')
         self.assertEqual(sorted(missions._chapter_titles()), [str(n) for n in missions.CHAPTERS])
