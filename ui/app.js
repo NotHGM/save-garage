@@ -8205,7 +8205,7 @@
   // shown. nw3Host is the one bridge it has to the page; everything else about it lives in ui/wardrobe/.
   const NW3_KEY = 'sg-wdx-preview';
   // open: the studio is over the window (1.70.0, wdstudio); box: its element; edit: oeOpen's request (1.60.0)
-  const NW3 = {on: null, root: null, run: null, inst: null, failed: '', open: false, box: null, back: null, again: false, edit: null};
+  const NW3 = {on: null, root: null, run: null, inst: null, failed: '', open: false, box: null, back: null, again: false, edit: null, src: '', want: 0};   // src: Browse starts on it (Find a feature, 1.71.0)
   function nw3On() {
     if (NW3.on == null) { try { NW3.on = localStorage.getItem(NW3_KEY) === '1'; } catch { NW3.on = false; } }
     return NW3.on;
@@ -8361,7 +8361,10 @@
   // after every drawing: the open studio hears of it, or closes when its part isn't shown any more (another tab, save
   // or page)
   function nw3Mount() {
+    // asked for by Find a feature before the save's outfits were read: opened with the drawing that has them, not much later
+    if (!NW3.open && NW3.want > Date.now() && main.querySelector('[data-wdx-host]')) NW3.open = true;
     if (!NW3.open) return;
+    NW3.want = 0;
     if (!main.querySelector('[data-wdx-host]')) { nw3Close(); return; }
     if (!NW3.root) { NW3.root = document.createElement('div'); NW3.root.className = 'wdx-root'; }
     if (!NW3.box) nw3Box();
@@ -8372,7 +8375,7 @@
     const root = NW3.root;
     NW3.again = false;
     NW3.run = import('./wardrobe/index.js' + m3dVer()).then(m => { NW3.mod = m; return m.mount(root, nw3Host()); })
-      .then(inst => { if (NW3.root === root) { NW3.inst = inst; root.classList.add('is-ready'); if (NW3.again) { NW3.again = false; inst?.update?.(); } } else inst?.unmount?.(); })
+      .then(inst => { if (NW3.root === root) { NW3.inst = inst; root.classList.add('is-ready'); if (NW3.src) root.querySelector(`[data-wdx-side-src="${NW3.src}"]`)?.click(); NW3.src = ''; if (NW3.again) { NW3.again = false; inst?.update?.(); } } else inst?.unmount?.(); })
       .catch(e => { console.error('New Wardrobe:', e); if (NW3.root === root) { nw3Close(); NW3.failed = String(e?.message || 'module'); S.mainKey = ''; renderMain(); } })
       .finally(() => { NW3.run = null; if (NW3.root && !NW3.inst && !NW3.failed) nw3Mount(); });
   }
@@ -36578,6 +36581,9 @@
     ['Weapons & gear', [W_EDIT, W_WD], 'weapons gear knives melee parts unlock guns', {tab: 'wardrobe', wd: 'weapons'}],
     ['Saved outfits', [W_EDIT, W_WD], 'outfits saved ready-made share code multiple several outfits at once more than one', {tab: 'wardrobe', wd: 'outfits'}],
     ['Story outfits', [W_EDIT, W_WD, 'Saved outfits'], 'mission outfits chapter story looks', {tab: 'wardrobe', wd: 'outfits', ofv: 'story', find: 'Story outfits'}],
+    // 1.71.0: the Wardrobe itself had no entry; ironjd29400 on Discord looked for the police uniform (31 Dec 2026)
+    ['Open the Wardrobe', [W_EDIT, W_WD], '3d wardrobe new wardrobe studio dress up my character see clothes in 3d npc clothes tights stockings fishnets lingerie costume dress try on', {tab: 'wardrobe', wd: 'editor', nw: 'wardrobe'}],
+    ['Police outfit', [W_EDIT, W_WD, 'Wardrobe'], 'police uniform cop uniform cop outfit cop clothes police clothes officer sheriff swat fib fbi military soldier army noose vest badge duty belt', {tab: 'wardrobe', wd: 'editor', nw: 'police'}],
     ['Ready-made outfits', [W_EDIT, W_WD, 'Saved outfits'], 'ready made outfits share codes import', {tab: 'wardrobe', wd: 'outfits', ofv: 'ready', find: 'Ready-made outfits'}],
     ['Outfits in the car trunk', [W_EDIT, W_WD, 'Saved outfits'], 'trunk outfits full 5/5 empty clear invisible stuck add to trunk', {tab: 'wardrobe', wd: 'outfits', ofv: 'slots', find: 'Outfits in the car trunk'}],
     ['Gym and beach outfits', [W_EDIT, W_WD, 'Saved outfits'], 'gym workout wear swimwear swimsuit bikini swim shorts beach change locked', {tab: 'wardrobe', wd: 'outfits', ofv: 'slots', find: 'Gym and beach outfits'}],
@@ -36601,7 +36607,7 @@
     ['Play as another character', [W_EDIT], 'play as mandy vicki viki sexyy sexy red valentina npc character swap change character model swap change model become look like another character skin reskin lucia jason', {tab: 'npcswap'}],
     ['NPC swap', [W_EDIT], 'npc swap play as character swap change character look like another character mandy vicki sexyy red valentina cal jason lucia face hair body skin reskin model swap proven confirmed', {tab: 'npcswap'}],
     ['NPC tattoos', [W_EDIT, 'NPC swap'], 'npc tattoo npc tattoos add tattoo of another character somebody else’s tattoo vicki tattoos kodak tattoos tattoo code tattoo hash', {tab: 'npcswap', find: 'Custom hash'}],
-    ['NPC hairstyles', [W_EDIT, 'NPC swap'], 'npc hairstyle npc hairstyles npc hair hair of another character somebody else’s hair vicki hair ponytail long hair hair code hair hash only the hair', {tab: 'wardrobe', wd: 'barber', nh: true, find: 'NPC hairstyles'}],
+    ['NPC hairstyles', [W_EDIT, 'NPC swap'], 'npc hairstyle npc hairstyles npc hair hair of another character somebody else’s hair vicki hair ponytail braids long straight hair curly hair short hair long hair hair code hair hash only the hair', {tab: 'wardrobe', wd: 'barber', nh: true, find: 'NPC hairstyles'}],
     ['Clothes colours', [W_EDIT, W_WD], 'clothes colours colour color recolour recolor dye paint pattern patterns camo camouflage plaid leopard zebra tie dye fabric change colour of clothes jeans jacket shirt shoes red pink blue', {tab: 'wardrobe', wd: 'clothing', find: 'Open the Wardrobe'}],
     ['Put the own look back', [W_EDIT, 'NPC swap'], 'back to jason back to lucia reset character original look normal jason normal lucia undo npc swap remove npc take off look default face body restore default hair own hair bald no hair get lucia back get jason back default lucia default jason', {tab: 'npcswap'}],
     ['Player model swap', [W_EDIT, 'NPC swap', 'Advanced'], 'model swap player model change model npc character swap', {tab: 'npcswap', find: 'Advanced: Player model swap'}],
@@ -36994,6 +37000,7 @@
       show(go.view);
     }
     if (go.open === 'vodka') { pcOpen(); return; }
+    if (go.nw) { nw3Set(true); NW3.src = go.nw === 'police' ? 'police' : ''; NW3.failed = ''; NW3.want = Date.now() + 30000; S.mainKey = ''; renderMain(); nw3Mount(); return; }   // the Wardrobe itself (1.71.0)
     if (go.open) {
       S.keep[go.open] = true; try { localStorage.setItem(KEEP_KEY, JSON.stringify(S.keep)); } catch { /* private mode */ }
       const d = main.querySelector(`details[data-keep="${go.open}"]`);

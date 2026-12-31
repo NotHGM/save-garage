@@ -11,6 +11,8 @@ import nodescript
 ROOT = Path(__file__).resolve().parents[1]
 JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
 WANT = {
+    'police uniform': 'Police outfit', 'cop outfit': 'Police outfit', '3d wardrobe': 'Open the Wardrobe', 'tights': 'Open the Wardrobe',   # ironjd29400, Discord, 31 Dec 2026
+    'braids': 'NPC hairstyles', 'long straight hair': 'NPC hairstyles',   # kakashka_spike
     'undo': 'Take your changes back',
     'butt': 'Body sliders', 'boobs': 'Body sliders', 'helmet': 'Clothes and outfits', 'grillz': 'Unlock all clothing for both', 'linux': 'Tequila saves on this PC',
     'license plate': 'Change a car: plate, upgrades, remove or replace',   # a whole word comes before a longer one ("button")
@@ -96,6 +98,13 @@ class PlayersWords(unittest.TestCase):
         for (q, i), got in zip(want.items(), json.loads(out)):
             self.assertIn(i, got[:2], q)
             self.assertIn(f"['{i}', ", JS)
+
+    def test_the_wardrobe_opens_from_the_search(self):
+        go = between("    if (go.nw) {", "\n")
+        self.assertIn("NW3.want = Date.now()", go)                 # the outfits may not be read yet: it opens with the drawing that has them
+        self.assertIn("NW3.src = go.nw === 'police' ? 'police' : ''", go)
+        self.assertIn("NW3.want > Date.now()", between('  function nw3Mount() {', '    if (!NW3.open) return;'))
+        self.assertIn('data-wdx-side-src=', (ROOT / 'ui' / 'wardrobe' / 'index.js').read_text('utf-8'))
 
     def test_words_that_mean_nothing_still_find_nothing(self):
         got = search(['zzqx', 'how do i zzqx', 'where is the'])
