@@ -7,6 +7,7 @@ EVIDENCE
   Bowling's record (Enterprises), loaded the save, and all three valuables were back in the hideout. The map still said
   'All key valuables found'. He took the custom shotgun, saved, and that one Task was resolved again (Progress 1), the other
   two were open.
+  Later that night (03:25 UTC) he did the same to every operation of that save: "it does work as a blanket reset".
   A Task is one key valuable: in 107 saves (31 Dec 2026) a location always has the same few Task ids, and its record has as
   many Tasks as the stats hold items seen there once everything is taken (Kingpin Bowling 3: a watch, a gun and a safe). 102 of 986 cleared operations in those saves have a Task still open next to the
   resolved ones, so a cleared operation with open Tasks is nothing new to the game.
