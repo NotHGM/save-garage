@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -326,7 +327,7 @@ class BootstrapEndToEndTests(unittest.TestCase):
             app_dir, upd_dir, env = self._make_fake_install(Path(td), port)
             p = subprocess.Popen(
                 [sys.executable, str(app_dir / 'engine' / 'main.py')],
-                env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True,
             )
             out = []
             try:
@@ -342,7 +343,7 @@ class BootstrapEndToEndTests(unittest.TestCase):
                 if os.name == 'nt':
                     subprocess.run(['taskkill', '/PID', str(p.pid), '/T', '/F'], capture_output=True)
                 else:
-                    p.terminate()
+                    os.killpg(p.pid, signal.SIGTERM)       # the new version it started too
                 p.wait(10)
                 p.stdout.close()
                 p.stderr.close()

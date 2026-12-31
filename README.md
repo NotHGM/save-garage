@@ -99,7 +99,7 @@ before you change more.
 The full list is in the [release notes](https://github.com/NotHGM/save-garage/releases) and the
 [changelog](https://savegarage.dev/changelog). The headlines:
 
-- **[Map builder](#map-builder-experimental)** (experimental): 13 ready stunt maps, your own ramps, loops and decks out
+- **[Map builder](#map-builder-experimental)** (experimental): 74 ready maps, your own ramps, loops and decks out
   of 2,774 objects, and race tracks you drive in the app against other cars.
 - **The new Wardrobe** (preview) over the whole window, with a Police section, make-up and hairstyles to try on in 3D,
   and **My outfits**, a list of outfits Save Garage keeps for you.
@@ -261,17 +261,18 @@ with places to search for. Street level works best: in our tests a roof put the 
 
 Build on the real map, in a 3D studio with the game's own objects and vehicles. Open it under **Edit, Map builder**.
 
-- **Ready stunt maps:** 13 of them, such as Runway hops, Twin loops, Sky road, Corkscrew and Bus jump. One click puts a map in
-  your save, with cars to drive and the game starting at it. For a map in the sky you start on the ground, next to a helicopter.
-  Change it as you like.
+- **Ready maps:** 74 of them, listed by kind: jumps, loops, climbs, sky roads, arenas, driving courses and 15 tracks for
+  racing. One click puts a map in your save, with cars to drive and the game starting at it. For a map in the sky you
+  start on the ground, next to a helicopter. Change it as you like.
 - **Free build:** ready ramps, loops, decks, quarter pipes and walls, 2,774 single objects and nearly 300 vehicles. Drag,
-  raise, turn and copy them. Edges snap together, and Undo takes anything back. A build holds up to 160 things, 40 of them
-  vehicles.
+  raise, turn and copy them. Edges snap together, and Undo takes anything back. A build holds up to 400 things, 40 of them
+  vehicles; up to 160 have been tried in the game so far.
 - **Racing:** click checkpoints onto the map, choose up to 20 laps, up to 7 other drivers and how good they are, and press
   **Race it now**. You race in Save Garage itself, with the keyboard, a controller or your thumbs.
-- **Races in the game:** see the course of 12 of the game's own street races, put ramps on it and
-  load in a few steps from the organiser who starts it. Talk to him, pick Browse Races and drive. The ramps stand in the
-  middle of the street and stay there during the race (tested on PC).
+- **Races in the game:** the real courses of all 40 races the game holds against its own drivers, and of 13 racing challenges
+  you drive alone. See the line and the checkpoints, put ramps, tyre walls and an arch on the course, and load in a few steps
+  from the organiser or the start. Then start the race in the game as usual. The ramps stand in the middle of the street
+  and stay there during the race (tested on PC).
 - **Test drive** any build, and **Start** picks where you load in. Keep it on the ground: from a height, the game puts you on the ground
   below.
 - **Share** a build as an `SGMB1-` code.
@@ -288,7 +289,7 @@ has been tested on a console yet, so keep a backup and start with a small build.
 |---|---|
 | **Stats** | 90 stats by the names the game uses, each with a sensible maximum. |
 | **Trophies** | Sets the progress behind 12 trophies *(experimental; players on PS5 and Xbox got most of theirs)*. The trophies themselves can't be edited; the game decides. |
-| **Map builder** | Stunt maps, your own builds and race tracks: up to 160 objects and vehicles placed on the real map, and where the save loads in. See [Map builder](#map-builder-experimental). | Experimental, not tested on a console yet |
+| **Map builder** | Stunt maps, your own builds and race tracks: up to 400 objects and vehicles placed on the real map, and where the save loads in. See [Map builder](#map-builder-experimental). | Experimental, not tested on a console yet |
 | **All stats** | All 23,760 stats of the save, with search. Can break your save. |
 | **Save data** | Every section of the save, with names where they are known. Can break your save. |
 
