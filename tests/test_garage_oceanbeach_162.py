@@ -218,8 +218,9 @@ S.garage.f.spots[1].free = false;
 out.namelessOnly = gaPlan('f').firstFree(false).id;
 
 // the Studio and the Mod shop: a ScooterBrothers call says so, any other layout keeps its words
-eval(take('  const ST_NO_WRITE =', '  // the plate: the Garage').replace(/^  const /gm, '  var '));
+eval((line('  const GA_CALL_GUNS =') + line('  const gaCallGuns =') + take('  const ST_NO_WRITE =', '  // the plate: the Garage')).replace(/^  const /gm, '  var '));
 out.called = stWhy({kind: 'car', v: {modEdit: false, modWhy: 'layout', callOnly: true}}, false);
+out.calledGuns = stWhy({kind: 'car', v: {modEdit: false, modWhy: 'layout', callOnly: true, guns: {edit: true}}}, false)[0];
 out.layout = stWhy({kind: 'car', v: {modEdit: false, modWhy: 'layout'}}, false);
 
 // the note under a call left off, and the question before taking a call off
@@ -252,6 +253,8 @@ class Page(unittest.TestCase):
         self.assertIn('parked as a ScooterBrothers call', why)
         self.assertIn('players report the game then removes it when the save loads', why)
         self.assertIn('won’t be written', fix)
+        self.assertNotIn('guns', why)
+        self.assertTrue(self.out['calledGuns'].endswith(' Only its guns can be picked: open it in the Garage with Experimental on.'))   # 1.71.0, #969
         self.assertIn('doesn’t look the way Save Garage expects', self.out['layout'][0])
 
     def test_call_off_warns_and_asks(self):
