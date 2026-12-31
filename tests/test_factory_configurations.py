@@ -51,6 +51,14 @@ class Configuration(unittest.TestCase):
     def test_what_sets_one_apart(self):
         self.assertEqual(self.out['what'], ['Other wheels at the back', ''])
 
+    def test_the_derby_cars_are_named_and_found(self):
+        """n1tro_fof, Discord, 31 Dec 2026: the demolition derby's '71 Parkland is configuration 0 of its model."""
+        self.assertIn("'615872f5': [0, 1]", JS)
+        code = JS[JS.index('  const WR_SEEN ='):JS.index('  const wrCfgId =')] + "console.log([wrSeen('615872f5', '0'), wrSeen('615872f5', 2), wrSeen('zz', 0), wrSeen('3e3d1f59', 5)].join('|'))"
+        r = nodescript.run(['node', '-e', code], capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.stdout.strip(), 'Demolition derby|||The Thrax parked at the Dalton Island Club', r.stderr)
+        self.assertIn("WR_DERBY[x.model] && `demolition derby", JS)
+
     def test_each_is_offered_on_the_sheet(self):
         self.assertIn('data-act="ga-wr-open" data-id="cfg:${v.model}:${n}"', JS)
 

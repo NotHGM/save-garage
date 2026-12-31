@@ -114,7 +114,7 @@ class PicturesAndPicks(unittest.TestCase):
           var S = {garage: {f: G}, ga: {}, models3d: {manifest: {carpics: {models: {aa: 'aa/5'}}, garage: {aa: {configs: {0: {parts: ['0a']}, 3: {parts: ['0b']}, 5: {parts: ['0c']}}}}}}};
           var art = [], gaArt16 = () => art, gaIndex = () => ({models, byId, standouts: new Map([['aa:01', so]])}), gpLooks = g => g.policeLooks, gpRowOf = () => ({policeRow: true}),
             D0 = {add: {}, replace: {}, remove: {}}, gaDraft = () => D0, gaStandout = () => null, gaLooseId = v => 'guid:' + v.guid, gaGoing = () => new Set();
-          eval(line('  const gaArtName =') + line('  const gaHexes =') + line('  const gaSheetCars =') + line('  const gaSheetSet =') + fn('gaSheetAll') + fn('gaSheetPicks') + fn('gaSheetOut') + line('  const gaSheetEvery =') + fn('gaSheetCar') + fn('gaSheetList'));
+          eval(line('  const WR_DERBY =') + line('  const gaArtName =') + line('  const gaHexes =') + line('  const gaSheetCars =') + line('  const gaSheetSet =') + fn('gaSheetAll') + fn('gaSheetPicks') + fn('gaSheetOut') + line('  const gaSheetEvery =') + fn('gaSheetCar') + fn('gaSheetList'));
           const s = {file: 'f'}, ids = set => { S.ga.sheetSet = set; return gaSheetList(s).map(x => x.id); }, out = {first: gaSheetSet(s)};
           for (const k of ['', 'mine', 'garage', 'add', 'police', 'special']) out[k || 'all'] = ids(k);
           S.ga.sheetQ = 'pop alpha'; out.found = ids(''); S.ga.sheetQ = '';

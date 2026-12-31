@@ -23471,18 +23471,22 @@
   // FACTORY CONFIGURATIONS (cfg:<model>:<number>): the ready-made cars of the game's traffic and missions, each with its own
   // paint, wheels and parts. Not versions the save names, so one is written as the parts it has: on its own model only
   const WR_SEEN = {'3e3d1f59': {5: 'The Thrax parked at the Dalton Island Club', 6: 'The Thrax parked at the Dalton Island Club'}};
+  // The cars of the demolition derby, with a derby cage and bumpers (n1tro_fof, Discord, 31 Dec 2026: the '71 Parkland with
+  // 319 on its door): the configurations whose parts hold the model's derby frame
+  const WR_DERBY = {'1004eda4': [0, 1], '14d69010': [1, 2], '56d42971': [0, 1], '59e0fbf3': [0, 1, 16], '615872f5': [0, 1], '62d848c4': [1, 2, 3], '831a21d5': [0, 1, 2], 'a6a7128a': [0, 1, 2], 'a7ede74d': [5, 6], 'bb6b404f': [0, 1], 'd7278283': [0, 1], 'd756460c': [0, 1, 2], 'dcbe2e3f': [0, 1], 'f55d2f7a': [1, 2], 'fa9d4065': [1, 2], 'fd128dfd': [0, 1]};
+  const wrSeen = (model, n) => WR_SEEN[model]?.[n] || (WR_DERBY[model]?.includes(Number(n)) ? 'Demolition derby' : '');
   const wrCfgId = n => 'c0f1' + Number(n).toString(16).padStart(4, '0');
   function wrCfg(s, id) {
     const [, model, n] = id.split(':'), parts = S.models3d?.manifest?.garage?.[model]?.configs?.[n]?.parts;
     if (!parts?.length) return null;
-    return {id, model, label: gaIndex(S.garage[s.file]).byId.get(model)?.label || model, name: gaFill('Configuration {0}', n), slot: 'livery', words: [], kinds: ['paint'], cfg: n, parts, seen: WR_SEEN[model]?.[n] || ''};
+    return {id, model, label: gaIndex(S.garage[s.file]).byId.get(model)?.label || model, name: gaFill('Configuration {0}', n), slot: 'livery', words: [], kinds: ['paint'], cfg: n, parts, seen: wrSeen(model, n)};
   }
   // what sets a configuration apart in words: rear wheels of their own
   function wrCfgWhat(model, parts) {
     const o = stCarData(model)?.o || {}, has = k => (o[k] || []).some(w => parts.includes(w));
     return has('rims_rear') || has('tyres_rear') ? T('Other wheels at the back') : has('wheel_width_rear') ? T('Wider wheels at the back') : '';
   }
-  const wrCfgNote = (model, n) => { const parts = S.models3d?.manifest?.garage?.[model]?.configs?.[n]?.parts || [], l = [WR_SEEN[model]?.[n] && T(WR_SEEN[model][n]), wrCfgWhat(model, parts)].filter(Boolean); return `${l.length ? `<small class="gsh-wrap">${esc(l.join(' · '))}</small>` : ''}${gaColourRow(parts)}`; };
+  const wrCfgNote = (model, n) => { const parts = S.models3d?.manifest?.garage?.[model]?.configs?.[n]?.parts || [], l = [wrSeen(model, n) && T(wrSeen(model, n)), wrCfgWhat(model, parts)].filter(Boolean); return `${l.length ? `<small class="gsh-wrap">${esc(l.join(' · '))}</small>` : ''}${gaColourRow(parts)}`; };
   const wrGet = (s, id) => (String(id).startsWith('cfg:') ? wrCfg(s, id) : wrAll(s).find(x => x.id === id));
   const wrName = (s, w) => wrWords(s).get(w)?.name || stName(s.file, w) || gcWrapName(s.file, w) || T('A design with no name');
   // the name of one of an entry's designs: its own in the game, else its place among them
@@ -24754,7 +24758,7 @@
     for (const l of gpLooks(G)) put(`cat:police:${l.id}`, ['police'], {model: l.model, label: l.label, sub: l.modelLabel || '', look: l, row: gpRowOf(X, l)});
     for (const so of X.standouts.values()) put(`cat:special:${so.model}:${so.preset}`, ['special'], {model: so.model, label: so.name, sub: X.byId.get(so.model)?.label || '', so});
     for (const x of gaArt16(s.file)) { const m = X.byId.get(x.model); put(`cat:art:${x.model}:${x.preset}`, ['special'], {model: x.model, label: gaArtName(x, m), sub: m?.label || '', row: m, art: x}); }
-    for (const x of out.values()) x.text = [x.label, x.sub, x.plate, x.row?.text, X.byId.get(x.model)?.label].filter(Boolean).join(' ').toLowerCase();
+    for (const x of out.values()) x.text = [x.label, x.sub, x.plate, x.row?.text, X.byId.get(x.model)?.label, x.id.startsWith('cat:add:') && WR_DERBY[x.model] && `demolition derby ${T('Demolition derby')}`].filter(Boolean).join(' ').toLowerCase();
     return (G._sheets = [...out.values()]);
   }
   // THE ACTIVE VEHICLES: the cars of this edit (added, or put in another's place) are in the list as the ones they take the
@@ -37223,6 +37227,7 @@
     ['Fill many trunks at once', [W_EDIT, W_GA, 'Trunks'], 'fill all trunks every car loot bags at once', {tab: 'garage', ga: 'trunks', find: 'Fill many trunks at once'}],
     ['What the loot is worth', [W_EDIT, W_GA, 'Trunks'], 'loot price prices value sell fence buyer how much is worth tyrone yasmani dunk marked bills cocaine', {tab: 'garage', ga: 'trunks', open: 'lootWorth', find: 'What the loot is worth'}],
     ['Hunted animals for Bret', [W_EDIT, W_GA, 'Trunks'], 'hunt hunting animal animals carcass bret vogel target deck killtelligence sell pristine good condition deer muskrat rabbit fox panther coyote', {tab: 'garage', ga: 'trunks', open: 'huntHelp', find: 'Hunted animals for Bret'}],
+    ['Demolition derby', [W_EDIT, W_GA, 'Vehicle sheets', 'Factory configurations'], 'demolition derby car cars rental ambrosia raceway parkland 319 cage plow vote henshaw buckle up', {tab: 'garage', ga: 'sheet', sheetQ: 'derby'}],
     ['Vehicle sheets', [W_EDIT, W_GA], 'vehicle sheet all numbers of a car top speed torque weight version paint parts list', {tab: 'garage', ga: 'sheet'}],
     ['Import a shared car', [W_EDIT, W_GA, 'Share & import'], 'share code paste sgv sgv2 sgv1 car vehicle friend import file sgvehicle', {tab: 'garage', ga: 'share', find: 'Import a shared car'}],
     ['Duplicate a car', [W_EDIT, W_GA, 'Your garages'], 'duplicate dupe copy clone second same car twice another one like it two of the same vehicle', {tab: 'garage', ga: 'mine', find: 'Share'}, 'Press Share on the car, then Duplicate, and pick a free spot.'],
@@ -37568,6 +37573,7 @@
       if (go.cat) S.wd.cat = go.cat;            // a Clothing & style category (Tattoos)
       if (go.ofv) S.wd.ofView = go.ofv;        // Saved outfits: which list (rd3-wardrobe)
       if (go.ga) S.ga.sub = go.ga;
+      if (go.sheetQ) Object.assign(S.ga, {sheetQ: go.sheetQ, sheetSet: '', sheetGuid: ''});
       if (go.stcat) { ST.cat = go.stcat; ST.slot = ''; ST.all = false; }   // 1.57.0: a Car Editor Studio section (Paint finish)
       show('edit');
     } else if (go.view) {
