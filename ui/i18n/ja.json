@@ -12617,5 +12617,9 @@
 "This isn’t tested on PS5 and Xbox yet.": "PS5とXboxではまだ試していません。",
 "There are ramps at these places already.": "これらの場所にはもうランプがあります。",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves（「GarlicSavesにバックアップ」を押した場合のみ）：",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "そのダウンロードの、ロックされた元のセーブデータ。このコピーはバックアップとしてあなたのGarlicSavesアカウントに残ります。"
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "そのダウンロードの、ロックされた元のセーブデータ。このコピーはバックアップとしてあなたのGarlicSavesアカウントに残ります。",
+"Name in the game": "ゲーム内の名前",
+"Renamed when you save": "保存時に名前を変更",
+"Name in the game changes what the wardrobe shows.": "「ゲーム内の名前」はワードローブの表示を変えます。",
+"The game keeps no text of your own there, so pick one of its names.": "ゲームは自由な文字を保存しないため、用意された名前から選んでください。"
 }

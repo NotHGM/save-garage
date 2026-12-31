@@ -12620,5 +12620,9 @@
 "This isn’t tested on PS5 and Xbox yet.": "PS5 和 Xbox 上尚未测试。",
 "There are ramps at these places already.": "这些位置上已经有坡道了。",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves，仅在你点击“备份到 GarlicSaves”时：",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "那次下载的原始锁定存档。这份副本会作为备份保留在你的 GarlicSaves 账户中。"
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "那次下载的原始锁定存档。这份副本会作为备份保留在你的 GarlicSaves 账户中。",
+"Name in the game": "游戏内名称",
+"Renamed when you save": "保存时重命名",
+"Name in the game changes what the wardrobe shows.": "“游戏内名称”会改变衣柜中显示的名字。",
+"The game keeps no text of your own there, so pick one of its names.": "游戏不会在那里保存你输入的文字，所以请从它的名称中选择。"
 }

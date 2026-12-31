@@ -8635,6 +8635,7 @@
       const box = $('[data-oe-addinfo]'); if (box) { const html = oeAnyPreview(S.wd.who, v); box.innerHTML = html; box.hidden = !html; }
     }, 250);
   }
+  document.addEventListener('change', e => { if (e.target.matches?.('select[data-of-name]')) onOfName(e.target); });
   document.addEventListener('change', e => { if (e.target?.matches?.('[data-oe-ver]')) OEV.state = e.target.value; });
   // 1.70.0 (highpowe.r, manuel072597 and others on Discord: "where do I put the hashes"): a whole list of codes, as people
   // share them in chats and pictures, put in an outfit in one go. Reads "Hoodie C6168438 STATE 9ED83011", "CEE6F64D",
@@ -16358,6 +16359,26 @@
     : `Outfit slot ${nf.format(sl.number)}: an empty record with a number, which Save Garage doesn’t know. It is left as it is.`;
   const ofUnknownNote = c => c.unknownSlots?.length ? `<div class="callout of-unknown" role="status">${c.unknownSlots.map(sl => `<p>${esc(ofUnknownLine(sl))}</p>`).join('')}
       <p class="note">${esc('Everything else still works: add outfits to the other slots, change them in the Outfit editor, and add Story outfits. To empty it, choose Clear this slot (experimental) under Your outfit slots.')}</p></div>` : '';
+  // THE NAME OF A SAVED OUTFIT, changed on its row: the game keeps no text of its own there, only which of its names the
+  // outfit has, so it is picked from the names the Outfit editor offers (outfiteditor.py labels). The pieces stay as they are
+  function ofNameCtl(c, file, r) {
+    const who = c.key, E = oeChar(file, who), sl = E?.slots?.find(x => x.slot === r.slot);
+    if (!OE.data[file]) { setTimeout(() => oeLoad(file)); return ''; }
+    if (!sl || sl.empty || sl.unknown || r.worn || !['', undefined, null, 'editor'].includes(r.by) || !oeNow(file, who, E, r.slot)?.kits?.length) return '';
+    const now = oeNow(file, who, E, r.slot).label, seen = new Set();
+    const list = E.labels.filter(l => l.name && (l.hash === now || !E.labels.some(x => x.hash === now && x.name === l.name)) && (l.hash === now || !seen.has(l.name)) && seen.add(l.name)).sort((a, b) => a.name.localeCompare(b.name));
+    return `<label class="of-name-ctl"><span>${esc(T('Name in the game'))}</span><select data-of-name="${who}|${esc(r.slot)}">${list.some(l => l.hash === now) ? '' : `<option value="${esc(now)}" selected>0x${esc(now.toUpperCase())}</option>`}${list.map(l => `<option value="${esc(l.hash)}"${l.hash === now ? ' selected' : ''}>${esc(l.name)}</option>`).join('')}</select></label>`;
+  }
+  // only the name differs from the save
+  const ofRenamed = (file, who, slot) => { const E = oeChar(file, who), o = E?.slots?.some(x => x.slot === slot) && oeOrig(E, slot), n = E && draftOf(file).outfitEditor?.[who]?.slots?.[slot]; return !!(o && n && n.label !== o.label && oeSame(n.kits, o.kits)); };
+  function onOfName(el) {
+    const s = slotOf(S.slot), [who, slot] = el.dataset.ofName.split('|'), E = s && oeChar(s.file, who), n = E && oeNow(s.file, who, E, slot);
+    if (!n || !E.labels.some(l => l.hash === el.value)) return;
+    const o = oeOrig(E, slot), same = o && oeSame(o.kits, n.kits);
+    oeSet(s.file, who, slot, {...n, label: el.value, ...(same ? {flag: o.flag} : {})});
+    wdRender(true); renderPending(); renderCounts();
+    $(`[data-of-name="${CSS.escape(who + '|' + slot)}"]`)?.focus({preventScroll: true});
+  }
   function ofSlotRow(c, file, r, titleDisp, titleOf) {
     const who = c.key, choice = ofSlotChoice(file, who, r.slot), h = ofSlotHeld(c, r);
     const labWords = h.label && h.label !== '00000000' ? (h.label === 'cbe62f7c' ? 'Outfit'
@@ -16366,7 +16387,7 @@
       : h.label && h.label !== '00000000' ? `<span data-no-i18n>${esc('0x' + h.label.toUpperCase())}</span>` : '';
     const names = h.kits.map(g => ofGarmentName(g)).filter(Boolean), main = [...new Set(names)].slice(0, 4), more = h.kits.length - main.length;
     const pieces = r.by === 'clear' || (r.edited && !r.target) || (r.empty && !r.by) ? '<span>Empty</span>' : !h.kits.length ? '<span>No garments</span>' : `<span data-no-i18n>${esc(main.join(', '))}</span>${more > 0 ? ` <span>${esc(more === 1 ? '+1 more' : `+${nf.format(more)} more`)}</span>` : ''}`;
-    const status = r.by === 'editor' ? (r.occupied ? 'Changed in the Outfit editor' : 'Emptied in the Outfit editor')
+    const status = ofRenamed(file, who, r.slot) ? 'Renamed when you save' : r.by === 'editor' ? (r.occupied ? 'Changed in the Outfit editor' : 'Emptied in the Outfit editor')
       : r.by === 'add' || (r.by === 'replace' && r.empty) ? 'Added from Saved outfits when you save' : r.by === 'replace' ? 'Replaced when you save' : r.by === 'clear' ? 'Emptied when you save' : '';
     const key = `${who}|${r.slot}`, open = !!S.wd.ofSlotOpen?.[key], heldId = !r.edited ? (r.outfit || r.has) : null;
     const preview = open && h.kits.length ? `<div class="of-card-preview">${outfitPreviewHtml({who, title: ofSlotNum(r), compact: true, art: null, photoKey: '',
@@ -16396,7 +16417,7 @@
         ${r.listed === false ? '<span class="note">The game doesn’t list this slot at the wardrobe, so an outfit in it doesn’t show.</span>' : ''}
         ${r.unknown && !r.edited ? '<span class="note">Save Garage doesn’t know this record (pieces with no outfit name, probably written by another tool), so it leaves it as it is unless you clear it. Clearing writes the game’s own empty outfit and is not tested on a PS5.</span>' : ''}</span>
       <span class="of-slot-acts">${h.kits.length ? `<button type="button" class="btn small quiet" data-act="of-slot-preview" data-key="${esc(key)}" aria-expanded="${open}">${ic('eye')}<span>${open ? 'Hide preview' : 'Preview'}</span></button>` : ''}
-        ${oshCan(oshResolve(`ofs:${who}:${r.slot}`)) ? oshMenu(`ofs:${who}:${r.slot}`, ofSlotNum(r)) : ''}${ctl}</span>${preview}</li>`;
+        ${oshCan(oshResolve(`ofs:${who}:${r.slot}`)) ? oshMenu(`ofs:${who}:${r.slot}`, ofSlotNum(r)) : ''}${ofNameCtl(c, file, r)}${ctl}</span>${preview}</li>`;
   }
   // the car trunk's five places (engine trunkoutfits.py, 1.70.0, GitHub #645; experimental): what is in each, and one
   // button that empties all five. jaymoneyz23's trunk said 2/5 with nothing in it to take out, and this freed it
@@ -16513,6 +16534,7 @@
     const slotRows = plan ? plan.rows.filter(r => !r.empty || r.by || (r.listed !== false && !r.unknown && !r.worn)) : [];
     const slots = slotRows.length ? `<div class="of-slots"><h4>Your outfit slots</h4>
         <p class="note">Each outfit slot this save uses, numbered as in the Outfit editor (the game doesn’t list slot 6), with what it will hold when you save. Empty one to free it, or replace it with any of the saved outfits below.</p>
+        <p class="note">Name in the game changes what the wardrobe shows. The game keeps no text of your own there, so pick one of its names.</p>
         <p class="note">To choose the slot a ready-made outfit goes into, pick the outfit on an empty slot.</p>
         <ul class="of-slot-list" aria-label="Your outfit slots">${slotRows.map(r => ofSlotRow(c, s.file, r, titleDisp, titleOf)).join('')}</ul>
         <div class="row"><button type="button" class="btn small quiet" data-act="osh-pack" data-who="${who}">${ic('download')}<span>${esc(`Download ${whoName(who)}’s outfits as one file`)}</span></button></div></div>` : '';
