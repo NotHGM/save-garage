@@ -14295,5 +14295,8 @@
 "On a PC we put the Buzzard’s machine guns on a Kit Car: only their mounts and a black ammo box showed, and nothing fired. One player’s guns only worked after switching characters and back. A roof turret is the safer pick.": "PCでBuzzardのマシンガンをKit Carに付けたところ、台座と黒い弾薬箱しか表示されず、何も発射されませんでした。あるプレイヤーは、キャラクターを切り替えて戻すと使えるようになりました。ルーフタレットのほうが確実です。",
 "Roof turrets work: ours fired on a ’92 Patriot on a PC, and players use one on other cars on a PS5. The guns for the sides didn’t show or fire in our own test.": "ルーフタレットは使えます。PCでは’92 Patriotで発射でき、PS5ではほかの車で使っているプレイヤーもいます。側面の武器は、私たちのテストでは表示も発射もされませんでした。",
 "Puts a gun of the game’s armed vehicles on this car. Keep a copy of your save.": "ゲームの武装車両の武器をこの車に付けます。セーブのコピーを残しておいてください。",
-"Invisible, without a head, or still the old look? That is normal the first time, above all for Jason. Load that same save once more, without closing the game in between.": "姿が見えない、頭がない、または前の見た目のままですか？最初は普通のことで、特にJasonでよく起こります。ゲームを閉じずに、同じセーブをもう一度ロードしてください。"
+"Invisible, without a head, or still the old look? That is normal the first time, above all for Jason. Load that same save once more, without closing the game in between.": "姿が見えない、頭がない、または前の見た目のままですか？最初は普通のことで、特にJasonでよく起こります。ゲームを閉じずに、同じセーブをもう一度ロードしてください。",
+"Own list": "この車のリストにも",
+"Parts marked “Own list” are in this car’s own list too. Pick them there, without a merge.": "「この車のリストにも」と付いたパーツは、この車自身のリストにもあります。マージせずに、そちらから選んでください。",
+"Two addresses there? Take the IPv4 one: four numbers with dots between them.": "アドレスが2つある場合は、IPv4のほうを使ってください。4つの数字が点で区切られています。"
 }

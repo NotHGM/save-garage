@@ -14295,5 +14295,8 @@
 "On a PC we put the Buzzard’s machine guns on a Kit Car: only their mounts and a black ammo box showed, and nothing fired. One player’s guns only worked after switching characters and back. A roof turret is the safer pick.": "我們在 PC 上把 Buzzard 的機槍裝到 Kit Car 上：只顯示了支架和一個黑色彈藥箱，什麼都打不出來。有一位玩家的武器在切換角色再切回來之後才能用。車頂砲塔是更穩妥的選擇。",
 "Roof turrets work: ours fired on a ’92 Patriot on a PC, and players use one on other cars on a PS5. The guns for the sides didn’t show or fire in our own test.": "車頂砲塔可以用：我們在 PC 上用 ’92 Patriot 開過火，也有玩家在 PS5 上把它裝在別的車上用。兩側的武器在我們的測試中既沒顯示也打不響。",
 "Puts a gun of the game’s armed vehicles on this car. Keep a copy of your save.": "把遊戲裡武裝載具的一種武器裝到這輛車上。請保留一份存檔副本。",
-"Invisible, without a head, or still the old look? That is normal the first time, above all for Jason. Load that same save once more, without closing the game in between.": "角色隱形、沒有頭，或者還是舊外觀？第一次出現這種情況很正常，尤其是 Jason。中途不要關閉遊戲，再載入一次同一個存檔。"
+"Invisible, without a head, or still the old look? That is normal the first time, above all for Jason. Load that same save once more, without closing the game in between.": "角色隱形、沒有頭，或者還是舊外觀？第一次出現這種情況很正常，尤其是 Jason。中途不要關閉遊戲，再載入一次同一個存檔。",
+"Own list": "自帶清單",
+"Parts marked “Own list” are in this car’s own list too. Pick them there, without a merge.": "標有「自帶清單」的部件也在這輛車自己的清單裡。請在那裡選擇，無需合併。",
+"Two addresses there? Take the IPv4 one: four numbers with dots between them.": "那裡有兩個位址？請用 IPv4 位址：四個數字，中間用點隔開。"
 }
