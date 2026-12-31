@@ -23468,7 +23468,22 @@
     return (G._wr = out);
   }
   const wrWords = s => { wrAll(s); return S.garage[s.file]._wrw; };
-  const wrGet = (s, id) => wrAll(s).find(x => x.id === id);
+  // FACTORY CONFIGURATIONS (cfg:<model>:<number>): the ready-made cars of the game's traffic and missions, each with its own
+  // paint, wheels and parts. Not versions the save names, so one is written as the parts it has: on its own model only
+  const WR_SEEN = {'3e3d1f59': {5: 'The Thrax parked at the Dalton Island Club', 6: 'The Thrax parked at the Dalton Island Club'}};
+  const wrCfgId = n => 'c0f1' + Number(n).toString(16).padStart(4, '0');
+  function wrCfg(s, id) {
+    const [, model, n] = id.split(':'), parts = S.models3d?.manifest?.garage?.[model]?.configs?.[n]?.parts;
+    if (!parts?.length) return null;
+    return {id, model, label: gaIndex(S.garage[s.file]).byId.get(model)?.label || model, name: gaFill('Configuration {0}', n), slot: 'livery', words: [], kinds: ['paint'], cfg: n, parts, seen: WR_SEEN[model]?.[n] || ''};
+  }
+  // what sets a configuration apart in words: rear wheels of their own
+  function wrCfgWhat(model, parts) {
+    const o = stCarData(model)?.o || {}, has = k => (o[k] || []).some(w => parts.includes(w));
+    return has('rims_rear') || has('tyres_rear') ? T('Other wheels at the back') : has('wheel_width_rear') ? T('Wider wheels at the back') : '';
+  }
+  const wrCfgNote = (model, n) => { const parts = S.models3d?.manifest?.garage?.[model]?.configs?.[n]?.parts || [], l = [WR_SEEN[model]?.[n] && T(WR_SEEN[model][n]), wrCfgWhat(model, parts)].filter(Boolean); return `${l.length ? `<small class="gsh-wrap">${esc(l.join(' · '))}</small>` : ''}${gaColourRow(parts)}`; };
+  const wrGet = (s, id) => (String(id).startsWith('cfg:') ? wrCfg(s, id) : wrAll(s).find(x => x.id === id));
   const wrName = (s, w) => wrWords(s).get(w)?.name || stName(s.file, w) || gcWrapName(s.file, w) || T('A design with no name');
   // the name of one of an entry's designs: its own in the game, else its place among them
   const wrVarName = (s, x, w) => (x.so ? x.name : WR.d?.names?.[w] || SD.d?.names?.[w] || gaFill('Design {0}', nf.format(x.words.indexOf(w) + 1)));
@@ -23478,6 +23493,8 @@
   const wr3d = (model, w) => { const gv = S.models3d?.manifest?.garage?.[model]; return !!(gv && G3D_MOD_SYNC && w && G3D_MOD_SYNC.hasModel(gv, w)); };
   function wrPic(x, w) {
     if (x.so && !x.so.art) return gcPicOf(x.so);
+    if (x.cfg) { const C = S.models3d?.manifest?.carpics, mine = gaVerPic(x.model, {preset: wrCfgId(x.cfg), model: x.model}), key = `${C?.dir}${x.model}/${x.cfg}`;
+      return mine && ['own', 'web'].includes(mine.how) ? mine : C?.configs[x.model]?.has(x.cfg) ? {src: `${key}-320.webp`, big: `${key}-640.webp`, how: 'render'} : null; }
     const own = w && gaVerPic(x.model, {preset: 'art-' + w, model: x.model});
     if (own && (own.how === 'own' || own.how === 'web')) return own;
     const C = S.models3d?.manifest?.carpics, gv = S.models3d?.manifest?.garage?.[x.model];
@@ -23530,8 +23547,28 @@
     }
     pmDropEmpty(s.file, car); mmKeep(s.file, car); gaTidy(s.file);
   }
+  // a configuration's parts on a car of its model, list by list: its colours (stLightPick), then every list the game's data
+  // names for the model but the engine and wear ones. what 'paint': the colours alone
+  function wrCfgGive(s, car, x, what) {
+    const kinds = new Map(), o = stCarData(x.model)?.o || {}, store = pmStore(s.file, car, true), rec = stRecWords(car), same = car.model === x.model, sets = car.kind === 'car' ? gaDraft(s.file).mods[car.v.key] : car.a.mods;
+    for (const h of x.parts) { const w = parseInt(h, 16) >>> 0, k = stLightKind(w); if (k && !kinds.has(k)) kinds.set(k, w); }
+    for (const [k, w] of kinds) if (what !== 'paint' || /^[pr].[cfs]$/.test(k)) stLightPick(s, car, k, w, true);
+    if (what === 'paint' || !same) return;
+    for (const [slot, ws] of Object.entries(o)) {
+      if (GA_SHEET_SKIP.test(slot) || WR_HASH[slot] || /^plate_front_rear$/.test(slot)) continue;
+      const w = ws.find(h => x.parts.includes(h)) || '', was = rec.filter(h => ws.includes(h));
+      if (sets && slot in sets) delete sets[slot];
+      if (w ? was.length === 1 && was[0] === w : !was.length) { delete store['ch:' + slot]; continue; }
+      if (!w && !stCanOff({slot, extra: true})) continue;
+      store['ch:' + slot] = {clean: true, x: true, from: '', ch: slot, put: w && !was.includes(w) ? [w] : [], drop: was.filter(h => h !== w)};
+    }
+    pmDropEmpty(s.file, car);
+    const W = wrWords(s), art = x.parts.filter(h => W.has(h)), wrap = art.find(h => W.get(h).slot === 'livery') || '';       // its own art, or none
+    wrWear(s, car, x, wrap, art.filter(h => h !== wrap && W.get(h).slot === WR_DESIGN));
+  }
   // everything of a version, or its art or colours alone, on a car
   function wrGive(s, car, x, w, what = 'all') {
+    if (x.cfg) { wrCfgGive(s, car, x, what); mmKeep(s.file, car); gaTidy(s.file); return; }
     if (!x.so || x.so.art) { wrWear(s, car, x, w); return; }
     const at = gcPlaces(s, car);
     if (what !== 'wrap') for (const [k, c] of Object.entries(gcOf(x.so).lay)) if (at.includes(k)) gcPut(s, car, c, k, k);
@@ -23617,17 +23654,17 @@
     if (!d || !x) return;
     const f = d.contains(document.activeElement) ? document.activeElement : null, side = d.querySelector('.wr-side'), top = side?.scrollTop || 0;
     const sel = f?.dataset.act ? `[data-act="${f.dataset.act}"]${['w', 'mode', 'spot', 'car', 'what'].filter(k => f.dataset[k] != null).map(k => `[data-${k}="${CSS.escape(f.dataset[k])}"]`).join('')}` : '';
-    const w = x.words.includes(WR.w) ? WR.w : x.words[0] || '', pic = wrPic(x, w), exp = gaExpOn(s.file), mode = WR.mode, why = mode === 'mine' ? '' : wrNewWhy(s, x), full = x.so && !x.so.art;
-    const key = gaPhotoKey(x.model, full ? x.so.preset : 'art-' + w), title = full || x.words.length < 2 ? wrTitle(x) : wrVarName(s, x, w), cs = full ? gcColours(x.so) : [];
-    const lead = {add: full ? 'A new vehicle with everything this version has. Pick its spot.' : 'A new vehicle of this model with this design on. Pick its spot.', rep: 'The new vehicle goes into the spot of the one you pick, which leaves your garage.', mine: !full ? 'Only the design goes on. The one on the vehicle now comes off.' : 'Choose what goes on, then the vehicle.'}[mode];
+    const w = x.words.includes(WR.w) ? WR.w : x.words[0] || '', pic = wrPic(x, w), exp = gaExpOn(s.file), mode = WR.mode, why = mode === 'mine' ? '' : wrNewWhy(s, x), full = !!x.cfg || (x.so && !x.so.art);
+    const key = gaPhotoKey(x.model, x.cfg ? wrCfgId(x.cfg) : full ? x.so.preset : 'art-' + w), title = full || x.words.length < 2 ? wrTitle(x) : wrVarName(s, x, w), cs = full ? gcColours(x.so || x) : [];
+    const lead = {add: x.cfg ? 'A new vehicle with the paint, wheels and parts of this configuration. Pick its spot.' : full ? 'A new vehicle with everything this version has. Pick its spot.' : 'A new vehicle of this model with this design on. Pick its spot.', rep: 'The new vehicle goes into the spot of the one you pick, which leaves your garage.', mine: x.cfg ? 'On its own model everything goes on. On another, only the colours do.' : !full ? 'Only the design goes on. The one on the vehicle now comes off.' : 'Choose what goes on, then the vehicle.'}[mode];
     const what = full && mode === 'mine' ? `<div class="gc-to" role="group" aria-label="${esc(T('What goes on'))}">${[['all', 'Everything'], ...(x.words.length ? [['wrap', 'Only the wrap']] : []), ...(cs.length ? [['paint', 'Only the colours']] : [])].map(([k, l]) => `<button type="button" class="gc-chip${WR.what === k ? ' is-on' : ''}" data-act="ga-wr-what" data-what="${k}" aria-pressed="${WR.what === k}">${WR.what === k ? ic('check') : ''}${esc(T(l))}</button>`).join('')}</div>` : '';
     d.querySelector('.wr-box').innerHTML = `<header><div><h2 id="wr-title" data-no-i18n>${esc(title)}</h2><p class="note" data-no-i18n>${esc(x.label)}</p></div><button type="button" class="btn small quiet" data-act="ga-wr-close">${ic('x')}${esc(T('Close'))}</button></header>
       <div class="wr-look">${pic ? `<img class="wr-big" src="${esc(pic.big)}" alt="">` : `<span class="wr-big is-none">${ic('car')}</span>`}
-        <p class="note">${esc(T(!pic ? 'No picture of this version yet' : full && pic.how === 'render' && w ? GA_PIC_HOW.render : WR_PIC[pic.how]))}</p>
-        <div class="wr-tags">${x.kinds.map(wrTag).join('')}</div>
+        <p class="note">${esc(T(!pic ? 'No picture of this version yet' : x.cfg ? '3D render' : full && pic.how === 'render' && w ? GA_PIC_HOW.render : WR_PIC[pic.how]))}</p>
+        <div class="wr-tags">${x.cfg ? [x.seen && T(x.seen), wrCfgWhat(x.model, x.parts)].filter(Boolean).map(l => `<span class="wr-kind is-paint">${ic('sparkles')}${esc(l)}</span>`).join('') : x.kinds.map(wrTag).join('')}</div>
         ${x.words.length > 1 ? `<h3>${esc(T('Designs'))}</h3><div class="wr-vars">${x.words.map(v => `<button type="button" class="gc-chip${v === w ? ' is-on' : ''}" data-act="ga-wr-var" data-w="${v}" aria-pressed="${v === w}">${v === w ? ic('check') : ''}<span data-no-i18n>${esc(wrVarName(s, x, v))}</span></button>`).join('')}</div>` : ''}
         ${cs.length ? `<h3>${esc(T('Colours'))}</h3><ul class="wr-cols">${cs.map(c => `<li>${gcSw(c)}<span data-no-i18n>${esc(gcName(c.c))} <small>${esc(c.at.map(gcLayName).join(', '))}</small></span></li>`).join('')}</ul>` : ''}
-        <div class="row">${wr3dBtn(x, w)}${full ? m3dBtn('vehicle', x.model, {title, sub: x.label, compact: false, config: gaVerConfig(x.model, x.so)}) || '' : ''}${gaPhotoBtns(key, pic?.how === 'own' ? pic : {how: pic?.how === 'web' || pic?.how === 'ps5' ? pic.how : 'render'}, `${title} ${x.label}`)}</div></div>
+        <div class="row">${wr3dBtn(x, w)}${full ? m3dBtn('vehicle', x.model, {title, sub: x.label, compact: false, config: x.cfg ? Number(x.cfg) : gaVerConfig(x.model, x.so)}) || '' : ''}${gaPhotoBtns(key, pic?.how === 'own' ? pic : {how: pic?.how === 'web' || pic?.how === 'ps5' ? pic.how : 'render'}, `${title} ${x.label}`)}</div></div>
       <div class="wr-side"><div class="wr-modes" role="tablist" aria-label="${esc(T('What to do with it'))}">${WR_MODES.map(([k, l, i]) => `<button type="button" role="tab" class="wr-mode${mode === k ? ' is-on' : ''}" data-act="ga-wr-mode" data-mode="${k}" aria-selected="${mode === k}">${ic(i)}<span>${esc(T(l))}</span></button>`).join('')}</div>
         ${!exp ? ga3Problem(esc(T('Wraps and liveries are written only with Experimental on.')), esc(T('Turn on Experimental at the top of this tab.')), `<button type="button" class="btn small" data-act="ga-wr-exp">${esc(T('Turn on Experimental'))}</button>`)
           : why ? ga3Problem(esc(why), '', '') : `<p class="note">${esc(T(lead))}</p>${what}${mode === 'add' ? wrAddRows(s, x) : mode === 'rep' ? wrRepRows(s, x) : wrMineRows(s, x, w)}`}</div>
@@ -23662,7 +23699,7 @@
     gaTidy(file);
     const key = Object.keys(g.add).find(k => g.add[k].uid === a.uid);
     if (!key) return null;
-    if (!full) { const car = {id: 'a:' + key, kind: 'add', a, key, model: a.model}; await wrReady(car); wrWear(s, car, x, w); }
+    if (!full) { const car = {id: 'a:' + key, kind: 'add', a, key, model: a.model}; await wrReady(car); if (x.cfg) wrGive(s, car, x, ''); else wrWear(s, car, x, w); }
     return a;
   }
   async function wrAct(a, b) {
@@ -24692,9 +24729,9 @@
         <span class="row">${here ? `<span class="gtr-pill">${ic('check')}${esc(T(v.cat ? 'Shown here' : 'On this car'))}</span>` : see(`cat:art:${v.model}:${x.preset}`)}${add(`cat:art:${v.model}:${x.preset}`, name, a => a.mods?.livery === x.wrap[0], artWhy || !m || m.editionMissing)}${gaPhotoBtns(gaPhotoKey(v.model, x.preset), own, name)}</span></li>`; };
     return `<section class="gsh-vers"><h4>${esc(T('Versions of this model'))} <em class="mx-count" data-no-i18n>${nf.format(all.length + art.length)}</em></h4>
       <p class="note">${esc(T('Every version the game has of this model. Few wraps exist as 3D models, so a photo shows them best.'))} ${esc(T('Paste, drop or pick a picture on a version and Save Garage shows it everywhere.'))}</p>${all.length ? gaStandoutWhat() : ''}${notes.map(x => `<p class="ga-takes gsh-why">${ic('info')}<span>${esc(x)}</span></p>`).join('')}${all.length || art.length ? `<ul class="gsh-grid">${all.map(card).join('')}${art.map(artCard).join('')}</ul>` : ''}
-      ${nums.length ? `<details data-keep="gshConfigs" ${S.keep?.gshConfigs ? 'open' : ''}><summary>${esc(T('Factory configurations'))} <span data-no-i18n>(${nf.format(nums.length)})</span></summary><ul class="gsh-grid is-small">${nums.map(n => { const key = `${C.dir}${v.model}/${n}`, title = gaFill('Configuration {0}', n);
+      ${nums.length ? `<details data-keep="gshConfigs" ${S.keep?.gshConfigs === false ? '' : 'open'}><summary>${esc(T('Factory configurations'))} <span data-no-i18n>(${nf.format(nums.length)})</span></summary><p class="note">${esc(T('Cars as the game makes them for its streets and missions, each with its own paint, wheels and parts.'))}</p><ul class="gsh-grid is-small">${nums.map(n => { const key = `${C.dir}${v.model}/${n}`, title = gaFill('Configuration {0}', n);
         const on = v.cat && !v.variant && String(v.cfg) === n;
-        return `<li class="gsh-ver${on ? ' is-on' : ''}">${gaBigPic({big: `${key}-640.webp`}, title, v.label)}<b data-no-i18n>${esc(title)}</b><span class="row">${on ? `<span class="gtr-pill">${ic('check')}${esc(T('Shown here'))}</span>` : see(`cat:add:${v.model}`, n)}${d3(v.label, Number(n))}</span></li>`; }).join('')}</ul></details>` : ''}</section>`;
+        return `<li class="gsh-ver${on ? ' is-on' : ''}">${gaBigPic(wrPic({model: v.model, cfg: n}) || {big: `${key}-640.webp`}, title, v.label)}<b data-no-i18n>${esc(title)}</b>${wrCfgNote(v.model, n)}<span class="row"><button type="button" class="btn small primary" data-act="ga-wr-open" data-id="cfg:${v.model}:${n}" aria-haspopup="dialog" aria-label="${esc(`${T('Add or use it')}: ${title}`)}">${ic('plus')}${esc(T('Add or use it'))}</button>${on ? `<span class="gtr-pill">${ic('check')}${esc(T('Shown here'))}</span>` : see(`cat:add:${v.model}`, n)}${d3(v.label, Number(n))}</span></li>`; }).join('')}</ul></details>` : ''}</section>`;
   }
   function gaSheetText(s, v) {
     const m = gaIndex(S.garage[s.file]).byId.get(v.model);
@@ -24998,7 +25035,7 @@
   function gcOf(so) {
     if (so._gc) return so._gc;
     const lay = {};
-    for (const h of gcHexes(so.mmParts)) {
+    for (const h of so.parts || gcHexes(so.mmParts)) {
       const w = parseInt(h, 16) >>> 0, k = stLightKind(w);
       if (!k || !/^[pr].[cfs]$/.test(k) || lay[k.slice(0, 2)]?.[k[2]]) continue;
       const o = stLightOpts(k).find(x => (x[0] >>> 0) === w);
