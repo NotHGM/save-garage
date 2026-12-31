@@ -5687,7 +5687,6 @@
 "Share your cars": "分享你的车辆",
 "Shared car": "分享的车辆",
 "Shared cars in your changes": "你的修改中的分享车辆",
-"Story car": "剧情车辆",
 "That car has no parts record yet, so it can’t be shared.": "这辆车还没有零件记录，所以无法分享。",
 "That car isn’t in this save any more. Load the save again.": "这辆车已不在此存档中。请重新载入存档。",
 "That file is too big for a vehicle file (more than {0} cars, or over {1} MB).": "这个文件作为车辆文件太大了（超过 {0} 辆车，或超过 {1} MB）。",
@@ -5710,7 +5709,6 @@
 "This car’s model isn’t one Save Garage knows.": "Save Garage 不认识这辆车的车型。",
 "This code adds up, but what is in it isn’t a valid car, so it wasn’t read.": "这个代码对得上，但其中内容不是有效的车辆，所以没有读取。",
 "This code was written against a car build this version of Save Garage has differently. Ask for the vehicle file instead.": "这个代码基于的车辆构建在这个版本的 Save Garage 中有所不同。请改为索要车辆文件。",
-"This is a story car in a safehouse’s parking, so it isn’t shared.": "这是安全屋停车场里的剧情车辆，所以不会分享。",
 "This is an edition car. Add edition cars under Edition & Special.": "这是版本车辆。版本车辆请在“版本与特殊”中添加。",
 "This save has no vehicles yet.": "此存档还没有车辆。",
 "Vehicle code": "车辆代码",
@@ -14853,5 +14851,8 @@
 "Fork finish": "前叉饰面",
 "Exhaust finish": "排气管饰面",
 "Nerf bars": "侧护杠",
-"Sunstrip": "遮阳条"
+"Sunstrip": "遮阳条",
+"This car is in a safehouse’s parking, where the game keeps its story cars, so it isn’t shared.": "这辆车在安全屋的停车场里，游戏把剧情车辆放在那里，所以不会分享。",
+"If it is your own car, park it in one of your garages in the game, save in the game, then share it.": "如果是你自己的车，请在游戏里把它停进你的车库，在游戏里存档，然后再分享。",
+"In a safehouse’s parking": "在安全屋停车场"
 }

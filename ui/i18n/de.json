@@ -5684,7 +5684,6 @@
 "Share your cars": "Deine Fahrzeuge teilen",
 "Shared car": "Geteiltes Fahrzeug",
 "Shared cars in your changes": "Geteilte Fahrzeuge in deinen Änderungen",
-"Story car": "Story-Fahrzeug",
 "That car has no parts record yet, so it can’t be shared.": "Dieses Fahrzeug hat noch keinen Teile-Datensatz und kann deshalb nicht geteilt werden.",
 "That car isn’t in this save any more. Load the save again.": "Dieses Fahrzeug ist nicht mehr in diesem Spielstand. Lade den Spielstand erneut.",
 "That file is too big for a vehicle file (more than {0} cars, or over {1} MB).": "Diese Datei ist zu groß für eine Fahrzeugdatei (mehr als {0} Fahrzeuge oder über {1} MB).",
@@ -5707,7 +5706,6 @@
 "This car’s model isn’t one Save Garage knows.": "Das Modell dieses Fahrzeugs kennt Save Garage nicht.",
 "This code adds up, but what is in it isn’t a valid car, so it wasn’t read.": "Dieser Code geht auf, aber sein Inhalt ist kein gültiges Fahrzeug, deshalb wurde er nicht gelesen.",
 "This code was written against a car build this version of Save Garage has differently. Ask for the vehicle file instead.": "Dieser Code wurde gegen einen Fahrzeugaufbau geschrieben, den diese Version von Save Garage anders kennt. Bitte stattdessen um die Fahrzeugdatei.",
-"This is a story car in a safehouse’s parking, so it isn’t shared.": "Das ist ein Story-Fahrzeug auf dem Parkplatz eines Unterschlupfs und wird deshalb nicht geteilt.",
 "This is an edition car. Add edition cars under Edition & Special.": "Das ist ein Editionsfahrzeug. Füge Editionsfahrzeuge unter „Edition und Spezial“ hinzu.",
 "This save has no vehicles yet.": "Dieser Spielstand hat noch keine Fahrzeuge.",
 "Vehicle code": "Fahrzeug-Code",
@@ -14850,5 +14848,8 @@
 "Fork finish": "Gabeloberfläche",
 "Exhaust finish": "Auspuffoberfläche",
 "Nerf bars": "Nerf Bars",
-"Sunstrip": "Blendstreifen"
+"Sunstrip": "Blendstreifen",
+"This car is in a safehouse’s parking, where the game keeps its story cars, so it isn’t shared.": "Dieses Auto steht auf dem Parkplatz eines Unterschlupfs, wo das Spiel seine Story-Fahrzeuge abstellt, und wird deshalb nicht geteilt.",
+"If it is your own car, park it in one of your garages in the game, save in the game, then share it.": "Wenn es dein eigenes Auto ist, parke es im Spiel in einer deiner Garagen, speichere im Spiel und teile es dann.",
+"In a safehouse’s parking": "Auf dem Parkplatz eines Unterschlupfs"
 }

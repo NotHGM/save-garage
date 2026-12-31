@@ -5684,7 +5684,6 @@
 "Share your cars": "Compartilhar seus carros",
 "Shared car": "Carro compartilhado",
 "Shared cars in your changes": "Carros compartilhados nas suas alterações",
-"Story car": "Carro da história",
 "That car has no parts record yet, so it can’t be shared.": "Esse carro ainda não tem registro de peças, então não pode ser compartilhado.",
 "That car isn’t in this save any more. Load the save again.": "Esse carro não está mais neste save. Carregue o save de novo.",
 "That file is too big for a vehicle file (more than {0} cars, or over {1} MB).": "Esse arquivo é grande demais para um arquivo de veículo (mais de {0} carros ou mais de {1} MB).",
@@ -5707,7 +5706,6 @@
 "This car’s model isn’t one Save Garage knows.": "O Save Garage não conhece o modelo deste carro.",
 "This code adds up, but what is in it isn’t a valid car, so it wasn’t read.": "Este código confere, mas o que há nele não é um carro válido, então não foi lido.",
 "This code was written against a car build this version of Save Garage has differently. Ask for the vehicle file instead.": "Este código foi escrito a partir de uma montagem do carro que esta versão do Save Garage tem diferente. Peça o arquivo de veículo em vez disso.",
-"This is a story car in a safehouse’s parking, so it isn’t shared.": "É um carro da história no estacionamento de um esconderijo, então não é compartilhado.",
 "This is an edition car. Add edition cars under Edition & Special.": "É um carro de edição. Adicione carros de edição em Edição e especiais.",
 "This save has no vehicles yet.": "Este save ainda não tem veículos.",
 "Vehicle code": "Código de veículo",
@@ -14850,5 +14848,8 @@
 "Fork finish": "Acabamento do garfo",
 "Exhaust finish": "Acabamento do escapamento",
 "Nerf bars": "Barras laterais",
-"Sunstrip": "Faixa de para-brisa"
+"Sunstrip": "Faixa de para-brisa",
+"This car is in a safehouse’s parking, where the game keeps its story cars, so it isn’t shared.": "Este carro está no estacionamento de um esconderijo, onde o jogo guarda os carros da história, então não é compartilhado.",
+"If it is your own car, park it in one of your garages in the game, save in the game, then share it.": "Se for o seu próprio carro, estacione-o em uma das suas garagens no jogo, salve no jogo e depois compartilhe.",
+"In a safehouse’s parking": "No estacionamento de um esconderijo"
 }

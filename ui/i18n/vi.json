@@ -5710,7 +5710,6 @@
 "Share your cars": "Chia sẻ xe của bạn",
 "Shared car": "Xe được chia sẻ",
 "Shared cars in your changes": "Ô tô được chia sẻ trong những thay đổi của bạn",
-"Story car": "Xe cốt truyện",
 "That car has no parts record yet, so it can’t be shared.": "Chiếc xe đó chưa có hồ sơ linh kiện nên không thể chia sẻ được.",
 "That car isn’t in this save any more. Load the save again.": "Chiếc xe đó không còn trong tệp lưu này nữa. Tải lại tệp lưu.",
 "That file is too big for a vehicle file (more than {0} cars, or over {1} MB).": "Tệp đó quá lớn đối với tệp phương tiện (nhiều hơn ô tô {0} hoặc trên {1} MB).",
@@ -5733,7 +5732,6 @@
 "This car’s model isn’t one Save Garage knows.": "Mẫu xe này không phải là mẫu mà Save Garage biết.",
 "This code adds up, but what is in it isn’t a valid car, so it wasn’t read.": "Mã này cộng lại, nhưng những gì trong đó không phải là một chiếc ô tô hợp lệ nên nó không được đọc.",
 "This code was written against a car build this version of Save Garage has differently. Ask for the vehicle file instead.": "Mã này được viết dựa trên một chiếc ô tô được chế tạo ở phiên bản Save Garage này có cách khác. Thay vào đó hãy yêu cầu hồ sơ xe.",
-"This is a story car in a safehouse’s parking, so it isn’t shared.": "Đây là xe tầng trong bãi đậu xe của nhà an toàn nên không dùng chung.",
 "This is an edition car. Add edition cars under Edition & Special.": "Đây là một chiếc xe phiên bản. Thêm xe phiên bản trong Phiên bản & Đặc biệt.",
 "This save has no vehicles yet.": "Tệp lưu này chưa có xe.",
 "Vehicle code": "Mã xe",
@@ -14850,5 +14848,8 @@
 "Fork finish": "Lớp hoàn thiện phuộc",
 "Exhaust finish": "Lớp hoàn thiện ống xả",
 "Nerf bars": "Thanh cản bên",
-"Sunstrip": "Dải chắn nắng"
+"Sunstrip": "Dải chắn nắng",
+"This car is in a safehouse’s parking, where the game keeps its story cars, so it isn’t shared.": "Xe này nằm trong bãi đậu xe của nhà an toàn, nơi trò chơi giữ xe cốt truyện, nên không chia sẻ được.",
+"If it is your own car, park it in one of your garages in the game, save in the game, then share it.": "Nếu đó là xe của bạn, hãy đỗ nó vào một gara của bạn trong trò chơi, lưu trong trò chơi rồi chia sẻ.",
+"In a safehouse’s parking": "Trong bãi đậu xe của nhà an toàn"
 }

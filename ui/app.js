@@ -18862,7 +18862,8 @@
     share_no_record: 'This car has no parts record yet. Park it in the game once, then share it.',
     share_unsupported: 'This car holds something a vehicle code can’t carry.',
     vehicle_active: 'A character is driving this car in the game. Switch cars in the game first.',
-    read_only: 'This is a story car in a safehouse’s parking, so it isn’t shared.',
+    // 1.71.0 (jokubes33 and c4ptin_r3x on Discord: their own APC, parked at a penthouse, was called a story car)
+    read_only: 'This car is in a safehouse’s parking, where the game keeps its story cars, so it isn’t shared. If it is your own car, park it in one of your garages in the game, save in the game, then share it.',
     experimental_only: 'Importing a shared car is experimental. Turn on Experimental above.',
     no_free_spot: 'No free spot left. Pick a car to replace instead.',
     spot_taken: 'That spot is taken. Pick another spot or a car to replace.',
@@ -18878,7 +18879,7 @@
     plate_right_short: 'The right half of a plate needs 3 characters.',
     bad_plate: 'That isn’t a plate the game shows.'};
   const vshSays = code => vshErr[code] || ERR['save_' + code] || ERR[code] || 'Couldn’t read that car.';
-  const VSH_WHY_SHORT = {share_not_parked: 'Not parked in a garage', read_only: 'Story car', vehicle_active: 'Being driven',
+  const VSH_WHY_SHORT = {share_not_parked: 'Not parked in a garage', read_only: 'In a safehouse’s parking', vehicle_active: 'Being driven',
     share_no_record: 'No parts record yet', model_held_back: 'Held back', share_edition_car: 'Edition car', share_edition_spot: 'Edition car'};
   function vshReset(file) { Object.assign(VSH, {file, text: '', err: null, detail: '', cars: null, pick: 0, target: '', chosen: false, plate: '', name: null, trial: null, checking: false, added: {}}); }
   const vshDraft = file => { const g = gaDraft(file); g.shared ||= {}; return g.shared; };

@@ -5684,7 +5684,6 @@
 "Share your cars": "Поделиться своими машинами",
 "Shared car": "Присланная машина",
 "Shared cars in your changes": "Присланные машины в твоих изменениях",
-"Story car": "Сюжетная машина",
 "That car has no parts record yet, so it can’t be shared.": "У этой машины ещё нет записи деталей, поэтому ею нельзя поделиться.",
 "That car isn’t in this save any more. Load the save again.": "Этой машины больше нет в этом сохранении. Загрузи сохранение снова.",
 "That file is too big for a vehicle file (more than {0} cars, or over {1} MB).": "Этот файл слишком большой для файла машины (больше {0} машин или больше {1} МБ).",
@@ -5707,7 +5706,6 @@
 "This car’s model isn’t one Save Garage knows.": "Save Garage не знает модель этой машины.",
 "This code adds up, but what is in it isn’t a valid car, so it wasn’t read.": "Код сходится, но в нём нет правильной машины, поэтому он не прочитан.",
 "This code was written against a car build this version of Save Garage has differently. Ask for the vehicle file instead.": "Этот код записан по сборке машины, которая в этой версии Save Garage устроена иначе. Попроси лучше файл машины.",
-"This is a story car in a safehouse’s parking, so it isn’t shared.": "Это сюжетная машина на парковке убежища, поэтому ею нельзя поделиться.",
 "This is an edition car. Add edition cars under Edition & Special.": "Это машина из издания. Машины из изданий добавляются в разделе «Издания и особый транспорт».",
 "This save has no vehicles yet.": "В этом сохранении пока нет машин.",
 "Vehicle code": "Код машины",
@@ -14850,5 +14848,8 @@
 "Fork finish": "Отделка вилки",
 "Exhaust finish": "Отделка выхлопа",
 "Nerf bars": "Боковые дуги",
-"Sunstrip": "Солнцезащитная полоса"
+"Sunstrip": "Солнцезащитная полоса",
+"This car is in a safehouse’s parking, where the game keeps its story cars, so it isn’t shared.": "Эта машина стоит на парковке убежища, где игра держит сюжетные машины, поэтому ею нельзя поделиться.",
+"If it is your own car, park it in one of your garages in the game, save in the game, then share it.": "Если это твоя машина, поставь её в игре в один из своих гаражей, сохранись в игре и потом поделись ею.",
+"In a safehouse’s parking": "На парковке убежища"
 }

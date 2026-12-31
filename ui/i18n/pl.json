@@ -5684,7 +5684,6 @@
 "Share your cars": "Udostępnij swoje samochody",
 "Shared car": "Udostępniony samochód",
 "Shared cars in your changes": "Udostępnione samochody w twoich zmianach",
-"Story car": "Samochód fabularny",
 "That car has no parts record yet, so it can’t be shared.": "Ten samochód nie ma jeszcze rekordu części, więc nie można go udostępnić.",
 "That car isn’t in this save any more. Load the save again.": "Tego samochodu nie ma już w tym zapisie. Wczytaj zapis ponownie.",
 "That file is too big for a vehicle file (more than {0} cars, or over {1} MB).": "Ten plik jest za duży jak na plik pojazdu (ponad {0} samochodów albo ponad {1} MB).",
@@ -5707,7 +5706,6 @@
 "This car’s model isn’t one Save Garage knows.": "Save Garage nie zna modelu tego samochodu.",
 "This code adds up, but what is in it isn’t a valid car, so it wasn’t read.": "Ten kod się zgadza, ale jego zawartość nie jest prawidłowym samochodem, więc go nie odczytano.",
 "This code was written against a car build this version of Save Garage has differently. Ask for the vehicle file instead.": "Ten kod zapisano na podstawie wersji auta, którą ta wersja Save Garage ma inaczej. Poproś zamiast tego o plik pojazdu.",
-"This is a story car in a safehouse’s parking, so it isn’t shared.": "To samochód fabularny na parkingu kryjówki, więc nie jest udostępniany.",
 "This is an edition car. Add edition cars under Edition & Special.": "To samochód z edycji. Samochody z edycji dodasz w zakładce Edycje i specjalne.",
 "This save has no vehicles yet.": "Ten zapis nie ma jeszcze pojazdów.",
 "Vehicle code": "Kod pojazdu",
@@ -14850,5 +14848,8 @@
 "Fork finish": "Wykończenie widelca",
 "Exhaust finish": "Wykończenie wydechu",
 "Nerf bars": "Orurowanie boczne",
-"Sunstrip": "Pasek przeciwsłoneczny"
+"Sunstrip": "Pasek przeciwsłoneczny",
+"This car is in a safehouse’s parking, where the game keeps its story cars, so it isn’t shared.": "Ten samochód stoi na parkingu kryjówki, gdzie gra trzyma samochody fabularne, więc nie jest udostępniany.",
+"If it is your own car, park it in one of your garages in the game, save in the game, then share it.": "Jeśli to twój własny samochód, zaparkuj go w grze w jednym ze swoich garaży, zapisz w grze i wtedy go udostępnij.",
+"In a safehouse’s parking": "Na parkingu kryjówki"
 }

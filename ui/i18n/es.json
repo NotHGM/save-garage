@@ -5684,7 +5684,6 @@
 "Share your cars": "Compartir tus coches",
 "Shared car": "Coche compartido",
 "Shared cars in your changes": "Coches compartidos en tus cambios",
-"Story car": "Coche de la historia",
 "That car has no parts record yet, so it can’t be shared.": "Ese coche aún no tiene registro de piezas, así que no se puede compartir.",
 "That car isn’t in this save any more. Load the save again.": "Ese coche ya no está en esta partida. Vuelve a cargar la partida.",
 "That file is too big for a vehicle file (more than {0} cars, or over {1} MB).": "Ese archivo es demasiado grande para un archivo de vehículo (más de {0} coches o más de {1} MB).",
@@ -5707,7 +5706,6 @@
 "This car’s model isn’t one Save Garage knows.": "Save Garage no conoce el modelo de este coche.",
 "This code adds up, but what is in it isn’t a valid car, so it wasn’t read.": "Este código cuadra, pero lo que contiene no es un coche válido, así que no se leyó.",
 "This code was written against a car build this version of Save Garage has differently. Ask for the vehicle file instead.": "Este código se escribió a partir de una versión del coche que esta versión de Save Garage tiene distinta. Pide mejor el archivo de vehículo.",
-"This is a story car in a safehouse’s parking, so it isn’t shared.": "Es un coche de la historia en el aparcamiento de un piso franco, así que no se comparte.",
 "This is an edition car. Add edition cars under Edition & Special.": "Es un coche de edición. Añade los coches de edición en Edición y especiales.",
 "This save has no vehicles yet.": "Esta partida aún no tiene vehículos.",
 "Vehicle code": "Código de vehículo",
@@ -14850,5 +14848,8 @@
 "Fork finish": "Acabado de la horquilla",
 "Exhaust finish": "Acabado del escape",
 "Nerf bars": "Barras laterales",
-"Sunstrip": "Parasol de parabrisas"
+"Sunstrip": "Parasol de parabrisas",
+"This car is in a safehouse’s parking, where the game keeps its story cars, so it isn’t shared.": "Este coche está en el aparcamiento de un piso franco, donde el juego guarda los coches de la historia, así que no se comparte.",
+"If it is your own car, park it in one of your garages in the game, save in the game, then share it.": "Si es tu propio coche, apárcalo en uno de tus garajes dentro del juego, guarda en el juego y luego compártelo.",
+"In a safehouse’s parking": "En el aparcamiento de un piso franco"
 }

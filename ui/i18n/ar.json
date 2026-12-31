@@ -5684,7 +5684,6 @@
 "Share your cars": "شارك سياراتك",
 "Shared car": "سيارة مُشارَكة",
 "Shared cars in your changes": "السيارات المُشارَكة في تغييراتك",
-"Story car": "سيارة القصة",
 "That car has no parts record yet, so it can’t be shared.": "لا يوجد لتلك السيارة سجل قطع بعد، لذا لا يمكن مشاركتها.",
 "That car isn’t in this save any more. Load the save again.": "لم تعد تلك السيارة في ملف الحفظ هذا. حمّل ملف الحفظ مرة أخرى.",
 "That file is too big for a vehicle file (more than {0} cars, or over {1} MB).": "هذا الملف أكبر من أن يكون ملف مركبة (أكثر من {0} سيارة أو أكبر من {1} ميغابايت).",
@@ -5707,7 +5706,6 @@
 "This car’s model isn’t one Save Garage knows.": "لا يعرف Save Garage طراز هذه السيارة.",
 "This code adds up, but what is in it isn’t a valid car, so it wasn’t read.": "هذا الرمز مطابق، لكن ما فيه ليس سيارة صالحة، لذا لم تتم قراءته.",
 "This code was written against a car build this version of Save Garage has differently. Ask for the vehicle file instead.": "كُتب هذا الرمز اعتمادًا على بنية سيارة يملكها هذا الإصدار من Save Garage بشكل مختلف. اطلب ملف المركبة بدلًا منه.",
-"This is a story car in a safehouse’s parking, so it isn’t shared.": "هذه سيارة قصة في موقف أحد المخابئ، لذا لا تُشارَك.",
 "This is an edition car. Add edition cars under Edition & Special.": "هذه سيارة إصدار. أضف سيارات الإصدارات من «الإصدارات والمركبات الخاصة».",
 "This save has no vehicles yet.": "لا توجد مركبات في ملف الحفظ هذا بعد.",
 "Vehicle code": "رمز المركبة",
@@ -14850,5 +14848,8 @@
 "Fork finish": "لمسة الشوكة النهائية",
 "Exhaust finish": "لمسة العادم النهائية",
 "Nerf bars": "قضبان جانبية",
-"Sunstrip": "شريط شمسي"
+"Sunstrip": "شريط شمسي",
+"This car is in a safehouse’s parking, where the game keeps its story cars, so it isn’t shared.": "هذه السيارة في موقف أحد المخابئ، حيث تحتفظ اللعبة بسيارات القصة، لذا لا تُشارَك.",
+"If it is your own car, park it in one of your garages in the game, save in the game, then share it.": "إن كانت سيارتك الخاصة، فاركنها داخل اللعبة في أحد مرائبك، ثم احفظ في اللعبة، ثم شاركها.",
+"In a safehouse’s parking": "في موقف مخبأ"
 }

@@ -5684,7 +5684,6 @@
 "Share your cars": "Arabalarınızı paylaşın",
 "Shared car": "Paylaşılan araba",
 "Shared cars in your changes": "Değişikliklerinizdeki paylaşılan arabalar",
-"Story car": "Hikâye arabası",
 "That car has no parts record yet, so it can’t be shared.": "O arabanın henüz parça kaydı yok, bu yüzden paylaşılamaz.",
 "That car isn’t in this save any more. Load the save again.": "O araba artık bu kayıtta değil. Kaydı yeniden yükleyin.",
 "That file is too big for a vehicle file (more than {0} cars, or over {1} MB).": "Bu dosya bir araç dosyası için çok büyük ({0} arabadan fazla veya {1} MB üzerinde).",
@@ -5707,7 +5706,6 @@
 "This car’s model isn’t one Save Garage knows.": "Bu arabanın modeli Save Garage’ın tanıdığı biri değil.",
 "This code adds up, but what is in it isn’t a valid car, so it wasn’t read.": "Bu kod tutuyor, ancak içindeki geçerli bir araba değil, bu yüzden okunmadı.",
 "This code was written against a car build this version of Save Garage has differently. Ask for the vehicle file instead.": "Bu kod, Save Garage’ın bu sürümünde farklı olan bir araba yapısına karşı yazılmış. Bunun yerine araç dosyasını isteyin.",
-"This is a story car in a safehouse’s parking, so it isn’t shared.": "Bu, bir sığınağın park alanındaki bir hikâye arabası, bu yüzden paylaşılmaz.",
 "This is an edition car. Add edition cars under Edition & Special.": "Bu bir sürüm arabası. Sürüm arabalarını Sürüm ve Özel altında ekleyin.",
 "This save has no vehicles yet.": "Bu kayıtta henüz araç yok.",
 "Vehicle code": "Araç kodu",
@@ -14850,5 +14848,8 @@
 "Fork finish": "Çatal kaplaması",
 "Exhaust finish": "Egzoz kaplaması",
 "Nerf bars": "Yan barlar",
-"Sunstrip": "Güneş bandı"
+"Sunstrip": "Güneş bandı",
+"This car is in a safehouse’s parking, where the game keeps its story cars, so it isn’t shared.": "Bu araba, oyunun hikâye arabalarını tuttuğu bir sığınağın park alanında, bu yüzden paylaşılmaz.",
+"If it is your own car, park it in one of your garages in the game, save in the game, then share it.": "Kendi arabansa oyunda garajlarından birine park et, oyunda kaydet, sonra paylaş.",
+"In a safehouse’s parking": "Sığınağın park alanında"
 }

@@ -5684,7 +5684,6 @@
 "Share your cars": "Partager tes voitures",
 "Shared car": "Voiture partagée",
 "Shared cars in your changes": "Voitures partagées dans tes modifications",
-"Story car": "Voiture de l’histoire",
 "That car has no parts record yet, so it can’t be shared.": "Cette voiture n’a pas encore de fiche de pièces, elle ne peut donc pas être partagée.",
 "That car isn’t in this save any more. Load the save again.": "Cette voiture n’est plus dans cette sauvegarde. Recharge la sauvegarde.",
 "That file is too big for a vehicle file (more than {0} cars, or over {1} MB).": "Ce fichier est trop gros pour un fichier de véhicule (plus de {0} voitures, ou plus de {1} Mo).",
@@ -5707,7 +5706,6 @@
 "This car’s model isn’t one Save Garage knows.": "Save Garage ne connaît pas le modèle de cette voiture.",
 "This code adds up, but what is in it isn’t a valid car, so it wasn’t read.": "Ce code tombe juste, mais son contenu n’est pas une voiture valide, il n’a donc pas été lu.",
 "This code was written against a car build this version of Save Garage has differently. Ask for the vehicle file instead.": "Ce code a été écrit d’après une base de voiture que cette version de Save Garage connaît autrement. Demande plutôt le fichier de véhicule.",
-"This is a story car in a safehouse’s parking, so it isn’t shared.": "C’est une voiture de l’histoire sur le parking d’une planque, elle n’est donc pas partagée.",
 "This is an edition car. Add edition cars under Edition & Special.": "C’est une voiture d’édition. Ajoute les voitures d’édition dans Édition et spéciaux.",
 "This save has no vehicles yet.": "Cette sauvegarde n’a encore aucun véhicule.",
 "Vehicle code": "Code de véhicule",
@@ -14850,5 +14848,8 @@
 "Fork finish": "Finition de la fourche",
 "Exhaust finish": "Finition de l’échappement",
 "Nerf bars": "Barres latérales",
-"Sunstrip": "Bandeau pare-soleil"
+"Sunstrip": "Bandeau pare-soleil",
+"This car is in a safehouse’s parking, where the game keeps its story cars, so it isn’t shared.": "Cette voiture est sur le parking d’une planque, là où le jeu garde les voitures de l’histoire, elle n’est donc pas partagée.",
+"If it is your own car, park it in one of your garages in the game, save in the game, then share it.": "Si c’est ta propre voiture, gare-la dans un de tes garages dans le jeu, sauvegarde dans le jeu, puis partage-la.",
+"In a safehouse’s parking": "Sur le parking d’une planque"
 }

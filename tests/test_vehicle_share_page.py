@@ -14,6 +14,8 @@ import subprocess
 import unittest
 import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
+from i18nlook import look  # noqa: E402
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 UI = ROOT / 'ui' / 'app.js'
 LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'zh-TW', 'tr')
@@ -180,7 +182,7 @@ class Languages(unittest.TestCase):
         for lang in LANGS:
             d = json.loads((ROOT / 'ui' / 'i18n' / ('%s.json' % lang)).read_text(encoding='utf-8'))
             for t in texts:
-                self.assertTrue(t in d or template(t) in d, (lang, t))
+                self.assertTrue(t in d or template(t) in d or look(d, t), (lang, t))   # look: sentence by sentence, as the page does
 
 
 class LeadSteps(unittest.TestCase):

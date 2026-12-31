@@ -5684,7 +5684,6 @@
 "Share your cars": "Autóid megosztása",
 "Shared car": "Megosztott autó",
 "Shared cars in your changes": "Megosztott autók a módosításaid között",
-"Story car": "Történetbeli autó",
 "That car has no parts record yet, so it can’t be shared.": "Ennek az autónak még nincs alkatrészrekordja, ezért nem osztható meg.",
 "That car isn’t in this save any more. Load the save again.": "Ez az autó már nincs ebben a mentésben. Töltsd be újra a mentést.",
 "That file is too big for a vehicle file (more than {0} cars, or over {1} MB).": "Ez a fájl túl nagy járműfájlnak (több mint {0} autót tartalmaz, vagy meghaladja a(z) {1} MB-ot).",
@@ -5707,7 +5706,6 @@
 "This car’s model isn’t one Save Garage knows.": "Az autó modellje nem tartozik azok közé, amelyeket a Save Garage ismer.",
 "This code adds up, but what is in it isn’t a valid car, so it wasn’t read.": "Ez a kód ellenőrző összege megfelelő, de a benne lévő tartalom nem érvényes autó, ezért nem lett beolvasva.",
 "This code was written against a car build this version of Save Garage has differently. Ask for the vehicle file instead.": "Ez a kód olyan autó-összeállításhoz készült, amely a Save Garage ezen verziójában eltér. Kérd el inkább a járműfájlt.",
-"This is a story car in a safehouse’s parking, so it isn’t shared.": "Ez egy történethez kötött autó egy rejtekhely parkolójában, ezért nem osztható meg.",
 "This is an edition car. Add edition cars under Edition & Special.": "Ez egy kiadásváltozathoz tartozó autó. A kiadásautókat a Kiadás és különleges járművek résznél adhatod hozzá.",
 "This save has no vehicles yet.": "Ebben a mentésben még nincsenek járművek.",
 "Vehicle code": "Járműkód",
@@ -14850,5 +14848,8 @@
 "Fork finish": "Villa felülete",
 "Exhaust finish": "Kipufogó felülete",
 "Nerf bars": "Oldalsó csövek",
-"Sunstrip": "Napellenző csík"
+"Sunstrip": "Napellenző csík",
+"This car is in a safehouse’s parking, where the game keeps its story cars, so it isn’t shared.": "Ez az autó egy rejtekhely parkolójában áll, ahol a játék a történetbeli autókat tartja, ezért nem osztható meg.",
+"If it is your own car, park it in one of your garages in the game, save in the game, then share it.": "Ha a saját autód, parkold le a játékban az egyik garázsodban, ments a játékban, majd oszd meg.",
+"In a safehouse’s parking": "Rejtekhely parkolójában"
 }

@@ -5684,7 +5684,6 @@
 "Share your cars": "自分の車を共有",
 "Shared car": "共有された車",
 "Shared cars in your changes": "変更に入っている共有の車",
-"Story car": "ストーリーの車",
 "That car has no parts record yet, so it can’t be shared.": "その車にはまだパーツ記録がないため、共有できません。",
 "That car isn’t in this save any more. Load the save again.": "その車はもうこのセーブデータにありません。セーブデータを読み込み直してください。",
 "That file is too big for a vehicle file (more than {0} cars, or over {1} MB).": "このファイルは車両ファイルとしては大きすぎます（{0}台を超えるか、{1} MB を超えています）。",
@@ -5707,7 +5706,6 @@
 "This car’s model isn’t one Save Garage knows.": "この車のモデルは Save Garage が知らないものです。",
 "This code adds up, but what is in it isn’t a valid car, so it wasn’t read.": "このコードは合っていますが、中身が有効な車ではないため、読み込みませんでした。",
 "This code was written against a car build this version of Save Garage has differently. Ask for the vehicle file instead.": "このコードは、この Save Garage のバージョンでは内容が異なる車の構成をもとに書かれています。代わりに車両ファイルを頼んでください。",
-"This is a story car in a safehouse’s parking, so it isn’t shared.": "これはセーフハウスの駐車場にあるストーリーの車なので、共有しません。",
 "This is an edition car. Add edition cars under Edition & Special.": "これはエディションの車です。エディションの車は「エディション・特殊」で追加してください。",
 "This save has no vehicles yet.": "このセーブデータにはまだ車両がありません。",
 "Vehicle code": "車両コード",
@@ -14850,5 +14848,8 @@
 "Fork finish": "フォークの仕上げ",
 "Exhaust finish": "マフラーの仕上げ",
 "Nerf bars": "ナーフバー",
-"Sunstrip": "サンストリップ"
+"Sunstrip": "サンストリップ",
+"This car is in a safehouse’s parking, where the game keeps its story cars, so it isn’t shared.": "この車はセーフハウスの駐車場にあります。ゲームがストーリーの車を置く場所なので、共有しません。",
+"If it is your own car, park it in one of your garages in the game, save in the game, then share it.": "自分の車なら、ゲーム内で自分のガレージに停め、ゲームでセーブしてから共有してください。",
+"In a safehouse’s parking": "セーフハウスの駐車場"
 }

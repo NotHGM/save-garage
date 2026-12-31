@@ -5684,7 +5684,6 @@
 "Share your cars": "Je auto’s delen",
 "Shared car": "Gedeelde auto",
 "Shared cars in your changes": "Gedeelde auto’s in je wijzigingen",
-"Story car": "Verhaalauto",
 "That car has no parts record yet, so it can’t be shared.": "Die auto heeft nog geen onderdelenrecord, dus hij kan niet gedeeld worden.",
 "That car isn’t in this save any more. Load the save again.": "Die auto staat niet meer in deze savegame. Laad de savegame opnieuw.",
 "That file is too big for a vehicle file (more than {0} cars, or over {1} MB).": "Dat bestand is te groot voor een voertuigbestand (meer dan {0} auto’s of meer dan {1} MB).",
@@ -5707,7 +5706,6 @@
 "This car’s model isn’t one Save Garage knows.": "Het model van deze auto kent Save Garage niet.",
 "This code adds up, but what is in it isn’t a valid car, so it wasn’t read.": "Deze code klopt, maar wat erin staat is geen geldige auto, dus hij is niet gelezen.",
 "This code was written against a car build this version of Save Garage has differently. Ask for the vehicle file instead.": "Deze code is geschreven tegen een autobouw die deze versie van Save Garage anders heeft. Vraag in plaats daarvan om het voertuigbestand.",
-"This is a story car in a safehouse’s parking, so it isn’t shared.": "Dit is een verhaalauto op de parkeerplaats van een schuilplaats, dus hij wordt niet gedeeld.",
 "This is an edition car. Add edition cars under Edition & Special.": "Dit is een editie-auto. Voeg editie-auto’s toe onder Editie en speciaal.",
 "This save has no vehicles yet.": "Deze savegame heeft nog geen voertuigen.",
 "Vehicle code": "Voertuigcode",
@@ -14850,5 +14848,8 @@
 "Fork finish": "Voorvorkafwerking",
 "Exhaust finish": "Uitlaatafwerking",
 "Nerf bars": "Nerfbars",
-"Sunstrip": "Zonneband"
+"Sunstrip": "Zonneband",
+"This car is in a safehouse’s parking, where the game keeps its story cars, so it isn’t shared.": "Deze auto staat op de parkeerplaats van een schuilplaats, waar het spel zijn verhaalauto’s bewaart, dus hij wordt niet gedeeld.",
+"If it is your own car, park it in one of your garages in the game, save in the game, then share it.": "Is het je eigen auto, parkeer hem dan in het spel in een van je garages, sla op in het spel en deel hem daarna.",
+"In a safehouse’s parking": "Op de parkeerplaats van een schuilplaats"
 }

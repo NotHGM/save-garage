@@ -5684,7 +5684,6 @@
 "Share your cars": "내 차 공유하기",
 "Shared car": "공유받은 차",
 "Shared cars in your changes": "내 변경에 있는 공유받은 차",
-"Story car": "스토리 차량",
 "That car has no parts record yet, so it can’t be shared.": "그 차에는 아직 부품 기록이 없어서 공유할 수 없어요.",
 "That car isn’t in this save any more. Load the save again.": "그 차는 이제 이 세이브에 없어요. 세이브를 다시 불러오세요.",
 "That file is too big for a vehicle file (more than {0} cars, or over {1} MB).": "이 파일은 차량 파일치고 너무 커요({0}대 초과 또는 {1}MB 초과).",
@@ -5707,7 +5706,6 @@
 "This car’s model isn’t one Save Garage knows.": "Save Garage가 모르는 차 모델이에요.",
 "This code adds up, but what is in it isn’t a valid car, so it wasn’t read.": "이 코드는 맞지만 내용이 올바른 차가 아니라서 읽지 않았어요.",
 "This code was written against a car build this version of Save Garage has differently. Ask for the vehicle file instead.": "이 코드는 이 버전의 Save Garage에서는 다르게 정의된 차 구성을 기준으로 작성됐어요. 대신 차량 파일을 요청하세요.",
-"This is a story car in a safehouse’s parking, so it isn’t shared.": "이건 은신처 주차장에 있는 스토리 차량이라 공유하지 않아요.",
 "This is an edition car. Add edition cars under Edition & Special.": "이건 에디션 차량이에요. 에디션 차량은 ‘에디션 및 특수’에서 추가하세요.",
 "This save has no vehicles yet.": "이 세이브에는 아직 차량이 없어요.",
 "Vehicle code": "차량 코드",
@@ -14850,5 +14848,8 @@
 "Fork finish": "포크 마감",
 "Exhaust finish": "배기관 마감",
 "Nerf bars": "너프 바",
-"Sunstrip": "선스트립"
+"Sunstrip": "선스트립",
+"This car is in a safehouse’s parking, where the game keeps its story cars, so it isn’t shared.": "이 차는 게임이 스토리 차량을 두는 은신처 주차장에 있어서 공유하지 않아요.",
+"If it is your own car, park it in one of your garages in the game, save in the game, then share it.": "본인 차라면 게임에서 본인 차고에 주차하고 게임에서 저장한 뒤 공유하세요.",
+"In a safehouse’s parking": "은신처 주차장에 있음"
 }
