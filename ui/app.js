@@ -35264,6 +35264,15 @@
           'Save Garage keeps your choice in this browser, and switches to Simple by itself when a 3D view runs out of memory. Edits you haven’t saved are kept before a 3D view loads: if the page reloads, it offers them back.')
           + `<div class="row help-3dq">${m3dQualitySel()}</div>`]]],
     ['send', 'Sending back', 'send', 1, [
+      // 1.71.0 (tre03744, wofuldevon1832366 and others on Discord: "it made me start over", "I lost all my saves"): the
+      // question people panic over most, which the search answered with nothing. What is there, before what to do
+      ['saves-gone', 'My saves are gone, or the game starts from the beginning',
+        para('Don’t save in the game yet. Every save you downloaded with Save Garage is still on this computer.')
+        + howList([['In the game, open the pause menu, then Load Game.', 'Continue loads the Autosave, and that can be a new story. Your manual saves may still be in this list.'],
+          ['Check which account you play with on the PS5.', 'Every account has its own saves.'],
+          ['Send your saves back again.', 'This is the Send back step. Put the originals back takes your edits out first, if you want that. Your download then replaces the saves on the PS5, and a story you just started is gone.'],
+          ['Was it an older download?', 'Open a save on this computer lists every download, also after a restart.']])
+        + para('With PS Plus, the PS5 may also have an older copy of your saves in the cloud.')],
       ['nw', 'Sending back fails with NW-102248-7, NW-102264-5 or NW-102265-6, or stops after “PS5 connected”',
         para('This is nearly always caused by the network on this computer or at home. Check these, in this order:') + howList(NW_CHECKS)
         + para('Running Save Garage as administrator isn’t needed. Only Allow Save Garage through Windows Firewall asks for administrator rights, and Windows asks you first.', AGAIN)],
@@ -35539,7 +35548,7 @@
     ['Check my saves for cloud problems', ['Send back'], 'ps plus cloud ce-100028-1 re-pack repack storage', {view: 'send', find: 'Check my saves for cloud problems'}],
     ['Put the originals back', ['Send back'], 'undo restore original revert backup', {view: 'send'}],
     ['Help', [], 'faq troubleshooting problems questions', {view: 'help'}],
-    ['The game won’t save my outfit: not all clothes are owned', ['Help'], 'not all clothes are owned cant save this outfit in game wardrobe i dont own the items locked greyed out xeno npc clothes', {help: ['edit', 'not-owned']}],
+    ['The game won’t save my outfit: not all clothes are owned', ['Help'], 'not all clothes are owned cant save this outfit in game wardrobe i dont own the items locked greyed out xeno npc clothes modded custom unowned outfit wont save my', {help: ['edit', 'not-owned']}],
     ['Uninstall Save Garage', ['Help'], 'uninstall delete remove deinstall get rid of the app error launching installer uninstaller', {help: ['safety', 'uninstall']}],
     ['Where my saves and data folder are', ['Help'], 'where are my saves data files folder file location downloads backups kept on this computer open the folder path appdata download directory downloads folder find my save files save location where does save garage keep', {help: ['send', 'where']}],
     ['Does VIP or paying make transfers faster?', ['Help'], 'vip priority faster speed up queue skip pay paid donate buy worth it supporter role discord garlicsaves transfer slow waiting line 5 dollars', {help: ['signin', 'vip-priority']}],
@@ -35634,7 +35643,7 @@
     ['Tracker removal', [W_EDIT, W_GA, 'Your garages'], 'tracker red tag mamba randy', {tab: 'garage', ga: 'mine', find: 'Tracker removal'}],
     ['Restore Jason’s house', [W_EDIT, W_GA, 'Garages and properties'], 'key lento keys house burnt burned fire safehouse rebuild whole after chapter 1 motel starlet bayside apartment y hotel all safehouses experimental', {tab: 'garage', ga: 'props', find: 'Restore Jason’s house'}],
     ['Take the restored homes out again', [W_EDIT, W_GA, 'Garages and properties'], 'remove undo reverse delete get rid of jasons house key lento motel bayside y hotel hotel apartment restored safehouse permanently burnt again experimental', {tab: 'garage', ga: 'props', find: 'Restore Jason’s house'}],
-    ['Make Bulletproof', [W_EDIT, W_GA, 'Your garages'], 'bulletproof windows glass run flat tires tyres body armor armour protection experimental', {tab: 'garage', ga: 'mine', find: 'Experimental'}],
+    ['Make Bulletproof', [W_EDIT, W_GA, 'Your garages'], 'bulletproof windows glass run flat tires tyres body armor armour protection experimental invincible car indestructible damage', {tab: 'garage', ga: 'mine', find: 'Experimental'}],
     ['Guns on this car', [W_EDIT, W_GA, 'Your garages'], 'gun guns turret machine gun rockets missiles rocket launcher weapon weapons armed mounted roof buzzard patriot helicopter valkyrie sea sparrow door gun nose experimental', {tab: 'garage', ga: 'mine', find: 'Change this car'}],
     ['Drive: front, all or rear', [W_EDIT, W_GA, 'Your garages'], 'awd fwd rwd 4wd drivetrain drive bias front rear all wheel handling experimental', {tab: 'garage', ga: 'mine', find: 'Change this car'}],
     ['Change a car: plate, upgrades, remove or replace', [W_EDIT, W_GA, 'Your garages'], 'customize customise plate licence license turbo nitrous transmission upgrade remove replace delete car sell get rid of dominator buggy paradise garage stanier ultimate edition car', {tab: 'garage', ga: 'mine', find: 'Change this car'}],
@@ -35654,7 +35663,7 @@
     ['Aircraft standouts', [W_EDIT, W_GA, 'Edition & Special'], 'standout aircraft plane helicopter shamal maverick mallard scooterbrothers', {tab: 'garage', ga: 'special', find: 'Aircraft standouts'}],
     ['Mission versions', [W_EDIT, W_GA, 'Edition & Special'], 'mission version rally sugoi bison reclaimer tow boomazoom', {tab: 'garage', ga: 'special', find: 'Mission versions'}],
     ['Special vehicles', [W_EDIT, W_GA, 'Edition & Special'], 'planes helicopters tank aircraft pulsebike rocket bike', {tab: 'garage', ga: 'special', find: 'Special vehicles'}],
-    ['Garages and properties', [W_EDIT, W_GA], 'property safehouse garage own buy', {tab: 'garage', ga: 'props'}],
+    ['Garages and properties', [W_EDIT, W_GA], 'property safehouse garage own buy more garages garage full space slots spots room unique', {tab: 'garage', ga: 'props'}],
     ['Experimental', [W_EDIT, W_GA], 'experimental switch untested story safehouses impound lots garages never on sale cars without a record mods liveries', {tab: 'garage', find: 'Experimental'}],
     ['Stats', [W_EDIT], 'statistics progress records wanted level stars time played distance driven fitness', {tab: 'stats'}],
     ['Trophy counters', [W_EDIT, 'Stats'], 'trophy counters psnprofiles stats', {tab: 'stats', find: 'Trophy counters'}],
@@ -35766,10 +35775,15 @@
   const fold = t => String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, '');
   const stripTags = h => String(h).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
   // every entry, with the Help answers added (their questions, under Help and their group)
+  // the players' own words for a Help answer, by its id
+  const HELP_KW = {
+    'saves-gone': 'lost all progress missing deleted disappeared wiped erased reset started a new game starting start over again first mission save gone',
+    'other-account': 'cant find my account change user psn wrong profile',
+    limited: 'waiting for garlicsaves limit to pass reached 15 transfer keys 12 hours'};
   function findIndex() {
     const list = FIND.map(([t, w, k, go, line]) => ({t, w, k, go, ...(line ? {line} : {})}));
     for (const [g, name, , , answers] of HELP)
-      for (const [id, q] of answers) list.push({t: stripTags(q), w: ['Help', name], k: '', go: {help: [g, id]}, help: true});
+      for (const [id, q] of answers) list.push({t: stripTags(q), w: ['Help', name], k: HELP_KW[id] || '', go: {help: [g, id]}, help: true});
     for (const [t, line, go, k = ''] of FIXES) list.push({t, w: [W_EDIT, 'Fix a problem'], k: fold(`${line} ${k}`), go, line});
     return list;
   }

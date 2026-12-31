@@ -14268,5 +14268,19 @@
 "The hideouts stay cleared, and your 100% checklist stays as it is.": "アジトは制圧済みのままで、100%チェックリストも変わりません。",
 "One player did this with a hideout on a PS5, and all three valuables were back.": "あるプレイヤーがPS5で1つのアジトに試したところ、3つの貴重品がすべて戻っていました。",
 "You haven’t cleared a gang hideout in this save yet.": "このセーブでは、まだギャングのアジトを制圧していません。",
-"That gang hideout can’t be filled again: it isn’t cleared in this save.": "そのギャングのアジトは満たせません。このセーブではまだ制圧されていません。"
+"That gang hideout can’t be filled again: it isn’t cleared in this save.": "そのギャングのアジトは満たせません。このセーブではまだ制圧されていません。",
+"My saves are gone, or the game starts from the beginning": "セーブが消えた、またはゲームが最初から始まる",
+"Don’t save in the game yet.": "まだゲーム内でセーブしないでください。",
+"Every save you downloaded with Save Garage is still on this computer.": "Save Garageでダウンロードしたセーブは、すべてこのコンピューターに残っています。",
+"Continue loads the Autosave, and that can be a new story.": "「続きから」はオートセーブを読み込みます。それが新しいストーリーのこともあります。",
+"Your manual saves may still be in this list.": "手動セーブはまだこの一覧に残っているかもしれません。",
+"Check which account you play with on the PS5.": "PS5でどのアカウントを使って遊んでいるか確認してください。",
+"Every account has its own saves.": "アカウントごとにセーブは別々です。",
+"Send your saves back again.": "セーブをもう一度送り返します。",
+"This is the Send back step.": "「送り返す」ステップで行います。",
+"Put the originals back takes your edits out first, if you want that.": "元に戻したいときは、先に「元のセーブデータに戻す」で変更を取り消せます。",
+"Your download then replaces the saves on the PS5, and a story you just started is gone.": "その後、ダウンロードしたセーブがPS5のセーブと置き換わり、始めたばかりのストーリーは消えます。",
+"Was it an older download?": "もっと前のダウンロードですか？",
+"Open a save on this computer lists every download, also after a restart.": "「このコンピューターのセーブデータを開く」には、再起動後もすべてのダウンロードが並びます。",
+"With PS Plus, the PS5 may also have an older copy of your saves in the cloud.": "PS Plusに加入していれば、クラウドにセーブの古いコピーがあるかもしれません。"
 }

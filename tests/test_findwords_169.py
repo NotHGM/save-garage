@@ -25,6 +25,7 @@ WANT = {
         'rims bigger than 27': 'I want rims bigger than size 27', 'donk rims': 'I want rims bigger than size 27',   # user_wl2024, Discord, 31 Dec 2026
         'arch covers': 'Paint the wheel arches in the car’s colour', 'paint fenders same color': 'Paint the wheel arches in the car’s colour',   # 99rpdt47 and four others, Discord, 31 Dec 2026
         'reset gang operations': 'Fill gang hideouts again', 'rob the gang hideout again': 'Fill gang hideouts again', 'key valuables back': 'Fill gang hideouts again',   # geek_x, Discord, 31 Dec 2026
+        'modded outfit wont save': 'The game won’t save my outfit: not all clothes are owned', 'more garage slots': 'Garages and properties', 'garage full': 'Garages and properties',   # 415z.nick, apollodasungod, 31 Dec 2026
         'purple coquette': 'Game configuration looks', 'coquette d10': 'Game configuration looks',   # psykokwak1313, Discord, 31 Dec 2026
         'police car fuel': 'My police car can’t be filled up at a gas station', 'cant refill police car': 'My police car can’t be filled up at a gas station',   # ghostxpilot, Discord, 31 Dec 2026
         'invisible legs': 'Legs are invisible with high boots', 'legs disappear with boots': 'Legs are invisible with high boots',   # sippin0nduty, Discord, 30 Dec 2026
@@ -65,6 +66,18 @@ class PlayersWords(unittest.TestCase):
         got = search(list(WANT))
         for q, title in WANT.items():
             self.assertIn(title, got[q][:3], q)
+
+    def test_help_answers_by_the_players_words(self):
+        """tre03744 and wofuldevon1832366 on Discord, 31 Dec 2026: "it made me start over", "I lost all my saves": nothing was found."""
+        want = {'lost all my saves': 'saves-gone', 'lost my progress': 'saves-gone', 'my game started over': 'saves-gone', 'saves deleted': 'saves-gone',
+                'started a new game': 'saves-gone', 'cant find my account': 'other-account', 'waiting for garlicsaves limit': 'limited'}
+        help_ = [['x', 'Help', 'x', 0, [[i, i, ''] for i in sorted(set(want.values()))]]]
+        src = 'const T = x => x, HELP = ' + json.dumps(help_) + ';\n' + between("  const W_EDIT = 'Edit', W_WD", '  let findDlg = null').replace('stripTags(q)', 'q')
+        out = nodescript.run(['node', '-e', src + '\nconsole.log(JSON.stringify(JSON.parse(process.argv[1]).map(q => findResults(q).map(e => e.t))))', json.dumps(list(want))],
+                             capture_output=True, text=True, check=True).stdout
+        for (q, i), got in zip(want.items(), json.loads(out)):
+            self.assertIn(i, got[:2], q)
+            self.assertIn(f"['{i}', ", JS)
 
     def test_words_that_mean_nothing_still_find_nothing(self):
         got = search(['zzqx', 'how do i zzqx', 'where is the'])
