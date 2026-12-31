@@ -156,7 +156,7 @@ class Words(unittest.TestCase):
     def test_thirteen_languages(self):
         app = UI.read_text('utf-8')
         langs = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(langs), 16)
+        self.assertEqual(len(langs), 17)
         for s in self.EN:
             self.assertIn(s, app)
             self.assertNotIn('—', s)

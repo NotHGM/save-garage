@@ -31,7 +31,7 @@ class Guidance(unittest.TestCase):
             self.assertIn(t, row)
 
     def test_translated(self):
-        self.assertEqual(len(LANGS), 16)
+        self.assertEqual(len(LANGS), 17)
         for code, d in LANGS.items():
             for t in TEXTS + ['Score lists the game hasn’t made yet: {0} of {1}.']:
                 self.assertTrue(d.get(t), (code, t))

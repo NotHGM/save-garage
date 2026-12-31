@@ -206,7 +206,7 @@ class Page(unittest.TestCase):
         texts = re.findall(r"'([^']{20,})'", ans)
         self.assertEqual(len(texts), 7)
         langs = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(langs), 16)
+        self.assertEqual(len(langs), 17)
         for f in langs:
             d = json.loads(f.read_text(encoding='utf-8'))
             for t in texts:

@@ -94,7 +94,7 @@ class Find(unittest.TestCase):
 
 class Languages(unittest.TestCase):
     def test_every_text_in_every_language(self):
-        self.assertEqual(len(LANGS), 16)
+        self.assertEqual(len(LANGS), 17)
         for text in NEW:
             self.assertIn(text, JS)
         for text in NEW + KEPT:

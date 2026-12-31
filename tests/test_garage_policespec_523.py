@@ -19,7 +19,7 @@ import nodescript  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 UI = ROOT / 'ui' / 'app.js'
-LANGS = ['ar', 'de', 'es', 'fr', 'hu', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'vi', 'zh-CN', 'zh-TW']
+LANGS = ['ar', 'cs', 'de', 'es', 'fr', 'hu', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'vi', 'zh-CN', 'zh-TW']
 
 NEW_HEAD = 'Police spec for this car'
 OLD_HEAD = 'Police look for this car'

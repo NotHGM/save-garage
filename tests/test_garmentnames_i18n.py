@@ -31,9 +31,9 @@ OWN = {h for h, p in GN.LABELS.items() if p[4] != 'game' and h not in KEEP_ENGLI
 class Languages(unittest.TestCase):
     def test_every_page_language_but_english(self):
         self.assertEqual(sorted(N.LANGS), sorted(c for c in PAGE_LANGS if c != 'en'))
-        self.assertEqual(len(N.LANGS), 16)
+        self.assertEqual(len(N.LANGS), 17)
         # these locales use the game's English names
-        self.assertEqual(sorted(c for c, g in N.LANGS.items() if not g), ['ar', 'hu', 'nl', 'tr', 'vi'])
+        self.assertEqual(sorted(c for c, g in N.LANGS.items() if not g), ['ar', 'cs', 'hu', 'nl', 'tr', 'vi'])
         self.assertEqual(sorted(N.TEXT), sorted(c for c, g in N.LANGS.items() if g))
         self.assertEqual(sorted(N.DESC), sorted(N.LANGS))
 

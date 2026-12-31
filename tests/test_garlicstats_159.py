@@ -419,7 +419,7 @@ TEXTS = [t for x in TEXTS for t in ([x] if all(x in d for d in LANGS.values()) e
 
 class Languages(unittest.TestCase):
     def test_every_text_in_every_language(self):
-        self.assertEqual(len(LANGS), 16)
+        self.assertEqual(len(LANGS), 17)
         self.assertGreaterEqual(len(TEXTS), 17)
         for code, d in LANGS.items():
             for t in TEXTS:

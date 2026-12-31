@@ -45,7 +45,8 @@ class Names(unittest.TestCase):
                 out = d[key]
                 for n in PROPER:
                     if re.search(rf'(?<![A-Za-z]){re.escape(n)}(?![a-z])', name):
-                        self.assertIn(n, out, (f.stem, name))
+                        # Czech declines names (Lucia, Lucii)
+                        self.assertIn(n[:-1] if f.stem == 'cs' else n, out, (f.stem, name))
                 self.assertEqual(name.count('|'), out.count('|'), (f.stem, name))
                 self.assertEqual(sorted(re.findall(r'\d+', key)), sorted(re.findall(r'\d+', out)), (f.stem, name))
 

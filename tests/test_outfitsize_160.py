@@ -175,7 +175,7 @@ class WriteSheetWords(unittest.TestCase):
         ao = re.search(r"const AUTO_OVER = '([^']+)'", JS).group(1)
         words |= {ao, *re.split(r'(?<=\.) (?=[A-Z])', ao)}
         self.assertGreater(len(words), 20)
-        self.assertEqual(len(LANGS), 16)
+        self.assertEqual(len(LANGS), 17)
         for s in sorted(words):
             for code, d in LANGS.items():
                 with self.subTest(code=code, text=s[:50]):

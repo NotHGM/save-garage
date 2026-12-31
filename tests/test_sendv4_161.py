@@ -241,7 +241,7 @@ class ThePage(unittest.TestCase):
                 for name in ('PS5', 'IPv4', 'IPv6', 'Save Garage'):
                     if name in k:
                         self.assertIn(name, v, (code, name))
-        self.assertEqual(len(LANGS), 16)
+        self.assertEqual(len(LANGS), 17)
 
 
 @unittest.skipUnless(HAVE_NODE, 'Node.js is not installed')

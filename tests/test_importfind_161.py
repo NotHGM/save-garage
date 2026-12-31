@@ -104,7 +104,7 @@ console.log(JSON.stringify(out));"""
             self.assertEqual(o['sending'], -1, name)                 # not while an edited file waits to be sent
 
     def test_every_language_has_the_line(self):
-        self.assertEqual(len(LANGS), 16)
+        self.assertEqual(len(LANGS), 17)
         for code, d in LANGS.items():
             self.assertTrue(d.get(LINE) and d[LINE] != LINE, code)
 

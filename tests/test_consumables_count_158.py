@@ -419,7 +419,7 @@ class Wiring(unittest.TestCase):
         self.assertIn(whole, js)
         keys.append(whole)
         files = {c: json.loads((ROOT / 'ui' / 'i18n' / (c + '.json')).read_text(encoding='utf-8')) for c in LANGS}
-        self.assertEqual(len(list((ROOT / 'ui' / 'i18n').glob('*.json'))), 16)
+        self.assertEqual(len(list((ROOT / 'ui' / 'i18n').glob('*.json'))), 17)
         for c, d in files.items():
             for k in keys + ['How many', 'Remove', 'Max', 'Undo', 'Maxed out']:
                 self.assertTrue(d.get(k) and (d[k] != k or k == 'Max'), (c, k))

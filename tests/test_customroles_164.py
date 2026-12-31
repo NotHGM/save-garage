@@ -126,7 +126,7 @@ class Source(unittest.TestCase):
 
 class Translations(unittest.TestCase):
     def test_every_language_has_every_new_text(self):
-        self.assertEqual(len(LANGS), 16)
+        self.assertEqual(len(LANGS), 17)
         for code, d in LANGS.items():
             for k in NEW_TEXTS:
                 with self.subTest(lang=code, key=k[:30]):

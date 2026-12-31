@@ -42,7 +42,7 @@ class PcPortChoice(unittest.TestCase):
         self.assertRegex(body, r'</button>\$\{pc\}\s*</div>\$\{other\}\s*</div>$')
 
     def test_all_languages_translate_both_strings(self):
-        self.assertEqual(len(LANGS), 16)
+        self.assertEqual(len(LANGS), 17)
         for code, d in LANGS.items():
             for k in KEYS:
                 self.assertIn(k, d, f'{code}: {k[:40]}')

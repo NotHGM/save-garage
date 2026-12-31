@@ -135,7 +135,7 @@ class Page(unittest.TestCase):
         self.assertIn('${returnFile ? returnPanel(s) : \'\'}', pending)
 
     def test_every_new_text_in_14_languages_without_dashes(self):
-        self.assertEqual(len(LANGS), 16)
+        self.assertEqual(len(LANGS), 17)
         for code, table in LANGS.items():
             for k in NEW:
                 v = i18nlook.look(table, k)

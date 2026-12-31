@@ -185,7 +185,7 @@ class Looks(unittest.TestCase):
                 self.assertFalse(worn & {int(g, 16) for g in GUARDS})           # no try-on piece added to a wardrobe
 
     def test_title_in_every_language(self):
-        self.assertEqual(len(LANGS), 16)
+        self.assertEqual(len(LANGS), 17)
         for lang, d in LANGS.items():
             with self.subTest(lang):
                 self.assertTrue(d.get('Security guard'))

@@ -22,7 +22,7 @@ import nodescript  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 APP = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
-LANGS = ('ar', 'de', 'es', 'fr', 'hu', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'vi', 'zh-CN', 'zh-TW')
+LANGS = ('ar', 'cs', 'de', 'es', 'fr', 'hu', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'vi', 'zh-CN', 'zh-TW')
 
 KEYS = [
     'Adding more hair, make-up or tattoos than your current style can break the in-game salon, so hair, make-up and nail colours stop applying: they show a tick at the salon and mirror but none goes on.',

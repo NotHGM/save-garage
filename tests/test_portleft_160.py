@@ -466,7 +466,7 @@ class Card(unittest.TestCase):
 
     def test_every_text_in_every_language(self):
         langs = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(langs), 16)
+        self.assertEqual(len(langs), 17)
         for f in langs:
             d = json.loads(f.read_text('utf-8'))
             for t in self.TEXTS:

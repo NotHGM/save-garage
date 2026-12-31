@@ -175,7 +175,7 @@ class CriminalProfile(unittest.TestCase):
         for s in en:
             self.assertIn(s, js)
         files = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(files), 16)
+        self.assertEqual(len(files), 17)
         for f in files:
             d = json.loads(f.read_text(encoding='utf-8'))
             for s in en:

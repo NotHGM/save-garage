@@ -83,7 +83,7 @@ class Completion(unittest.TestCase):
         self.assertNotIn('.cp3-', CSS[:start])
 
     def test_translated(self):
-        self.assertEqual(len(LANGS), 16)
+        self.assertEqual(len(LANGS), 17)
         for code, d in LANGS.items():
             for t in NEW:
                 self.assertTrue(d.get(t), (code, t))

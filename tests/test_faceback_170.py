@@ -90,7 +90,7 @@ class Page(unittest.TestCase):
                 self.assertIn(k, JS)
                 for f in (ROOT / 'ui' / 'i18n').glob('*.json'):
                     v = json.loads(f.read_text(encoding='utf-8')).get(k)
-                    self.assertTrue(v and w in v and chr(0x2014) not in v, (f.name, k))
+                    self.assertTrue(v and w[:4] in v and chr(0x2014) not in v, (f.name, k))   # Czech: Lucii
 
 
 if __name__ == '__main__':

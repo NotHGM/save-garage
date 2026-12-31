@@ -90,7 +90,7 @@ class WriteSheetWiring(unittest.TestCase):
 class EveryLanguage(unittest.TestCase):
     """The warning is translated into all 15 languages, with no em dash and the same (zero) placeholders."""
     def test_fifteen_languages(self):
-        self.assertEqual(len(LANGS), 16)
+        self.assertEqual(len(LANGS), 17)
         self.assertNotIn(EM, WARN)
         for code, d in LANGS.items():
             with self.subTest(code=code):

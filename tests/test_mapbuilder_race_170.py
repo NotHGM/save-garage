@@ -282,7 +282,7 @@ class Races(unittest.TestCase):
         self.assertIn('view.setCourse(RACES[S.game].gates, onGround(RACES[S.game]), RACES[S.game].closed)', js)
         self.assertIn('Against the game’s drivers', js)
         words = [json.loads(f.read_text(encoding='utf-8')) for f in sorted((UI / 'i18n').glob('*.json'))]
-        self.assertEqual(len(words), 16)
+        self.assertEqual(len(words), 17)
         for k in ('{0} of these {1} courses are raced against the game’s own drivers.', 'Against the game’s drivers', 'Racing challenges', 'Several laps', 'One lap', 'Point to point',
                   'Time trial', 'On foot', 'Stunt run', 'Tyre walls in the corners', 'Start arch', 'Load in next to its start', 'We don’t know yet when.'):
             self.assertTrue(all(w.get(k) for w in words), k)

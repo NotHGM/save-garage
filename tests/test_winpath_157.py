@@ -540,7 +540,7 @@ class Page(unittest.TestCase):
         self.assertIn('GarlicSaves and your PS5 are fine.', JS)
 
     def test_every_text_in_all_12_languages(self):
-        self.assertEqual(len(LANGS), 16)
+        self.assertEqual(len(LANGS), 17)
         js = JS.replace('\\\\', '\\')
         for t in self.TEXTS:
             self.assertIn(re.split(r' \{0\}| to \{0\}', t)[0], js)

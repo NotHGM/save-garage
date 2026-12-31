@@ -39,7 +39,8 @@ class Text(unittest.TestCase):
                 pt = missiontext.PT[i]
                 self.assertEqual(numbers(pt), numbers(text), (lang, i))
                 for name in NAMES:
-                    self.assertEqual(name in pt, name in text, (lang, name, text))
+                    # Czech declines names (Rocco, Rocca)
+                    self.assertEqual(name in pt, ('Rocc' if (lang, name) == ('cs', 'Rocco') else name) in text, (lang, name, text))
 
     def test_the_page_gets_them(self):
         for m in missions.MISSIONS:

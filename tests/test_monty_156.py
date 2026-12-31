@@ -295,7 +295,7 @@ class Page(unittest.TestCase):
 
     def test_every_text_in_every_language(self):
         files = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(files), 16)
+        self.assertEqual(len(files), 17)
         for f in files:
             d = json.loads(f.read_text(encoding='utf-8'))
             for s in self.EN:

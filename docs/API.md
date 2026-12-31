@@ -497,7 +497,7 @@ or a code it doesn't know, answers empty maps.
 `names` is per item hash the game's own name in that language (its text tables, "Name (Variant)" as in English), or,
 for a piece the game has no text for, Save Garage's own descriptive name translated. `types` translates
 `itemcatalog.TYPES`, the words for pieces with no other name. `gameText` is false for Dutch, Arabic, Turkish,
-Vietnamese and Hungarian, which the game doesn't ship: the page keeps the game's English names there, as the game shows them to those players.
+Vietnamese, Hungarian and Czech, which the game doesn't ship: the page keeps the game's English names there, as the game shows them to those players.
 
 ## GET /api/outfit-art
 

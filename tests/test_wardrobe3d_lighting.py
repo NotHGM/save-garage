@@ -279,7 +279,7 @@ class Files(unittest.TestCase):
         for s in STRINGS:
             probe = s.split('{0}')[0].rstrip(', ') or s
             self.assertIn(probe[:20], src, s)
-        self.assertEqual(len(LANGS), 16)
+        self.assertEqual(len(LANGS), 17)
         for code, d in LANGS.items():
             if code == 'en':
                 continue

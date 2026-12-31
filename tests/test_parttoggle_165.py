@@ -21,7 +21,7 @@ import test_charlooks_157 as TC
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 APP = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
-LANGS = ('ar', 'de', 'es', 'fr', 'hu', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'vi', 'zh-CN', 'zh-TW')
+LANGS = ('ar', 'cs', 'de', 'es', 'fr', 'hu', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'vi', 'zh-CN', 'zh-TW')
 
 # the new user-facing strings the toggle gains in 1.65.0 (ui/app.js CL_PART_COV_NONE and CL_PART_COV_PART)
 EN = ['Loads the game’s default', 'May load the game’s default']

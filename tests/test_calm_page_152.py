@@ -86,7 +86,7 @@ class CalmPage(unittest.TestCase):
         self.assertEqual(len(re.findall(r'chip">Step [1-6] of 6<', XB)), 6)
 
     def test_every_text_in_every_language(self):
-        self.assertEqual(len(LANGS), 16)
+        self.assertEqual(len(LANGS), 17)
         for text in NEW:
             self.assertNotIn('—', text)
             for code, d in LANGS.items():

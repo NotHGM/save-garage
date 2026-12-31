@@ -28,7 +28,7 @@ import featurelib as fl
 import test_charlooks_157 as TC
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-LANGS = ('ar', 'de', 'es', 'fr', 'hu', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'zh-CN', 'zh-TW', 'vi')
+LANGS = ('ar', 'cs', 'de', 'es', 'fr', 'hu', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'zh-CN', 'zh-TW', 'vi')
 OWN_CX = '55a08b23'                                   # Jason's own complexion kit (OWN_LOOK['jason'], C.OWN)
 PEOPLE = 'a_m_m_no_flushers_00'                       # a Jason 'people' look: no complexion of its own
 CAST_CX = 'andres_deleon'                             # a Jason 'cast' look (src 'game') that brings its own complexion

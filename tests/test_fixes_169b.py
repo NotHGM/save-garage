@@ -238,7 +238,7 @@ class EveryLanguage(unittest.TestCase):
 
     def test_translated(self):
         files = sorted((UI.parent / 'i18n').glob('*.json'))
-        self.assertEqual(len(files), 16)
+        self.assertEqual(len(files), 17)
         for f in files:
             d = json.loads(f.read_text('utf-8'))
             for k in self.KEYS:

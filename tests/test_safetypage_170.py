@@ -24,7 +24,7 @@ from test_backup_service import post  # noqa: E402
 
 APP = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
 HTML = (ROOT / 'ui' / 'index.html').read_text(encoding='utf-8')
-LANGS = ('ar', 'de', 'es', 'fr', 'hu', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'vi', 'zh-CN', 'zh-TW')
+LANGS = ('ar', 'cs', 'de', 'es', 'fr', 'hu', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'vi', 'zh-CN', 'zh-TW')
 
 
 def texts():

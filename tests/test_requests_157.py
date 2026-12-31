@@ -265,7 +265,7 @@ class Page(unittest.TestCase):
             for t in self.TEXTS:
                 self.assertTrue(d.get(t), (f.name, t[:40]))
                 self.assertNotIn('—', d[t])
-        self.assertEqual(len(list((ROOT / 'ui' / 'i18n').glob('*.json'))), 16)
+        self.assertEqual(len(list((ROOT / 'ui' / 'i18n').glob('*.json'))), 17)
 
 
 if __name__ == '__main__':

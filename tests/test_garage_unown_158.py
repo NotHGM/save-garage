@@ -401,7 +401,7 @@ class Page(unittest.TestCase):
                  'A car belongs to that garage. Move it to another garage in the game first, then download the save again.',
                  'That garage stays: it was bought in the game, and its price isn’t paid back.',
                  'It may have been bought in the game. If it was, the price isn’t paid back. Keep a copy of your save.')
-        self.assertEqual(len(self.LANGS), 16)
+        self.assertEqual(len(self.LANGS), 17)
         for w in words:
             self.assertIn(w, self.APP, w)
             for code, d in self.LANGS.items():

@@ -182,7 +182,7 @@ class Languages(unittest.TestCase):
         return [AUDIT.template_of(s) for t in list(HELP.values()) + [CONTROL, SCALE] for s in re.split(r'(?<=\.) (?=[A-Z])', t)]   # the page looks each sentence up
 
     def test_every_language(self):
-        self.assertEqual(len(LANGS), 16)
+        self.assertEqual(len(LANGS), 17)
         keys = self.keys()
         self.assertEqual(len(set(keys)), 38)                # 1.71.0: the belly's muscle slider also says how to hide the abs
         self.assertTrue(any('less visible abs' in k for k in keys))

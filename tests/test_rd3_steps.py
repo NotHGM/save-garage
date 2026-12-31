@@ -45,7 +45,7 @@ class Steps(unittest.TestCase):
         texts = ['Listed twice? Pick the one with the PS5 icon, not the PS4 icon.', 'Save Garage is in the PS5’s list twice',
                  'Pick the one with the PS5 icon, usually the top one. Some PS5s list the same computer a second time with a '
                  'flatter PS4 icon. Leave that one alone.']
-        self.assertEqual(len(LANGS), 16)
+        self.assertEqual(len(LANGS), 17)
         for t in texts:
             self.assertIn(t, JS)
             for f in LANGS:
@@ -76,7 +76,7 @@ class Steps(unittest.TestCase):
         self.assertIn('/* the end of the st3 block */', CSS)
 
     def test_every_text_in_every_language(self):
-        self.assertEqual(len(LANGS), 16)
+        self.assertEqual(len(LANGS), 17)
         for text in TEXTS:
             self.assertNotIn('—', text)
             for f in LANGS:

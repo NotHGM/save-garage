@@ -184,7 +184,7 @@ assert.deepEqual(geOptions('f', front).map(o => o.p), ['23ec9125']);
 # ---------------------------------------------------------------- the words, in every language
 class Text(unittest.TestCase):
     def test_every_language(self):
-        self.assertEqual(len(LANGS), 16)
+        self.assertEqual(len(LANGS), 17)
         for k in (PHOTO_TIP, 'costume cap', 'None'):
             self.assertNotIn('—', k)
             for lang, d in LANGS.items():

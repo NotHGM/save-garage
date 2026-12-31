@@ -51,7 +51,7 @@ class Guide(unittest.TestCase):
                'Closed. How it works is in the More menu.']
         self.assertEqual(len(texts), 13)
         files = sorted((UI / 'i18n').glob('*.json'))
-        self.assertEqual(len(files), 16)
+        self.assertEqual(len(files), 17)
         for f in files:
             d = json.loads(f.read_text('utf-8'))
             self.assertEqual([t for t in texts if not d.get(t)], [], f.name)

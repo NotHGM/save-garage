@@ -5,7 +5,7 @@ searches the part lists Save Garage ships (ui/studio/studio-cars.json) and opens
 for the APC's launcher, a part the game gives no name.
 
 In Node.js, on the page's own code and the shipped data: finds by part, by list and by car; what stands first; the marked
-row of this car; the weapons' names; the strings in all 16 languages."""
+row of this car; the weapons' names; the strings in all 17 languages."""
 import json
 import pathlib
 import shutil

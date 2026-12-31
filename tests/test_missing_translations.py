@@ -227,7 +227,7 @@ WORDS = (
 
 class MissingTranslations(unittest.TestCase):
     def test_every_language_has_them(self):
-        self.assertEqual(len(LANGS), 16)
+        self.assertEqual(len(LANGS), 17)
         for lang, words in LANGS.items():
             for k in TEXTS + WORDS:
                 self.assertTrue(words.get(k, '').strip(), (lang, k))

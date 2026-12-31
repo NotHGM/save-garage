@@ -469,7 +469,7 @@ class Wording(unittest.TestCase):
 
     def test_every_new_text_in_14_languages_without_dashes(self):
         langs = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(langs), 16)
+        self.assertEqual(len(langs), 17)
         for p in langs:
             d = json.loads(p.read_text('utf-8'))
             for k in self.NEW:

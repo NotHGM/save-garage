@@ -548,7 +548,7 @@ class EveryNewTextInEveryLanguage(unittest.TestCase):
             + between((ROOT / 'ui' / 'i18n.js').read_text('utf-8'), '  // placeholders numbered', '\n  let lang')
         keys = node(tpl + 'console.log(JSON.stringify(%s.map(t => renumber(templateOf(t)))));' % json.dumps(new_texts()))
         keys = sorted(set(keys) | set(card_texts()))
-        self.assertEqual(len(LANGS), 16)
+        self.assertEqual(len(LANGS), 17)
         missing = {code: [k for k in keys if not d.get(k)] for code, d in LANGS.items()}
         self.assertEqual({c: m for c, m in missing.items() if m}, {})
         for code, d in LANGS.items():

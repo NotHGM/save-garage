@@ -24,7 +24,7 @@ import test_mandysave_157 as MS
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 APP = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
-LANGS = ('ar', 'de', 'es', 'fr', 'hu', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'vi', 'zh-CN', 'zh-TW')
+LANGS = ('ar', 'cs', 'de', 'es', 'fr', 'hu', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'vi', 'zh-CN', 'zh-TW')
 VICKI, ROXY, BAELUX, RAINA = '2ad6cf0d', '44cdc064', '7d779edb', '33b76c1a'
 OWN = {'vicki': VICKI, 'nastydimez_roxyrashad': ROXY, 'nastydimez_baelux': BAELUX, 'raina_koleva': RAINA}
 SHOP = 'afa8b4c2'                                              # Lucia's barber "Intense Dark Brown"

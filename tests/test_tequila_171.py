@@ -294,7 +294,7 @@ console.log(JSON.stringify(out));""" % body
             f = pathlib.Path(t, 'l.json')
             f.write_text(json.dumps({l: {k: d.get(k) for k in keys} for l, d in LANGS.items()}), 'utf-8')
             out = node(script, str(f))
-        self.assertEqual(len(out), 16)
+        self.assertEqual(len(out), 17)
         for lang, got in out.items():
             for k in keys:
                 self.assertTrue(LANGS[lang].get(k), (lang, k))

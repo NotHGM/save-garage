@@ -21,7 +21,7 @@ import charlooksdata as C
 import test_charlooks_157 as TC
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-LANGS = ('ar', 'de', 'es', 'fr', 'hu', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'vi', 'zh-CN', 'zh-TW')
+LANGS = ('ar', 'cs', 'de', 'es', 'fr', 'hu', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'vi', 'zh-CN', 'zh-TW')
 # the new strings the card shows (ui/app.js CL_COV_FULL and CL_COV_MISS)
 EN = [
     'The whole look will show in the game.',

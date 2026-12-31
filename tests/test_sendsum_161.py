@@ -127,7 +127,7 @@ class KentonNote(unittest.TestCase):
         self.assertNotIn(KENTON_OLD, APP)
 
     def test_every_language(self):
-        self.assertEqual(len(LANGS), 16)
+        self.assertEqual(len(LANGS), 17)
         for code, d in LANGS.items():
             self.assertNotIn(KENTON_OLD, d, code)
             v = i18nlook.look(d, KENTON_NOTE)

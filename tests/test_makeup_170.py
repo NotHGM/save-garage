@@ -178,7 +178,7 @@ class OnThePage(unittest.TestCase):
         self.assertIn("y.part === (b.ahMakeup ? 'overlay' : 'piece')", APP)
 
     def test_every_word_in_every_language(self):
-        self.assertEqual(len(LANGS), 16)
+        self.assertEqual(len(LANGS), 17)
         for lang, d in LANGS.items():
             self.assertEqual([x for x in STRINGS if not d.get('strings', d).get(x)], [], lang)
         src = ''.join((WD / f).read_text('utf-8') for f in ('lighting.js', 'makeup.js')) + APP
