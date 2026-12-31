@@ -12972,7 +12972,6 @@
 "Which piece": "Welches Teil",
 "Your save has another colour on this piece that isn’t in this list.": "Dein Spielstand hat an diesem Teil eine andere Farbe, die nicht in dieser Liste ist.",
 "The view shows the game’s own.": "Die Ansicht zeigt das Original aus dem Spiel.",
-"On a PS5 it worked for one player, who used his own editor.": "Auf einer PS5 hat es bei einem Spieler geklappt, der seinen eigenen Editor benutzt hat.",
 "Freckles and moles": "Sommersprossen und Muttermale",
 "No freckles": "Keine Sommersprossen",
 "The skin of a woman in the game with freckles on her face and moles on her body.": "Die Haut einer Frau im Spiel mit Sommersprossen im Gesicht und Muttermalen am Körper.",
@@ -13037,7 +13036,6 @@
 "on the map": "auf der Karte",
 "WAiNK places I marked found don’t show on the map": "WAiNK-Orte, die ich als gefunden markiert habe, fehlen auf der Karte",
 "Completion offers to put them on the map when some are missing.": "Komplettierung bietet an, sie auf die Karte zu setzen, wenn welche fehlen.",
-"Another player says it didn’t work on his PS5.": "Ein anderer Spieler sagt, dass es auf seiner PS5 nicht geklappt hat.",
 "1 single challenge": "1 einzelne Herausforderung",
 "{0} single challenges": "{0} einzelne Herausforderungen",
 "1 shooting range course": "1 Schießstand-Parcours",
@@ -14001,5 +13999,9 @@
 "Copy Lucia or Jason as one code, or put a code on them.": "Kopiere Lucia oder Jason als einen Code oder wende einen Code auf sie an.",
 "Minigun ammo isn’t added with all the others, because nobody has found a minigun in the story yet. You can still add it by itself.": "Minigun-Munition wird nicht mit allen anderen hinzugefügt, weil noch niemand eine Minigun in der Story gefunden hat. Du kannst sie weiterhin einzeln hinzufügen.",
 "The picture doesn’t show the wrap": "Das Bild zeigt die Folierung nicht",
-"Added to {0}, spot {1}. It is written when you save your edits.": "Zu {0} hinzugefügt, Stellplatz {1}. Es wird geschrieben, wenn du deine Änderungen speicherst."
+"Added to {0}, spot {1}. It is written when you save your edits.": "Zu {0} hinzugefügt, Stellplatz {1}. Es wird geschrieben, wenn du deine Änderungen speicherst.",
+"On a PS5 it worked for two players and not for a third.": "Auf der PS5 hat es bei zwei Spielern funktioniert und bei einem dritten nicht.",
+"One of them found out what ends it: any change of clothes, even glasses, and dying put the vest back to 150.": "Einer von ihnen hat herausgefunden, was es beendet: Jeder Kleiderwechsel, sogar eine Brille, und der Tod setzen die Weste auf 150 zurück.",
+"So get dressed first and put the vest on last.": "Zieh dich also zuerst um und leg die Weste als Letztes an.",
+"Loading the save again brings the strong vest back.": "Lädst du den Spielstand neu, ist die starke Weste wieder da."
 }

@@ -12972,7 +12972,6 @@
 "Which piece": "Какая вещь",
 "Your save has another colour on this piece that isn’t in this list.": "В сохранении у этой вещи другой цвет, которого нет в этом списке.",
 "The view shows the game’s own.": "Здесь показан цвет как в игре.",
-"On a PS5 it worked for one player, who used his own editor.": "На PS5 это сработало у одного игрока, у него был свой редактор.",
 "Freckles and moles": "Веснушки и родинки",
 "No freckles": "Без веснушек",
 "The skin of a woman in the game with freckles on her face and moles on her body.": "Кожа женщины из игры: веснушки на лице и родинки на теле.",
@@ -13037,7 +13036,6 @@
 "on the map": "на карте",
 "WAiNK places I marked found don’t show on the map": "Мест WAiNK, которые я отметил найденными, нет на карте",
 "Completion offers to put them on the map when some are missing.": "Страница «Прохождение» предложит добавить их на карту, если каких-то не хватает.",
-"Another player says it didn’t work on his PS5.": "Другой игрок говорит, что на его PS5 это не сработало.",
 "1 single challenge": "1 отдельное испытание",
 "{0} single challenges": "Отдельные испытания ({0})",
 "1 shooting range course": "1 трасса стрельбища",
@@ -14001,5 +13999,9 @@
 "Copy Lucia or Jason as one code, or put a code on them.": "Скопируй Lucia или Jason одним кодом или примени к ним код.",
 "Minigun ammo isn’t added with all the others, because nobody has found a minigun in the story yet. You can still add it by itself.": "Патроны для минигана не добавляются вместе с остальными, потому что в сюжете ещё никто не нашёл миниган. Их по-прежнему можно добавить отдельно.",
 "The picture doesn’t show the wrap": "На картинке плёнка не показана",
-"Added to {0}, spot {1}. It is written when you save your edits.": "Добавлено: {0}, место {1}. Запись произойдёт, когда вы сохраните изменения."
+"Added to {0}, spot {1}. It is written when you save your edits.": "Добавлено: {0}, место {1}. Запись произойдёт, когда вы сохраните изменения.",
+"On a PS5 it worked for two players and not for a third.": "На PS5 это сработало у двух игроков, а у третьего нет.",
+"One of them found out what ends it: any change of clothes, even glasses, and dying put the vest back to 150.": "Один из них выяснил, что это прекращает: любая смена одежды, даже очки, и смерть возвращают жилет к 150.",
+"So get dressed first and put the vest on last.": "Поэтому сначала оденься, а жилет надевай последним.",
+"Loading the save again brings the strong vest back.": "Если загрузить сохранение ещё раз, прочный жилет вернётся."
 }

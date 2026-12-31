@@ -12972,7 +12972,6 @@
 "Which piece": "Hangi parça",
 "Your save has another colour on this piece that isn’t in this list.": "Kaydında bu parçada bu listede olmayan başka bir renk var.",
 "The view shows the game’s own.": "Görünüm oyunun kendi rengini gösterir.",
-"On a PS5 it worked for one player, who used his own editor.": "Bir PS5’te, kendi düzenleyicisini kullanan bir oyuncuda işe yaradı.",
 "Freckles and moles": "Çiller ve benler",
 "No freckles": "Çil yok",
 "The skin of a woman in the game with freckles on her face and moles on her body.": "Oyundaki, yüzünde çiller ve vücudunda benler olan bir kadının cildi.",
@@ -13037,7 +13036,6 @@
 "on the map": "haritada",
 "WAiNK places I marked found don’t show on the map": "Bulundu olarak işaretlediğim WAiNK yerleri haritada görünmüyor",
 "Completion offers to put them on the map when some are missing.": "Eksik olan varsa Tamamlanma sayfası bunları haritaya eklemeyi önerir.",
-"Another player says it didn’t work on his PS5.": "Başka bir oyuncu kendi PS5’inde işe yaramadığını söylüyor.",
 "1 single challenge": "1 tek meydan okuma",
 "{0} single challenges": "{0} tek meydan okuma",
 "1 shooting range course": "1 atış poligonu parkuru",
@@ -14001,5 +13999,9 @@
 "Copy Lucia or Jason as one code, or put a code on them.": "Lucia’yı ya da Jason’ı tek bir kod olarak kopyalayın veya onlara bir kod uygulayın.",
 "Minigun ammo isn’t added with all the others, because nobody has found a minigun in the story yet. You can still add it by itself.": "Minigun cephanesi diğerleriyle birlikte eklenmez, çünkü hikâyede henüz kimse minigun bulamadı. Yine de tek başına ekleyebilirsin.",
 "The picture doesn’t show the wrap": "Resim kaplamayı göstermez",
-"Added to {0}, spot {1}. It is written when you save your edits.": "{0}, park yeri {1} konumuna eklendi. Değişikliklerini kaydettiğinde yazılır."
+"Added to {0}, spot {1}. It is written when you save your edits.": "{0}, park yeri {1} konumuna eklendi. Değişikliklerini kaydettiğinde yazılır.",
+"On a PS5 it worked for two players and not for a third.": "PS5’te iki oyuncuda işe yaradı, üçüncüsünde yaramadı.",
+"One of them found out what ends it: any change of clothes, even glasses, and dying put the vest back to 150.": "İçlerinden biri bunu neyin bitirdiğini buldu: gözlük bile olsa her kıyafet değişikliği ve ölmek yeleği 150’ye döndürüyor.",
+"So get dressed first and put the vest on last.": "Bu yüzden önce giyinin, yeleği en son takın.",
+"Loading the save again brings the strong vest back.": "Kaydı yeniden yüklemek güçlü yeleği geri getirir."
 }

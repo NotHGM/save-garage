@@ -12972,7 +12972,6 @@
 "Which piece": "어떤 옷",
 "Your save has another colour on this piece that isn’t in this list.": "세이브의 이 옷에는 이 목록에 없는 다른 색이 있어요.",
 "The view shows the game’s own.": "화면은 게임 원래 색을 보여 줘요.",
-"On a PS5 it worked for one player, who used his own editor.": "PS5에서는 자기 편집기를 쓴 플레이어 한 명에게 효과가 있었어요.",
 "Freckles and moles": "주근깨와 점",
 "No freckles": "주근깨 없음",
 "The skin of a woman in the game with freckles on her face and moles on her body.": "얼굴에 주근깨가, 몸에 점이 있는 게임 속 여성의 피부예요.",
@@ -13037,7 +13036,6 @@
 "on the map": "지도에 표시",
 "WAiNK places I marked found don’t show on the map": "찾은 것으로 표시한 WAiNK 장소가 지도에 안 보여요",
 "Completion offers to put them on the map when some are missing.": "빠진 곳이 있으면 달성도 페이지에서 지도에 추가할 수 있어요.",
-"Another player says it didn’t work on his PS5.": "다른 플레이어는 자기 PS5에서 효과가 없었다고 해요.",
 "1 single challenge": "개별 챌린지 1개",
 "{0} single challenges": "개별 챌린지 {0}개",
 "1 shooting range course": "사격장 코스 1개",
@@ -14001,5 +13999,9 @@
 "Copy Lucia or Jason as one code, or put a code on them.": "Lucia나 Jason을 코드 하나로 복사하거나 코드를 적용하세요.",
 "Minigun ammo isn’t added with all the others, because nobody has found a minigun in the story yet. You can still add it by itself.": "미니건 탄약은 다른 탄약과 함께 추가되지 않습니다. 스토리에서 미니건을 찾은 사람이 아직 없기 때문입니다. 따로 추가할 수는 있습니다.",
 "The picture doesn’t show the wrap": "사진에는 랩핑이 보이지 않습니다",
-"Added to {0}, spot {1}. It is written when you save your edits.": "{0}, 자리 {1}에 추가했습니다. 변경 사항을 저장하면 기록됩니다."
+"Added to {0}, spot {1}. It is written when you save your edits.": "{0}, 자리 {1}에 추가했습니다. 변경 사항을 저장하면 기록됩니다.",
+"On a PS5 it worked for two players and not for a third.": "PS5에서는 플레이어 두 명에게 효과가 있었고, 다른 한 명에게는 없었어요.",
+"One of them found out what ends it: any change of clothes, even glasses, and dying put the vest back to 150.": "그중 한 명이 효과가 끝나는 이유를 찾았어요. 안경을 포함해 옷을 바꾸거나 죽으면 방탄조끼가 150으로 돌아가요.",
+"So get dressed first and put the vest on last.": "그러니 옷을 먼저 입고 방탄조끼는 마지막에 입으세요.",
+"Loading the save again brings the strong vest back.": "세이브를 다시 불러오면 강한 방탄조끼가 돌아와요."
 }

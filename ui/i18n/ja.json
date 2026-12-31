@@ -12972,7 +12972,6 @@
 "Which piece": "どの服",
 "Your save has another colour on this piece that isn’t in this list.": "セーブではこの服に、この一覧にない別の色が付いています。",
 "The view shows the game’s own.": "表示はゲーム本来の色です。",
-"On a PS5 it worked for one player, who used his own editor.": "PS5では、自分のエディターを使ったプレイヤー1人でうまくいきました。",
 "Freckles and moles": "そばかすとほくろ",
 "No freckles": "そばかすなし",
 "The skin of a woman in the game with freckles on her face and moles on her body.": "顔にそばかす、体にほくろがある、ゲーム内の女性の肌です。",
@@ -13037,7 +13036,6 @@
 "on the map": "マップ上",
 "WAiNK places I marked found don’t show on the map": "発見済みにしたWAiNKの場所がマップに表示されない",
 "Completion offers to put them on the map when some are missing.": "足りない場所があるとき、「達成率」のページでマップに追加できます。",
-"Another player says it didn’t work on his PS5.": "別のプレイヤーは、自分のPS5では効かなかったと言っています。",
 "1 single challenge": "個別のチャレンジ1件",
 "{0} single challenges": "個別のチャレンジ{0}件",
 "1 shooting range course": "射撃場コース1つ",
@@ -14001,5 +13999,9 @@
 "Copy Lucia or Jason as one code, or put a code on them.": "LuciaまたはJasonを1つのコードとしてコピーしたり、コードを使ったりできます。",
 "Minigun ammo isn’t added with all the others, because nobody has found a minigun in the story yet. You can still add it by itself.": "ミニガン弾は、ほかの弾薬と一緒には追加されません。ストーリーでミニガンを見つけた人がまだいないためです。単独で追加することはできます。",
 "The picture doesn’t show the wrap": "画像にラッピングは表示されません",
-"Added to {0}, spot {1}. It is written when you save your edits.": "{0}のスポット{1}に追加しました。変更を保存すると書き込まれます。"
+"Added to {0}, spot {1}. It is written when you save your edits.": "{0}のスポット{1}に追加しました。変更を保存すると書き込まれます。",
+"On a PS5 it worked for two players and not for a third.": "PS5では2人のプレイヤーで効き、もう1人では効きませんでした。",
+"One of them found out what ends it: any change of clothes, even glasses, and dying put the vest back to 150.": "そのうちの1人が、効果が切れる原因を見つけました。メガネも含めて服を変えるか、死ぬと、ベストは150に戻ります。",
+"So get dressed first and put the vest on last.": "先に着替えを済ませ、ベストは最後に着てください。",
+"Loading the save again brings the strong vest back.": "セーブをもう一度ロードすると、強いベストが戻ります。"
 }

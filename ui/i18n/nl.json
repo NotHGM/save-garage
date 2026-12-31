@@ -12972,7 +12972,6 @@
 "Which piece": "Welk kledingstuk",
 "Your save has another colour on this piece that isn’t in this list.": "Je save heeft op dit kledingstuk een andere kleur die niet in deze lijst staat.",
 "The view shows the game’s own.": "De weergave toont die van het spel.",
-"On a PS5 it worked for one player, who used his own editor.": "Op een PS5 werkte het voor één speler, die zijn eigen editor gebruikte.",
 "Freckles and moles": "Sproeten en moedervlekken",
 "No freckles": "Geen sproeten",
 "The skin of a woman in the game with freckles on her face and moles on her body.": "De huid van een vrouw in het spel met sproeten op haar gezicht en moedervlekken op haar lichaam.",
@@ -13037,7 +13036,6 @@
 "on the map": "op de kaart",
 "WAiNK places I marked found don’t show on the map": "WAiNK-plekken die ik als gevonden heb gemarkeerd staan niet op de kaart",
 "Completion offers to put them on the map when some are missing.": "Voltooiing biedt aan ze op de kaart te zetten als er een paar ontbreken.",
-"Another player says it didn’t work on his PS5.": "Een andere speler zegt dat het op zijn PS5 niet werkte.",
 "1 single challenge": "1 losse uitdaging",
 "{0} single challenges": "{0} losse uitdagingen",
 "1 shooting range course": "1 schietbaanparcours",
@@ -14001,5 +13999,9 @@
 "Copy Lucia or Jason as one code, or put a code on them.": "Kopieer Lucia of Jason als één code, of gebruik een code op hen.",
 "Minigun ammo isn’t added with all the others, because nobody has found a minigun in the story yet. You can still add it by itself.": "Minigunmunitie wordt niet samen met de rest toegevoegd, omdat nog niemand een minigun in het verhaal heeft gevonden. Je kunt ze nog steeds apart toevoegen.",
 "The picture doesn’t show the wrap": "De afbeelding toont de wrap niet",
-"Added to {0}, spot {1}. It is written when you save your edits.": "Toegevoegd aan {0}, plek {1}. Het wordt weggeschreven als je je wijzigingen opslaat."
+"Added to {0}, spot {1}. It is written when you save your edits.": "Toegevoegd aan {0}, plek {1}. Het wordt weggeschreven als je je wijzigingen opslaat.",
+"On a PS5 it worked for two players and not for a third.": "Op een PS5 werkte het voor twee spelers en voor een derde niet.",
+"One of them found out what ends it: any change of clothes, even glasses, and dying put the vest back to 150.": "Een van hen ontdekte wat er een eind aan maakt: elke kledingwissel, zelfs een bril, en doodgaan zetten het vest terug op 150.",
+"So get dressed first and put the vest on last.": "Kleed je dus eerst om en doe het vest als laatste aan.",
+"Loading the save again brings the strong vest back.": "Laad je de save opnieuw, dan is het sterke vest terug."
 }

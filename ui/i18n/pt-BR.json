@@ -12972,7 +12972,6 @@
 "Which piece": "Qual peça",
 "Your save has another colour on this piece that isn’t in this list.": "Seu save tem nesta peça outra cor que não está nesta lista.",
 "The view shows the game’s own.": "A visualização mostra a do jogo.",
-"On a PS5 it worked for one player, who used his own editor.": "Em um PS5 funcionou para um jogador, que usou o próprio editor.",
 "Freckles and moles": "Sardas e pintas",
 "No freckles": "Sem sardas",
 "The skin of a woman in the game with freckles on her face and moles on her body.": "A pele de uma mulher do jogo com sardas no rosto e pintas no corpo.",
@@ -13037,7 +13036,6 @@
 "on the map": "no mapa",
 "WAiNK places I marked found don’t show on the map": "Os locais do WAiNK que marquei como encontrados não aparecem no mapa",
 "Completion offers to put them on the map when some are missing.": "A página Conclusão oferece colocá-los no mapa quando falta algum.",
-"Another player says it didn’t work on his PS5.": "Outro jogador diz que não funcionou no PS5 dele.",
 "1 single challenge": "1 desafio avulso",
 "{0} single challenges": "{0} desafios avulsos",
 "1 shooting range course": "1 percurso de tiro",
@@ -14001,5 +13999,9 @@
 "Copy Lucia or Jason as one code, or put a code on them.": "Copie Lucia ou Jason como um código, ou use um código neles.",
 "Minigun ammo isn’t added with all the others, because nobody has found a minigun in the story yet. You can still add it by itself.": "A munição de minigun não é adicionada junto com as outras, porque ninguém encontrou uma minigun na história ainda. Você ainda pode adicioná-la sozinha.",
 "The picture doesn’t show the wrap": "A imagem não mostra a estampa",
-"Added to {0}, spot {1}. It is written when you save your edits.": "Adicionado a {0}, vaga {1}. Só é gravado quando você salva as alterações."
+"Added to {0}, spot {1}. It is written when you save your edits.": "Adicionado a {0}, vaga {1}. Só é gravado quando você salva as alterações.",
+"On a PS5 it worked for two players and not for a third.": "No PS5 funcionou para dois jogadores e não para um terceiro.",
+"One of them found out what ends it: any change of clothes, even glasses, and dying put the vest back to 150.": "Um deles descobriu o que acaba com isso: qualquer troca de roupa, até óculos, e morrer fazem o colete voltar a 150.",
+"So get dressed first and put the vest on last.": "Então vista-se primeiro e coloque o colete por último.",
+"Loading the save again brings the strong vest back.": "Carregar o save de novo traz o colete forte de volta."
 }

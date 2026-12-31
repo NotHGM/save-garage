@@ -12972,7 +12972,6 @@
 "Which piece": "Món nào",
 "Your save has another colour on this piece that isn’t in this list.": "Bản lưu của bạn có màu khác trên món này, không nằm trong danh sách.",
 "The view shows the game’s own.": "Khung xem hiện màu gốc của game.",
-"On a PS5 it worked for one player, who used his own editor.": "Trên PS5, cách này hiệu quả với một người chơi, người đã dùng trình chỉnh sửa của riêng mình.",
 "Freckles and moles": "Tàn nhang và nốt ruồi",
 "No freckles": "Không có tàn nhang",
 "The skin of a woman in the game with freckles on her face and moles on her body.": "Làn da của một phụ nữ trong trò chơi có tàn nhang trên mặt và nốt ruồi trên người.",
@@ -13037,7 +13036,6 @@
 "on the map": "trên bản đồ",
 "WAiNK places I marked found don’t show on the map": "Các địa điểm WAiNK tôi đánh dấu đã tìm thấy không hiện trên bản đồ",
 "Completion offers to put them on the map when some are missing.": "Trang Tiến độ hoàn thành sẽ đề nghị đưa chúng lên bản đồ khi còn thiếu.",
-"Another player says it didn’t work on his PS5.": "Một người chơi khác nói rằng cách này không hiệu quả trên PS5 của họ.",
 "1 single challenge": "1 thử thách riêng lẻ",
 "{0} single challenges": "{0} thử thách riêng lẻ",
 "1 shooting range course": "1 đường bắn",
@@ -14001,5 +13999,9 @@
 "Copy Lucia or Jason as one code, or put a code on them.": "Sao chép Lucia hoặc Jason thành một mã, hoặc dùng mã cho họ.",
 "Minigun ammo isn’t added with all the others, because nobody has found a minigun in the story yet. You can still add it by itself.": "Đạn minigun không được thêm cùng các loại khác, vì chưa ai tìm thấy minigun trong cốt truyện. Bạn vẫn có thể thêm riêng nó.",
 "The picture doesn’t show the wrap": "Hình không hiện decal",
-"Added to {0}, spot {1}. It is written when you save your edits.": "Đã thêm vào {0}, chỗ {1}. Sẽ được ghi khi bạn lưu các thay đổi."
+"Added to {0}, spot {1}. It is written when you save your edits.": "Đã thêm vào {0}, chỗ {1}. Sẽ được ghi khi bạn lưu các thay đổi.",
+"On a PS5 it worked for two players and not for a third.": "Trên PS5, cách này có tác dụng với hai người chơi, còn người thứ ba thì không.",
+"One of them found out what ends it: any change of clothes, even glasses, and dying put the vest back to 150.": "Một người đã tìm ra điều làm mất tác dụng: thay bất kỳ món đồ nào, kể cả kính, hoặc chết đều đưa áo giáp về 150.",
+"So get dressed first and put the vest on last.": "Vì vậy hãy mặc đồ trước và mặc áo giáp sau cùng.",
+"Loading the save again brings the strong vest back.": "Tải lại bản lưu sẽ đưa áo giáp mạnh trở lại."
 }

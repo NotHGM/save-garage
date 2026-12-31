@@ -12975,7 +12975,6 @@
 "Which piece": "哪一件",
 "Your save has another colour on this piece that isn’t in this list.": "你的存档里这件衣服是另一种颜色，不在这个列表中。",
 "The view shows the game’s own.": "预览显示的是游戏原色。",
-"On a PS5 it worked for one player, who used his own editor.": "在 PS5 上，有一位玩家用自己的编辑器成功了。",
 "Freckles and moles": "雀斑和痣",
 "No freckles": "没有雀斑",
 "The skin of a woman in the game with freckles on her face and moles on her body.": "游戏里一位女性的皮肤，脸上有雀斑，身上有痣。",
@@ -13040,7 +13039,6 @@
 "on the map": "在地图上",
 "WAiNK places I marked found don’t show on the map": "我标记为已找到的 WAiNK 地点没有显示在地图上",
 "Completion offers to put them on the map when some are missing.": "如果有缺少的地点，“完成度”页面可以把它们放到地图上。",
-"Another player says it didn’t work on his PS5.": "另一位玩家说在他的 PS5 上没有效果。",
 "1 single challenge": "1 个单独的挑战",
 "{0} single challenges": "{0} 个单独的挑战",
 "1 shooting range course": "1 条靶场路线",
@@ -14004,5 +14002,9 @@
 "Copy Lucia or Jason as one code, or put a code on them.": "把 Lucia 或 Jason 复制成一个代码，或给他们用上代码。",
 "Minigun ammo isn’t added with all the others, because nobody has found a minigun in the story yet. You can still add it by itself.": "转轮机枪弹药不会随其他弹药一起添加，因为还没有人在剧情中找到转轮机枪。你仍可以单独添加它。",
 "The picture doesn’t show the wrap": "图片未显示贴膜",
-"Added to {0}, spot {1}. It is written when you save your edits.": "已添加到 {0}，车位 {1}。保存更改时才会写入。"
+"Added to {0}, spot {1}. It is written when you save your edits.": "已添加到 {0}，车位 {1}。保存更改时才会写入。",
+"On a PS5 it worked for two players and not for a third.": "在 PS5 上，两位玩家有效，第三位无效。",
+"One of them found out what ends it: any change of clothes, even glasses, and dying put the vest back to 150.": "其中一位发现了失效的原因：换任何衣物（哪怕是眼镜）或死亡都会让防弹衣变回 150。",
+"So get dressed first and put the vest on last.": "所以请先换好衣服，最后再穿防弹衣。",
+"Loading the save again brings the strong vest back.": "重新载入存档就能找回强力防弹衣。"
 }
