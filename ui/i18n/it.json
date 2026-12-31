@@ -14479,5 +14479,7 @@
 "Changing these does not add or take money.": "Cambiarli non dà né toglie soldi.",
 "A counter from the game’s own stats screens.": "Un contatore delle schermate statistiche del gioco.",
 "A record of money you spent or lost.": "Un registro dei soldi che hai speso o perso.",
-"Changing it does not add or take money.": "Cambiarlo non dà né toglie soldi."
+"Changing it does not add or take money.": "Cambiarlo non dà né toglie soldi.",
+"Set to zero": "Azzera",
+"Already zero": "Già a zero"
 }

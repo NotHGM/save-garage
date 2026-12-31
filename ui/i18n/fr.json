@@ -14479,5 +14479,7 @@
 "Changing these does not add or take money.": "Les modifier n’ajoute ni ne retire d’argent.",
 "A counter from the game’s own stats screens.": "Un compteur des écrans de statistiques du jeu.",
 "A record of money you spent or lost.": "Un relevé de l’argent que tu as dépensé ou perdu.",
-"Changing it does not add or take money.": "Le modifier n’ajoute ni ne retire d’argent."
+"Changing it does not add or take money.": "Le modifier n’ajoute ni ne retire d’argent.",
+"Set to zero": "Remettre à zéro",
+"Already zero": "Déjà à zéro"
 }

@@ -6865,3 +6865,6 @@ details.cp3-details pre { max-width: 100%; overflow-x: auto; }
 
 .tod:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 2px; }
 @media (max-width: 40rem) { .tod-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Deaths and Times busted to zero (app.js zeroBtn) */
+.zero-acts { display: inline-flex; gap: .4rem; }

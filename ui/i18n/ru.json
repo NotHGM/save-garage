@@ -14479,5 +14479,7 @@
 "Changing these does not add or take money.": "Их изменение не добавляет и не отнимает деньги.",
 "A counter from the game’s own stats screens.": "Счётчик с экранов статистики самой игры.",
 "A record of money you spent or lost.": "Запись о потраченных или потерянных деньгах.",
-"Changing it does not add or take money.": "Её изменение не добавляет и не отнимает деньги."
+"Changing it does not add or take money.": "Её изменение не добавляет и не отнимает деньги.",
+"Set to zero": "Обнулить",
+"Already zero": "Уже ноль"
 }

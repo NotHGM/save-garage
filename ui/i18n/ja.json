@@ -14479,5 +14479,7 @@
 "Changing these does not add or take money.": "変更してもお金は増えも減りもしません。",
 "A counter from the game’s own stats screens.": "ゲームの統計画面にあるカウンターです。",
 "A record of money you spent or lost.": "使ったお金や失ったお金の記録の1つです。",
-"Changing it does not add or take money.": "これを変更してもお金は増えも減りもしません。"
+"Changing it does not add or take money.": "これを変更してもお金は増えも減りもしません。",
+"Set to zero": "ゼロにする",
+"Already zero": "すでにゼロ"
 }

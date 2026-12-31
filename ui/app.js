@@ -31030,7 +31030,7 @@
       const limit = maxText(f);
       const hay = fold(`${f.label} ${T(f.label)} ${catName} ${T(catName)} ${f.id}`);
       const keys = f.entries.map(e => `${OWNER[e.owner]}: ${e.group}:${e.row} (#${e.base}${e.qual ? ' / #' + e.qual : ''})`).join('<br>');
-      return `<li class="pp3-stat" data-pp3-hay="${esc(hay)}" ${pp3Match(hay, q) ? '' : 'hidden'}><div class="pp3-stat-main"><div class="pp3-field-head"><span class="name">${esc(f.label)}</span>${own}${f.extra && !['combat', 'crime', 'vehicles', 'activities', 'spending'].includes(f.category) ? riskTag('caution') : ''}</div>
+      return `<li class="pp3-stat" data-pp3-hay="${esc(hay)}" ${pp3Match(hay, q) ? '' : 'hidden'}><div class="pp3-stat-main"><div class="pp3-field-head"><span class="name">${esc(f.label)}</span>${own}${f.extra && !['combat', 'crime', 'vehicles', 'activities', 'spending'].includes(f.category) ? riskTag('caution') : ''}${zeroBtn(s.file, f)}</div>
         <div class="pp3-sub">${limit ? `<span class="pp3-range-note">${esc(limit)}</span>` : ''}${pp3More(`<p>${esc(f.help)}</p><p class="pp3-raw" data-no-i18n>${esc(keys).replace(/&lt;br&gt;/g, '<br>')}</p>`)}</div></div>
         <div class="inputs pp3-stat-vals" data-spec="${esc(f.id)}">${f.entries.filter(e => !(f.autoTotal && e.owner === 0)).map(e => {
           const type = forced || e.type;
@@ -31060,6 +31060,16 @@
       <nav class="pp3-jump" aria-label="Groups of stats">${groups.map(([id, name]) => `<a class="chip-btn" href="#pp3-g-${id}" data-pp3-jump>${name}</a>`).join('')}</nav>
       <p class="note pp3-strong"><span>Want stronger characters? That isn’t here.</span> <button type="button" class="link" data-act="stats-strong">Go to Lucia and Jason</button></p>
       ${boostBar(s.file)}${cats}<p class="empty" data-pp3-none ${none ? '' : 'hidden'}>No stats match this search.</p></div>`;
+  }
+
+  // Deaths and Times busted back to zero in one click: Lucia's, Jason's and the total
+  const ZERO = {deaths: f => f.id === 'deaths', busted: f => f.id === 'busted'};
+  const zeroRows = (file, id) => (S.detail[file]?.featured || []).filter(ZERO[id]).flatMap(f => f.entries.filter(e => !(f.autoTotal && e.owner === 0)).map(e => ({f, e})));
+  function zeroBtn(file, f) {
+    if (!ZERO[f.id]) return '';
+    const d = draftOf(file).stats, rows = zeroRows(file, f.id), k = x => `${x.e.group}:${x.e.row}`;
+    const left = rows.some(x => (d[k(x)]?.newValue ?? x.e.value) !== 0), done = rows.some(x => d[k(x)]?.newValue === 0);
+    return `<span class="zero-acts"><button type="button" class="btn small" data-act="stat-zero" data-id="${f.id}" ${left ? '' : 'disabled'}>${ic('restore')}${left ? 'Set to zero' : 'Already zero'}</button>${done ? `<button type="button" class="btn small quiet" data-act="stat-zero-undo" data-id="${f.id}">Undo</button>` : ''}</span>`;
   }
 
   // Max all: every stat below that has a limit goes up to it (the game’s own total where it has one). It never lowers a
@@ -39474,6 +39484,17 @@
           const cur = d.challenges ? (d.challenges.categories === 'all' ? C.challenges.categories.map(x => x.key) : d.challenges.categories || []) : [];
           chalPut(d, cur.filter(x => x !== sub), d.challenges?.challenges || []);
         } else delete d[feat];
+      }
+      S.mainKey = ''; renderMain(); renderPending(); renderCounts();
+      return;
+    }
+    if (a === 'stat-zero' || a === 'stat-zero-undo') {
+      const d = draftOf(S.slot).stats;
+      for (const {f, e} of zeroRows(S.slot, b.dataset.id)) {
+        const k = `${e.group}:${e.row}`;
+        if (a === 'stat-zero-undo') { if (d[k]?.newValue === 0) delete d[k]; }
+        else if (e.value !== 0) d[k] = {group: e.group, row: e.row, base: e.base, qual: e.qual, owner: e.owner, value: e.value, newValue: 0, label: `${f.label} (${OWNER[e.owner]})`};
+        else delete d[k];
       }
       S.mainKey = ''; renderMain(); renderPending(); renderCounts();
       return;

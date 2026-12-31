@@ -14482,5 +14482,7 @@
 "Changing these does not add or take money.": "更改这些不会增加或减少金钱。",
 "A counter from the game’s own stats screens.": "来自游戏自身统计界面的计数器。",
 "A record of money you spent or lost.": "一项你花掉或失去的钱的记录。",
-"Changing it does not add or take money.": "更改它不会增加或减少金钱。"
+"Changing it does not add or take money.": "更改它不会增加或减少金钱。",
+"Set to zero": "归零",
+"Already zero": "已经是零"
 }

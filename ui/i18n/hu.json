@@ -14479,5 +14479,7 @@
 "Changing these does not add or take money.": "Ezek módosítása nem ad és nem vesz el pénzt.",
 "A counter from the game’s own stats screens.": "Számláló a játék saját statisztikai képernyőiről.",
 "A record of money you spent or lost.": "Feljegyzés az elköltött vagy elvesztett pénzről.",
-"Changing it does not add or take money.": "Ennek módosítása nem ad és nem vesz el pénzt."
+"Changing it does not add or take money.": "Ennek módosítása nem ad és nem vesz el pénzt.",
+"Set to zero": "Nullázás",
+"Already zero": "Már nulla"
 }
