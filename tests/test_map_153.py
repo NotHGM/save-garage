@@ -60,7 +60,7 @@ class Places(unittest.TestCase):
         # 1.71.0: the categories read by the game's own place keys are in tests/test_foundspots_171.py
         self.assertEqual({k: v for k, v in tracked.items() if v and v != 'spots'},
                          {'doubloons': 'doubloons', 'stunt-jumps': 'stunts', 'under-bridges': 'stunts', 'knife-flights': 'stunts', 'hoops': 'hoops',
-                          'labs': 'labs'})                                     # 1.71.0: tests/test_kittylabs_171.py
+                          'labs': 'labs', 'operations': 'gangs'})              # 1.71.0: tests/test_kittylabs_171.py, tests/test_gangmap_171.py
         self.assertTrue(all(0 <= k <= 99 for k in P['hoops']['k'].values()))
         self.assertEqual(sorted(P['doubloons']['k'].values()), list(range(1, 100)))
         stunts = {'%08x' % h for h in cd.BRIDGES_AND_KNIFE_FLIGHTS}

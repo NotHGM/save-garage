@@ -33528,9 +33528,12 @@
       ${taskList ? `<p class="note">Side missions not passed in this save, a good place to look: ${taskList}.</p>` : ''}</div>`;
     const left = (g.locations || []).filter(x => !x.cleared && x.counted !== false);
     const byGang = Object.fromEntries((g.gangs || []).map(x => [x.key, x.name]));
-    const gangs = `<div class="group"><div class="section-head"><h3>Gang operations</h3><p>${g.checklist.value} of ${g.checklist.of} cleared. These can’t be completed by editing the save either: a clear is written in three places, many operations have no record yet, and each one hands out its own weapons, vehicles and safes. Left to clear:</p></div>
-      <table class="raw"><thead><tr><th>Operation</th><th>Gang</th><th>State</th></tr></thead><tbody>${left.map(x => `
-        <tr><td class="key" data-no-i18n>${esc(x.label || x.owner || x.id)}${x.hint ? `<small>${esc(x.hint)}</small>` : ''}</td><td data-no-i18n>${esc(byGang[x.gang] || x.gang || '')}</td><td>${esc(x.state || '')}</td></tr>`).join('')}</tbody></table></div>`;
+    const gangs = `<div class="group" id="gangs-left"><div class="section-head"><h3>Gang operations</h3><p>${g.checklist.value} of ${g.checklist.of} cleared. These can’t be completed by editing the save either: a clear is written in three places, many operations have no record yet, and each one hands out its own weapons, vehicles and safes. Left to clear:</p></div>
+      ${left.length ? `<p class="note">The game’s own map shows a hideout only once you’ve found it or got a tip about it. Here you can see where all of them are.</p>
+      <p><button type="button" class="btn" data-act="map-left" data-cat="operations">${ic('pin')}<span>Show what’s left</span></button></p>` : ''}
+      <table class="raw"><thead><tr><th>Operation</th><th>Gang</th><th>State</th><th><span class="vh">Show on the map</span></th></tr></thead><tbody>${left.map(x => `
+        <tr><td class="key" data-no-i18n>${esc(x.label || x.owner || x.id)}${x.hint ? `<small>${esc(x.hint)}</small>` : ''}</td><td data-no-i18n>${esc(byGang[x.gang] || x.gang || '')}</td><td>${esc(x.state || '')}</td>
+          <td>${x.place ? `<button type="button" class="btn small" data-act="map-place" data-place="${esc(x.place)}">${ic('pin')}<span>Show on the map</span></button>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
     return tasks + gangs;
   }
 
@@ -34179,11 +34182,12 @@
     const dbl = new Set(C.collectibles?.other?.goldDoubloons?.foundNumbers || []);
     const stunts = new Set((C.stunts?.groups || []).flatMap(g => g.doneKeys || []));   // the flights and (1.58.0) the stunt jumps
     const labs = new Set((C.kittyLabs?.labs || []).filter(x => x.done).map(x => x.id));       // 1.71.0 (engine/kittylabs.py)
+    const ops = new Set((C.gangs?.locations || []).filter(x => x.cleared).map(x => x.id));      // 1.71.0 (engine/gangs.py)
     const spots = new Set(C.foundSpots?.keys || []);                                          // 1.71.0 (engine/foundspots.py)
-    const known = {spots: !!C.foundSpots?.keys, labs: !!C.kittyLabs?.labs, hoops: !!C.hoops?.hoops, doubloons: !!C.collectibles?.other?.goldDoubloons?.foundNumbers, stunts: !!C.stunts?.groups?.find(g => g.id === 'bridges')?.doneKeys};
+    const known = {spots: !!C.foundSpots?.keys, labs: !!C.kittyLabs?.labs, gangs: !!C.gangs?.locations, hoops: !!C.hoops?.hoops, doubloons: !!C.collectibles?.other?.goldDoubloons?.foundNumbers, stunts: !!C.stunts?.groups?.find(g => g.id === 'bridges')?.doneKeys};
     for (const cat of D.cats) {
       if (!cat.track || !known[cat.track]) continue;
-      const P = D.pts[cat.id], set = new Set(), has = cat.track === 'hoops' ? hoops : cat.track === 'doubloons' ? dbl : cat.track === 'labs' ? labs : cat.track === 'spots' ? spots : stunts;
+      const P = D.pts[cat.id], set = new Set(), has = cat.track === 'hoops' ? hoops : cat.track === 'doubloons' ? dbl : cat.track === 'labs' ? labs : cat.track === 'gangs' ? ops : cat.track === 'spots' ? spots : stunts;
       for (const [i, k] of Object.entries(P.k || {})) if (has === spots ? k.split(' ').every(x => spots.has(x)) : has.has(k)) set.add(+i);
       out.set(cat.id, set);
     }
@@ -36646,6 +36650,7 @@
     ['Story fixes', [W_EDIT, W_COMP], 'story stuck raul moses car list yosemite impound marker mission fix', {tab: 'completion', find: 'Story fixes'}],
     ['BuckMe won’t take Wyman’s $1,500', [W_EDIT, W_COMP], 'wyman wayman pay payment paid 1500 1,500 labor labour stuck buckme transgressor riata mamba gt kit car deviant classic car collection', {tab: 'completion', find: 'Story fixes'}],
     ['Wyman’s cars back in the scrapyard', [W_EDIT, W_COMP], 'wyman wayman scrapyard scrap yard kit car transgressor riata mamba gt deviant restore sold registered quest cars', {tab: 'completion', find: 'Story fixes'}],
+    ['Gang operations', [W_EDIT, W_COMP], 'gang hideouts robberies robbery show on map locations where all gangs reveal operations left find missing', {tab: 'completion', find: 'What’s left to play in the game'}],
     ['Gang hideout watches', [W_EDIT, W_COMP], 'hideout watches gang not counted', {tab: 'completion', find: 'Gang hideout watches'}],
     ['Mod shop intros', [W_EDIT, W_COMP], 'mod shop intro tutorial first visit customs seen', {tab: 'completion', find: 'Mod shop intros'}],
     ['Heist prep', [W_EDIT, W_COMP], 'heist board cell towers hidden charges cartel bank airport finale timer monty missing link interrogation intel lockboxes vault story fix company property crates chime', {tab: 'completion', find: 'Heist prep'}],

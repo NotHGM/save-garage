@@ -277,6 +277,28 @@ CRACKED = {0x7fc09fac: ('frontcriminalbarbershopdrugs', 'confirmed')}
 # operations per gang on the GANGS pages (PowerPyx's 39; they sum to the checklist's 39)
 TOTALS = {'kingfishers': 3, 'koltandassociates': 5, 'm7': 2, 'lapolillanegra': 2, 'finalchapter': 4, 'san4san': 5, 'ptty': 2,
           'guardiabrothers': 3, 'criminal': 13}
+# owner -> its place on the map of ui/map/places.json ('operations', GTAVIMap's place id), matched by name and, for the three
+# the map names otherwise (M7 Compound, Backroom Weed Front, Cigar Import Front), by the hint: the 39 and the Illegal
+# Goods Store, which the 100% doesn't need
+PLACES = {
+    'compoundkingfishersfishingshacks': 'w7axo3', 'compoundkingfishersbreedingcamp': '6ie069',
+    'compoundkingfishersseedymotel': 'l45llg', 'compoundkoltbowlingalley': '1p11o1k', 'compoundkoltworkvangarage': 'yj1cri',
+    'compoundkoltabandonedhotel': '1c0bto9', 'compoundkoltandassociatesdocks': '1hc99x6', 'compoundkoltstashhouse': 'kn9lbl',
+    'compoundm7junkyard': 'xzyh91', 'compoundm7weedgrow': '1f07m57', 'compoundlapolillanegrafishwarehouse': 'obgb22',
+    'compoundlapolillanegrasafehouse': '1ag1ac1', 'compoundfinalchaptermethfacility': '1lky7sk',
+    'frontfinalchapterbikerbar': '1wws0dg', 'compoundfinalchaptercarwash': '11an1dz',
+    'compoundfinalchapterclubhouse': '1qtxxgc', 'compoundsan4sanrecordingstudio': '18a143y',
+    'compoundsan4sandrughouse': '1g81d0c', 'frontsan4sanrareshoes': '1glf1fh', 'compoundsan4sanimportgarage': 'wzf3ad',
+    'compoundsan4santowerblock': '1uet3iu', 'compoundpttyhouselockup': '1qpbrux',
+    'compoundpttyabandonedcommunitycenter': '1c97fzu', 'compoundguardiabrothersboatyard': 'w0tdew',
+    'compoundguardiabrothersstagingpoint': '14w7s2t', 'compoundguardiabrothersdistributioncenter': '1apb10y',
+    'frontcriminalexoticanimals': '7sopjh', 'compoundcriminalgraffitilab': 'rf547e',
+    'compoundcriminalindustrialweedgrow': '1xw72am', 'compoundcriminalvehiclechopshop': '1gzxxp1',
+    'compoundcriminalweaponsexport': 'jtmvis', 'frontcriminalcigarimport': '1tttqwt',
+    'compoundcriminalcartheftring': '1ujaghc', 'compoundcriminalecstasygarage': 'patzvq',
+    'compoundcriminaldrugkingpin': '1sdrzes', 'frontcriminalgasstationmeth': '164kojp',
+    'compoundcriminalmushroomgrow': 'eecur3', 'frontcriminalbarbershopdrugs': '1ly93vq', 'compoundcriminalnarcoboatrunner': 'dbzj0h',
+    'compoundpttyillegalgoodsstore': '1n67lrh'}
 # owner -> (number in the game's menu order as PowerPyx lists it, name on the map), for the 39 that count
 MAP_NAMES = {
     'compoundkingfishersfishingshacks': (1, 'Fishing Shacks'), 'compoundkingfishersbreedingcamp': (2, 'Sunrise RV Park'),
@@ -529,6 +551,7 @@ def read(b):
                           'nameConfidence': CRACKED[o][1] if o in CRACKED else ('known' if isinstance(name, str) else 'unknown'),
                           'gang': gang, 'kind': kind, 'label': map_name, 'mapName': map_name if counted else None,
                           'operation': label, 'counted': counted, 'countedWhy': why, 'menuOrder': order, 'hint': hint,
+                          'place': PLACES.get(own),
                           'state': _state(cleared, hits or items, discovered, tipped, e is not None),
                           'discovered': bool(discovered), 'cleared': bool(cleared), 'hits': hits, 'itemsFound': items,
                           'items': slots, 'enterprise': rec, 'mapFlags': None if f is None else '0x%x' % f, 'inSync': sync,
