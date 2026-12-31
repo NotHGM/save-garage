@@ -28,8 +28,8 @@ class MosesSultan(unittest.TestCase):
         self.assertEqual(len(standoutdata.RECIPES[KEY]['parts']), 168)
         self.assertEqual(list(standout.RECIPES)[:len(standoutdata.RECIPES)], list(standoutdata.RECIPES))
 
-    def test_the_warning_stays_until_somebody_tried_it(self):
-        self.assertIn(KEY, g.CRASH_WARN_CALL_STANDOUT)
+    def test_no_warning_since_somebody_tried_it(self):
+        self.assertNotIn(KEY, g.CRASH_WARN_CALL_STANDOUT)      # GitHub #965: delivered by ScooterBrothers on a PS5
 
 
 if __name__ == '__main__':

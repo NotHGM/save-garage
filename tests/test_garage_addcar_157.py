@@ -271,9 +271,9 @@ class CallWarning(unittest.TestCase):
         cat = {c['model']: c for c in out['catalogue']}
         self.assertTrue(cat['%08x' % g.J('sandking_4dr')]['crashWarnCall'])
         self.assertFalse(cat[ALLANDER]['crashWarnCall'])
-        # 1.70.0 (GitHub #883, mattia39casti): one standout of a model whose plain car isn't listed
+        # 1.71.0 (GitHub #965, mattia39casti): Moses' Sultan as 1.70.0 adds it is delivered on a PS5, so no standout is listed
         self.assertFalse(cat['%08x' % g.J('sultan')]['crashWarnCall'])
-        self.assertEqual([x['name'] for x in out['standouts'] if x['crashWarnCall']], ["Moses' Sultan"])
+        self.assertEqual([x['name'] for x in out['standouts'] if x['crashWarnCall']], [])
         self.assertFalse(cat[ALLANDER]['crashWarn'])
 
     def test_the_warning_changes_nothing_written(self):
