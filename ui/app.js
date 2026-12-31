@@ -19713,7 +19713,7 @@
       : sub === 'merge' ? mmEditor(s, plan)                // EXPCODES' FORK: Car Editor Studio (ST.on), else Merge Cars' Workbench
       : sub === 'special' ? gaEditions(s, plan) + gaArtWraps(s, plan) + gaStandouts(s, plan) + gaSpecials(s, plan, true)
       : sub === 'props' ? gaProperties(s)
-      : gaCarsOut(s) + gaGarages(s, plan) + gaNumberClash(s) + gaFixCars(s) + gaTracker(s);
+      : gaCarsOut(s) + gaGarages(s, plan) + gaNumberClash(s) + gaCareBar(s.file) + gaTracker(s);
     // the Experimental switch (1.51.0: at the top of the tab, where it is seen; Garages and properties points here)
     // 1.60.0 (Discord, _sandyyshores_: "it's hard to tell if the Experimental switch is on"): it says On or Off beside it
     // in words, with a tick when on, not by colour alone; the switch itself tells a screen reader (role switch, checked)
@@ -19786,31 +19786,6 @@
       ${can.length ? `<div class="ga-car-acts">${staged < can.length ? `<button type="button" class="btn small" data-act="ga-untrack-all">${ic('restore')}Remove every tracker <span class="ga-cust-n" data-no-i18n>${nf.format(can.length - staged)}</span></button>` : ''}
         ${staged ? `<button type="button" class="btn small quiet" data-act="ga-untrack-none">${ic('restore')}Keep the trackers</button>` : ''}</div>` : ''}
       ${withT.length > can.length ? `<p class="note ga-tracker-some">${esc(T(GA_TRACKER_SOME))}</p>` : ''}</div>`;
-  }
-  // 1.71.0: one button for the condition of every car the save keeps it for (the same "condition" as Repair, Clean and
-  // Fill up on each car, gaCondCtl). Those are the cars out in the city: a parked car has no fuel, dirt or damage here
-  const GA_FIX = {title: 'Fix up every car', none: 'Your cars that are out in the city are already fixed, clean and full.',
-    help: 'Repairs, washes and fills up your cars that are out in the city, when you save.',
-    parked: 'Cars parked in a garage are left out: the save keeps no damage, dirt or fuel for them.',
-    ask: 'Repairing, washing and filling up your cars is Experimental: it worked for a player on a PS5, not everybody has tried it. Your first save stays as it is.\n\nTurn on Experimental options and use it?'};
-  // what one car needs: the fields of its condition edit, or null
-  const gaFixNeeds = v => {
-    const c = v?.key && v.conditionEdit ? v.condition : null, w = {};
-    if (!c) return null;
-    if (c.damaged || v.repairCost) w.repair = true;
-    if (c.dirt > 0) w.clean = true;
-    if (c.fuel != null && c.fuel < 1) w.fuel = 1;
-    return Object.keys(w).length ? w : null;
-  };
-  const gaFixIn = (g, v) => { const w = gaFixNeeds(v), c = g.condition?.[v.key] || {}; return !!w && Object.keys(w).every(k => c[k] === w[k]); };
-  function gaFixCars(s) {
-    const G = S.garage[s.file], g = gaDraft(s.file), all = (G.vehicles || []).filter(v => v.conditionEdit && v.key);
-    if (!all.length) return '';
-    const need = all.filter(gaFixNeeds), done = need.filter(v => gaFixIn(g, v)).length, left = need.length - done;
-    return `<div class="group ga-fix"><div class="section-head"><h3>${esc(T(GA_FIX.title))}</h3>${riskTag('ps5Player')}</div>
-      <p class="note">${esc(T(need.length ? GA_FIX.help : GA_FIX.none))} ${esc(T(GA_FIX.parked))}</p>
-      ${need.length ? `<div class="ga-car-acts">${left ? `<button type="button" class="btn small" data-act="ga-fix-all">${ic('wrench')}${esc(T('Repair, wash and fill up'))} <span class="ga-cust-n" data-no-i18n>${nf.format(left)}</span></button>` : ''}
-        ${done ? `<button type="button" class="btn small quiet" data-act="ga-fix-none">${ic('restore')}${esc(T('Leave them as they are'))}</button>` : ''}</div>` : ''}</div>`;
   }
   function gaTracker(s) {
     const G = S.garage[s.file], g = gaDraft(s.file), st = G.tracker?.state, cars = gaTrackerCars(s);
@@ -20305,6 +20280,28 @@
     return `<div class="ga-up-bar"><span class="ga-up-bar-txt">${ic('gauge')}<span><b>${esc(eligible === 1 ? '1 parked car' : `${nf.format(eligible)} parked cars`)}</b> can take Turbo, Transmission or Nitrous.</span></span>
       <span class="ga-up-bar-acts">${missing ? `<button type="button" class="btn small" data-act="ga-up-all">${ic('plus')}Upgrade all parked cars</button>` : ''}
       ${staged ? `<button type="button" class="btn small quiet" data-act="ga-up-clear">${ic('restore')}Undo upgrades</button>` : ''}</span></div>`;
+  }
+  // REPAIR, WASH AND FILL UP (garage.py CONDITION): the same picks as a car's own Condition, for every car that has
+  // something to do. Only a car out in the world holds fuel, dirt and damage; for a parked one the save keeps none
+  function gaCare(file) {
+    const g = gaDraft(file), cars = (S.garage[file]?.vehicles || []).filter(v => v.key && !g.remove[v.spotId] && !g.replace[v.spotId] && !g.remove[gaLooseId(v)]), out = cars.filter(v => v.condition && v.conditionEdit);
+    const need = {repair: v => v.condition.damaged || !!v.repairCost, clean: v => v.condition.dirt > 0, refuel: v => v.condition.fuel != null && v.condition.fuel < 1};
+    const has = (v, k) => { const x = g.condition[v.key] || {}; return k === 'refuel' ? x.refuel === true || x.fuel === 1 : x[k] === true; };
+    const todo = k => out.filter(v => need[k](v) && !has(v, k));
+    return {cars, out, todo, picked: out.filter(v => Object.keys(need).some(k => has(v, k)))};
+  }
+  const GA_CARE_ASK = 'Repairing, washing and filling up your cars is Experimental: it worked for a player on a PS5, not everybody has tried it. Your first save stays as it is.\n\nTurn on Experimental options and use it?';
+  const gaCarsN = n => n === 1 ? '1 car' : `${nf.format(n)} cars`;
+  function gaCareBar(file) {
+    const C = gaCare(file), n = {repair: C.todo('repair').length, clean: C.todo('clean').length, refuel: C.todo('refuel').length};
+    if (!C.cars.length) return '';
+    const all = new Set(['repair', 'clean', 'refuel'].flatMap(k => C.todo(k).map(v => v.key))).size;
+    const btn = (k, icon, title, c) => `<button type="button" class="care-btn${k === 'all' ? ' is-all' : ''}" data-act="ga-care" data-do="${k}" ${c ? '' : 'disabled'}>${ic(icon)}<span class="care-t">${title}</span><span class="care-n">${esc(c ? gaCarsN(c) : 'Nothing to do')}</span></button>`;
+    const parked = C.cars.length - C.out.length;
+    return `<section class="care" aria-labelledby="care-h"><div class="section-head"><h3 id="care-h">Fix up every car</h3>${riskTag('ps5Player')}</div>
+      <div class="care-row">${btn('all', 'sparkles', 'Do all three', all)}${btn('repair', 'wrench', 'Repair all', n.repair)}${btn('clean', 'wind', 'Wash all', n.clean)}${btn('refuel', 'gauge', 'Fill all tanks', n.refuel)}</div>
+      ${C.picked.length ? `<p class="world-acts"><span class="note">${esc(C.picked.length === 1 ? '1 car picked. Save edits to apply it.' : `${nf.format(C.picked.length)} cars picked. Save edits to apply it.`)}</span> <button type="button" class="btn small quiet" data-act="ga-care" data-do="undo">Undo</button></p>` : ''}
+      <p class="note">${parked ? `<span>${esc(parked === 1 ? '1 car is parked in a garage.' : `${nf.format(parked)} cars are parked in a garage.`)}</span> <span>For those the save keeps no fuel, dirt or damage, so there is nothing to change.</span>` : 'Every car here is out in the world, so its fuel, dirt and damage are in the save.'}</p></section>`;
   }
   // the red tag, after the 1.45.0 PS5 test (a car added the 1.44.1 way had no tag and took mods): what to do about an
   // old car that has one. The 1.45.0 bar and per-car button that cleared a save bit are gone: that bit isn't the cause.
@@ -39721,19 +39718,6 @@
         $('[data-act="ga-renumber"]')?.focus({preventScroll: true});
         return;
       }
-      if (a === 'ga-fix-all' || a === 'ga-fix-none') {   // every car's repair, wash and full tank, or none of it (1.71.0)
-        if (a === 'ga-fix-all' && !gaExpOn(s.file)) { if (!confirm(T(GA_FIX.ask))) return; gaExpSet(true); }
-        for (const v of G.vehicles || []) {
-          const w = gaFixNeeds(v);
-          if (!w) continue;
-          const cur = {...(g.condition[v.key] || {})};
-          if (a === 'ga-fix-all') Object.assign(cur, w); else for (const k of ['repair', 'clean', 'refuel', 'fuel']) delete cur[k];
-          if (gaCondOk(cur)) g.condition[v.key] = cur; else delete g.condition[v.key];
-        }
-        gaTidy(s.file); gaRender();
-        $(`[data-act="${a === 'ga-fix-all' ? 'ga-fix-none' : 'ga-fix-all'}"]`)?.focus({preventScroll: true});
-        return;
-      }
       if (a === 'ga-untrack-all' || a === 'ga-untrack-none') {   // every car's tracker out, or none (GitHub #196)
         for (const v of G.vehicles || []) if (v.key && v.trackerKind) { if (a === 'ga-untrack-all' && gaTrackerCan(s.file, v)) g.untrack[v.key] = true; else if (a === 'ga-untrack-none') delete g.untrack[v.key]; }
         gaTidy(s.file); gaRender();
@@ -39762,6 +39746,22 @@
         else S.ga.moveFor = k;
         gaTidy(s.file); gaRender();
         $(`[data-act="ga-move"][data-spot="${CSS.escape(spot)}"]`)?.focus({preventScroll: true});
+        return;
+      }
+      if (a === 'ga-care') {                    // repair, wash, fill up, or all three, on every car that needs it
+        const C = gaCare(s.file), what = b.dataset.do;
+        if (what === 'undo') {
+          for (const v of C.picked) {
+            const cur = {...g.condition[v.key]}; for (const k of ['repair', 'clean', 'refuel', 'fuel']) delete cur[k];
+            if (gaCondOk(cur)) g.condition[v.key] = cur; else delete g.condition[v.key];
+          }
+        } else {
+          if (!gaExpOn(s.file)) { if (!confirm(T(GA_CARE_ASK))) return; gaExpSet(true); }
+          for (const k of what === 'all' ? ['repair', 'clean', 'refuel'] : [what]) for (const v of C.todo(k)) {
+            if (k === 'refuel') gaCondFuelSet(s.file, v.key, 1); else g.condition[v.key] = {...(g.condition[v.key] || {}), [k]: true};
+          }
+        }
+        gaTidy(s.file); gaRender();
         return;
       }
       if (a === 'ga-up-all' || a === 'ga-up-clear') {

@@ -410,22 +410,6 @@ assert.ok(html.includes(GA_COND_WHY.parked) && html.includes('$410') && !html.in
 assert.equal(gaCondCtl('f', {key: 'k5', condition: null, conditionWhy: 'no_record'}), '');
 assert.ok(gaCondOk({repair: true}) && gaCondOk({fuel: 0.5}) && gaCondOk({fuel: 0}) && !gaCondOk({repair: false}) && !gaCondOk({fuel: 2}) && !gaCondOk({fuel: -0.1}) && !gaCondOk(null));
 
-// 1.71.0, Fix up every car: what each car needs, one button for all of them, and a way back
-eval(take('  const GA_FIX =', '  function gaTracker(s) {').replace(/^  const /gm, '  var '));
-const out = [{key: 'a', conditionEdit: true, condition: {fuel: 0.4, dirt: 0.5, damaged: true}}, {key: 'b', conditionEdit: true, condition: {fuel: 1, dirt: 0, damaged: false}, repairCost: 90},
-  {key: 'c', conditionEdit: true, condition: {fuel: 1, dirt: 0, damaged: false}}, {key: 'd', condition: null, conditionWhy: 'parked'}, {key: 'e', conditionEdit: true, condition: {fuel: null, dirt: 0.1, damaged: false}}];
-assert.deepEqual(out.map(gaFixNeeds), [{repair: true, clean: true, fuel: 1}, {repair: true}, null, null, {clean: true}]);
-S.garage.g = {vehicles: out}; draft.condition = {};
-html = gaFixCars({file: 'g'});
-assert.ok(html.includes('data-act="ga-fix-all"') && html.includes('data-no-i18n>3<') && !html.includes('ga-fix-none') && html.includes(GA_FIX.parked));
-draft.condition = {a: {repair: true, clean: true, fuel: 1}};
-html = gaFixCars({file: 'g'});
-assert.ok(html.includes('data-no-i18n>2<') && html.includes('ga-fix-none'));
-S.garage.g = {vehicles: [out[2]]};
-html = gaFixCars({file: 'g'});
-assert.ok(html.includes(GA_FIX.none) && !html.includes('<button'));
-S.garage.g = {vehicles: [out[3]]};
-assert.equal(gaFixCars({file: 'g'}), '');                       // every car parked: nothing the save holds
 console.log('ok');
 """
 
@@ -476,10 +460,7 @@ class PageWiring(unittest.TestCase):
                'you just added, and the game uses it up as you drive, so there is no unlimited fuel. Repair and clean worked '
                'for a player on a PS5. The fuel level didn’t: the tank was full in the game.',
                'Turn on Experimental to repair, set the fuel level and clean this car.',
-               'Fix up every car', 'Repair, wash and fill up', 'Leave them as they are',
-               'Your cars that are out in the city are already fixed, clean and full.',
-               'Repairs, washes and fills up your cars that are out in the city, when you save.',
-               'Cars parked in a garage are left out: the save keeps no damage, dirt or fuel for them.',
+               'Fix up every car', 'Do all three', 'Repair all', 'Wash all', 'Fill all tanks',
                'Condition and performance', 'Looking up this car’s handling…', 'As it is', 'Repaired', 'Fuel full']
         for s in new:
             self.assertIn(s.replace('{0}', '${'), app.replace('${L.engine}', '${').replace('${L.transmission}', '${')
