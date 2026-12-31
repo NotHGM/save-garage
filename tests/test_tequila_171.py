@@ -96,6 +96,47 @@ class Find(unittest.TestCase):
                 self.assertEqual(V.port_of(t / name / 'data'), port, name)
 
 
+class Shared(unittest.TestCase):
+    """GitHub #1020 (Perilla): a launcher shares one saves folder between several programs, with a junction in the place of
+    each one's 7952987A/saves. A symbolic link stands in for the junction here."""
+
+    def shared(self, t):
+        t = pathlib.Path(t)
+        make_vodka(t / 'first', {'SARC0003': xbox_save()})
+        real = t / 'shared-saves' / 'saves'
+        real.parent.mkdir()
+        shutil.move(str(t / 'first' / '7952987A' / 'saves'), str(real))
+        for name in ('first', 'second'):
+            (t / name / '7952987A').mkdir(parents=True, exist_ok=True)
+            os.symlink(real, t / name / '7952987A' / 'saves', target_is_directory=True)
+        return t, real
+
+    def test_read_and_written_through_each_program(self):
+        with TemporaryDirectory() as t:
+            t, real = self.shared(t)
+            for i, name in enumerate(('first', 'second')):
+                for pick in (t / name, t / name / '7952987A', t / name / '7952987A' / 'saves'):
+                    self.assertEqual(V.data_root(pick), t / name)
+                self.assertEqual([s['slot'] for s in V.list_saves(t / name)['saves']], ['SARC0003'])
+                before = snapshot(real)
+                V.write_slot(t / name, REL, 'SARC0003', xbox_save(cash=70 + i), t / 'b', is_running=False)
+                after = snapshot(real)
+                self.assertLess(set(before), set(after))                                # a new version beside the old one
+                self.assertEqual({k: after[k] for k in before}, before)
+                self.assertTrue((t / name / '7952987A' / 'saves').is_symlink())         # the link itself stays
+            self.assertEqual(V.read_slot(t / 'first', REL, 'SARC0003')[0], V.read_slot(t / 'second', REL, 'SARC0003')[0])
+
+    def test_nothing_else_may_be_a_link(self):
+        with TemporaryDirectory() as t:
+            t, real = self.shared(t)
+            shutil.move(str(real / USER), str(t / 'elsewhere'))
+            self.assertEqual(V.list_saves(t / 'first')['saves'], [])
+            os.symlink(t / 'elsewhere', real / USER, target_is_directory=True)          # the player's folder is one
+            self.assertEqual(V.list_saves(t / 'first')['saves'], [])
+            shutil.rmtree(real)                                                         # the link points to nothing
+            self.assertIsNone(V.data_root(t / 'first'))
+
+
 class Players(unittest.TestCase):
     def test_every_players_saves_are_listed_and_written_where_they_are(self):
         with TemporaryDirectory() as t:

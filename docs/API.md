@@ -3098,7 +3098,8 @@ containers>, "legacy": [slots still in VODKA's older one-file-per-blob layout, w
 start], "damaged": [containers whose versions don't read], "port", "inUse": <the game holds the folder now>}], "here":
 [the ports on this computer, with saves or not], "runningPort": "tequila" | "vodka" | null}`. A save of another of
 Tequila's players (`profiles.txt`, `profiles/<id>/saves`) has the player's name as `player`, and `provider` is
-`@<id>/<user>/<config>`. Only folders holding `7952987A/saves` are listed.
+`@<id>/<user>/<config>`. Only folders holding `7952987A/saves` are listed. That `saves` folder itself may be a
+link or a junction to a plain folder (1.71.0: launchers that share saves between programs); nothing inside it may be.
 `running` is whether the game (`tequila.exe`, `vodka.exe` or `larp.exe`) runs now (`tasklist` on Windows, `/proc` on
 Linux; `null` when that can't be told), or holds a folder: Tequila keeps `7952987A/playing` open for itself.
 

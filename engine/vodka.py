@@ -108,6 +108,19 @@ def _plain_dir(p):
     return stat.S_ISDIR(st.st_mode) and not getattr(st, 'st_file_attributes', 0) & 0x400
 
 
+def _saves_folder(p):
+    """The saves folder itself: a plain folder, or a link or junction to one. 1.71.0 (GitHub #1020, Perilla): a launcher
+    that lets several programs share their saves puts a junction in the place of each one's 7952987A/saves. Only this
+    one folder may be a link: everything inside it is still checked as a plain folder or file."""
+    if _plain_dir(p):
+        return True
+    try:
+        to = os.path.realpath(p)
+    except (OSError, ValueError):
+        return False
+    return os.path.normcase(to) != os.path.normcase(os.path.abspath(p)) and _plain_dir(to)
+
+
 def _plain_file(p):
     try:
         st = os.lstat(p)
@@ -301,7 +314,7 @@ def data_root(chosen):
         if p.name.lower() == 'saves' and p.parent.name.lower() == TITLE.lower():
             tries.append(p.parent.parent)
     for root in tries:
-        if _plain_dir(saves_dir(root)) and _plain_dir(_child(root, TITLE)):
+        if _saves_folder(saves_dir(root)) and _plain_dir(_child(root, TITLE)):
             return root
     return None
 
@@ -328,7 +341,7 @@ def providers(root):
     out = []
     for player in [''] + sorted(players(root)):
         s = _saves_of(root, player)
-        if player and not (_plain_dir(s) and _plain_dir(s.parent) and _plain_dir(s.parent.parent)):
+        if player and not (_saves_folder(s) and _plain_dir(s.parent) and _plain_dir(s.parent.parent)):
             continue
         try:
             users = sorted(os.scandir(s), key=lambda e: e.name)
