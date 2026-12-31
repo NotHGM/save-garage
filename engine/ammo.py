@@ -26,6 +26,8 @@ WHAT IS OFFERED (STANDARD and SPECIAL below)
   the character's root at slotid_ammo, not equipped: the shape of every ammo row, so they are written the same way.
   Whether the game lets a gun load them outside those missions isn't known, so they are only added when picked one by
   one: 'all' (Add all missing) leaves them out. Experimental, not tested on a PS5.
+  GitHub #617: minigun ammo, BY_ITSELF: nobody has found a minigun in the story, so the page's Add all missing leaves
+  it out. It can still be added by itself, and 'all' here still means it too (the page sends ids).
 
 WHAT IT CHANGES (the inventory section only: no stat, no money, no existing row)
   For each chosen ammo type the character doesn't carry yet, appends one main-list row under the character's
@@ -64,6 +66,7 @@ STANDARD = tuple(t for t in savedit.AMMO_TYPES if t in savedit.AMMO_FULL)
 SPECIAL = {t: savedit.AMMO_CAP[t] for t in ('launched_grenade', 'special_flare', 'special_stun', 'launched_rpg', 'speargun')}
 # 1.57.0: non-lethal ammo at its full load (WHAT IS OFFERED); never part of 'all'
 NONLETHAL = dict(savedit.AMMO_NONLETHAL)
+BY_ITSELF = ('minigun',)                                        # an ordinary type the page's Add all missing leaves out (#617)
 AMOUNT = dict({t: savedit.AMMO_FULL[t] for t in STANDARD}, **SPECIAL, **NONLETHAL)
 ORDER = [savedit.AMMO_HASH[t] for t in STANDARD + tuple(SPECIAL) + tuple(NONLETHAL)]
 ALL = [h for h in ORDER if savedit.AMMO_ITEMS[h] not in NONLETHAL]      # what 'all' adds
@@ -95,8 +98,8 @@ class _State:
 def read(b):
     """Ordinary and special ammo types each character doesn't carry yet (GET /api/slot's 'missingAmmo'), with what each is
     added with ('full': the full load, or for a special type the most a save holds; 'special' true for those;
-    'nonLethal' true for the non-lethal types, which 'all' leaves out), and the inventory's Items count and free slots
-    under money.item_cap."""
+    'nonLethal' true for the non-lethal types, which 'all' leaves out; 'byItself' true for minigun ammo, which the page's
+    Add all missing leaves out), and the inventory's Items count and free slots under money.item_cap."""
     t = fl.Save(b).text(SEC)
     try:
         _, invs = guns._inventories(t)
@@ -120,7 +123,7 @@ def read(b):
             if h not in st.rows:
                 c['missing'].append({'id': fl.hexid(h), 'type': kind, 'name': ITEM_NAME[h],
                                      'label': LABEL[h], 'full': FULL[h], 'special': kind in SPECIAL,
-                                     'nonLethal': kind in NONLETHAL})
+                                     'nonLethal': kind in NONLETHAL, 'byItself': kind in BY_ITSELF})
         chars.append(c)
     return {'feature': FEATURE, 'characters': chars, 'itemLimit': ITEM_LIMIT, 'itemMax': ITEM_MAX, 'itemSeen': money.ITEM_SEEN,
             'itemHeadroom': ITEM_HEADROOM, 'risk': 'experimental'}
