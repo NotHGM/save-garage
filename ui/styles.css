@@ -4158,7 +4158,7 @@ a.mast-pill { text-decoration: none; }
 .gp-hint { margin-bottom: var(--sg-space-3); }
 .gp-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: var(--sg-space-4); }
 .gp-bulk-note { font-size: var(--sg-text-small); color: var(--sg-text-2); }
-.gp-target-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .6rem .9rem; padding: .7rem .85rem; margin-bottom: var(--sg-space-3); border-radius: var(--sg-radius-sm, 8px); background: var(--sg-surface-2, rgb(255 255 255 / .04)); border: 1px solid var(--sg-border, rgb(255 255 255 / .12)); }
+.gp-target-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .6rem .9rem; padding: .7rem .85rem; margin-bottom: var(--sg-space-3); border-radius: var(--sg-radius-sm, 8px); background: var(--sg-surface-2, rgb(255 255 255 / .04)); border: 1px solid var(--sg-line-2); }
 .gp-target-field { display: grid; gap: .2rem; font-size: var(--sg-text-small); color: var(--sg-text-2); min-width: 11rem; }
 .gp-target-field select { min-width: 0; width: 100%; }
 .gp-inject-btn { align-self: flex-end; }
@@ -5497,8 +5497,6 @@ details.st3-acct[open] > summary { margin-bottom: var(--sg-space-3); }
 .pp3-tools .search { flex: 1 1 22rem; }
 .pp3-tools input[type="search"] { width: 100%; padding-inline-start: 2.6rem; font-weight: 400; font-size: var(--sg-text-body); }
 .pp3-filters { display: flex; flex-wrap: wrap; gap: var(--sg-space-1) var(--sg-space-5); flex: 1 1 100%; }
-.pp3-jump { display: flex; flex-wrap: wrap; gap: var(--sg-space-2); margin-bottom: var(--sg-space-5); }
-.pp3-jump a { text-decoration: none; }
 .pp3-boost { display: grid; gap: var(--sg-space-2); margin-bottom: var(--sg-space-6); padding: var(--sg-space-4) var(--sg-space-5); border-radius: var(--sg-radius-lg); border: 1px dashed var(--sg-line-2); }
 .pp3-boost-acts { display: flex; flex-wrap: wrap; gap: var(--sg-space-2); }
 .pp3-boost .help { color: var(--sg-text-2); font-size: var(--sg-text-small); max-width: var(--sg-measure); }
@@ -5543,8 +5541,6 @@ details.st3-acct[open] > summary { margin-bottom: var(--sg-space-3); }
   .pp3-stat-vals .cell { grid-template-rows: 1fr auto auto; }
   .pp3-stat-vals .cell > label, .pp3-stat-vals .cell > .lbl { align-self: end; }
   .pp3-val .means, .pp3-val .means-own { text-align: start; }
-  .pp3-jump { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * var(--sg-gutter)); padding: 2px var(--sg-gutter); scrollbar-width: none; }
-  .pp3-jump a { flex: none; min-height: var(--sg-control-h); }
   .pp3-val input[type="number"] { width: 100%; max-width: 14rem; }
 }
 
@@ -6948,3 +6944,17 @@ details.cp3-details pre { max-width: 100%; overflow-x: auto; }
 .ga-vcard-title > .ga-shield { grid-column: 2; grid-row: 1 / span 2; align-self: start; }
 .ga-vcard-title:has(> .ga-shield) > :not(.ga-shield) { grid-column: 1; justify-self: start; }
 @media (max-width: 40rem) { .ga-shield { min-height: var(--sg-control-h); } }
+
+/* THE SECOND MENU (app.js subNav): the headings of a long page, in one row under the sections */
+.sub-nav { position: sticky; top: var(--nav-room, 0px); z-index: 5; margin: calc(-1 * var(--sg-space-5)) calc(-1 * var(--sg-space-3)) var(--sg-space-5); background: var(--sg-surface-2); border: 1px solid var(--sg-line-2); border-top: 0;
+  border-radius: 0 0 var(--sg-radius-md) var(--sg-radius-md); }
+.sub-row { display: flex; gap: .15rem; padding: .3rem var(--sg-space-3); overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--sg-line-2) transparent; position: relative; }
+.sub-i { flex: none; display: inline-flex; align-items: center; min-height: var(--sg-control-h-sm); padding: .2rem .62rem; border: 0; border-radius: var(--sg-radius-pill); background: none; color: inherit; font: inherit; font-size: var(--sg-text-small); white-space: nowrap; cursor: pointer; }
+.sub-i > span { max-width: 18rem; overflow: hidden; text-overflow: ellipsis; }
+.sub-i[aria-current] { background: var(--sg-text-1); color: var(--sg-surface-1); font-weight: 700; }
+@media (hover: hover) and (pointer: fine) { .sub-i:not([aria-current]):hover { background: rgb(255 255 255 / .1); } }
+.sub-i:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 2px; }
+@media (max-width: 40rem) {
+  .sub-nav { margin-inline: calc(-1 * var(--sg-gutter)); border-inline: 0; border-radius: 0; }
+  .sub-i { min-height: var(--sg-control-h); }
+}

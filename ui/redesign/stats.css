@@ -52,7 +52,6 @@
 /* ======== tools, jump nav and the boost bar: quiet and tidy ======== */
 #panel[aria-labelledby="tab-stats"] .pp3-tools,
 #panel[aria-labelledby="tab-all"] .pp3-tools { margin-bottom: var(--sg-space-4); }
-#panel[aria-labelledby="tab-stats"] .pp3-jump { margin-bottom: var(--sg-space-5); }
 #panel[aria-labelledby="tab-stats"] .pp3-boost {
   margin-bottom: var(--sg-space-6);
   padding: var(--sg-space-4) var(--sg-space-5);
