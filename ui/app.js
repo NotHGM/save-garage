@@ -1976,8 +1976,9 @@
   // running: being decrypted; failed: decryptError says why, and Try again asks again
   const pendingDec = s => !!s?.decrypt;
   const decrypting = s => ['waiting', 'queued', 'running'].includes(s?.decrypt);
-  // the save the page opens: the first in the list that is decrypted or being decrypted, else the first
-  const firstOpen = list => list.find(x => !x.decrypt || x.decrypt === 'queued' || x.decrypt === 'running') || list[0] || null;
+  // the save the page opens: the newest manual save (openOrder; the Autosave only when it is all there is, as the game
+  // writes over it), or the next one that is decrypted or being decrypted; the first when none is
+  const firstOpen = saves => (list => list.find(x => !x.decrypt || x.decrypt === 'queued' || x.decrypt === 'running') || list[0] || null)(openOrder(saves));
   const running = () => S.state?.job?.status === 'running';
   // which slot a save is, numbered as the game numbers them (SARC0000 is Manual save 1): two saves of the same mission
   // look the same by their title, an Autosave and a manual save alike (1.51.0: "I'm not editing my autosave")
@@ -1987,11 +1988,12 @@
   const slotTag = s => `<span class="slot-tag${isAuto(s) ? ' is-auto' : ''}">${label(s)}</span>`;
   // 1.61.0 (qol_161 item 5; Discord, leyospazz "decrypted my autosave... can I copy to a manual", alxera_, z3mv: "you
   // probably selected the autosave"): where a save is chosen (the Edit step's save row, a download's saves in Open a save
-  // on this computer) the manual saves come first and the Autosave last, its badge saying what it is. Only the list's
-  // order: the save the page opens after a download (sortedSlots, app.py page_order) and the decrypt order stay.
+  // on this computer) the manual saves come first and the Autosave last, its badge saying what it is. The
+  // save the page opens after a download, and the one decrypted first, is the newest manual save (openOrder, app.py page_order).
   const AUTO_TAG = 'Autosave: loaded with Continue';
   const pickTag = s => isAuto(s) ? `<span class="slot-tag is-auto">${AUTO_TAG}</span>` : slotTag(s);
   const manualFirst = list => [...list.filter(x => !isAuto(x)), ...list.filter(x => isAuto(x))];
+  const openOrder = list => manualFirst([...list].sort((a, b) => String(b.savedAt || '').localeCompare(String(a.savedAt || '')) || b.file.localeCompare(a.file)));
   // 1.60.0 (staff, kidsonyerks: "how do i know what the latest save is? the tool used to tell me the sarc"): the save's
   // own file id beside its slot badge, as the PS5's and the Xbox's folders name it: SARC0000 to SARC0014 for the manual
   // saves (SARC0000 is Manual save 1), memory.dat for the PS5's Autosave (sdimg_sce_sdmemory), SARC0015 for the Xbox's.
@@ -2004,7 +2006,8 @@
   const slotIdTag = x => (id => id ? `<span class="slot-id" title="Save file name"><span data-no-i18n>${esc(id)}</span></span>` : '')(slotIdOf(x));
   // a Unix time in seconds (an ASAV header's: when the game saved) as a savedAt, or null outside 2020 to 2099
   const unixIso = t => Number.isFinite(t) && t >= 1577836800 && t < 4102444800 ? new Date(Math.floor(t) * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z') : null;
-  const missionName = s => String(s.subtitle || (s.decrypt ? '' : s.file)).replace(/^\(Autosave\)\s*/, '');
+  // the game puts "(Autosave)" before the Autosave's title, in the language it is played in: its badge says it already
+  const missionName = s => String(s.subtitle || (s.decrypt ? '' : s.file)).replace(isAuto(s) ? /^[(（][^)）]*[)）]\s*(?=\S)/ : /^\(Autosave\)\s*/, '');
   // a slot left out of the download because it couldn't be read (state.skipped): its title, else its file's number
   const skippedName = s => s.subtitle ? missionName(s) : s.file.replace(/^sdimg_(SAVEDATA)?/, '');
   // ---- a save's own name and note (1.58.0, GitHub #306, FloyyMP: every manual save shows the game's mission title, so two
@@ -3306,7 +3309,7 @@
               <span class="t"><span class="dl-tag raw">Not decrypted yet</span></span>${saved(left[name], newest)}</button>`).join('')}</div>` : '';
       box.innerHTML = names.length ? `<p class="note">Choose the save to edit.</p><div class="saves wrap">${names.map(name => `
             <button class="save" type="button" data-act="backup-slot" data-id="${esc(id)}" data-name="${esc(name)}">${label(name)}
-              <span class="t" data-no-i18n>${esc(slots[name] ? missionName({subtitle: slots[name]}) : name)}</span>${noteTag({note: notes?.[name]}, true)}${saved(times[name], newest)}</button>`).join('')}</div>${waitingHtml}${jobHere}`
+              <span class="t" data-no-i18n>${esc(slots[name] ? missionName({subtitle: slots[name], file: name === 'memory.dat' ? 'sdimg_sce_sdmemory' : name}) : name)}</span>${noteTag({note: notes?.[name]}, true)}${saved(times[name], newest)}</button>`).join('')}</div>${waitingHtml}${jobHere}`
           : `<p class="note">This download isn’t decrypted yet. Its original save is safe in its folder on this computer. Retry decrypting it here, without your PS5.</p>
             <div class="row"><button class="btn small primary" type="button" data-act="retry-decrypt" data-id="${esc(id)}" ${off}>${ic('refresh')}Retry decrypting</button>${folderButton(id)}</div>${jobHere}`;
       renderJob();
@@ -5381,11 +5384,13 @@
         <span>${(st.slots || []).some(x => !isAuto(x)) ? 'For edits that stick, pick one of your manual saves under Choose a save below, then make your edits on that one.' : 'For edits that stick, save to a manual slot in the game (pause menu, then Game, then Save), download again and edit that save.'}</span></div>` : '';
     const otherWays = !st.localEdit && onThisComputer() ? `<details class="other-save" data-keep="otherSave" ${S.keep.otherSave ? 'open' : ''}><summary>${ic('chevron-down')}Open another save</summary>${openLocal()}</details>${downloadOut()}` : '';
     const multi = (st.slots || []).length > 1;     // a file opened on its own is the only save: no row to choose from
+    // the Autosave is often the newest of all: then the newest manual save, the one that opens, says so too
+    const manuals = (st.slots || []).filter(x => !isAuto(x)), newestManual = newestOf(manuals) !== newest ? newestOf(manuals) : null;
     const row = `<div class="saves" role="group" aria-label="Choose a save">${manualFirst(sortedSlots(st)).map(x => `
         <button class="save" data-act="slot" data-file="${esc(x.file)}" aria-pressed="${x.file === s.file}">
-          <span class="k">${pickTag(x)}${slotIdTag(x)}</span>${decInfo(x) && !missionName(x) ? '<span class="t dec-name">name shows once decrypted</span>' : `<span class="t" data-no-i18n>${esc(missionName(x))}</span>`}${noteTag(x, true)}${x.xboxContainer && x.percent != null ? `<span>${nf2.format(x.percent)}%</span>` : ''}${saved(x.savedAt, newest)}${x.modified ? '<span class="m">Edited</span>' : ''}${decState(x)}</button>`).join('')}</div>`;
-    // 1.68.0 (data-loss surge): the page opens the Autosave by default, so people who do not see their named save first
-    // think their progress is gone. A one-line hint above the picker marks the real/latest save against the Autosave,
+          <span class="k">${pickTag(x)}${slotIdTag(x)}</span>${pendingDec(x) && !missionName(x) ? `<span class="t dec-name">${x.decrypt === 'waiting' ? 'Open this save to see its mission' : 'name shows once decrypted'}</span>` : `<span class="t" data-no-i18n>${esc(missionName(x))}</span>`}${noteTag(x, true)}${x.xboxContainer && x.percent != null ? `<span>${nf2.format(x.percent)}%</span>` : ''}${saved(x.savedAt, newest)}${newestManual && !isAuto(x) && x.savedAt === newestManual ? '<span class="newest">Newest manual save</span>' : ''}${x.modified ? '<span class="m">Edited</span>' : ''}${decState(x)}</button>`).join('')}</div>`;
+    // 1.68.0 (data-loss surge): people who do not see their named save first think their progress is gone, so the page
+    // opens the newest manual save (firstOpen) and says which is which. A one-line hint above the picker marks the real/latest save against the Autosave,
     // shown only when the list has both so it is never noise. The per-save Autosave warning (autoNote) still stands.
     const pickHint = !st.localEdit && (st.slots || []).some(isAuto) && (st.slots || []).some(x => !isAuto(x))
       ? `<p class="note pick-hint" role="note">${esc('Your progress is in your manual saves, Newest being the one you played last. The Autosave is the one the game writes automatically and loads with Continue; editing it is easy to lose. Nothing here is gone: pick the save you want below.')}</p>` : '';

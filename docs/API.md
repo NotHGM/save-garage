@@ -252,8 +252,8 @@ gets the same time in PARAMS, a new SAVEDATA_REVISION and one more commit, as a 
 into a save (`/api/recover-slot`, dated now as well) and a re-pack (`/api/cloud-fix`, which keeps the save's own time) get
 this too.
 
-Decrypt on demand (1.56.0). A download decrypts one save, the one the page opens first (the Autosave, else the highest
-manual save), unless a copy decrypted before can be used (this download's own, or the slot cache's for the same image),
+Decrypt on demand (1.56.0). A download decrypts one save, the one the page opens first (the newest manual save, else the
+Autosave), unless a copy decrypted before can be used (this download's own, or the slot cache's for the same image),
 and one more in the background, the save the player is likely to open next (the newest of the others), while only one
 is decrypted. Every other save is listed with `decrypt: "waiting"`, its `file`, `inner` and `savedAt` (from the PS5's
 header of the file) and no `subtitle`, `items` or `draftKey` yet, and is decrypted when it is opened:

@@ -284,7 +284,8 @@ class Page(unittest.TestCase):
 
         pg.goto('http://127.0.0.1:%d/' % self.srv.server_address[1])
         pg.wait_for_selector('button.save', timeout=30000)
-        self.assertEqual(pg.get_attribute('button.save[aria-pressed="true"]', 'data-file'), AUTO)   # the Autosave opens first
+        self.assertEqual(pg.get_attribute('button.save[aria-pressed="true"]', 'data-file'), M4)     # a manual save opens first
+        pick(AUTO)
         pg.click('text=Money')
         # the Autosave edited, saved by mistake, edited again and discarded
         cash(9999)

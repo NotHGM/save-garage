@@ -383,7 +383,8 @@ class Page(unittest.TestCase):
         self.assertIn('Saves Save Garage has decrypted before open at once. Only new or changed saves wait for GarlicSaves.',
                       out['first'][0][1])
         row = JS[JS.index('    const row = `<div class="saves" role="group"'):JS.index("    // 1.56.0: a save not decrypted yet is decrypted when it is opened")]
-        self.assertIn('''${decInfo(x) && !missionName(x) ? '<span class="t dec-name">name shows once decrypted</span>' ''', row)
+        self.assertIn('''${pendingDec(x) && !missionName(x) ? `<span class="t dec-name">${x.decrypt === 'waiting' ? ''', row)
+        self.assertIn("'Open this save to see its mission' : 'name shows once decrypted'}</span>`", row)
 
     def test_patched_in_place(self):
         self.assertIn("safely('decrypting', decPatch);", JS)

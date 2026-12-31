@@ -142,7 +142,7 @@ class RetryDecryptTest(unittest.TestCase):
                 self.assertEqual(app.STATE['entryId'], 44)
                 self.assertEqual(app.STATE['user'], {'id': '22222222', 'name': 'SecondUser'})
                 self.assertEqual([s['file'] for s in app.STATE['slots']], ['sdimg_SAVEDATASARC0002', 'sdimg_sce_sdmemory'])
-                self.assertEqual([p.name for p in decrypted_paths], ['sdimg_sce_sdmemory', 'sdimg_SAVEDATASARC0002'])
+                self.assertEqual([p.name for p in decrypted_paths], ['sdimg_SAVEDATASARC0002', 'sdimg_sce_sdmemory'])
                 self.assertTrue(all('22222222' in str(p) for p in decrypted_paths))
 
                 # Once loaded/decrypted, pending-decrypt clears
@@ -300,20 +300,20 @@ class KeptRetryDecryptTest(unittest.TestCase):
             self.assertEqual(sorted(saves['waiting']), ['SARC0002', 'memory.dat'])
 
             app.job_retry_decrypt(self.key)
-            self.assertEqual(self.asked, ['sdimg_sce_sdmemory'])     # the save the page opens first, as on Download
+            self.assertEqual(self.asked, ['sdimg_SAVEDATASARC0002'])     # the save the page opens first, as on Download
             self.assertEqual(app.JOB['stage'], 'decrypted')
             self.assertIsNone(app.STATE['session'])                  # not opened: no PS5 is chosen
             self.assertIsNone(app.STATE['console'])
-            self.assertTrue((self.sess / 'dec' / 'sdimg_sce_sdmemory' / 'memory.dat').is_file())
+            self.assertTrue((self.sess / 'dec' / 'sdimg_SAVEDATASARC0002' / 'SARC0002').is_file())
             self.assertTrue((self.sess / 'orig' / 'hashes.json').is_file())
 
             self.assertNotIn(self.key, request('GET', '/api/offline-backups')[1]['notDecrypted'])
             saves = request('GET', '/api/offline-backups?backup=' + self.key)[1]
-            self.assertEqual(list(saves['slots']), ['memory.dat'])
-            self.assertEqual(list(saves['waiting']), ['SARC0002'])
+            self.assertEqual(list(saves['slots']), ['SARC0002'])
+            self.assertEqual(list(saves['waiting']), ['memory.dat'])
 
-            app.job_retry_decrypt(self.key, 'SARC0002')            # one of the others, chosen in the list
-            self.assertEqual(self.asked, ['sdimg_sce_sdmemory', 'sdimg_SAVEDATASARC0002'])
+            app.job_retry_decrypt(self.key, 'memory.dat')            # one of the others, chosen in the list
+            self.assertEqual(self.asked, ['sdimg_SAVEDATASARC0002', 'sdimg_sce_sdmemory'])
             saves = request('GET', '/api/offline-backups?backup=' + self.key)[1]
             self.assertEqual(sorted(saves['slots']), ['SARC0002', 'memory.dat'])
             self.assertEqual(saves['waiting'], {})

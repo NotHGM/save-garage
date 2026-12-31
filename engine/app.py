@@ -5270,10 +5270,24 @@ def pending_decrypt_public():
     return {'date': p['date'], 'user': p['userName'], 'slotCount': len(p['slotImgs']), 'decryptedCount': p['decryptedCount']}
 
 
-def page_order(names):
-    """Story slot files in the order the page lists them (ui/app.js sortedSlots): the Autosave first, then the manual
-    saves from the highest number down. The first is the save the page opens after a download."""
-    return sorted(sorted(names, reverse=True), key=lambda n: n != savedit.AUTOSAVE_FILE)
+def page_order(names, times=None):
+    """Story slot files in the order the page opens them (ui/app.js openOrder): the manual saves, the newest first (times:
+    {file: savedAt}; the highest number first where it isn't known), then the Autosave, which the game writes over. The
+    first is the save the page opens after a download."""
+    times = times or {}
+    newest = sorted(names, key=lambda n: (times.get(n) or '', n), reverse=True)
+    return sorted(newest, key=lambda n: n == savedit.AUTOSAVE_FILE)
+
+
+def written_times(names, lib, entry_id):
+    """{file: savedAt} of a download's story slots, from the PS5's headers, so before any is decrypted. {} when they
+    can't be read: never a reason to fail a download."""
+    rows = [{'file': n, 'savedAt': None} for n in names]
+    try:
+        savetimes.fill_from_headers(rows, lib, entry_id)
+    except Exception as exc:
+        log('Could not read when the saves were written: %r' % exc)
+    return {r['file']: r['savedAt'] for r in rows}
 
 
 def waiting_slot(name):
@@ -5340,7 +5354,7 @@ def prefetch_choice(slots):
     waiting = [s for s in slots if s.get('decrypt') == 'waiting']
     if not waiting:
         return None
-    order = page_order([s['file'] for s in slots])
+    order = page_order([s['file'] for s in slots], {s['file']: s.get('savedAt') for s in slots})
     first = next(s for s in slots if s['file'] == order[0])
     if first.get('decrypt') == 'waiting':
         return first['file']
@@ -5357,17 +5371,17 @@ def _left_out(f_name, u):
         log('%s: left out, it can\'t be read (%s)' % (f_name, u))
 
 
-def _decrypt_first(sess, imgs, owner, title, cdir, want=None):
+def _decrypt_first(sess, imgs, owner, title, cdir, want=None, times=None):
     """The decrypt of a download's story saves that _decrypt_download does (stage 'decrypting'): each save with a copy
     decrypted before (this download's dec/, or the slot cache's under cdir, the PS5's folder) is read at no cost; when
     none can be, the save the page opens first (page_order), else the next one that can be read, is decrypted now.
     want (retrydec-161, a download decrypted from Open a save on this computer): that save is decrypted now when it
-    has no copy yet, whatever the others have. (order, ready: {name: slot}, skipped, reused). Fail when nothing could be
+    has no copy yet, whatever the others have. times: when each was written (written_times). (order, ready: {name: slot}, skipped, reused). Fail when nothing could be
     read (want: when that save couldn't), with the code a download ends with."""
     reused = 0
     stage('decrypting')
     by_name = {f.name: f for f in imgs if SLOT_RE.fullmatch(f.name)}
-    order = page_order(by_name)
+    order = page_order(by_name, times)
     ready, skipped = {}, []
     backup_bad = False                          # Save Garage's backup service sent back a damaged copy of one too
     cache_of = {n: slotreuse.scope(cdir, owner, title, n) for n in order}
@@ -5415,8 +5429,8 @@ def _decrypt_download(sess, lib, entry_id, owner, uname, title, imgs, reuse_sour
     the Autosave), 8 to 20 MiB uploaded for each, while most players edit one save. Now:
       * a slot with a copy decrypted before (this download's dec/, or the slot cache's for the same image) is read at
         no cost, as before;
-      * when none can be read that way, the save the page opens first (page_order: the Autosave, else the highest manual
-        save) is decrypted now, and the next one in that order when it can't be read, until one can;
+      * when none can be read that way, the save the page opens first (page_order: the newest manual save, else the
+        Autosave) is decrypted now, and the next one in that order when it can't be read, until one can;
       * every other slot is listed as waiting (waiting_slot), with the time the PS5's header gives, and is decrypted when
         the player opens it (request_decrypt); one of them, the save the player is likely to open next
         (prefetch_choice), is decrypted in the background right away.
@@ -5424,7 +5438,8 @@ def _decrypt_download(sess, lib, entry_id, owner, uname, title, imgs, reuse_sour
     that can't be read is left out (state.skipped) as before; the download fails only when no slot can be read.
     Refusals, a GarlicSaves that is down and no connection still end the job (they would fail every slot the same
     way), and the download can then be decrypted again without the PS5 (job_retry_decrypt)."""
-    order, ready, skipped, reused = _decrypt_first(sess, imgs, owner, title, console_dir())
+    order, ready, skipped, reused = _decrypt_first(sess, imgs, owner, title, console_dir(),
+                                                   times=written_times([f.name for f in imgs], lib, entry_id))
     left_out = {x['file'] for x in skipped}
     slots = list(ready.values()) + [waiting_slot(n) for n in order if n not in ready and n not in left_out]
     slots.sort(key=lambda s: s['file'])
@@ -5868,7 +5883,8 @@ def job_retry_decrypt(backup=None, name=None):
         _decrypt_download(sess, lib, p['entryId'], p['owner'], p['userName'], p['title'], imgs)
         return
     want = p['want'].name if p['want'] is not None else None
-    _, ready, _, _ = _decrypt_first(sess, imgs, p['owner'], p['title'], p['console'], want=want)
+    _, ready, _, _ = _decrypt_first(sess, imgs, p['owner'], p['title'], p['console'], want=want,
+                                    times=written_times([f.name for f in imgs], lib, p['entryId']))
     log('%s decrypted; its saves open from the list on this computer' % ', '.join(sorted(ready)))
     stage('decrypted')
 

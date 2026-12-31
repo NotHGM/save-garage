@@ -312,6 +312,7 @@ class Page(unittest.TestCase):
 
         pg.goto('http://127.0.0.1:%d/' % self.srv.server_address[1])
         pg.wait_for_selector('button.save', timeout=30000)
+        pick(AUTO)                                         # a manual save opens first
         pg.click('text=Money')
         cash(9999)                                         # the Autosave
         # the Autosave alone: an error, with its size and Undo some Autosave edits

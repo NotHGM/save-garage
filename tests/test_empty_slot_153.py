@@ -175,6 +175,7 @@ class Download(unittest.TestCase):
 
     def test_an_empty_autosave_leaves_the_manual_saves_to_edit(self):
         g, b = FakeGarlic({AUTO: NEW_AUTOSAVE}), Backup({})
+        self.open = [AUTO]                      # the manual saves are decrypted first: found empty when it is opened
         slots, skipped = self.download([AUTO, SARC0, SARC1], g, b)
         self.assertEqual(slots, [SARC0, SARC1])
         self.assertEqual(skipped, [(AUTO, 'empty')])

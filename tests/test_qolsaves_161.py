@@ -4,7 +4,7 @@
   * the Autosave picked by mistake (about 8 players): where a save is chosen the manual saves come first and the
     Autosave last with the badge "Autosave: loaded with Continue"; the first edit of an Autosave shows a one-time tip
     that a manual save is safer, with Copy these edits to a manual save (the edits only: the engine has no path that
-    copies the Autosave into a manual slot). The save the page opens after a download stays as it was (page_order);
+    copies the Autosave into a manual slot). The save the page opens after a download is the newest manual one (page_order);
   * "inventory full" after adding every gun or part (hvll): the refusal names what takes the slots (clothing, guns with
     their kits and parts; app.py item_limit_groups from invslots.status) and points to Weapon parts as well as Tools &
     hair; Add guns has the Wardrobe's Inventory slots tile (used of the most Save Garage writes);
@@ -110,10 +110,44 @@ class Engine(unittest.TestCase):
                       "        raise Fail('save_' + str(e), detail,", src)                       # Save edits
         self.assertIn("more = item_limit_groups(b, more)", src)                                   # the preview
 
-    def test_the_open_save_after_a_download_is_unchanged(self):
-        """Only the lists are ordered manual first: the page still opens (and decrypts first) what it did."""
-        self.assertEqual(app.page_order(['sdimg_SAVEDATASARC0001', 'sdimg_sce_sdmemory', 'sdimg_SAVEDATASARC0004']),
-                         ['sdimg_sce_sdmemory', 'sdimg_SAVEDATASARC0004', 'sdimg_SAVEDATASARC0001'])
+    def test_a_download_opens_the_newest_manual_save(self):
+        """The page opens (and the engine decrypts first) the newest manual save, never the Autosave while there is another."""
+        one, four, auto = 'sdimg_SAVEDATASARC0001', 'sdimg_SAVEDATASARC0004', 'sdimg_sce_sdmemory'
+        self.assertEqual(app.page_order([one, auto, four]), [four, one, auto])                  # no times: the highest number
+        times = {one: '2026-12-02T10:00:00Z', four: '2026-12-01T10:00:00Z', auto: '2026-12-03T10:00:00Z'}
+        self.assertEqual(app.page_order([one, auto, four], times), [one, four, auto])           # though the Autosave is newer
+        self.assertEqual(app.page_order([auto]), [auto])
+        times[one] = None                                                                       # a time that isn't known
+        self.assertEqual(app.page_order([one, auto, four], times), [four, one, auto])
+
+    def test_the_page_and_the_engine_choose_the_same_save(self):
+        src = STUBS + line('  const isAuto = s =>') + line('  const manualFirst =') + line('  const openOrder =') + between(
+            '  const firstOpen = saves =>', '  const running =') + r"""
+const s = (n, savedAt, decrypt) => ({file: n === 15 ? 'sdimg_sce_sdmemory' : 'sdimg_SAVEDATASARC000' + n, savedAt, decrypt});
+const f = l => firstOpen(l)?.file || null;
+const A = s(15, '2026-12-03T10:00:00Z'), one = s(1, '2026-12-02T10:00:00Z'), four = s(4, '2026-12-01T10:00:00Z');
+console.log(JSON.stringify({newest: f([A, four, one]), auto: f([A]), none: f([]), noTimes: f([A, s(1), s(4)]),
+  coming: f([A, four, {...one, decrypt: 'running'}]), failed: f([A, four, {...one, decrypt: 'failed'}]),
+  xbox: f([{file: 'a', inner: 'SARC0015', xboxContainer: true, savedAt: A.savedAt}, {file: 'b', inner: 'SARC0002', xboxContainer: true, savedAt: one.savedAt}])}));"""
+        self.assertEqual(node(src), {'newest': 'sdimg_SAVEDATASARC0001', 'auto': 'sdimg_sce_sdmemory', 'none': None,
+                                     'noTimes': 'sdimg_SAVEDATASARC0004', 'coming': 'sdimg_SAVEDATASARC0001',
+                                     'failed': 'sdimg_SAVEDATASARC0004', 'xbox': 'b'})
+
+    def test_the_autosaves_title_in_any_language(self):
+        src = STUBS + line('  const isAuto = s =>') + line('  const missionName = s =>') + r"""
+const a = subtitle => missionName({file: 'sdimg_sce_sdmemory', subtitle}), m = subtitle => missionName({file: 'sdimg_SAVEDATASARC0003', subtitle});
+console.log(JSON.stringify([a('(Autosave) Gear Up'), a('(Salvamento automático) Gear Up'), a('（オートセーブ）Gear Up'), a('Gear Up'), a('(Autosave)'),
+  m('(Test) Slam Dunk'), m('Gear Up')]));"""
+        self.assertEqual(node(src), ['Gear Up', 'Gear Up', 'Gear Up', 'Gear Up', '(Autosave)', '(Test) Slam Dunk', 'Gear Up'])
+
+    def test_picker_words_in_every_language(self):
+        for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json')):
+            words = json.loads(f.read_text('utf-8'))
+            for k in ('Newest manual save', 'Open this save to see its mission'):
+                self.assertIn(k, JS)
+                self.assertTrue(words.get(k), (f.name, k))
+
+    def test_the_lists_order_is_unchanged(self):
         self.assertIn("return [...(st.slots || [])].sort((a, b) => (b.file === 'sdimg_sce_sdmemory') - (a.file === 'sdimg_sce_sdmemory') || b.file.localeCompare(a.file));", JS)
 
 

@@ -116,11 +116,11 @@ class OnDemand(unittest.TestCase):
 
     def test_a_full_download_costs_two_decrypt_jobs_not_sixteen(self):
         self.download()
-        self.assertEqual(self.fake.calls[0], AUTO)                  # the save the page opens first, in the download job
+        self.assertEqual(self.fake.calls[0], 'sdimg_SAVEDATASARC0014')  # the save the page opens first, in the download job
         self.assertTrue(app.decrypts_idle(10))
-        self.assertEqual(self.fake.calls, [AUTO, 'sdimg_SAVEDATASARC0014'])     # and the likely next, in the background
+        self.assertEqual(self.fake.calls, ['sdimg_SAVEDATASARC0014', 'sdimg_SAVEDATASARC0013'])     # and the likely next, in the background
         self.assertEqual(len(self.fake.calls), 2)                   # before 1.56.0: 16, one per story save
-        self.assertEqual(sum(SIZE[n] for n in self.fake.calls) // MIB, 28)       # before: 140 MiB uploaded
+        self.assertEqual(sum(SIZE[n] for n in self.fake.calls) // MIB, 16)       # before: 140 MiB uploaded
         slots = self.slots()
         self.assertEqual(sorted(slots), sorted(FULL))               # every save is listed
         waiting = [n for n, s in slots.items() if s.get('decrypt')]
@@ -144,7 +144,7 @@ class OnDemand(unittest.TestCase):
         times[AUTO] = base + 20000
         self.download(times=times)
         app.decrypts_idle(10)
-        self.assertEqual(self.fake.calls, [AUTO, 'sdimg_SAVEDATASARC0003'])
+        self.assertEqual(self.fake.calls, ['sdimg_SAVEDATASARC0003', AUTO])     # the newest manual save opens, then the newest left
         s = self.slots()['sdimg_SAVEDATASARC0007']
         self.assertEqual(s['savedAt'], app.savetimes.iso(times['sdimg_SAVEDATASARC0007']))   # from the PS5's header
 
@@ -280,7 +280,7 @@ class OnDemand(unittest.TestCase):
         self.assertEqual(sorted(slots), sorted(FULL))
         self.assertEqual(sorted(n for n, s in slots.items() if not s.get('decrypt')), ready)
         self.assertEqual(app.STATE['session'], str(sess))
-        self.assertEqual(self.fake.calls, [AUTO, 'sdimg_SAVEDATASARC0014'])     # a restore decrypts nothing
+        self.assertEqual(self.fake.calls, ['sdimg_SAVEDATASARC0014', 'sdimg_SAVEDATASARC0013'])     # a restore decrypts nothing
 
     def test_the_open_download_is_not_offered_for_decryption_its_saves_go_on_demand(self):
         with patch.object(app, 'job_retry_decrypt'):
@@ -338,7 +338,7 @@ class OnDemand(unittest.TestCase):
         app.decrypts_idle(10)
         with patch('cloudcheck.check', return_value={'slots': [], 'totalBytes': 0, 'fullSetBytes': 0}) as check:
             rep = app.cloud_check()
-        self.assertEqual(sorted(x[0] for x in check.call_args[0][0]), sorted([AUTO, 'sdimg_SAVEDATASARC0014']))
+        self.assertEqual(sorted(x[0] for x in check.call_args[0][0]), ['sdimg_SAVEDATASARC0013', 'sdimg_SAVEDATASARC0014'])
         self.assertEqual(rep['waiting'], 14)
 
 

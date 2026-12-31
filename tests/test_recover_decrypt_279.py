@@ -78,7 +78,12 @@ class RecoveryDuringDecrypt(unittest.TestCase):
         self.addCleanup(self.fake.hold.set)
         sess = make_download_session(self.root, time.strftime('%Y%m%d-%H%M%S'),
                                      accounts=[(44, '22222222', 'Player', 'PPSA01547', FILES)], chosen_entry=44)
-        app.job_retry_decrypt()                 # the Autosave now, the newest manual save in the background
+
+        def times(rows, *_a):                   # the PS5's times: the Autosave the newest of all, then the highest manual save
+            for r in rows:
+                r['savedAt'] = r['savedAt'] or '2026-12-01T10:%02d:00Z' % FILES.index(r['file']) if r['file'] in FILES else None
+        with patch.object(app.savetimes, 'fill_from_headers', side_effect=times):
+            app.job_retry_decrypt()             # the newest manual save now, the Autosave in the background
         self.assertTrue(app.decrypts_idle(10))
         self.sess = sess
         self.done = [n for n in FILES if not app.any_slot(n).get('decrypt')]

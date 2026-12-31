@@ -18,6 +18,7 @@ from test_retry_decrypt import CONSOLE, make_download_session, make_jsav, write_
 
 MANUAL = ['sdimg_SAVEDATASARC000%d' % i for i in range(5)]
 AUTO = 'sdimg_sce_sdmemory'
+FIRST = MANUAL[-1]                      # decrypted in the download job: without times, the highest manual save (page_order)
 
 
 class OneSlotFails(unittest.TestCase):
@@ -49,14 +50,14 @@ class OneSlotFails(unittest.TestCase):
             app.decrypts_idle(10)               # 1.56.0: the save likely opened next, decrypted in the background
             return called, list(app.STATE['slots']), list(app.STATE['skipped'])
 
-    def test_failed_autosave_is_left_out_and_the_rest_load(self):
-        called, slots, skipped = self.run_download({AUTO: garlic.JobFailed('No saves could be decrypted')})
-        self.assertEqual(called.count(AUTO), 1)                      # not asked for again
-        self.assertEqual([s['file'] for s in slots], MANUAL)
-        self.assertEqual([(s['file'], s['why']) for s in skipped], [(AUTO, 'decrypt')])
+    def test_a_failed_first_save_is_left_out_and_the_rest_load(self):
+        called, slots, skipped = self.run_download({FIRST: garlic.JobFailed('No saves could be decrypted')})
+        self.assertEqual(called.count(FIRST), 1)                      # not asked for again
+        self.assertEqual([s['file'] for s in slots], MANUAL[:-1] + [AUTO])
+        self.assertEqual([(s['file'], s['why']) for s in skipped], [(FIRST, 'decrypt')])
 
     def test_the_local_worker_failing_a_job_is_the_same(self):
-        _, slots, skipped = self.run_download({AUTO: localworker.LocalJobFailed('local worker: the job failed')})
+        _, slots, skipped = self.run_download({FIRST: localworker.LocalJobFailed('local worker: the job failed')})
         self.assertEqual(len(slots), 5)
         self.assertEqual(skipped[0]['why'], 'decrypt')
 
@@ -69,7 +70,7 @@ class OneSlotFails(unittest.TestCase):
         for e in (garlic.NetworkError('network: curl: (28) timed out'), garlic.Unavailable(503),
                   garlic.RateLimited(429, 60), garlic.GarlicError('job timed out')):
             with self.assertRaises(type(e)):
-                self.run_download({AUTO: e})
+                self.run_download({FIRST: e})
 
 
 class WaitRaisesJobFailed(unittest.TestCase):
