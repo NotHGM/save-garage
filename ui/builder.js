@@ -663,7 +663,7 @@ export function createBuilder(o) {
           ${x.rivals ? '<p class="st-note mb-vs">You race against the game’s own drivers here.</p>' : '<p class="st-note">There are no other drivers here.</p>'}
           ${x.line.length ? `<p class="st-note">The line on the map is the course, and the numbers are the order you drive it in.${most ? ' The ramps stand on its straight parts, facing the way the race goes.' : ' It has no straight, level part for a ready ramp.'}</p>` : '<p class="st-note">You ride freely in the park here, so there is no line. The number on the map is where it starts.</p>'}
           ${x.walls.length || x.arch ? '<p class="st-note">Tyre walls and the arch aren’t tested during a race yet.</p>' : ''}
-          ${x.rivals ? '<p class="st-note">You start this race with its organiser, not at the first checkpoint. The button puts you a few steps away. Talk to him, pick Browse Races, then rent a car or take your own.</p>' : '<p class="st-note">You start it at its marker on the map. The button puts you a few steps away.</p>'}
+          ${x.rivals ? '<p class="st-note">You start this race with its organiser, not at the first checkpoint. The button puts you a few steps away. Talk to him, pick Browse Races, then rent a car or take your own.</p>' : '<p class="st-note">You start it at its marker on the map.</p>'}
           <p class="st-note"><span>Where it starts:</span> <b data-no-i18n>${esc(x.meet)}</b></p>${x.series.startsWith('Hit') ? '<p class="st-note">These meets open after Join a Street Race in chapter 3.</p>' : '<p class="st-note">If you can’t start it yet, it opens later in your story. We don’t know yet when.</p>'}` : ''}</div>`;
   }
   // a ready piece from the side, as a small drawing

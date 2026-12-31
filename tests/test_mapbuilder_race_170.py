@@ -246,6 +246,23 @@ class Races(unittest.TestCase):
             if r['arch']:
                 self.assertLess(_beside(r, *r['arch'][:2])[0], 1.5, who)
 
+    def test_everything_goes_into_a_save(self):
+        """What the buttons place on each course (all ramps, the walls and the arch) is written and read back the same."""
+        low = next(x['box'][2] for x in placed.read(mb.make())['catalogue']['objects'] if x['k'] == 'boat_ramp_long')
+        turn = lambda a: (a + 180) % 360 - 180
+        for r in _races()[1]:
+            items = [{'k': 'boat_ramp_long', 'p': [x, y, round(z - low, 2)], 'r': [up, 0, turn(h)], 'f': True} for x, y, z, h, up in r['ramps'][:12]]
+            items += [{'k': 'tyre_straight', 'p': [x, y, z], 'r': [0, 0, turn(h)], 'f': True} for c in r['walls'] for x, y, z, h in c]
+            items += [{'k': 'race_arch', 'p': r['arch'][:3], 'r': [0, 0, turn(r['arch'][3])], 'f': True}] if r['arch'] else []
+            if not items:
+                continue
+            b, _ = placed.apply(mb.make(), {'items': items})
+            got = placed.read(b)['items']
+            self.assertEqual(len(got), len(items), r['name'])
+            for a, c in zip(sorted(items, key=lambda i: i['p']), sorted(got, key=lambda i: i['p'])):
+                self.assertLess(math.dist(a['p'], c['p']), .01, r['name'])
+                self.assertLess(max(abs(turn(u - v)) for u, v in zip(a['r'], c['r'])), .1, r['name'])
+
     def test_the_page(self):
         js = (UI / 'builder.js').read_text(encoding='utf-8')
         self.assertIn('const G = RACES[S.game].ramps', js)
