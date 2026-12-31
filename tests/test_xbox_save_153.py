@@ -31,6 +31,7 @@ from test_xboxsave import KEYS, jsav_like, section, SCRIPT, template   # noqa: E
 import test_outfits as T                                  # noqa: E402
 import test_outfit_editor as TOE                          # noqa: E402
 from test_money_cash import save as cash_save             # noqa: E402
+import i18nlook  # noqa: E402
 import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = Path(__file__).resolve().parents[1]
