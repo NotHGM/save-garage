@@ -633,8 +633,9 @@ export async function createView(host, o) {
     ground(x, y, below = Infinity, bare = false) {          // bare: without what stands on it, to drive on
       const g = floorAt(D, x, y);
       if (!real?.covers(x, y)) return g;
-      const z = real.down(x, y, below < Infinity ? Math.max(below, g + 0.6) : g + 0.6, bare);
-      return z === null || z < g - 0.6 || g === 0 && z < 0 ? g : z;
+      // floorAt has one height for a square of some metres, on a slope up to a metre under the real ground
+      const b = real.down(x, y, g + 2.2, true), e = b === null || b < g - 0.6 ? g : b, z = bare ? b : real.down(x, y, below < Infinity ? Math.max(below, e + 0.6) : e + 0.6);
+      return z === null || z < g - 0.6 || g === 0 && z < 0 ? e : z;
     },
     at(cx, cy) {                                           // the ground under a point of the window, or what of the real world is in front of it
       const r = canvas.getBoundingClientRect();
