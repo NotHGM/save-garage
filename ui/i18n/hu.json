@@ -14282,5 +14282,17 @@
 "Your download then replaces the saves on the PS5, and a story you just started is gone.": "A letöltésed ekkor lecseréli a PS5-ön lévő mentéseket, és az éppen elkezdett történet eltűnik.",
 "Was it an older download?": "Régebbi letöltés volt?",
 "Open a save on this computer lists every download, also after a restart.": "A Mentés megnyitása ezen a számítógépen minden letöltést felsorol, újraindítás után is.",
-"With PS Plus, the PS5 may also have an older copy of your saves in the cloud.": "PS Plus esetén a PS5-nek lehet egy régebbi másolata is a mentéseidről a felhőben."
+"With PS Plus, the PS5 may also have an older copy of your saves in the cloud.": "PS Plus esetén a PS5-nek lehet egy régebbi másolata is a mentéseidről a felhőben.",
+"Not known yet": "Még nem ismert",
+"What the loot is worth": "Mennyit ér a zsákmány",
+"* From players and guides, who don’t all agree, so the amount can vary. Without a star, players were paid exactly that.": "* Játékosoktól és útmutatókból, amelyek nem mindig egyeznek, ezért az összeg eltérhet. Csillag nélkül a játékosok pontosan ennyit kaptak.",
+"Loot": "Zsákmány",
+"One": "Darabja",
+"A bag of 99": "99-es táska",
+"The best buyer pays these amounts: Tyrone for narcotics, Yasmani for jewelry and marked bills. The others pay a part of them.": "A legjobb vevő ezeket az összegeket fizeti: Tyrone a kábítószerért, Yasmani az ékszerért és a jelölt bankjegyekért. A többiek ennek egy részét fizetik.",
+"Buyer": "Vevő",
+"Narcotics": "Kábítószer",
+"Jewelry": "Ékszer",
+"Marked bills": "Jelölt bankjegyek",
+"Some of the loot here has no known value, so it isn’t counted.": "Az itteni zsákmány egy részének nincs ismert értéke, ezért nem számít bele."
 }

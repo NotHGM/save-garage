@@ -14282,5 +14282,17 @@
 "Your download then replaces the saves on the PS5, and a story you just started is gone.": "İndirdiğin kayıtlar PS5’teki kayıtların yerine geçer ve yeni başladığın hikâye silinir.",
 "Was it an older download?": "Daha eski bir indirme miydi?",
 "Open a save on this computer lists every download, also after a restart.": "Bu bilgisayardaki bir kaydı aç, yeniden başlattıktan sonra bile her indirmeyi gösterir.",
-"With PS Plus, the PS5 may also have an older copy of your saves in the cloud.": "PS Plus varsa PS5’in bulutunda kayıtlarının daha eski bir kopyası da olabilir."
+"With PS Plus, the PS5 may also have an older copy of your saves in the cloud.": "PS Plus varsa PS5’in bulutunda kayıtlarının daha eski bir kopyası da olabilir.",
+"Not known yet": "Henüz bilinmiyor",
+"What the loot is worth": "Ganimetin değeri",
+"* From players and guides, who don’t all agree, so the amount can vary. Without a star, players were paid exactly that.": "* Her zaman aynı fikirde olmayan oyunculardan ve rehberlerden; bu yüzden tutar değişebilir. Yıldız yoksa oyunculara tam olarak bu ödendi.",
+"Loot": "Ganimet",
+"One": "Tanesi",
+"A bag of 99": "99’luk çanta",
+"The best buyer pays these amounts: Tyrone for narcotics, Yasmani for jewelry and marked bills. The others pay a part of them.": "En iyi alıcı bu tutarları öder: uyuşturucular için Tyrone, mücevherler ve işaretli banknotlar için Yasmani. Diğerleri bir kısmını öder.",
+"Buyer": "Alıcı",
+"Narcotics": "Uyuşturucular",
+"Jewelry": "Mücevherler",
+"Marked bills": "İşaretli banknotlar",
+"Some of the loot here has no known value, so it isn’t counted.": "Buradaki ganimetin bir kısmının bilinen değeri yok, bu yüzden sayılmaz."
 }

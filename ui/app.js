@@ -19307,6 +19307,33 @@
     if (list) list.scrollTop = top;
     $(`[data-ga-trb="${k}"]${k === 'pick' ? `[data-guid="${el.dataset.guid}"]` : k === 'item' ? `[data-i="${i}"]` : el.type === 'radio' ? `[value="${el.value}"]` : ''}`)?.focus({preventScroll: true});
   }
+  // trunkworth-171 (garage.py LOOT VALUES): what loot is worth, {lo, hi, star, unknown}: a range where reports differ, a
+  // star where nobody was seen paid exactly that, unknown where some of it has no value (it isn't counted then)
+  function gaLootWorth(byId, contents) {
+    const w = {lo: 0, hi: 0, star: false, unknown: false};
+    for (const c of contents || []) {
+      const cm = byId.get(c.item), n = c.qty || 0;
+      if (!cm?.unitValue) { if (n) w.unknown = true; continue; }
+      w.lo += cm.unitValue * n; w.hi += (cm.unitHigh || cm.unitValue) * n;
+      if (!cm.sure) w.star = true;
+    }
+    return w;
+  }
+  // "$17,820", "$44,550 to $59,400 *", or '' when there is nothing with a value
+  const gaWorthText = w => !w.lo ? '' : (w.hi > w.lo ? T('{0} to {1}').replace('{0}', '$' + nf.format(w.lo)).replace('{1}', '$' + nf.format(w.hi)) : '$' + nf.format(w.lo)) + (w.star ? ' *' : '');
+  const gaTrunkWorth = (G, slots) => gaLootWorth(new Map((G.trunkCatalog?.commodities || []).map(c => [c.id, c])), (slots || []).flatMap(sl => sl.contents || []));
+  // the two tables behind the star: every loot, and what each buyer pays
+  function gaLootTables(cat) {
+    const one = (c, n) => gaWorthText(gaLootWorth(new Map([[c.id, c]]), [{item: c.id, qty: n}])) || T('Not known yet');
+    const pct = p => p == null ? T('Not known yet') : p === 100 ? '100%' : `~${p}%`;
+    return `<details class="gtr-worth" data-keep="lootWorth" ${S.keep.lootWorth ? 'open' : ''}><summary>What the loot is worth</summary>
+      <p class="note">${esc(T('* From players and guides, who don’t all agree, so the amount can vary. Without a star, players were paid exactly that.'))}</p>
+      <div class="gtr-tables"><table><thead><tr><th>Loot</th><th>One</th><th>A bag of 99</th></tr></thead><tbody>${(cat.commodities || []).map(c => `
+        <tr><th scope="row">${esc(c.label)}</th><td>${esc(one(c, 1))}</td><td>${esc(one(c, 99))}</td></tr>`).join('')}</tbody></table>
+      ${(cat.buyers || []).length ? `<div><p class="note">${esc(T('The best buyer pays these amounts: Tyrone for narcotics, Yasmani for jewelry and marked bills. The others pay a part of them.'))}</p>
+        <table><thead><tr><th>Buyer</th><th>Narcotics</th><th>Jewelry</th><th>Marked bills</th></tr></thead><tbody>${cat.buyers.map(b => `
+        <tr><th scope="row" data-no-i18n>${esc(b.name)}</th><td>${esc(pct(b.narcotics))}</td><td>${esc(pct(b.jewelry))}</td><td>${esc(pct(b.bills))}</td></tr>`).join('')}</tbody></table></div>` : ''}</div></details>`;
+  }
   function gaTrunks(s) {
     if (!S.models3d) m3dLoad();
     const G = S.garage[s.file], X = gaIndex(G), cat = G.trunkCatalog || {sizes: [0, 2, 4, 6, 10], bags: [], commodities: [], presets: []};
@@ -19326,7 +19353,7 @@
     const picOf = v => gaPicImg(X.byId.get(v.model), v);
     const whereLbl = w => w === 'garage' ? 'Garage' : w === 'storage' ? 'Storage' : w === 'exclusive' ? 'Exclusive' : w === 'impound' ? 'Impound' : w === 'new' ? 'Being added' : (w || 'Vehicle');
     const railItems = vehs.map(v => {
-      const st = gaTrunkState(s.file, v), val = gaTrunkVal(G, st.slots), on = v.guid === sel.guid;
+      const st = gaTrunkState(s.file, v), worth = gaWorthText(gaTrunkWorth(G, st.slots)), on = v.guid === sel.guid;
       return `<button type="button" class="gtr-veh${on ? ' is-on' : ''}${st.dirty ? ' is-dirty' : ''}" data-act="ga-tr-sel" data-guid="${esc(v.guid)}">
         <span class="gtr-vpic">${picOf(v)}</span>
         <span class="gtr-vinfo">
@@ -19335,13 +19362,13 @@
             <span>${esc(whereLbl(v.where))}</span>
             <span>·</span>
             <span>${st.size ? `${st.slots.length}/${st.size} slots` : 'No trunk'}</span>
-            ${val ? `<span class="gtr-cash">$${nf.format(val)}</span>` : ''}
+            ${worth ? `<span class="gtr-cash">${esc(worth)}</span>` : ''}
           </span>
         </span>
       </button>`;
     }).join('');
 
-    const st = gaTrunkState(s.file, sel), val = gaTrunkVal(G, st.slots), qtyMax = cat.qtyMax || 99;
+    const st = gaTrunkState(s.file, sel), worth = gaTrunkWorth(G, st.slots), qtyMax = cat.qtyMax || 99;
     // the model's own trunk (read()'s catalogue: trunk, trunkFrom; garage.py TRUNKS OF ADDED CARS). 'estimate' (GitHub
     // #283): the game's files give the model no size, so an add gives it the smallest the game uses, and the tab says so;
     // a car with no trunk row (one added before 1.57.0) is offered the model's size in one click
@@ -19354,7 +19381,8 @@
     // Add-commodity dropdown: remember each slot's pick (S.ga.trunkAddc, keyed guid:slot) so a redraw of the tab
     // (after an add, resize or quantity change) keeps the chosen commodity instead of snapping back to the first option
     // (GitHub #453: "trunk reverting coke to Marked Bills T5"). No pick yet means the first option, as before.
-    const commOptsFor = key => { const want = S.ga.trunkAddc?.[key] || ''; return (cat.commodities || []).map(c => `<option value="${esc(c.id)}"${c.id === want ? ' selected' : ''}>${esc(c.label)}${c.unitValue ? ` ($${nf.format(c.unitValue)})` : ''}</option>`).join(''); };
+    const oneWorth = c => gaWorthText(gaLootWorth(commById, [{item: c.id, qty: 1}]));
+    const commOptsFor = key => { const want = S.ga.trunkAddc?.[key] || ''; return (cat.commodities || []).map(c => `<option value="${esc(c.id)}"${c.id === want ? ' selected' : ''}>${esc(c.label)}${oneWorth(c) ? ` (${esc(oneWorth(c))})` : ''}</option>`).join(''); };
     // TRUNKLESS MODELS (1.60.0): the game gives this model no trunk, so it says so, and the sizes need Experimental
     const none = gaTrunkNone(s.file, sel), noneSizes = none && !gaExpSaved();
     const noneNote = none ? `<p class="note gtr-none">${noneSizes ? '' : riskTag('experimental') + ' '}<span>${esc(T('The game gives this model no trunk: its files have none for it, as for bikes, boats and aircraft. A trunk written here holds nothing in the game.'))}</span>${noneSizes ? ` <span>${esc(T('Turn on Experimental to write one anyway.'))}</span>` : ''}</p>` : '';
@@ -19366,7 +19394,7 @@
     ).join('');
     const note16 = sizes16.length ? `<p class="note gtr-16">${riskTag('experimental')} <span>${esc(T('Experimental, tested on a PS5 by a player: up to 16 bags; only 10 loose bags stay on the ground at once.'))}</span></p>` : '';
     // a preset's worth from the catalogue's unit values (what testers were paid at a fence; none where it isn't known)
-    const preVal = pid => { const p = (cat.presets || []).find(x => x.id === pid); return (p?.contents || []).reduce((n, c) => n + (commById.get(c.item)?.unitValue || 0) * (c.qty || 0), 0); };
+    const preWorth = pid => gaWorthText(gaLootWorth(commById, (cat.presets || []).find(x => x.id === pid)?.contents));
     const quickPresets = [
       ['marked_t5_99', 'Marked Bills T5 ×99'],
       ['cocaine_99', 'Cocaine ×99'],
@@ -19374,7 +19402,7 @@
       ['weed_99', 'Weed ×99'],
       ['lean_99', 'Lean ×99'],
       ['jewelry_99', 'Jewelry ×99'],
-    ].map(([pid, lbl]) => [pid, lbl, preVal(pid) ? `$${nf.format(preVal(pid))}` : '']);
+    ].map(([pid, lbl]) => [pid, lbl, preWorth(pid)]);
     const t5 = commById.get('faef2a6a')?.unitValue || GA_TR_T5;
 
     const itemGroups = ['Weapons', 'Consumables', 'Stash Bags', 'Commodities'];
@@ -19394,12 +19422,12 @@
     for (let i = 0; i < st.size; i++) {
       const sl = byIdx.get(i);
       if (sl) {
-        const isBag = bagById.has(sl.item);
+        const isBag = bagById.has(sl.item), bagWorth = (sl.contents || []).length > 1 ? gaWorthText(gaLootWorth(commById, sl.contents)) : '';
         const lbl = bagById.get(sl.item)?.label || itemById.get(sl.item)?.label || commById.get(sl.item)?.label || ('Item ' + sl.item);
         const rows = (sl.contents || []).map((c, ci) => {
           const cm = commById.get(c.item);
           const clbl = cm?.label || ('0x' + c.item);
-          const sub = cm?.unitValue ? `$${nf.format(cm.unitValue * (c.qty || 0))}` : `0x${c.item}`;
+          const sub = gaWorthText(gaLootWorth(commById, [c])) || `0x${c.item}`;
           const valInput = cm?.unitValue ? `<label class="gtr-val-wrap" title="Set target $ value in this bag ($${cm.unitValue}/unit, max $${nf.format(cm.unitValue * qtyMax)})"><span>$</span><input class="gtr-val" type="number" min="${cm.unitValue}" max="${cm.unitValue * qtyMax}" step="${cm.unitValue}" value="${cm.unitValue * (c.qty || 1)}" data-ga-tr-cval="${esc(sel.guid)}" data-slot="${i}" data-ci="${ci}" data-unit="${cm.unitValue}" aria-label="Target dollar value"></label>` : '';
           // 1.60.0 (garagerefuse): more than 99 here is the save's own count (the page never writes one); kept as it is
           const overNote = (c.qty || 0) > qtyMax ? `<span class="gtr-comm-sub gtr-over">${esc(T('The save has {0} here. Saving keeps it as it is; a number you set here goes from 1 to {1}.').replace('{0}', nf.format(c.qty)).replace('{1}', nf.format(qtyMax)))}</span>` : '';
@@ -19424,6 +19452,7 @@
               <span class="gtr-slot-n">Slot ${i + 1}</span>
               <span class="gtr-slot-name">${esc(lbl)}</span>
               <span class="gtr-slot-hex">0x${esc(sl.item)}</span>
+              ${bagWorth ? `<span class="gtr-pill is-cash">${esc(bagWorth)}</span>` : ''}
             </div>
             <button type="button" class="btn small quiet" data-act="ga-tr-rmslot" data-guid="${esc(sel.guid)}" data-slot="${i}">Remove</button>
           </div>
@@ -19471,7 +19500,7 @@
                 ${gaM3d(X.byId.get(sel.model))}
                 <span class="gtr-pill">${esc(whereLbl(sel.where))}</span>
                 <span class="gtr-pill">${st.size ? `${st.slots.length} of ${st.size} slots used` : 'No trunk row'}</span>
-                ${val ? `<span class="gtr-pill is-cash">$${nf.format(val)}</span>` : ''}
+                ${gaWorthText(worth) ? `<span class="gtr-pill is-cash">${esc(gaWorthText(worth))}</span>` : ''}
                 ${st.dirty ? `<span class="gtr-pill is-edited">Unsaved edit</span>` : st.staged ? `<span class="gtr-pill is-saved">${esc(T('Saved edit'))}</span>` : ''}
               </div>
             </div>
@@ -19491,7 +19520,8 @@
           ${st.staged ? `<button type="button" class="btn small quiet" data-act="ga-tr-reset" data-guid="${esc(sel.guid)}">Reset vehicle</button>` : ''}
         </div>
         ${estNote}${st.size > 0 ? `${noneNote}<p class="note gtr-exp">${riskTag('ps5')} <span>Stash bags with their loot were loaded on a PS5 and an Xbox. Any other item in a trunk slot is experimental: no game-written save has one there.</span></p>
-          <div class="gtr-grid">${slotCards.join('')}</div>`
+          ${worth.unknown ? `<p class="note gtr-unknown">${esc(T('Some of the loot here has no known value, so it isn’t counted.'))}</p>` : ''}
+          <div class="gtr-grid">${slotCards.join('')}</div>${gaLootTables(cat)}`
           : `<div class="gtr-empty-box"><p style="margin:0 0 .35rem"><strong>No trunk storage on this vehicle.</strong></p>${none ? noneNote : `<p class="note" style="margin:0">${sizes16.length ? 'Pick 2, 4, 6, 10 or 16 slots above to add a trunk to this vehicle.' : 'Pick 2, 4, 6 or 10 slots above to add a trunk to this vehicle.'}</p>`}${ownOffer}</div>`}
       </section>
     </div>`;
