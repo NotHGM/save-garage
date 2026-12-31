@@ -12710,5 +12710,12 @@
 "This is what Save Garage can put there. The game may have limits of its own, such as the size of a car, that aren’t known yet.": "Это то, что Save Garage может туда поставить. У игры могут быть свои ограничения, например размер машины, которые пока неизвестны.",
 "On one player’s PS5, a pickup moved into this garage was gone after loading. The game may not take large vehicles here.": "На PS5 одного игрока пикап, перемещённый в этот гараж, пропал после загрузки. Возможно, игра не принимает здесь крупные машины.",
 "Standout": "Standout",
-"Game configuration": "Игровая конфигурация"
+"Game configuration": "Игровая конфигурация",
+"Special car: Standout": "Особая машина: Standout",
+"Rare version with its own name, paint and parts": "Редкая версия со своим названием, окраской и деталями",
+"Special car: game configuration": "Особая машина: конфигурация игры",
+"Ready-made version of the game": "Готовая версия из игры",
+"Ordinary car": "Обычная машина",
+"Use Add to my garage: it goes to a free spot of a standard garage.": "Используй «Добавить в мой гараж»: она встанет на свободное место обычного гаража.",
+"Turn on Experimental at the top of this tab to put one of these in this spot.": "Включи экспериментальный режим вверху этой вкладки, чтобы поставить одну из них на это место."
 }

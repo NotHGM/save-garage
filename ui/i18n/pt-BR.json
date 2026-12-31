@@ -12710,5 +12710,12 @@
 "This is what Save Garage can put there. The game may have limits of its own, such as the size of a car, that aren’t known yet.": "Isto é o que o Save Garage consegue colocar ali. O jogo pode ter limites próprios, como o tamanho do carro, que ainda não são conhecidos.",
 "On one player’s PS5, a pickup moved into this garage was gone after loading. The game may not take large vehicles here.": "No PS5 de um jogador, uma picape movida para esta garagem sumiu ao carregar o save. Talvez o jogo não aceite veículos grandes aqui.",
 "Standout": "Destaque (Standout)",
-"Game configuration": "Configuração do jogo"
+"Game configuration": "Configuração do jogo",
+"Special car: Standout": "Carro especial: Destaque (Standout)",
+"Rare version with its own name, paint and parts": "Versão rara, com nome, pintura e peças próprias",
+"Special car: game configuration": "Carro especial: configuração do jogo",
+"Ready-made version of the game": "Versão pronta do próprio jogo",
+"Ordinary car": "Carro comum",
+"Use Add to my garage: it goes to a free spot of a standard garage.": "Use Adicionar à minha garagem: ele vai para uma vaga livre de uma garagem comum.",
+"Turn on Experimental at the top of this tab to put one of these in this spot.": "Ative o Experimental no topo desta aba para colocar um destes nesta vaga."
 }

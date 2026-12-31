@@ -12710,5 +12710,12 @@
 "This is what Save Garage can put there. The game may have limits of its own, such as the size of a car, that aren’t known yet.": "هذا ما يستطيع Save Garage وضعه هناك. قد تكون للعبة حدود خاصة بها، مثل حجم السيارة، لم تُعرف بعد.",
 "On one player’s PS5, a pickup moved into this garage was gone after loading. The game may not take large vehicles here.": "على PS5 لأحد اللاعبين، اختفت شاحنة بيك أب نُقلت إلى هذا المرآب بعد التحميل. ربما لا تقبل اللعبة المركبات الكبيرة هنا.",
 "Standout": "مميزة (Standout)",
-"Game configuration": "تكوين من اللعبة"
+"Game configuration": "تكوين من اللعبة",
+"Special car: Standout": "سيارة خاصة: Standout",
+"Rare version with its own name, paint and parts": "نسخة نادرة لها اسمها وطلاؤها وقطعها",
+"Special car: game configuration": "سيارة خاصة: تكوين من اللعبة",
+"Ready-made version of the game": "نسخة جاهزة من اللعبة",
+"Ordinary car": "سيارة عادية",
+"Use Add to my garage: it goes to a free spot of a standard garage.": "استخدم «أضف إلى مرأبي»: ستذهب إلى مكان فارغ في مرآب عادي.",
+"Turn on Experimental at the top of this tab to put one of these in this spot.": "فعّل الوضع التجريبي أعلى هذا التبويب لوضع إحداها في هذا المكان."
 }

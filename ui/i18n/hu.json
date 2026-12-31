@@ -12710,5 +12710,12 @@
 "This is what Save Garage can put there. The game may have limits of its own, such as the size of a car, that aren’t known yet.": "Ezeket tudja a Save Garage odatenni. A játéknak lehetnek saját korlátai, például az autó mérete, amelyek még nem ismertek.",
 "On one player’s PS5, a pickup moved into this garage was gone after loading. The game may not take large vehicles here.": "Egy játékos PS5-én az ebbe a garázsba áthelyezett pickup betöltés után eltűnt. Lehet, hogy a játék itt nem fogad nagy járműveket.",
 "Standout": "Kiemelt (Standout)",
-"Game configuration": "Játékbeli konfiguráció"
+"Game configuration": "Játékbeli konfiguráció",
+"Special car: Standout": "Különleges autó: Standout",
+"Rare version with its own name, paint and parts": "Ritka változat saját névvel, fényezéssel és alkatrészekkel",
+"Special car: game configuration": "Különleges autó: játékkonfiguráció",
+"Ready-made version of the game": "A játék kész változata",
+"Ordinary car": "Átlagos autó",
+"Use Add to my garage: it goes to a free spot of a standard garage.": "Használd a Hozzáadás a garázsomhoz gombot: egy normál garázs szabad helyére kerül.",
+"Turn on Experimental at the top of this tab to put one of these in this spot.": "Kapcsold be a Kísérleti módot a lap tetején, hogy ezek egyikét erre a helyre tedd."
 }

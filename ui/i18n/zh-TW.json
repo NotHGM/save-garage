@@ -12710,5 +12710,12 @@
 "This is what Save Garage can put there. The game may have limits of its own, such as the size of a car, that aren’t known yet.": "這是 Save Garage 能放入的車輛。遊戲本身可能還有尚不清楚的限制，例如車輛大小。",
 "On one player’s PS5, a pickup moved into this garage was gone after loading. The game may not take large vehicles here.": "在一位玩家的 PS5 上，移到此車庫的皮卡在讀取後消失了。遊戲可能不允許大型車輛停在這裡。",
 "Standout": "特色（Standout）",
-"Game configuration": "遊戲配置"
+"Game configuration": "遊戲配置",
+"Special car: Standout": "特殊車輛：Standout",
+"Rare version with its own name, paint and parts": "擁有專屬名稱、塗裝和零件的稀有版本",
+"Special car: game configuration": "特殊車輛：遊戲配置",
+"Ready-made version of the game": "遊戲內建的現成版本",
+"Ordinary car": "普通車輛",
+"Use Add to my garage: it goes to a free spot of a standard garage.": "請使用「加入我的車庫」：它會停進標準車庫的空位。",
+"Turn on Experimental at the top of this tab to put one of these in this spot.": "請在此頁頂端開啟實驗功能，才能把其中一輛放到這個車位。"
 }

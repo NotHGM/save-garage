@@ -12710,5 +12710,12 @@
 "This is what Save Garage can put there. The game may have limits of its own, such as the size of a car, that aren’t known yet.": "Save Garage oraya bunları koyabilir. Oyunun, arabanın boyutu gibi henüz bilinmeyen kendi sınırları olabilir.",
 "On one player’s PS5, a pickup moved into this garage was gone after loading. The game may not take large vehicles here.": "Bir oyuncunun PS5’inde bu garaja taşınan bir pikap, yüklemeden sonra kaybolmuştu. Oyun burada büyük araçları kabul etmiyor olabilir.",
 "Standout": "Öne çıkan (Standout)",
-"Game configuration": "Oyun yapılandırması"
+"Game configuration": "Oyun yapılandırması",
+"Special car: Standout": "Özel araba: Standout",
+"Rare version with its own name, paint and parts": "Kendi adı, boyası ve parçaları olan nadir sürüm",
+"Special car: game configuration": "Özel araba: oyun yapılandırması",
+"Ready-made version of the game": "Oyunun hazır sürümü",
+"Ordinary car": "Sıradan araba",
+"Use Add to my garage: it goes to a free spot of a standard garage.": "Garajıma ekle’yi kullan: standart bir garajın boş yerine gider.",
+"Turn on Experimental at the top of this tab to put one of these in this spot.": "Bunlardan birini bu yere koymak için bu sekmenin üstünde Deneysel’i aç."
 }
