@@ -14465,5 +14465,8 @@
 "The game counts its time from the start of the story, so Save Garage shows the day of your game, not a date.": "Oyun zamanı hikâyenin başından itibaren sayar; bu yüzden Save Garage tarih değil, oyununun gününü gösterir.",
 "The date shown before, in 1970, was only how computers count time: the game itself shows no year.": "Önceden görünen 1970 tarihi yalnızca bilgisayarların zamanı sayma biçimiydi: oyunun kendisi yıl göstermez.",
 "With 0 days the day stays the same.": "0 günle gün aynı kalır.",
-"Days later moves the game’s clock forward, as sleeping does: cooldowns and restocks run out, and fitness, food and energy can drop too.": "Gün sonra, uyumak gibi oyunun saatini ileri alır: beklemeler ve yenilenmeler biter; kondisyon, yemek ve enerji de düşebilir."
+"Days later moves the game’s clock forward, as sleeping does: cooldowns and restocks run out, and fitness, food and energy can drop too.": "Gün sonra, uyumak gibi oyunun saatini ileri alır: beklemeler ve yenilenmeler biter; kondisyon, yemek ve enerji de düşebilir.",
+"Bikini": "Bikini",
+"Boxer briefs": "Boxer",
+"Workout clothes": "Antrenman kıyafeti"
 }

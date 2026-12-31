@@ -14465,5 +14465,8 @@
 "The game counts its time from the start of the story, so Save Garage shows the day of your game, not a date.": "게임은 스토리 시작부터 시간을 세기 때문에 Save Garage는 날짜가 아니라 게임의 날수를 보여 줘요.",
 "The date shown before, in 1970, was only how computers count time: the game itself shows no year.": "전에 보이던 1970년 날짜는 컴퓨터가 시간을 세는 방식일 뿐이에요. 게임 자체는 연도를 보여 주지 않아요.",
 "With 0 days the day stays the same.": "0일이면 날은 그대로예요.",
-"Days later moves the game’s clock forward, as sleeping does: cooldowns and restocks run out, and fitness, food and energy can drop too.": "며칠 뒤는 잠을 잔 것처럼 게임 시계를 앞으로 돌립니다. 대기 시간과 재입고가 끝나고, 체력 단련, 음식, 에너지도 떨어질 수 있습니다."
+"Days later moves the game’s clock forward, as sleeping does: cooldowns and restocks run out, and fitness, food and energy can drop too.": "며칠 뒤는 잠을 잔 것처럼 게임 시계를 앞으로 돌립니다. 대기 시간과 재입고가 끝나고, 체력 단련, 음식, 에너지도 떨어질 수 있습니다.",
+"Bikini": "비키니",
+"Boxer briefs": "사각 팬티",
+"Workout clothes": "운동복"
 }

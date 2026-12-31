@@ -14465,5 +14465,8 @@
 "The game counts its time from the start of the story, so Save Garage shows the day of your game, not a date.": "Le jeu compte son temps depuis le début de l’histoire : Save Garage affiche donc le jour de ta partie, pas une date.",
 "The date shown before, in 1970, was only how computers count time: the game itself shows no year.": "La date affichée avant, en 1970, venait seulement de la façon dont les ordinateurs comptent le temps : le jeu lui-même n’affiche pas d’année.",
 "With 0 days the day stays the same.": "Avec 0 jour, le jour reste le même.",
-"Days later moves the game’s clock forward, as sleeping does: cooldowns and restocks run out, and fitness, food and energy can drop too.": "Jours plus tard avance l’horloge du jeu, comme dormir : les délais et les réapprovisionnements se terminent, et la forme, la nourriture et l’énergie peuvent aussi baisser."
+"Days later moves the game’s clock forward, as sleeping does: cooldowns and restocks run out, and fitness, food and energy can drop too.": "Jours plus tard avance l’horloge du jeu, comme dormir : les délais et les réapprovisionnements se terminent, et la forme, la nourriture et l’énergie peuvent aussi baisser.",
+"Bikini": "Bikini",
+"Boxer briefs": "Boxer",
+"Workout clothes": "Tenue de sport"
 }

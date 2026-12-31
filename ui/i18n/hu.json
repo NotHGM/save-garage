@@ -14465,5 +14465,8 @@
 "The game counts its time from the start of the story, so Save Garage shows the day of your game, not a date.": "A játék a történet kezdetétől számolja az időt, ezért a Save Garage a játékod napját mutatja, nem dátumot.",
 "The date shown before, in 1970, was only how computers count time: the game itself shows no year.": "A korábban mutatott 1970-es dátum csak a számítógépek időszámításából adódott: maga a játék nem mutat évszámot.",
 "With 0 days the day stays the same.": "0 nappal a nap változatlan marad.",
-"Days later moves the game’s clock forward, as sleeping does: cooldowns and restocks run out, and fitness, food and energy can drop too.": "A Nappal később előreállítja a játék óráját, ahogy az alvás is: a várakozási idők és az árufeltöltések lejárnak, de az erőnlét, az éhség és az energia is csökkenhet."
+"Days later moves the game’s clock forward, as sleeping does: cooldowns and restocks run out, and fitness, food and energy can drop too.": "A Nappal később előreállítja a játék óráját, ahogy az alvás is: a várakozási idők és az árufeltöltések lejárnak, de az erőnlét, az éhség és az energia is csökkenhet.",
+"Bikini": "Bikini",
+"Boxer briefs": "Boxeralsó",
+"Workout clothes": "Edzőruha"
 }
