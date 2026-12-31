@@ -10130,7 +10130,7 @@
 "A body code starts with SGBODY1. It sets the sliders to the code’s amounts, for Lucia or Jason. Nothing changes in your save until you save your edits.": "체형 코드는 SGBODY1로 시작합니다. Lucia 또는 Jason의 슬라이더를 코드의 값으로 맞춥니다. 편집을 저장하기 전까지 세이브는 아무것도 바뀌지 않습니다.",
 "Change Lucia’s or Jason’s body with the game’s own controls: weight and muscle for each part of the body, chest, butt and hips. Nothing changes in your save until you save your edits.": "게임 자체의 조절 항목으로 Lucia나 Jason의 체형을 바꿉니다: 신체 부위별 체중과 근육, 가슴, 엉덩이, 골반. 편집을 저장하기 전까지 세이브는 아무것도 바뀌지 않습니다.",
 "Turn on Experimental options to use the sliders and body codes. The same switch is at the top of Clothes and outfits.": "슬라이더와 체형 코드를 사용하려면 실험적 옵션을 켜세요. 같은 스위치가 옷과 의상 맨 위에도 있어요.",
-"body sliders slider shape muscles muscle abs six pack stomach belly thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody muscular build buff": "체형 슬라이더 슬라이더 체형 근육 두꺼운 더 크게 굴곡 뚱뚱 마른 체중 엉덩이 가슴 골반 허벅지 키 크기 체형 코드 sgbody 복근 식스팩 배 근육질 체격",
+"body sliders slider shape muscles muscle abs six pack stomach belly thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody muscular build buff boobs bust waist": "체형 슬라이더 슬라이더 체형 근육 두꺼운 더 크게 굴곡 뚱뚱 마른 체중 엉덩이 가슴 골반 허벅지 키 크기 체형 코드 sgbody 복근 식스팩 배 근육질 체격 유방 가슴둘레 허리",
 "body code sgbody sgbody1 paste share import copy friend sliders": "체형 코드 sgbody sgbody1 붙여넣기 공유 가져오기 복사 친구 슬라이더",
 "Use this body code": "이 체형 코드 사용",
 "Opens Body sliders with the code in the box. Nothing changes until you use it and save your edits.": "코드가 입력된 상태로 체형 슬라이더를 엽니다. 코드를 사용하고 편집을 저장하기 전까지 아무것도 바뀌지 않습니다.",
@@ -12661,7 +12661,7 @@
 "You added clothes made for other characters.": "다른 캐릭터용 옷을 추가했어요.",
 "If you see other clothes than you picked, load another save and then this one again, two or three times.": "고른 옷과 다른 옷이 보이면 다른 세이브를 불러온 뒤 이 세이브를 다시 불러오세요. 두세 번 반복하세요.",
 "That is an outfit code. Import it in the Outfit editor, under Clothes and outfits.": "이건 의상 코드예요. ‘옷과 의상’의 의상 편집기에서 가져오세요.",
-"clothes clothing outfits wardrobe gear wear change clothes dress up shirt t-shirt top hoodie jacket coat pants trousers jeans shorts skirt dress suit bikini swimsuit underwear bra socks shoes sneakers trainers boots hat cap gloves bag backpack belt sunglasses glasses mask necklace chain watch": "옷 의류 의상 옷장 입기 갈아입기 셔츠 티셔츠 상의 후드티 재킷 코트 바지 청바지 반바지 치마 드레스 원피스 정장 비키니 수영복 속옷 브라 양말 신발 운동화 부츠 모자 장갑 가방 배낭 벨트 선글라스 안경 마스크 목걸이 체인 시계",
+"clothes clothing outfits wardrobe gear wear change clothes dress up shirt t-shirt top hoodie jacket coat pants trousers jeans shorts skirt dress suit bikini swimsuit underwear bra socks shoes sneakers trainers boots hat cap gloves bag backpack belt sunglasses glasses mask necklace chain watch helmet pyjamas pajamas nightwear": "옷 의류 의상 옷장 입기 갈아입기 셔츠 티셔츠 상의 후드티 재킷 코트 바지 청바지 반바지 치마 드레스 원피스 정장 비키니 수영복 속옷 브라 양말 신발 운동화 부츠 모자 장갑 가방 배낭 벨트 선글라스 안경 마스크 목걸이 체인 시계 헬멧 파자마 잠옷",
 "You play GTA VI on this computer, with Tequila or VODKA.": "이 컴퓨터에서 Tequila나 VODKA로 GTA VI를 플레이해요.",
 "Your PC saves": "내 PC 세이브",
 "Three steps: pick a save, change it, put it back in the game.": "세 단계예요. 세이브를 고르고, 바꾸고, 게임에 다시 넣으세요.",
@@ -14838,5 +14838,6 @@
 "Body hair of another character": "다른 캐릭터의 체모",
 "The hair on his chest, arms and legs.": "가슴, 팔, 다리의 털입니다.",
 "A character from NPC swap can bring body hair in another colour.": "NPC 교체의 캐릭터는 다른 색의 체모를 가져올 수 있습니다.",
-"Not tried in the game yet.": "아직 게임에서 시도해 보지 않았습니다."
+"Not tried in the game yet.": "아직 게임에서 시도해 보지 않았습니다.",
+"In the game, he can also shave it off at a bathroom mirror at home.": "게임에서 집 욕실 거울 앞에서도 면도할 수 있습니다."
 }

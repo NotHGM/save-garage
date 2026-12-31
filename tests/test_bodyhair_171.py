@@ -74,6 +74,7 @@ class Engine(unittest.TestCase):
 class Page(unittest.TestCase):
     def test_words(self):
         texts = [*B.BODY_HAIR_SAYS.values(), 'Body hair', 'Body hair (Jason)', 'Keep as it is', 'Not tried in the game yet.',
+                 'In the game, he can also shave it off at a bathroom mirror at home.',
                  'The hair on his chest, arms and legs.', 'A character from NPC swap can bring body hair in another colour.']
         for f in (ROOT / 'ui' / 'i18n').glob('*.json'):
             d = json.loads(f.read_text('utf-8'))

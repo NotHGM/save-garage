@@ -10130,7 +10130,7 @@
 "A body code starts with SGBODY1. It sets the sliders to the code’s amounts, for Lucia or Jason. Nothing changes in your save until you save your edits.": "体型コードは SGBODY1 で始まります。Lucia または Jason のスライダーをコードの値に合わせます。編集を保存するまで、セーブデータは何も変わりません。",
 "Change Lucia’s or Jason’s body with the game’s own controls: weight and muscle for each part of the body, chest, butt and hips. Nothing changes in your save until you save your edits.": "ゲーム本来の調整項目で Lucia や Jason の体型を変えます。体の各部位の体重と筋肉、胸、お尻、腰。編集を保存するまで、セーブデータは何も変わりません。",
 "Turn on Experimental options to use the sliders and body codes. The same switch is at the top of Clothes and outfits.": "スライダーと体型コードを使うには実験的なオプションをオンにしてください。同じスイッチが服と衣装の上部にもあります。",
-"body sliders slider shape muscles muscle abs six pack stomach belly thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody muscular build buff": "体型スライダー スライダー 体型 筋肉 太い 大きく 曲線 太め 細い 体重 お尻 胸 バスト 腰 太もも 身長 サイズ 体型コード sgbody 腹筋 シックスパック お腹 筋肉質 体格 マッチョ",
+"body sliders slider shape muscles muscle abs six pack stomach belly thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody muscular build buff boobs bust waist": "体型スライダー スライダー 体型 筋肉 太い 大きく 曲線 太め 細い 体重 お尻 胸 バスト 腰 太もも 身長 サイズ 体型コード sgbody 腹筋 シックスパック お腹 筋肉質 体格 マッチョ おっぱい 胸囲 くびれ ウエスト",
 "body code sgbody sgbody1 paste share import copy friend sliders": "体型コード sgbody sgbody1 貼り付け 共有 インポート コピー 友達 スライダー",
 "Use this body code": "この体型コードを使う",
 "Opens Body sliders with the code in the box. Nothing changes until you use it and save your edits.": "コードを入力欄に入れた状態で体型スライダーを開きます。使って編集を保存するまで何も変わりません。",
@@ -12661,7 +12661,7 @@
 "You added clothes made for other characters.": "ほかのキャラクター用の服を追加しました。",
 "If you see other clothes than you picked, load another save and then this one again, two or three times.": "選んだものと違う服が表示されたら、別のセーブをロードしてからこのセーブをもう一度、2、3回ロードしてください。",
 "That is an outfit code. Import it in the Outfit editor, under Clothes and outfits.": "これは衣装コードです。「服と衣装」の衣装エディターでインポートしてください。",
-"clothes clothing outfits wardrobe gear wear change clothes dress up shirt t-shirt top hoodie jacket coat pants trousers jeans shorts skirt dress suit bikini swimsuit underwear bra socks shoes sneakers trainers boots hat cap gloves bag backpack belt sunglasses glasses mask necklace chain watch": "服 衣服 衣装 着替え 着る シャツ tシャツ トップス パーカー ジャケット コート ズボン パンツ ジーンズ ショートパンツ スカート ドレス スーツ ビキニ 水着 下着 ブラ 靴下 靴 スニーカー ブーツ 帽子 キャップ 手袋 バッグ リュック ベルト サングラス メガネ マスク ネックレス チェーン 時計",
+"clothes clothing outfits wardrobe gear wear change clothes dress up shirt t-shirt top hoodie jacket coat pants trousers jeans shorts skirt dress suit bikini swimsuit underwear bra socks shoes sneakers trainers boots hat cap gloves bag backpack belt sunglasses glasses mask necklace chain watch helmet pyjamas pajamas nightwear": "服 衣服 衣装 着替え 着る シャツ tシャツ トップス パーカー ジャケット コート ズボン パンツ ジーンズ ショートパンツ スカート ドレス スーツ ビキニ 水着 下着 ブラ 靴下 靴 スニーカー ブーツ 帽子 キャップ 手袋 バッグ リュック ベルト サングラス メガネ マスク ネックレス チェーン 時計 ヘルメット パジャマ 寝間着",
 "You play GTA VI on this computer, with Tequila or VODKA.": "このパソコンで、Tequila または VODKA を使って GTA VI を遊んでいます。",
 "Your PC saves": "PC のセーブ",
 "Three steps: pick a save, change it, put it back in the game.": "3 ステップです。セーブを選び、変更して、ゲームに戻します。",
@@ -14838,5 +14838,6 @@
 "Body hair of another character": "ほかのキャラクターの体毛",
 "The hair on his chest, arms and legs.": "胸、腕、脚の毛です。",
 "A character from NPC swap can bring body hair in another colour.": "「NPCスワップ」のキャラクターは、違う色の体毛が付いてくることがあります。",
-"Not tried in the game yet.": "ゲーム内ではまだ試されていません。"
+"Not tried in the game yet.": "ゲーム内ではまだ試されていません。",
+"In the game, he can also shave it off at a bathroom mirror at home.": "ゲーム内では、自宅のバスルームの鏡でも剃れます。"
 }

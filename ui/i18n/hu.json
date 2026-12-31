@@ -10130,7 +10130,7 @@
 "A body code starts with SGBODY1. It sets the sliders to the code’s amounts, for Lucia or Jason. Nothing changes in your save until you save your edits.": "A testkód SGBODY1 kezdetű. A kódban megadott értékekre állítja a csúszkákat Lucia vagy Jason esetében. A mentésed addig nem változik, amíg el nem mented a módosításokat.",
 "Change Lucia’s or Jason’s body with the game’s own controls: weight and muscle for each part of the body, chest, butt and hips. Nothing changes in your save until you save your edits.": "Módosítsd Lucia vagy Jason testalkatát a játék saját vezérlőivel: az egyes testrészek testsúlyát és izomzatát, valamint a mellkast, feneket és csípőt. A mentésed addig nem változik, amíg el nem mented a módosításokat.",
 "Turn on Experimental options to use the sliders and body codes. The same switch is at the top of Clothes and outfits.": "A csúszkák és a testkódok használatához kapcsold be a Kísérleti beállításokat. Ugyanez a kapcsoló a Ruhák és öltözékek rész tetején is megtalálható.",
-"body sliders slider shape muscles muscle abs six pack stomach belly thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody muscular build buff": "testcsúszkák csúszka alak izmok izom vastag nagyobb gömbölyű kövér vékony testsúly fenék mellkas mellek csípő comb magasság méret testkód sgbody kockahas hasizom has izmos testalkat",
+"body sliders slider shape muscles muscle abs six pack stomach belly thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody muscular build buff boobs bust waist": "testcsúszkák csúszka alak izmok izom vastag nagyobb gömbölyű kövér vékony testsúly fenék mellkas mellek csípő comb magasság méret testkód sgbody kockahas hasizom has izmos testalkat cici mell derék",
 "body code sgbody sgbody1 paste share import copy friend sliders": "testkód sgbody sgbody1 beillesztés megosztás importálás másolás barát csúszkák",
 "Use this body code": "Testkód használata",
 "Opens Body sliders with the code in the box. Nothing changes until you use it and save your edits.": "Megnyitja a Testcsúszkák részt a mezőben lévő kóddal. Semmi sem változik, amíg nem alkalmazod, és el nem mented a módosításokat.",
@@ -12661,7 +12661,7 @@
 "You added clothes made for other characters.": "Más karaktereknek készült ruhákat adtál hozzá.",
 "If you see other clothes than you picked, load another save and then this one again, two or three times.": "Ha nem a kiválasztott ruhákat látod, tölts be egy másik mentést, majd újra ezt, kétszer vagy háromszor.",
 "That is an outfit code. Import it in the Outfit editor, under Clothes and outfits.": "Ez egy öltözékkód. A „Ruhák és öltözékek” alatti Öltözékszerkesztőben importáld.",
-"clothes clothing outfits wardrobe gear wear change clothes dress up shirt t-shirt top hoodie jacket coat pants trousers jeans shorts skirt dress suit bikini swimsuit underwear bra socks shoes sneakers trainers boots hat cap gloves bag backpack belt sunglasses glasses mask necklace chain watch": "ruha ruhák öltözék ruhatár felvesz átöltözik ing póló felső pulóver kapucnis dzseki kabát nadrág farmer rövidnadrág szoknya ruha öltöny bikini fürdőruha fehérnemű melltartó zokni cipő edzőcipő csizma kalap sapka kesztyű táska hátizsák öv napszemüveg szemüveg maszk nyaklánc lánc óra",
+"clothes clothing outfits wardrobe gear wear change clothes dress up shirt t-shirt top hoodie jacket coat pants trousers jeans shorts skirt dress suit bikini swimsuit underwear bra socks shoes sneakers trainers boots hat cap gloves bag backpack belt sunglasses glasses mask necklace chain watch helmet pyjamas pajamas nightwear": "ruha ruhák öltözék ruhatár felvesz átöltözik ing póló felső pulóver kapucnis dzseki kabát nadrág farmer rövidnadrág szoknya ruha öltöny bikini fürdőruha fehérnemű melltartó zokni cipő edzőcipő csizma kalap sapka kesztyű táska hátizsák öv napszemüveg szemüveg maszk nyaklánc lánc óra sisak pizsama hálóruha",
 "You play GTA VI on this computer, with Tequila or VODKA.": "Ezen a számítógépen játszol a GTA VI-tal, Tequila vagy VODKA segítségével.",
 "Your PC saves": "A PC-s mentéseid",
 "Three steps: pick a save, change it, put it back in the game.": "Három lépés: válassz egy mentést, módosítsd, majd tedd vissza a játékba.",
@@ -14838,5 +14838,6 @@
 "Body hair of another character": "Egy másik karakter testszőrzete",
 "The hair on his chest, arms and legs.": "A szőr a mellkasán, a karján és a lábán.",
 "A character from NPC swap can bring body hair in another colour.": "A(z) NPC-csere egyik karaktere más színű testszőrzetet hozhat magával.",
-"Not tried in the game yet.": "A játékban még nem próbálták ki."
+"Not tried in the game yet.": "A játékban még nem próbálták ki.",
+"In the game, he can also shave it off at a bathroom mirror at home.": "A játékban otthon, a fürdőszobai tükörnél is leborotválhatja."
 }

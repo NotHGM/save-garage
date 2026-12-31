@@ -10150,7 +10150,7 @@
 "A body code starts with SGBODY1. It sets the sliders to the code’s amounts, for Lucia or Jason. Nothing changes in your save until you save your edits.": "Mã vóc dáng bắt đầu bằng SGBODY1. Mã đặt các thanh trượt của Lucia hoặc Jason theo những giá trị đã mã hóa. Bản lưu chỉ thay đổi khi bạn lưu chỉnh sửa.",
 "Change Lucia’s or Jason’s body with the game’s own controls: weight and muscle for each part of the body, chest, butt and hips. Nothing changes in your save until you save your edits.": "Thay đổi cơ thể của Lucia hoặc Jason bằng các điều khiển riêng của trò chơi: trọng lượng và cơ bắp cho từng bộ phận trên cơ thể, ngực, mông và hông. Không có gì thay đổi trong tệp lưu của bạn cho đến khi bạn lưu các chỉnh sửa của mình.",
 "Turn on Experimental options to use the sliders and body codes. The same switch is at the top of Clothes and outfits.": "Bật tùy chọn Thử nghiệm để sử dụng thanh trượt và mã nội dung. Công tắc tương tự nằm ở trên cùng của Quần áo và trang phục.",
-"body sliders slider shape muscles muscle abs six pack stomach belly thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody muscular build buff": "vóc cơ thể hình thể cơ bắp lớn đầy đặn mập gầy cân nặng mông ngực hông đùi chiều cao kích thước thanh trượt mã vóc dáng sgbody cơ bụng sáu múi bụng cơ bắp vóc dáng",
+"body sliders slider shape muscles muscle abs six pack stomach belly thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody muscular build buff boobs bust waist": "vóc cơ thể hình thể cơ bắp lớn đầy đặn mập gầy cân nặng mông ngực hông đùi chiều cao kích thước thanh trượt mã vóc dáng sgbody cơ bụng sáu múi bụng cơ bắp vóc dáng vú vòng một eo",
 "body code sgbody sgbody1 paste share import copy friend sliders": "mã vóc dáng sgbody sgbody1 dán chia sẻ nhập sao chép bạn bè thanh trượt",
 "Use this body code": "Dùng mã vóc dáng này",
 "Opens Body sliders with the code in the box. Nothing changes until you use it and save your edits.": "Mở mục Tùy chỉnh vóc dáng và điền sẵn mã. Bản lưu chỉ thay đổi sau khi bạn dùng mã và lưu chỉnh sửa.",
@@ -12661,7 +12661,7 @@
 "You added clothes made for other characters.": "Bạn đã thêm quần áo làm cho nhân vật khác.",
 "If you see other clothes than you picked, load another save and then this one again, two or three times.": "Nếu thấy quần áo khác với đồ đã chọn, hãy tải một bản lưu khác rồi tải lại bản này, hai hoặc ba lần.",
 "That is an outfit code. Import it in the Outfit editor, under Clothes and outfits.": "Đó là mã trang phục. Nhập nó vào trình chỉnh sửa Trang phục, trong Quần áo và trang phục.",
-"clothes clothing outfits wardrobe gear wear change clothes dress up shirt t-shirt top hoodie jacket coat pants trousers jeans shorts skirt dress suit bikini swimsuit underwear bra socks shoes sneakers trainers boots hat cap gloves bag backpack belt sunglasses glasses mask necklace chain watch": "quần áo trang phục tủ đồ mặc thay đồ áo sơ mi áo thun áo hoodie áo khoác quần quần jean quần short váy đầm vest bikini đồ bơi đồ lót áo ngực tất vớ giày giày thể thao bốt mũ nón găng tay túi ba lô thắt lưng kính râm kính mặt nạ dây chuyền đồng hồ",
+"clothes clothing outfits wardrobe gear wear change clothes dress up shirt t-shirt top hoodie jacket coat pants trousers jeans shorts skirt dress suit bikini swimsuit underwear bra socks shoes sneakers trainers boots hat cap gloves bag backpack belt sunglasses glasses mask necklace chain watch helmet pyjamas pajamas nightwear": "quần áo trang phục tủ đồ mặc thay đồ áo sơ mi áo thun áo hoodie áo khoác quần quần jean quần short váy đầm vest bikini đồ bơi đồ lót áo ngực tất vớ giày giày thể thao bốt mũ nón găng tay túi ba lô thắt lưng kính râm kính mặt nạ dây chuyền đồng hồ mũ bảo hiểm đồ ngủ pijama",
 "You play GTA VI on this computer, with Tequila or VODKA.": "Bạn chơi GTA VI trên máy tính này, bằng Tequila hoặc VODKA.",
 "Your PC saves": "Các tệp lưu trên PC của bạn",
 "Three steps: pick a save, change it, put it back in the game.": "Ba bước: chọn một tệp lưu, thay đổi nó, rồi đưa nó trở lại game.",
@@ -14838,5 +14838,6 @@
 "Body hair of another character": "Lông cơ thể của nhân vật khác",
 "The hair on his chest, arms and legs.": "Lông trên ngực, tay và chân.",
 "A character from NPC swap can bring body hair in another colour.": "Nhân vật từ Đổi nhân vật NPC có thể mang theo lông cơ thể màu khác.",
-"Not tried in the game yet.": "Chưa được thử trong game."
+"Not tried in the game yet.": "Chưa được thử trong game.",
+"In the game, he can also shave it off at a bathroom mirror at home.": "Trong game, anh ấy cũng có thể cạo sạch trước gương phòng tắm ở nhà."
 }

@@ -10130,7 +10130,7 @@
 "A body code starts with SGBODY1. It sets the sliders to the code’s amounts, for Lucia or Jason. Nothing changes in your save until you save your edits.": "Um código de corpo começa com SGBODY1. Ele coloca os controles nos valores do código, para Lucia ou Jason. Nada muda no seu save até você salvar suas edições.",
 "Change Lucia’s or Jason’s body with the game’s own controls: weight and muscle for each part of the body, chest, butt and hips. Nothing changes in your save until you save your edits.": "Mude o corpo de Lucia ou de Jason com os controles do próprio jogo: peso e músculo de cada parte do corpo, peito, bunda e quadril. Nada muda no seu save até você salvar suas edições.",
 "Turn on Experimental options to use the sliders and body codes. The same switch is at the top of Clothes and outfits.": "Ative as Opções experimentais para usar os controles e os códigos de corpo. O mesmo botão fica no topo de Roupas e trajes.",
-"body sliders slider shape muscles muscle abs six pack stomach belly thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody muscular build buff": "controles do corpo controle deslizante forma do corpo músculos músculo grosso maior curvas gordo magro peso bunda peito seios quadril coxa altura tamanho código de corpo sgbody abdômen tanquinho barriga musculoso porte físico sarado",
+"body sliders slider shape muscles muscle abs six pack stomach belly thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody muscular build buff boobs bust waist": "controles do corpo controle deslizante forma do corpo músculos músculo grosso maior curvas gordo magro peso bunda peito seios quadril coxa altura tamanho código de corpo sgbody abdômen tanquinho barriga musculoso porte físico sarado peitos busto cintura",
 "body code sgbody sgbody1 paste share import copy friend sliders": "código de corpo sgbody sgbody1 colar compartilhar importar copiar amigo controles",
 "Use this body code": "Usar este código de corpo",
 "Opens Body sliders with the code in the box. Nothing changes until you use it and save your edits.": "Abre Controles do corpo com o código na caixa. Nada muda até você usá-lo e salvar suas edições.",
@@ -12661,7 +12661,7 @@
 "You added clothes made for other characters.": "Você adicionou roupas feitas para outros personagens.",
 "If you see other clothes than you picked, load another save and then this one again, two or three times.": "Se aparecerem roupas diferentes das que você escolheu, carregue outro save e depois este de novo, duas ou três vezes.",
 "That is an outfit code. Import it in the Outfit editor, under Clothes and outfits.": "Isso é um código de traje. Importe-o no Editor de trajes, em Roupas e trajes.",
-"clothes clothing outfits wardrobe gear wear change clothes dress up shirt t-shirt top hoodie jacket coat pants trousers jeans shorts skirt dress suit bikini swimsuit underwear bra socks shoes sneakers trainers boots hat cap gloves bag backpack belt sunglasses glasses mask necklace chain watch": "roupas trajes guarda-roupa vestir camisa camiseta blusa moletom jaqueta casaco calça jeans shorts saia vestido terno biquíni maiô roupa íntima sutiã meias sapatos tênis botas chapéu boné luvas bolsa mochila cinto óculos de sol máscara colar corrente relógio",
+"clothes clothing outfits wardrobe gear wear change clothes dress up shirt t-shirt top hoodie jacket coat pants trousers jeans shorts skirt dress suit bikini swimsuit underwear bra socks shoes sneakers trainers boots hat cap gloves bag backpack belt sunglasses glasses mask necklace chain watch helmet pyjamas pajamas nightwear": "roupas trajes guarda-roupa vestir camisa camiseta blusa moletom jaqueta casaco calça jeans shorts saia vestido terno biquíni maiô roupa íntima sutiã meias sapatos tênis botas chapéu boné luvas bolsa mochila cinto óculos de sol máscara colar corrente relógio capacete pijama roupa de dormir",
 "You play GTA VI on this computer, with Tequila or VODKA.": "Você joga GTA VI neste computador, com o Tequila ou o VODKA.",
 "Your PC saves": "Seus saves do PC",
 "Three steps: pick a save, change it, put it back in the game.": "Três passos: escolha um save, mude o que quiser e coloque de volta no jogo.",
@@ -14838,5 +14838,6 @@
 "Body hair of another character": "Pelos de outro personagem",
 "The hair on his chest, arms and legs.": "Os pelos do peito, dos braços e das pernas.",
 "A character from NPC swap can bring body hair in another colour.": "Um personagem de Troca de NPC pode trazer pelos de outra cor.",
-"Not tried in the game yet.": "Ainda não foi testado no jogo."
+"Not tried in the game yet.": "Ainda não foi testado no jogo.",
+"In the game, he can also shave it off at a bathroom mirror at home.": "No jogo, ele também pode raspar tudo no espelho do banheiro de casa."
 }

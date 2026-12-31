@@ -10130,7 +10130,7 @@
 "A body code starts with SGBODY1. It sets the sliders to the code’s amounts, for Lucia or Jason. Nothing changes in your save until you save your edits.": "身體代碼以 SGBODY1 開頭。它會把 Lucia 或 Jason 的滑桿設為代碼中的數值。在你儲存編輯之前，存檔不會有任何變化。",
 "Change Lucia’s or Jason’s body with the game’s own controls: weight and muscle for each part of the body, chest, butt and hips. Nothing changes in your save until you save your edits.": "用遊戲內建的調整項改變 Lucia 或 Jason 的身體：身體各部位的體重和肌肉，以及胸部、臀部和胯部。在你儲存編輯之前，存檔不會有任何變化。",
 "Turn on Experimental options to use the sliders and body codes. The same switch is at the top of Clothes and outfits.": "請開啟「實驗性選項」來使用滑桿和身體代碼。「衣物和服裝」頂部也有同一個開關。",
-"body sliders slider shape muscles muscle abs six pack stomach belly thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody muscular build buff": "身體滑桿 滑桿 體型 身材 肌肉 粗 更大 曲線 豐滿 胖 瘦 體重 臀部 屁股 胸 胸部 胯 大腿 身高 尺寸 身體代碼 sgbody 腹肌 肚子 腹部 肌肉發達 體格 健壯",
+"body sliders slider shape muscles muscle abs six pack stomach belly thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody muscular build buff boobs bust waist": "身體滑桿 滑桿 體型 身材 肌肉 粗 更大 曲線 豐滿 胖 瘦 體重 臀部 屁股 胸 胸部 胯 大腿 身高 尺寸 身體代碼 sgbody 腹肌 肚子 腹部 肌肉發達 體格 健壯 乳房 胸圍 腰",
 "body code sgbody sgbody1 paste share import copy friend sliders": "身體代碼 sgbody sgbody1 貼上 分享 匯入 複製 朋友 滑桿",
 "Use this body code": "使用此身體代碼",
 "Opens Body sliders with the code in the box. Nothing changes until you use it and save your edits.": "開啟「身體滑桿」，代碼已填在框中。在你使用它並儲存編輯之前，不會有任何變化。",
@@ -12661,7 +12661,7 @@
 "You added clothes made for other characters.": "你新增了為其他角色製作的衣服。",
 "If you see other clothes than you picked, load another save and then this one again, two or three times.": "如果看到的衣服和所選的不同，先載入另一個存檔，再重新載入這個，重複兩三次。",
 "That is an outfit code. Import it in the Outfit editor, under Clothes and outfits.": "這是服裝代碼。請前往「衣物和服裝」的服裝編輯器匯入。",
-"clothes clothing outfits wardrobe gear wear change clothes dress up shirt t-shirt top hoodie jacket coat pants trousers jeans shorts skirt dress suit bikini swimsuit underwear bra socks shoes sneakers trainers boots hat cap gloves bag backpack belt sunglasses glasses mask necklace chain watch": "衣服 服裝 衣物 衣櫃 穿 換裝 襯衫 t恤 上衣 帽t 夾克 外套 大衣 褲子 牛仔褲 短褲 裙子 洋裝 西裝 比基尼 泳衣 內衣 胸罩 襪子 鞋子 運動鞋 靴子 帽子 手套 包 背包 腰帶 墨鏡 眼鏡 面具 項鍊 鍊子 手錶",
+"clothes clothing outfits wardrobe gear wear change clothes dress up shirt t-shirt top hoodie jacket coat pants trousers jeans shorts skirt dress suit bikini swimsuit underwear bra socks shoes sneakers trainers boots hat cap gloves bag backpack belt sunglasses glasses mask necklace chain watch helmet pyjamas pajamas nightwear": "衣服 服裝 衣物 衣櫃 穿 換裝 襯衫 t恤 上衣 帽t 夾克 外套 大衣 褲子 牛仔褲 短褲 裙子 洋裝 西裝 比基尼 泳衣 內衣 胸罩 襪子 鞋子 運動鞋 靴子 帽子 手套 包 背包 腰帶 墨鏡 眼鏡 面具 項鍊 鍊子 手錶 頭盔 睡衣",
 "You play GTA VI on this computer, with Tequila or VODKA.": "你在這台電腦上用 Tequila 或 VODKA 玩 GTA VI。",
 "Your PC saves": "你的 PC 存檔",
 "Three steps: pick a save, change it, put it back in the game.": "三個步驟：選一個存檔，修改它，再放回遊戲。",
@@ -14838,5 +14838,6 @@
 "Body hair of another character": "其他角色的體毛",
 "The hair on his chest, arms and legs.": "胸部、手臂和腿上的毛髮。",
 "A character from NPC swap can bring body hair in another colour.": "「NPC 換裝」裡的角色可能帶來其他顏色的體毛。",
-"Not tried in the game yet.": "尚未在遊戲中試過。"
+"Not tried in the game yet.": "尚未在遊戲中試過。",
+"In the game, he can also shave it off at a bathroom mirror at home.": "在遊戲中，他也可以在家裡浴室的鏡子前剃掉。"
 }

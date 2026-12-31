@@ -11880,7 +11880,7 @@
     return `<section class="group bb-sec" aria-labelledby="bb-h-bodyHair"><div class="section-head"><h3 id="bb-h-bodyHair">${esc(T('Body hair'))}</h3></div>
         <p class="bb-now"><span>${esc(T('Now:'))}</span> <b>${esc(T(BB_BODY[now]))}</b></p>
         <ul class="bb-cols" aria-labelledby="bb-h-bodyHair">${opt('', 'Keep as it is', 'restore')}${opt('none', BB_BODY.none, 'scissors')}${opt('own', BB_BODY.own, 'user')}</ul>
-        <p class="note">${esc(T('The hair on his chest, arms and legs. A character from NPC swap can bring body hair in another colour. Not tried in the game yet.'))}</p></section>`;
+        <p class="note">${esc(T('The hair on his chest, arms and legs. A character from NPC swap can bring body hair in another colour. Not tried in the game yet. In the game, he can also shave it off at a bathroom mirror at home.'))}</p></section>`;
   }
   function bbSection(s, who, kind, R, c, on) {
     const W = S.wd, d = draftOf(s.file), pick = d.barber?.[who]?.[kind] || '', cur = c.current?.[kind];
@@ -36515,12 +36515,12 @@
     ['Find my PS5', ['Connect'], 'connect console ip address network search', {view: 'connect'}],
     ['Type the PS5’s IP address instead', ['Connect'], 'ip address manual network connection status not found', {view: 'connect', open: 'ipFold'}],
     ['Play on a PC (Tequila or VODKA)', ['Connect'], 'vodka pc port larp pc save pc saves emulator xbox build on pc modded save for pc where to place put save in vodka', {view: 'connect', open: 'vodka'}],
-    ['Tequila saves on this PC', ['Connect'], 'tequila pc port tequila save put save in tequila open tequila save computer', {view: 'connect', open: 'vodka'}],
+    ['Tequila saves on this PC', ['Connect'], 'tequila pc port tequila save put save in tequila open tequila save computer steam windows linux', {view: 'connect', open: 'vodka'}],
     ['Open a save on this computer', ['Download'], 'victory whiplash xbox pc file folder zip decrypted memory.dat sarc import local offline earlier downloads backup', {view: 'download', open: 'localPick', find: 'Open a save on this computer'}],
     // 1.61.x (qolfind-161: about 12 players asked how to use a save from a friend, Discord or a website): their words;
     // importfind-161 (alienss0875, armandofiglioditroia, nuttinginher, 17pr0max): import save, someone's save, save file, SARC
     ['Open a save someone sent you', ['Download'], 'friend friends modded mod someone sent another save other persons save someone elses someones discord website shared downloaded import file save file sarc sarc0000 memory.dat load got received put where add', {view: 'download', open: 'localPick', find: 'Open a save on this computer'}],
-    ['Sign in', ['Sign in'], 'garlicsaves login account code sign out', {view: 'signin'}],
+    ['Sign in', ['Sign in'], 'garlicsaves login log in account code sign out qr code scan', {view: 'signin'}],
     ['Pair', ['Pair'], 'pairing save garage pairing data transfer ps5', {view: 'pair'}],
     ['Allow Save Garage through Windows Firewall', ['Pair'], 'firewall windows ports 1004 1005 1006 ce-112025-1 private network blocked python avast', {view: 'pair', find: 'Windows Firewall'}],
     ['Download save', ['Download'], 'download get save from ps5 power button', {view: 'download'}],
@@ -36558,19 +36558,19 @@
     ['Family Savings', [W_EDIT, 'Money'], 'savings family', {tab: 'money', find: 'Family Savings'}],
     ['Bed stash', [W_EDIT, 'Money'], 'stash safehouse cash hidden', {tab: 'money', find: 'Bed stash'}],
     ['Money on its way (BuckMe)', [W_EDIT, 'Money'], 'buckme pending deposits queued employer more than 100 million', {tab: 'money', find: 'Money on its way (BuckMe)'}],
-    ['Guns and ammo', [W_EDIT], 'ammo bullets rounds guns weapons fill all refill full', {tab: 'ammo'}],
+    ['Guns and ammo', [W_EDIT], 'ammo bullets rounds guns weapons fill all refill full rpg rocket launcher grenade infinite ammo unlimited ammo', {tab: 'ammo'}],
     ['Add guns', [W_EDIT, 'Guns and ammo'], 'add guns weapons pick give buy all guns every gun new guns get guns more guns pistol rifle shotgun', {tab: 'ammo', find: 'Add guns'}],
     ['Missing ammo', [W_EDIT, 'Guns and ammo'], 'ammo types not listed non-lethal rubber bullets', {tab: 'ammo', find: 'Missing ammo'}],
     ['Copy guns between Lucia and Jason', [W_EDIT, 'Guns and ammo'], 'share weapons copy experimental trunk', {tab: 'ammo', find: 'Copy guns between Lucia and Jason'}],
     ['More guns', [W_EDIT, 'Guns and ammo'], 'unlock guns weapons add experimental trunk car boot', {tab: 'ammo', find: 'More guns'}],
     ['Standout weapons', [W_EDIT, 'Guns and ammo'], 'standout unique missable legendary little friend lyle cursed knife reward ex-con pickup', {tab: 'ammo', find: 'Standout weapons'}],
-    ['Finishes, extra parts and discovery', [W_EDIT, 'Guns and ammo'], 'camo finish skin attachment parts variants gold silver', {tab: 'ammo', find: 'Finishes, extra parts and discovery'}],
+    ['Finishes, extra parts and discovery', [W_EDIT, 'Guns and ammo'], 'camo finish skin attachment attachments parts variants gold silver silencer suppressor scope sight grip', {tab: 'ammo', find: 'Finishes, extra parts and discovery'}],
     // 1.53.1: each section's Experimental switch, a bar at the top of the section (Guns: at the top of Add guns)
     ['Experimental', [W_EDIT, 'Guns and ammo'], 'experimental switch add guns trunk untested', {tab: 'ammo', find: 'Experimental'}],
     ['Consumables', [W_EDIT], 'adrenaline zombox zombix cigarettes snacks drinks vape joint coke baggie trauma first aid kit energy bar pills pet molly items fill all max remove count how many', {tab: 'consumables'}],
-    ['Clothes and outfits', [W_EDIT], 'clothes clothing outfits wardrobe gear wear change clothes dress up shirt t-shirt top hoodie jacket coat pants trousers jeans shorts skirt dress suit bikini swimsuit underwear bra socks shoes sneakers trainers boots hat cap gloves bag backpack belt sunglasses glasses mask necklace chain watch', {tab: 'wardrobe'}],
+    ['Clothes and outfits', [W_EDIT], 'clothes clothing outfits wardrobe gear wear change clothes dress up shirt t-shirt top hoodie jacket coat pants trousers jeans shorts skirt dress suit bikini swimsuit underwear bra socks shoes sneakers trainers boots hat cap gloves bag backpack belt sunglasses glasses mask necklace chain watch helmet pyjamas pajamas nightwear', {tab: 'wardrobe'}],
     ['Clothing & style', [W_EDIT, W_WD], 'clothes unlock all clothing tops shoes boots thigh high heels hats jewellery watches jewelry rings chains necklaces earrings glasses masks', {tab: 'wardrobe', wd: 'clothing'}],
-    ['Unlock all clothing for both', [W_EDIT, W_WD, 'Clothing & style'], 'unlock everything all clothes add all', {tab: 'wardrobe', wd: 'clothing', find: 'Unlock all clothing for both'}],
+    ['Unlock all clothing for both', [W_EDIT, W_WD, 'Clothing & style'], 'unlock everything all clothes add all grillz grills makeup nails', {tab: 'wardrobe', wd: 'clothing', find: 'Unlock all clothing for both'}],
     ['Include story items', [W_EDIT, W_WD, 'Clothing & style'], 'story clothes mission items', {tab: 'wardrobe', wd: 'clothing', find: 'Include story items'}],
     ['Include luxury watches', [W_EDIT, W_WD, 'Clothing & style'], 'watches hideout luxury', {tab: 'wardrobe', wd: 'clothing', find: 'Include luxury watches'}],
     ['Weapons & gear', [W_EDIT, W_WD], 'weapons gear knives melee parts unlock guns', {tab: 'wardrobe', wd: 'weapons'}],
@@ -36593,7 +36593,7 @@
     ['Character looks', [W_EDIT, W_WD, 'Barber & salon'], 'character look looks face head skin body npc vicki mandy replace lucia jason play as other character reskin', {tab: 'wardrobe', wd: 'barber', find: 'Character looks'}],
     // 1.61.x (qolfind-161: 13 players couldn't find the body sliders); 1.62.0 (sliders-162, Vix (The Chud)'s idea): a
     // section of their own, with Paste a body code at its top
-    ['Body sliders', [W_EDIT], 'body sliders slider shape muscles muscle abs six pack stomach belly thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody muscular build buff', {tab: 'body'}],
+    ['Body sliders', [W_EDIT], 'body sliders slider shape muscles muscle abs six pack stomach belly thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody muscular build buff boobs bust waist', {tab: 'body'}],
     ['Paste a body code', [W_EDIT, 'Body sliders'], 'body code sgbody sgbody1 paste share import copy friend sliders', {tab: 'body', find: 'Paste a body code'}],
     // 1.57.0 (playas): the sheet on the Edit step's main view, under the words players use for it
     ['Play as another character', [W_EDIT], 'play as mandy vicki viki sexyy sexy red valentina npc character swap change character model swap change model become look like another character skin reskin lucia jason', {tab: 'npcswap'}],
@@ -36656,7 +36656,7 @@
     ['Aircraft standouts', [W_EDIT, W_GA, 'Edition & Special'], 'standout aircraft plane helicopter shamal maverick mallard scooterbrothers', {tab: 'garage', ga: 'special', find: 'Aircraft standouts'}],
     ['Mission versions', [W_EDIT, W_GA, 'Edition & Special'], 'mission version rally sugoi bison reclaimer tow boomazoom', {tab: 'garage', ga: 'special', find: 'Mission versions'}],
     ['Special vehicles', [W_EDIT, W_GA, 'Edition & Special'], 'planes helicopters tank aircraft pulsebike rocket bike', {tab: 'garage', ga: 'special', find: 'Special vehicles'}],
-    ['Garages and properties', [W_EDIT, W_GA], 'property safehouse garage own buy more garages garage full space slots spots room unique', {tab: 'garage', ga: 'props'}],
+    ['Garages and properties', [W_EDIT, W_GA], 'property safehouse garage own buy more garages garage full space slots spots room unique business businesses', {tab: 'garage', ga: 'props'}],
     ['Experimental', [W_EDIT, W_GA], 'experimental switch untested story safehouses impound lots garages never on sale cars without a record mods liveries', {tab: 'garage', find: 'Experimental'}],
     ['Stats', [W_EDIT], 'statistics progress records wanted level stars time played distance driven fitness', {tab: 'stats'}],
     ['Trophy counters', [W_EDIT, 'Stats'], 'trophy counters psnprofiles stats', {tab: 'stats', find: 'Trophy counters'}],
@@ -36706,7 +36706,7 @@
     ['No hunger, tiredness or fitness loss', [W_EDIT, W_WORLD], 'hungry hunger food eat eating meal tired sleepy sleep freeze stop decay lose losing muscle strength cardio fitness gym workout', {tab: 'world', find: 'No hunger, tiredness or fitness loss'}],
     ['Weight', [W_EDIT, W_WORLD], 'body weight fat thin muscle bodybuilder shape', {tab: 'world', find: 'Weight'}],
     ['Criminal profile', [W_EDIT, W_WORLD], 'criminal profile professional hardened irredeemable', {tab: 'world', find: 'Criminal profile'}],
-    ['Relationship', [W_EDIT, W_WORLD], 'relationship holding hands jason lucia couple', {tab: 'world', find: 'Relationship'}],
+    ['Relationship', [W_EDIT, W_WORLD], 'relationship holding hands jason lucia couple girlfriend love', {tab: 'world', find: 'Relationship'}],
     ['Remove body armour', [W_EDIT, W_WORLD], 'armour armor vest body armour', {tab: 'world', find: 'Remove body armour'}],
     ['Lucia', [W_EDIT, W_WORLD], 'strength cardio focus skills levels health stamina special meter max maxed stats full bar bars', {tab: 'world', find: 'Lucia'}],
     ['Jason', [W_EDIT, W_WORLD], 'strength cardio focus skills levels health stamina special meter max maxed stats full bar bars', {tab: 'world', find: 'Jason'}],
@@ -36717,7 +36717,7 @@
     ['All stats', [W_EDIT], 'every stat raw stats search', {tab: 'all'}],
     ['Save data', [W_EDIT], 'json raw save data inspect read-only', {tab: 'data'}],
     ['Stuck story missions', [W_EDIT, W_COMP], 'stuck story mission wardrobe empty wont load only exit get changed change clothes chapter 5 bird in the hand giorgio penthouse training gear up gun shop nothing to buy watch it nola buy one of the outfits unwanted attention', {tab: 'completion', open: 'compStoryBlock', find: 'Stuck story missions'}],
-    ['Missions', [W_EDIT], 'story missions chapters chapter progress mission list done not played next up story percentage load menu', {tab: 'missions'}],
+    ['Missions', [W_EDIT], 'story missions chapters chapter progress mission list done not played next up story percentage load menu replay mission skip mission', {tab: 'missions'}],
     ['Trophies', [W_EDIT], 'trophy trophies platinum awards', {tab: 'trophies'}],
     ['Profile awards', [W_EDIT, 'Trophies'], 'awards profile', {tab: 'trophies', find: 'Profile awards'}],
     ['Fix a problem', [W_EDIT], 'repair broken stuck fix problem help not working doesnt work glitch bug', {tab: 'fix'}],
@@ -36738,8 +36738,8 @@
     ['The 3D view stays empty or doesn’t work', 'Close Save Garage completely and start it again. The 3D models load from savegarage.dev by themselves, so a firewall, a VPN or an ad blocker can stop them. You don’t need to import any files for this. Update the browser, or open Save Garage in Chrome, Firefox or Edge.', {tab: 'garage'}, '3d viewer couldn’t start in this browser old safari 3d viewer not working 3d view broken 3d model not showing black screen blank loading import 3d models imported mac macos webgl car clothes preview'],
     // user_wl2024, bossman_96336, yung_bratz420, satx_skyline_210 on Discord: donk rims. The library's sizes are the rim's share of the wheel, 0.64 to 0.90
     ['Drag parachute', 'Some muscle cars have one of their own, like the Gauntlet Hellfire. For any other car, open the car in the Car Editor Studio, press Merge, pick Gauntlet Hellfire and then Drag chute. On another car it may sit differently.', {tab: 'garage', ga: 'studio', stcat: 'merge'}, 'drag chute parachute on car dragster drag race car parachute braking chute back of the car'],
-    ['Take the front plate off a car', 'The plates of motorcycles only sit at the back. Open the car in the Car Editor Studio, press Merge, pick the Sanchez and take its Plate frame and one of its Plate designs. The plate is a little smaller than a car’s, and this is not tested in the game yet.', {tab: 'garage', ga: 'studio', stcat: 'merge'}, 'remove front plate no front license plate licence number plate only rear plate back plate front bumper plate delete'],
     ['I want rims bigger than size 27', 'Size 27 is the biggest the game has: the rim fills 90% of the wheel. For bigger rims, make the whole wheel bigger: in the Car Editor Studio open Wheels, scroll down and pick a larger Whole wheel size.', {tab: 'garage', ga: 'studio', stcat: 'wheels'}, 'bigger rims larger rims huge rims donk rims 28 29 30 32 inch rims sizing 27 max limit rim size skinny tires low profile'],
+    ['Take the front plate off a car', 'The plates of motorcycles only sit at the back. Open the car in the Car Editor Studio, press Merge, pick the Sanchez and take its Plate frame and one of its Plate designs. The plate is a little smaller than a car’s, and this is not tested in the game yet.', {tab: 'garage', ga: 'studio', stcat: 'merge'}, 'remove front plate no front license plate licence number plate only rear plate back plate front bumper'],
     // ghostxpilot on Discord (31 Dec 2026), who had to call his police cars again and again; reddiablo1111 turned the spec off
     ['Paint the wheel arches in the car’s colour', 'Under Your garages, press Change this car and look for Arch cover finish. Primary body paint gives the arch covers the colour of the car. Only cars with arch covers have this list.', {tab: 'garage', ga: 'mine', find: 'Change this car'},
       'arch cover covers arches wheel arch fender fenders flares wide body widebody kit same color colour black plastic paint primary'],
@@ -36779,6 +36779,39 @@
   const HELP_KW = {
     'saves-gone': 'lost all progress missing deleted disappeared wiped erased reset started a new game starting start over again first mission save gone',
     'other-account': 'cant find my account change user psn wrong profile',
+    // 1.71.0: the players' own words for the rest ("autosave" and "stuck encrypting" found nothing)
+    'not-found': 'cant find ps5 console not showing searching ip address same network router vpn',
+    'not-listed': 'list empty device name not showing up data transfer pairing',
+    'listed-twice': 'two entries double duplicate',
+    mac: 'macbook macos local network permission',
+    permission: 'access denied blocked admin firewall',
+    'vip-priority': 'refund money back paid still slow subscription priority',
+    power: 'encrypting decrypting stuck waiting button timeout hold press beep rest mode loading forever',
+    unreadable: 'decrypt failed corrupted corrupt damaged cant open save',
+    empty: 'blank no data slot',
+    'how-saves': 'slot slots sarc sarc0000 memory.dat files manual save autosave explain beginner',
+    'which-save': 'autosave auto save manual save wrong save new save slot sarc newest latest right save',
+    experimental: 'risk risky yellow diamond untested switch dangerous',
+    'play-as': 'npc swap change character girlfriend become skin model',
+    'old-look': 'hair face not changed twice load reload still same',
+    'not-in-game': 'nothing changed didnt work no changes edits missing not applied',
+    cheats: 'cheat codes phone activate enable cheat menu',
+    'item-code': 'hash hashes id custom clothes paste',
+    spend: 'money freeze lag crash too much cash limit',
+    '3d-quality': 'lag laggy fps slow browser crash graphics quality hd',
+    nw: 'connected stuck keep this page open transfer failed',
+    nothing: 'no saved data empty transfer list nothing to copy',
+    'cloud-copy': 'ps plus cloud storage upload download online storage',
+    'no-power': 'power button hold beep second ps5',
+    'user-data': 'choose saved data what to pick select apps users',
+    'wont-load': 'crash crashes infinite loading black screen corrupt corrupted broken game wont start stuck loading',
+    'is-safe': 'virus malware trojan steal hacked trust legit ban banned',
+    'safe-download': 'virus malware trojan antivirus defender smartscreen warning blocked',
+    where: 'folder location path files find old save restore backup',
+    update: 'new version newest latest upgrade install',
+    'update-failed': 'update error cant update stuck',
+    models3d: '3d models source where from',
+    tips: 'donate donation money creator thank kofi',
     limited: 'waiting for garlicsaves limit to pass reached 15 transfer keys 12 hours'};
   // in the browser: nothing that leads to a step, an answer or a button that isn't there
   const WEB_HELP = ['edit'];
@@ -36789,7 +36822,7 @@
     const list = FIND.map(([t, w, k, go, line]) => ({t, w, k, go, ...(line ? {line} : {})}));
     for (const [g, name, , , answers] of HELP)
       for (const [id, q] of answers) list.push({t: stripTags(q), w: ['Help', name], k: HELP_KW[id] || '', go: {help: [g, id]}, help: true});
-    for (const [t, line, go, k = ''] of FIXES) list.push({t, w: [W_EDIT, 'Fix a problem'], k: fold(`${line} ${k}`), go, line});
+    for (const [t, line, go, k = ''] of FIXES) list.push({t, w: [W_EDIT, 'Fix a problem'], k: fold(`${line} ${k}`), go, line, fix: true});
     if (FIND_WEB) return list.map(e => WEB_GO[e.t] ? {...e, w: [], go: WEB_GO[e.t]} : e).filter(e => webHas(e.go));
     return list;
   }
@@ -36861,7 +36894,9 @@
       // "Save Garage"), after the entries that have it as a word of their own
       const starts = [T(e.t), e.t].some(t => fold(t).startsWith(first)) && !(first === 'save' && /^save garage\b/.test(fold(e.t)));
       const word = h => ` ${h}`.includes(' ' + first) || /[^\x00-\x7f]/.test(first) && h.includes(first);
-      const score = (starts ? 0 : word(title) ? 1 : word(`${e.k} ${kw}`) ? 2 : 3) + (e.help ? .5 : 0) + e.w.length * .01;
+      // and a word that only begins a longer one ("butt" in "button", "date" in "update") comes after the whole word
+      const whole = ` ${`${title} ${e.k} ${kw}`.replace(/[^\p{L}\p{N}]+/gu, ' ')} `.includes(` ${first} `);
+      const score = (starts ? 0 : word(title) ? 1 : word(`${e.k} ${kw}`) ? 2 : 3) + (whole ? 0 : 1.2) + (e.help ? .5 : e.fix ? .1 : 0) + e.w.length * .01;
       scored.push([score, e]);
     }
     return scored;

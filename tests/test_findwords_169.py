@@ -11,6 +11,9 @@ import nodescript
 ROOT = Path(__file__).resolve().parents[1]
 JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
 WANT = {
+    'undo': 'Take your changes back',
+    'butt': 'Body sliders', 'boobs': 'Body sliders', 'helmet': 'Clothes and outfits', 'grillz': 'Unlock all clothing for both', 'linux': 'Tequila saves on this PC',
+    'license plate': 'Change a car: plate, upgrades, remove or replace',   # a whole word comes before a longer one ("button")
     'remove body hair': 'Body hair', 'chest hair': 'Body hair',   # bigemc30504, Discord, 31 Dec 2026
     'neck tattoo': 'Tattoos', 'tattoo hashes': 'Tattoos',   # wlsig., Discord, 31 Dec 2026
     'remove front plate': 'Take the front plate off a car', 'only rear plate': 'Take the front plate off a car',   # ant1226, z14nn_, .bashz and others, Discord
@@ -82,7 +85,10 @@ class PlayersWords(unittest.TestCase):
     def test_help_answers_by_the_players_words(self):
         """tre03744 and wofuldevon1832366 on Discord, 31 Dec 2026: "it made me start over", "I lost all my saves": nothing was found."""
         want = {'lost all my saves': 'saves-gone', 'lost my progress': 'saves-gone', 'my game started over': 'saves-gone', 'saves deleted': 'saves-gone',
-                'started a new game': 'saves-gone', 'cant find my account': 'other-account', 'waiting for garlicsaves limit': 'limited'}
+                'started a new game': 'saves-gone', 'cant find my account': 'other-account', 'waiting for garlicsaves limit': 'limited',
+                # slimyitc and others on Discord, 31 Dec 2026: only 3 of about 50 answers had any search words
+                'autosave': 'which-save', 'auto save': 'which-save', 'manual save': 'which-save', 'stuck encrypting': 'power', 'refund': 'vip-priority',
+                'virus': 'safe-download'}
         help_ = [['x', 'Help', 'x', 0, [[i, i, ''] for i in sorted(set(want.values()))]]]
         src = 'const T = x => x, HELP = ' + json.dumps(help_) + ';\n' + between("  const W_EDIT = 'Edit', W_WD", '  let findDlg = null').replace('stripTags(q)', 'q')
         out = nodescript.run(['node', '-e', src + '\nconsole.log(JSON.stringify(JSON.parse(process.argv[1]).map(q => findResults(q).map(e => e.t))))', json.dumps(list(want))],

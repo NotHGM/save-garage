@@ -10130,7 +10130,7 @@
 "A body code starts with SGBODY1. It sets the sliders to the code’s amounts, for Lucia or Jason. Nothing changes in your save until you save your edits.": "Kod ciała zaczyna się od SGBODY1. Ustawia suwaki na wartości z kodu, dla postaci Lucia lub Jason. Nic w zapisie się nie zmieni, dopóki nie zapiszesz zmian.",
 "Change Lucia’s or Jason’s body with the game’s own controls: weight and muscle for each part of the body, chest, butt and hips. Nothing changes in your save until you save your edits.": "Zmień ciało postaci Lucia lub Jason własnymi suwakami gry: waga i mięśnie każdej części ciała, klatka, pupa i biodra. Nic w zapisie się nie zmieni, dopóki nie zapiszesz zmian.",
 "Turn on Experimental options to use the sliders and body codes. The same switch is at the top of Clothes and outfits.": "Włącz Opcje eksperymentalne, aby używać suwaków i kodów ciała. Ten sam przełącznik jest u góry sekcji Ubrania i stroje.",
-"body sliders slider shape muscles muscle abs six pack stomach belly thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody muscular build buff": "suwaki ciała suwak suwaki kształt ciała mięśnie mięsień gruby większy krągły tłuszcz chudy waga pupa tyłek klatka piersi biodra udo wzrost rozmiar kod ciała sgbody mięśnie brzucha kaloryfer sześciopak brzuch umięśniony budowa ciała",
+"body sliders slider shape muscles muscle abs six pack stomach belly thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody muscular build buff boobs bust waist": "suwaki ciała suwak suwaki kształt ciała mięśnie mięsień gruby większy krągły tłuszcz chudy waga pupa tyłek klatka piersi biodra udo wzrost rozmiar kod ciała sgbody mięśnie brzucha kaloryfer sześciopak brzuch umięśniony budowa ciała cycki biust talia",
 "body code sgbody sgbody1 paste share import copy friend sliders": "kod ciała sgbody sgbody1 wklej udostępnij importuj kopiuj znajomy suwaki",
 "Use this body code": "Użyj tego kodu ciała",
 "Opens Body sliders with the code in the box. Nothing changes until you use it and save your edits.": "Otwiera Suwaki ciała z kodem w polu. Nic się nie zmieni, dopóki go nie użyjesz i nie zapiszesz zmian.",
@@ -12661,7 +12661,7 @@
 "You added clothes made for other characters.": "Dodano ubrania zrobione dla innych postaci.",
 "If you see other clothes than you picked, load another save and then this one again, two or three times.": "Jeśli widzisz inne ubrania niż wybrane, wczytaj inny zapis, a potem znowu ten, dwa lub trzy razy.",
 "That is an outfit code. Import it in the Outfit editor, under Clothes and outfits.": "To kod stroju. Zaimportuj go w Edytorze strojów, w karcie Ubrania i stroje.",
-"clothes clothing outfits wardrobe gear wear change clothes dress up shirt t-shirt top hoodie jacket coat pants trousers jeans shorts skirt dress suit bikini swimsuit underwear bra socks shoes sneakers trainers boots hat cap gloves bag backpack belt sunglasses glasses mask necklace chain watch": "ubrania ciuchy stroje garderoba ubrać przebrać koszula koszulka top bluza kurtka płaszcz spodnie dżinsy szorty spódnica sukienka garnitur bikini strój kąpielowy bielizna stanik skarpetki buty trampki kozaki kapelusz czapka rękawiczki torba plecak pasek okulary przeciwsłoneczne maska naszyjnik łańcuch zegarek",
+"clothes clothing outfits wardrobe gear wear change clothes dress up shirt t-shirt top hoodie jacket coat pants trousers jeans shorts skirt dress suit bikini swimsuit underwear bra socks shoes sneakers trainers boots hat cap gloves bag backpack belt sunglasses glasses mask necklace chain watch helmet pyjamas pajamas nightwear": "ubrania ciuchy stroje garderoba ubrać przebrać koszula koszulka top bluza kurtka płaszcz spodnie dżinsy szorty spódnica sukienka garnitur bikini strój kąpielowy bielizna stanik skarpetki buty trampki kozaki kapelusz czapka rękawiczki torba plecak pasek okulary przeciwsłoneczne maska naszyjnik łańcuch zegarek kask hełm piżama",
 "You play GTA VI on this computer, with Tequila or VODKA.": "Grasz w GTA VI na tym komputerze, przez Tequila lub VODKA.",
 "Your PC saves": "Twoje zapisy z PC",
 "Three steps: pick a save, change it, put it back in the game.": "Trzy kroki: wybierz zapis, zmień go i włóż z powrotem do gry.",
@@ -14838,5 +14838,6 @@
 "Body hair of another character": "Owłosienie innej postaci",
 "The hair on his chest, arms and legs.": "Włosy na klatce piersiowej, rękach i nogach.",
 "A character from NPC swap can bring body hair in another colour.": "Postać z sekcji Zamiana na NPC może mieć owłosienie w innym kolorze.",
-"Not tried in the game yet.": "Jeszcze nie sprawdzono w grze."
+"Not tried in the game yet.": "Jeszcze nie sprawdzono w grze.",
+"In the game, he can also shave it off at a bathroom mirror at home.": "W grze może je też zgolić przed lustrem w łazience w domu."
 }
