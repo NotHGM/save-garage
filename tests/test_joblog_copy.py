@@ -12,7 +12,7 @@ JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
 
 PAGE = r"""
 const js = require('node:fs').readFileSync(process.argv[1], 'utf8'), take = (a, b) => { const i = js.indexOf(a); return js.slice(i, js.indexOf(b, i)); };
-const esc = x => String(x).replace(/</g, '&lt;'), ic = () => '', T = x => x, keySourceLine = () => '<p class="log-keys">Keys</p>';
+const esc = x => String(x).replace(/</g, '&lt;'), ic = () => '', T = x => x, logLines = l => l.map(x => x.m), keySourceLine = () => '<p class="log-keys">Keys</p>';
 eval(take('  const logBlock = job =>', '\n').replace('const ', 'var '));
 const run = new Function('a', 'b', 'T', 'toast', 'navigator', 'document', 'getSelection', take("    if (a === 'log-copy') {", "    if (a === 'copy-code') {"));
 (async () => {

@@ -34702,7 +34702,7 @@
           // log has the "because" line), which a finished job didn't show at all
           const skipNote = job.kind === 'patch' ? clSkipNote((st.slots || []).find(x => x.file === job.slotFile)?.changes) : '';
           html = `<div class="job ok pl-job">${pipeHead(job, stage)}${stageList(job)}${backupNote(job)}${workerNote(job)}</div>`
-            + skipNote + (skipNote.includes('cl-skip') || ['pair', 'download', 'send-prep'].includes(job.kind) ? logBlock(job) : '');   // a transfer that went well can be reported, too
+            + skipNote + (skipNote.includes('cl-skip') ? logBlock(job) : '') + (['pair', 'download', 'send-prep'].includes(job.kind) ? logBlock(job) : '');   // a transfer that went well can be reported, too
         }
       }
       if (box.dataset.html !== html) {           // only real changes: the page translates what it shows, and keeps focus
@@ -35792,7 +35792,7 @@
       const done = () => toast(T('Copied.'), 'ok');
       const fail = () => {                      // no clipboard here: the log is selected, on the page now, for Ctrl+C
         const now = pre.isConnected ? pre : document.querySelector('.log-box pre');
-        if (now) { const d = now.closest('details'); if (d) d.open = true; const r = document.createRange(); r.selectNodeContents(now); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+        if (now) { const d = now.closest?.('details'); if (d) d.open = true; const r = document.createRange(); r.selectNodeContents(now); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
         let ok = false; try { ok = !!now && document.execCommand('copy'); } catch { /* left selected */ }
         if (ok) done(); else toast(T('Couldn’t copy it. Allow this page to use the clipboard and try again.'), 'error');
       };
