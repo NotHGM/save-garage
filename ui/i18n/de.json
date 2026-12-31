@@ -14976,5 +14976,8 @@
 "A key didn’t come in time. The PS5 asks again by itself.": "Ein Schlüssel kam nicht rechtzeitig. Die PS5 fragt von selbst noch einmal.",
 "The first key can take some minutes, even when everything is fine. The next ones are often faster.": "Der erste Schlüssel kann einige Minuten dauern, auch wenn alles in Ordnung ist. Die nächsten kommen oft schneller.",
 "Leave the PS5 and this page as they are.": "Lass die PS5 und diese Seite, wie sie sind.",
-"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "Wenn du abbrichst und neu anfängst, braucht das Senden neue Schlüssel, und die bisherigen sind verbraucht."
+"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "Wenn du abbrichst und neu anfängst, braucht das Senden neue Schlüssel, und die bisherigen sind verbraucht.",
+"A gun has no ammo, even after you buy some": "Eine Waffe hat keine Munition, auch wenn du welche kaufst",
+"Add its ammo under Missing ammo.": "Füge ihre Munition unter Fehlende Munition hinzu.",
+"Not there, or still at 0? The character’s inventory may be full. Take out some clothes you don’t wear, then try again.": "Nicht da oder immer noch bei 0? Vielleicht ist das Inventar der Figur voll. Nimm Kleidung heraus, die du nicht trägst, und versuch es noch einmal."
 }

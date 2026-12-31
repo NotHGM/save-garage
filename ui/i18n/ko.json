@@ -14976,5 +14976,8 @@
 "A key didn’t come in time. The PS5 asks again by itself.": "키가 제시간에 오지 않았습니다. PS5가 자동으로 다시 요청합니다.",
 "The first key can take some minutes, even when everything is fine. The next ones are often faster.": "첫 번째 키는 문제가 없어도 몇 분 걸릴 수 있습니다. 다음 키는 더 빨리 오는 경우가 많습니다.",
 "Leave the PS5 and this page as they are.": "PS5와 이 페이지를 그대로 두세요.",
-"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "취소하고 다시 시작하면 새 키가 필요하고, 이미 받은 키는 소모됩니다."
+"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "취소하고 다시 시작하면 새 키가 필요하고, 이미 받은 키는 소모됩니다.",
+"A gun has no ammo, even after you buy some": "탄약을 사도 총의 탄약이 0으로 남아요",
+"Add its ammo under Missing ammo.": "부족한 탄약에서 그 탄약을 추가하세요.",
+"Not there, or still at 0? The character’s inventory may be full. Take out some clothes you don’t wear, then try again.": "없거나 여전히 0인가요? 캐릭터의 인벤토리가 가득 찼을 수 있어요. 입지 않는 옷을 몇 벌 빼고 다시 해 보세요."
 }

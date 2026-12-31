@@ -14976,5 +14976,8 @@
 "A key didn’t come in time. The PS5 asks again by itself.": "Egy kulcs nem jött meg időben. A PS5 magától újra kéri.",
 "The first key can take some minutes, even when everything is fine. The next ones are often faster.": "Az első kulcs néhány percig is eltarthat, akkor is, ha minden rendben van. A következők gyakran gyorsabbak.",
 "Leave the PS5 and this page as they are.": "Hagyd a PS5-öt és ezt az oldalt úgy, ahogy van.",
-"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "Ha megszakítod és újrakezded, a küldéshez új kulcsok kellenek, és a már megérkezettek elvesznek."
+"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "Ha megszakítod és újrakezded, a küldéshez új kulcsok kellenek, és a már megérkezettek elvesznek.",
+"A gun has no ammo, even after you buy some": "Egy fegyverhez nincs lőszer, még vásárlás után sem",
+"Add its ammo under Missing ammo.": "Add hozzá a lőszerét a Hiányzó lőszer résznél.",
+"Not there, or still at 0? The character’s inventory may be full. Take out some clothes you don’t wear, then try again.": "Nincs ott, vagy még mindig 0? Lehet, hogy tele van a karakter leltára. Vegyél ki néhány ruhát, amit nem hordasz, aztán próbáld újra."
 }

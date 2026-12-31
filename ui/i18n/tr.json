@@ -14976,5 +14976,8 @@
 "A key didn’t come in time. The PS5 asks again by itself.": "Bir anahtar zamanında gelmedi. PS5 kendiliğinden yeniden ister.",
 "The first key can take some minutes, even when everything is fine. The next ones are often faster.": "İlk anahtar, her şey yolunda olsa bile birkaç dakika sürebilir. Sonrakiler çoğu zaman daha hızlıdır.",
 "Leave the PS5 and this page as they are.": "PS5’i ve bu sayfayı olduğu gibi bırakın.",
-"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "İptal edip yeniden başlarsanız gönderim yeni anahtarlar ister ve gelenler harcanmış olur."
+"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "İptal edip yeniden başlarsanız gönderim yeni anahtarlar ister ve gelenler harcanmış olur.",
+"A gun has no ammo, even after you buy some": "Bir silahın cephanesi yok, satın alsan bile",
+"Add its ammo under Missing ammo.": "Cephanesini Eksik cephane bölümünden ekle.",
+"Not there, or still at 0? The character’s inventory may be full. Take out some clothes you don’t wear, then try again.": "Orada yok mu, ya da hâlâ 0 mı? Karakterin envanteri dolu olabilir. Giymediğin bazı kıyafetleri çıkar, sonra tekrar dene."
 }

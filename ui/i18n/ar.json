@@ -14976,5 +14976,8 @@
 "A key didn’t come in time. The PS5 asks again by itself.": "لم يصل أحد المفاتيح في الوقت المناسب. يطلبه PS5 مجددًا من تلقاء نفسه.",
 "The first key can take some minutes, even when everything is fine. The next ones are often faster.": "قد يستغرق المفتاح الأول بضع دقائق حتى عندما يكون كل شيء سليمًا. وغالبًا ما تكون المفاتيح التالية أسرع.",
 "Leave the PS5 and this page as they are.": "اترك جهاز PS5 وهذه الصفحة كما هما.",
-"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "إذا ألغيت وبدأت من جديد فسيحتاج الإرسال إلى مفاتيح جديدة، وتُستهلك المفاتيح التي وصلت."
+"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "إذا ألغيت وبدأت من جديد فسيحتاج الإرسال إلى مفاتيح جديدة، وتُستهلك المفاتيح التي وصلت.",
+"A gun has no ammo, even after you buy some": "سلاح بلا ذخيرة، حتى بعد أن تشتريها",
+"Add its ammo under Missing ammo.": "أضف ذخيرته ضمن الذخيرة الناقصة.",
+"Not there, or still at 0? The character’s inventory may be full. Take out some clothes you don’t wear, then try again.": "ليست هناك، أو ما زالت عند 0؟ قد يكون مخزون الشخصية ممتلئًا. أزل بعض الملابس التي لا ترتديها، ثم حاول مجددًا."
 }

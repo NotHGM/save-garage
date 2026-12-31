@@ -14976,5 +14976,8 @@
 "A key didn’t come in time. The PS5 asks again by itself.": "Ключ не пришёл вовремя. PS5 запросит его снова сама.",
 "The first key can take some minutes, even when everything is fine. The next ones are often faster.": "Первый ключ может занять несколько минут, даже если всё в порядке. Следующие часто приходят быстрее.",
 "Leave the PS5 and this page as they are.": "Оставь PS5 и эту страницу как есть.",
-"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "Если отменить и начать заново, для отправки понадобятся новые ключи, а уже полученные пропадут."
+"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "Если отменить и начать заново, для отправки понадобятся новые ключи, а уже полученные пропадут.",
+"A gun has no ammo, even after you buy some": "У оружия нет патронов, даже если их купить",
+"Add its ammo under Missing ammo.": "Добавь патроны к нему в разделе «Недостающие боеприпасы».",
+"Not there, or still at 0? The character’s inventory may be full. Take out some clothes you don’t wear, then try again.": "Их там нет или всё ещё 0? Возможно, инвентарь персонажа заполнен. Убери часть одежды, которую не носишь, и попробуй снова."
 }

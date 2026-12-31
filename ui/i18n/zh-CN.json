@@ -14979,5 +14979,8 @@
 "A key didn’t come in time. The PS5 asks again by itself.": "有一个密钥未及时到达。PS5 会自动再次请求。",
 "The first key can take some minutes, even when everything is fine. The next ones are often faster.": "即使一切正常，第一个密钥也可能需要几分钟。之后的通常更快。",
 "Leave the PS5 and this page as they are.": "请让 PS5 和此页面保持原样。",
-"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "如果取消并重新开始，发送需要新的密钥，已收到的就作废了。"
+"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "如果取消并重新开始，发送需要新的密钥，已收到的就作废了。",
+"A gun has no ammo, even after you buy some": "武器没有弹药，买了也还是 0",
+"Add its ammo under Missing ammo.": "在“缺少的弹药”里添加它的弹药。",
+"Not there, or still at 0? The character’s inventory may be full. Take out some clothes you don’t wear, then try again.": "那里没有，或者仍然是 0？角色的物品栏可能满了。去掉一些不穿的衣服，然后再试一次。"
 }

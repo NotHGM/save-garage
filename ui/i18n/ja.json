@@ -14976,5 +14976,8 @@
 "A key didn’t come in time. The PS5 asks again by itself.": "キーが時間内に届きませんでした。PS5が自動でもう一度要求します。",
 "The first key can take some minutes, even when everything is fine. The next ones are often faster.": "最初のキーは、問題がなくても数分かかることがあります。次からは早く届くことが多いです。",
 "Leave the PS5 and this page as they are.": "PS5とこのページはそのままにしてください。",
-"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "キャンセルしてやり直すと新しいキーが必要になり、届いたキーは無駄になります。"
+"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "キャンセルしてやり直すと新しいキーが必要になり、届いたキーは無駄になります。",
+"A gun has no ammo, even after you buy some": "弾薬を買っても武器の弾が0のまま",
+"Add its ammo under Missing ammo.": "「不足している弾薬」でその弾薬を追加してください。",
+"Not there, or still at 0? The character’s inventory may be full. Take out some clothes you don’t wear, then try again.": "見つからない、またはまだ0のままですか？キャラクターのインベントリがいっぱいかもしれません。着ていない服をいくつか外してから、もう一度試してください。"
 }

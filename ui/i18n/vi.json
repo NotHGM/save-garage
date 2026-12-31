@@ -14976,5 +14976,8 @@
 "A key didn’t come in time. The PS5 asks again by itself.": "Một khóa không đến kịp. PS5 sẽ tự xin lại.",
 "The first key can take some minutes, even when everything is fine. The next ones are often faster.": "Khóa đầu tiên có thể mất vài phút, ngay cả khi mọi thứ đều ổn. Các khóa sau thường nhanh hơn.",
 "Leave the PS5 and this page as they are.": "Hãy để nguyên PS5 và trang này.",
-"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "Nếu bạn hủy và bắt đầu lại, việc gửi cần khóa mới, còn các khóa đã đến coi như đã dùng."
+"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "Nếu bạn hủy và bắt đầu lại, việc gửi cần khóa mới, còn các khóa đã đến coi như đã dùng.",
+"A gun has no ammo, even after you buy some": "Súng không có đạn, kể cả sau khi mua",
+"Add its ammo under Missing ammo.": "Thêm đạn cho súng ở mục Thiếu đạn.",
+"Not there, or still at 0? The character’s inventory may be full. Take out some clothes you don’t wear, then try again.": "Không có ở đó, hoặc vẫn là 0? Có thể túi đồ của nhân vật đã đầy. Bỏ bớt quần áo không mặc rồi thử lại."
 }

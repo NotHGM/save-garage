@@ -15,6 +15,7 @@ WANT = {
     'microsoft account locked': 'Microsoft locked my account', 'xbox account blocked': 'Microsoft locked my account',   # mfyikes, Discord, 31 Dec 2026
     'demolition derby': 'Demolition derby', 'derby car': 'Demolition derby',   # n1tro_fof, Discord, 31 Dec 2026
     'swap locked cars': 'Change a car: plate, upgrades, remove or replace', 'venturas elegy': 'Edition & Special', 'crosstown garage': 'Edition & Special', 'gta+': 'Edition & Special',   # adzzy2k, oldirtymatthew, Discord, 31 Dec 2026
+    'zero ammo': 'A gun has no ammo, even after you buy some', 'gun has no ammo': 'A gun has no ammo, even after you buy some', 'ammo stays at 0': 'A gun has no ammo, even after you buy some',   # apollodasungod, brenynn_19485, Discord, 31 Dec 2026; #800
     'pc save to ps5': 'Open a save on this computer', 'vodka save ps5': 'Open a save on this computer',   # dharmacode, Discord, 31 Dec 2026
     'old safehouses': 'Restore Jason’s house', 'leg holster': 'Open the Wardrobe',   # blurstxr, sebasneids, Discord, 31 Dec 2026
     'racing livery': 'Wraps, liveries and special paint', 'flames': 'Wraps, liveries and special paint', 'mystery paint': 'Wraps, liveries and special paint', 'stickers': 'Wraps, liveries and special paint',
