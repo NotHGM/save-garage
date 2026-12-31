@@ -14877,5 +14877,17 @@
 "If you delete the save now, the send can stop before it is done, and you can’t play on from it until the limit resets.": "지금 세이브를 삭제하면 보내기가 끝나기 전에 멈출 수 있고, 제한이 초기화될 때까지 이어서 플레이할 수 없습니다.",
 "By this count, a send has room again in {0}.": "이 집계로는 {0} 후에 다시 보낼 수 있습니다.",
 "Keep playing until then. Your edits stay on this computer. Each new try uses more keys.": "그때까지 계속 플레이하세요. 편집 내용은 이 컴퓨터에 남습니다. 다시 시도할 때마다 키가 더 사용됩니다.",
-"I deleted it already: show the steps": "이미 삭제했습니다: 단계 보기"
+"I deleted it already: show the steps": "이미 삭제했습니다: 단계 보기",
+"New in this edit": "이번 편집에서 추가됨",
+"Leaves in this edit": "이번 편집에서 빠짐",
+"{0}. It is written when you save your edits.": "{0}. 편집을 저장하면 기록됩니다.",
+"{0} takes its place in this edit.": "이번 편집에서 {0}이(가) 대신 들어갑니다.",
+"This vehicle leaves your garage in this edit.": "이 차량은 이번 편집에서 차고를 떠납니다.",
+"Changes to it would be lost, so its values can only be read here.": "변경해도 사라지므로 여기서는 값을 볼 수만 있습니다.",
+"Open the new vehicle": "새 차량 열기",
+"It goes to {0} when you save.": "저장하면 {0}(으)로 갑니다.",
+"Open it for changes to pick its parts, paint, plate and protection before it is saved.": "변경용으로 열어 저장 전에 부품, 도색, 번호판, 보호 장비를 고르세요.",
+"It is added when you save.": "저장하면 추가됩니다.",
+"Its parts, paint, plate and protection can be changed now.": "부품, 도색, 번호판, 보호 장비를 지금 바꿀 수 있습니다.",
+"{0} stays in your garage.": "{0}은(는) 차고에 남습니다."
 }

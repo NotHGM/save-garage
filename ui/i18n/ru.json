@@ -14877,5 +14877,17 @@
 "If you delete the save now, the send can stop before it is done, and you can’t play on from it until the limit resets.": "Если удалить сохранение сейчас, отправка может прерваться, и продолжить игру с него не получится, пока лимит не обновится.",
 "By this count, a send has room again in {0}.": "По этому подсчёту место для отправки появится через {0}.",
 "Keep playing until then. Your edits stay on this computer. Each new try uses more keys.": "До тех пор можно играть дальше. Твои правки остаются на этом компьютере. Каждая новая попытка тратит ещё ключи.",
-"I deleted it already: show the steps": "Уже удалено: показать шаги"
+"I deleted it already: show the steps": "Уже удалено: показать шаги",
+"New in this edit": "Новый в этой правке",
+"Leaves in this edit": "Уходит в этой правке",
+"{0}. It is written when you save your edits.": "{0}. Запишется, когда ты сохранишь правки.",
+"{0} takes its place in this edit.": "В этой правке его место займёт {0}.",
+"This vehicle leaves your garage in this edit.": "В этой правке этот транспорт покидает твой гараж.",
+"Changes to it would be lost, so its values can only be read here.": "Изменения в нём пропали бы, поэтому здесь его значения можно только читать.",
+"Open the new vehicle": "Открыть новый транспорт",
+"It goes to {0} when you save.": "После сохранения встанет сюда: {0}.",
+"Open it for changes to pick its parts, paint, plate and protection before it is saved.": "Открой его для правок, чтобы выбрать детали, покраску, номер и защиту до сохранения.",
+"It is added when you save.": "Добавится, когда ты сохранишь.",
+"Its parts, paint, plate and protection can be changed now.": "Его детали, покраску, номер и защиту уже можно менять.",
+"{0} stays in your garage.": "{0} остаётся в твоём гараже."
 }

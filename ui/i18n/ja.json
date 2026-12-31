@@ -14877,5 +14877,17 @@
 "If you delete the save now, the send can stop before it is done, and you can’t play on from it until the limit resets.": "今セーブを削除すると、送信が途中で止まることがあり、上限がリセットされるまで続きを遊べません。",
 "By this count, a send has room again in {0}.": "この計算では、{0}後に送信できる見込みです。",
 "Keep playing until then. Your edits stay on this computer. Each new try uses more keys.": "それまでは遊び続けられます。編集内容はこのコンピューターに残ります。再試行するたびにキーが減ります。",
-"I deleted it already: show the steps": "もう削除しました：手順を表示"
+"I deleted it already: show the steps": "もう削除しました：手順を表示",
+"New in this edit": "この編集で新規",
+"Leaves in this edit": "この編集で外れます",
+"{0}. It is written when you save your edits.": "{0}。編集を保存すると書き込まれます。",
+"{0} takes its place in this edit.": "この編集では{0}が代わりに入ります。",
+"This vehicle leaves your garage in this edit.": "この車両はこの編集でガレージから外れます。",
+"Changes to it would be lost, so its values can only be read here.": "変更しても失われるため、ここでは値を見るだけです。",
+"Open the new vehicle": "新しい車両を開く",
+"It goes to {0} when you save.": "保存すると{0}に入ります。",
+"Open it for changes to pick its parts, paint, plate and protection before it is saved.": "変更用に開くと、保存前にパーツ、塗装、プレート、防護を選べます。",
+"It is added when you save.": "保存すると追加されます。",
+"Its parts, paint, plate and protection can be changed now.": "パーツ、塗装、プレート、防護を今すぐ変更できます。",
+"{0} stays in your garage.": "{0}はガレージに残ります。"
 }

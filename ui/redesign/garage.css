@@ -331,3 +331,13 @@
 /* a standout or a game configuration, on the lists of vehicles */
 .ga-flag.is-so { gap: .25rem; width: fit-content; color: var(--sg-orchid); border-color: rgb(199 151 253 / .45); }
 .ga-flag.is-so .icon { flex: none; width: .8rem; height: .8rem; }
+/* a vehicle that leaves in this edit, and one that is new in it, in the list of sheets */
+.gsh-car.is-out { opacity: .5; filter: grayscale(1); }
+.gsh-car.is-out:hover, .gsh-car.is-out.is-on, .gsh-car.is-out:focus-visible { opacity: .8; }
+.gsh-t small.gsh-new { display: flex; align-items: center; gap: .3rem; color: #7fe0c0; }
+.gsh-new .icon { width: .8rem; height: .8rem; }
+.gsh-t small.gsh-gone { color: var(--sg-text-2); }
+.gsh-state { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .8rem; padding: .7rem .9rem; font-size: var(--sg-text-small); background: var(--sg-surface-2); border: 1px solid var(--sg-line-2); border-radius: var(--sg-radius-md); }
+.gsh-state .icon { width: 1.1rem; height: 1.1rem; }
+.gsh-state p { margin: .15rem 0 0; color: var(--sg-text-2); }
+@media (max-width: 700px) { .gsh-state { grid-template-columns: auto minmax(0, 1fr); } .gsh-state .row { grid-column: 1 / -1; } }

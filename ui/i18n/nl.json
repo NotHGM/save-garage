@@ -14877,5 +14877,17 @@
 "If you delete the save now, the send can stop before it is done, and you can’t play on from it until the limit resets.": "Als je de save nu verwijdert, kan het verzenden stoppen voordat het klaar is, en kun je er niet mee verder spelen tot de limiet is teruggezet.",
 "By this count, a send has room again in {0}.": "Volgens deze telling is er over {0} weer ruimte om te verzenden.",
 "Keep playing until then. Your edits stay on this computer. Each new try uses more keys.": "Speel tot die tijd gewoon verder. Je wijzigingen blijven op deze computer. Elke nieuwe poging kost meer sleutels.",
-"I deleted it already: show the steps": "Ik heb hem al verwijderd: toon de stappen"
+"I deleted it already: show the steps": "Ik heb hem al verwijderd: toon de stappen",
+"New in this edit": "Nieuw in deze bewerking",
+"Leaves in this edit": "Gaat weg in deze bewerking",
+"{0}. It is written when you save your edits.": "{0}. Wordt geschreven als je je wijzigingen opslaat.",
+"{0} takes its place in this edit.": "{0} neemt in deze bewerking zijn plek in.",
+"This vehicle leaves your garage in this edit.": "Dit voertuig verlaat je garage in deze bewerking.",
+"Changes to it would be lost, so its values can only be read here.": "Wijzigingen eraan zouden verloren gaan, dus de waarden kun je hier alleen lezen.",
+"Open the new vehicle": "Het nieuwe voertuig openen",
+"It goes to {0} when you save.": "Het gaat naar {0} als je opslaat.",
+"Open it for changes to pick its parts, paint, plate and protection before it is saved.": "Open het voor wijzigingen en kies onderdelen, lak, kenteken en bescherming voordat het wordt opgeslagen.",
+"It is added when you save.": "Het wordt toegevoegd als je opslaat.",
+"Its parts, paint, plate and protection can be changed now.": "Onderdelen, lak, kenteken en bescherming kun je nu al wijzigen.",
+"{0} stays in your garage.": "{0} blijft in je garage."
 }

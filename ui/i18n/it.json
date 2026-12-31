@@ -14877,5 +14877,17 @@
 "If you delete the save now, the send can stop before it is done, and you can’t play on from it until the limit resets.": "Se elimini il salvataggio adesso, l’invio può fermarsi prima della fine e non potrai continuare la partita finché il limite non si azzera.",
 "By this count, a send has room again in {0}.": "Secondo questo conteggio, ci sarà spazio per un invio tra {0}.",
 "Keep playing until then. Your edits stay on this computer. Each new try uses more keys.": "Continua a giocare fino ad allora. Le tue modifiche restano su questo computer. Ogni nuovo tentativo usa altre chiavi.",
-"I deleted it already: show the steps": "L’ho già eliminato: mostra i passaggi"
+"I deleted it already: show the steps": "L’ho già eliminato: mostra i passaggi",
+"New in this edit": "Nuovo in questa modifica",
+"Leaves in this edit": "Esce in questa modifica",
+"{0}. It is written when you save your edits.": "{0}. Viene scritto quando salvi le modifiche.",
+"{0} takes its place in this edit.": "{0} prende il suo posto in questa modifica.",
+"This vehicle leaves your garage in this edit.": "Questo veicolo lascia il tuo garage in questa modifica.",
+"Changes to it would be lost, so its values can only be read here.": "Le sue modifiche andrebbero perse, quindi qui i valori si possono solo leggere.",
+"Open the new vehicle": "Apri il veicolo nuovo",
+"It goes to {0} when you save.": "Va in {0} quando salvi.",
+"Open it for changes to pick its parts, paint, plate and protection before it is saved.": "Aprilo per le modifiche e scegli pezzi, vernice, targa e protezione prima di salvarlo.",
+"It is added when you save.": "Viene aggiunto quando salvi.",
+"Its parts, paint, plate and protection can be changed now.": "Pezzi, vernice, targa e protezione si possono già cambiare.",
+"{0} stays in your garage.": "{0} resta nel tuo garage."
 }

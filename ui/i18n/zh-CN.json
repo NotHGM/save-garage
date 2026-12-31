@@ -14880,5 +14880,17 @@
 "If you delete the save now, the send can stop before it is done, and you can’t play on from it until the limit resets.": "如果现在删除存档，发送可能中途停止，在限额重置之前你无法继续玩。",
 "By this count, a send has room again in {0}.": "按此计数，{0}后可以再次发送。",
 "Keep playing until then. Your edits stay on this computer. Each new try uses more keys.": "在那之前可以继续玩。你的编辑保留在这台电脑上。每次重试都会用掉更多密钥。",
-"I deleted it already: show the steps": "我已经删除了：显示步骤"
+"I deleted it already: show the steps": "我已经删除了：显示步骤",
+"New in this edit": "本次编辑新增",
+"Leaves in this edit": "本次编辑中移出",
+"{0}. It is written when you save your edits.": "{0}。保存编辑时写入。",
+"{0} takes its place in this edit.": "本次编辑中由 {0} 取代它的位置。",
+"This vehicle leaves your garage in this edit.": "此载具将在本次编辑中离开你的车库。",
+"Changes to it would be lost, so its values can only be read here.": "对它的更改会丢失，因此这里只能查看数值。",
+"Open the new vehicle": "打开新载具",
+"It goes to {0} when you save.": "保存后将停入 {0}。",
+"Open it for changes to pick its parts, paint, plate and protection before it is saved.": "打开以进行更改，可在保存前选择部件、喷漆、车牌和防护。",
+"It is added when you save.": "保存时添加。",
+"Its parts, paint, plate and protection can be changed now.": "现在就可以更改它的部件、喷漆、车牌和防护。",
+"{0} stays in your garage.": "{0} 留在你的车库中。"
 }

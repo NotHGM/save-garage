@@ -14877,5 +14877,17 @@
 "If you delete the save now, the send can stop before it is done, and you can’t play on from it until the limit resets.": "Kaydı şimdi silerseniz gönderim bitmeden durabilir ve sınır sıfırlanana kadar o kayıttan oynamaya devam edemezsiniz.",
 "By this count, a send has room again in {0}.": "Bu sayıma göre {0} sonra bir gönderim için yer olacak.",
 "Keep playing until then. Your edits stay on this computer. Each new try uses more keys.": "O zamana kadar oynamaya devam edin. Düzenlemeleriniz bu bilgisayarda kalır. Her yeni deneme daha fazla anahtar kullanır.",
-"I deleted it already: show the steps": "Zaten sildim: adımları göster"
+"I deleted it already: show the steps": "Zaten sildim: adımları göster",
+"New in this edit": "Bu düzenlemede yeni",
+"Leaves in this edit": "Bu düzenlemede gidiyor",
+"{0}. It is written when you save your edits.": "{0}. Düzenlemelerinizi kaydettiğinizde yazılır.",
+"{0} takes its place in this edit.": "Bu düzenlemede yerine {0} geçiyor.",
+"This vehicle leaves your garage in this edit.": "Bu araç bu düzenlemede garajınızdan çıkıyor.",
+"Changes to it would be lost, so its values can only be read here.": "Yapılan değişiklikler kaybolurdu, bu yüzden değerleri burada yalnızca okunabilir.",
+"Open the new vehicle": "Yeni aracı aç",
+"It goes to {0} when you save.": "Kaydettiğinizde {0} konumuna gider.",
+"Open it for changes to pick its parts, paint, plate and protection before it is saved.": "Kaydedilmeden önce parçalarını, boyasını, plakasını ve korumasını seçmek için değişikliğe açın.",
+"It is added when you save.": "Kaydettiğinizde eklenir.",
+"Its parts, paint, plate and protection can be changed now.": "Parçaları, boyası, plakası ve koruması şimdi değiştirilebilir.",
+"{0} stays in your garage.": "{0} garajınızda kalıyor."
 }
