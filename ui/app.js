@@ -24498,8 +24498,8 @@
   // BULL BAR LIGHTS: three parts that light the lamps on a police bull bar. No list has them; they were told apart by the
   // lamps each makes the 3D data's bars show (their places across the bar), and no record or configuration seen holds two.
   // on: the models each was seen on, in the game's own configurations or in police cars a save kept from the street.
-  // The slot name is Save Garage's own. As edits, 6f5e90cb and 2a49069d on the '19 Buffalo were seen working on a console
-  // (PS5 Pro, game version 1.003.001: 2 and 6 lights on top); 4ecdcfa6 and the other models were not tried
+  // The slot name is Save Garage's own. As edits, all three were seen working on the '19 Buffalo on a console (PS5 Pro, game
+  // version 1.003.001, tested by the author of #984); the other models were not tried
   const ST_KIT = 'lights_bullbar', ST_KIT_LABEL = 'Bull bar lights';
   const ST_KIT_NAMES = {'6f5e90cb': '2 lights on top', '4ecdcfa6': '4 lights on top', '2a49069d': '6 lights on top'};
   const ST_KIT_ON = {'36f2d2cf': ['6f5e90cb', '4ecdcfa6', '2a49069d'], '57a536c6': ['6f5e90cb', '4ecdcfa6'], '734c5e50': ['2a49069d'],
