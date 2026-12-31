@@ -116,13 +116,19 @@ class Reload(Web):
         save = self.dir / 'save'
         save.write_bytes(money_jsav())
         a = self.run_web("out['none'] = sgweb.resume()\n" + OPEN % str(save) + 'j = edit(slot, sel, money=%r)\n' % CASH
-                         + "call('POST', '/api/drafts', {'file': slot, 'draft': {'money': {'x': '1'}}})\n"
-                         + "import hashlib\nout.update(job=j['status'], slot=slot, sha=hashlib.sha256(call('GET', '/api/local-file?selectionId=' + sel)[1]).hexdigest(), drafts=call('GET', '/api/drafts')[1])\n")
+                         + "key = call('GET', '/api/state')[1]['slots'][0]['draftKey']\ncall('POST', '/api/drafts', {'key': key, 'file': slot, 'count': 1, 'stunts': [], 'draft': {'money': {'x': '1'}}})\n"
+                         + "import hashlib\nout.update(job=j['status'], slot=slot, sha=hashlib.sha256(call('GET', '/api/local-file?selectionId=' + sel)[1]).hexdigest(), key=key, drafts=call('GET', '/api/drafts?keys=' + key)[1])\n")
         self.assertFalse(a['none'], 'a first visit has nothing to open')
         b = self.run_web("out['back'] = sgweb.resume()\nst = call('GET', '/api/state')[1]\nimport hashlib\n"
-                         "out.update(slot=st['slots'][0]['file'], sha=hashlib.sha256(call('GET', '/api/local-file?selectionId=' + st['selectionId'])[1]).hexdigest(), drafts=call('GET', '/api/drafts')[1])\n")
+                         "out.update(slot=st['slots'][0]['file'], sha=hashlib.sha256(call('GET', '/api/local-file?selectionId=' + st['selectionId'])[1]).hexdigest(), key=st['slots'][0]['draftKey'], drafts=call('GET', '/api/drafts?keys=' + st['slots'][0]['draftKey'])[1])\n")
         self.assertTrue(b['back'])
-        self.assertEqual((a['job'], a['slot'], a['sha'], a['drafts']), ('done', b['slot'], b['sha'], b['drafts']))
+        self.assertEqual((a['job'], a['slot'], a['sha'], a['key']), ('done', b['slot'], b['sha'], b['key']))
+        self.assertEqual((list(a['drafts']['drafts']), b['drafts']), ([a['key']], a['drafts']), 'the edits not saved yet')
+        kept = self.dir / 'data' / 'web-session.json'
+        kept.write_text(kept.read_text('utf-8').replace('"version": "', '"version": "0.'), 'utf-8')         # Save Garage updated since
+        c = self.run_web("out['back'] = sgweb.resume()\nst = call('GET', '/api/state')[1]\nimport hashlib\n"
+                         "out['sha'] = hashlib.sha256(call('GET', '/api/local-file?selectionId=' + st['selectionId'])[1]).hexdigest()\n")
+        self.assertEqual(c, {'back': True, 'sha': a['sha']})
 
     def test_a_file_only_looked_at_comes_back_too_and_older_ones_are_cleared(self):
         save = self.dir / 'save'

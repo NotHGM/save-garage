@@ -323,7 +323,7 @@ class Files:
 # ---------------------------------------------------------------- start
 app = vodka = PACKS = None
 PC_RUNS = {'v': False}                          # the page saw that the game holds its folder (its file "playing")
-SESSION_FILE = 'web-session.txt'                # in the data folder: the file open here, for the next visit
+SESSION_FILE = 'web-session.json'               # in the data folder: the file open here, for the next visit
 
 
 def start(lazy=(), fetch=None, files=(), fetch_file=None, wheels=None, drawings=None, data=None):
@@ -413,10 +413,16 @@ def handle(method, target, headers_json, body):
 
 
 # ---------------------------------------------------------------- the file open here, back after a reload
+SESSION_KEYS = ('localEdit', 'session', 'slots', 'user', 'users', 'title', 'fileCount', 'selectionId', 'entryId', 'readyToUpload',
+                'skipped', 'reuseSummary', 'platform', 'encrypted', 'titleCopy', 'removedSaves', 'localFrom')
+
+
 def _keep_session():
-    """Which opened file is on the page now, kept in the data folder (the page keeps that folder in this browser)."""
+    """What is open on the page now (app.STATE's part of it), kept in the data folder, which the page keeps in this browser.
+    All of it, not only which file: the edits not saved yet belong to that very state (draftKey)."""
     f = app.DATA / SESSION_FILE
-    now = Path(app.STATE['session']).name if app.STATE.get('localEdit') and app.STATE.get('session') else ''
+    is_open = app.STATE.get('localEdit') and app.STATE.get('session')
+    now = json.dumps({'version': app.VERSION, 'folder': Path(app.STATE['session']).name, 'state': {k: app.STATE.get(k) for k in SESSION_KEYS}}) if is_open else ''
     try:
         if (f.read_text('utf-8') if f.is_file() else '') != now:
             f.write_text(now, 'utf-8') if now else f.unlink(missing_ok=True)
@@ -429,21 +435,40 @@ def resume():
     of files that were only looked at (nothing saved into them) are cleared: no list shows them."""
     root = app.DATA / 'decrypted-edits'
     try:
-        last = (app.DATA / SESSION_FILE).read_text('utf-8').strip()
-    except OSError:
+        kept = json.loads((app.DATA / SESSION_FILE).read_text('utf-8'))
+        last = kept['folder']
+    except (OSError, ValueError, KeyError, TypeError):
         last = ''
     done = False
     if re.fullmatch('[0-9a-f]{24}', last) and (root / last).is_dir():
         try:
-            done = _reopen(root / last)
+            done = _as_it_was(root / last, kept) or _reopen(root / last)
         except Exception as e:                  # what is there doesn't read any more: the page starts as on a first visit
             print('not opened again: %r' % e, file=sys.stderr, flush=True)
+            answer('POST', '/api/local-close', {'Content-Type': 'application/json'}, b'{}')
     now = Path(app.STATE['session']).name if done else ''
     for d in root.glob('*') if root.is_dir() else ():
         if d.name != now and re.fullmatch('[0-9a-f]{24}', d.name) and not any((d / 'edited').glob('*')):
             shutil.rmtree(d, ignore_errors=True)
     _keep_session()
     return done
+
+
+def _as_it_was(folder, kept):
+    """The state of the last visit back in its place. Not with one another version of Save Garage kept, whose slots may
+    say other things: _reopen reads the file again then."""
+    state = kept.get('state')
+    if kept.get('version') != app.VERSION or not isinstance(state, dict) or state.get('session') != str(folder) or not state.get('slots'):
+        return False
+    before = dict(app.STATE)
+    app.STATE.update({k: state.get(k) for k in SESSION_KEYS})
+    app.CACHE.clear()
+    if answer('GET', '/api/slot?file=' + state['slots'][0]['file'])[0] == 200:
+        return True
+    app.STATE.clear()
+    app.STATE.update(before)
+    app.CACHE.clear()
+    return False
 
 
 def _reopen(folder):
