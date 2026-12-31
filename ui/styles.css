@@ -626,7 +626,10 @@ details.log > summary:focus-visible { outline: 2px solid var(--sg-focus); outlin
 details.log pre { max-height: 14rem; overflow: auto; margin: .5rem 0 0; padding: .75rem; border-radius: var(--sg-radius-md); background: var(--sg-surface-sunken);
   color: var(--sg-text-2); font: .75rem/1.5 var(--sg-font-mono); white-space: pre-wrap; }
 /* a send-back's Show details: where its transfer keys came from, above the log (GitHub #295) */
-details.log .log-copy { margin-top: .5rem; }
+.log-box { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .6rem; margin-top: .6rem; }
+.log-box > details.log { margin-top: 0; min-width: 0; }
+.log-box > details.log[open] { flex: 1 0 100%; }
+.log-box > .log-copy { flex: none; min-height: 2rem; }
 details.log .log-keys { margin: .5rem 0 0; font-size: var(--sg-text-small); color: var(--sg-text-1); }
 
 /* ================================================================ connect */
