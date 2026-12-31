@@ -12617,5 +12617,17 @@
 "This isn’t tested on PS5 and Xbox yet.": "PS5とXboxではまだ試していません。",
 "There are ramps at these places already.": "これらの場所にはもうランプがあります。",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves（「GarlicSavesにバックアップ」を押した場合のみ）：",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "そのダウンロードの、ロックされた元のセーブデータ。このコピーはバックアップとしてあなたのGarlicSavesアカウントに残ります。"
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "そのダウンロードの、ロックされた元のセーブデータ。このコピーはバックアップとしてあなたのGarlicSavesアカウントに残ります。",
+"Not known yet": "まだ不明",
+"What the loot is worth": "戦利品の価値",
+"* From players and guides, who don’t all agree, so the amount can vary. Without a star, players were paid exactly that.": "* プレイヤーやガイドの情報で、一致しないこともあるため、金額は変わる場合があります。星印がないものは、プレイヤーが実際にその額を受け取りました。",
+"Loot": "戦利品",
+"One": "1個",
+"A bag of 99": "99個入りバッグ",
+"The best buyer pays these amounts: Tyrone for narcotics, Yasmani for jewelry and marked bills. The others pay a part of them.": "最も高く買う相手の金額です。麻薬はTyrone、宝石とマーク付き紙幣はYasmani。他の相手はその一部を支払います。",
+"Buyer": "買い手",
+"Narcotics": "麻薬",
+"Jewelry": "宝石",
+"Marked bills": "マーク付き紙幣",
+"Some of the loot here has no known value, so it isn’t counted.": "ここには価値が分からない戦利品があり、計算に含まれていません。"
 }

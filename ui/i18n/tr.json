@@ -12617,5 +12617,17 @@
 "This isn’t tested on PS5 and Xbox yet.": "Bu henüz PS5 ve Xbox’ta test edilmedi.",
 "There are ramps at these places already.": "Bu yerlerde zaten rampa var.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, yalnızca “GarlicSaves’e yedekle” düğmesine basarsanız:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "o indirmenin özgün, kilitli kayıtları. Bu kopya, yedek olarak GarlicSaves hesabınızda kalır."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "o indirmenin özgün, kilitli kayıtları. Bu kopya, yedek olarak GarlicSaves hesabınızda kalır.",
+"Not known yet": "Henüz bilinmiyor",
+"What the loot is worth": "Ganimetin değeri",
+"* From players and guides, who don’t all agree, so the amount can vary. Without a star, players were paid exactly that.": "* Her zaman aynı fikirde olmayan oyunculardan ve rehberlerden; bu yüzden tutar değişebilir. Yıldız yoksa oyunculara tam olarak bu ödendi.",
+"Loot": "Ganimet",
+"One": "Tanesi",
+"A bag of 99": "99’luk çanta",
+"The best buyer pays these amounts: Tyrone for narcotics, Yasmani for jewelry and marked bills. The others pay a part of them.": "En iyi alıcı bu tutarları öder: uyuşturucular için Tyrone, mücevherler ve işaretli banknotlar için Yasmani. Diğerleri bir kısmını öder.",
+"Buyer": "Alıcı",
+"Narcotics": "Uyuşturucular",
+"Jewelry": "Mücevherler",
+"Marked bills": "İşaretli banknotlar",
+"Some of the loot here has no known value, so it isn’t counted.": "Buradaki ganimetin bir kısmının bilinen değeri yok, bu yüzden sayılmaz."
 }

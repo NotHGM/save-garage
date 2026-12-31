@@ -12617,5 +12617,17 @@
 "This isn’t tested on PS5 and Xbox yet.": "На PS5 и Xbox это ещё не проверено.",
 "There are ramps at these places already.": "В этих местах уже есть рампы.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, только если ты нажмёшь «Сохранить копию в GarlicSaves»:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "исходные заблокированные сохранения этой загрузки. Эта копия остаётся в твоём аккаунте GarlicSaves как резервная."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "исходные заблокированные сохранения этой загрузки. Эта копия остаётся в твоём аккаунте GarlicSaves как резервная.",
+"Not known yet": "Пока неизвестно",
+"What the loot is worth": "Сколько стоит добыча",
+"* From players and guides, who don’t all agree, so the amount can vary. Without a star, players were paid exactly that.": "* По данным игроков и руководств, которые не всегда совпадают, поэтому сумма может отличаться. Без звёздочки игрокам заплатили ровно столько.",
+"Loot": "Добыча",
+"One": "Штука",
+"A bag of 99": "Сумка на 99",
+"The best buyer pays these amounts: Tyrone for narcotics, Yasmani for jewelry and marked bills. The others pay a part of them.": "Лучший покупатель платит эти суммы: Tyrone за наркотики, Yasmani за украшения и меченые купюры. Остальные платят часть.",
+"Buyer": "Покупатель",
+"Narcotics": "Наркотики",
+"Jewelry": "Украшения",
+"Marked bills": "Меченые купюры",
+"Some of the loot here has no known value, so it isn’t counted.": "У части добычи здесь нет известной цены, поэтому она не учитывается."
 }

@@ -318,7 +318,7 @@ class ValuesAndNames(unittest.TestCase):
         p = {x['id']: x for x in g.TRUNK_PRESETS}
         self.assertEqual(p['marked_t5_99']['label'], 'Marked Bills T5 Bag (×99, $17,820)')
         self.assertEqual(p['cocaine_99']['label'], 'Cocaine Bag (×99, $118,800)')
-        self.assertEqual(p['weed_99']['label'], 'Weed Bag (×99)')
+        self.assertEqual(p['weed_99']['label'], 'Weed Bag (×99, $44,550)')            # trunkworth-171: $450 to $600, the careful end
         for x in list(g.TRUNK_PRESETS) + list(g.TRUNK_COMMODITIES):
             self.assertNotIn('—', x['label'])
 

@@ -12617,5 +12617,17 @@
 "This isn’t tested on PS5 and Xbox yet.": "Ezt PS5-ön és Xboxon még nem tesztelték.",
 "There are ramps at these places already.": "Ezeken a helyeken már vannak rámpák.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, csak ha a „Biztonsági mentés a GarlicSavesre” gombra kattintasz:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "az adott letöltés eredeti, zárolt mentései. Ez a másolat biztonsági másolatként a GarlicSaves-fiókodban marad."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "az adott letöltés eredeti, zárolt mentései. Ez a másolat biztonsági másolatként a GarlicSaves-fiókodban marad.",
+"Not known yet": "Még nem ismert",
+"What the loot is worth": "Mennyit ér a zsákmány",
+"* From players and guides, who don’t all agree, so the amount can vary. Without a star, players were paid exactly that.": "* Játékosoktól és útmutatókból, amelyek nem mindig egyeznek, ezért az összeg eltérhet. Csillag nélkül a játékosok pontosan ennyit kaptak.",
+"Loot": "Zsákmány",
+"One": "Darabja",
+"A bag of 99": "99-es táska",
+"The best buyer pays these amounts: Tyrone for narcotics, Yasmani for jewelry and marked bills. The others pay a part of them.": "A legjobb vevő ezeket az összegeket fizeti: Tyrone a kábítószerért, Yasmani az ékszerért és a jelölt bankjegyekért. A többiek ennek egy részét fizetik.",
+"Buyer": "Vevő",
+"Narcotics": "Kábítószer",
+"Jewelry": "Ékszer",
+"Marked bills": "Jelölt bankjegyek",
+"Some of the loot here has no known value, so it isn’t counted.": "Az itteni zsákmány egy részének nincs ismert értéke, ezért nem számít bele."
 }

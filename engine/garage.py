@@ -1340,23 +1340,47 @@ TRUNK_BAGS = (
 # "Purple Drank" (#227: Lean), f0c21b48 "Precious Jewelry" and 961ede90 "Jewelry" (#227: High and Low). The last five
 # were raw codes in #227; each is in a stash bag of a game-written save (1.57.0: Half Brick Cocaine, Imitation Jewelry,
 # Acid and Jewelry; Shrooms in one more).
+# LOOT VALUES (trunkworth-171): every value is what the best buyer pays for one (Tyrone narcotics, Yasmani jewelry and
+# marked bills); the other buyers pay a part of it (TRUNK_BUYERS). unitValue is the careful end and what the page fills
+# and plans with; unitHigh the most anybody reported; sure False puts a star on the page: players' and guides' figures,
+# which don't all agree. How they were checked, 30 Dec 2026:
+#   T5        $180    paid: $89,100 is 495 bills, $14,940 is 83 and $10,800 is 60, all whole (gta6heists.com, guides)
+#   Cocaine   $1,200  paid: $118,800 is 99 (gta6-japan.com); three bricks were $1,200 at Donnie's, who pays a third.
+#                     Guides also give $1,600 (lootandmoneymap.com), as #227 did
+#   Half      $600    three for $600 where a third is paid (gta6heists.com); $800 at Tyrone's in lootandmoneymap.com
+#   Crystal   $830    four for $3,320 (gta6.house, raiddex.com); $1,100 from a player's sale
+#   Weed      $450    five were $2,250 Tyrone, $1,500 Yasmani, $750 Dunk (lootandmoneymap.com); $600 from a player
+#   Lean      $150 to $200 (a player; gta6.house). Acid $100 to $560: 3 to 4 for $300 to $450 on a stash map, $560 from a
+#             player's pickup. Shrooms $80 to $600: $80 at Tyrone's in lootandmoneymap.com, $600 from a player
+#   Jewelry   $90     five pieces for $450 (gta6.house); the $210 tier is still #227's
+# Nobody has reported T1 to T4, the c7e59bac jewelry or the imitation one, so they have no value and aren't counted.
 TRUNK_COMMODITIES = (
-    {'id': 'faef2a6a', 'label': 'Marked Bills T5', 'unitValue': 180, 'bag': '0f8b3aa4'},
+    {'id': 'faef2a6a', 'label': 'Marked Bills T5', 'unitValue': 180, 'sure': True, 'bag': '0f8b3aa4'},
     {'id': '4d394efd', 'label': 'Marked Bills T4', 'unitValue': None, 'bag': '0f8b3aa4'},
     {'id': '0e75d177', 'label': 'Marked Bills T3', 'unitValue': None, 'bag': '0f8b3aa4'},
     {'id': '20b875fc', 'label': 'Marked Bills T2', 'unitValue': None, 'bag': '970d49ae'},
     {'id': '38aa25df', 'label': 'Marked Bills T1', 'unitValue': None, 'bag': '8c703474'},
-    {'id': 'e60d02f5', 'label': 'Cocaine', 'unitValue': 1200, 'bag': '8c703474'},
-    {'id': 'c4068de5', 'label': 'Half Brick Cocaine', 'unitValue': None, 'bag': '970d49ae'},
-    {'id': '446b2ffd', 'label': 'Crystal (Meth)', 'unitValue': 830, 'bag': '8c703474'},
-    {'id': 'befb879f', 'label': 'Weed', 'unitValue': 0, 'bag': '8c703474'},
-    {'id': '2344ad8c', 'label': 'Lean', 'unitValue': 0, 'bag': '8c703474'},
-    {'id': '1447376b', 'label': 'Acid', 'unitValue': None, 'bag': '970d49ae'},
-    {'id': '849efa14', 'label': 'Shrooms', 'unitValue': None, 'bag': '0f8b3aa4'},
+    {'id': 'e60d02f5', 'label': 'Cocaine', 'unitValue': 1200, 'unitHigh': 1600, 'bag': '8c703474'},
+    {'id': 'c4068de5', 'label': 'Half Brick Cocaine', 'unitValue': 600, 'unitHigh': 800, 'bag': '970d49ae'},
+    {'id': '446b2ffd', 'label': 'Crystal (Meth)', 'unitValue': 830, 'unitHigh': 1100, 'bag': '8c703474'},
+    {'id': 'befb879f', 'label': 'Weed', 'unitValue': 450, 'unitHigh': 600, 'bag': '8c703474'},
+    {'id': '2344ad8c', 'label': 'Lean', 'unitValue': 150, 'unitHigh': 200, 'bag': '8c703474'},
+    {'id': '1447376b', 'label': 'Acid', 'unitValue': 100, 'unitHigh': 560, 'bag': '970d49ae'},
+    {'id': '849efa14', 'label': 'Shrooms', 'unitValue': 80, 'unitHigh': 600, 'bag': '0f8b3aa4'},
     {'id': 'f0c21b48', 'label': 'Jewelry High', 'unitValue': 210, 'bag': '970d49ae'},
     {'id': '961ede90', 'label': 'Jewelry Low', 'unitValue': 90, 'bag': '970d49ae'},
     {'id': 'c7e59bac', 'label': 'Jewelry', 'unitValue': None, 'bag': '8c703474'},
     {'id': '8f07f1c7', 'label': 'Imitation Jewelry', 'unitValue': None, 'bag': '970d49ae'},
+)
+# What each buyer pays of those values, in percent (None: nobody has measured it). The same bags at several buyers:
+# narcotics $15,690 Tyrone, $10,450 Yasmani, $5,240 Dunk, and $800 Donnie, $640 Brian (gta6heists.com); jewelry $6,600
+# Yasmani, $4,710 Tyrone, $1,890 Dunk (vicecitypedia.com); marked bills $1,440 Yasmani, $1,120 Tyrone (gta6heists.com)
+TRUNK_BUYERS = (
+    {'name': 'Tyrone', 'narcotics': 100, 'jewelry': 71, 'bills': 78},
+    {'name': 'Yasmani', 'narcotics': 67, 'jewelry': 100, 'bills': 100},
+    {'name': 'Dunk', 'narcotics': 33, 'jewelry': 29, 'bills': None},
+    {'name': 'Donnie', 'narcotics': 33, 'jewelry': None, 'bills': None},
+    {'name': 'Brian', 'narcotics': 27, 'jewelry': None, 'bills': None},
 )
 TRUNK_QTY_MAX = 99
 _TRUNK_UNIT = {c['id']: c['unitValue'] or 0 for c in TRUNK_COMMODITIES}
@@ -1386,6 +1410,7 @@ TRUNK_CATALOG = {
     'qtyMax': TRUNK_QTY_MAX,
     'bags': list(TRUNK_BAGS),
     'commodities': list(TRUNK_COMMODITIES),
+    'buyers': list(TRUNK_BUYERS),
     'presets': list(TRUNK_PRESETS),
 }
 _TRUNK_ITEMS_CACHE = None

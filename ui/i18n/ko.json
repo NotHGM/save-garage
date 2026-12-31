@@ -12617,5 +12617,17 @@
 "This isn’t tested on PS5 and Xbox yet.": "PS5와 Xbox에서는 아직 테스트하지 않았습니다.",
 "There are ramps at these places already.": "이 자리에는 이미 램프가 있습니다.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, “GarlicSaves에 백업”을 눌렀을 때만:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "그 다운로드의 잠긴 원래 세이브. 이 사본은 백업으로 당신의 GarlicSaves 계정에 남아요."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "그 다운로드의 잠긴 원래 세이브. 이 사본은 백업으로 당신의 GarlicSaves 계정에 남아요.",
+"Not known yet": "아직 알 수 없음",
+"What the loot is worth": "전리품의 가치",
+"* From players and guides, who don’t all agree, so the amount can vary. Without a star, players were paid exactly that.": "* 플레이어와 공략의 정보로, 서로 다를 수 있어 금액이 달라질 수 있습니다. 별표가 없으면 플레이어가 정확히 그 금액을 받았습니다.",
+"Loot": "전리품",
+"One": "1개",
+"A bag of 99": "99개 가방",
+"The best buyer pays these amounts: Tyrone for narcotics, Yasmani for jewelry and marked bills. The others pay a part of them.": "가장 많이 주는 구매자의 금액입니다. 마약은 Tyrone, 보석과 표시된 지폐는 Yasmani입니다. 다른 구매자는 그 일부를 줍니다.",
+"Buyer": "구매자",
+"Narcotics": "마약",
+"Jewelry": "보석",
+"Marked bills": "표시된 지폐",
+"Some of the loot here has no known value, so it isn’t counted.": "이곳의 전리품 일부는 가치를 알 수 없어 계산에 넣지 않았습니다."
 }

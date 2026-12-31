@@ -12617,5 +12617,17 @@
 "This isn’t tested on PS5 and Xbox yet.": "لم يُختبر هذا على PS5 وXbox بعد.",
 "There are ramps at these places already.": "توجد منحدرات في هذه الأماكن بالفعل.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves، فقط إذا ضغطت على «نسخ احتياطي إلى GarlicSaves»:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "ملفات الحفظ الأصلية المقفلة لذلك التنزيل. تبقى هذه النسخة في حسابك على GarlicSaves كنسخة احتياطية."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "ملفات الحفظ الأصلية المقفلة لذلك التنزيل. تبقى هذه النسخة في حسابك على GarlicSaves كنسخة احتياطية.",
+"Not known yet": "غير معروف بعد",
+"What the loot is worth": "قيمة الغنيمة",
+"* From players and guides, who don’t all agree, so the amount can vary. Without a star, players were paid exactly that.": "* من لاعبين وأدلة لا تتفق دائمًا، لذا قد يختلف المبلغ. من دون نجمة، حصل اللاعبون على هذا المبلغ تمامًا.",
+"Loot": "الغنيمة",
+"One": "الواحدة",
+"A bag of 99": "حقيبة بها 99",
+"The best buyer pays these amounts: Tyrone for narcotics, Yasmani for jewelry and marked bills. The others pay a part of them.": "يدفع أفضل مشترٍ هذه المبالغ: Tyrone للمخدرات، وYasmani للمجوهرات والأوراق المعلّمة. ويدفع الآخرون جزءًا منها.",
+"Buyer": "المشتري",
+"Narcotics": "المخدرات",
+"Jewelry": "المجوهرات",
+"Marked bills": "الأوراق المعلّمة",
+"Some of the loot here has no known value, so it isn’t counted.": "بعض الغنيمة هنا ليست له قيمة معروفة، لذا لا يُحتسب."
 }
