@@ -249,6 +249,49 @@ class AHelicopter(unittest.TestCase):
         self.assertEqual(words(g.apply(b, edit(wing=0x9cb0e25f, doors=0xc2b52987))[0]), (A, 0xae115261, 0x9cb0e25f, 0xc2b52987))
 
 
+class ACalledVehicle(unittest.TestCase):
+    """GitHub #969: a vehicle in a road car's spot (called with ScooterBrothers) has its own record, so its guns are
+    picked there; the rest of it stays closed."""
+
+    def setUp(self):
+        self.by = {m['name']: m['hash'] for m in g.MODELS.values()}
+
+    def called(self, name, words=(A, B), item='banshee'):
+        """A Banshee's spot whose record is another vehicle's, as an add with slotModel writes it."""
+        b = cars('comet7', name, words=words)
+        s = fl.Save(b)
+        t = bytes(s.text(g.SEC_INV))
+        old, new = (b'%d' % n for n in (g.MODELS[self.by[name]]['item'], g.MODELS[self.by[item]]['item']))
+        self.assertIn(old, t)
+        s.set_text(g.SEC_INV, t.replace(old, new))
+        return s.build()
+
+    def test_its_own_guns(self):
+        for name, pick, slot in (('buzzard', MISSILES, 'sides'), ('valkyrie', 0x42def39b, 'sides'), ('apc', cg.LAUNCHER, 'sides')):
+            b = self.called(name)
+            v = car(b, K2)
+            self.assertEqual((v['callOnly'], v['slotModel'], v['model'], v['modEdit'], v['modWhy']),
+                             (True, 'Banshee', hx(self.by[name]), False, 'layout'), name)
+            self.assertEqual((v['guns']['edit'], v['guns']['why'], v['guns']['on']), (True, None, {}), name)
+            out, log = g.apply(b, edit(K2, **{slot: pick}))
+            self.assertEqual(words(out, K2), (A, B, pick))
+            self.assertEqual((raws(out)[K1], others(out)), (raws(b)[K1], others(b)))
+            self.assertEqual((log[0]['step'], log[0]['model']), ('guns', hx(self.by[name])))
+            v = car(out, K2)
+            self.assertEqual((v['callOnly'], v['guns']['on']), (True, {slot: [hx(pick)]}))
+            self.assertEqual(g.apply(out, edit(K2, **{slot: pick})), (out, []))
+            off, _ = g.apply(out, edit(K2, **{slot: None}))
+            self.assertEqual(raws(off), raws(b))
+
+    def test_what_stays_closed(self):
+        b = self.called('buzzard')
+        for e in (edit(K2, turret=PATRIOT), {'experimental': True, 'mods': [{'key': hx(K2), 'set': {'spoiler': None}}]}):
+            with self.assertRaises(fl.FeatureError):
+                g.apply(b, e)
+        v = car(self.called('maverick'), K2)                             # a helicopter without parts of its own to pick
+        self.assertEqual((v['callOnly'], v['guns']['edit'], v['guns']['why']), (True, False, 'vehicle'))
+
+
 class TheShareCode(unittest.TestCase):
     def test_the_gun_goes_along(self):
         b = tv.car_save()
@@ -339,13 +382,14 @@ class ThePage(unittest.TestCase):
         for x in ("...(guns.length ? {guns, experimental: true} : {})", "['Guns on this car', [W_EDIT, W_GA, 'Your garages']", 'g.bulletproof = {}; g.guns = {};',
                   'el.dataset.gaGun !== undefined', "a === 'ga-guns-reset'", '(e.guns || []).map(x => [x.key', 'Guns on this car (experimental)'):
             self.assertEqual(self.js.count(x), 1, x)
+        self.assertEqual(self.js.count('gaCallGuns(car.v, '), 3)          # the three places that say a called vehicle can't be changed
         for code in ('guns_no_vehicle', 'guns_not_offered', 'guns_fixed', 'guns_one_top'):
             self.assertIn('save_%s:' % code, self.js)
 
     def test_every_language(self):
         texts = re.findall(r"'([^'\n]*)'", js_between(self.js, '  const GA_GUN_PLACES =', '  const gaGunsOk ='))
         texts += re.findall(r"air \? '([^']+)'", js_between(self.js, '  function gaGunsCtl(', '  const gaGunsDraw =')) + ['Pick None here and save again.']
-        texts = [t for t in texts if t[:1].isupper()] + ['Guns on this car', 'Condition, performance and guns']
+        texts = [t for t in texts if t[:1].isupper()] + ['Guns on this car', 'Condition, performance and guns', re.search(r"const GA_CALL_GUNS = '([^']+)'", self.js).group(1)]
         texts += re.findall(r"    save_guns_(?:no_vehicle|not_offered|fixed|one_top): '([^']+)'", self.js) + re.findall(r"\? '([^']+)'", js_between(self.js, '    const notes = air ?', '.filter(Boolean);\n'))
         self.assertGreaterEqual(len(texts), 28)
         for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json')):

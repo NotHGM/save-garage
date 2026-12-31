@@ -9785,7 +9785,8 @@
 "Makes the breasts larger, rounder and higher, from the base look ({0}) to the strongest ({1}).": "讓胸部更大、更圓、更高，從基礎外觀（{0}）到最強變化（{1}）。",
 "Sets how far apart the breasts sit, from −{0} at one end to {1} at the other.": "調節胸部之間的間距，從一端的−{0}到另一端的{1}。",
 "Changes the shape of the butt, from a light change ({0}) to the strongest ({1}).": "改變臀部的形狀，從輕微變化（{0}）到最強變化（{1}）。",
-"Sets the chest lower (−{0}) or higher ({1}) on the body.": "讓胸部在身體上更低（−{0}）或更高（{1}）。",
+"Sets the chest higher (−{0}) or lower ({1}) on the body.": "讓胸部在身體上更高（−{0}）或更低（{1}）。",
+"Only the height of the chest goes the other way: plus sets it lower.": "只有胸部高度是反過來的：正數會讓它更低。",
 "Makes the chest sag more (−{0}) or sit more lifted ({1}).": "讓胸部更下垂（−{0}）或更挺翹（{1}）。",
 "Makes the chest smaller (−{0}) or bigger ({1}).": "讓胸部更小（−{0}）或更大（{1}）。",
 "Sets the hips lower (−{0}) or higher ({1}) on the body.": "讓髖部在身體上更低（−{0}）或更高（{1}）。",
@@ -13729,5 +13730,6 @@
 "Stuck story missions takes the clothes or guns this mission sells out again, so the shop has something to sell.": "「卡住的劇情任務」會把這個任務出售的服裝或槍械重新移除，讓商店有東西可賣。",
 "Stuck at a clothes shop step that isn’t listed here, such as the one in Afternoon Delight (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "卡在這裡沒有列出的服裝店步驟上？例如 Afternoon Delight（第 {0} 章）中的步驟。Save Garage 還不知道這些商店在任務中賣哪些服裝，所以無法在這裡列出，也無法在為兩人解鎖全部服裝時略過它們。",
 "Artist wraps": "藝術家貼膜",
-"Wraps artists made for the game, such as Felipe Pantone’s on the Emerus. Each is added on the vehicle its mod shop has it for, into the first free spot. The pictures don’t show the wrap.": "藝術家為遊戲製作的貼膜，例如 Emerus 上的 Felipe Pantone 貼膜。每款都會加在遊戲改裝店提供該貼膜的載具上，並放入第一個空位。圖片不會顯示貼膜。"
+"Wraps artists made for the game, such as Felipe Pantone’s on the Emerus. Each is added on the vehicle its mod shop has it for, into the first free spot. The pictures don’t show the wrap.": "藝術家為遊戲製作的貼膜，例如 Emerus 上的 Felipe Pantone 貼膜。每款都會加在遊戲改裝店提供該貼膜的載具上，並放入第一個空位。圖片不會顯示貼膜。",
+"Only its guns can be picked: open it in the Garage with Experimental on.": "只能選擇它的武器：開啟「實驗性」後，在車庫中打開它。"
 }

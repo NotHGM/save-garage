@@ -9785,7 +9785,8 @@
 "Makes the breasts larger, rounder and higher, from the base look ({0}) to the strongest ({1}).": "Sprawia, że piersi są większe, bardziej okrągłe i wyżej osadzone, od bazowego wyglądu ({0}) do najsilniejszej ({1}).",
 "Sets how far apart the breasts sit, from −{0} at one end to {1} at the other.": "Ustawia rozstaw piersi, od −{0} na jednym końcu do {1} na drugim.",
 "Changes the shape of the butt, from a light change ({0}) to the strongest ({1}).": "Zmienia kształt pośladków, od lekkiej zmiany ({0}) do najsilniejszej ({1}).",
-"Sets the chest lower (−{0}) or higher ({1}) on the body.": "Ustawia biust niżej (−{0}) lub wyżej ({1}) na ciele.",
+"Sets the chest higher (−{0}) or lower ({1}) on the body.": "Ustawia biust wyżej (−{0}) lub niżej ({1}) na ciele.",
+"Only the height of the chest goes the other way: plus sets it lower.": "Tylko wysokość biustu działa odwrotnie: plus ustawia go niżej.",
 "Makes the chest sag more (−{0}) or sit more lifted ({1}).": "Sprawia, że biust bardziej opada (−{0}) lub jest bardziej uniesiony ({1}).",
 "Makes the chest smaller (−{0}) or bigger ({1}).": "Zmniejsza biust (−{0}) lub go powiększa ({1}).",
 "Sets the hips lower (−{0}) or higher ({1}) on the body.": "Ustawia biodra niżej (−{0}) lub wyżej ({1}) na ciele.",
@@ -13729,5 +13730,6 @@
 "Stuck story missions takes the clothes or guns this mission sells out again, so the shop has something to sell.": "Zablokowane misje fabularne wyjmuje ubrania lub broń, które ta misja sprzedaje, żeby sklep miał co sprzedać.",
 "Stuck at a clothes shop step that isn’t listed here, such as the one in Afternoon Delight (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "Utknąłeś na kroku w sklepie z ubraniami, którego tu nie ma, na przykład w misji Afternoon Delight (Rozdział {0})? Save Garage jeszcze nie wie, jakie ubrania te sklepy sprzedają w misji, więc nie może ich tu pokazać ani pominąć w Odblokuj wszystkie ubrania dla obojga.",
 "Artist wraps": "Oklejenia artystów",
-"Wraps artists made for the game, such as Felipe Pantone’s on the Emerus. Each is added on the vehicle its mod shop has it for, into the first free spot. The pictures don’t show the wrap.": "Oklejenia stworzone przez artystów dla gry, na przykład Felipe Pantone na Emerusie. Każde jest dodawane na pojeździe, dla którego ma je warsztat w grze, na pierwszym wolnym miejscu. Obrazki nie pokazują oklejenia."
+"Wraps artists made for the game, such as Felipe Pantone’s on the Emerus. Each is added on the vehicle its mod shop has it for, into the first free spot. The pictures don’t show the wrap.": "Oklejenia stworzone przez artystów dla gry, na przykład Felipe Pantone na Emerusie. Każde jest dodawane na pojeździe, dla którego ma je warsztat w grze, na pierwszym wolnym miejscu. Obrazki nie pokazują oklejenia.",
+"Only its guns can be picked: open it in the Garage with Experimental on.": "Można wybrać tylko jego broń: otwórz go w Garażu z włączoną opcją Eksperymentalne."
 }

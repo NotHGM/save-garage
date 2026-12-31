@@ -9785,7 +9785,8 @@
 "Makes the breasts larger, rounder and higher, from the base look ({0}) to the strongest ({1}).": "يجعل الثدي أكبر وأكثر استدارة وأعلى، من الشكل الأساسي ({0}) إلى الأقوى ({1}).",
 "Sets how far apart the breasts sit, from −{0} at one end to {1} at the other.": "يحدد مدى تباعد الثديين، من −{0} في أحد الطرفين إلى {1} في الطرف الآخر.",
 "Changes the shape of the butt, from a light change ({0}) to the strongest ({1}).": "يغيّر شكل المؤخرة، من تغيير خفيف ({0}) إلى الأقوى ({1}).",
-"Sets the chest lower (−{0}) or higher ({1}) on the body.": "يجعل الصدر أخفض (−{0}) أو أعلى ({1}) على الجسم.",
+"Sets the chest higher (−{0}) or lower ({1}) on the body.": "يجعل الصدر أعلى (−{0}) أو أخفض ({1}) على الجسم.",
+"Only the height of the chest goes the other way: plus sets it lower.": "ارتفاع الصدر وحده يعمل بالعكس: الموجب يجعله أخفض.",
 "Makes the chest sag more (−{0}) or sit more lifted ({1}).": "يجعل الصدر أكثر ترهلًا (−{0}) أو أكثر ارتفاعًا ({1}).",
 "Makes the chest smaller (−{0}) or bigger ({1}).": "يجعل الصدر أصغر (−{0}) أو أكبر ({1}).",
 "Sets the hips lower (−{0}) or higher ({1}) on the body.": "يجعل الوركين أخفض (−{0}) أو أعلى ({1}) على الجسم.",
@@ -13729,5 +13730,6 @@
 "Stuck story missions takes the clothes or guns this mission sells out again, so the shop has something to sell.": "تزيل مهام القصة العالقة الملابس أو الأسلحة التي تبيعها هذه المهمة من جديد، حتى يكون لدى المتجر ما يبيعه.",
 "Stuck at a clothes shop step that isn’t listed here, such as the one in Afternoon Delight (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "عالق في خطوة متجر ملابس غير مدرجة هنا، مثل الخطوة في Afternoon Delight (الفصل {0})؟ لا يعرف Save Garage بعد أي ملابس تبيعها تلك المتاجر للمهمة، لذلك لا يمكنه إدراجها أو استبعادها من فتح كل الملابس للاثنين.",
 "Artist wraps": "تغليفات الفنانين",
-"Wraps artists made for the game, such as Felipe Pantone’s on the Emerus. Each is added on the vehicle its mod shop has it for, into the first free spot. The pictures don’t show the wrap.": "تغليفات صنعها فنانون للعبة، مثل تغليف Felipe Pantone على Emerus. يُضاف كل منها على المركبة التي يوفره لها متجر التعديل في اللعبة، في أول مكان شاغر. الصور لا تُظهر التغليف."
+"Wraps artists made for the game, such as Felipe Pantone’s on the Emerus. Each is added on the vehicle its mod shop has it for, into the first free spot. The pictures don’t show the wrap.": "تغليفات صنعها فنانون للعبة، مثل تغليف Felipe Pantone على Emerus. يُضاف كل منها على المركبة التي يوفره لها متجر التعديل في اللعبة، في أول مكان شاغر. الصور لا تُظهر التغليف.",
+"Only its guns can be picked: open it in the Garage with Experimental on.": "يمكن اختيار أسلحتها فقط: افتحها في المرآب مع تشغيل الخيارات التجريبية."
 }

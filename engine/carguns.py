@@ -33,6 +33,8 @@ The game's configurations only have a few of the mixes, and one with less is wha
                with a door gun (configuration 1) are more than a gun, so they stay as they are.
 PANELS shoot nothing. They are here because the Valkyrie's door guns come with open sides or sliding doors in the game's
 part groups, never with the closed ones; the page keeps those two apart.
+A VEHICLE CALLED WITH SCOOTERBROTHERS (a road car's item, its own record; Davo1996, #969) has the same lists as one under
+its own item: the guns are words of the record (garage.py _called_state).
 WHO CAN'T: other aircraft and boats (ScooterBrothers doesn't deliver an aircraft with a part of another vehicle), trains
 and trailers.
 

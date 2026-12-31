@@ -9785,7 +9785,8 @@
 "Makes the breasts larger, rounder and higher, from the base look ({0}) to the strongest ({1}).": "胸を大きく、丸く、高くし、ベースの状態（{0}）から最も強い変化（{1}）まで変えます。",
 "Sets how far apart the breasts sit, from −{0} at one end to {1} at the other.": "胸同士の間隔を、一端の−{0}から他端の{1}まで調整します。",
 "Changes the shape of the butt, from a light change ({0}) to the strongest ({1}).": "お尻の形を、軽い変化（{0}）から最も強い変化（{1}）まで変えます。",
-"Sets the chest lower (−{0}) or higher ({1}) on the body.": "胸の位置を低く（−{0}）または高く（{1}）します。",
+"Sets the chest higher (−{0}) or lower ({1}) on the body.": "胸の位置を高く（−{0}）または低く（{1}）します。",
+"Only the height of the chest goes the other way: plus sets it lower.": "胸の高さだけは逆で、プラスにすると低くなります。",
 "Makes the chest sag more (−{0}) or sit more lifted ({1}).": "胸をより下がった形（−{0}）またはより持ち上がった形（{1}）にします。",
 "Makes the chest smaller (−{0}) or bigger ({1}).": "胸を小さく（−{0}）または大きく（{1}）します。",
 "Sets the hips lower (−{0}) or higher ({1}) on the body.": "腰の位置を低く（−{0}）または高く（{1}）します。",
@@ -13729,5 +13730,6 @@
 "Stuck story missions takes the clothes or guns this mission sells out again, so the shop has something to sell.": "「進まないストーリーミッション」が、このミッションで売られる服や銃を取り除き、店が売れるようにします。",
 "Stuck at a clothes shop step that isn’t listed here, such as the one in Afternoon Delight (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "ここに載っていない服屋のステップで進めなくなっていますか？たとえば Afternoon Delight（チャプター{0}）のステップです。Save Garage はそれらの店がミッションで売る服をまだ把握していないため、ここに載せることも、二人の服をすべてアンロックから外すこともできません。",
 "Artist wraps": "アーティストのラッピング",
-"Wraps artists made for the game, such as Felipe Pantone’s on the Emerus. Each is added on the vehicle its mod shop has it for, into the first free spot. The pictures don’t show the wrap.": "アーティストがゲームのために制作したラッピングです（EmerusのFelipe Pantoneなど）。それぞれ、ゲームの改造ショップで用意されている車両に付けて、最初の空きスペースに追加します。画像にラッピングは表示されません。"
+"Wraps artists made for the game, such as Felipe Pantone’s on the Emerus. Each is added on the vehicle its mod shop has it for, into the first free spot. The pictures don’t show the wrap.": "アーティストがゲームのために制作したラッピングです（EmerusのFelipe Pantoneなど）。それぞれ、ゲームの改造ショップで用意されている車両に付けて、最初の空きスペースに追加します。画像にラッピングは表示されません。",
+"Only its guns can be picked: open it in the Garage with Experimental on.": "選べるのは搭載武器だけです。「実験的」をオンにして、ガレージで開いてください。"
 }

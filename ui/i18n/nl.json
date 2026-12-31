@@ -9785,7 +9785,8 @@
 "Makes the breasts larger, rounder and higher, from the base look ({0}) to the strongest ({1}).": "Maakt de borsten groter, ronder en hoger, van de basislook ({0}) tot de sterkste ({1}).",
 "Sets how far apart the breasts sit, from −{0} at one end to {1} at the other.": "Stelt in hoe ver de borsten uit elkaar zitten, van −{0} aan het ene uiteinde tot {1} aan het andere.",
 "Changes the shape of the butt, from a light change ({0}) to the strongest ({1}).": "Verandert de vorm van de billen, van een lichte verandering ({0}) tot de sterkste ({1}).",
-"Sets the chest lower (−{0}) or higher ({1}) on the body.": "Zet de borst lager (−{0}) of hoger ({1}) op het lichaam.",
+"Sets the chest higher (−{0}) or lower ({1}) on the body.": "Zet de borst hoger (−{0}) of lager ({1}) op het lichaam.",
+"Only the height of the chest goes the other way: plus sets it lower.": "Alleen de hoogte van de borst werkt andersom: plus zet die lager.",
 "Makes the chest sag more (−{0}) or sit more lifted ({1}).": "Laat de borst meer hangen (−{0}) of meer opgetild zitten ({1}).",
 "Makes the chest smaller (−{0}) or bigger ({1}).": "Maakt de borst kleiner (−{0}) of groter ({1}).",
 "Sets the hips lower (−{0}) or higher ({1}) on the body.": "Zet de heupen lager (−{0}) of hoger ({1}) op het lichaam.",
@@ -13729,5 +13730,6 @@
 "Stuck story missions takes the clothes or guns this mission sells out again, so the shop has something to sell.": "Vastgelopen verhaalmissies haalt de kleding of wapens die deze missie verkoopt weer weg, zodat de winkel iets te koop heeft.",
 "Stuck at a clothes shop step that isn’t listed here, such as the one in Afternoon Delight (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "Vast bij een stap in een kledingwinkel die hier niet staat, zoals die in Afternoon Delight (Hoofdstuk {0})? Save Garage weet nog niet welke kleding die winkels voor de missie verkopen, dus het kan ze niet tonen en niet weglaten bij Alle kleding voor beiden vrijspelen.",
 "Artist wraps": "Wraps van kunstenaars",
-"Wraps artists made for the game, such as Felipe Pantone’s on the Emerus. Each is added on the vehicle its mod shop has it for, into the first free spot. The pictures don’t show the wrap.": "Wraps die kunstenaars voor het spel hebben gemaakt, zoals die van Felipe Pantone op de Emerus. Elke wrap wordt toegevoegd op het voertuig waarvoor de garage in het spel hem heeft, op de eerste vrije plek. De plaatjes tonen de wrap niet."
+"Wraps artists made for the game, such as Felipe Pantone’s on the Emerus. Each is added on the vehicle its mod shop has it for, into the first free spot. The pictures don’t show the wrap.": "Wraps die kunstenaars voor het spel hebben gemaakt, zoals die van Felipe Pantone op de Emerus. Elke wrap wordt toegevoegd op het voertuig waarvoor de garage in het spel hem heeft, op de eerste vrije plek. De plaatjes tonen de wrap niet.",
+"Only its guns can be picked: open it in the Garage with Experimental on.": "Alleen de wapens ervan kun je kiezen: open het in de Garage met Experimenteel aan."
 }

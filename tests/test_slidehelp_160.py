@@ -32,6 +32,7 @@ _spec.loader.exec_module(AUDIT)
 CONTROL = 'A body control the game doesn’t name; try small steps and check in game.'
 SCALE = ('0 leaves that part as the body already is; minus makes it smaller, thinner or lower, plus bigger, fuller or higher; '
          'Muscle goes from 0 to 1.0.')
+CHEST = 'Only the height of the chest goes the other way: plus sets it lower.'
 EXTREME = ('Extreme values look extreme in the game, and clothes stretch with the body. To go back, take the sliders out '
            'of the save or put the own look back.')
 UNNAMED = re.compile(r'^Other: control [0-9a-f]{8}$')
@@ -93,6 +94,10 @@ class Table(unittest.TestCase):
         self.assertIn('higher', SCALE)
         for name in ('Chest: height', 'Hip: height', 'Chest: lift'):
             self.assertIn(name, HELP)
+        # 1.71.0 (kj_7): in the game's own poses plus sets the chest lower, but lifts the hips and the breasts
+        self.assertIn('higher (−1.0) or lower (+1.0)', HELP['Chest: height'])
+        self.assertIn('lower (−1.0) or higher (+1.0)', HELP['Hip: height'])
+        self.assertIn("const CL_SL_CHEST = '%s';" % CHEST, APP)
 
 
 PAGE_JS = r"""
@@ -158,7 +163,7 @@ class Card(unittest.TestCase):
 
     def test_scale_line_and_the_extreme_note(self):
         h = self.h
-        self.assertIn('<p class="note cl-sl-scale">%s</p><div class="cl-sl-list">' % self.esc(SCALE), h)
+        self.assertIn('<p class="note cl-sl-scale">%s %s</p><div class="cl-sl-list">' % (self.esc(SCALE), CHEST), h)
         self.assertLess(h.index('cl-sl-scale'), h.index('class="cl-sl-list"'))
         self.assertIn(self.esc(EXTREME), h)
         self.assertNotIn('cl-sl-scale', self.closed)                          # sliders not shown: no list, no line

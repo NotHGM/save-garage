@@ -9805,7 +9805,8 @@
 "A shared car has a mod row of another model, so it wasn’t added.": "Xe dùng chung có hàng mod của mẫu khác nên không thêm vào.",
 "Some players see scars and smudged make-up on her": "Một số người chơi nhìn thấy vết sẹo và lớp trang điểm bị nhòe trên người cô ấy",
 "Changes the shape of the butt, from a light change ({0}) to the strongest ({1}).": "Thay đổi hình dạng của mông, từ thay đổi nhẹ ({0}) đến mạnh nhất ({1}).",
-"Sets the chest lower (−{0}) or higher ({1}) on the body.": "Đặt ngực thấp hơn (−{0}) hoặc cao hơn ({1}) trên cơ thể.",
+"Sets the chest higher (−{0}) or lower ({1}) on the body.": "Đặt ngực cao hơn (−{0}) hoặc thấp hơn ({1}) trên cơ thể.",
+"Only the height of the chest goes the other way: plus sets it lower.": "Chỉ có chiều cao của ngực là ngược lại: dấu cộng đặt ngực thấp hơn.",
 "Makes the chest sag more (−{0}) or sit more lifted ({1}).": "Làm cho ngực chảy xệ nhiều hơn (−{0}) hoặc ngồi nâng lên nhiều hơn ({1}).",
 "Makes the chest smaller (−{0}) or bigger ({1}).": "Làm cho rương nhỏ hơn (−{0}) hoặc lớn hơn ({1}).",
 "Sets the hips lower (−{0}) or higher ({1}) on the body.": "Đặt hông thấp hơn (−{0}) hoặc cao hơn ({1}) trên cơ thể.",
@@ -13729,5 +13730,6 @@
 "Stuck story missions takes the clothes or guns this mission sells out again, so the shop has something to sell.": "Nhiệm vụ câu chuyện bị mắc kẹt lấy quần áo hoặc súng mà nhiệm vụ này bán ra lại, để cửa hàng có thứ để bán.",
 "Stuck at a clothes shop step that isn’t listed here, such as the one in Afternoon Delight (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "Bạn bị kẹt ở bước cửa hàng quần áo không được liệt kê ở đây, chẳng hạn như bước trong Afternoon Delight (Chương {0})? Save Garage vẫn chưa biết những cửa hàng đó bán quần áo nào cho nhiệm vụ nên không thể liệt kê chúng hoặc loại chúng ra khỏi Mở khóa tất cả quần áo cho cả hai.",
 "Artist wraps": "Decal bọc của nghệ sĩ",
-"Wraps artists made for the game, such as Felipe Pantone’s on the Emerus. Each is added on the vehicle its mod shop has it for, into the first free spot. The pictures don’t show the wrap.": "Các decal bọc do nghệ sĩ làm cho game, như của Felipe Pantone trên chiếc Emerus. Mỗi decal được thêm trên mẫu xe mà tiệm độ trong game có bán, vào chỗ trống đầu tiên. Hình ảnh không hiện decal."
+"Wraps artists made for the game, such as Felipe Pantone’s on the Emerus. Each is added on the vehicle its mod shop has it for, into the first free spot. The pictures don’t show the wrap.": "Các decal bọc do nghệ sĩ làm cho game, như của Felipe Pantone trên chiếc Emerus. Mỗi decal được thêm trên mẫu xe mà tiệm độ trong game có bán, vào chỗ trống đầu tiên. Hình ảnh không hiện decal.",
+"Only its guns can be picked: open it in the Garage with Experimental on.": "Chỉ có thể chọn súng của nó: hãy mở nó trong Gara khi đã bật Thử nghiệm."
 }

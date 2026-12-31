@@ -13039,7 +13039,7 @@
     'Breasts: plastic': 'Makes the breasts larger, rounder and higher, from the base look (0) to the strongest (1.0).',
     'Breasts: spacing': 'Sets how far apart the breasts sit, from −1.0 at one end to +1.0 at the other.',
     'Butt: shape': 'Changes the shape of the butt, from a light change (0.1) to the strongest (1.0).',
-    'Chest: height': 'Sets the chest lower (−1.0) or higher (+1.0) on the body.',
+    'Chest: height': 'Sets the chest higher (−1.0) or lower (+1.0) on the body.',
     'Chest: lift': 'Makes the chest sag more (−1.0) or sit more lifted (+1.0).',
     'Chest: volume': 'Makes the chest smaller (−1.0) or bigger (+1.0).',
     'Hip: height': 'Sets the hips lower (−1.0) or higher (+1.0) on the body.',
@@ -13073,6 +13073,8 @@
   };
   const CL_SL_CONTROL = 'A body control the game doesn’t name; try small steps and check in game.';
   const CL_SL_SCALE = '0 leaves that part as the body already is; minus makes it smaller, thinner or lower, plus bigger, fuller or higher; Muscle goes from 0 to 1.0.';
+  // 1.71.0 (kj_7): the game's own +1 pose of this control sets the chest about 4 cm lower on Jason, as the 3D body shows
+  const CL_SL_CHEST = 'Only the height of the chest goes the other way: plus sets it lower.';
   const clSlHelp = x => Object.hasOwn(CL_SL_HELP, x.name) ? CL_SL_HELP[x.name] : /: control [0-9a-f]{8}$/.test(x.name) ? CL_SL_CONTROL : '';
   const CL_SL_STATUS = 'Experimental, tested on PS5 and Xbox by players';
   const CL_SL_TESTED = 'Tested on a PS5 and an Xbox by players: the body changed in the game. It doesn’t show on every save. Keep a backup of your save.';
@@ -13211,7 +13213,7 @@
       ${open && !full ? `<div class="row cl-sl-share"><label for="cl-sl-code-${who}">${esc('Body code')}</label><input type="text" class="cl-sl-code" id="cl-sl-code-${who}" data-no-i18n spellcheck="false" autocomplete="off" placeholder="SGBODY1-…" maxlength="${CL_CODE_TYPED}" ${on ? '' : 'disabled'}>
         <button type="button" class="btn small" data-act="cl-sl-paste" data-who="${who}" ${on ? '' : 'disabled'}>${esc('Use this code')}</button><button type="button" class="btn small quiet" data-act="cl-sl-copy" data-who="${who}">${ic('copy')}<span>${esc('Copy my body code')}</span></button></div>` : ''}
       ${open ? clQuickHtml(R, who, on) : ''}
-      ${open ? `<p class="note cl-sl-scale">${esc(CL_SL_SCALE)}</p>${full && S.wd.body3d ? `<div class="b3d-filters">${B3_REGIONS.map(r => `<button type="button" class="btn small quiet" data-act="bs-region" data-b3d-region="${r}">${esc(T(r))}</button>`).join('')}</div>` : ''}${clVolumeNote(s, on)}<div class="cl-sl-list">${rows}</div><p class="note cl-sl-str">${esc('Still too muscular with the muscle sliders at 0? The Strength level adds muscle too. Pick a lower one in Lucia and Jason.')}</p><p class="note">${esc('Extreme values look extreme in the game, and clothes stretch with the body. To go back, take the sliders out of the save or put the own look back.')}</p>` : ''}</section>`;
+      ${open ? `<p class="note cl-sl-scale">${esc(T(CL_SL_SCALE))} ${esc(T(CL_SL_CHEST))}</p>${full && S.wd.body3d ? `<div class="b3d-filters">${B3_REGIONS.map(r => `<button type="button" class="btn small quiet" data-act="bs-region" data-b3d-region="${r}">${esc(T(r))}</button>`).join('')}</div>` : ''}${clVolumeNote(s, on)}<div class="cl-sl-list">${rows}</div><p class="note cl-sl-str">${esc('Still too muscular with the muscle sliders at 0? The Strength level adds muscle too. Pick a lower one in Lucia and Jason.')}</p><p class="note">${esc('Extreme values look extreme in the game, and clothes stretch with the body. To go back, take the sliders out of the save or put the own look back.')}</p>` : ''}</section>`;
   }
   function onCharLooksSlider(el, done) {
     const s = slotOf(S.slot), who = el.dataset.who, R = s && S.items[s.file]?.charLooks, x = (R?.sliders || []).find(y => y.id === el.dataset.clSlider), o = x?.opts[+el.value];
@@ -22698,7 +22700,7 @@
       no_record: 'This car has no record yet, so there is nothing to write its mods into. Call it once in the game and park it in a garage.',
       shared: 'Another car shares this car’s record, so its mods are left alone.', street_record: 'The game holds this car’s record in its street form, so its mods are left alone. Park it in a garage in the game and save.',
       layout: 'This car’s record doesn’t look the way Save Garage expects, so its mods are left alone.', no_slots: 'The game has no mod slots for this model.',
-      called: 'This vehicle is parked as a ScooterBrothers call: its garage spot holds the road car it is called as, and only its record is this vehicle’s. Save Garage can’t change the parts of a called vehicle yet, so its mods are left alone. Adding it without the call doesn’t help: players report the game then removes it when the save loads.'}[(car.v?.callOnly && car.v.modWhy === 'layout' ? 'called' : car.v.modWhy)] || 'This car’s mods can’t be changed.')
+      called: gaCallGuns(car.v, 'This vehicle is parked as a ScooterBrothers call: its garage spot holds the road car it is called as, and only its record is this vehicle’s. Save Garage can’t change the parts of a called vehicle yet, so its mods are left alone. Adding it without the call doesn’t help: players report the game then removes it when the save loads.')}[(car.v?.callOnly && car.v.modWhy === 'layout' ? 'called' : car.v.modWhy)] || 'This car’s mods can’t be changed.')
       : car.kind === 'add' && !canWrite ? 'A car added without a record has no parts to change. Pick the car record for it under Add a car.' : '';
     // 1.53.0: how to fix it, where the reason above doesn't say
     const tryOn = 'You can still try parts on it in 3D here, but they won’t be written.';
@@ -23142,7 +23144,7 @@
     if (car.v.modEdit) return ['', ''];
     const tryOn = 'You can still try parts on it in 3D here, but they won’t be written.';
     const why = (car.v?.callOnly && car.v.modWhy === 'layout' ? 'called' : car.v.modWhy);
-    return [ST_MOD_WHY[why] || 'This car’s mods can’t be changed.', {not_parked: 'Park it in a garage spot in the game, save, then open the save here again.', shared: tryOn, layout: tryOn, called: tryOn}[why] || ''];
+    return [(why === 'called' ? gaCallGuns(car.v, ST_MOD_WHY.called) : ST_MOD_WHY[why]) || 'This car’s mods can’t be changed.', {not_parked: 'Park it in a garage spot in the game, save, then open the save here again.', shared: tryOn, layout: tryOn, called: tryOn}[why] || ''];
   }
   // the plate: the Garage's own plate editor (gaPlateCtl, the one Customize under Your garages shows), so a plate changed
   // here or there is the same edit; read-only with the reason where the save can't take one (the Mod shop's, 1.53.0)
@@ -23440,6 +23442,9 @@
     if (sl === 'panels' && shut(w) && now.doors) set.doors = null;
     gaGunsTidy(file, g, k, v);
   }
+  // a called vehicle: nothing of it can be changed but its guns (garage.py _called_state; #969)
+  const GA_CALL_GUNS = 'Only its guns can be picked: open it in the Garage with Experimental on.';
+  const gaCallGuns = (v, t) => v?.callOnly && v.guns?.edit ? `${t} ${GA_CALL_GUNS}` : t;
   function gaGunsCtl(file, v) {
     const G = S.garage[file], x = v?.guns, air = GA_GUN_AIR[v?.model], head = x2 => `<div class="ga-mod-sec-head"><span class="ga-mod-sec-title">${esc(T(air ? 'Guns on this helicopter' : 'Guns on this car'))} ${riskTag('experimental')}</span>${x2}</div>`;
     if (!G?.carGuns || !x || !v.key) return '';
@@ -28804,7 +28809,7 @@
       : ({not_parked: 'This car can’t be changed because it isn’t parked in one of your garages. The part you picked is fine. Park the car in a garage in the game, save there, and open that save here. Until then your picks only show in 3D.',
           no_record: 'This car can’t be changed because the save has no parts list for it. The part you picked is fine: pick a car that is parked in one of your garages. Here your picks only show in 3D.',
           shared: 'This car can’t be changed because another car uses the same parts list. The part you picked is fine: try it on another car. Here your picks only show in 3D.',
-          called: 'This vehicle can’t be changed yet because it is parked for a ScooterBrothers call. The part you picked is fine: try it on a normal car in one of your garages. Here your picks only show in 3D.'}[(car.v?.callOnly && car.v.modWhy === 'layout' ? 'called' : car.v.modWhy)]
+          called: gaCallGuns(car.v, 'This vehicle can’t be changed yet because it is parked for a ScooterBrothers call. The part you picked is fine: try it on a normal car in one of your garages. Here your picks only show in 3D.')}[(car.v?.callOnly && car.v.modWhy === 'layout' ? 'called' : car.v.modWhy)]
         || 'Save Garage can’t read this car’s parts, so it leaves them alone. The part you picked is fine: try it on another car. Here your picks only show in 3D.');
     return `<p class="pm-warn mm-warn">${esc(T(note))}</p>`;
   }

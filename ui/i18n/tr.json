@@ -9785,7 +9785,8 @@
 "Makes the breasts larger, rounder and higher, from the base look ({0}) to the strongest ({1}).": "Göğsü, temel görünümden ({0}) en güçlüsüne ({1}) kadar daha büyük, daha yuvarlak ve daha yüksek yapar.",
 "Sets how far apart the breasts sit, from −{0} at one end to {1} at the other.": "Göğüslerin birbirinden ne kadar ayrı duracağını ayarlar, bir uçta −{0} ile diğer uçta {1} arasında.",
 "Changes the shape of the butt, from a light change ({0}) to the strongest ({1}).": "Kalçanın şeklini hafif bir değişiklikten ({0}) en güçlüsüne ({1}) kadar değiştirir.",
-"Sets the chest lower (−{0}) or higher ({1}) on the body.": "Göğsü vücutta daha aşağıya (−{0}) veya daha yukarıya ({1}) koyar.",
+"Sets the chest higher (−{0}) or lower ({1}) on the body.": "Göğsü vücutta daha yukarıya (−{0}) veya daha aşağıya ({1}) koyar.",
+"Only the height of the chest goes the other way: plus sets it lower.": "Yalnızca göğüs yüksekliği ters çalışır: artı onu aşağıya koyar.",
 "Makes the chest sag more (−{0}) or sit more lifted ({1}).": "Göğsü daha sarkık (−{0}) veya daha kalkık ({1}) yapar.",
 "Makes the chest smaller (−{0}) or bigger ({1}).": "Göğsü küçültür (−{0}) veya büyütür ({1}).",
 "Sets the hips lower (−{0}) or higher ({1}) on the body.": "Baseni vücutta daha aşağıya (−{0}) veya daha yukarıya ({1}) koyar.",
@@ -13729,5 +13730,6 @@
 "Stuck story missions takes the clothes or guns this mission sells out again, so the shop has something to sell.": "Takılan hikâye görevleri, bu görevin sattığı giysileri veya silahları yeniden çıkarır; böylece mağazanın satacak bir şeyi olur.",
 "Stuck at a clothes shop step that isn’t listed here, such as the one in Afternoon Delight (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "Burada listelenmeyen bir giyim mağazası adımında mı takıldınız, örneğin Afternoon Delight’taki (Bölüm {0}) gibi? Save Garage bu mağazaların görev için hangi giysileri sattığını henüz bilmiyor, bu yüzden onları listeleyemez ve Her iki karakter için tüm giysilerin kilidini aç dışında bırakamaz.",
 "Artist wraps": "Sanatçı kaplamaları",
-"Wraps artists made for the game, such as Felipe Pantone’s on the Emerus. Each is added on the vehicle its mod shop has it for, into the first free spot. The pictures don’t show the wrap.": "Sanatçıların oyun için yaptığı kaplamalar, örneğin Emerus’taki Felipe Pantone kaplaması. Her biri, oyundaki modifiye dükkânının onu sunduğu araçta, ilk boş yere eklenir. Resimler kaplamayı göstermez."
+"Wraps artists made for the game, such as Felipe Pantone’s on the Emerus. Each is added on the vehicle its mod shop has it for, into the first free spot. The pictures don’t show the wrap.": "Sanatçıların oyun için yaptığı kaplamalar, örneğin Emerus’taki Felipe Pantone kaplaması. Her biri, oyundaki modifiye dükkânının onu sunduğu araçta, ilk boş yere eklenir. Resimler kaplamayı göstermez.",
+"Only its guns can be picked: open it in the Garage with Experimental on.": "Yalnızca silahları seçilebilir: Deneysel açıkken Garaj’da açın."
 }

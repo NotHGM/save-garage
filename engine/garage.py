@@ -2715,6 +2715,8 @@ def _car_mods(v, recs, cars=None):
               'slots': {}}
         out[r['guid']] = st
         if why is not None:
+            if why == 'layout' and idx is not None:
+                st['called'] = _called_state(st, _record_raw(recs[idx]), m)
             continue
         raw = _record_raw(recs[idx])
         words = record_words(raw) if raw is not None else None
@@ -2733,6 +2735,26 @@ def _car_mods(v, recs, cars=None):
             st['slots'][slot] = {'word': ws[0] if len(ws) == 1 else None, 'words': ws, 'rows': rows, 'slot': sh,
                                  'locked': locked}
     return out
+
+
+def _called_state(st, raw, m):
+    """GUNS ON A CALLED VEHICLE (1.71.0; Davo1996, GitHub #969): the state the "guns" edit works on when the spot holds a
+    road car's item and the record is another vehicle's own (AIRCRAFT CALLED WITH SCOOTERBROTHERS), else None. The gun
+    is a word of the record, and the record is the called vehicle's, so its guns are picked as on a parked one.
+    AlaskanGrizzz (#952) flew a Valkyrie changed that way on a PS5. Its other mods stay closed (why 'layout'): their
+    rows are named after the item's model."""
+    words = record_words(raw) if raw is not None else None
+    mh = _record_model(raw) if words is not None else None
+    rm = MODELS.get(mh)
+    if m is None or rm is None or not rm['name'] or mh == m['hash'] or mh not in CALL_ANY or \
+            struct.unpack_from('<I', raw, 16)[0] not in (J(rm['name'] + '_base_spec'), POLICE_SPEC.get(mh)):
+        return None
+    return dict(st, model=mh, why=None, words=list(words))
+
+
+def _gun_state(st):
+    """The state (_car_mods) the guns of a vehicle are read from and written to: a called vehicle's own, or st."""
+    return (st or {}).get('called') or st
 
 
 def _mod_changes(st, want):
@@ -2998,6 +3020,7 @@ def _plan_mods(req, v, state):
                              'changes': [], 'want': {}, 'swap': set(), 'bulletproof': e['bulletproof']})
             continue
         if 'guns' in e:                                 # GUNS ON A CAR (carguns.py, 1.71.0)
+            st = _gun_state(st)
             if st['why'] not in (None, 'no_slots') or st['model'] in HELD_BACK:
                 raise fl.FeatureError('read_only')
             if not cg.takes(MODELS.get(st['model'])) and any(e['guns'].values()):
@@ -3237,6 +3260,8 @@ def _apply_mods(b, req):
         r, st = p['row'], p['state']
         force = p.get('force')
         r2, st2 = v2['by_guid'].get(r['guid']), after.get(r['guid'])
+        if 'guns' in p:
+            st2 = _gun_state(st2)
         gone = {k['guid'] for k in p['remove']}
         changed_slots = {x[0] for x in p['changes']}
         allowed = (None, 'no_slots') if 'bulletproof' in p or 'guns' in p else (None,)
@@ -3332,6 +3357,7 @@ def _guns_label(words):
 def _guns_view(st):
     """read()'s view of a car's guns (carguns.py; a _car_mods state): edit, why (the MODS why, or 'vehicle': an aircraft or
     a boat), on: {slot: [gun word]}, offer: {slot: [gun words]} and fixed: the slots whose gun can't go."""
+    st = _gun_state(st)
     if not st or st['words'] is None:
         return {'edit': False, 'why': st['why'] if st else 'layout', 'on': {}, 'offer': {}, 'fixed': []}
     on = {s: [fl.hexid(w) for w in ws] for s, ws in cg.held(st['words']).items()}
