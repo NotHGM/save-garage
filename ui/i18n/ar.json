@@ -14450,5 +14450,20 @@
 "Violent": "Violent",
 "Psycho": "Psycho",
 "Irredeemable": "Irredeemable",
-"Psycho, breaking point": "Psycho، نقطة الانهيار"
+"Psycho, breaking point": "Psycho، نقطة الانهيار",
+"Before dawn": "قبل الفجر",
+"Morning": "الصباح",
+"Late morning": "أواخر الصباح",
+"Midday": "الظهر",
+"Afternoon": "بعد الظهر",
+"Late afternoon": "أواخر بعد الظهر",
+"Evening": "المساء",
+"Same day": "اليوم نفسه",
+"Next day": "اليوم التالي",
+"Now it is day {0} of your game, {1}:{2}.": "الآن اليوم {0} من لعبتك، {1}:{2}.",
+"Will be day {0}, {1}:{2}.": "سيكون اليوم {0}، {1}:{2}.",
+"The game counts its time from the start of the story, so Save Garage shows the day of your game, not a date.": "تحسب اللعبة وقتها منذ بداية القصة، لذلك يعرض Save Garage يوم لعبتك وليس تاريخًا.",
+"The date shown before, in 1970, was only how computers count time: the game itself shows no year.": "التاريخ الذي كان يظهر سابقًا في عام 1970 هو فقط طريقة الحواسيب في حساب الوقت: اللعبة نفسها لا تعرض أي سنة.",
+"With 0 days the day stays the same.": "مع 0 أيام يبقى اليوم كما هو.",
+"Days later moves the game’s clock forward, as sleeping does: cooldowns and restocks run out, and fitness, food and energy can drop too.": "الأيام اللاحقة تقدّم ساعة اللعبة كما يفعل النوم: تنتهي فترات الانتظار وإعادة التعبئة، وقد تنخفض اللياقة والطعام والطاقة أيضًا."
 }

@@ -14450,5 +14450,20 @@
 "Violent": "暴力型",
 "Psycho": "瘋狂型",
 "Irredeemable": "不可救藥",
-"Psycho, breaking point": "瘋狂型，崩潰點"
+"Psycho, breaking point": "瘋狂型，崩潰點",
+"Before dawn": "黎明前",
+"Morning": "早晨",
+"Late morning": "上午",
+"Midday": "正午",
+"Afternoon": "下午",
+"Late afternoon": "傍晚前",
+"Evening": "晚上",
+"Same day": "當天",
+"Next day": "隔天",
+"Now it is day {0} of your game, {1}:{2}.": "現在是你遊戲的第 {0} 天，{1}:{2}。",
+"Will be day {0}, {1}:{2}.": "將變為第 {0} 天，{1}:{2}。",
+"The game counts its time from the start of the story, so Save Garage shows the day of your game, not a date.": "遊戲從劇情開始時計時，所以 Save Garage 顯示的是你遊戲的天數，而不是日期。",
+"The date shown before, in 1970, was only how computers count time: the game itself shows no year.": "以前顯示的 1970 年日期只是電腦計時的方式：遊戲本身不顯示年份。",
+"With 0 days the day stays the same.": "選 0 天則天數不變。",
+"Days later moves the game’s clock forward, as sleeping does: cooldowns and restocks run out, and fitness, food and energy can drop too.": "「幾天後」會像睡覺一樣把遊戲時鐘往前撥：冷卻和補貨會結束，體能、食物和精力也可能下降。"
 }

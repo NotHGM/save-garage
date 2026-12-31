@@ -14450,5 +14450,20 @@
 "Violent": "Violent",
 "Psycho": "Psycho",
 "Irredeemable": "Irredeemable",
-"Psycho, breaking point": "Psycho, ponto de ruptura"
+"Psycho, breaking point": "Psycho, ponto de ruptura",
+"Before dawn": "Madrugada",
+"Morning": "Manhã",
+"Late morning": "Fim da manhã",
+"Midday": "Meio-dia",
+"Afternoon": "Tarde",
+"Late afternoon": "Fim da tarde",
+"Evening": "Noite",
+"Same day": "Mesmo dia",
+"Next day": "Dia seguinte",
+"Now it is day {0} of your game, {1}:{2}.": "Agora é o dia {0} do seu jogo, {1}:{2}.",
+"Will be day {0}, {1}:{2}.": "Será o dia {0}, {1}:{2}.",
+"The game counts its time from the start of the story, so Save Garage shows the day of your game, not a date.": "O jogo conta o tempo desde o início da história; por isso o Save Garage mostra o dia do seu jogo, e não uma data.",
+"The date shown before, in 1970, was only how computers count time: the game itself shows no year.": "A data exibida antes, em 1970, era apenas a forma como os computadores contam o tempo: o próprio jogo não mostra o ano.",
+"With 0 days the day stays the same.": "Com 0 dias, o dia continua o mesmo.",
+"Days later moves the game’s clock forward, as sleeping does: cooldowns and restocks run out, and fitness, food and energy can drop too.": "Dias depois adianta o relógio do jogo, como dormir: esperas e reposições terminam, e condicionamento, comida e energia também podem cair."
 }

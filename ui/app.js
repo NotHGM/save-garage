@@ -33299,17 +33299,27 @@
   // 1.53.0 (rd3): the World tab is "Lucia and Jason" on the Edit home, so it opens on them: two columns side by side, one
   // at a time on a phone (a Lucia or Jason switch), each field a calm card with one plain line, the control, and the
   // full text under Show details. Health, armour, the relationship, the time of day and the map follow.
+  const worldDay = c => Math.round(Date.UTC(c.year, c.month - 1, c.day) / 86400000) + 1;   // the clock's first day is 1 January 1970
+  const TIMES = [[0, 'Midnight', 'sun-moon'], [4, 'Before dawn', 'sun-moon'], [7, 'Morning', 'time'], [10, 'Late morning', 'time'], [12, 'Midday', 'time'], [15, 'Afternoon', 'time'], [17, 'Late afternoon', 'time'], [20, 'Evening', 'sun-moon']];
   const worldBack = (c, t) => !t.days && t.hour * 60 + t.minute < c.hour * 60 + c.minute;    // GitHub #522: the timers would wait longer
   function panelWorld(s) {
     const w = S.world[s.file], d = draftOf(s.file).world, c = w.clock;
     const t = d.time || {hour: c.hour, minute: c.minute};
     const hp = d.health ?? w.health;
-    const time = worldField('Time of day', 'tested', `Now ${two(c.hour)}:${two(c.minute)} on ${c.day} ${monthName(c.month)} ${c.year} in the game.`,
-      `<div class="cell narrow ${d.time ? 'changed' : ''}"><label for="w-hour">Hour</label><span class="with-unit"><input id="w-hour" type="number" min="0" max="23" step="1" value="${t.hour}" data-world="hour"></span><span class="pp3-range-note">0 to 23</span></div>
+    // LastTimeOfDay counts the seconds of game time since the game began. Read as a date it falls in 1970, which is no
+    // date of the game's (GitHub #522), and the game shows no year of its own: so the day of the game, counted from 1
+    const day0 = worldDay(c), after = d.time ? day0 + (t.days || 0) : null;
+    const chip = ([h, name, icon]) => { const on = d.time ? t.hour === h && !t.minute : false, late = worldBack(c, {hour: h, minute: 0});
+      return `<button type="button" class="tod${on ? ' is-on' : ''}" style="--sky: var(--tod-${h})" data-act="time-pick" data-hour="${h}" aria-pressed="${on}">${ic(icon)}<span class="tod-n">${name}</span><span class="tod-h" data-no-i18n>${two(h)}:00</span><span class="tod-d">${late ? 'Next day' : 'Same day'}</span></button>`; };
+    const time = worldField('Time of day', 'tested', 'The game counts its time from the start of the story, so Save Garage shows the day of your game, not a date. The date shown before, in 1970, was only how computers count time: the game itself shows no year.',
+      `<div class="tod-row" role="group" aria-label="Time of day">${TIMES.map(chip).join('')}</div>
+        ${d.time ? `<p class="tod-to"><b>${esc(`Will be day ${nf.format(after)}, ${two(t.hour)}:${two(t.minute)}.`)}</b> <span class="note">Save edits to apply it.</span> <button type="button" class="btn small quiet" data-act="time-undo">Undo</button></p>` : ''}
+        <div class="cell narrow ${d.time ? 'changed' : ''}"><label for="w-hour">Hour</label><span class="with-unit"><input id="w-hour" type="number" min="0" max="23" step="1" value="${t.hour}" data-world="hour"></span><span class="pp3-range-note">0 to 23</span></div>
         <div class="cell narrow ${d.time ? 'changed' : ''}"><label for="w-min">Minute</label><span class="with-unit"><input id="w-min" type="number" min="0" max="59" step="1" value="${two(t.minute)}" data-world="minute"></span><span class="pp3-range-note">0 to 59</span></div>
         <div class="cell narrow ${d.time?.days ? 'changed' : ''}"><label for="w-days">Days later</label><span class="with-unit"><input id="w-days" type="number" min="0" max="${w.daysMax || 0}" step="1" value="${t.days || 0}" data-world="days"></span><span class="pp3-range-note">${esc(T(`0 to ${w.daysMax || 0}`))}</span></div>
         <p class="note" id="w-back" ${worldBack(c, t) ? '' : 'hidden'}>This is earlier than now, so cooldowns and restocks in the game take longer. Choose 1 day later to go forward instead.</p>
-        <p class="help">${riskTag('experimental')} <span>With 0 days the date stays the same. Days later moves the game’s clock forward, as sleeping does: cooldowns and restocks run out, and fitness, food and energy can drop too.</span></p>`);
+        <p class="help">${riskTag('experimental')} <span>With 0 days the day stays the same. Days later moves the game’s clock forward, as sleeping does: cooldowns and restocks run out, and fitness, food and energy can drop too.</span></p>`,
+      `<b>${esc(`Now it is day ${nf.format(day0)} of your game, ${two(c.hour)}:${two(c.minute)}.`)}</b>`);
     const health = worldField('Health', 'tested', `Now ${nf2.format(w.health)}. Up to ${nf.format(w.healthMax)}; above 100 is overpowered health.`,
       `<div class="cell pp3-slide ${d.health != null ? 'changed' : ''}"><label for="w-hp">Health</label><span class="with-unit"><input id="w-hp" type="number" min="1" max="${w.healthMax}" step="any" value="${hp}" data-world="health" data-was="${esc(nf2.format(w.health))}">
           <button class="btn small" data-act="world-fill" data-what="health">Max</button></span>
@@ -40177,6 +40187,14 @@
       return;
     }
     if (a === 'prof-pick') { onProfilePick({dataset: b.dataset, value: b.dataset.key}); $(`[data-act="prof-pick"][data-who="${b.dataset.who}"][data-key="${b.dataset.key}"]`)?.focus({preventScroll: true}); return; }
+    if (a === 'time-pick') {                    // a time of day by its name, always forward: tomorrow when it is past already
+      const w = S.world[S.slot], d = draftOf(S.slot).world, c = w.clock, t = {hour: Number(b.dataset.hour), minute: 0};
+      if (worldBack(c, t) && (w.daysMax || 0) >= 1) t.days = 1;
+      if (t.hour === c.hour && t.minute === c.minute) delete d.time; else d.time = t;
+      S.mainKey = ''; renderMain(); renderPending(); renderCounts();
+      return;
+    }
+    if (a === 'time-undo') { delete draftOf(S.slot).world.time; S.mainKey = ''; renderMain(); renderPending(); renderCounts(); return; }
     if (a === 'world-fill' || a === 'world-undo') {
       const s = slotOf(S.slot), w = S.world[s.file], d = draftOf(s.file).world, what = b.dataset.what, who = b.dataset.who;
       if (what === 'everything') {                // Max both, Max Lucia, Max Jason: every pick maxPlan names, and Undo

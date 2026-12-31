@@ -14450,5 +14450,20 @@
 "Violent": "Bạo lực",
 "Psycho": "Tâm thần",
 "Irredeemable": "Không thể cứu vãn",
-"Psycho, breaking point": "Tâm thần, điểm đột phá"
+"Psycho, breaking point": "Tâm thần, điểm đột phá",
+"Before dawn": "Trước bình minh",
+"Morning": "Buổi sáng",
+"Late morning": "Cuối buổi sáng",
+"Midday": "Giữa trưa",
+"Afternoon": "Buổi chiều",
+"Late afternoon": "Cuối buổi chiều",
+"Evening": "Buổi tối",
+"Same day": "Cùng ngày",
+"Next day": "Ngày hôm sau",
+"Now it is day {0} of your game, {1}:{2}.": "Bây giờ là ngày {0} trong trò chơi của bạn, {1}:{2}.",
+"Will be day {0}, {1}:{2}.": "Sẽ là ngày {0}, {1}:{2}.",
+"The game counts its time from the start of the story, so Save Garage shows the day of your game, not a date.": "Trò chơi đếm thời gian từ đầu cốt truyện, nên Save Garage hiển thị ngày trong trò chơi của bạn chứ không phải ngày tháng.",
+"The date shown before, in 1970, was only how computers count time: the game itself shows no year.": "Ngày tháng năm 1970 hiển thị trước đây chỉ là cách máy tính đếm thời gian: bản thân trò chơi không hiển thị năm.",
+"With 0 days the day stays the same.": "Với 0 ngày, ngày vẫn giữ nguyên.",
+"Days later moves the game’s clock forward, as sleeping does: cooldowns and restocks run out, and fitness, food and energy can drop too.": "Số ngày sau đẩy đồng hồ trò chơi tới, giống như khi ngủ: thời gian chờ và bổ sung hàng kết thúc, thể lực, thức ăn và năng lượng cũng có thể giảm."
 }

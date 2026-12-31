@@ -14450,5 +14450,20 @@
 "Violent": "Violent",
 "Psycho": "Psycho",
 "Irredeemable": "Irredeemable",
-"Psycho, breaking point": "Psycho（限界点）"
+"Psycho, breaking point": "Psycho（限界点）",
+"Before dawn": "夜明け前",
+"Morning": "朝",
+"Late morning": "昼前",
+"Midday": "正午",
+"Afternoon": "午後",
+"Late afternoon": "夕方前",
+"Evening": "夜",
+"Same day": "同じ日",
+"Next day": "翌日",
+"Now it is day {0} of your game, {1}:{2}.": "現在はゲーム内の{0}日目、{1}:{2}です。",
+"Will be day {0}, {1}:{2}.": "{0}日目の{1}:{2}になります。",
+"The game counts its time from the start of the story, so Save Garage shows the day of your game, not a date.": "ゲームはストーリー開始からの時間を数えているため、Save Garageは日付ではなくゲーム内の日数を表示します。",
+"The date shown before, in 1970, was only how computers count time: the game itself shows no year.": "以前表示していた1970年の日付は、コンピューターの時間の数え方によるものです。ゲーム自体は年を表示しません。",
+"With 0 days the day stays the same.": "0日なら日は変わりません。",
+"Days later moves the game’s clock forward, as sleeping does: cooldowns and restocks run out, and fitness, food and energy can drop too.": "「何日後」は、眠ったときと同じようにゲームの時計を進めます。待ち時間や補充は終わりますが、体力づくり、食事、エネルギーも下がることがあります。"
 }
