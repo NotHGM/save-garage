@@ -11691,11 +11691,12 @@
   const BB_LINE = {lucia: {makeup: 'Make-up (Lucia)', style: 'Hairstyle (Lucia)', colour: 'Hair colour (Lucia)', brows: 'Brows (Lucia)', lashes: 'Lashes (Lucia)'},
                    jason: {style: 'Hairstyle (Jason)', colour: 'Hair colour (Jason)', beard: 'Beard (Jason)', beardColour: 'Beard colour (Jason)'}};
   const BB_PAGE = 36;
+  const BB_BODY = {none: 'No body hair', own: 'Jason’s own body hair', other: 'Body hair of another character'};   // 1.71.0: engine barber.py BODY HAIR
   // 1.58.0: {jason: {beardReset: true}} too (engine barber.py BEARD RESET: one beard kit per look, one row per facial hair slot)
   function bbEdit(x) {
     return Object.fromEntries(Object.entries(x || {}).filter(([w]) => BB_KINDS[w])
       .map(([w, v]) => [w, Object.fromEntries(Object.entries(v || {}).filter(([k, id]) => (BB_KINDS[w].includes(k) && typeof id === 'string' && /^[0-9a-f]{8}$/.test(id))
-        || (w === 'jason' && k === 'beardReset' && id === true)))])
+        || (w === 'jason' && (k === 'beardReset' && id === true || k === 'bodyHair' && Object.hasOwn(BB_BODY, id)))))])
       .filter(([, v]) => Object.keys(v).length));
   }
   function bbCount(x) { return Object.values(bbEdit(x)).reduce((a, v) => a + Object.keys(v).length, 0); }
@@ -11704,6 +11705,7 @@
     const R = S.items[file]?.barber;
     return Object.entries(bbEdit(x)).flatMap(([w, v]) => Object.entries(v).map(([k, id]) => {
       if (k === 'beardReset') return {label: 'Beard reset (Jason)', value: '', newValue: T('Yes')};
+      if (k === 'bodyHair') return {label: 'Body hair (Jason)', value: T(BB_BODY[R?.characters?.find(c => c.key === w)?.bodyHair] || ''), newValue: T(BB_BODY[id])};
       const cur = R?.characters?.find(c => c.key === w)?.current?.[k];
       return {label: BB_LINE[w][k], value: cur?.name || (cur ? '0x' + cur.id.toUpperCase() : ''), newValue: bbOffer(R, w, k, id)?.name || id};
     }));
@@ -11870,6 +11872,16 @@
     return look ? `<div class="callout warn bb-streak" role="note"><strong>${esc('The coloured streaks may not show on this hairstyle.')}</strong> <span>${esc('This hair colour was made for one character’s own hair. On other hair you may see only one colour.')}</span>
         <div class="row"><button type="button" class="btn small" data-act="nh-streak" data-who="${who}" data-id="${esc(look)}">${ic('scissors')}<span>${esc('Put the matching hair on')}</span></button></div></div>` : '';
   }
+  // 1.71.0 (bigemc30504, lawhorn, hxnterdev on Discord): the hair on Jason's chest, arms and legs, also what a look brought along
+  function bbBody(s, c, on) {
+    const now = c.bodyHair, pick = draftOf(s.file).barber?.jason?.bodyHair || '';
+    if (!now) return '';
+    const opt = (id, label, icon) => `<li><label class="bb-col${pick === id ? ' on' : ''}"><input type="radio" class="sg-radio" name="bb-jason-bodyHair" data-bb="bodyHair" data-bb-who="jason" data-bb-id="${id}" ${pick === id ? 'checked' : ''} ${on ? '' : 'disabled'}><span class="bb-sw is-keep" aria-hidden="true">${ic(icon)}</span><span class="bb-col-nm">${esc(T(label))}</span>${id && id === now ? `<span class="sub">${esc(T('Has it now'))}</span>` : ''}</label></li>`;
+    return `<section class="group bb-sec" aria-labelledby="bb-h-bodyHair"><div class="section-head"><h3 id="bb-h-bodyHair">${esc(T('Body hair'))}</h3></div>
+        <p class="bb-now"><span>${esc(T('Now:'))}</span> <b>${esc(T(BB_BODY[now]))}</b></p>
+        <ul class="bb-cols" aria-labelledby="bb-h-bodyHair">${opt('', 'Keep as it is', 'restore')}${opt('none', BB_BODY.none, 'scissors')}${opt('own', BB_BODY.own, 'user')}</ul>
+        <p class="note">${esc(T('The hair on his chest, arms and legs. A character from NPC swap can bring body hair in another colour. Not tried in the game yet.'))}</p></section>`;
+  }
   function bbSection(s, who, kind, R, c, on) {
     const W = S.wd, d = draftOf(s.file), pick = d.barber?.[who]?.[kind] || '', cur = c.current?.[kind];
     // 1.71.0: a story beard the barber sells too is one card, the barber's (engine 'same')
@@ -11936,7 +11948,7 @@
   // 1.71.0: the parts of this long page as buttons at its top (Jason's beard was eight screens down)
   const bbJump = (s, who) => {
     const nails = NL_KINDS.some(k => (S.items[s.file]?.nails?.characters?.[who]?.kinds?.[k]?.count || 0) > 0);
-    const to = [...BB_KINDS[who].map(k => [`#bb-h-${k}`, BB_HEAD[k]]), ['.wd-eyes', 'Eye colour'], ...(who === 'lucia' || nails ? [['.nl-stage', 'Nails']] : [])];
+    const to = [...BB_KINDS[who].map(k => [`#bb-h-${k}`, BB_HEAD[k]]), ...(who === 'jason' && S.items[s.file]?.barber?.characters?.find(c => c.key === who)?.bodyHair ? [['#bb-h-bodyHair', 'Body hair']] : []), ['.wd-eyes', 'Eye colour'], ...(who === 'lucia' || nails ? [['.nl-stage', 'Nails']] : [])];
     return `<div class="bb-jump" role="group" aria-label="${esc(T('Go to'))}"><span class="lbl">${esc('Go to')}</span>${to.map(([at, l]) => `<button type="button" class="btn small" data-act="bb-jump" data-at="${esc(at)}">${esc(l)}</button>`).join('')}</div>`;
   };
   function wdBarberStage(s, who) {
@@ -11975,7 +11987,7 @@
     const story = who === 'lucia' && draftOf(s.file).storyHair?.lucia?.style ? `<p class="note">${esc('A story hairstyle is picked under Tools & hair. Picking a hairstyle or hair colour here replaces that pick.')}</p>` : '';
     // 1.60.0 (piercings): more of the shop's face piercings than a player buys can come on her face with a hair change
     const pierce = who === 'lucia' ? clPierceHtml(c) : '';
-    return intro + bbJump(s, who) + how + head + beardFix + several + pierce + skipped + doubled + story + BB_KINDS[who].map(k => bbSection(s, who, k, R, c, on)).join('')
+    return intro + bbJump(s, who) + how + head + beardFix + several + pierce + skipped + doubled + story + BB_KINDS[who].map(k => bbSection(s, who, k, R, c, on)).join('') + (who === 'jason' ? bbBody(s, c, on) : '')
       + `<p class="note">${esc('After loading the save, check the hair, save in the game, load again, and visit a barber once to check it still works.')}</p>`
       + (who === 'jason' && !NL_KINDS.some(k => (S.items[s.file]?.nails?.characters?.jason?.kinds?.[k]?.count || 0) > 0) ? '' : `<div class="nl-stage">${wdNailsStage(s, who)}</div>`);
   }
@@ -12082,7 +12094,7 @@
     const s = slotOf(S.slot);
     if (!s) return;
     const d = draftOf(s.file), who = el.dataset.bbWho, kind = el.dataset.bb, id = el.dataset.bbId;
-    if (!BB_KINDS[who]?.includes(kind)) return;
+    if (!BB_KINDS[who]?.includes(kind) && !(who === 'jason' && kind === 'bodyHair')) return;
     if (id) bbSetPick(s.file, who, kind, id);
     else bbDropPick(s.file, who, kind);
     wdRender(true);
@@ -36576,6 +36588,7 @@
     ['Costume looks', [W_EDIT, W_WD, 'Saved outfits'], 'costume costumes furry fursuit mascot animal onesie bunny rabbit werewolf cat eagle reindeer merman mermaid firefighter pilot doctor maid devil demon halloween dress up', {tab: 'wardrobe', wd: 'outfits', ofv: 'ready', find: 'Costume looks'}],
     ['Tattoos', [W_EDIT, W_WD, 'Clothing & style'], 'tattoo tattoos tattoo parlour ink wreath significant other owned worn neck head face arm leg back chest hash hashes code codes', {tab: 'wardrobe', wd: 'clothing', cat: 'tattoos'}],
     ['Tools & hair', [W_EDIT, W_WD], 'tools hair salon', {tab: 'wardrobe', wd: 'tools'}],
+    ['Body hair', [W_EDIT, W_WD, 'Barber'], 'body hair chest hair arm hair leg hair armpit hairy shave remove body hair blonde body hair light brown jason', {tab: 'wardrobe', wd: 'barber', who: 'jason', find: 'Body hair'}],
     ['Barber', [W_EDIT, W_WD], 'barber hair hairstyle haircut colour color dye beard stubble goatee brows lashes wig tourist trap buzz cut mullet faux hawk eyebrows eyelashes', {tab: 'wardrobe', wd: 'barber'}],
     ['Character looks', [W_EDIT, W_WD, 'Barber & salon'], 'character look looks face head skin body npc vicki mandy replace lucia jason play as other character reskin', {tab: 'wardrobe', wd: 'barber', find: 'Character looks'}],
     // 1.61.x (qolfind-161: 13 players couldn't find the body sliders); 1.62.0 (sliders-162, Vix (The Chud)'s idea): a
@@ -36929,6 +36942,7 @@
       S.tab = go.tab;
       if (go.tab === 'world' && /^(Lucia|Jason)$/.test(go.find || '')) S.pp3Who = go.find.toLowerCase();   // a phone shows that column
       if (go.wd) S.wd.sub = go.wd;
+      if (go.who) S.wd.who = go.who;   // 1.71.0: Jason's body hair
       if (go.nh) S.wd.bbSrc = 'look';           // NPC hairstyles (1.70.0)
       if (go.cat) S.wd.cat = go.cat;            // a Clothing & style category (Tattoos)
       if (go.ofv) S.wd.ofView = go.ofv;        // Saved outfits: which list (rd3-wardrobe)
@@ -36971,7 +36985,7 @@
     const look = () => {
       let el = null;
       if (want.length) {
-        const cands = $$('h1, h2, h3, h4, summary, legend, label, .name, button, .lbl, strong', main).filter(x => x.getClientRects().length || x.closest('details:not([open])'));
+        const cands = $$('h1, h2, h3, h4, summary, legend, label, .name, button, .lbl, strong', main).filter(x => (x.getClientRects().length || x.closest('details:not([open])')) && !x.closest('.bb-jump'));   // the place itself, not the Barber's Go to button for it
         const textOf = x => fold((x.innerText || x.textContent || '').replace(/\s+/g, ' ').trim());
         el = cands.find(x => want.includes(textOf(x))) || cands.find(x => want.some(w => textOf(x).startsWith(w)));
       } else if (open) el = main.querySelector(`details[data-keep="${open}"] > summary`);

@@ -83,6 +83,12 @@ A BEARD JASON CAN'T CHANGE IN THE GAME (1.58.0, olireed on Discord, PS5, 1.57.0:
   read() names what is left of either in a save ('beardStuck': {'rows': {kind: rows}, 'looks': [records]}), and
   BEARD RESET puts it right.
 
+BODY HAIR ({'jason': {'bodyHair': 'none' | 'own'}}, with or without picks; 1.71.0, experimental, not tested in the game)
+  Jason's looks hold his body hair as two kits of their own, b2024167 (chest and arms) and c8c73da0 (legs), in the
+  three looks of BODY_HAIR_RECORDS; another character's body hair (BODY_HAIR) comes with that character's clothes, often in another colour
+  (bigemc30504, lawhorn, hxnterdev and others on Discord). 'none' takes all of them out of his looks and saved outfits,
+  'own' takes the others' out and puts his two back into those three. The chest hair a barber sells (an
+  inventory row) is left alone.
 BEARD RESET ({'jason': {'beardReset': true}}, with or without picks; experimental, not tested on a PS5)
   Each of Jason's looks that holds two or more beard kits keeps the first (the one it had before the other went in
   beside it) and the others come out, as DOUBLED takes them out; the facial hair, facial hair colour and chest hair
@@ -232,6 +238,12 @@ PLURAL = {'style': 'hairstyles', 'colour': 'hair colours', 'beard': 'beards'}
 CHEST_SLOT = 0xda736954                                         # Jason's chest hair row (no look kit, never changed here)
 RESET_SLOTS = (('beard', SLOT['beard']), ('beardColour', SLOT['beardColour']), ('chest', CHEST_SLOT))
 STORY_COLOUR = SH.STORY_COLOUR
+BODY_HAIR_SAYS = {'none': 'No body hair', 'own': 'Jason’s own body hair', 'other': 'Body hair of another character'}
+BODY_HAIR_RECORDS = frozenset((BASE_RECORD, 0x13cbed55, 0x2750d0b2))   # the looks a game-written save holds it in
+OWN_BODY_HAIR = (0xb2024167, 0xc8c73da0)                         # Jason's own: body, legs (BODY HAIR)
+BODY_HAIR = frozenset(OWN_BODY_HAIR) | frozenset(int(x, 16) for x in (
+    '1ad1d11a 22353b42 5780e79b 6edd85ef 7792205f 7e508c05 8017b3c4 9635e229 a40e9906 b1dfb4a8 c2489ef6 d2960a0a '
+    'd770593c e05124aa e5b63470 e63dc4ea').split())
 
 # A bought beard -> the kits the game wears for it, in the order it writes them (1.71.0: all 42, from the game's own list of
 # what each shop item puts on; THE BARBER'S 42 BEARDS in the docstring). Until 1.71.0 six were known, from game saves.
@@ -506,9 +518,9 @@ def _kind(who, h):
     return None
 
 
-def _records(t, who):
+def _records(t, who, saved=False):
     """[{'slot', 'at': (start, end) of IncludedKits, 'kits': [(kit, state, (start, end), digits) or None], 'by': {kind:
-    [index]}, 'odd': reason or None}] of the character's look records (saved outfits left out), in the save's order."""
+    [index]}, 'odd': reason or None}] of the character's look records (saved outfits left out, unless 'saved'), in the save's order."""
     _, recs = _entry(t, who)
     out = []
     for ra, _ in recs:
@@ -521,7 +533,7 @@ def _records(t, who):
             out.append({'slot': None, 'odd': 'record_layout', 'kits': [], 'by': {}, 'at': None})
             continue
         slot = int(key.group(1), 16)
-        if slot in OUTFIT_SLOTS:
+        if slot in OUTFIT_SLOTS and not saved:
             continue
         if K_KITS not in rm or t[rm[K_KITS][0]] != ord('['):
             out.append({'slot': slot, 'odd': 'record_layout', 'kits': [], 'by': {}, 'at': None})
@@ -683,6 +695,7 @@ def read(b):
             rows = {k: len(c['rows'].get(k) or []) for k, _ in RESET_SLOTS if len(c['rows'].get(k) or []) > 1}
             looks = [x['record'] for x in c['doubled'] if x['kind'] == 'beard']
             c['beardStuck'] = {'rows': rows, 'looks': looks} if rows or looks else None
+            c['bodyHair'] = _body_hair_now(lt)
     return out
 
 
@@ -1069,10 +1082,79 @@ def preview(b, edit):
     """What apply would change, nothing written: {who: {kind: {'from', 'to', 'row'}}}."""
     r = read(b)
     out = {}
-    for who, kind, o in _norm(_reset_of(edit)[1]):
+    for who, kind, o in _norm(_reset_of(_body_hair_of(edit)[1])[1]):
         c = next(x for x in r['characters'] if x['key'] == who)
         out.setdefault(who, {})[kind] = {'from': (c['current'].get(kind) or {}).get('name'), 'to': o['name'], 'row': o['row']}
     return out
+
+
+def _body_hair_now(t):
+    """'none', 'own' or 'other': the body hair Jason's looks and saved outfits hold (BODY HAIR); None when he has no look
+    with hair, or one that isn't stored as the game writes it."""
+    recs = _records(t, 'jason', saved=True)
+    if any(r['odd'] == 'kit_layout' for r in recs) or not any(_has_hair(r) for r in recs):
+        return None
+    has = {k[0] for r in recs for k in r['kits'] if k} & BODY_HAIR
+    return 'other' if has - set(OWN_BODY_HAIR) else 'own' if has else 'none'
+
+
+def _body_hair(b, want):
+    """BODY HAIR: -> (bytes, log); b itself when there is nothing to do."""
+    who, own = 'jason', OWN_BODY_HAIR if want == 'own' else ()
+    s = fl.Save(b)
+    t0 = s.text(LOOKS)
+    before = _body_hair_now(t0)
+    if before is None:
+        raise fl.FeatureError('barber_layout', 'body hair')
+    plan = {'swaps': [], 'inserts': [], 'drops': [], 'expected': {}, 'changed': []}
+    out_kits, in_kits = set(), set()
+    for r in _records(t0, who, saved=True):
+        if r['odd'] or not r['kits']:
+            continue
+        out = [i for i, k in enumerate(r['kits']) if k[0] in BODY_HAIR and k[0] not in own]
+        put = [h for h in own if r['slot'] in BODY_HAIR_RECORDS and _has_hair(r) and h not in {k[0] for k in r['kits']}]
+        stay = [i for i in range(len(r['kits'])) if i not in out]
+        if not out and not put:
+            continue
+        if not stay:
+            raise fl.FeatureError('barber_layout', 'body hair (record %08x)' % r['slot'])
+        lead = stay[0]                                 # the kits before the first one that stays go with the comma after
+        if lead:
+            plan['drops'].append((r['kits'][0][2][0], r['kits'][lead][2][0]))
+        plan['drops'] += [_drop_span(r, i) for i in out if i > lead]
+        if put:
+            plan['inserts'].append((r['kits'][-1][2][1], put))
+        plan['expected'][r['slot']] = [(r['kits'][i][0], r['kits'][i][1]) for i in stay] + [(h, BASE) for h in put]
+        plan['changed'].append(r['slot'])
+        out_kits |= {r['kits'][i][0] for i in out}
+        in_kits |= set(put)
+    if not plan['changed']:
+        return b, []
+    t = _write_looks(t0, {who: plan})
+    _verify_looks(t0, t, {who: plan})
+    if _body_hair_now(t) != want:
+        raise fl.FeatureError('verify_failed')
+    s.set_text(LOOKS, t)
+    out = s.build()
+    return out, [{'what': FEATURE, 'feature': FEATURE, 'character': who, 'kind': 'bodyHair', 'label': 'Body hair (Jason)',
+                  'from': BODY_HAIR_SAYS[before], 'to': BODY_HAIR_SAYS[want], 'looks': ['%08x' % x for x in plan['changed']],
+                  'kitsRemoved': sorted('%08x' % h for h in out_kits), 'kitsAdded': sorted('%08x' % h for h in in_kits),
+                  'experimental': True, 'bytes': len(out) - len(b)}]
+
+
+def _body_hair_of(edit):
+    """(what is picked for Jason's body hair or None, the edit without it); bad_request for anything else, or for Lucia."""
+    if not isinstance(edit, dict):
+        raise fl.FeatureError('bad_request')
+    out, want = {}, None
+    for who, v in edit.items():
+        if isinstance(v, dict) and 'bodyHair' in v:
+            if who != 'jason' or v['bodyHair'] not in ('none', 'own', None):
+                raise fl.FeatureError('bad_request')
+            want = v['bodyHair']
+            v = {k: x for k, x in v.items() if k != 'bodyHair'}
+        out[who] = v
+    return want, out
 
 
 def _reset_of(edit):
@@ -1150,18 +1232,21 @@ def _reset(b):
 
 
 def apply(b, edit):
-    """{'lucia': {'style': hex, ...}, 'jason': {..., 'beardReset': true}} -> (bytes, log). See the docstring."""
+    """{'lucia': {'style': hex, ...}, 'jason': {..., 'beardReset': true, 'bodyHair': 'none'}} -> (bytes, log). See the
+    docstring."""
+    hair, edit = _body_hair_of(edit)
     reset, edit = _reset_of(edit)
     picks = _norm(edit)
-    if not picks and not reset:
-        return b, []
-    b0, rlog = b, []
+    b0, log = b, []
     if reset:                                         # first: a beard picked in the same edit then finds one row
-        b, rlog = _reset(b)
+        b, log = _reset(b)
+    if hair:
+        b, more = _body_hair(b, hair)
+        log = log + more
     if not picks:
-        return b, rlog
-    out, log = _apply_picks(b, picks)
-    log = rlog + log
+        return b, log
+    out, more = _apply_picks(b, picks)
+    log = log + more
     if log:
         for x in log:
             x.pop('bytes', None)

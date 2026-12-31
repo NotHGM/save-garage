@@ -14831,5 +14831,12 @@
 "Take the front plate off a car": "차의 앞 번호판 떼기",
 "The plates of motorcycles only sit at the back.": "오토바이 번호판은 뒤에만 달립니다.",
 "Open the car in the Car Editor Studio, press Merge, pick the Sanchez and take its Plate frame and one of its Plate designs.": "Car Editor Studio에서 그 차를 열고 합치기 버튼을 누른 다음 Sanchez를 골라 '번호판 프레임'와 '번호판 디자인'에서 하나씩 고르세요.",
-"The plate is a little smaller than a car’s, and this is not tested in the game yet.": "번호판이 자동차용보다 조금 작으며, 아직 게임에서 테스트되지 않았습니다."
+"The plate is a little smaller than a car’s, and this is not tested in the game yet.": "번호판이 자동차용보다 조금 작으며, 아직 게임에서 테스트되지 않았습니다.",
+"Body hair (Jason)": "체모(Jason)",
+"No body hair": "체모 없음",
+"Jason’s own body hair": "Jason의 원래 체모",
+"Body hair of another character": "다른 캐릭터의 체모",
+"The hair on his chest, arms and legs.": "가슴, 팔, 다리의 털입니다.",
+"A character from NPC swap can bring body hair in another colour.": "NPC 교체의 캐릭터는 다른 색의 체모를 가져올 수 있습니다.",
+"Not tried in the game yet.": "아직 게임에서 시도해 보지 않았습니다."
 }
