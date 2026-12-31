@@ -151,9 +151,9 @@ class Languages(unittest.TestCase):
             'On a PS5, cars put in a parking spot never showed in the phone’s vehicle app, so you may not be able to call '
             'this one. A garage spot, or a car to replace, avoids that.',
             'This save doesn’t own that garage yet. Pick a spot in a garage it owns, or a car to replace.',
-            'Experimental: two shared cars loaded on a PS5', 'Share & import', 'Import a shared car', 'Share your cars',
-            'Nothing is saved yet: it joins your other changes, and Save writes it with them. Experimental: two shared '
-            'cars have loaded on a PS5 so far. Back up your save first.',
+            'Experimental: many players share cars this way', 'Share & import', 'Import a shared car', 'Share your cars',
+            'Nothing is saved yet: it joins your other changes, and Save writes it with them. Experimental, but '
+            'many players share their cars this way. Back up your save first.',
             'None of these cars can be shared yet: only a car parked in a garage spot, with a parts record, can.',
             'Code copied ({0} characters). Paste it in a chat, or in Import a shared car.',
             'A shared car’s file is too big (more than {0} cars, or over {1} MB).']

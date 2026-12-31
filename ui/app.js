@@ -5887,7 +5887,7 @@
   const riskTag = r => ({both: window.SGTested?.badgeByStatus('both'), ps5: window.SGTested?.badgeByStatus('ps5'), xbox: window.SGTested?.badgeByStatus('xbox'), tested: `<span class="risk tested">${sign('tested')}Tested on PS5</span>`, caution: `<span class="risk caution">${sign('caution')}Not tested yet</span>`,
                          danger: `<span class="risk danger">${sign('danger')}Can break your save</span>`, untested: `<span class="risk caution">${sign('caution')}Not tested on a PS5 yet</span>`,
                          experimental: `<span class="risk caution">${sign('caution')}Experimental, not tested on a PS5 yet</span>`,
-                         share: `<span class="risk caution">${sign('caution')}Experimental: two shared cars loaded on a PS5</span>`,   // vehicleshare.py (docs/vehicle-share.md, PS5 test)
+                         share: `<span class="risk caution">${sign('caution')}Experimental: many players share cars this way</span>`,   // vehicleshare.py (docs/vehicle-share.md, PS5 test)
                          fogLeave: `<span class="risk caution">${sign('caution')}Trophy tested on a PS5, the fog fix not yet</span>`,   // fog.py leave one region (1.50.0)
                          reported: `<span class="risk caution">${sign('caution')}Experimental: reported working on PS5 by players</span>`,
                          nexus: `<span class="risk caution">${sign('caution')}Experimental: the save loads on a PS5 (tested by NexusRisen)</span>`,   // sidemissions.py
@@ -18913,7 +18913,7 @@
       <div class="vsh-opts">${target}${plateIn}<div class="ga-sel vsh-name" role="group" aria-label="${esc(T('Name in the phone app'))}"><span>Name in the phone app</span><span class="vsh-name-row">${nameSel(0)}${nameSel(1)}</span></div></div>
       ${look}${mismatch}${notes}${park}<div class="w3e-save${tr?.refused || pl?.error ? ' is-bad' : ''}"><div class="w3e-save-txt" role="status" aria-live="polite">${verdict}</div></div>
       <div class="row"><button type="button" class="btn primary" data-act="vsh-add" ${ok ? '' : 'disabled'}>${ic('plus')}<span>Add to my changes</span></button></div>
-      <p class="w3e-fine">Nothing is saved yet: it joins your other changes, and Save writes it with them. Experimental: two shared cars have loaded on a PS5 so far. Back up your save first.</p></div>`;
+      <p class="w3e-fine">Nothing is saved yet: it joins your other changes, and Save writes it with them. Experimental, but many players share their cars this way. Back up your save first.</p></div>`;
   }
   // READY-MADE CARS (1.70.0, GitHub #756): a whole build a player worked out and drove on a console, as the code he shared.
   // Picking one puts its code in the box and reads it, the same way as a pasted one: its parts, its livery and its plate
