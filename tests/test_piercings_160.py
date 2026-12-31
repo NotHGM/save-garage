@@ -64,7 +64,8 @@ class SeveralRows(unittest.TestCase):
         before = rows(self.b)
         for pid in ('vicki', 'mandy', 'andy'):
             out, log = look(self.b, preset=pid)
-            self.assertEqual(rows(out), {**before, 'style': []}, pid)          # the colour rows stay
+            # 1.71.0 (barber.py THE HAIR COLOUR ROW): her five colour rows go too, all but one naming the look's own colour
+            self.assertEqual(rows(out), {**before, 'style': [], 'colour': ['18661102'] if pid == 'mandy' else []}, pid)
             self.assertEqual(log[0]['styleRow'], 'out')
             self.assertEqual(log[0]['styleItems'], SIX)
             self.assertIn('6 barber hairstyle rows came out of her inventory', log[0]['note'])

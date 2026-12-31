@@ -14329,5 +14329,8 @@
 "a tracker part, which Save Garage doesn’t change here": "追跡装置のパーツのため、Save Garage はここでは変更しません",
 "the save holds this slot in a way Save Garage leaves alone": "この取り付け場所は、Save Garage が触れない形でセーブに保存されています",
 "Bull bar lights": "ブルバーのライト",
-"{0} lights on top": "上部にライト {0} 個"
+"{0} lights on top": "上部にライト {0} 個",
+"My make-up washes off in the game": "ゲーム内でメイクが落ちる",
+"A whole make-up comes off when she showers or sleeps.": "メイク一式は、シャワーを浴びたり眠ったりすると落ちます。",
+"Players say single pieces stay on, like lips, eyeliner and eyeshadow.": "プレイヤーによると、リップ、アイライナー、アイシャドウのような単品は落ちません。"
 }
