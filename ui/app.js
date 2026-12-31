@@ -1748,8 +1748,8 @@
     if (raw === 'save_vehicle_active') {
       const cars = PB_LIVE.inUse?.() || [], keep = c => ({act: 'ga-keep-inuse', data: {guid: c.guid}, label: c.keep});
       Object.assign(p, {title: 'The car in use can’t be removed', why: 'The game keeps a list of the cars in use, and it can’t be left empty.' + (!cars.length && e.detail ? ` Picked to be removed or replaced: ${e.detail}.` : ''),
-        steps: cars.length ? [['Your edits take out every one of these cars. Keep at least one:', cars.map(c => c.say).join('; ')], 'Save again.'] : ['Change or undo it in the Garage.', 'Save again.'],
-        fix: cars.length ? keep(cars[0]) : {go: {tab: 'garage', ga: 'mine'}, label: 'Open Your garages'}, ...(cars[1] ? {fix2: keep(cars[1])} : {})});
+        steps: cars.length ? [['Your edits take out every one of these cars. Keep at least one:', cars.map(c => c.say).join('; ')], 'Save again.'] : ['Open Garage check and select Keep the first one.', 'Save again.'],
+        fix: cars.length ? keep(cars[0]) : {go: {tab: 'garage', ga: 'check'}, label: 'Open Garage check'}, ...(cars[1] ? {fix2: keep(cars[1])} : {})});
     }
     // item_limit: who has how many, what the edit adds and the most Save Garage writes (engine money.item_detail)
     const il = raw === 'save_item_limit' && itemLimitDetail(e.detail);
@@ -19977,17 +19977,18 @@
     // 1.57.0 (studiomerge): the Mod shop ('studio', from a search result or a link of before) opens the Car Editor Studio,
     // the one car editor now; Done goes back to Your garages
     if (S.ga.sub === 'studio') { if (!ST.on) stOpen('mine'); else S.ga.sub = 'merge'; }
-    const plan = gaPlan(s.file), sub = ['mine', 'merge', 'trunks', 'sheet', 'add', 'police', 'special', 'wraps', 'props', 'share'].includes(S.ga.sub) ? S.ga.sub : 'mine';
+    const plan = gaPlan(s.file), sub = ['mine', 'check', 'merge', 'trunks', 'sheet', 'add', 'police', 'special', 'wraps', 'props', 'share'].includes(S.ga.sub) ? S.ga.sub : 'mine';
     const body = sub === 'add' ? gaAddCar(s, plan)
       : sub === 'trunks' ? gaTrunks(s)
       : sub === 'sheet' ? gaSheets(s)
+      : sub === 'check' ? gaCheck(s, plan)
       : sub === 'share' ? vshTab(s, plan)
       : sub === 'police' ? gaPolice(s, plan)
       : sub === 'merge' ? mmEditor(s, plan)                // EXPCODES' FORK: Car Editor Studio (ST.on), else Merge Cars' Workbench
       : sub === 'special' ? gaEditions(s, plan) + gaArtWraps(s, plan) + gaStandouts(s, plan) + gaSpecials(s, plan, true)
       : sub === 'wraps' ? wrTab(s, plan)
       : sub === 'props' ? gaProperties(s)
-      : gaCarsOut(s) + gaGarages(s, plan) + gaNumberClash(s) + gaCareBar(s.file) + gaTracker(s);
+      : gaCheckBanner(s, plan) + gaCarsOut(s) + gaGarages(s, plan) + gaNumberClash(s) + gaCareBar(s.file) + gaTracker(s);
     // the Experimental switch (1.51.0: at the top of the tab, where it is seen; Garages and properties points here)
     // 1.60.0 (Discord, _sandyyshores_: "it's hard to tell if the Experimental switch is on"): it says On or Off beside it
     // in words, with a tick when on, not by colour alone; the switch itself tells a screen reader (role switch, checked)
@@ -20020,6 +20021,7 @@
     const addActive = !!(S.ga.replaceFor?.file === s.file || gaTarget(s.file, plan));
     const tabs = [
       ['mine', 'Your garages', 'car', nf.format(totalCars), mineStaged],
+      ['check', 'Garage check', 'checklist', nf.format(gaIssues(s, plan).filter(x => x.lv !== 'info').length), 0],
       // 1.57.0 (studiomerge): one car editor. The Mod shop's tab is gone: its slots, Force, plate, Parts from other cars,
       // paint and tint are in the Car Editor Studio (expcodes' fork), which counts the cars both of them changed
       ['merge', 'Car Editor Studio', 'wrench', nf.format(geCars(s, plan).length), new Set([...Object.keys(g.mods || {}), ...Object.keys(g.swaps || {}), ...Object.keys(g.finish || {}), ...Object.keys(g.mm || {}).filter(k => Object.keys(g.mm[k] || {}).length)]).size
@@ -20351,6 +20353,7 @@
   const GA3_SAVE = 'Select Save edits at the bottom of the page';
   const GA3_LEAD = {
     mine: ['Change the cars you have, or fill an empty spot with a new one.', ['Pick a garage', 'Pick a car, or a free spot', 'Change it', GA3_SAVE]],
+    check: ['Everything in your garages that looks wrong or needs a look, with a fix or what to do in the game.', ['Read what was found', 'Fix it here, or follow the steps', GA3_SAVE]],
     merge: ['Merge Cars: put parts from any GTA VI vehicle on your car, in 3D.', ['Pick a car', 'Pick parts in the Workbench', GA3_SAVE]],
     trunks: ['Give a car’s trunk more room, and put bags with loot in it. Every bag takes one slot.', ['Pick a vehicle', 'Choose how many slots it has and what is in them', GA3_SAVE]],
     sheet: ['Everything about each vehicle: its version, paint, parts, wheels, numbers and protection.', ['Pick a vehicle', 'Read or copy its sheet']],
@@ -20581,6 +20584,114 @@
       <div class="care-row">${btn('all', 'sparkles', 'Do all three', all)}${btn('repair', 'wrench', 'Repair all', n.repair)}${btn('clean', 'wind', 'Wash all', n.clean)}${btn('refuel', 'gauge', 'Fill all tanks', n.refuel)}</div>
       ${C.picked.length ? `<p class="world-acts"><span class="note">${esc(C.picked.length === 1 ? '1 car picked. Save edits to apply it.' : `${nf.format(C.picked.length)} cars picked. Save edits to apply it.`)}</span> <button type="button" class="btn small quiet" data-act="ga-care" data-do="undo">Undo</button></p>` : ''}
       <p class="note">${parked ? `<span>${esc(parked === 1 ? '1 car is parked in a garage.' : `${nf.format(parked)} cars are parked in a garage.`)}</span> <span>For those the save keeps no fuel, dirt or damage, so there is nothing to change.</span>` : 'Every car here is out in the world, so its fuel, dirt and damage are in the save.'}</p></section>`;
+  }
+  // GARAGE CHECK: everything the save's garages and vehicles show that looks wrong, or needs a look, in one place. Each
+  // finding says what it is, why it matters as far as it is known, and what to do; the fixes are the page's own edits,
+  // staged the same way. lv: 'bad' (likely to go wrong in the game), 'warn' (worth fixing), 'info' (nothing is broken).
+  // stage(on) puts the fix in the draft or takes it out; without one, fix says what to do. Removing a car is never staged
+  // here: it can't be undone in the game, so the player does it on the car
+  const GA_LV = {bad: ['danger', 'Problem'], warn: ['caution', 'Needs attention'], info: ['info', 'Good to know']};
+  const gaBig = m => /suv|truck|pickup|van|off-?road|commercial|industrial|service|utility|emergency|military/i.test(`${m?.class || ''}`);
+  // the kind of a vehicle of the save: what decides which garage Save Garage can put it in
+  const GA_TYPES = {edition: ['Edition car', 'trophy'], police: ['Police or emergency', 'wanted'], standout: ['Standout', 'sparkles'], look: ['Game configuration', 'sparkles'], normal: ['Ordinary car', 'car']};
+  const gaTypeOf = (file, v) => { const so = gaSoOf(file, v); return v.where === 'exclusive' ? 'edition' : v.policeLook || v.policeVariant || v.policeSpec ? 'police' : so ? (so.look ? 'look' : 'standout') : 'normal'; };
+  const gaTypeTag = k => `<span class="gsh-kind is-${k}">${ic(GA_TYPES[k][1])}<b>${esc(T(GA_TYPES[k][0]))}</b></span>`;
+  function gaIssues(s, plan) {
+    const file = s.file, G = S.garage[file], X = gaIndex(G), g = gaDraft(file), exp = gaExpOn(file), out = [];
+    const gone = v => g.remove[v.spotId] || g.remove[gaLooseId(v)] || g.replace[v.spotId];
+    const cars = (G.vehicles || []).filter(v => !gone(v)), spot = v => plan.spots.get(v.spotId);
+    const add = (id, lv, title, why, fix, list = [], o = {}) => out.push({id, lv, title, why, fix, cars: list, ...o});
+    const some = (id, lv, title, why, fix, list, o) => { if (list.length) add(id, lv, title, why, fix, list, o); };
+    // ---- the cars against the garages
+    const at = new Map(); for (const v of cars) if (v.where === 'garage' && v.spotId) at.set(v.spotId, [...(at.get(v.spotId) || []), v]);
+    some('same_spot', 'bad', 'Vehicles in the same spot', 'The save puts these vehicles in one spot, so one of them may not show in the game.', 'Open each car under Your garages and remove the one you don’t want. Keep a backup.', [...at.values()].filter(l => l.length > 1).flat());
+    some('not_owned', 'bad', 'Car in a garage you don’t own', 'The save has a car parked in a garage it doesn’t own.', 'Give your save that garage under Garages and properties, or remove the car under Your garages.', cars.filter(v => v.where === 'garage' && v.property && X.props.get(v.property) && !X.props.get(v.property).owned && !g.give[v.property]), {go: ['props', 'Garages and properties']});
+    const odd = (G.properties || []).filter(p => p.owned && p.layoutOk === false);
+    if (odd.length) add('layout', 'warn', 'Garage with an unexpected layout', 'Save Garage can’t read how this garage is stored, so it leaves it alone.', 'Enter the garage in the game, save, then download the save again. If it is still listed, leave it as it is.', [], {names: odd.map(gaPropText)});
+    const hid = (G.properties || []).filter(p => p.owned && p.inGame === false && !g.unown?.[p.id]);
+    if (hid.length) add('hidden', 'warn', 'Garage the game doesn’t show', 'Your save owns a garage that isn’t in the game, so a car there can’t be reached.', 'Move on without it: park your cars in another garage. Garages and properties says whether it can be removed.', [], {names: hid.map(gaPropText), go: ['props', 'Garages and properties']});
+    some('big', 'warn', 'Large vehicle in Atlantic Court Garage', 'On one player’s PS5, a pickup moved into this garage was gone after loading.', 'If yours is missing in the game, park it in another garage.', cars.filter(v => v.property === GA_LOST_THERE && v.where === 'garage' && gaBig(X.byId.get(v.model))));
+    some('special', 'info', 'Special car in a garage that takes no new ones', 'The car can stay there. If you remove or replace it here, Save Garage can’t put another special car in that spot.', 'Nothing to do.', cars.filter(v => v.where === 'garage' && spot(v) && !gaStandoutGarage(spot(v).garage) && ['standout', 'look'].includes(gaTypeOf(file, v))));
+    const all = gaAllInUse(file);
+    some('in_use', 'bad', 'Every car in use would go', 'The game keeps a list of the cars in use, and it can’t be left empty. These are the ones picked to be removed or replaced.', 'Keep at least one of them, or get into another car in the game, save and download the save again.', all, {own: true, fixLabel: 'Keep the first one', stage: () => gaKeepCar(file, all[0])});
+    // ---- the vehicles themselves
+    some('no_parts', 'bad', 'Car without its parts', 'This car has no parts record in the save. In the game it appears without wheels.', 'Remove it under Your garages, then add the car again under Add a car.', cars.filter(v => v.record === false && v.where !== 'exclusive'));
+    some('held', 'bad', 'Vehicle that can crash the game', 'On a PS5 the game crashed when a vehicle like this was called.', 'If the game crashes when you call it, remove it under Your garages.', cars.filter(v => v.heldBack));
+    const out2 = ['lucia', 'jason'].flatMap(w => { const l = cars.filter(v => v.storage === 'personal' && v.owner === w); return l.length > 1 ? l : []; });
+    some('out', 'bad', GA_OUT.title, GA_OUT.help, GA_OUT.fix, out2);
+    const nc = G.numberClashes;
+    if (nc?.count) add('number', 'bad', GA_NUM.title, GA_NUM.help, exp ? GA_NUM.fix : GA_NUM.exp, [], {names: nc.groups.flatMap(c => c.members.filter(m => m.renumber).map(m => m.label)), staged: !!g.renumber, stage: exp || g.renumber ? on => { if (on) g.renumber = true; else delete g.renumber; } : null});
+    const tr = cars.filter(v => v.trackerKind), can = tr.filter(v => gaTrackerCan(file, v)), cant = tr.filter(v => !gaTrackerCan(file, v));
+    some('tracker', 'warn', 'Car with a tracker', 'A mod shop can refuse a car with a tracker.', 'Save Garage can take the tracker out.', can, {staged: can.length && can.every(v => g.untrack[v.key]), stage: on => { for (const v of can) if (on) g.untrack[v.key] = true; else delete g.untrack[v.key]; }});
+    some('tracker_no', 'warn', 'Tracker that can’t be taken out here', 'A mod shop can refuse a car with a tracker.', 'Park the car in one of your garages in the game, save, then open the save here again.', cant);
+    const tag = cars.filter(v => v.untagEdit && v.key);
+    some('tag', 'warn', 'Red tag', GA_TAG_HELP.added, 'Clearing it changes only that flag. Not tested on a PS5 yet: keep a backup.', tag, {staged: tag.length && tag.every(v => g.untag[v.key]), stage: on => { for (const v of tag) if (on) g.untag[v.key] = true; else delete g.untag[v.key]; }});
+    const care = cars.filter(v => v.condition && v.conditionEdit && (v.condition.damaged || v.repairCost || v.condition.dirt > 0 || (v.condition.fuel != null && v.condition.fuel < .25)));
+    some('care', 'warn', 'Damaged, dirty or low on fuel', 'These cars are out in the world, so the save holds their condition.', exp ? 'Save Garage can repair, wash and fill them up. Not tested on a PS5 yet.' : GA_NUM.exp, care, {
+      staged: care.length && care.every(v => gaCondOk(g.condition[v.key])),
+      stage: exp ? on => { for (const v of care) if (on) { g.condition[v.key] = {...(g.condition[v.key] || {}), ...(v.condition.damaged || v.repairCost ? {repair: true} : {}), ...(v.condition.dirt > 0 ? {clean: true} : {})}; if (v.condition.fuel != null && v.condition.fuel < 1) gaCondFuelSet(file, v.key, 1); } else delete g.condition[v.key]; } : null});
+    some('bill', 'info', 'Repair bill on a parked car', 'The save keeps a repair price for this car, but no damage while it is parked.', 'Take it out in the game, have it repaired, park it and save.', cars.filter(v => v.repairCost && !care.includes(v)));
+    some('armour', 'warn', 'Weak body armour', 'In players’ tests, bullets went through the body armour grade this car has.', 'Open the car and select Make Bulletproof: it fits the grade that stops them.', cars.filter(v => v.protectionWeak));
+    some('plate', 'warn', 'Plate the game replaces', 'This plate ends in a blank, so the game shows another one instead.', 'Open the car and type a new plate.', cars.filter(v => v.plateReverts && !g.plates[v.key]));
+    const same = to => { const m = new Map(); for (const v of cars) { const p = String(to(v) || '').replace(/ /g, ''); if (p) m.set(p, [...(m.get(p) || []), v]); } return [...m.values()].filter(l => l.length > 1); };
+    const own = v => v.plateState === 'set' ? v.plate : '', was = same(own), dup = same(v => g.plates[v.key]?.to || own(v)), free = [...new Set([...was, ...dup].flat())];
+    some('same_plate', 'info', 'Cars with the same plate', 'We know of no harm from this, but it makes the cars hard to tell apart.', 'Give each its own plate: at random here, or in sequence and by hand under Give each car its own plate.', free, {
+      own: true, open: 'rep', staged: !dup.length, fixLabel: 'Give random plates', stage: !dup.length || dup.some(l => l.filter(v => v.plateEdit && v.key).length) ? on => {
+        if (!on) { for (const v of free) delete g.plates[v.key]; return; }
+        const used = new Set(cars.map(v => String(g.plates[v.key]?.to || own(v) || '').replace(/ /g, '')));
+        for (const l of dup) { const keep = l.find(v => !(v.plateEdit && v.key)) || l[0]; for (const v of l) if (v !== keep && v.plateEdit && v.key) g.plates[v.key] = {key: v.key, from: v.plate || '', to: gaPlateOut(gaParseTyped(ptRandom(used)))}; }
+      } : null});
+    some('trunk', 'info', 'Trunk that isn’t the game’s size', 'The game gives this model another trunk size.', 'If the game doesn’t show your bags, set the usual size under Trunks.', cars.filter(v => v.trunkGame != null && v.where !== 'exclusive' && (v.trunk?.size || 0) !== v.trunkGame && (v.trunk?.size || 0) > 0), {go: ['trunks', 'Trunks']});
+    some('called', 'info', 'Vehicle that only comes by phone', 'Its garage spot holds the road car it is called as.', 'Call it with ScooterBrothers in the game instead of taking it out of the garage.', cars.filter(v => v.callOnly));
+    some('impound', 'info', 'Impounded car', 'This car is in an impound lot, so it isn’t in any of your garages.', 'Get it back in the game when you want it. It can stay there: your save works either way.', cars.filter(v => v.where === 'impound'));
+    some('waiting', 'info', 'Edition car waiting for delivery', 'The game hasn’t delivered this car yet.', 'Load the save in the game and wait for the delivery.', cars.filter(v => v.where === 'exclusive' && !v.record));
+    // ---- room
+    const n = gaVehicles(file, plan), max = G.maxVehicles || 40;
+    if (n > max) add('limit', 'bad', 'Too many vehicles', gaFill('The phone lists at most {0} vehicles, and this save has {1} with your picks.', nf.format(max), nf.format(n)), 'Remove a car under Your garages to add another.', [], {go: ['mine', 'Your garages']});
+    else if (n > 30) add('many', 'info', 'More than 30 vehicles', GA_MANY_TEXT, 'If ScooterBrothers stops delivering, remove cars you don’t use.', [], {go: ['mine', 'Your garages']});
+    if (G.itemsFree != null && G.itemsFree < 100) add('slots', 'warn', 'Few inventory slots left', 'Each car and its parts use inventory slots of the save.', 'Sell or remove things you don’t use before you add more cars.', []);
+    const order = {bad: 0, warn: 1, info: 2};
+    return out.filter(x => x.cars.length || x.names?.length || x.go || x.id === 'slots').sort((p, q) => order[p.lv] - order[q.lv]);
+  }
+  function gaCheckBanner(s, plan) {
+    const n = gaIssues(s, plan).filter(x => x.lv !== 'info' && !x.staged).length;
+    return !n ? '' : `<div class="callout info gck-ban"><span>${esc(n === 1 ? '1 thing in your garages needs attention.' : `${nf.format(n)} things in your garages need attention.`)}</span> <button type="button" class="btn small" data-act="ga-sub" data-sub="check">${ic('checklist')}Garage check</button></div>`;
+  }
+  function gaCheck(s, plan) {
+    const file = s.file, G = S.garage[file], X = gaIndex(G), all = gaIssues(s, plan), cnt = lv => all.filter(x => x.lv === lv).length;
+    const fixable = all.filter(x => x.stage && !x.own), left = fixable.filter(x => !x.staged), done = fixable.filter(x => x.staged);
+    const name = v => v.variant?.name || X.byId.get(v.model)?.label || v.label || v.model;
+    const where = v => gaWhereSay(file, v);
+    const bad = new Map(); for (const x of all) if (x.lv !== 'info') for (const v of x.cars) bad.set(v.guid, x.staged ? bad.get(v.guid) || 'ok' : 'no');
+    const card = x => `<li class="gck-i is-${x.lv}${x.staged ? ' is-done' : ''}" id="gck-${x.id}"><div class="gck-h">${sign(GA_LV[x.lv][0])}<h4>${esc(T(x.title))}</h4><span class="gck-lv">${x.staged ? 'Will be fixed' : GA_LV[x.lv][1]}</span></div>
+      <p>${esc(T(x.why))}</p><p class="ga3-problem-fix"><b>How to fix it:</b> <span>${esc(T(x.fix))}</span></p>
+      ${x.cars.length ? `<ul class="gck-cars">${x.cars.map(v => `<li><button type="button" class="chip-btn" data-act="ga-check-car" data-guid="${esc(v.guid)}" aria-label="${esc(`${T('Open this car')}: ${name(v)}`)}"><span data-no-i18n>${esc(name(v))}${v.plate ? ` · ${esc(v.plate)}` : ''}</span> <small data-no-i18n>${esc(where(v))}</small>${ic('chevron-right')}</button></li>`).join('')}</ul>` : ''}
+      ${x.names?.length ? `<p class="note" data-no-i18n>${esc(x.names.join(', '))}</p>` : ''}
+      ${x.stage || x.go ? `<div class="world-acts">${x.stage ? (x.staged ? `<span class="note">Save edits to apply it.</span> <button type="button" class="btn small quiet" data-act="ga-check-undo" data-id="${x.id}">Undo</button>` : `<button type="button" class="btn small primary" data-act="ga-check-fix" data-id="${x.id}">${ic('wrench')}${x.fixLabel || 'Fix it'}</button>`) : ''}${x.open && !x.staged ? `<button type="button" class="btn small" data-pt="open" data-scope="${x.open}">${ic('tag')}Choose the plates</button>` : ''}${x.go ? `<button type="button" class="btn small" data-act="ga-sub" data-sub="${x.go[0]}">${ic('arrow-right', true)}${esc(T(x.go[1]))}</button>` : ''}</div>` : ''}</li>`;
+    const sum = `<div class="gck-sum">${['bad', 'warn', 'info'].map(lv => `<div class="gck-n is-${lv}"><b class="fig" data-no-i18n>${nf.format(cnt(lv))}</b><span>${{bad: 'Problems', warn: 'Needs attention', info: 'Good to know'}[lv]}</span></div>`).join('')}
+      <div class="gck-all">${left.length ? `<button type="button" class="btn primary" data-act="ga-check-fix" data-id="all">${ic('wrench')}Fix all that Save Garage can <span data-no-i18n>(${nf.format(left.length)})</span></button>` : ''}${done.length ? `<button type="button" class="btn small quiet" data-act="ga-check-undo" data-id="all">Undo the fixes</button>` : ''}
+        <p class="note">Nothing is removed by these buttons. Your save changes only when you save your edits.${all.some(x => x.id === 'in_use') ? '' : ' These are notices: none of them stops you from saving.'}</p></div></div>`;
+    // ---- the garages, what each takes, and the cars in it
+    const chip = v => `<li class="gck-car${bad.get(v.guid) === 'no' ? ' is-bad' : ''}"><button type="button" class="gck-carb" data-act="ga-check-car" data-guid="${esc(v.guid)}" aria-label="${esc(`${T('Open this car')}: ${name(v)}`)}">${ic(bad.get(v.guid) === 'no' ? 'sign-caution' : 'check')}<span data-no-i18n>${esc(name(v))}</span></button>${gaTypeTag(gaTypeOf(file, v))}</li>`;
+    const row = x => { const cs = x.spots.map(o => o.car?.v).filter(Boolean), used = x.spots.filter(o => o.car && !(o.car.v && S.garage[file] && gaDraft(file).remove[o.id])).length, free = x.spots.length - used, k = gaTakes(x);
+      return `<tr><th scope="row"><span data-no-i18n>${esc(gaPropText(x.prop))}</span><small>${esc(T(x.ambient ? 'Parking' : GA_KIND[x.kind] || 'Standard garage'))}</small></th>
+        <td data-l="${esc(T('What it takes'))}">${k ? `<span class="ga-flag${k.all ? ' free' : ''}">${k.all ? 'Takes every car' : x.ambient ? 'Ordinary and police cars, with Experimental on' : 'Ordinary and police cars'}</span>` : ''}</td>
+        <td data-l="${esc(T('Spots'))}">${free ? `<span class="gck-free">${esc(`${nf.format(free)} of ${nf.format(x.spots.length)} free`)}</span>` : 'Full'}</td>
+        <td data-l="${esc(T('Vehicles'))}">${cs.length ? `<ul class="gck-in">${cs.map(chip).join('')}</ul>` : '<span class="note">No car</span>'}</td></tr>`; };
+    const placed = new Set([...plan.spots.values()].map(o => o.car?.v).filter(Boolean)), loose = (G.vehicles || []).filter(v => !placed.has(v));
+    const groups = new Map(); for (const v of loose) { const k = gaLooseWhere(v); groups.set(k, [...(groups.get(k) || []), v]); }
+    const table = `<section class="group"><div class="section-head"><h3>Your garages and what is in them</h3><p>Each garage, what Save Garage can put there, the room left and the kind of each car. Select a car to open it.</p></div>
+      <div class="gck-scroll"><table class="gck-t"><thead><tr><th scope="col">Garage</th><th scope="col">What it takes</th><th scope="col">Spots</th><th scope="col">Vehicles</th></tr></thead><tbody>${plan.garages.filter(x => x.kind !== 'impound' && x.spots.length).map(row).join('')}
+        ${[...groups].map(([k, l]) => `<tr><th scope="row">${esc(T(k))}<small>Not in a garage</small></th><td></td><td></td><td data-l="${esc(T('Vehicles'))}"><ul class="gck-in">${l.map(chip).join('')}</ul></td></tr>`).join('')}</tbody></table></div></section>`;
+    // ---- the rules: which kind goes where (gaTakes, gaStandoutGarage)
+    const Y = `<span class="gck-y">${ic('check')}<span>Yes</span></span>`, E = `<span class="gck-e">${sign('caution')}<span>With Experimental on</span></span>`, N = `<span class="gck-x">${ic('x')}<span>No</span></span>`;
+    const rules = [['normal', Y, Y, E, N], ['police', Y, Y, E, N], ['standout', E, N, N, N], ['look', E, N, N, N], ['edition', N, '<span class="gck-y">Its own garage</span>', N, N]];
+    const head = ['Standard garage', 'Edition garage', 'Safehouse parking', 'Impound lot'];
+    const guide = `<section class="group"><div class="section-head"><h3>Which car goes in which garage</h3><p>What Save Garage can put where. A car that is there already can stay. The game may have limits of its own that aren’t known yet.</p></div>
+      <div class="gck-scroll"><table class="gck-t is-rules"><thead><tr><th scope="col">Type</th>${head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rules.map(([k, ...c]) => `<tr><th scope="row">${gaTypeTag(k)}</th>${c.map((x, i) => `<td data-l="${esc(T(head[i]))}">${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${gaStandoutWhat()}</section>`;
+    const list = lvs => all.filter(x => lvs.includes(x.lv)).map(card).join('');
+    return `<div class="gck">${sum}${all.some(x => x.lv !== 'info') ? `<ul class="gck-l" role="list">${list(['bad', 'warn'])}</ul>` : `<p class="gck-ok">${ic('check-circle')}<span>No problems found in your garages.</span></p>`}
+      ${cnt('info') ? `<details class="gck-info" data-keep="gckInfo" ${S.keep?.gckInfo ? 'open' : ''}><summary>Good to know <span data-no-i18n>(${nf.format(cnt('info'))})</span></summary><ul class="gck-l" role="list">${list(['info'])}</ul></details>` : ''}${table}${guide}</div>`;
   }
   // the red tag, after the 1.45.0 PS5 test (a car added the 1.44.1 way had no tag and took mods): what to do about an
   // old car that has one. The 1.45.0 bar and per-car button that cleared a save bit are gone: that bit isn't the cause.
@@ -26147,7 +26258,7 @@
     return true;
   }
   // the tab Done goes back to: the one the studio was opened from (Your garages, Trunks, the Merge Cars Workbench...)
-  const ST_BACK = ['mine', 'merge', 'trunks', 'sheet', 'add', 'police', 'special', 'wraps', 'props', 'share'];
+  const ST_BACK = ['mine', 'check', 'merge', 'trunks', 'sheet', 'add', 'police', 'special', 'wraps', 'props', 'share'];
   function stOpen(sub, carId) {
     if (!ST.on) ST.from = ST_BACK.includes(sub) ? sub : 'mine';
     ST.on = true; ST.slot = ''; ST.q = ''; ST.all = false; S.ga.ge.want = true;
@@ -37238,6 +37349,7 @@
     ['Garage', [W_EDIT], 'cars car vehicles garage my cars change car', {tab: 'garage'}],
     ['Your garages', [W_EDIT, W_GA], 'my cars remove replace plates move car to another garage move between garages', {tab: 'garage', ga: 'mine'}],
     ['Fix up every car', [W_EDIT, W_GA, 'Your garages'], 'repair clean wash refuel fuel gas petrol tank full damage damaged dirty dirt scratches broken all cars condition fix my car experimental', {tab: 'garage', ga: 'mine', find: 'Fix up every car'}],
+    ['Garage check', [W_EDIT, W_GA], 'check problems errors fix inconsistency garage cars compatible standout which garage takes', {tab: 'garage', ga: 'check'}],
     ['Tracker removal', [W_EDIT, W_GA, 'Your garages'], 'tracker red tag mamba randy', {tab: 'garage', ga: 'mine', find: 'Tracker removal'}],
     ['Restore Jason’s house', [W_EDIT, W_GA, 'Garages and properties'], 'key lento keys house burnt burned fire safehouse rebuild whole after chapter 1 chapter 3 schedule routine motel starlet bayside apartment y hotel all old safehouses back experimental', {tab: 'garage', ga: 'props', find: 'Restore Jason’s house'}],
     ['Take the restored homes out again', [W_EDIT, W_GA, 'Garages and properties'], 'remove undo reverse delete get rid of jasons house key lento motel bayside y hotel hotel apartment restored safehouse permanently burnt again experimental', {tab: 'garage', ga: 'props', find: 'Restore Jason’s house'}],
@@ -40820,7 +40932,7 @@
         // EXPCODES' FORK 1.57.0 (update 2): the Car Editor Studio tab opens the studio; Done goes back to Your
         // garages, and the Merge Cars Workbench is a link under the studio's More
         if ((sub === 'merge' || sub === 'studio') && !ST.on) { stOpen(S.ga.sub); gaRender(); return; }   // 1.57.0: the Mod shop's way in too
-        if (['mine', 'merge', 'trunks', 'sheet', 'add', 'police', 'special', 'wraps', 'props', 'share'].includes(sub)) { if (ST.on) { ST.on = false; document.body.classList.remove('st-open'); } S.ga.sub = sub; gaRender(); $(`#ga-tab-${sub}`)?.focus({preventScroll: true}); }
+        if (['mine', 'check', 'merge', 'trunks', 'sheet', 'add', 'police', 'special', 'wraps', 'props', 'share'].includes(sub)) { if (ST.on) { ST.on = false; document.body.classList.remove('st-open'); } S.ga.sub = sub; gaRender(); $(`#ga-tab-${sub}`)?.focus({preventScroll: true}); }
         return;
       }
       if (a.startsWith('ga-tr-bulk-')) { gaTrunkBulkAct(a, b); return; }
@@ -41051,6 +41163,24 @@
           }
         }
         gaTidy(s.file); gaRender();
+        return;
+      }
+      if (a === 'ga-check-fix' || a === 'ga-check-undo') {   // Garage check: one problem's fix, or every one there is, and back
+        const on = a === 'ga-check-fix', id = b.dataset.id;
+        for (const x of gaIssues(s, gaPlan(s.file))) if (x.stage && (id === 'all' ? !x.own : id === x.id)) x.stage(on);
+        gaTidy(s.file); gaRender();
+        $(`[data-act="${on ? 'ga-check-undo' : 'ga-check-fix'}"][data-id="${CSS.escape(id)}"]`)?.focus({preventScroll: true});
+        return;
+      }
+      if (a === 'ga-check-car') {               // to that car under Your garages, its panel open
+        const v = (G.vehicles || []).find(x => x.guid === b.dataset.guid);
+        if (!v) return;
+        const placed = v.spotId && gaPlan(s.file).spots.get(v.spotId)?.car?.v === v;
+        S.ga.sub = 'mine'; S.ga.mineQ = ''; S.ga.garageKey = placed ? v.property : '__loose';
+        if (placed) S.ga.open[`${s.file}:${v.spotId}`] = true;
+        gaRender();
+        const at = placed ? $(`[data-act="ga-customize"][data-spot="${CSS.escape(v.spotId)}"]`) : $(`[data-act="ga-rmloose"][data-rid="${CSS.escape(gaLooseId(v))}"]`);
+        (at?.closest('li, .ga-car, .ga-spot') || $('#ga-mine-body'))?.scrollIntoView({block: 'center'}); at?.focus({preventScroll: true});
         return;
       }
       if (a === 'ga-up-all' || a === 'ga-up-clear') {

@@ -6801,6 +6801,52 @@ details.cp3-details pre { max-width: 100%; overflow-x: auto; }
 .pt-row.is-ok .pt-st { color: #3ddc97; } .pt-row:is(.is-bad, .is-same) .pt-st { color: #ff8b8b; }
 @media (max-width: 60rem) { .pt-row { grid-template-columns: minmax(0, 1fr) auto; } .pt-new { grid-column: 1 / -1; } .pt-pic:empty, .pt-st:empty { display: none; } }
 
+/* GARAGE CHECK (app.js gaCheck) */
+.gck { display: grid; gap: var(--sg-space-5); min-width: 0; }
+.gck-ban { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; margin-bottom: var(--sg-space-4); }
+.gck-sum { display: grid; grid-template-columns: repeat(3, minmax(6.5rem, 9rem)) minmax(0, 1fr); gap: .7rem; align-items: stretch; }
+.gck-n { display: grid; align-content: center; padding: .7rem .9rem; border-radius: var(--sg-radius-md); background: var(--sg-surface-1); border: 1px solid var(--sg-line-1); border-inline-start: 4px solid var(--lv); }
+.gck-n b { font-size: 1.8rem; line-height: 1.1; }
+.gck-n span { font-size: var(--sg-text-small); color: var(--sg-text-2); }
+.is-bad { --lv: #ff6b6b; } .is-warn { --lv: #ffd166; } .is-info { --lv: #6fb7ff; }
+.gck-all { align-self: center; } .gck-all .note { margin: .5rem 0 0; }
+.gck-l { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: .8rem; }
+.gck-i { min-width: 0; padding: .9rem 1rem; border-radius: var(--sg-radius-md); background: var(--sg-surface-1); border: 1px solid var(--sg-line-1); border-inline-start: 4px solid var(--lv); }
+.gck-i.is-done { --lv: #3ddc97; }
+.gck-i p { margin: .5rem 0; }
+.gck-h { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.gck-h h4 { margin: 0; flex: 1 1 10rem; }
+.gck-h > svg, .gck-h > .icon { flex: none; width: 1.2rem; height: 1.2rem; }
+.gck-lv { font-size: var(--sg-text-small); font-weight: 700; color: var(--lv); }
+.gck-cars { list-style: none; margin: .5rem 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.gck-cars li { max-width: 100%; }
+.gck-cars .chip-btn { max-width: 100%; flex-wrap: wrap; text-align: start; }
+.gck-cars small { color: var(--sg-text-2); }
+.gck-info > summary { cursor: pointer; font-weight: 700; margin-bottom: .7rem; }
+.gck-ok { display: flex; align-items: center; gap: .6rem; margin: 0; color: #3ddc97; font-weight: 700; }
+.gck-scroll { overflow-x: auto; }
+.gck-t { width: 100%; border-collapse: collapse; }
+.gck-t :is(th, td) { padding: .65rem .7rem; text-align: start; vertical-align: top; border-bottom: 1px solid var(--sg-line-1); }
+.gck-t thead th { font-size: var(--sg-text-small); color: var(--sg-text-2); }
+.gck-t tbody th small { display: block; font-weight: 400; color: var(--sg-text-2); }
+.gck-free { color: #3ddc97; font-weight: 700; }
+.gck-in { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+.gck-car { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; }
+.gck-carb { display: inline-flex; align-items: center; gap: .4rem; padding: .2rem 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; text-align: start; }
+.gck-carb .icon { flex: none; width: 1rem; height: 1rem; color: #3ddc97; }
+.gck-car.is-bad .gck-carb .icon { color: #ffd166; }
+.gck-carb:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 2px; }
+.gck-y, .gck-e, .gck-x { display: inline-flex; align-items: center; gap: .35rem; }
+.gck-y { color: #3ddc97; } .gck-x { color: var(--sg-text-2); }
+:is(.gck-y, .gck-e, .gck-x) :is(svg, .icon) { flex: none; width: 1rem; height: 1rem; }
+.gsh-kind.is-police { color: #8fc4ff; border-color: rgb(143 196 255 / .5); } .gsh-kind.is-edition { color: #7fe0c0; border-color: rgb(127 224 192 / .5); }
+@media (max-width: 48rem) {
+  .gck-sum { grid-template-columns: repeat(3, minmax(0, 1fr)); } .gck-all { grid-column: 1 / -1; }
+  .gck-t, .gck-t :is(tbody, tr, th, td) { display: block; width: auto; } .gck-t thead { display: none; }
+  .gck-t tr { padding: .6rem 0; border-bottom: 1px solid var(--sg-line-1); } .gck-t :is(th, td) { padding: .25rem 0; border: 0; } .gck-t td:empty { display: none; }
+  .gck-t td[data-l]::before { content: attr(data-l); display: block; font-size: var(--sg-text-small); color: var(--sg-text-2); }
+}
+
 /* Vehicle sheets: what a version is */
 .gsh-kind { display: inline-flex; align-items: center; gap: .35rem; width: fit-content; padding: .15rem .6rem; border-radius: var(--sg-radius-pill); font-size: var(--sg-text-small); border: 1px solid var(--sg-line-2); color: var(--sg-text-2); }
 .gsh-kind .icon { width: 1rem; height: 1rem; flex: none; }
