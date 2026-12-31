@@ -3,9 +3,14 @@ piece is drawn in as "Unnamed version (0x6FA34840)": nobody could know that this
 names are plain words, and each version is the joaat of its word."""
 import json
 import os
+import pathlib
 import re
+import sys
 import unittest
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+
+import synth  # noqa: F401  the engine's folder on the path
 import charlooks as L
 import nodescript
 from money import joaat
