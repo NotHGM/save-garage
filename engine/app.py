@@ -11950,6 +11950,12 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, garage.mod_catalogue(models))
             except Exception as e:
                 return self._send(500, {'error': 'internal', 'detail': self._why(e)})
+        if path == '/api/garage/liveries':             # every livery of every model, for the Wraps section (static data)
+            try:
+                import garage
+                return self._send(200, garage.livery_catalogue())
+            except Exception as e:
+                return self._send(500, {'error': 'internal', 'detail': self._why(e)})
         if path == '/api/garage/buildpresets':         # BUILD PRESETS (buildpreset.py, 1.60.0): the presets kept on this computer
             try:
                 return self._send(200, build_presets_list())

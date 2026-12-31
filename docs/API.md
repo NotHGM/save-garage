@@ -2629,6 +2629,7 @@ only. Stats (nummods, spendvehiclemods) are left alone. The slots and parts come
 and at the top `mods`: `{"experimental", "tested", "note", "newNote", "slots": [{"slot", "hash", "label", "new"}],
 "models": {"<model>": [{"slot", "hash", "label", "stock", "options", "nullable", "new", "model3d"}]}, "names": {"<part
 hex>": "<the game's name>"}, "groups": {"<rim hex>": "<wheel type>"}, "addModels": [hex]}` for the save's own cars.
+`GET /api/garage/liveries` gives every livery of every model (static data, for the Wraps section): `{models: {<model>: [<part>...]}, names: {<part>: name}}`; a livery with no name in the game’s data isn’t in `names`.
 `GET /api/garage/mods?model=<hex>[,<hex>...]` gives the same slot lists (with `names` and `groups`) for other models
 (static data, no save). The page's 3D editor (the Garage's 3D editor tab) shows them on the car from the Save Garage 3D
 assets.

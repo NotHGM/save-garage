@@ -3476,6 +3476,22 @@ def _mod_catalogue(mh):
             for sl, d in gmods.slots(mh).items()]
 
 
+@functools.lru_cache(maxsize=1)
+def livery_catalogue():
+    """Every livery of every model with a livery slot (the Mod shop's options, then the ones only its Standout Vehicles
+    and game configurations wear): {models: {model hex: [part hex]}, names: {part hex: the game's name of it}}; a
+    livery the game's data gives no name is left out of names. Static data, for the page's Wraps section."""
+    models, names = {}, {}
+    for mh in gmods.MODS:
+        if mh not in MODELS:
+            continue
+        ws = dict.fromkeys((*(gmods.slots(mh).get('livery') or {}).get('options', ()), *standout.liveries(mh)))
+        if ws:
+            models[fl.hexid(mh)] = [fl.hexid(w) for w in ws]
+            names.update({fl.hexid(w): gmods.NAME[w] for w in ws if w in gmods.NAME})
+    return {'models': models, 'names': names}
+
+
 def mod_catalogue(models):
     """The mod editor's catalogue (MODS; EXPERIMENTAL) for some models (hashes or hex): {experimental, tested, note,
     slots: [{slot, hash, label, new}] (every editor slot, in order), models: {model hex: _mod_catalogue}, names: {part
