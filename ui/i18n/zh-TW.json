@@ -4057,7 +4057,6 @@
 "That’s too many pieces for one outfit.": "一套服裝放不下這麼多衣物。",
 "This is the outfit being worn right now, so it can’t be changed here.": "這是當前正在穿的服裝，所以無法在這裡修改。",
 "It holds a garment the character doesn’t own and can’t be given (a costume piece without a wardrobe item), outside the game outfit it comes with. Remove it, or allow such garments for this outfit (experimental).": "它包含一件角色沒有、也無法獲得的衣物（沒有衣櫃物品的套裝部件），而且不在它所屬的遊戲服裝中。請移除它，或為此服裝允許這類衣物（實驗性）。",
-"The game doesn’t show this outfit at the wardrobe, so changes here won’t show in the game.": "遊戲不會在衣櫃中顯示這套服裝，所以這裡的修改不會在遊戲中顯示。",
 "Saved outfits will empty this outfit when you save.": "儲存時，「已儲存的服裝」會清空這套服裝。",
 "Change this outfit here and that one goes into the next free outfit instead.": "在這裡修改這套服裝的話，那一套會改為放進下一個空服裝。",
 "Undo it under Saved outfits before changing this outfit here.": "在這裡修改這套服裝之前，請先在「已儲存的服裝」中撤銷。",

@@ -4057,7 +4057,6 @@
 "That’s too many pieces for one outfit.": "Bir kıyafet için bu çok fazla parça.",
 "This is the outfit being worn right now, so it can’t be changed here.": "Bu şu an giyilen kıyafet, bu yüzden burada değiştirilemez.",
 "It holds a garment the character doesn’t own and can’t be given (a costume piece without a wardrobe item), outside the game outfit it comes with. Remove it, or allow such garments for this outfit (experimental).": "Karakterin sahip olmadığı ve verilemeyen bir giysi içeriyor (gardırop eşyası olmayan bir kostüm parçası), birlikte geldiği oyun kıyafetinin dışında. Kaldırın veya bu kıyafet için bu tür giysilere izin verin (deneysel).",
-"The game doesn’t show this outfit at the wardrobe, so changes here won’t show in the game.": "Oyun bu kıyafeti gardıropta göstermiyor, bu yüzden buradaki değişiklikler oyunda görünmez.",
 "Saved outfits will empty this outfit when you save.": "Kayıtlı kıyafetler, kaydettiğinizde bu kıyafeti boşaltır.",
 "Change this outfit here and that one goes into the next free outfit instead.": "Bu kıyafeti burada değiştirirseniz o kıyafet bunun yerine sıradaki boş kıyafete girer.",
 "Undo it under Saved outfits before changing this outfit here.": "Bu kıyafeti burada değiştirmeden önce Kayıtlı kıyafetler altında geri alın.",

@@ -4057,7 +4057,6 @@
 "That’s too many pieces for one outfit.": "Túl sok ruhadarab van egy öltözékben.",
 "This is the outfit being worn right now, so it can’t be changed here.": "Ezt az öltözéket viseled jelenleg, ezért itt nem módosítható.",
 "It holds a garment the character doesn’t own and can’t be given (a costume piece without a wardrobe item), outside the game outfit it comes with. Remove it, or allow such garments for this outfit (experimental).": "Olyan ruhadarabot tartalmaz, amelyet a karakter nem birtokol, és nem is adható neki (ruhatári elem nélküli jelmezrész), azon a játékbeli öltözéken kívül, amelyhez tartozik. Távolítsd el, vagy engedélyezd az ilyen ruhadarabokat ehhez az öltözékhez (kísérleti).",
-"The game doesn’t show this outfit at the wardrobe, so changes here won’t show in the game.": "A játék nem jeleníti meg ezt az öltözéket a ruhásszekrénynél, ezért az itt végzett módosítások nem látszanak majd a játékban.",
 "Saved outfits will empty this outfit when you save.": "Mentéskor az Elmentett öltözékek kiürítik ezt az öltözéket.",
 "Change this outfit here and that one goes into the next free outfit instead.": "Ha itt módosítod ezt az öltözéket, a másik a következő szabad öltözékbe kerül.",
 "Undo it under Saved outfits before changing this outfit here.": "A módosítás előtt vond vissza az Elmentett öltözékek alatt.",

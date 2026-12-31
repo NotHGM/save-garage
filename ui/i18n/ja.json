@@ -4057,7 +4057,6 @@
 "That’s too many pieces for one outfit.": "1つの衣装にはアイテムが多すぎます。",
 "This is the outfit being worn right now, so it can’t be changed here.": "これは今着ている衣装なので、ここでは変更できません。",
 "It holds a garment the character doesn’t own and can’t be given (a costume piece without a wardrobe item), outside the game outfit it comes with. Remove it, or allow such garments for this outfit (experimental).": "キャラクターが持っておらず、与えることもできない服（ワードローブアイテムのないコスチュームパーツ）が、本来のゲーム衣装の外で使われています。外すか、この衣装でそのような服を許可してください（実験的）。",
-"The game doesn’t show this outfit at the wardrobe, so changes here won’t show in the game.": "ゲームはこの衣装をワードローブに表示しないため、ここでの変更はゲームに反映されません。",
 "Saved outfits will empty this outfit when you save.": "保存すると、「保存済みの衣装」がこの衣装を空にします。",
 "Change this outfit here and that one goes into the next free outfit instead.": "ここでこの衣装を変更すると、あちらの衣装は代わりに次の空き衣装に入ります。",
 "Undo it under Saved outfits before changing this outfit here.": "ここでこの衣装を変更する前に、「保存済みの衣装」で取り消してください。",
