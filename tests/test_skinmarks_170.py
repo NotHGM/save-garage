@@ -25,7 +25,7 @@ class SkinMarks(unittest.TestCase):
         self.assertEqual(L._choice('jason', {'preset': 'raul', 'omitMarks': True}), L._choice('jason', {'preset': 'raul'}))
 
     def test_on_a_save(self):
-        who = next(i for (w, i), p in sorted(L.PRESETS.items()) if w == 'lucia' and L.marks_entry(p) and p.get('src') == 'gen')
+        who = next(i for (w, i), p in sorted(L.PRESETS.items()) if w == 'lucia' and L.marks_entry(p).get('marks') and p.get('src') == 'gen')
         off, b = set(L.skin_marks(L.PRESETS[('lucia', who)])), M.save()
         full, _ = M.go(b, preset=who, omitMarks=False)
         clean, log = M.go(b, preset=who)
@@ -42,7 +42,7 @@ class SkinMarks(unittest.TestCase):
 
     def test_the_face_of_another_look(self):
         ids = [i for (w, i), p in sorted(L.PRESETS.items()) if w == 'lucia' and p.get('src') == 'gen' and p.get('body') and not p.get('whole')]
-        face = next(i for i in ids if L.marks_entry(L.PRESETS[('lucia', i)]))
+        face = next(i for i in ids if L.marks_entry(L.PRESETS[('lucia', i)]).get('marks'))
         base = next(i for i in ids if not L.skin_marks(L.PRESETS[('lucia', i)]))
         off = set(L.skin_marks(L.PRESETS[('lucia', face)]))
         pick = dict(preset=base, parts=['hair', 'body'], faceFrom=face)

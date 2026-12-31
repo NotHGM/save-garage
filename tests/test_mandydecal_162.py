@@ -55,10 +55,10 @@ class Data(unittest.TestCase):
             self.assertTrue(set(L.MAKEUP_DECALS) <= set(face), pid)
 
     def test_look_tattoos_counts_them(self):
-        """look_tattoos surfaces the two make-up decals and the own tattoo from a records list carrying all three."""
+        """look_tattoos surfaces the two decals. 4ddc4266 beside them is make-up of the face (1.71.0, GitHub #1014)."""
         head = next(k for k, r in C.OWN['lucia'].items() if r == 'head')
         recs = [(0x3db5f65a, (0, 0), [(head, 'x'), (OWN_TATTOO, 'x')] + [(k, 'x') for k in L.MAKEUP_DECALS])]
-        self.assertEqual(L.look_tattoos('lucia', recs), sorted([OWN_TATTOO] + DECALS))
+        self.assertEqual(L.look_tattoos('lucia', recs), sorted(DECALS))
 
 
 class Write(unittest.TestCase):

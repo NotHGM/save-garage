@@ -493,7 +493,7 @@ WHERE IT WRITES (PlayerAppearance 9653b39d, the character's entry, like storyhai
 
 WHAT IT CHANGES ({'experimental': True, 'lucia': {'preset': id, 'parts': ['face', 'hair', 'body', 'outfit'],
                   'omitMarks': True or False (1.70.0: the look without its skin overlays; left away: marks_out),
-                  'omitTattoos': True (1.71.0: a look of TATTOO_BOX without the tattoos it brings),
+                  'omitTattoos': True (1.71.0: a look without the tattoos it brings, look_ink),
                   'omitMakeup': True (1.71.0: the look without its make-up, look_makeup),
                   'ownSkin': True (any look that brings another character's skin, own_skin_strips: 1.60.0 for an
                   unsure look, 1.63.0 for a confirmed look too as an opt-in), 'addPieces': True (a recipe look with
@@ -1003,11 +1003,13 @@ BODY_DECALS = frozenset({'d7ecebfc'})
 # marks, which her look carries too, and the skin was clean. 'omitScars' leaves the three out; off, the look is written
 # as before. The two other skin kits beside it (814ac328, 862b6327) stay: nobody has shown what they draw.
 SCAR_DECALS = frozenset({'0eddee95'})
-# 1.71.0 (GitHub #926, phf030remx; #424, EstVsq): the tattoos Valentina and Sexyy Red come with have no button that takes
-# them off. 'omitTattoos' leaves out what look_tattoos counts for these two: Mandy's marks from the save they are built
-# on, Mandy's body decal, and Valentina's own. Off, the look is written as before. Vicki has
-# the box since GitHub #1014 (Davo1996): the big one on her chest (4ddc4266) and Mandy's marks.
-TATTOO_BOX = frozenset({('lucia', 'valentina'), ('lucia', 'tal_sr'), ('lucia', 'vicki')})
+# 1.71.0 (GitHub #926, phf030remx; #424, EstVsq; #1014, Davo1996): the tattoos a look comes with have no button that takes
+# them off. 'omitTattoos' leaves them out; off, the look is written as before. What they are (look_ink): the kits of the
+# 'decal' role, which in the game's data draw on the skin of the hands and arms, the legs and body, or the head (Vicki's
+# are 9349b1d7 and 56c8472f, both in her face group: on Davo1996's PS5 her chest, arm, belly and thighs were covered
+# with only her face picked, and 4ddc4266 was nowhere in the save). The kits of the 'tattoo' role are make-up of the
+# face instead (4ddc4266, Valentina's 3c8fc909), so those belong to the make-up box. Mandy and Nicole have a box of their own.
+NO_TATTOO_BOX = frozenset({('lucia', 'mandy'), ('lucia', 'nicole')})
 LOOK_TATTOOS = frozenset(k for d in LOOK_NOTES.values() for k in d['tattoos']) | MAKEUP_DECALS | BODY_DECALS
 GEN_CACHE ={k: v.encode() for k, v in CC.entries().items()}
 # 1.59.0 (jasonlook): the game's own entries of a SAVE_LOOKS look's worn pieces, from its working save (charlooksworn
@@ -1245,6 +1247,23 @@ def _is_makeup(k):
     return _MAKEUP[k]
 
 
+def is_ink(k):
+    """Whether a kit of a look is a tattoo or another mark drawn on the skin, not make-up (NO_TATTOO_BOX's comment)."""
+    return ROLES.get(k) == 'decal' or k in LOOK_TATTOOS or (ROLES.get(k) == 'tattoo' and not _is_makeup(k))
+
+
+def look_ink(p):
+    """The tattoos a look brings, in every group (1.71.0). None for a look written whole, or the players' own faces."""
+    if p.get('whole') or p.get('rawworn') or p.get('src') in ('own', 'story'):
+        return []
+    own = C.OWN.get(p.get('who')) or {}
+    return sorted({k for g in (*GROUPS, 'worn') for k, _ in p.get(g) or [] if is_ink(k) and k not in own})
+
+
+def tattoo_box(p):
+    return (p.get('who'), p['id']) not in NO_TATTOO_BOX and bool(look_ink(p))
+
+
 def look_makeup(p):
     """The make-up a look brings. 1.71.0 (najtmerekk_, Discord: Mandy's make-up comes off neither in Save Garage nor in
     the game): it is written into the look records, so washing and the Barber don't take it off. 'omitMakeup' with a
@@ -1264,7 +1283,7 @@ def marks_entry(p):
     from the start (marks_out). 'makeup': the same for its make-up (1.71.0), off by default."""
     n = 0 if p.get('whole') or p.get('rawworn') else len(skin_marks(p))
     m = len(look_makeup(p))
-    return {**({'marks': n} if n else {}), **({'marksOut': True} if marks_out(p) else {}), **({'makeup': m} if m else {}), **({'tattooBox': True} if (p.get('who'), p['id']) in TATTOO_BOX else {})}
+    return {**({'marks': n} if n else {}), **({'marksOut': True} if marks_out(p) else {}), **({'makeup': m} if m else {}), **({'tattooBox': True} if tattoo_box(p) else {})}
 
 
 def own_skin(p):
@@ -2084,7 +2103,7 @@ def _choice(who, c):
         raise fl.FeatureError('bad_request', who)
     if 'omitScars' in c and (not isinstance(c['omitScars'], bool) or (who, c.get('preset')) != ('lucia', 'nicole')):
         raise fl.FeatureError('bad_request', who)
-    if 'omitTattoos' in c and (not isinstance(c['omitTattoos'], bool) or (who, c.get('preset')) not in TATTOO_BOX):
+    if 'omitTattoos' in c and (not isinstance(c['omitTattoos'], bool) or 'preset' not in c):   # 1.71.0 (look_ink)
         raise fl.FeatureError('bad_request', who)
     if 'omitMarks' in c and (not isinstance(c['omitMarks'], bool) or 'preset' not in c):   # 1.70.0 (skin_marks)
         raise fl.FeatureError('bad_request', who)
@@ -2173,10 +2192,10 @@ def _choice(who, c):
             raise fl.FeatureError('bad_request', who)
         off = SCAR_DECALS | MAKEUP_DECALS
         p = {**p, 'omitScars': True, **{g: [list(x) for x in p[g] if x[0] not in off] for g in ('face', 'body', 'worn')}}
-    if c.get('omitTattoos'):          # 1.71.0 (TATTOO_BOX): from every group, whichever parts are picked
-        ink = {x[0] for g in ('face', 'hair', 'body', 'worn') for x in p.get(g) or [] if ROLES.get(x[0]) == 'tattoo' or x[0] in LOOK_TATTOOS}
+    ink = look_ink(p) if c.get('omitTattoos') else []
+    if ink:                           # 1.71.0: from every group, whichever parts are picked; nothing to leave out, nothing done
         p = {**p, 'omitTattoos': True, 'inkOut': frozenset(ink), **{g: [list(x) for x in p.get(g) or [] if x[0] not in ink]
-                                                                    for g in ('face', 'hair', 'body', 'worn')}}
+                                                                    for g in (*GROUPS, 'worn')}}
     if c.get('omitMakeup') and look_makeup(p):   # 1.71.0: from every group, like the tattoos; nothing to leave out, nothing done
         p = without_makeup(p)
     # 1.70.0: nothing to leave out, nothing done; 1.71.0: out unless the pick says False
@@ -4069,14 +4088,14 @@ def look_tattoos(who, recs):
     """The tattoos a look of another character put on the player (1.60.x, tattooclear; mzoe8466 on Discord, 12 Dec 2026:
     after an NPC swap Lucia had the look's tattoo and nothing in Save Garage took it off): the kits of the 'tattoo' role
     (ROLES: the looks' own tattoos, none of them a parlour or catalogue tattoo) in the character's look records that
-    aren't the character's own (C.OWN), sorted. The Tattoos list and the Remove button never see them (tattoos.read
+    aren't the character's own (C.OWN), sorted (since 1.71.0 the skin decals, is_ink: the 'tattoo' role is make-up). The Tattoos list and the Remove button never see them (tattoos.read
     lists the parlours' and the catalogue's tattoos and the rows at the tattoo slot); putting the own look back takes
     them out with the rest of the look (the group 'body'), so the page points there. 1.61.0 (bones): and a look's
     tattoos that are body decals of its outfit (LOOK_TATTOOS: Bones', and Freddie's, Big Mike's, Dardan's and
     Jermaine Dukes's skin decals; 1.63.0 mandydecal, GitHub #424: Mandy's make-up decals MAKEUP_DECALS; 1.63.0
     vickidecal, GitHub #400/#424: Mandy's base body decal BODY_DECALS). Read only."""
     return sorted({k for _, _, kits in recs for k, _ in kits or ()
-                   if (ROLES.get(k) == 'tattoo' or k in LOOK_TATTOOS) and k not in C.OWN[who]})
+                   if is_ink(k) and k not in C.OWN[who]})
 
 
 # 1.60.0 (piercings): the shop's face piercings the character owns (barber.py PIERCINGS_MAX has why the page counts them)
@@ -4131,7 +4150,8 @@ def _apply_from(b, choice):
             # skin tone out too. Before, it still came with the face, over the body the box had kept the own skin on.
             skin = {'ownSkin': True} if c.get('ownSkin') is True and own_skin_strips(q) else {}
             marks = {'omitMarks': c['omitMarks']} if g == 'face' and 'omitMarks' in c else {}
-            more[g][w] = {'preset': pid, 'parts': [g], **skin, **marks, **({'hashes': c['hashes']} if 'hashes' in c else {})}
+            ink = {'omitTattoos': c['omitTattoos']} if 'omitTattoos' in c else {}      # 1.71.0
+            more[g][w] = {'preset': pid, 'parts': [g], **skin, **marks, **ink, **({'hashes': c['hashes']} if 'hashes' in c else {})}
         first[w] = {k: v for k, v in c.items() if k not in (*FROM.values(), 'custom', 'bare')}
         # the box for the second look's skin alone: the first look has none to leave out, so nothing is asked of it
         if any('ownSkin' in more[g].get(w, {}) for g in FROM) and not own_skin_strips(_preset(w, preset)):

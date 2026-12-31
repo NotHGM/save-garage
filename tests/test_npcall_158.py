@@ -307,6 +307,7 @@ class Api(unittest.TestCase):
         self.assertEqual(set(x), {'id', 'name', 'model', 'src', 'gen', 'kind', 'faceOnly', 'tested', 'kits', 'parts', 'outfit', 'left',
                                   'npcOnly',                     # 1.60.0 (npcslot): pieces only NPCs can wear, a count
                                   'wears',                       # 1.69.0 (npcoutfits): the clothes made for it
+                                  'tattooBox',                   # 1.71.0: it brings tattoos, and the box leaves them out
                                   'skinUnsure',                  # 1.60.0 (npcskin): its skin may not match (Ali's has skin kits)
                                   'ownSkin',                     # 1.63.0 (lucskintoggle): the Keep own skin box is offered
                                   'coverage'})                   # 1.65.0 (cachecover): the cache-coverage summary ({'full', 'parts'})

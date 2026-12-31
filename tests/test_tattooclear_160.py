@@ -112,26 +112,25 @@ class PlainSave(unittest.TestCase):
         self.assertEqual(_has(out)['lucia'], [])
 
     def test_a_looks_tattoo_is_named_and_the_own_look_takes_it_off(self):
-        # 1.63.0 (mandydecal, GitHub #424): Vicki carries her own tattoo 4ddc4266 and Mandy's two make-up decals
-        # (MAKEUP_DECALS, drawn on skin, role 'decal'). 1.63.0 (vickidecal, GitHub #400/#424): and Mandy's base body
-        # decal d7ecebfc (BODY_DECALS). All four now named so the own look can take them off.
+        # Vicki's own two are 9349b1d7 and 56c8472f (1.71.0, GitHub #1014); 1.63.0 (GitHub #400/#424): and Mandy's two marks
+        # (MAKEUP_DECALS) and d7ecebfc (BODY_DECALS). All named, so the own look can take them off.
         out, _ = charlooks.apply(self.b, {'experimental': True, 'lucia': {'preset': 'vicki', 'parts': ['face', 'hair', 'body']}})
         c = charlooks.read(out, lazy=True)['characters']
-        self.assertEqual(c['lucia']['lookTattoos'], ['4ddc4266', 'a28df068', 'bdee046e', 'd7ecebfc'])
+        self.assertEqual(c['lucia']['lookTattoos'], ['56c8472f', '9349b1d7', 'a28df068', 'bdee046e', 'd7ecebfc'])
         self.assertEqual(c['jason']['lookTattoos'], [])
         self.assertEqual(_has(out)['lucia'], [])                       # in no tattoo list
-        for h in (b'0x4ddc4266', b'0xa28df068', b'0xbdee046e', b'0xd7ecebfc'):
-            self.assertIn(h, fl.Save(out).text(P.LOOKS))               # all four are in the look records
+        for h in (b'0x56c8472f', b'0x9349b1d7', b'0xa28df068', b'0xbdee046e', b'0xd7ecebfc'):
+            self.assertIn(h, fl.Save(out).text(P.LOOKS))               # all are in the look records
         back, _ = charlooks.apply(out, {'experimental': True, 'lucia': {'preset': 'own', 'parts': ['face', 'hair', 'body']}})
         self.assertEqual(charlooks.read(back, lazy=True)['characters']['lucia']['lookTattoos'], [])
-        for h in (b'0x4ddc4266', b'0xa28df068', b'0xbdee046e', b'0xd7ecebfc'):
-            self.assertNotIn(h, fl.Save(back).text(P.LOOKS))           # the own look takes all four off
+        for h in (b'0x56c8472f', b'0x9349b1d7', b'0xa28df068', b'0xbdee046e', b'0xd7ecebfc'):
+            self.assertNotIn(h, fl.Save(back).text(P.LOOKS))           # the own look takes them all off
         self.assertEqual(charlooks.read(self.b, lazy=True)['characters']['lucia']['lookTattoos'], [])
 
 
 class LookTattoos(unittest.TestCase):
     def test_only_a_looks_own_tattoo_kits(self):
-        tat = next(k for k, r in charlooks.ROLES.items() if r == 'tattoo' and k not in charlooks.C.OWN['lucia'])
+        tat = next(k for k, r in charlooks.ROLES.items() if r == 'decal' and k not in charlooks.C.OWN['lucia'])
         own = next(k for k, r in charlooks.C.OWN['lucia'].items() if r == 'tattoo')
         head = next(k for k, r in charlooks.C.OWN['lucia'].items() if r == 'head')
         recs = [(0x3db5f65a, (0, 0), [(head, 'x'), (tat, 'x'), (own, 'x')]), (0x2750d0b2, (0, 0), None)]

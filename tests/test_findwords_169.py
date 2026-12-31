@@ -13,6 +13,7 @@ import nodescript
 ROOT = Path(__file__).resolve().parents[1]
 JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
 WANT = {
+    'ratman costume': 'Outfit editor', 'tow hook': 'Car Editor Studio', 'gooseneck hitch': 'Car Editor Studio', 'remove 3d models': 'Import 3D models', 'turn off 3d models': 'Import 3D models',   # kristienricedbscgcanada, .gov_, Discord, 31 Dec 2026
     'cant delete car': 'Change a car: plate, upgrades, remove or replace', 'apc turret': 'Guns on this car', 'where do i get the 3d models': 'Import 3D models',   # monkeypico, jokubes33, shootsawful3, Discord, 31 Dec 2026
     'microsoft account locked': 'Microsoft locked my account', 'xbox account blocked': 'Microsoft locked my account',   # mfyikes, Discord, 31 Dec 2026
     'demolition derby': 'Demolition derby', 'derby car': 'Demolition derby',   # n1tro_fof, Discord, 31 Dec 2026

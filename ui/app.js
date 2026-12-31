@@ -12679,14 +12679,13 @@
   const clRowOk = r => !!r && typeof r === 'object' && ['pos', 'at', 'n', 'items'].every(k => Number.isInteger(r[k]) && r[k] >= 0)
     && Array.isArray(r.row) && r.row.length > 0 && r.row.length < 64 && r.row.every(clTok) && clTok(r.entry) && clHex(r.item)
     && typeof r.guid === 'string' && /^-?\d{1,20}$/.test(r.guid);
-  const CL_TATTOO_BOX = ['valentina', 'tal_sr', 'vicki'];
   function clMandyOption(who, pick, parts) {
     return {...clMandyOnly(who, pick, parts), ...(typeof pick?.omitMarks === 'boolean' && (parts.includes('face') || pick.faceFrom) ? {omitMarks: pick.omitMarks} : {}),
-      ...(pick?.omitMakeup === true && pick.preset !== 'own' && parts.includes('body') ? {omitMakeup: true} : {})};   // 1.70.0 (charlooks.skin_marks), 1.71.0 (charlooks.look_makeup)
+      ...(pick?.omitMakeup === true && pick.preset !== 'own' && parts.includes('body') ? {omitMakeup: true} : {}),
+      ...(pick?.omitTattoos === true && pick.preset !== 'own' ? {omitTattoos: true} : {})};   // 1.70.0 (charlooks.skin_marks), 1.71.0 (charlooks.look_makeup, look_ink)
   }
   function clMandyOnly(who, pick, parts) {
     if (who === 'lucia' && pick?.preset === 'nicole') return pick.omitScars === true && parts.includes('body') ? {omitScars: true} : {};
-    if (who === 'lucia' && CL_TATTOO_BOX.includes(pick?.preset)) return pick.omitTattoos === true ? {omitTattoos: true} : {};   // 1.71.0 (charlooks.TATTOO_BOX)
     return who === 'lucia' && pick?.preset === 'mandy' && parts.includes('face')
       && pick.omitMandyDecals === true ? {omitMandyDecals: true} : {};
   }
@@ -12970,10 +12969,10 @@
       <span>${esc('Leave out Nicole’s scars and bruises (experimental)')}</span></label>
       <p id="cl-scars-note" class="note cl-ownskin-note">${esc('They are part of her look, so healing or sleeping doesn’t take them off. This leaves out the scars on her body and the marks on her hand. Needs Body and skin.')}</p>` : '';
     // 1.71.0 (GitHub #926: "the tattoo that comes with the swap cannot be removed"): the engine's omitTattoos
-    const inked = picked?.tattooBox ? `<label class="check"><input type="checkbox" data-cl-looktattoos
-      ${pick.omitTattoos ? 'checked' : ''} ${on ? '' : 'disabled'} aria-describedby="cl-looktattoos-note">
+    const inked = picked?.tattooBox || list.find(p => p.id === pick?.faceFrom)?.tattooBox ? `<label class="check"><input type="checkbox" data-cl-looktattoos data-who="${who}"
+      ${pick.omitTattoos ? 'checked' : ''} ${on ? '' : 'disabled'} aria-describedby="cl-looktattoos-note-${who}">
       <span>${esc('Leave out the tattoos of this look (experimental)')}</span></label>
-      <p id="cl-looktattoos-note" class="note cl-ownskin-note">${esc('They come with the look, so no tattoo button takes them off. If you have this look on already, pick it again with this ticked. This hasn’t been tried in the game yet.')} ${esc('Tattoos bought in the game stay on. Take those off in Clothes and outfits, under Tattoos.')}</p>` : '';
+      <p id="cl-looktattoos-note-${who}" class="note cl-ownskin-note">${esc('They come with the look, so no tattoo button takes them off. If you have this look on already, pick it again with this ticked. This hasn’t been tried in the game yet.')} ${esc('Tattoos bought in the game stay on. Take those off in Clothes and outfits, under Tattoos.')}</p>` : '';
     // 1.71.0 (Discord: Mandy's make-up comes off neither here nor in the game): the engine's omitMakeup
     const bare = picked?.makeup ? `<label class="check"><input type="checkbox" data-cl-makeup data-who="${who}"
       ${pick.omitMakeup ? 'checked' : ''} ${on && pick.parts.includes('body') ? '' : 'disabled'} aria-describedby="cl-makeup-note-${who}">
@@ -37194,7 +37193,7 @@
     ['Make-up and freckles in 3D', [W_EDIT, W_WD, 'Outfit editor'], 'freckles freckle moles mole beauty spots skin marks makeup lips lip gloss eye liner face tattoo forehead tattoo neck tattoo make-up blush lipstick eyeliner eyeshadow face paint see preview makeup on lucia cheek blemish', {tab: 'wardrobe', wd: 'editor', find: 'The new Wardrobe'}, 'Open the Wardrobe, then press Make-up.'],
     ['My outfits', [W_EDIT, W_WD, 'Outfit editor'], 'my outfits save outfit fit keep library favourite reuse remember own list wardrobe collection', {tab: 'wardrobe', wd: 'editor', find: 'My outfits'}],
     ['Import a shared outfit', [W_EDIT, W_WD, 'Outfit editor'], 'share code SG2 SG1 outfit file import paste put insert outfit code', {tab: 'wardrobe', wd: 'editor', find: 'Import a shared outfit'}],
-    ['Outfit editor', [W_EDIT, W_WD], 'outfit editor remove all clothing naked nude nudist undress bare build custom outfit hash pieces 3d costume bondage suit gimp latex bodysuit furry mascot chase the fox animal onesie fursuit tail mermaid antlers werewolf rabbit bunny mask try on other characters advanced options put insert piece code chains rings glasses jewelry vest holster swap order reorder move outfit slot number', {tab: 'wardrobe', wd: 'editor'}],
+    ['Outfit editor', [W_EDIT, W_WD], 'outfit editor remove all clothing naked nude nudist undress bare build custom outfit hash pieces 3d costume bondage suit gimp latex bodysuit furry mascot chase the fox animal onesie fursuit tail mermaid antlers werewolf rabbit bunny mask ratman rat costume try on other characters advanced options put insert piece code chains rings glasses jewelry vest holster swap order reorder move outfit slot number', {tab: 'wardrobe', wd: 'editor'}],
     // 1.54.0: the costume looks under Ready-made outfits (moddedlooks.py, group 'costume')
     ['Costume looks', [W_EDIT, W_WD, 'Saved outfits'], 'costume costumes furry fursuit mascot animal onesie bunny rabbit werewolf cat eagle reindeer merman mermaid firefighter pilot doctor maid devil demon halloween dress up', {tab: 'wardrobe', wd: 'outfits', ofv: 'ready', find: 'Costume looks'}],
     ['Tattoos', [W_EDIT, W_WD, 'Clothing & style'], 'tattoo tattoos tattoo parlour ink wreath significant other owned worn neck head face arm leg back chest hash hashes code codes sleeve sleeves', {tab: 'wardrobe', wd: 'clothing', cat: 'tattoos'}],
@@ -37248,9 +37247,9 @@
     ['Change a car: plate, upgrades, remove or replace', [W_EDIT, W_GA, 'Your garages'], 'customize customise plate licence license bob ru blank plate empty plate custom plate turbo nitrous transmission upgrade remove replace delete car sell get rid of dominator buggy paradise garage stanier ultimate edition car locked cars swap gta+ plus venturas elegy boats jets', {tab: 'garage', ga: 'mine', find: 'Change this car'}],
     ['Add a car to a free spot', [W_EDIT, W_GA, 'Your garages'], 'empty spot free spot park add car here', {tab: 'garage', ga: 'mine', find: 'Add a car here'}],
     ['Underglow and window tint', [W_EDIT, W_GA], 'neon under glow lights limo dark windows blacked out glass pure black windscreen windshield tints indicator tint', {tab: 'garage', ga: 'studio'}, 'In the Car Editor Studio, under Lights: a colour for each side, a tint for each window.'],
-    ['Car Editor Studio', [W_EDIT, W_GA], 'mod shop mods car colour color body paint two tone rim colour rim color gold rims chrome rims underglow neon wheels rims spoiler bumper tint paint plate tuning bigger big huge monster truck offroad off road wheel size sizing tires tyres camber stance wheel spacing wider rear axle wheels stick out wide stance track width spacers decal decals livery liveries unique livery standout livery charred toros livery wrap fitment stanced suspension lift kit lowered drift tune setup drag donk raise the car up ride height slammed windscreen', {tab: 'garage', ga: 'studio'}],
+    ['Car Editor Studio', [W_EDIT, W_GA], 'mod shop mods car colour color body paint two tone rim colour rim color gold rims chrome rims underglow neon wheels rims spoiler bumper tint paint plate tuning bigger big huge monster truck offroad off road wheel size sizing tires tyres camber stance wheel spacing wider rear axle wheels stick out wide stance track width spacers decal decals livery liveries unique livery standout livery charred toros livery wrap fitment stanced suspension lift kit lowered drift tune setup drag donk raise the car up ride height slammed windscreen tow hook tow bar towing trailer hitch gooseneck', {tab: 'garage', ga: 'studio'}],
     ['Full carbon', [W_EDIT, W_GA, 'Car Editor Studio'], 'carbon fibre carbon fiber carbon body whole car in carbon forged carbon twill weave hood doors', {tab: 'garage', ga: 'studio', stcat: 'paint'}],
-    ['Import 3D models', [W_EDIT, W_GA, 'Car Editor Studio'], 'high quality hd car models file files folder zip mm-hq where download get acquire', {tab: 'garage', ga: 'studio'}, 'Bring in the high-quality 3D car files from this computer: a folder or a zip such as mm-hq.zip'],
+    ['Import 3D models', [W_EDIT, W_GA, 'Car Editor Studio'], 'high quality hd car models file files folder zip mm-hq where download get acquire remove unimport delete turn off 3d models simple basic old studio view confusing', {tab: 'garage', ga: 'studio'}, 'Bring in the high-quality 3D car files from this computer: a folder or a zip such as mm-hq.zip'],
     ['Paint finish', [W_EDIT, W_GA, 'Car Editor Studio'], 'paint finish type holographic hologram rainbow chameleon colour color shift flip flop pearlescent iridescent glitter giorgio zorrusso', {tab: 'garage', ga: 'studio', stcat: 'paint', find: 'Paint finish'}],
     ['Add a car', [W_EDIT, W_GA], 'add car cars vehicle new spawn bike pulsebike rocket bike fast car supercar sports car get a car new car motorbike ice cream truck food truck taco van', {tab: 'garage', ga: 'add'}],
     ['Trunks', [W_EDIT, W_GA], 'trunk boot stash bag bags loot put money drugs cocaine marked bills jewelry in a car trunk size bigger slots storage narcotics', {tab: 'garage', ga: 'trunks'}],
@@ -41953,12 +41952,12 @@
       $(`[data-cl-makeup][data-who="${CSS.escape(who)}"]`)?.focus({preventScroll: true});
     }
     if (el.dataset.clLooktattoos !== undefined && el.type === 'checkbox') {
-      const s = slotOf(S.slot), pick = s && draftOf(s.file).charLooks?.lucia;
-      if (!CL_TATTOO_BOX.includes(pick?.preset)) return;
+      const s = slotOf(S.slot), who = el.dataset.who, pick = s && draftOf(s.file).charLooks?.[who];
+      if (!pick?.preset) return;
       if (el.checked) pick.omitTattoos = true;
       else delete pick.omitTattoos;
       wdRender(true);
-      $('[data-cl-looktattoos]')?.focus({preventScroll: true});
+      $(`[data-cl-looktattoos][data-who="${CSS.escape(who)}"]`)?.focus({preventScroll: true});
     }
     if (el.dataset.clScars !== undefined && el.type === 'checkbox') {
       const s = slotOf(S.slot), pick = s && draftOf(s.file).charLooks?.lucia;

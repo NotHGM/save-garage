@@ -2,8 +2,8 @@
 
 Players reported the Vicki look loaded with no tattoos and only a mark on Lucia's right hand. This pins what the look
 writes:
-  * Vicki's own tattoo kit 4ddc4266 (role 'tattoo') is written in her body group;
-  * her own make-up decals 9349b1d7/56c8472f and Mandy's make-up decals bdee046e/a28df068 (MAKEUP_DECALS) are in her
+  * Vicki's kit 4ddc4266 (role 'tattoo', but make-up of the face: 1.71.0, GitHub #1014) is written in her body group;
+  * her tattoos 9349b1d7/56c8472f (decals the game draws on the arms, the body and the legs) and Mandy's make-up decals bdee046e/a28df068 (MAKEUP_DECALS) are in her
     face group; the hand mark players see is the Mandy pair, already surfaced in the Tattoos list by #424 and removed
     by the own look;
   * Lucia's own tattoos and decals stay (KEEP_ROLES), but since 1.63.0 (vicki1to1) the Vicki look alone no longer
@@ -28,8 +28,8 @@ import test_charlooks_157 as CL
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'zh-CN', 'zh-TW')
 MAKEUP = ['a28df068', 'bdee046e']                 # Mandy's make-up decals (sorted), the "hand tattoo"
-VICKI_OWN_DECALS = ['56c8472f', '9349b1d7']       # Vicki's own make-up decals (kept, wanted)
-VICKI_TATTOO = '4ddc4266'                          # Vicki's one transferable own tattoo
+VICKI_OWN_DECALS = ['56c8472f', '9349b1d7']       # Vicki's tattoos (kept, wanted; the box omitTattoos takes them out)
+VICKI_TATTOO = '4ddc4266'                          # the 'tattoo' role: make-up of the face
 UPPER_BODY_SKIN = 'c4a50ff5'                        # Lucia's own upper-body skin, kept (KEEP_KITS)
 
 # The exact tattoo-role and decal-role kits each Lucia look built on the Mandy save writes (face + body). Pinned so a
@@ -58,15 +58,14 @@ class Written(unittest.TestCase):
 
     def test_vicki_writes_her_tattoo_and_decals(self):
         """Applying Vicki puts her tattoo and all four decals in Lucia's look records; the Tattoos list surfaces the
-        tattoo and the two Mandy decals (not Vicki's own two, which are wanted make-up)."""
+        decals and not 4ddc4266, which is make-up (1.71.0: her own two are on Davo1996's PS5 with only her face picked)."""
         out, log = CL.go(CL.save(), 'lucia', preset='vicki', parts=['face', 'hair', 'body'])
         written = {k for k, _ in CL.kits(out, 'lucia', CL.LOOK)}
         self.assertIn(VICKI_TATTOO, written)
         self.assertTrue(set(MAKEUP + VICKI_OWN_DECALS) <= written)
         tat = L.read(out, lazy=True)['characters']['lucia']['lookTattoos']
         # 1.63.0 (vickidecal, GitHub #400/#424): Mandy's base body decal d7ecebfc is surfaced too
-        self.assertEqual(sorted(tat), sorted([VICKI_TATTOO] + MAKEUP + ['d7ecebfc']))
-        self.assertFalse(set(VICKI_OWN_DECALS) & set(tat))      # Vicki's own make-up is not offered for removal
+        self.assertEqual(sorted(tat), sorted(VICKI_OWN_DECALS + MAKEUP + ['d7ecebfc']))
 
     def test_vicki_tattoo_is_not_in_the_worn_record(self):
         """Vicki's tattoo lives in the look records and the cache (it renders from the body layer), not the worn/outfit

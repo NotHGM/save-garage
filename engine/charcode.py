@@ -73,7 +73,7 @@ def _flags(who, p, have):
         return out
     if L.own_skin_strips(p) and gone({k for k in kits if L.ROLES.get(k) in L.SKIN_ROLES and k not in own}):
         out['ownSkin'] = True
-    if gone({k for k in kits if L.ROLES.get(k) == 'tattoo' or k in L.LOOK_TATTOOS}):
+    if L.tattoo_box(p) and gone(L.look_ink(p)):
         out['omitTattoos'] = True
     if gone(L.look_makeup(p)):
         out['omitMakeup'] = True
