@@ -6616,14 +6616,16 @@
   function missingAmmoSection(s, d) {
     const M = d.missingAmmo, picks = draftOf(s.file).missingAmmo || {};
     const open = (M?.characters || []).filter(c => !c.problem).flatMap(c => c.missing.map(x => [c.key, x.id]));
-    // the non-lethal types (1.57.0) are added only one by one: Add all missing leaves them out (ammo.py NONLETHAL)
-    const nonLethal = new Set((M?.characters || []).flatMap(c => (c.missing || []).filter(x => x.nonLethal).map(x => x.id)));
+    // the non-lethal types (1.57.0) and minigun ammo (#617) are added only one by one: Add all missing leaves them out
+    // (ammo.py NONLETHAL, BY_ITSELF)
+    const nonLethal = new Set((M?.characters || []).flatMap(c => (c.missing || []).filter(x => x.nonLethal || x.byItself).map(x => x.id)));
     const left = open.filter(([who, id]) => !nonLethal.has(id) && !(picks[who] || []).includes(id)).length;
     const head = `<div class="group consumables" id="missing-ammo"><div class="section-head">
         <p>Adds ordinary ammo types a character isn’t carrying yet, at a full load. Each type takes one inventory slot, up to ${nf.format((M?.itemMax ?? ITEM_SEEN) + (M?.itemHeadroom ?? ITEM_HEADROOM))} in all. Grenades, sticky bombs, Molotovs and Flash Grenades come with their weapons under Add guns, so they aren’t listed here.</p>
         <p class="note">Grenade launcher, flare gun, RPG and speargun ammo and the Coil Shocker charge come with the most the game keeps, as a player measured on a PS5.</p>
         <p class="note">Before chapter 4 the game takes grenade launcher, RPG, minigun and non-lethal ammo away again from the character you are playing.</p>
-        <p class="note">Also new and not tested on a PS5 yet: the non-lethal ammo some chapter 5 missions hand out (rubber pistol and assault rifle ammo, and non-lethal sniper rifle ammo). Only a save from another console holds it, and whether your guns can load it outside those missions isn’t known, so it isn’t added with all the others. Add it one type at a time.</p></div>`;
+        <p class="note">Also new and not tested on a PS5 yet: the non-lethal ammo some chapter 5 missions hand out (rubber pistol and assault rifle ammo, and non-lethal sniper rifle ammo). Only a save from another console holds it, and whether your guns can load it outside those missions isn’t known, so it isn’t added with all the others. Add it one type at a time.</p>
+        <p class="note">Minigun ammo isn’t added with all the others, because nobody has found a minigun in the story yet. You can still add it by itself.</p></div>`;
     if (!M) return head + '<div class="callout">This part of the save can’t be read yet.</div></div>';
     const acts = `<div class="row cons-acts"><button class="btn small" data-act="mammo-all" ${left ? '' : 'disabled'}>Add all missing</button>
         <button class="btn small quiet" data-act="mammo-none" ${consCount(picks) ? '' : 'disabled'}>Clear</button></div>`;
@@ -6652,11 +6654,13 @@
     const s = slotOf(S.slot), d = draftOf(s.file), M = S.detail[s.file]?.missingAmmo;
     d.missingAmmo ||= {};
     if (a === 'mammo-all') {
-      for (const c of M?.characters || []) {
-        if (c.problem) continue;
+      for (const who of M?.characters || []) {
+        if (who.problem) continue;
+        const c = {...who, missing: who.missing.filter(x => !x.byItself)};          // minigun ammo stays as it is
         let room = Math.max(0, (c.itemsFree ?? 0) - consRows(s.file, c.key));
+        const own = who.missing.filter(x => x.byItself && d.missingAmmo[c.key]?.includes(x.id) && room-- > 0).map(x => x.id);
         const ids = c.missing.filter(x => !x.nonLethal && room-- > 0).map(x => x.id);
-        if (ids.length) d.missingAmmo[c.key] = ids; else delete d.missingAmmo[c.key];
+        if (own.length || ids.length) d.missingAmmo[c.key] = [...own, ...ids]; else delete d.missingAmmo[c.key];
       }
     } else if (a === 'mammo-none') d.missingAmmo = {};
     else {

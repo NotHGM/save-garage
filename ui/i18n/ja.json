@@ -13998,5 +13998,6 @@
 "Use this character code": "このキャラクターコードを使う",
 "Opens Your character as one code with the code in the box.": "コードを入力欄に入れた状態で「キャラクターを1つのコードに」を開きます。",
 "Nothing changes until you use it and save your edits.": "使って編集を保存するまで何も変わりません。",
-"Copy Lucia or Jason as one code, or put a code on them.": "LuciaまたはJasonを1つのコードとしてコピーしたり、コードを使ったりできます。"
+"Copy Lucia or Jason as one code, or put a code on them.": "LuciaまたはJasonを1つのコードとしてコピーしたり、コードを使ったりできます。",
+"Minigun ammo isn’t added with all the others, because nobody has found a minigun in the story yet. You can still add it by itself.": "ミニガン弾は、ほかの弾薬と一緒には追加されません。ストーリーでミニガンを見つけた人がまだいないためです。単独で追加することはできます。"
 }
