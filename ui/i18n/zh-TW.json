@@ -14261,5 +14261,12 @@
 "Expression": "表情",
 "Suit body": "獸裝身體",
 "Wear preset": "穿上預設",
-"Open this save to see its mission": "開啟此存檔即可查看任務"
+"Open this save to see its mission": "開啟此存檔即可查看任務",
+"Fill gang hideouts again": "重新填滿幫派據點",
+"Gang hideouts full again (experimental)": "幫派據點重新填滿（實驗性）",
+"Puts the key valuables back into gang hideouts you’ve already cleared: safes, custom guns, watches and vehicles, so you can rob them again.": "把主要貴重物品放回你已經清空的幫派據點：保險箱、訂製槍械、手錶和車輛，讓你可以再搶一次。",
+"The hideouts stay cleared, and your 100% checklist stays as it is.": "據點仍然算已清空，你的 100% 清單保持不變。",
+"One player did this with a hideout on a PS5, and all three valuables were back.": "有一位玩家在 PS5 上對一個據點這樣做過，三件貴重物品都回來了。",
+"You haven’t cleared a gang hideout in this save yet.": "你在這個存檔中還沒有清空過幫派據點。",
+"That gang hideout can’t be filled again: it isn’t cleared in this save.": "這個幫派據點無法重新填滿：它在這個存檔中還沒有清空。"
 }

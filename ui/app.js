@@ -569,6 +569,7 @@
     save_task_not_offered: 'That task isn’t on offer in this save yet.',
     save_task_withdrawn: 'That task was closed in this save: missed, or another option was taken.',
     save_gang_experimental_off: 'Clearing gang operations is an experiment: turn on Experimental at the top of the Completion tab first.',
+    save_refill_not_offered: 'That gang hideout can’t be filled again: it isn’t cleared in this save.',
     save_gang_not_offered: 'That gang operation can’t be cleared this way: only operations you’ve found, with every item you’ve seen taken.',
     save_tracker_layout: 'This save’s unlock lists don’t look the way Save Garage expects, so this is left alone.',
     save_record_shared: 'That car shares its record with another vehicle, so Save Garage won’t remove it. Reload the page and try again.',
@@ -6104,9 +6105,9 @@
   const sbCount = c => (c?.storyBlock?.missions || []).length;
   // the street encounter resets (encounters.py, 1.58.0, #193): one change per encounter
   const ecCount = c => (c?.encounters?.families || []).length;
-  const compCount = (c, file) => partCount(c) + meCount(c) + sfCount(c) + hwCount(c) + hpCount(c) + siCount(c) + rrCount(c) + sbCount(c) + ecCount(c) + (c?.restock ? 1 : 0) + (c?.awards ? 1 : 0) + cheatPick(c?.cheats, S.comp[file]?.cheats).filter(Boolean).length;
+  const compCount = (c, file) => partCount(c) + meCount(c) + sfCount(c) + hwCount(c) + hpCount(c) + siCount(c) + rrCount(c) + sbCount(c) + ecCount(c) + (c?.restock ? 1 : 0) + (c?.gangRefill?.locations?.length || 0) + (c?.awards ? 1 : 0) + cheatPick(c?.cheats, S.comp[file]?.cheats).filter(Boolean).length;
   // what the checklist preview works with: the cheats, the missed events and the story fixes change no 100% line, so they're left out of it
-  const checklistPicks = c => Object.fromEntries(Object.entries(c || {}).filter(([k]) => k !== 'cheats' && k !== 'missedEvents' && k !== 'storyFixes' && k !== 'hideoutWatches' && k !== 'heistPrep' && k !== 'shopIntros' && k !== 'rangeRewards' && k !== 'storyBlock' && k !== 'encounters' && k !== 'restock' && k !== 'awards'));
+  const checklistPicks = c => Object.fromEntries(Object.entries(c || {}).filter(([k]) => k !== 'cheats' && k !== 'missedEvents' && k !== 'storyFixes' && k !== 'hideoutWatches' && k !== 'heistPrep' && k !== 'shopIntros' && k !== 'rangeRewards' && k !== 'storyBlock' && k !== 'encounters' && k !== 'restock' && k !== 'gangRefill' && k !== 'awards'));
   // World edits: each key is one change, except a character's object ({meter, skills, profile, vest}), where each counts,
   // and the levels and capacities ({lucia: {muscle, cardio, focus}, jason: {...}}), where each value counts
   // (1.55.0: phone contacts count one per contact put back or added)
@@ -30799,7 +30800,7 @@
   function compExpOn(file) {
     if (!(file in S.compExp)) S.compExp[file] = !!compExpKept()[file];
     const c = S.drafts[file]?.completion;
-    return S.compExp[file] || !!S.stuntTick?.[file]?.size || !!(c?.sidemissions?.experimental || c?.gangs?.experimental || c?.encounters?.experimental || c?.restock?.experimental || c?.activities2?.experimental
+    return S.compExp[file] || !!S.stuntTick?.[file]?.size || !!(c?.sidemissions?.experimental || c?.gangs?.experimental || c?.encounters?.experimental || c?.restock?.experimental || c?.gangRefill?.experimental || c?.activities2?.experimental
       || c?.collectibles?.experimental?.some(x => ['cardsets', 'wymanshells', 'hideoutwatches', 'cardsback', 'magstyleunlock', 'magstylesback', 'kentonback', 'wainkmap'].includes(x)));
   }
   function compExpSet(file, on) {
@@ -31872,6 +31873,30 @@
           <div class="inputs">${!R.recent ? '<span class="note">Nothing to fill in this save.</span>' : !exp ? '' : `<label class="toggle"><input type="checkbox" role="switch" data-act="restock-pick" ${on ? 'checked' : ''}><span class="track" aria-hidden="true"></span> Fill them again</label>`}</div></div></div></div>`;
   }
 
+  // gang hideouts full again (engine/gangrefill.py, 1.71.0, geek_x on Discord, experimental): each cleared operation with
+  // a key valuable taken, picked one by one or all. {experimental: true, locations: [ids]}
+  const grOf = file => draftOf(file).completion.gangRefill?.locations || [];
+  function setGangRefill(file, ids) {
+    const d = draftOf(file).completion;
+    if (ids.length && compExpOn(file)) d.gangRefill = {experimental: true, locations: ids}; else delete d.gangRefill;
+    S.mainKey = ''; renderMain(); renderPending(); renderCounts();
+  }
+  function gangRefill(s) {
+    const R = S.comp[s.file].gangRefill;
+    if (!R) return '<p class="note">This part of the save can’t be read yet.</p>';
+    if (R.problem) return `<div class="callout">${esc(ERR['save_' + R.problem] || ERR.save_layout_changed)}</div>`;
+    const exp = compExpOn(s.file), list = R.locations, picked = new Set(grOf(s.file));
+    const row = x => `<label class="opt-row ot-row"><input type="checkbox" data-gr-loc="${esc(x.id)}" ${picked.has(x.id) ? 'checked' : ''}>
+        <span class="opt-text"><span data-no-i18n>${esc(x.label)}</span><small data-no-i18n>${esc(x.gang)}</small></span></label>`;
+    return `<div class="group"><div class="section-head"><h3>Fill gang hideouts again</h3>${riskTag('experimental')}
+        <p><span>Puts the key valuables back into gang hideouts you’ve already cleared: safes, custom guns, watches and vehicles, so you can rob them again.</span> <span>The hideouts stay cleared, and your 100% checklist stays as it is.</span> <span>One player did this with a hideout on a PS5, and all three valuables were back.</span></p></div>
+        ${!list.length ? '<p class="note">You haven’t cleared a gang hideout in this save yet.</p>'
+          : !exp ? cp3Problem(esc('This is an experiment, and experiments are off.'), esc('Turn on Experimental at the top of this tab.')) + compExpBtn()
+          : `<div class="row">${picked.size < list.length ? `<button class="btn small" data-act="gr-all">Pick all ${nf.format(list.length)}</button>` : ''}${picked.size ? '<button class="btn small" data-act="gr-none">Clear picks</button>' : ''}</div>
+        ${picked.size ? `<p class="note">${nf.format(picked.size)} picked. Save edits to apply them.</p>` : ''}
+        <div class="ot-list">${list.map(row).join('')}</div>`}</div>`;
+  }
+
   // a fold of the tab, drawn as a card: its title, and its state in plain words so it needn't be opened to know
   const cp3Fold = (key, open, title, state, body, picked) => `<details class="more-opts cp3-fold${picked ? ' is-picked' : ''}" data-keep="${key}" ${open ? 'open' : ''}>
       <summary><span class="cp3-sum-t">${title}</span>${picked ? '<span class="cp3-sum-s is-picked">Picked. Save edits to apply it.</span>' : state ? `<span class="cp3-sum-s">${state}</span>` : ''}</summary>
@@ -31923,6 +31948,7 @@
         ${C.stunts ? cp3Fold('compStuntTicks', S.keep.compStuntTicks ?? (stPick || stAgain || stuntCountOff(s.file)), 'Stunt challenges on the map', !stLeft && stuntCountOff(s.file) ? 'The game’s count is behind' : !stLeft ? 'All ticked' : stAgain ? 'A repair is offered for this save' : exp ? `${nf.format(stLeft)} not ticked yet` : 'Only with Experimental on', stuntTicks(s), stPick) : ''}
         ${ec ? cp3Fold('compEncounters', S.keep.compEncounters ?? ecPick, 'Street encounters', ec.problem ? '' : !ecOk ? 'Nothing to reset in this save' : !exp ? 'Only with Experimental on' : ecOk === 1 ? '1 can be reset' : `${nf.format(ecOk)} can be reset`, encounterReset(s), ecPick) : ''}
         ${C.restock ? cp3Fold('compRestock', S.keep.compRestock ?? !!d.restock, 'Fill robbed places again', C.restock.problem ? '' : !C.restock.recent ? 'Nothing to fill in this save.' : !exp ? 'Only with Experimental on' : `${nf.format(C.restock.recent)} can be filled`, restockPlaces(s), !!d.restock) : ''}
+        ${C.gangRefill ? cp3Fold('compGangRefill', S.keep.compGangRefill ?? !!d.gangRefill, 'Fill gang hideouts again', C.gangRefill.problem ? '' : !C.gangRefill.locations.length ? 'Nothing to fill in this save.' : !exp ? 'Only with Experimental on' : `${nf.format(C.gangRefill.locations.length)} can be filled`, gangRefill(s), !!d.gangRefill) : ''}
         </div></section>`;
   }
 
@@ -35399,7 +35425,7 @@
     fixInventory: 'Clothes and outfits', storyHair: 'Clothes and outfits', tattoos: 'Clothes and outfits', barber: 'Barber', charLooks: 'Character looks', lookPiercings: 'Character looks', npcDress: 'Outfit editor', npcWear: 'Clothes and outfits', mmChar: 'Clothes and outfits', fixVariants: 'Weapon variants', giveTools: 'Give tools early', buckMeEarly: 'Money', consumables: 'Consumables',
     missingAmmo: 'Ammo', ammo: 'Ammo', money: 'Money', stats: 'Stats', raw: 'Save data', outfits: 'Saved outfits', trunkOutfits: 'Saved outfits', gymBeach: 'Saved outfits', outfitDraw: 'Saved outfits', garmentColour: 'Clothes and outfits',
     outfitEditor: 'Outfit editor', equip: 'Equip item by hash', 'completion.missedEvents': 'Missed events', 'completion.raceTrials': 'Race trials', 'completion.trackRaces': 'Races won at a track', 'completion.styleScans': 'Magazine and poster scans',
-    'completion.storyFixes': 'Story fixes', 'completion.hideoutWatches': 'Hideout watch repair', 'completion.heistPrep': 'Heist prep', 'completion.shopIntros': 'Mod shop intros', 'completion.rangeRewards': 'Shooting range rewards', 'completion.storyBlock': 'Stuck story missions', 'completion.encounters': 'Street encounters', 'completion.restock': 'Fill robbed places again', 'world.radio': 'Radio tracks', 'world.contacts': 'Phone contacts', 'world.news': 'News articles', 'world.season': 'Season and colours', 'world.phone': 'Phone wallpaper, ringtone and case', 'world.reset': 'Reset the world', 'completion.cheats': 'Cheats', 'completion.sidemissions': 'Record optional tasks', 'world.teleport': 'Teleport', 'world.builder': 'Map builder', 'world.fog': 'Map',
+    'completion.storyFixes': 'Story fixes', 'completion.hideoutWatches': 'Hideout watch repair', 'completion.heistPrep': 'Heist prep', 'completion.shopIntros': 'Mod shop intros', 'completion.rangeRewards': 'Shooting range rewards', 'completion.storyBlock': 'Stuck story missions', 'completion.encounters': 'Street encounters', 'completion.restock': 'Fill robbed places again', 'completion.gangRefill': 'Fill gang hideouts again', 'world.radio': 'Radio tracks', 'world.contacts': 'Phone contacts', 'world.news': 'News articles', 'world.season': 'Season and colours', 'world.phone': 'Phone wallpaper, ringtone and case', 'world.reset': 'Reset the world', 'completion.cheats': 'Cheats', 'completion.sidemissions': 'Record optional tasks', 'world.teleport': 'Teleport', 'world.builder': 'Map builder', 'world.fog': 'Map',
     'world.levels': 'Strength, cardio and focus', 'world.growth': 'Health, stamina, melee and focus bars'};
   function badPartName(part) {
     const p = String(part);
@@ -35656,6 +35682,7 @@
     ['Gang hideout watches', [W_EDIT, W_COMP], 'hideout watches gang not counted', {tab: 'completion', find: 'Gang hideout watches'}],
     ['Mod shop intros', [W_EDIT, W_COMP], 'mod shop intro tutorial first visit customs seen', {tab: 'completion', find: 'Mod shop intros'}],
     ['Heist prep', [W_EDIT, W_COMP], 'heist board cell towers hidden charges cartel bank airport finale timer monty missing link interrogation intel lockboxes vault story fix company property crates chime', {tab: 'completion', find: 'Heist prep'}],
+    ['Fill gang hideouts again', [W_EDIT, W_COMP], 'gang hideout operation reset redo again back refill restock respawn key valuables safe watch custom weapon loot rob replay undo', {tab: 'completion', find: 'Fill gang hideouts again'}],
     ['Clear gang operations already found', [W_EDIT, W_COMP], 'gang operations clear', {tab: 'completion', find: 'Clear gang operations already found'}],
     ['Cheat unlocks', [W_EDIT, W_COMP], 'cheats super jump codes', {tab: 'completion', find: 'Cheat unlocks'}],
     ['Export progress', [W_EDIT, W_COMP], 'export progress download json csv map tracker checklist collectibles stunts missions', {tab: 'completion', find: 'Export progress'}],
@@ -37594,6 +37621,7 @@
       ...(cp.shopIntros?.mark ? [{label: 'Mod shop intros seen (experimental)', value: S.comp[s.file]?.shopIntros?.seen ?? '', newValue: S.comp[s.file]?.shopIntros?.shops?.length ?? 'all'}] : []),
       ...(cp.rangeRewards?.give ? [{label: 'Shooting range rewards given (experimental)', value: S.comp[s.file]?.rangeRewards?.given ?? '', newValue: S.comp[s.file]?.rangeRewards?.total ?? 'all'}] : []),
       ...(cp.restock ? [{label: 'Robbed places full again (experimental)', value: S.comp[s.file]?.restock?.recent ?? now?.reset?.shops?.recent ?? '', newValue: 0}] : []),
+      ...(cp.gangRefill ? [{label: 'Gang hideouts full again (experimental)', value: '', newValue: nf.format(cp.gangRefill.locations.length)}] : []),
       ...(cp.encounters?.families || []).flatMap(id => { const f = S.comp[s.file]?.encounters?.families?.find(x => x.id === id), held = (f?.spawns || []).length;
         return [f && !f.never && held ? null : {label: 'Street encounter reset: ' + (f?.name || id) + ' (experimental)', value: f ? f.never : '', newValue: 0},
           held ? {label: 'Street encounter spawn points freed: ' + f.name + ' (experimental)', value: held, newValue: 0} : null]; }),
@@ -37917,6 +37945,7 @@
       if (!b.checked && draftOf(S.slot).completion.shopIntros) { delete draftOf(S.slot).completion.shopIntros; renderPending(); renderCounts(); }   // shopintros.py
       if (!b.checked && draftOf(S.slot).completion.encounters) { delete draftOf(S.slot).completion.encounters; renderPending(); renderCounts(); }   // encounters.py
       if (!b.checked && draftOf(S.slot).completion.restock) { delete draftOf(S.slot).completion.restock; renderPending(); renderCounts(); }   // restock.py
+      if (!b.checked && draftOf(S.slot).completion.gangRefill) { delete draftOf(S.slot).completion.gangRefill; renderPending(); renderCounts(); }   // gangrefill.py
       if (!b.checked && draftOf(S.slot).completion.rangeRewards) { delete draftOf(S.slot).completion.rangeRewards; renderPending(); renderCounts(); }   // rangerewards.py
       if (!b.checked && draftOf(S.slot).completion.heistPrep) { delete draftOf(S.slot).completion.heistPrep; renderPending(); renderCounts(); }   // heistprep.py: towers, intel and crates
       const sfx = draftOf(S.slot).completion.storyFixes;
@@ -38547,6 +38576,10 @@
       const s = slotOf(S.slot), g = S.comp[s.file]?.gangs;
       // a hideout the clear would give its watch to (gangs.py PALMER, basis 'give') only when picked by itself
       setGangClear(s.file, a === 'gc-all' ? (g?.locations || []).filter(x => x.canClear && x.watch116Basis !== 'give' && !x.safeToo).map(x => x.id) : []);
+      return;
+    }
+    if (a === 'gr-all' || a === 'gr-none') {    // gang hideouts full again (gangrefill.py)
+      setGangRefill(S.slot, a === 'gr-all' ? S.comp[S.slot].gangRefill.locations.map(x => x.id) : []);
       return;
     }
     if (a === 'ot-all' || a === 'ot-none') {
@@ -40151,6 +40184,12 @@
       if (el.checked) cur.add(el.dataset.gcLoc); else cur.delete(el.dataset.gcLoc);
       setGangClear(s.file, [...cur]);
       $(`[data-gc-loc="${CSS.escape(el.dataset.gcLoc)}"]`)?.focus();
+      return;
+    }
+    if (el.dataset.grLoc !== undefined && el.type === 'checkbox') {    // one gang hideout to fill, in or out (gangrefill.py)
+      const id = el.dataset.grLoc;
+      setGangRefill(S.slot, el.checked ? [...grOf(S.slot), id] : grOf(S.slot).filter(x => x !== id));
+      $(`[data-gr-loc="${CSS.escape(id)}"]`)?.focus();
       return;
     }
     if (el.dataset.otTask !== undefined && el.type === 'checkbox') {   // one optional task in or out (sidemissions.py)

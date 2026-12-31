@@ -82,7 +82,8 @@ class Fit(unittest.TestCase):
         self.assertEqual(bp.kind('rims'), 'wheels')
         self.assertEqual(bp.kind('bumper_f'), 'part')
         self.assertEqual(bp.kind('engine'), 'part')
-        self.assertTrue(all(s in gm.SHARED for s in bp.COLOUR_SLOTS | bp.TINT_SLOTS))   # the shop's shared lists
+        # the shop's shared lists; arch covers have the same finishes on every model with them (the next test but one)
+        self.assertTrue(all(s in gm.SHARED for s in (bp.COLOUR_SLOTS | bp.TINT_SLOTS) - {'respray_ext_arch_covers'}))
 
     def test_a_part_only_where_the_model_has_the_slot_and_the_part(self):
         sl = gm.slots(CAR)

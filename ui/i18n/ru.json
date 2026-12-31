@@ -14261,5 +14261,12 @@
 "Expression": "Выражение",
 "Suit body": "Тело костюма",
 "Wear preset": "Надеть пресет",
-"Open this save to see its mission": "Откройте это сохранение, чтобы увидеть миссию"
+"Open this save to see its mission": "Откройте это сохранение, чтобы увидеть миссию",
+"Fill gang hideouts again": "Снова наполнить укрытия банд",
+"Gang hideouts full again (experimental)": "Укрытия банд снова полны (экспериментально)",
+"Puts the key valuables back into gang hideouts you’ve already cleared: safes, custom guns, watches and vehicles, so you can rob them again.": "Возвращает главные ценности в укрытия банд, которые ты уже зачистил: сейфы, особое оружие, часы и транспорт, чтобы их можно было ограбить снова.",
+"The hideouts stay cleared, and your 100% checklist stays as it is.": "Укрытия остаются зачищенными, а твой список 100 % не меняется.",
+"One player did this with a hideout on a PS5, and all three valuables were back.": "Один игрок сделал это с одним укрытием на PS5, и все три ценности вернулись.",
+"You haven’t cleared a gang hideout in this save yet.": "В этом сохранении ты ещё не зачистил ни одного укрытия банды.",
+"That gang hideout can’t be filled again: it isn’t cleared in this save.": "Это укрытие банды нельзя наполнить снова: в этом сохранении оно не зачищено."
 }

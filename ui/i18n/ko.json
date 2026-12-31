@@ -14261,5 +14261,12 @@
 "Expression": "표정",
 "Suit body": "슈트 몸통",
 "Wear preset": "프리셋 입기",
-"Open this save to see its mission": "이 세이브를 열면 미션 이름이 보입니다"
+"Open this save to see its mission": "이 세이브를 열면 미션 이름이 보입니다",
+"Fill gang hideouts again": "갱 은신처 다시 채우기",
+"Gang hideouts full again (experimental)": "갱 은신처가 다시 참 (실험적)",
+"Puts the key valuables back into gang hideouts you’ve already cleared: safes, custom guns, watches and vehicles, so you can rob them again.": "이미 턴 갱 은신처에 금고, 커스텀 총기, 시계, 차량 같은 주요 귀중품을 되돌려 놓아 다시 털 수 있게 합니다.",
+"The hideouts stay cleared, and your 100% checklist stays as it is.": "은신처는 완료된 상태로 남고 100% 체크리스트도 그대로입니다.",
+"One player did this with a hideout on a PS5, and all three valuables were back.": "한 플레이어가 PS5에서 은신처 하나로 해 봤더니 귀중품 세 개가 모두 돌아왔습니다.",
+"You haven’t cleared a gang hideout in this save yet.": "이 세이브에서는 아직 갱 은신처를 완료하지 않았습니다.",
+"That gang hideout can’t be filled again: it isn’t cleared in this save.": "그 갱 은신처는 다시 채울 수 없습니다. 이 세이브에서 완료되지 않았습니다."
 }

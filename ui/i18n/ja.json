@@ -14261,5 +14261,12 @@
 "Expression": "表情",
 "Suit body": "スーツの胴体",
 "Wear preset": "プリセットを着る",
-"Open this save to see its mission": "このセーブを開くとミッション名が表示されます"
+"Open this save to see its mission": "このセーブを開くとミッション名が表示されます",
+"Fill gang hideouts again": "ギャングのアジトをもう一度満たす",
+"Gang hideouts full again (experimental)": "ギャングのアジトを再び満たす（試験的）",
+"Puts the key valuables back into gang hideouts you’ve already cleared: safes, custom guns, watches and vehicles, so you can rob them again.": "すでに制圧したギャングのアジトに、金庫、カスタム武器、腕時計、乗り物などの主な貴重品を戻し、もう一度奪えるようにします。",
+"The hideouts stay cleared, and your 100% checklist stays as it is.": "アジトは制圧済みのままで、100%チェックリストも変わりません。",
+"One player did this with a hideout on a PS5, and all three valuables were back.": "あるプレイヤーがPS5で1つのアジトに試したところ、3つの貴重品がすべて戻っていました。",
+"You haven’t cleared a gang hideout in this save yet.": "このセーブでは、まだギャングのアジトを制圧していません。",
+"That gang hideout can’t be filled again: it isn’t cleared in this save.": "そのギャングのアジトは満たせません。このセーブではまだ制圧されていません。"
 }

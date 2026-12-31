@@ -14261,5 +14261,12 @@
 "Expression": "Gesichtsausdruck",
 "Suit body": "Körper des Anzugs",
 "Wear preset": "Vorlage tragen",
-"Open this save to see its mission": "Öffne diesen Spielstand, um seine Mission zu sehen"
+"Open this save to see its mission": "Öffne diesen Spielstand, um seine Mission zu sehen",
+"Fill gang hideouts again": "Gangverstecke wieder auffüllen",
+"Gang hideouts full again (experimental)": "Gangverstecke wieder voll (experimentell)",
+"Puts the key valuables back into gang hideouts you’ve already cleared: safes, custom guns, watches and vehicles, so you can rob them again.": "Legt die wichtigsten Wertsachen zurück in Gangverstecke, die du schon ausgeräumt hast: Safes, besondere Waffen, Uhren und Fahrzeuge. So kannst du sie noch einmal ausrauben.",
+"The hideouts stay cleared, and your 100% checklist stays as it is.": "Die Verstecke gelten weiter als erledigt, und deine 100-%-Checkliste bleibt, wie sie ist.",
+"One player did this with a hideout on a PS5, and all three valuables were back.": "Ein Spieler hat das auf einer PS5 mit einem Versteck gemacht, und alle drei Wertsachen waren wieder da.",
+"You haven’t cleared a gang hideout in this save yet.": "In diesem Spielstand hast du noch kein Gangversteck ausgeräumt.",
+"That gang hideout can’t be filled again: it isn’t cleared in this save.": "Dieses Gangversteck kann nicht wieder aufgefüllt werden: Es ist in diesem Spielstand nicht erledigt."
 }

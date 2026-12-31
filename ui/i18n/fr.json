@@ -14261,5 +14261,12 @@
 "Expression": "Expression",
 "Suit body": "Corps du costume",
 "Wear preset": "Porter ce préréglage",
-"Open this save to see its mission": "Ouvre cette sauvegarde pour voir sa mission"
+"Open this save to see its mission": "Ouvre cette sauvegarde pour voir sa mission",
+"Fill gang hideouts again": "Remplir à nouveau les planques de gangs",
+"Gang hideouts full again (experimental)": "Planques de gangs à nouveau pleines (expérimental)",
+"Puts the key valuables back into gang hideouts you’ve already cleared: safes, custom guns, watches and vehicles, so you can rob them again.": "Remet les objets de valeur clés dans les planques de gangs que tu as déjà vidées : coffres, armes personnalisées, montres et véhicules, pour que tu puisses les braquer à nouveau.",
+"The hideouts stay cleared, and your 100% checklist stays as it is.": "Les planques restent terminées et ta liste des 100 % reste telle quelle.",
+"One player did this with a hideout on a PS5, and all three valuables were back.": "Un joueur l’a fait avec une planque sur PS5, et les trois objets de valeur étaient revenus.",
+"You haven’t cleared a gang hideout in this save yet.": "Tu n’as encore terminé aucune planque de gang dans cette sauvegarde.",
+"That gang hideout can’t be filled again: it isn’t cleared in this save.": "Cette planque de gang ne peut pas être remplie à nouveau : elle n’est pas terminée dans cette sauvegarde."
 }

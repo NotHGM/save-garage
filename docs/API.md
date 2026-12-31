@@ -1788,6 +1788,10 @@ Every key may be left out, and every edit is checked against the save before any
   marked as new. `GET /api/world` has `reset`: `events` (`waiting`, the kinds of events, and `longestMinutes`), `marks`
   (`count`) and `shops`, what `/api/completion` gives as `restock`; the edit for that one is
   `{"completion": {"restock": {"experimental": true, "all": true}}}`. Refused: `bad_request`, `experimental_off`, `layout_changed`.
+- `completion.gangRefill` (1.71.0, experimental) puts the key valuables of cleared gang hideouts back:
+  `{"completion": {"gangRefill": {"experimental": true, "locations": ["ab25ee93"]}}}`, or `"all"`. `/api/completion` lists the
+  ones it can fill under `gangRefill.locations` (`id`, `label`, `gang`, `taken`, `of`). Refused: `bad_request`,
+  `experimental_off`, `refill_not_offered`, `layout_changed`.
 
 Out-of-range values are `out_of_range`, wrong types `bad_value`, and unknown keys in a character's object
 `bad_request` (other keys of `world` are ignored); in the job's error they carry the `save_` prefix. Applying the

@@ -14261,5 +14261,12 @@
 "Expression": "Mina",
 "Suit body": "Tułów kostiumu",
 "Wear preset": "Załóż zestaw",
-"Open this save to see its mission": "Otwórz ten zapis, aby zobaczyć jego misję"
+"Open this save to see its mission": "Otwórz ten zapis, aby zobaczyć jego misję",
+"Fill gang hideouts again": "Napełnij znów kryjówki gangów",
+"Gang hideouts full again (experimental)": "Kryjówki gangów znów pełne (eksperymentalne)",
+"Puts the key valuables back into gang hideouts you’ve already cleared: safes, custom guns, watches and vehicles, so you can rob them again.": "Przywraca najważniejsze łupy w kryjówkach gangów, które masz już zaliczone: sejfy, wyjątkową broń, zegarki i pojazdy, więc możesz je obrabować jeszcze raz.",
+"The hideouts stay cleared, and your 100% checklist stays as it is.": "Kryjówki pozostają zaliczone, a twoja lista 100% się nie zmienia.",
+"One player did this with a hideout on a PS5, and all three valuables were back.": "Jeden gracz zrobił to z jedną kryjówką na PS5 i wszystkie trzy łupy wróciły.",
+"You haven’t cleared a gang hideout in this save yet.": "W tym zapisie nie masz jeszcze zaliczonej żadnej kryjówki gangu.",
+"That gang hideout can’t be filled again: it isn’t cleared in this save.": "Tej kryjówki gangu nie można znów napełnić: w tym zapisie nie jest zaliczona."
 }

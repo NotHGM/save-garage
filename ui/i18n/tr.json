@@ -14261,5 +14261,12 @@
 "Expression": "İfade",
 "Suit body": "Kostümün gövdesi",
 "Wear preset": "Ön ayarı giy",
-"Open this save to see its mission": "Görevini görmek için bu kaydı açın"
+"Open this save to see its mission": "Görevini görmek için bu kaydı açın",
+"Fill gang hideouts again": "Çete sığınaklarını yeniden doldur",
+"Gang hideouts full again (experimental)": "Çete sığınakları yeniden dolu (deneysel)",
+"Puts the key valuables back into gang hideouts you’ve already cleared: safes, custom guns, watches and vehicles, so you can rob them again.": "Daha önce temizlediğin çete sığınaklarına ana değerli eşyaları geri koyar: kasalar, özel silahlar, saatler ve araçlar. Böylece onları yeniden soyabilirsin.",
+"The hideouts stay cleared, and your 100% checklist stays as it is.": "Sığınaklar tamamlanmış kalır, %100 listen de olduğu gibi kalır.",
+"One player did this with a hideout on a PS5, and all three valuables were back.": "Bir oyuncu bunu PS5’te bir sığınakta denedi ve üç değerli eşyanın hepsi geri geldi.",
+"You haven’t cleared a gang hideout in this save yet.": "Bu kayıtta henüz bir çete sığınağını tamamlamadın.",
+"That gang hideout can’t be filled again: it isn’t cleared in this save.": "Bu çete sığınağı yeniden doldurulamaz: bu kayıtta tamamlanmamış."
 }

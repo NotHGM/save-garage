@@ -14261,5 +14261,12 @@
 "Expression": "Expresión",
 "Suit body": "Cuerpo del traje",
 "Wear preset": "Usar preajuste",
-"Open this save to see its mission": "Abre este guardado para ver su misión"
+"Open this save to see its mission": "Abre este guardado para ver su misión",
+"Fill gang hideouts again": "Volver a llenar los escondites de bandas",
+"Gang hideouts full again (experimental)": "Escondites de bandas llenos otra vez (experimental)",
+"Puts the key valuables back into gang hideouts you’ve already cleared: safes, custom guns, watches and vehicles, so you can rob them again.": "Devuelve los objetos de valor clave a los escondites de bandas que ya has vaciado: cajas fuertes, armas personalizadas, relojes y vehículos, para que puedas robarlos otra vez.",
+"The hideouts stay cleared, and your 100% checklist stays as it is.": "Los escondites siguen completados y tu lista del 100 % queda como está.",
+"One player did this with a hideout on a PS5, and all three valuables were back.": "Un jugador lo hizo con un escondite en una PS5 y los tres objetos de valor volvieron.",
+"You haven’t cleared a gang hideout in this save yet.": "Aún no has completado ningún escondite de bandas en este guardado.",
+"That gang hideout can’t be filled again: it isn’t cleared in this save.": "Ese escondite de bandas no se puede volver a llenar: no está completado en este guardado."
 }

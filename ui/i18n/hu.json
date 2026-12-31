@@ -14261,5 +14261,12 @@
 "Expression": "Arckifejezés",
 "Suit body": "A jelmez teste",
 "Wear preset": "Előbeállítás viselése",
-"Open this save to see its mission": "Nyisd meg ezt a mentést a küldetés megtekintéséhez"
+"Open this save to see its mission": "Nyisd meg ezt a mentést a küldetés megtekintéséhez",
+"Fill gang hideouts again": "Bandabúvóhelyek újratöltése",
+"Gang hideouts full again (experimental)": "A bandabúvóhelyek újra tele vannak (kísérleti)",
+"Puts the key valuables back into gang hideouts you’ve already cleared: safes, custom guns, watches and vehicles, so you can rob them again.": "Visszateszi a fő értékeket a már kifosztott bandabúvóhelyekre: széfeket, egyedi fegyvereket, órákat és járműveket, így újra kirabolhatod őket.",
+"The hideouts stay cleared, and your 100% checklist stays as it is.": "A búvóhelyek teljesítettek maradnak, és a 100%-os ellenőrzőlistád sem változik.",
+"One player did this with a hideout on a PS5, and all three valuables were back.": "Egy játékos kipróbálta ezt egy búvóhellyel PS5-ön, és mindhárom érték visszakerült.",
+"You haven’t cleared a gang hideout in this save yet.": "Ebben a mentésben még egyetlen bandabúvóhelyet sem teljesítettél.",
+"That gang hideout can’t be filled again: it isn’t cleared in this save.": "Ez a bandabúvóhely nem tölthető újra: ebben a mentésben nincs teljesítve."
 }

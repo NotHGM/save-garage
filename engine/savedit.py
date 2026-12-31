@@ -713,7 +713,7 @@ def _apply(b, edits, items0):
         log += glog
     comp = edits.get('completion') or {}
     if comp:
-        import compendium, discovery, challenges, gyms, activities, checklist, robberies, fencing, activities2, hoops, vehicles_compendium, socialposts, storyfixes, tasks, gangs, sidemissions, hideoutwatches, heistprep, shopintros, rangerewards, storyblock, encounters, restock, racetrials, trackraces, stylescans
+        import compendium, discovery, challenges, gyms, activities, checklist, robberies, fencing, activities2, hoops, vehicles_compendium, socialposts, storyfixes, tasks, gangs, sidemissions, hideoutwatches, heistprep, shopintros, rangerewards, storyblock, encounters, restock, gangrefill, racetrials, trackraces, stylescans
         import collectibles2 as collectibles
         steps = [('compendium', compendium.apply), ('discovery', discovery.apply), ('challenges', challenges.apply),
                  ('cheats', challenges.apply_cheats), ('awards', challenges.apply_awards), ('gyms', gyms.apply),
@@ -730,7 +730,7 @@ def _apply(b, edits, items0):
                  ('missedEvents', socialposts.apply), ('storyFixes', storyfixes.apply),
                  ('hideoutWatches', hideoutwatches.apply), ('heistPrep', heistprep.apply), ('shopIntros', shopintros.apply),
                  ('storyBlock', storyblock.apply), ('encounters', encounters.apply),
-                 ('restock', restock.apply)]
+                 ('restock', restock.apply), ('gangRefill', gangrefill.apply)]
         steps = [(k, fn, comp.get(k)) for k, fn in steps]
         if comp.get('stuntDiscovery'):         # the stunt categories in the map's Discovery section follow the stunts
             try:
@@ -1150,8 +1150,10 @@ COMPLETION_PARTS = ('compendium', 'discovery', 'challenges', 'gyms', 'activities
 # records back to 0 so the game can start it again (the Dumpster Lawyer); it changes no 100% line either.
 # 'restock' (restock.py, 1.70.0, experimental, GitHub #662) makes recently robbed places count as robbed long ago, so the
 # game fills them again; it changes no 100% line either.
+# 'gangRefill' (gangrefill.py, 1.71.0, experimental, geek_x on Discord) puts the key valuables of cleared gang hideouts
+# back; the hideouts stay cleared, so it changes no 100% line either.
 COMPLETION_KEYS = COMPLETION_PARTS + ('stuntDiscovery', 'cheats', 'missedEvents', 'awards', 'storyFixes', 'hideoutWatches', 'heistPrep',
-                                      'shopIntros', 'rangeRewards', 'storyBlock', 'encounters', 'restock')
+                                      'shopIntros', 'rangeRewards', 'storyBlock', 'encounters', 'restock', 'gangRefill')
 # Discovery section categories for each stunt type (their found bits mirror numfound.<type> in every game save)
 STUNT_DISCOVERY = {'jumps': 0x07b59c95, 'base': 0xec841e35, 'bridges': 0x0f25b442, 'knife': 0xc8c1866f}
 STUNT_DISCOVERY_IDS = {'jumps': ('jumps',), 'base': ('base',), 'bridges': ('bridges', 'knife')}

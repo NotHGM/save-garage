@@ -14261,5 +14261,12 @@
 "Expression": "التعبير",
 "Suit body": "جسم البدلة",
 "Wear preset": "ارتدِ الإعداد",
-"Open this save to see its mission": "افتح هذا الحفظ لترى مهمته"
+"Open this save to see its mission": "افتح هذا الحفظ لترى مهمته",
+"Fill gang hideouts again": "ملء مخابئ العصابات من جديد",
+"Gang hideouts full again (experimental)": "مخابئ العصابات ممتلئة من جديد (تجريبي)",
+"Puts the key valuables back into gang hideouts you’ve already cleared: safes, custom guns, watches and vehicles, so you can rob them again.": "يعيد الأغراض الثمينة الرئيسية إلى مخابئ العصابات التي أنهيتها من قبل: الخزائن والأسلحة المخصصة والساعات والمركبات، لتتمكن من سرقتها مرة أخرى.",
+"The hideouts stay cleared, and your 100% checklist stays as it is.": "تبقى المخابئ منتهية، وتبقى قائمة 100% كما هي.",
+"One player did this with a hideout on a PS5, and all three valuables were back.": "جرّب لاعب واحد هذا مع مخبأ على PS5، وعادت الأغراض الثمينة الثلاثة كلها.",
+"You haven’t cleared a gang hideout in this save yet.": "لم تُنهِ أي مخبأ عصابة في هذا الحفظ بعد.",
+"That gang hideout can’t be filled again: it isn’t cleared in this save.": "لا يمكن ملء مخبأ العصابة هذا من جديد: لم يُنهَ في هذا الحفظ."
 }
