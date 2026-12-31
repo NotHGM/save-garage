@@ -14003,5 +14003,10 @@
 "On a PS5 it worked for two players and not for a third.": "على PS5 نجح مع لاعبَين ولم ينجح مع ثالث.",
 "One of them found out what ends it: any change of clothes, even glasses, and dying put the vest back to 150.": "اكتشف أحدهما ما ينهيه: أي تغيير في الملابس، حتى النظارات، والموت يعيدان السترة إلى 150.",
 "So get dressed first and put the vest on last.": "لذلك ارتدِ ملابسك أولًا والبس السترة أخيرًا.",
-"Loading the save again brings the strong vest back.": "تحميل الحفظ مرة أخرى يعيد السترة القوية."
+"Loading the save again brings the strong vest back.": "تحميل الحفظ مرة أخرى يعيد السترة القوية.",
+"Only for a game that stays on a black screen because its Autosave is broken.": "فقط للعبة تبقى على شاشة سوداء لأن الحفظ التلقائي فيها تالف.",
+"Without it, the game should make a new one, and your manual saves are in Load Game.": "من دونه يُفترض أن تنشئ اللعبة حفظًا جديدًا، وتجد ملفات الحفظ اليدوية في تحميل اللعبة.",
+"Nobody has tried this on a PS5 yet.": "لم يجرب أحد هذا على PS5 بعد.",
+"Does the game stay on a black screen when it opens this Autosave?": "هل تبقى اللعبة على شاشة سوداء عند فتح هذا الحفظ التلقائي؟",
+"Then remove it here and send the other saves back.": "إذًا أزله هنا وأعد إرسال بقية ملفات الحفظ."
 }

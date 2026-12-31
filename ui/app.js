@@ -5618,8 +5618,12 @@
   // /api/remove-save, engine/removedsaves.py). The PS5 takes a send-back only once its GTA VI save is deleted, so a save
   // not sent is gone from it after the send. The download keeps it on this computer, and Put it back undoes it. Never the
   // Autosave (Continue loads it), never the last save, never a file opened on its own.
-  const canRemoveSave = (s, st) => !!s && !st.localEdit && !!st.user && !isAuto(s) && !s.xboxContainer
-    && /^sdimg_SAVEDATASARC[0-9]{4}$/.test(s.file || '') && (st.slots || []).length + (st.skipped || []).length > 1;
+  // 1.71.0 (Discord, regionlocking): an Autosave that couldn't be read may go too: the game opened it at every start and
+  // stayed on a black screen, and nothing can be put in its place
+  const autoBroken = (s, st) => isAuto(s) && s.file === 'sdimg_sce_sdmemory' && s.why !== 'empty' && (st.skipped || []).includes(s) && !!(st.slots || []).length;
+  const canRemoveSave = (s, st) => !!s && !st.localEdit && !!st.user && (!isAuto(s) || autoBroken(s, st)) && !s.xboxContainer
+    && (isAuto(s) || /^sdimg_SAVEDATASARC[0-9]{4}$/.test(s.file || '')) && (st.slots || []).length + (st.skipped || []).length > 1;
+  const AUTO_OUT = 'Only for a game that stays on a black screen because its Autosave is broken. Without it, the game should make a new one, and your manual saves are in Load Game. Nobody has tried this on a PS5 yet.';
   const removeSaveBtn = (s, st) => canRemoveSave(s, st) ? `<div class="row remove-save-row"><button type="button" class="btn small quiet" data-act="remove-save" data-file="${esc(s.file)}" ${running() ? 'disabled' : ''}>${ic('trash')}Remove this save</button></div>` : '';
   const removedLine = x => `${slotTag(x)}${x.subtitle ? ` <span data-no-i18n>${esc(missionName(x))}</span>` : ''}${saved(x.savedAt)}`;
   function removedList(st) {
@@ -5651,6 +5655,7 @@
       T('Save Garage keeps it on this computer, in this download, and you can put it back at any time. Your original copies stay as they are.'),
       T('At the Send back step you delete the GTA VI save on your PS5, then send. The PS5 then has only the saves still listed here, so this save is gone from the PS5. If you turn on Try replacing without deleting the save on the PS5, it may stay there.')];
     if (dirtySlots(st).some(s => s.file === file)) msg.push(T('Edits you haven’t saved to this save are lost.'));
+    if (isAuto(x)) msg.splice(1, 0, T(AUTO_OUT));
     if (!confirm(msg.join('\n\n'))) return;
     b.disabled = true;
     try {
@@ -5738,7 +5743,7 @@
       ${returnFile ? returnPanel(s) : ''}
       ${s.recovered && !returnFile ? `<div class="callout info recovered">This save holds your file from this computer now, and it goes to the PS5 with the rest of this download. It keeps its own mission title on the PS5.</div>${S.journeyFrom && st.recoveredSlot === s.file ? `<div class="plat-journey">${journey('send', S.journeyFrom, true)}</div>` : ''}` : ''}`}
       ${(st.skipped || []).length ? `<div class="callout skipped"><div>Save Garage couldn’t read these saves, so they can’t be edited this time. They stay on the PS5 as they are, and you can edit the other saves as usual. Downloading again later may help.<ul class="skipped-list">${st.skipped.map(x => `
-        <li><span>${label(x)}</span>: <span data-no-i18n>${esc(skippedName(x))}</span>${saved(x.savedAt)}${SKIP_NOTE[x.why] ? ` <span class="note">${SKIP_NOTE[x.why]}</span>` : ''}${canRemoveSave(x, st) ? ` <button type="button" class="btn small quiet" data-act="remove-save" data-file="${esc(x.file)}" ${running() ? 'disabled' : ''}>${ic('trash')}Remove this save</button>` : ''}</li>`).join('')}</ul></div></div>` : ''}
+        <li><span>${label(x)}</span>: <span data-no-i18n>${esc(skippedName(x))}</span>${saved(x.savedAt)}${SKIP_NOTE[x.why] ? ` <span class="note">${SKIP_NOTE[x.why]}</span>` : ''}${canRemoveSave(x, st) ? ` <button type="button" class="btn small quiet" data-act="remove-save" data-file="${esc(x.file)}" ${running() ? 'disabled' : ''}>${ic('trash')}Remove this save</button>${isAuto(x) ? `<p class="note">${esc('Does the game stay on a black screen when it opens this Autosave? Then remove it here and send the other saves back.')}</p>` : ''}` : ''}</li>`).join('')}</ul></div></div>` : ''}
       ${home ? taskHub(s) : ''}
       ${home && st.localEdit ? `<div class="edit-local">${xboxUI() ? window.SGXboxFlow.localPanel() : localPanel(s)}</div>` : ''}
       <section ${home ? 'id="panel" aria-labelledby="glance-h"' : `role="tabpanel" id="panel" aria-labelledby="tab-${sel}"`}>${home ? `<h2 class="h3 glance-h" id="glance-h">At a glance</h2>` : ''}${panel(s)}</section>

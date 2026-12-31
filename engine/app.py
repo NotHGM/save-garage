@@ -5973,7 +5973,7 @@ def _removal_open(selection_id):
 
 def remove_save(name, selection_id):
     """Take the manual save name out of the open download's send-back (POST /api/remove-save). Refused: the Autosave
-    (remove_autosave), the last story save (remove_last_save), a name that isn't a save of the download (bad_slot)."""
+    (remove_autosave; not one that couldn't be read, beside a save that could: removedsaves.py A BROKEN AUTOSAVE), the last story save (remove_last_save), a name that isn't a save of the download (bad_slot)."""
     with LOCK:
         sess = _removal_open(selection_id)
         story = [x['file'] for x in STATE['slots']] + [x['file'] for x in STATE.get('skipped') or []]
@@ -5983,7 +5983,8 @@ def remove_save(name, selection_id):
         try:
             rec = removedsaves.remove(sess, name, story if entry else [],
                                       {'inner': (entry or {}).get('inner'), 'title': (entry or {}).get('subtitle'),
-                                       'savedAt': (entry or {}).get('savedAt')})
+                                       'savedAt': (entry or {}).get('savedAt')},
+                                      broken=kind == 'skip' and bool(STATE['slots']))
         except removedsaves.Refused as e:
             raise Fail(e.code, e.detail)
         if kind == 'slot':

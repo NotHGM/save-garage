@@ -14003,5 +14003,10 @@
 "On a PS5 it worked for two players and not for a third.": "На PS5 это сработало у двух игроков, а у третьего нет.",
 "One of them found out what ends it: any change of clothes, even glasses, and dying put the vest back to 150.": "Один из них выяснил, что это прекращает: любая смена одежды, даже очки, и смерть возвращают жилет к 150.",
 "So get dressed first and put the vest on last.": "Поэтому сначала оденься, а жилет надевай последним.",
-"Loading the save again brings the strong vest back.": "Если загрузить сохранение ещё раз, прочный жилет вернётся."
+"Loading the save again brings the strong vest back.": "Если загрузить сохранение ещё раз, прочный жилет вернётся.",
+"Only for a game that stays on a black screen because its Autosave is broken.": "Только для игры, которая остаётся на чёрном экране из-за повреждённого автосохранения.",
+"Without it, the game should make a new one, and your manual saves are in Load Game.": "Без него игра должна создать новое, а ручные сохранения находятся в «Загрузить игру».",
+"Nobody has tried this on a PS5 yet.": "На PS5 это ещё никто не пробовал.",
+"Does the game stay on a black screen when it opens this Autosave?": "Игра остаётся на чёрном экране, когда открывает это автосохранение?",
+"Then remove it here and send the other saves back.": "Тогда удали его здесь и отправь остальные сохранения обратно."
 }

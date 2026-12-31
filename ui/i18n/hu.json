@@ -14003,5 +14003,10 @@
 "On a PS5 it worked for two players and not for a third.": "PS5-ön két játékosnál működött, egy harmadiknál nem.",
 "One of them found out what ends it: any change of clothes, even glasses, and dying put the vest back to 150.": "Egyikük rájött, mi vet véget neki: bármilyen ruhacsere, akár egy szemüveg is, és a halál is visszaállítja a mellényt 150-re.",
 "So get dressed first and put the vest on last.": "Ezért előbb öltözz fel, és a mellényt vedd fel utoljára.",
-"Loading the save again brings the strong vest back.": "A mentés újbóli betöltése visszahozza az erős mellényt."
+"Loading the save again brings the strong vest back.": "A mentés újbóli betöltése visszahozza az erős mellényt.",
+"Only for a game that stays on a black screen because its Autosave is broken.": "Csak akkor, ha a játék fekete képernyőn marad, mert az automatikus mentése sérült.",
+"Without it, the game should make a new one, and your manual saves are in Load Game.": "Nélküle a játéknak újat kell készítenie, a kézi mentéseidet pedig a Játék betöltése menüben találod.",
+"Nobody has tried this on a PS5 yet.": "Ezt még senki sem próbálta PS5-ön.",
+"Does the game stay on a black screen when it opens this Autosave?": "Fekete képernyőn marad a játék, amikor megnyitja ezt az automatikus mentést?",
+"Then remove it here and send the other saves back.": "Akkor távolítsd el itt, és küldd vissza a többi mentést."
 }

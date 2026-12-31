@@ -14003,5 +14003,10 @@
 "On a PS5 it worked for two players and not for a third.": "在 PS5 上，兩位玩家有效，第三位無效。",
 "One of them found out what ends it: any change of clothes, even glasses, and dying put the vest back to 150.": "其中一位發現了失效的原因：換任何衣物（哪怕是眼鏡）或死亡都會讓防彈衣變回 150。",
 "So get dressed first and put the vest on last.": "所以請先換好衣服，最後再穿防彈衣。",
-"Loading the save again brings the strong vest back.": "重新載入存檔就能找回強力防彈衣。"
+"Loading the save again brings the strong vest back.": "重新載入存檔就能找回強力防彈衣。",
+"Only for a game that stays on a black screen because its Autosave is broken.": "僅適用於因自動存檔損壞而一直黑畫面的遊戲。",
+"Without it, the game should make a new one, and your manual saves are in Load Game.": "沒有它，遊戲應該會新建一個，你的手動存檔在「載入遊戲」裡。",
+"Nobody has tried this on a PS5 yet.": "還沒有人在 PS5 上試過。",
+"Does the game stay on a black screen when it opens this Autosave?": "遊戲開啟這個自動存檔時會一直黑畫面嗎？",
+"Then remove it here and send the other saves back.": "那就在這裡移除它，再把其他存檔傳回去。"
 }

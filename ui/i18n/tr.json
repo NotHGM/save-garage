@@ -14003,5 +14003,10 @@
 "On a PS5 it worked for two players and not for a third.": "PS5’te iki oyuncuda işe yaradı, üçüncüsünde yaramadı.",
 "One of them found out what ends it: any change of clothes, even glasses, and dying put the vest back to 150.": "İçlerinden biri bunu neyin bitirdiğini buldu: gözlük bile olsa her kıyafet değişikliği ve ölmek yeleği 150’ye döndürüyor.",
 "So get dressed first and put the vest on last.": "Bu yüzden önce giyinin, yeleği en son takın.",
-"Loading the save again brings the strong vest back.": "Kaydı yeniden yüklemek güçlü yeleği geri getirir."
+"Loading the save again brings the strong vest back.": "Kaydı yeniden yüklemek güçlü yeleği geri getirir.",
+"Only for a game that stays on a black screen because its Autosave is broken.": "Yalnızca otomatik kaydı bozuk olduğu için siyah ekranda kalan bir oyun için.",
+"Without it, the game should make a new one, and your manual saves are in Load Game.": "O olmadan oyun yenisini oluşturmalı; elle aldığınız kayıtlar Oyun Yükle bölümünde.",
+"Nobody has tried this on a PS5 yet.": "Bunu henüz kimse PS5’te denemedi.",
+"Does the game stay on a black screen when it opens this Autosave?": "Oyun bu otomatik kaydı açarken siyah ekranda mı kalıyor?",
+"Then remove it here and send the other saves back.": "O hâlde buradan kaldırın ve diğer kayıtları geri gönderin."
 }

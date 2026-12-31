@@ -25,7 +25,14 @@ WHAT THIS DOES
   in the download's own removed/ folder (removed/<image>.json). The page no longer lists it for editing, and the
   send-back builds its transfer from a copy of the library without it (send_library). Put it back deletes the record.
   Only a manual save can be removed (sdimg_SAVEDATASARCnnnn): never the Autosave, which Continue loads, never the profile
-  or settings, never a name with a path in it, and never the last story save of a download."""
+  or settings, never a name with a path in it, and never the last story save of a download.
+
+A BROKEN AUTOSAVE (1.71.0, Discord #support, regionlocking, EXPERIMENTAL)
+  The game crashed while it wrote the Autosave, and from then on it opened that Autosave at every start and stayed on a
+  black screen, so no manual save could be loaded or made. No readable copy of it comes back from the PS5 either, so no
+  other save can go in its place (recover-slot needs its container). An Autosave Save Garage couldn't read (broken=True,
+  app.remove_save) may therefore be left out like a manual save, beside at least one save it could read. The game makes
+  the Autosave itself on the first save, as for a new player. Not tried on a PS5 yet: the page says so."""
 import json
 import os
 import re
@@ -49,11 +56,13 @@ class Refused(ValueError):
         self.code, self.detail = code, detail
 
 
-def check_name(name):
-    """name, when it is a manual save's image name; Refused otherwise (the Autosave: remove_autosave)."""
+def check_name(name, broken=False):
+    """name, when it is a manual save's image name; Refused otherwise (the Autosave: remove_autosave, unless broken)."""
     if not isinstance(name, str):
         raise Refused('bad_slot')
     if name == AUTOSAVE:
+        if broken:
+            return name
         raise Refused('remove_autosave')
     if not REMOVABLE.fullmatch(name):
         raise Refused('bad_slot')
@@ -69,7 +78,7 @@ def _folder(sess):
 
 
 def _record(sess, name):
-    return _folder(sess) / (check_name(name) + '.json')
+    return _folder(sess) / (check_name(name, True) + '.json')        # an Autosave has a record only when it went as broken
 
 
 def records(sess):
@@ -84,13 +93,15 @@ def records(sess):
     out = []
     for path in sorted(folder.glob('*.json')):
         name = path.name[:-len('.json')]
-        if not REMOVABLE.fullmatch(name) or path.is_symlink() or not path.is_file():
+        if not STORY.fullmatch(name) or path.is_symlink() or not path.is_file():
             continue
         try:
             rec = json.loads(path.read_text('utf-8'))
             rec = rec if isinstance(rec, dict) else {}
         except (OSError, ValueError):
             rec = {}
+        if name == AUTOSAVE and rec.get('broken') is not True:       # only remove(broken=True) writes one
+            continue
         rec['file'] = name
         out.append(rec)
     return out
@@ -101,11 +112,11 @@ def names(sess):
     return {r['file'] for r in records(sess)}
 
 
-def remove(sess, name, story, info=None):
+def remove(sess, name, story, info=None, broken=False):
     """Take the manual save name out of the download's send set: its record written in removed/. story: the story saves
     of the download (image names) that the page lists. Refused: a name that isn't one of them (bad_slot), the Autosave
-    (remove_autosave), the last story save left (remove_last_save). Returns the record."""
-    check_name(name)
+    (remove_autosave) unless it is broken, the last story save left (remove_last_save). Returns the record."""
+    check_name(name, broken)
     story = {s for s in story if isinstance(s, str) and STORY.fullmatch(s)}
     if name not in story:
         raise Refused('bad_slot')
@@ -114,7 +125,7 @@ def remove(sess, name, story, info=None):
     folder = _folder(sess)
     folder.mkdir(exist_ok=True)
     rec = {k: v for k, v in (info or {}).items() if k in ('inner', 'title', 'savedAt') and isinstance(v, (str, int, float))}
-    rec.update(file=name, removedAt=int(time.time()))
+    rec.update(file=name, removedAt=int(time.time()), **({'broken': True} if name == AUTOSAVE else {}))
     with tempfile.NamedTemporaryFile('w', dir=folder, prefix='.%s.' % name, suffix='.part', delete=False,
                                      encoding='utf-8') as tmp:
         json.dump(rec, tmp)

@@ -14003,5 +14003,10 @@
 "On a PS5 it worked for two players and not for a third.": "Trên PS5, cách này có tác dụng với hai người chơi, còn người thứ ba thì không.",
 "One of them found out what ends it: any change of clothes, even glasses, and dying put the vest back to 150.": "Một người đã tìm ra điều làm mất tác dụng: thay bất kỳ món đồ nào, kể cả kính, hoặc chết đều đưa áo giáp về 150.",
 "So get dressed first and put the vest on last.": "Vì vậy hãy mặc đồ trước và mặc áo giáp sau cùng.",
-"Loading the save again brings the strong vest back.": "Tải lại bản lưu sẽ đưa áo giáp mạnh trở lại."
+"Loading the save again brings the strong vest back.": "Tải lại bản lưu sẽ đưa áo giáp mạnh trở lại.",
+"Only for a game that stays on a black screen because its Autosave is broken.": "Chỉ dành cho trò chơi bị kẹt ở màn hình đen vì bản lưu tự động bị hỏng.",
+"Without it, the game should make a new one, and your manual saves are in Load Game.": "Khi không có nó, trò chơi sẽ tạo bản mới, còn các bản lưu thủ công nằm trong Tải trò chơi.",
+"Nobody has tried this on a PS5 yet.": "Chưa có ai thử điều này trên PS5.",
+"Does the game stay on a black screen when it opens this Autosave?": "Trò chơi có bị kẹt ở màn hình đen khi mở bản lưu tự động này không?",
+"Then remove it here and send the other saves back.": "Vậy hãy xóa nó ở đây và gửi các bản lưu khác trở lại."
 }

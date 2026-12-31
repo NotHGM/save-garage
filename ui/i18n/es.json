@@ -14003,5 +14003,10 @@
 "On a PS5 it worked for two players and not for a third.": "En PS5 funcionó para dos jugadores y para un tercero no.",
 "One of them found out what ends it: any change of clothes, even glasses, and dying put the vest back to 150.": "Uno de ellos descubrió qué lo termina: cualquier cambio de ropa, incluso unas gafas, y morir devuelven el chaleco a 150.",
 "So get dressed first and put the vest on last.": "Así que vístete primero y ponte el chaleco al final.",
-"Loading the save again brings the strong vest back.": "Al cargar la partida de nuevo, vuelve el chaleco resistente."
+"Loading the save again brings the strong vest back.": "Al cargar la partida de nuevo, vuelve el chaleco resistente.",
+"Only for a game that stays on a black screen because its Autosave is broken.": "Solo para un juego que se queda en pantalla negra porque su autoguardado está dañado.",
+"Without it, the game should make a new one, and your manual saves are in Load Game.": "Sin él, el juego debería crear uno nuevo, y tus partidas manuales están en Cargar partida.",
+"Nobody has tried this on a PS5 yet.": "Nadie lo ha probado todavía en una PS5.",
+"Does the game stay on a black screen when it opens this Autosave?": "¿El juego se queda en pantalla negra al abrir este autoguardado?",
+"Then remove it here and send the other saves back.": "Entonces quítalo aquí y envía de vuelta las demás partidas."
 }

@@ -14003,5 +14003,10 @@
 "On a PS5 it worked for two players and not for a third.": "PS5では2人のプレイヤーで効き、もう1人では効きませんでした。",
 "One of them found out what ends it: any change of clothes, even glasses, and dying put the vest back to 150.": "そのうちの1人が、効果が切れる原因を見つけました。メガネも含めて服を変えるか、死ぬと、ベストは150に戻ります。",
 "So get dressed first and put the vest on last.": "先に着替えを済ませ、ベストは最後に着てください。",
-"Loading the save again brings the strong vest back.": "セーブをもう一度ロードすると、強いベストが戻ります。"
+"Loading the save again brings the strong vest back.": "セーブをもう一度ロードすると、強いベストが戻ります。",
+"Only for a game that stays on a black screen because its Autosave is broken.": "オートセーブが壊れて、ゲームが黒い画面のままになる場合だけ使ってください。",
+"Without it, the game should make a new one, and your manual saves are in Load Game.": "それがなければゲームが新しく作るはずで、手動セーブは「ゲームをロード」にあります。",
+"Nobody has tried this on a PS5 yet.": "PS5ではまだ誰も試していません。",
+"Does the game stay on a black screen when it opens this Autosave?": "このオートセーブを開くと、ゲームが黒い画面のままになりますか？",
+"Then remove it here and send the other saves back.": "その場合はここで取り除き、ほかのセーブを送り返してください。"
 }

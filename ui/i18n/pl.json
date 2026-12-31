@@ -14003,5 +14003,10 @@
 "On a PS5 it worked for two players and not for a third.": "Na PS5 zadziałało u dwóch graczy, a u trzeciego nie.",
 "One of them found out what ends it: any change of clothes, even glasses, and dying put the vest back to 150.": "Jeden z nich odkrył, co to kończy: każda zmiana ubrania, nawet okularów, oraz śmierć przywracają kamizelkę do 150.",
 "So get dressed first and put the vest on last.": "Dlatego najpierw się ubierz, a kamizelkę załóż na końcu.",
-"Loading the save again brings the strong vest back.": "Ponowne wczytanie zapisu przywraca mocną kamizelkę."
+"Loading the save again brings the strong vest back.": "Ponowne wczytanie zapisu przywraca mocną kamizelkę.",
+"Only for a game that stays on a black screen because its Autosave is broken.": "Tylko dla gry, która zostaje na czarnym ekranie, bo jej autozapis jest uszkodzony.",
+"Without it, the game should make a new one, and your manual saves are in Load Game.": "Bez niego gra powinna utworzyć nowy, a ręczne zapisy znajdziesz w Wczytaj grę.",
+"Nobody has tried this on a PS5 yet.": "Nikt jeszcze nie próbował tego na PS5.",
+"Does the game stay on a black screen when it opens this Autosave?": "Czy gra zostaje na czarnym ekranie, gdy otwiera ten autozapis?",
+"Then remove it here and send the other saves back.": "W takim razie usuń go tutaj i odeślij pozostałe zapisy."
 }
