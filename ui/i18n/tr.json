@@ -14404,5 +14404,12 @@
 "Use these plates": "Bu plakaları kullan",
 "Use this plate on 1 car": "Bu plakayı 1 arabada kullan",
 "Use these plates on {0} cars": "Bu plakaları {0} arabada kullan",
-"Fix the plates marked in the list first.": "Önce listede işaretli plakaları düzelt."
+"Fix the plates marked in the list first.": "Önce listede işaretli plakaları düzelt.",
+"Special car: Standout": "Özel araba: Standout",
+"Rare version with its own name, paint and parts": "Kendi adı, boyası ve parçaları olan nadir sürüm",
+"Special car: game configuration": "Özel araba: oyun yapılandırması",
+"Ready-made version of the game": "Oyunun hazır sürümü",
+"Ordinary car": "Sıradan araba",
+"Use Add to my garage: it goes to a free spot of a standard garage.": "Garajıma ekle’yi kullan: standart bir garajın boş yerine gider.",
+"Turn on Experimental at the top of this tab to put one of these in this spot.": "Bunlardan birini bu yere koymak için bu sekmenin üstünde Deneysel’i aç."
 }

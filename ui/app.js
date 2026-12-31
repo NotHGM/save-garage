@@ -24024,26 +24024,42 @@
         <span class="row">${m3dBtn('vehicle', v.model, {compact: false, title: name, sub: m?.class ? T(gaClass(m.class)) : '', config: v.cfg != null ? Number(v.cfg) : gaVerConfig(v.model, so, v), paint: paint && paint[0] !== '#' ? '#' + paint : paint}) || ''}${v.key && v.modEdit ? geBtn('v:' + v.key, v.label) : ''}
         ${gaPhotoId(v) ? gaPhotoBtns(gaPhotoKey(v.model, gaPhotoId(v)), pic, name) : ''}</span></figcaption></figure>`;
   }
+  // what a version is, said on its card and beside the vehicle's name: a standout, a game configuration, or an ordinary car
+  const GA_KIND_WHAT = {standout: ['Special car: Standout', 'Rare version with its own name, paint and parts'], look: ['Special car: game configuration', 'Ready-made version of the game'], normal: ['Ordinary car', '']};
+  const gaKindTag = (so, what = false) => { const k = !so || so.art ? 'normal' : so.look ? 'look' : 'standout', [name, line] = GA_KIND_WHAT[k];
+    return `<span class="gsh-kind is-${k}">${k === 'normal' ? ic('car') : ic('sparkles')}<b>${esc(T(name))}</b></span>${what ? `<small>${esc(T(line))}</small>` : ''}`; };
+  // why a version can't take this vehicle's spot, or '': the rule of the Garage's own Replace (gaRepWhy, gaRepCan)
+  function gaSheetSpotWhy(s, v) {
+    if (v.where !== 'garage' || !v.spotId) return '';
+    const x = gaPlan(s.file).spots.get(v.spotId)?.garage;
+    if (x && !gaStandoutGarage(x)) return gaFill('{0} is in {1}. Save Garage doesn’t add standouts or game configurations there.', v.label, gaPropText(x.prop));
+    return !x || gaExpOn(s.file) ? '' : T('Turn on Experimental at the top of this tab to put one of these in this spot.');
+  }
   function gaSheetVersions(s, v) {
     const all = gaVersions(s.file, v.model), C = S.models3d?.manifest?.carpics, named = gaConfigVersions(v.model);
     const nums = [...(C?.configs?.[v.model] || [])].filter(n => !named[n]);
     const art = gaArt16(s.file).filter(x => x.model === v.model);          // the artists' wraps of this model, each a version to pick too
     if (!all.length && !art.length && nums.length < 2) return '';
     const m = gaIndex(S.garage[s.file]).byId.get(v.model), cls = m?.class ? T(gaClass(m.class)) : '', d3 = (title, config) => m3dBtn('vehicle', v.model, {title, sub: cls, config}) || '';
+    // Add to my garage only where a garage of the save has room for that version; else why, once, above the cards
+    const soWhy = all.length ? gaSheetAddWhy(s, {so: true}) : '', artWhy = art.length ? gaSheetAddWhy(s, {art: true}) : '';
+    const spotWhy = all.length ? gaSheetSpotWhy(s, v) : '', exp = gaExpOn(s.file);
+    const notes = [...new Set([spotWhy && exp ? spotWhy + (soWhy ? '' : ' ' + T('Use Add to my garage: it goes to a free spot of a standard garage.')) : '', soWhy, artWhy].filter(Boolean))];
+    const why = spotWhy, put = v.where === 'garage' && v.spotId && !why;
     const see = (id, cfg = '') => `<button type="button" class="btn small" data-act="ga-sheet-sel" data-guid="${esc(id)}" data-cfg="${esc(cfg)}">${ic('list')}${esc(T('See its sheet'))}</button>`;
     // Add to my garage on every version: straight into the first spot it may have (gaSheetPut), with how many are picked
-    const add = (id, name, is) => { const n = Object.values(gaDraft(s.file).add).filter(a => a.model === v.model && is(a)).length;
-      return `<button type="button" class="btn small" data-act="ga-sheet-put" data-guid="${esc(id)}" aria-label="${esc(`${T('Add to my garage')}: ${name}`)}">${ic('plus')}${esc(T('Add to my garage'))}</button>${n ? `<span class="wd-tag ga-tag--picked">${esc(`${nf.format(n)} picked`)}</span>` : ''}`; };
+    const add = (id, name, is, no) => { const n = Object.values(gaDraft(s.file).add).filter(a => a.model === v.model && is(a)).length;
+      return `${no ? '' : `<button type="button" class="btn small" data-act="ga-sheet-put" data-guid="${esc(id)}" aria-label="${esc(`${T('Add to my garage')}: ${name}`)}">${ic('plus')}${esc(T('Add to my garage'))}</button>`}${n ? `<span class="wd-tag ga-tag--picked">${esc(`${nf.format(n)} picked`)}</span>` : ''}`; };
     const card = so => { const pic = gaVerPic(v.model, so), here = so.preset === v.variant?.id;
       return `<li class="gsh-ver${here ? ' is-on' : ''}" data-gsh-drop="${esc(gaPhotoKey(v.model, so.preset))}">${pic ? gaBigPic(pic, so.name, cls) : `<span class="gsh-shot is-none">${ic(gaIcon(m))}</span>`}
-        <b data-no-i18n>${esc(so.name)}</b><small>${esc(T(pic ? GA_PIC_HOW[pic.how] : 'No picture of this version yet'))}</small>${pic && pic.how !== 'render' ? '' : gaColourRow(gaHexes(so.mmParts))}
-        <span class="row">${here ? `<span class="gtr-pill">${ic('check')}${esc(T(v.cat ? 'Shown here' : 'On this car'))}</span>` : see(`cat:special:${v.model}:${so.preset}`)}${add(`cat:special:${v.model}:${so.preset}`, so.name, a => a.standout === so.preset)}${d3(so.name, gaVerConfig(v.model, so))}${!here && v.where === 'garage' && v.spotId && !so.called ? `<button type="button" class="btn small" data-act="ga-sheet-ver" data-guid="${esc(v.guid)}" data-n="${esc(so.name)}">${esc(T('Put it in this spot'))}</button>` : ''}${gaPhotoBtns(gaPhotoKey(v.model, so.preset), pic, so.name)}</span></li>`; };
+        <b data-no-i18n>${esc(so.name)}</b>${gaKindTag(so, true)}${art.length && so.wrap?.length ? `<span class="gsh-wrap">${esc(T('With a wrap'))}</span>` : ''}<small>${esc(T(pic ? GA_PIC_HOW[pic.how] : 'No picture of this version yet'))}</small>${pic && pic.how !== 'render' ? '' : gaColourRow(gaHexes(so.mmParts))}
+        <span class="row">${here ? `<span class="gtr-pill">${ic('check')}${esc(T(v.cat ? 'Shown here' : 'On this car'))}</span>` : see(`cat:special:${v.model}:${so.preset}`)}${add(`cat:special:${v.model}:${so.preset}`, so.name, a => a.standout === so.preset, soWhy || so.called)}${d3(so.name, gaVerConfig(v.model, so))}${!here && put && !so.called ? `<button type="button" class="btn small" data-act="ga-sheet-ver" data-guid="${esc(v.guid)}" data-n="${esc(so.name)}">${esc(T('Put it in this spot'))}</button>` : ''}${gaPhotoBtns(gaPhotoKey(v.model, so.preset), pic, so.name)}</span></li>`; };
     const artCard = x => { const own = gaVerPic(v.model, x), pic = own || gaVerPic(v.model, null, {model: v.model, cat: 'add'}), name = gaArtName(x, m), here = x.preset === v.variant?.id;
       return `<li class="gsh-ver${here ? ' is-on' : ''}" data-gsh-drop="${esc(gaPhotoKey(v.model, x.preset))}">${pic ? gaBigPic(pic, name, cls) : `<span class="gsh-shot is-none">${ic(gaIcon(m))}</span>`}
-        <b data-no-i18n>${esc(name)}</b><span class="gsh-wrap">${esc(T('With a wrap'))}</span><small>${esc(T(own ? GA_PIC_HOW[own.how] : 'The picture doesn’t show the wrap'))}</small>
-        <span class="row">${here ? `<span class="gtr-pill">${ic('check')}${esc(T(v.cat ? 'Shown here' : 'On this car'))}</span>` : see(`cat:art:${v.model}:${x.preset}`)}${add(`cat:art:${v.model}:${x.preset}`, name, a => a.mods?.livery === x.wrap[0])}${gaPhotoBtns(gaPhotoKey(v.model, x.preset), own, name)}</span></li>`; };
+        <b data-no-i18n>${esc(name)}</b>${gaKindTag(x)}<span class="gsh-wrap">${esc(T('With a wrap'))}</span><small>${esc(T(own ? GA_PIC_HOW[own.how] : 'The picture doesn’t show the wrap'))}</small>
+        <span class="row">${here ? `<span class="gtr-pill">${ic('check')}${esc(T(v.cat ? 'Shown here' : 'On this car'))}</span>` : see(`cat:art:${v.model}:${x.preset}`)}${add(`cat:art:${v.model}:${x.preset}`, name, a => a.mods?.livery === x.wrap[0], artWhy || !m || m.editionMissing)}${gaPhotoBtns(gaPhotoKey(v.model, x.preset), own, name)}</span></li>`; };
     return `<section class="gsh-vers"><h4>${esc(T('Versions of this model'))} <em class="mx-count" data-no-i18n>${nf.format(all.length + art.length)}</em></h4>
-      <p class="note">${esc(T('Every version the game has of this model. Few wraps exist as 3D models, so a photo shows them best.'))} ${esc(T('Paste, drop or pick a picture on a version and Save Garage shows it everywhere.'))}</p>${all.length || art.length ? `<ul class="gsh-grid">${all.map(card).join('')}${art.map(artCard).join('')}</ul>` : ''}
+      <p class="note">${esc(T('Every version the game has of this model. Few wraps exist as 3D models, so a photo shows them best.'))} ${esc(T('Paste, drop or pick a picture on a version and Save Garage shows it everywhere.'))}</p>${all.length ? gaStandoutWhat() : ''}${notes.map(x => `<p class="ga-takes gsh-why">${ic('info')}<span>${esc(x)}</span></p>`).join('')}${all.length || art.length ? `<ul class="gsh-grid">${all.map(card).join('')}${art.map(artCard).join('')}</ul>` : ''}
       ${nums.length ? `<details data-keep="gshConfigs" ${S.keep?.gshConfigs ? 'open' : ''}><summary>${esc(T('Factory configurations'))} <span data-no-i18n>(${nf.format(nums.length)})</span></summary><ul class="gsh-grid is-small">${nums.map(n => { const key = `${C.dir}${v.model}/${n}`, title = gaFill('Configuration {0}', n);
         const on = v.cat && !v.variant && String(v.cfg) === n;
         return `<li class="gsh-ver${on ? ' is-on' : ''}">${gaBigPic({big: `${key}-640.webp`}, title, v.label)}<b data-no-i18n>${esc(title)}</b><span class="row">${on ? `<span class="gtr-pill">${ic('check')}${esc(T('Shown here'))}</span>` : see(`cat:add:${v.model}`, n)}${d3(v.label, Number(n))}</span></li>`; }).join('')}</ul></details>` : ''}</section>`;
@@ -24113,8 +24129,8 @@
     return `<div class="ga-prop-filters" role="group" aria-label="${esc(T('Vehicles'))}">${GA_SHEET_SETS.map(([k, l]) => `<button type="button" class="ga-pill small${set === k ? ' is-on' : ''}" data-act="ga-sheet-set" data-set="${k}" aria-pressed="${set === k}"><span>${esc(T(l))}</span><span class="n" data-no-i18n>${nf.format(count(k))}</span></button>`).join('')}</div>
       <div class="gsh"><aside class="gsh-side" aria-label="Vehicles"><span class="search">${ic('search')}<input type="search" id="gsh-find" data-gsh-find placeholder="${esc(T('Search vehicles'))}" aria-label="${esc(T('Search vehicles'))}" value="${esc(S.ga.sheetQ || '')}" autocomplete="off" spellcheck="false"></span>
         <div class="gsh-rail" id="gsh-list">${gaSheetRail(s, on)}</div></aside>
-      <div class="gsh-main"><header class="gsh-head"><div><h3 data-no-i18n>${esc(v.label)}</h3>${sub ? `<p data-no-i18n>${esc(sub)}</p>` : ''}</div>
-        <div class="row">${v.cat ? `<button type="button" class="btn small primary" data-act="ga-sheet-add" data-guid="${esc(v.guid)}">${ic('plus')}<span>${esc(T('Add to my garage'))}</span></button>` : ''}<button type="button" class="btn small" data-act="ga-sheet-copy" data-guid="${esc(v.guid)}">${ic('copy')}<span>Copy as text</span></button>${v.cat ? '' : `<button type="button" class="btn small quiet" data-act="ga-sheet-copy">${ic('copy')}<span>Copy all vehicles</span></button>`}</div></header>
+      <div class="gsh-main"><header class="gsh-head"><div><h3 data-no-i18n>${esc(v.label)}</h3>${gaKindTag(on.so || gaSoOf(s.file, v))}${sub ? `<p data-no-i18n>${esc(sub)}</p>` : ''}</div>
+        <div class="row">${v.cat && !((on.so || on.art) && gaSheetAddWhy(s, on)) ? `<button type="button" class="btn small primary" data-act="ga-sheet-add" data-guid="${esc(v.guid)}">${ic('plus')}<span>${esc(T('Add to my garage'))}</span></button>` : ''}<button type="button" class="btn small" data-act="ga-sheet-copy" data-guid="${esc(v.guid)}">${ic('copy')}<span>Copy as text</span></button>${v.cat ? '' : `<button type="button" class="btn small quiet" data-act="ga-sheet-copy">${ic('copy')}<span>Copy all vehicles</span></button>`}</div></header>
         ${G.specs ? '' : `<div class="callout warn">${esc(T('Save Garage is still running an older engine. Close it and start it again to see each version and its top speed.'))}</div>`}
         ${gaSheetHero(s, v)}${gaSheetVersions(s, v)}
         <p class="note">${esc(T(v.cat ? 'This vehicle as the game makes it. This sheet isn’t about one in your save.' : can ? 'Click a value to change it. Nothing is written until you save your edits.' : 'What your save holds now. Changes you haven’t saved aren’t shown here.'))}</p>
@@ -24131,12 +24147,22 @@
   // a catalogue vehicle into the first free spot it may have: a standout only in a standard garage, the others as Add a car
   // and Artist wraps do. The pick, or null where something is to be chosen or done first (no spot, no Experimental, an
   // aircraft or a police look, a car being replaced): then its own section is opened, which says what
+  function gaSheetSoSpot(plan) { return plan.garages.filter(q => gaStandoutGarage(q) && q.prop?.inGame !== false).flatMap(q => gaSpotOrder(q).map(k => q.spots.find(o => o.index === k))).find(o => o && o.open) || null; }
+  // why gaSheetPut can't add a version (a standout or a configuration: so; an artist's wrap: art) now, or '': its button
+  // shows only where it adds the vehicle, and this says why it doesn't
+  function gaSheetAddWhy(s, x) {
+    const file = s.file, plan = gaPlan(file), n = gaVehicles(file, plan), max = S.garage[file].maxVehicles || 40;
+    if (n >= max) return `${T(`The phone lists at most ${nf.format(max)} vehicles, and this save has ${nf.format(n)} with your picks.`)} ${T('Remove a car under Your garages to add another.')}`;
+    if (!gaExpOn(file)) return `${T('Standout vehicles are added only with Experimental on.')} ${T('Turn on Experimental at the top of this tab.')}`;
+    if (x.so ? gaSheetSoSpot(plan) : gaSpotFor(file, plan)) return '';
+    return T(x.so ? 'No free spot in a standard garage you own. A standout goes only inside a standard garage, not in a safehouse, an edition garage or parking.' : 'No free spot: give a garage or take a car out under Your garages first.');
+  }
   function gaSheetPut(s, x) {
     const file = s.file, G = S.garage[file], m = gaIndex(G).byId.get(x.model), exp = gaExpOn(file), plan = gaPlan(file), g = gaDraft(file), last = g.seq || 0;
     if (x.look || S.ga.replaceFor || gaVehicles(file, plan) >= (G.maxVehicles || 40)) return null;
     if (x.so) {
       if (!exp || x.so.called) return null;
-      const o = plan.garages.filter(q => gaStandoutGarage(q) && q.prop?.inGame !== false).flatMap(q => gaSpotOrder(q).map(k => q.spots.find(o => o.index === k))).find(o => o && !o.car);
+      const o = gaSheetSoSpot(plan);
       if (!o) return null;
       gaPut(g, {model: x.so.model, standout: x.so.preset, spot: o.id, record: 'donor'});
     } else if (x.art) {
@@ -24200,6 +24226,7 @@
     }
     if (a === 'ga-sheet-more') { S.ga.sheetMax = (S.ga.sheetMax || GA_SHEET_PAGE) + GA_SHEET_PAGE; gaSheetDraw(); return; }
     if (a === 'ga-sheet-add' || a === 'ga-sheet-put') {
+      if (a === 'ga-sheet-put') S.ga.replaceFor = null;   // Add, so a replacement left open earlier is over
       const x = gaSheetAll(s).find(c => c.id === b.dataset.guid), pick = x && !x.v && gaSheetPut(s, x);
       if (!x || x.v) return;
       if (!pick) { gaSheetAdd(s, x); return; }

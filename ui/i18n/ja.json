@@ -14404,5 +14404,12 @@
 "Use these plates": "これらのナンバーを使う",
 "Use this plate on 1 car": "このナンバーを1台に使う",
 "Use these plates on {0} cars": "これらのナンバーを{0}台に使う",
-"Fix the plates marked in the list first.": "先にリストで印の付いたナンバーを直してください。"
+"Fix the plates marked in the list first.": "先にリストで印の付いたナンバーを直してください。",
+"Special car: Standout": "特別な車：Standout",
+"Rare version with its own name, paint and parts": "専用の名前・塗装・パーツを持つ希少版",
+"Special car: game configuration": "特別な車：ゲームの構成",
+"Ready-made version of the game": "ゲームに用意された完成版",
+"Ordinary car": "通常の車",
+"Use Add to my garage: it goes to a free spot of a standard garage.": "「自分のガレージに追加」を使うと、標準ガレージの空きスペースに入ります。",
+"Turn on Experimental at the top of this tab to put one of these in this spot.": "このスペースに置くには、このタブの上部で実験的機能をオンにしてください。"
 }

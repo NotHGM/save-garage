@@ -6789,3 +6789,10 @@ details.cp3-details pre { max-width: 100%; overflow-x: auto; }
 .pt-st { font-size: var(--sg-text-small); font-weight: 700; }
 .pt-row.is-ok .pt-st { color: #3ddc97; } .pt-row:is(.is-bad, .is-same) .pt-st { color: #ff8b8b; }
 @media (max-width: 60rem) { .pt-row { grid-template-columns: minmax(0, 1fr) auto; } .pt-new { grid-column: 1 / -1; } .pt-pic:empty, .pt-st:empty { display: none; } }
+
+/* Vehicle sheets: what a version is */
+.gsh-kind { display: inline-flex; align-items: center; gap: .35rem; width: fit-content; padding: .15rem .6rem; border-radius: var(--sg-radius-pill); font-size: var(--sg-text-small); border: 1px solid var(--sg-line-2); color: var(--sg-text-2); }
+.gsh-kind .icon { width: 1rem; height: 1rem; flex: none; }
+.gsh-kind.is-standout { color: #ffd166; border-color: rgb(255 209 102 / .6); background: rgb(255 209 102 / .12); }
+.gsh-kind.is-look { color: #c9a7ff; border-color: rgb(201 167 255 / .55); background: rgb(201 167 255 / .12); }
+.gsh-why { margin-block: .6rem; }

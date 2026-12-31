@@ -14404,5 +14404,12 @@
 "Use these plates": "Применить эти номера",
 "Use this plate on 1 car": "Применить этот номер к 1 машине",
 "Use these plates on {0} cars": "Применить эти номера, машин: {0}",
-"Fix the plates marked in the list first.": "Сначала исправь отмеченные номера в списке."
+"Fix the plates marked in the list first.": "Сначала исправь отмеченные номера в списке.",
+"Special car: Standout": "Особая машина: Standout",
+"Rare version with its own name, paint and parts": "Редкая версия со своим названием, окраской и деталями",
+"Special car: game configuration": "Особая машина: конфигурация игры",
+"Ready-made version of the game": "Готовая версия из игры",
+"Ordinary car": "Обычная машина",
+"Use Add to my garage: it goes to a free spot of a standard garage.": "Используй «Добавить в мой гараж»: она встанет на свободное место обычного гаража.",
+"Turn on Experimental at the top of this tab to put one of these in this spot.": "Включи экспериментальный режим вверху этой вкладки, чтобы поставить одну из них на это место."
 }

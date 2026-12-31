@@ -14407,5 +14407,12 @@
 "Use these plates": "使用这些车牌",
 "Use this plate on 1 car": "在 1 辆车上使用此车牌",
 "Use these plates on {0} cars": "在 {0} 辆车上使用这些车牌",
-"Fix the plates marked in the list first.": "请先修正列表中标出的车牌。"
+"Fix the plates marked in the list first.": "请先修正列表中标出的车牌。",
+"Special car: Standout": "特殊车辆：Standout",
+"Rare version with its own name, paint and parts": "拥有专属名称、涂装和部件的稀有版本",
+"Special car: game configuration": "特殊车辆：游戏配置",
+"Ready-made version of the game": "游戏自带的现成版本",
+"Ordinary car": "普通车辆",
+"Use Add to my garage: it goes to a free spot of a standard garage.": "请使用“加入我的车库”：它会停进标准车库的空位。",
+"Turn on Experimental at the top of this tab to put one of these in this spot.": "请在此页顶部开启实验功能，才能把其中一辆放到这个车位。"
 }

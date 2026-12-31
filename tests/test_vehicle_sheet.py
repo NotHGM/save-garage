@@ -141,14 +141,19 @@ class PicturesAndPicks(unittest.TestCase):
           var byId = new Map([['aa', {model: 'aa'}], ['sp', {model: 'sp', special: true}]]), g = {add: {}, seq: 0}, S = {ga: {}, garage: {f: {}}}, gaIndex = () => ({byId}), gaExpOn = () => exp, gaDraft = () => g, gaTidy = () => {};
           var gaPlan = () => ({garages}), gaVehicles = () => 0, gaStandoutGarage = q => q.kind === 'garage', gaSpotOrder = q => [...Array(q.cap).keys()], gaSpotFor = () => garages[0].spots[0], gaClassSpecial = () => false, gaPickable = () => true;
           var gaPut = (g, a) => { a.uid = ++g.seq; g.add['s:' + a.spot] = a; return a; }, gaAdd = (f, model) => !!gaPut(g, {model, spot: 's0'});
-          eval(fn('gaSheetPut'));
-          const s = {file: 'f'}, so = {model: 'aa', so: {model: 'aa', preset: '01'}}, art = {model: 'aa', art: {preset: 'art-07', wrap: ['07']}}, put = x => { g = {add: {}, seq: 5}; const p = gaSheetPut(s, x); return p && [p.spot, p.standout || p.mods?.livery || '']; };
+          eval(fn('gaSheetSoSpot')); eval(fn('gaSheetPut')); eval(fn('gaSheetAddWhy')); var T = x => x, nf = {format: String}; Object.assign(S.garage.f, {maxVehicles: 40});
+          const s = {file: 'f'}, why = () => [gaSheetAddWhy(s, {so: true}), gaSheetAddWhy(s, {art: true})].map(x => x.slice(0, 22)), so = {model: 'aa', so: {model: 'aa', preset: '01'}}, art = {model: 'aa', art: {preset: 'art-07', wrap: ['07']}}, put = x => { g = {add: {}, seq: 5}; const p = gaSheetPut(s, x); return p && [p.spot, p.standout || p.mods?.livery || '']; };
           const out = {so: put(so), art: put(art), plain: put({model: 'aa'}), special: put({model: 'sp'}), look: put({model: 'aa', look: {}}), called: put({...so, so: {...so.so, called: true}})};
-          S.ga.replaceFor = {}; out.replacing = put(so); S.ga.replaceFor = null; exp = false; out.noExp = [put(so), put(art), put({model: 'aa'})]; exp = true;
-          for (const o of garages[2].spots) { o.car = {}; o.open = false; } out.full = put(so); console.log(JSON.stringify(out));""")
+          S.ga.replaceFor = {}; out.replacing = put(so); S.ga.replaceFor = null; exp = false; out.noExp = [put(so), put(art), put({model: 'aa'})]; out.whyExp = why(); exp = true; out.whyOk = why();
+          for (const o of garages[2].spots) { o.car = {}; o.open = false; } out.full = put(so); out.whyFull = why(); gaVehicles = () => 40; out.whyLimit = why(); console.log(JSON.stringify(out));""")
         self.assertEqual((out['so'], out['art'], out['plain']), (['g1', '01'], ['s0', '07'], ['s0', '']))   # a standout only in a standard garage the game has
         self.assertEqual([out[k] for k in ('special', 'look', 'called', 'replacing', 'full')], [None] * 5)    # its own section says what to choose or do
         self.assertEqual(out['noExp'], [None, None, ['s0', '']])
+        # the button's own check agrees: it goes where the add would give nothing, and says why
+        self.assertEqual(out['whyOk'], ['', ''])
+        self.assertEqual(out['whyFull'], ['No free spot in a stan', ''])
+        self.assertEqual(out['whyExp'], ['Standout vehicles are '] * 2)
+        self.assertEqual(out['whyLimit'], ['The phone lists at mos'] * 2)
 
     def test_a_pick_goes_through_the_mod_shops_own_functions(self):
         out = self.run_js("""

@@ -14404,5 +14404,12 @@
 "Use these plates": "Rendszámok használata",
 "Use this plate on 1 car": "Rendszám használata 1 autón",
 "Use these plates on {0} cars": "Rendszámok használata {0} autón",
-"Fix the plates marked in the list first.": "Előbb javítsd a listában megjelölt rendszámokat."
+"Fix the plates marked in the list first.": "Előbb javítsd a listában megjelölt rendszámokat.",
+"Special car: Standout": "Különleges autó: Standout",
+"Rare version with its own name, paint and parts": "Ritka változat saját névvel, fényezéssel és alkatrészekkel",
+"Special car: game configuration": "Különleges autó: játékkonfiguráció",
+"Ready-made version of the game": "A játék kész változata",
+"Ordinary car": "Átlagos autó",
+"Use Add to my garage: it goes to a free spot of a standard garage.": "Használd a Hozzáadás a garázsomhoz gombot: egy normál garázs szabad helyére kerül.",
+"Turn on Experimental at the top of this tab to put one of these in this spot.": "Kapcsold be a Kísérleti módot a lap tetején, hogy ezek egyikét erre a helyre tedd."
 }

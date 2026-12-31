@@ -14404,5 +14404,12 @@
 "Use these plates": "이 번호판 사용",
 "Use this plate on 1 car": "차 1대에 이 번호판 사용",
 "Use these plates on {0} cars": "차 {0}대에 이 번호판 사용",
-"Fix the plates marked in the list first.": "먼저 목록에 표시된 번호판을 고치세요."
+"Fix the plates marked in the list first.": "먼저 목록에 표시된 번호판을 고치세요.",
+"Special car: Standout": "특별한 차: Standout",
+"Rare version with its own name, paint and parts": "고유한 이름, 도색, 부품이 있는 희귀 버전",
+"Special car: game configuration": "특별한 차: 게임 구성",
+"Ready-made version of the game": "게임에 준비된 완성 버전",
+"Ordinary car": "일반 차",
+"Use Add to my garage: it goes to a free spot of a standard garage.": "내 차고에 추가를 사용하세요. 표준 차고의 빈 자리로 들어가요.",
+"Turn on Experimental at the top of this tab to put one of these in this spot.": "이 자리에 넣으려면 이 탭 위쪽에서 실험 기능을 켜세요."
 }

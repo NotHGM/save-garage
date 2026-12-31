@@ -14404,5 +14404,12 @@
 "Use these plates": "Usar estas placas",
 "Use this plate on 1 car": "Usar esta placa em 1 carro",
 "Use these plates on {0} cars": "Usar estas placas em {0} carros",
-"Fix the plates marked in the list first.": "Primeiro, corrija as placas marcadas na lista."
+"Fix the plates marked in the list first.": "Primeiro, corrija as placas marcadas na lista.",
+"Special car: Standout": "Carro especial: Destaque (Standout)",
+"Rare version with its own name, paint and parts": "Versão rara, com nome, pintura e peças próprias",
+"Special car: game configuration": "Carro especial: configuração do jogo",
+"Ready-made version of the game": "Versão pronta do próprio jogo",
+"Ordinary car": "Carro comum",
+"Use Add to my garage: it goes to a free spot of a standard garage.": "Use Adicionar à minha garagem: ele vai para uma vaga livre de uma garagem comum.",
+"Turn on Experimental at the top of this tab to put one of these in this spot.": "Ative o Experimental no topo desta aba para colocar um destes nesta vaga."
 }

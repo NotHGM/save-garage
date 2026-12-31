@@ -14404,5 +14404,12 @@
 "Use these plates": "استخدم هذه اللوحات",
 "Use this plate on 1 car": "استخدم هذه اللوحة على سيارة واحدة",
 "Use these plates on {0} cars": "استخدم هذه اللوحات، السيارات: {0}",
-"Fix the plates marked in the list first.": "أصلح أولًا اللوحات المعلّمة في القائمة."
+"Fix the plates marked in the list first.": "أصلح أولًا اللوحات المعلّمة في القائمة.",
+"Special car: Standout": "سيارة خاصة: Standout",
+"Rare version with its own name, paint and parts": "نسخة نادرة لها اسمها وطلاؤها وقطعها",
+"Special car: game configuration": "سيارة خاصة: تكوين من اللعبة",
+"Ready-made version of the game": "نسخة جاهزة من اللعبة",
+"Ordinary car": "سيارة عادية",
+"Use Add to my garage: it goes to a free spot of a standard garage.": "استخدم «أضف إلى مرأبي»: ستذهب إلى مكان فارغ في مرآب عادي.",
+"Turn on Experimental at the top of this tab to put one of these in this spot.": "فعّل الوضع التجريبي أعلى هذا التبويب لوضع إحداها في هذا المكان."
 }
