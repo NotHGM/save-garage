@@ -14351,5 +14351,13 @@
 "Make them add up": "合計を合わせる",
 "Show which": "どれかを表示",
 "1 total adds up now.": "1件の合計が合いました。",
-"{0} totals add up now.": "{0}件の合計が合いました。"
+"{0} totals add up now.": "{0}件の合計が合いました。",
+"This is the last car the game has in use, so it can’t be removed or replaced.": "ゲームが使用中の最後の車なので、外したり置き換えたりできません。",
+"Get into another car in the game, save, then download the save again.": "ゲームで別の車に乗ってセーブし、もう一度ダウンロードしてください。",
+"The game keeps a list of the cars in use, and it can’t be left empty.": "ゲームは使用中の車のリストを持っており、空にはできません。",
+"The car in use can’t be removed": "使用中の車は外せません",
+"Picked to be removed or replaced: {0}.": "外すか置き換えるために選択：{0}。",
+"Your edits take out every one of these cars. Keep at least one:": "編集によりこれらの車がすべてなくなります。少なくとも1台を残してください：",
+"It stays in the save.": "セーブデータに残ります。",
+"A car in use stays now, so this can be saved.": "使用中の車が1台残るため、保存できます。"
 }

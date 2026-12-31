@@ -14351,5 +14351,13 @@
 "Make them add up": "讓總數對上",
 "Show which": "查看是哪些",
 "1 total adds up now.": "1 個總數已對上。",
-"{0} totals add up now.": "{0} 個總數已對上。"
+"{0} totals add up now.": "{0} 個總數已對上。",
+"This is the last car the game has in use, so it can’t be removed or replaced.": "這是遊戲正在使用的最後一輛車，所以不能移除或替換。",
+"Get into another car in the game, save, then download the save again.": "在遊戲中換乘另一輛車，儲存，然後重新下載存檔。",
+"The game keeps a list of the cars in use, and it can’t be left empty.": "遊戲會保存一份使用中車輛的清單，它不能為空。",
+"The car in use can’t be removed": "使用中的車不能移除",
+"Picked to be removed or replaced: {0}.": "選擇移除或替換的車：{0}。",
+"Your edits take out every one of these cars. Keep at least one:": "你的修改會移除所有這些車。請至少保留一輛：",
+"It stays in the save.": "它會留在存檔中。",
+"A car in use stays now, so this can be saved.": "現在保留了一輛使用中的車，可以儲存了。"
 }

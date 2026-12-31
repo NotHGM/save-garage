@@ -6744,3 +6744,7 @@ details.cp3-details pre { max-width: 100%; overflow-x: auto; }
 .saves-qa dt { font-weight: 650; color: var(--sg-text-1); }
 .saves-qa dd { margin: .2rem 0 0; color: var(--sg-text-2); }
 .more-later > * { margin: 0; }
+
+/* the last car in use: why it stays (app.js THE CAR IN USE) */
+.ga-last { display: flex; gap: .5rem; align-items: flex-start; margin: .5rem 0 0; color: #ffd166; }
+.ga-last .icon { flex: none; width: 1.1rem; height: 1.1rem; margin-top: .15rem; }

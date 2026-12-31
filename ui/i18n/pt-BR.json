@@ -14351,5 +14351,13 @@
 "Make them add up": "Fazer bater",
 "Show which": "Mostrar quais",
 "1 total adds up now.": "1 total bate agora.",
-"{0} totals add up now.": "{0} totais batem agora."
+"{0} totals add up now.": "{0} totais batem agora.",
+"This is the last car the game has in use, so it can’t be removed or replaced.": "Este é o último carro que o jogo tem em uso; por isso, não pode ser removido nem substituído.",
+"Get into another car in the game, save, then download the save again.": "Entre em outro carro no jogo, salve e baixe o save de novo.",
+"The game keeps a list of the cars in use, and it can’t be left empty.": "O jogo guarda uma lista dos carros em uso, e ela não pode ficar vazia.",
+"The car in use can’t be removed": "O carro em uso não pode ser removido",
+"Picked to be removed or replaced: {0}.": "Escolhidos para remover ou substituir: {0}.",
+"Your edits take out every one of these cars. Keep at least one:": "Suas alterações tiram todos estes carros. Mantenha pelo menos um:",
+"It stays in the save.": "Ele continua no save.",
+"A car in use stays now, so this can be saved.": "Agora um carro em uso permanece; por isso, já dá para salvar."
 }

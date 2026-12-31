@@ -14351,5 +14351,13 @@
 "Make them add up": "합계 맞추기",
 "Show which": "어떤 것인지 보기",
 "1 total adds up now.": "합계 1개가 이제 맞습니다.",
-"{0} totals add up now.": "합계 {0}개가 이제 맞습니다."
+"{0} totals add up now.": "합계 {0}개가 이제 맞습니다.",
+"This is the last car the game has in use, so it can’t be removed or replaced.": "게임이 사용 중인 마지막 차라서 제거하거나 교체할 수 없어요.",
+"Get into another car in the game, save, then download the save again.": "게임에서 다른 차를 타고 저장한 뒤 세이브를 다시 내려받으세요.",
+"The game keeps a list of the cars in use, and it can’t be left empty.": "게임은 사용 중인 차 목록을 유지하며, 비워 둘 수 없어요.",
+"The car in use can’t be removed": "사용 중인 차는 제거할 수 없어요",
+"Picked to be removed or replaced: {0}.": "제거하거나 교체하려고 고른 차: {0}.",
+"Your edits take out every one of these cars. Keep at least one:": "수정 사항이 이 차들을 모두 없애요. 적어도 한 대는 남기세요:",
+"It stays in the save.": "세이브에 남아요.",
+"A car in use stays now, so this can be saved.": "이제 사용 중인 차가 남으므로 저장할 수 있어요."
 }
