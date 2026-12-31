@@ -1851,6 +1851,8 @@ CRASH_WARN_CALL = {
     J('akane'): 'vzfg (Discord): crashed when ordered from ScooterBrothers',
     J('mambagt'): "mfuery (Discord, 26 Dec 2026, Xbox Series X): the '64 Mamba GT crashed on the white transition screen, "
                   'more than once, in a save that had not reached the mission that gives the car',
+    J('deviant'): "jimmyjj1996 (Discord, 31 Dec 2026, PS5): the '72 Deviant, sold and added again, crashed when called, also "
+                  'without any merged part; his other cars came',
 }
 # the same for one Standout Vehicle whose plain model isn't on the list. {(model, saved preset): why it is listed}. Empty
 # since 1.71.0: Moses' Sultan (sultan, 701f3482; mattia39casti, GitHub #883) crashed as the library's build, and the game's
