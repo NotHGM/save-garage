@@ -13,6 +13,7 @@ JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
 WANT = {
     'cant delete car': 'Change a car: plate, upgrades, remove or replace', 'apc turret': 'Guns on this car', 'where do i get the 3d models': 'Import 3D models',   # monkeypico, jokubes33, shootsawful3, Discord, 31 Dec 2026
     'microsoft account locked': 'Microsoft locked my account', 'xbox account blocked': 'Microsoft locked my account',   # mfyikes, Discord, 31 Dec 2026
+    'old safehouses': 'Restore Jason’s house', 'leg holster': 'Open the Wardrobe',   # blurstxr, sebasneids, Discord, 31 Dec 2026
     'racing livery': 'Wraps, liveries and special paint', 'flames': 'Wraps, liveries and special paint', 'mystery paint': 'Wraps, liveries and special paint', 'stickers': 'Wraps, liveries and special paint',
     'highway patrol': 'Police & emergency', 'wildlife conservation': 'Police & emergency', 'police livery': 'Police & emergency',   # battlebald, emo_tion_less, Discord, 31 Dec 2026
     'turret not shooting': 'Guns on this car',   # toxikskull, Discord, 31 Dec 2026
