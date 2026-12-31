@@ -36497,7 +36497,7 @@
     ['Use an earlier download again if the saves on the PS5 look unchanged', ['Download', 'Advanced options'], 'reuse earlier download skip copying', {view: 'download', open: 'dlAdvanced'}],
     // 1.70.0 (jsiccy on Discord: "how do I change the name of a save")
     ['Name this save', [W_EDIT], 'rename save change the name of a save give save a title label note comment call it own name', {tab: 'overview', find: 'Name this save'}],
-    ['Export this save', [W_EDIT], 'export save file button download copy to computer laptop share send to a friend give someone keep backup xbox victory whiplash convert pc other platform use on another', {tab: 'overview', open: 'platOut', find: 'Export this save'}],
+    ['Export this save', [W_EDIT], 'export save file button download copy to computer laptop share send to a friend give someone keep backup xbox victory whiplash convert pc other platform use on another computer new pc two computers move transfer', {tab: 'overview', open: 'platOut', find: 'Export this save'}],
     ['Send back', ['Send back'], 'upload send to ps5 transfer return', {view: 'send'}],
     ['If sending fails', ['Send back'], 'ipv4 ipv6 replace without deleting overwrite stuck 0%', {view: 'send', open: 'sendAdvanced', find: 'If sending fails'}],
     ['Send to another account on this PS5', ['Send back'], 'other user account profile resign copy progress', {view: 'send', find: 'Send to another account on this PS5'}],

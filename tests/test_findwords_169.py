@@ -25,6 +25,7 @@ WANT = {
         'rims bigger than 27': 'I want rims bigger than size 27', 'donk rims': 'I want rims bigger than size 27',   # user_wl2024, Discord, 31 Dec 2026
         'arch covers': 'Paint the wheel arches in the car’s colour', 'paint fenders same color': 'Paint the wheel arches in the car’s colour',   # 99rpdt47 and four others, Discord, 31 Dec 2026
         'rain bugged': 'Season and colours', 'muscular build': 'Body sliders', 'nudist': 'Outfit editor', 'multiple outfits': 'Saved outfits',   # Discord, 31 Dec 2026
+        'new pc': 'Export this save', 'transfer to my pc': 'Export this save', 'two computers': 'Export this save',   # 11223344588065, Discord, 31 Dec 2026
         'gang robberies': 'Gang operations', 'gang hideouts on the map': 'Gang operations', 'show all gangs': 'Gang operations',   # gab0ss_, Discord, 31 Dec 2026
         'reset gang operations': 'Fill gang hideouts again', 'rob the gang hideout again': 'Fill gang hideouts again', 'key valuables back': 'Fill gang hideouts again',   # geek_x, Discord, 31 Dec 2026
         'modded outfit wont save': 'The game won’t save my outfit: not all clothes are owned', 'more garage slots': 'Garages and properties', 'garage full': 'Garages and properties',   # 415z.nick, apollodasungod, 31 Dec 2026
