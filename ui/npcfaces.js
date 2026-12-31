@@ -63,15 +63,16 @@
   }
   // a look's portrait: the fallback (the caller's round initial) as it is when there is no picture; else a button
   // with the initial underneath, the picture over it (lazy, its alt the name) and the bigger picture it shows on
-  // hover, focus or tap. label: 'Face preview' in the page's language (the button reads "Face preview: Mandy")
-  function html({name, url: src, fallback, label = 'Face preview', cls = ''} = {}) {
+  // hover, focus or tap. label: 'Face preview' in the page's language (the button reads "Face preview: Mandy"). note: a line
+  // under the bigger picture's name
+  function html({name, url: src, fallback, label = 'Face preview', cls = '', note = ''} = {}) {
     const n = String(name ?? '').trim() || '?';
     const fb = fallback || `<span class="npcf-ini" aria-hidden="true">${esc(n.charAt(0).toUpperCase())}</span>`;
     if (!src) return fb;
     return `<button type="button" class="npcf${cls ? ' ' + esc(cls) : ''}" data-npcf aria-expanded="false" aria-label="${esc(`${label}: ${n}`)}" data-no-i18n>${fb}`
       + `<img class="npcf-img" src="${esc(src)}" alt="${esc(n)}" width="96" height="96" loading="lazy" decoding="async" data-npcf-img>`
       + `<span class="npcf-big" aria-hidden="true"><img src="${esc(src)}" alt="" width="256" height="256" loading="lazy" decoding="async" data-npcf-img>`
-      + `<span class="npcf-big-n">${esc(n)}</span></span></button>`;
+      + `<span class="npcf-big-n">${esc(n)}</span>${note ? `<span class="npcf-big-t">${esc(note)}</span>` : ''}</span></button>`;
   }
   // a document's listeners, once: a picture in, a picture that failed (the button gives way to its initial), the
   // tap that opens and closes the bigger picture, and Escape, a tap elsewhere or leaving that close it. Escape hides

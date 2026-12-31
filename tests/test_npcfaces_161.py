@@ -23,6 +23,7 @@ import charlooks as L
 import money
 import test_charlooks_157 as CL
 import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
+from i18nlook import look  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 UI = ROOT / 'ui'
@@ -352,6 +353,24 @@ class Static(unittest.TestCase):
     def test_loaded_before_the_page(self):
         html = (UI / 'index.html').read_text(encoding='utf-8')
         self.assertLess(html.index('src="npcfaces.js"'), html.index('src="app.js"'))
+
+    def test_one_picture_for_a_group_is_said(self):
+        """1.71.0 (horizon.7, Discord, 31 Dec 2026: "shes black on SG image. load her in shes pale as anything"): a shared
+        look of a model that is many people says its picture is the group's; a story character's doesn't."""
+        i = APP.index('  const npcfShared = ')
+        shared = APP[i:APP.index('\n', i)]
+        got = node("const F = require(process.argv[1]);\n" + shared + """
+          const html = note => F.html({name: 'Hailee', url: 'https://a.example/x.webp', fallback: '<i>H</i>', note});
+          console.log(JSON.stringify({shared: [{fullBody: true, model: 's_f_x_pg_stripclubdancers_00'}, {fullBody: true, model: '0x08df843e0d78a193'},
+            {fullBody: true, model: 'cs_vicki'}, {model: 's_f_x_pg_stripclubdancers_00'}].map(npcfShared), with: html('A & B'), without: html('')}));""", NF)
+        self.assertEqual(got['shared'], [True, True, False, False])
+        self.assertIn('<span class="npcf-big-t">A &amp; B</span>', got['with'])
+        self.assertNotIn('npcf-big-t', got['without'])
+        texts = [re.search("const %s = '([^']+)'" % n, APP).group(1) for n in ('NPCF_SHARED', 'NPCF_GROUP')]
+        for lang in LANGS:
+            d = json.loads((UI / 'i18n' / (lang + '.json')).read_text(encoding='utf-8'))
+            for text in texts:
+                self.assertTrue(look(d, text), (lang, text))
 
     def test_host_gives_the_face(self):
         """The new Wardrobe's host (nw3CharLooks) hands each look its picture; the manifest reader keeps the list."""

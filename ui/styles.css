@@ -3089,6 +3089,7 @@ button.w3e-wpic { cursor: pointer; }
 }
 .npcf-big img { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 1; border-radius: calc(var(--sg-radius-md) - 4px); object-fit: cover; background: var(--sg-surface-3); }
 .npcf-big-n { font-size: var(--sg-text-label); font-weight: 700; color: var(--sg-text-1); text-align: center; overflow-wrap: anywhere; }
+.npcf-big-t { font-size: var(--sg-text-label); color: var(--sg-text-2); text-align: center; }
 .npcf:focus-visible .npcf-big, .npcf[aria-expanded="true"] .npcf-big { display: grid; }
 @media (hover: hover) and (pointer: fine) { .npcf:hover .npcf-big { display: grid; } }
 .npcf[data-npcf-hide] .npcf-big { display: none; }

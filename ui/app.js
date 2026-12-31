@@ -8348,7 +8348,7 @@
         // in Character looks' order (1.58.0, npcall: confirmed, story characters, other people, each A to Z)
         presets: clSort(list).map(p => ({id: p.id, name: p.name, about: p.about || '', src: p.src || '', pieces: (p.kits?.face || 0) + (p.kits?.hair || 0) + (p.kits?.body || 0),
           outfit: clOutfitN(p), confirmed: !!p.confirmed, tested: clProven(p), players: clPlayers(p), gen: !!p.gen, playersLabel: clPlayers(p) ? clPlayersLabel(p) : '', whole: clWhole(p), kind: p.kind || 'cast', place: clGroup(p), faceOnly: !!p.faceOnly, body: clBody(p), skinUnsure: clSkinU(p), note: clNote(p), aka: clAka(p), model: p.model || '',
-          face: npcfUrl(p.model)}))};   // 1.61.0 (npcfaces): the face picture, '' for none
+          face: npcfUrl(p.model), faceNote: npcfShared(p) ? T(NPCF_SHARED) : ''}))};   // 1.61.0 (npcfaces): the face picture, '' for none
     }
     return out;
   }
@@ -14022,12 +14022,18 @@
     if (!NF || !model) return '';
     return own?.size ? NF.url(model, own, M.assets?.base) : NPCF.set?.size ? NF.url(model, NPCF.set, NPCF.base) : '';
   }
+  // 1.71.0 (horizon.7 on Discord: "shes black on SG image. load her in shes pale as anything"): there is one picture per
+  // model, and the whole looks players shared (fullBody) are often one person of a model that is many (87 dancers of the
+  // Nine1Nine), so the picture can be of somebody else. A story character's model (cs_) is one person
+  const npcfShared = p => !!p.fullBody && !/^cs_/.test(String(p.model || ''));
+  const NPCF_SHARED = 'This picture shows the group this person is from. The face, hair and skin can look different in the game.';
   // a look's portrait: the picture as a button that shows it bigger, else the fallback (its round initial)
-  const npcfFace = (p, fallback) => (NF ? NF.html({name: p.name, url: npcfUrl(p.model), fallback, label: T('Face preview')}) : fallback);
+  const npcfFace = (p, fallback) => (NF ? NF.html({name: p.name, url: npcfUrl(p.model), fallback, label: T('Face preview'), note: npcfShared(p) ? T(NPCF_SHARED) : ''}) : fallback);
   // the note over a list with any face: how to see one bigger
   const NPCF_NOTE = 'Point at a face, tap it or move to it with Tab to see it bigger.';
   // 1.71.0 (c_h_r_i_s_ on Discord: "I can't see ped models, only bald"; the Vicki looks' pictures have no hair)
   const NPCF_BALD = 'Some pictures show the head without its hair. Picking the look still brings the hair.';
+  const NPCF_GROUP = 'People from one group, such as the Nine1Nine dancers, share a picture, so face, hair and skin can look different in the game.';
   const NPCF_BAD = 'The faces didn’t load from savegarage.dev, so the list shows first letters. Your internet connection or an ad blocker in your browser may have stopped them.';
   const npcfBad = () => !!NF && ((NPCF.bad && !NPCF.set?.size && !S.models3d?.manifest?.npcFaces?.size) || !!NF.blocked?.());
   function npcfRetry() {
@@ -14035,7 +14041,7 @@
     if (!NPCF.set?.size) npcfLoad(true);
     S.mainKey = ''; renderMain();
   }
-  const npcfNote = list => npcfBad() ? `<p class="note npcf-note"><span>${esc(NPCF_BAD)}</span> <button type="button" class="btn small" data-act="npcf-retry">${ic('refresh')}<span>Try again</span></button></p>` : (list.some(p => npcfUrl(p.model)) ? `<p class="note npcf-note"><b>${esc('Preview')}</b> <span>${esc(NPCF_NOTE)}</span> <span>${esc(NPCF_BALD)}</span></p>` : '');
+  const npcfNote = list => npcfBad() ? `<p class="note npcf-note"><span>${esc(NPCF_BAD)}</span> <button type="button" class="btn small" data-act="npcf-retry">${ic('refresh')}<span>Try again</span></button></p>` : (list.some(p => npcfUrl(p.model)) ? `<p class="note npcf-note"><b>${esc('Preview')}</b> <span>${esc(NPCF_NOTE)}</span> <span>${esc(NPCF_BALD)}</span>${list.some(p => npcfShared(p) && npcfUrl(p.model)) ? ` <span>${esc(NPCF_GROUP)}</span>` : ''}</p>` : '');
   // the pick for Lucia (and Jason) as one line: a look (with its name), the own look going back, or nothing
   function paPicked(file) {
     const all = clEdit(draftOf(file).charLooks), line = who => { const pick = all[who];

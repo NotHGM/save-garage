@@ -836,7 +836,7 @@ function drawChars(ctx) {
   const mono = name => `<span class="wdx-ch-av" aria-hidden="true" data-no-i18n>${E(String(name || '?').trim().charAt(0).toUpperCase())}</span>`;
   // 1.61.0 (npcfaces): the look's face picture (the host's 'face', ui/npcfaces.js), bigger on hover, focus or tap;
   // none (no picture for it, or no list): the initial, as before
-  const NF = globalThis.SGNpcFaces, npcFace = p => (NF && p.face ? NF.html({name: p.name, url: p.face, fallback: mono(p.name), label: ctx.t('Face preview')}) : mono(p.name));
+  const NF = globalThis.SGNpcFaces, npcFace = p => (NF && p.face ? NF.html({name: p.name, url: p.face, fallback: mono(p.name), label: ctx.t('Face preview'), note: p.faceNote || ''}) : mono(p.name));
   const section = w => {
     const c = R?.who?.[w];
     if (!c) return '';
