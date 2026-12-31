@@ -10667,7 +10667,6 @@
 "Restore Jason’s house": "Przywróć dom Jasona",
 "Brings Jason’s Key Lento house back after the story burnt it down: standing again and yours, with its parking and its icon on the map. Players worked this out and had it running on their own consoles. Save Garage hasn’t tested it on a console yet.": "Przywraca dom Jasona w Key Lento po tym, jak spłonął w fabule: znowu stoi i należy do ciebie, z miejscami parkingowymi i ikoną na mapie. Sposób odkryli gracze i mieli go działającego na własnych konsolach. Save Garage nie testował tego jeszcze na konsoli.",
 "Don’t leave money in the bedroom stash there. One player lost it when switching characters.": "Nie zostawiaj pieniędzy w schowku w sypialni. Jeden gracz stracił je przy zmianie postaci.",
-"Only the save from before this edit brings the old state back, so keep that download.": "Dawny stan przywraca tylko zapis sprzed tej zmiany, więc zachowaj to pobranie.",
 "Don’t restore the house": "Nie przywracaj domu",
 "It closes a step of Chapter 5 that the game keeps open. If a game update adds more story, it may not start on this save.": "To zamyka krok rozdziału 5, który gra trzyma otwarty. Jeśli aktualizacja gry doda dalszą fabułę, może się ona nie zacząć w tym zapisie.",
 "Moses’ car list won’t close": "Lista samochodów Mosesa się nie zamyka",
@@ -14299,5 +14298,6 @@
 "Own list": "Na własnej liście",
 "Parts marked “Own list” are in this car’s own list too. Pick them there, without a merge.": "Części z oznaczeniem „Na własnej liście” są też na liście tego auta. Wybierz je tam, bez łączenia.",
 "Two addresses there? Take the IPv4 one: four numbers with dots between them.": "Widzisz dwa adresy? Wybierz IPv4: cztery liczby rozdzielone kropkami.",
-"This car’s own list has all of these too. Pick them there, without a merge.": "Własna lista tego auta też ma je wszystkie. Wybierz je tam, bez łączenia."
+"This car’s own list has all of these too. Pick them there, without a merge.": "Własna lista tego auta też ma je wszystkie. Wybierz je tam, bez łączenia.",
+"To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "Aby później wrócić, użyj zapisu sprzed tej zmiany, więc zachowaj to pobranie. „Usuń domy” to drugi sposób, ale nikt jeszcze nie sprawdził go na konsoli."
 }

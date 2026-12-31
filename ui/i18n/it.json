@@ -10667,7 +10667,6 @@
 "Restore Jason’s house": "Ripristina la casa di Jason",
 "Brings Jason’s Key Lento house back after the story burnt it down: standing again and yours, with its parking and its icon on the map. Players worked this out and had it running on their own consoles. Save Garage hasn’t tested it on a console yet.": "Riporta la casa di Jason a Key Lento dopo che la storia l’ha bruciata: di nuovo in piedi e tua, con i suoi posti auto e la sua icona sulla mappa. Alcuni giocatori hanno scoperto come farlo e l’hanno avuta funzionante sulle loro console. Save Garage non l’ha ancora provato su una console.",
 "Don’t leave money in the bedroom stash there. One player lost it when switching characters.": "Non lasciare soldi nel nascondiglio della camera da letto. Un giocatore li ha persi cambiando personaggio.",
-"Only the save from before this edit brings the old state back, so keep that download.": "Solo il salvataggio di prima di questa modifica riporta allo stato precedente, quindi conserva quel download.",
 "Don’t restore the house": "Non ripristinare la casa",
 "It closes a step of Chapter 5 that the game keeps open. If a game update adds more story, it may not start on this save.": "Chiude un passo del capitolo 5 che il gioco tiene aperto. Se un aggiornamento del gioco aggiunge altra storia, potrebbe non partire su questo salvataggio.",
 "Moses’ car list won’t close": "La lista di auto di Moses non si chiude",
@@ -14299,5 +14298,6 @@
 "Own list": "Nella sua lista",
 "Parts marked “Own list” are in this car’s own list too. Pick them there, without a merge.": "Le parti con “Nella sua lista” sono anche nella lista di quest’auto. Sceglile da lì, senza unire.",
 "Two addresses there? Take the IPv4 one: four numbers with dots between them.": "Ci sono due indirizzi? Usa quello IPv4: quattro numeri separati da punti.",
-"This car’s own list has all of these too. Pick them there, without a merge.": "La lista di quest’auto le ha già tutte. Sceglile da lì, senza unire."
+"This car’s own list has all of these too. Pick them there, without a merge.": "La lista di quest’auto le ha già tutte. Sceglile da lì, senza unire.",
+"To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "Per tornare indietro più avanti usa il salvataggio di prima di questa modifica, quindi conserva quel download. “Togli di nuovo le case” è un secondo modo, ma nessuno l’ha ancora provato su una console."
 }

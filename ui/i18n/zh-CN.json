@@ -10670,7 +10670,6 @@
 "Restore Jason’s house": "恢复 Jason 的房子",
 "Brings Jason’s Key Lento house back after the story burnt it down: standing again and yours, with its parking and its icon on the map. Players worked this out and had it running on their own consoles. Save Garage hasn’t tested it on a console yet.": "让 Jason 在剧情中被烧毁的 Key Lento 房子回来：重新立起并归你所有，带停车位和地图图标。这个方法由玩家摸索出来，并在他们自己的主机上运行过。Save Garage 尚未在主机上测试。",
 "Don’t leave money in the bedroom stash there. One player lost it when switching characters.": "不要把钱留在那里的卧室藏匿处。有一位玩家在切换角色时丢失了钱。",
-"Only the save from before this edit brings the old state back, so keep that download.": "只有这次编辑之前的存档才能回到原来的状态，请保留那次下载。",
 "Don’t restore the house": "不恢复房子",
 "It closes a step of Chapter 5 that the game keeps open. If a game update adds more story, it may not start on this save.": "它会结束第 5 章中游戏一直保持未完成的一个步骤。如果以后游戏更新加入更多剧情，在此存档中可能无法开始。",
 "Moses’ car list won’t close": "Moses 的车辆清单无法结束",
@@ -14302,5 +14301,6 @@
 "Own list": "自带列表",
 "Parts marked “Own list” are in this car’s own list too. Pick them there, without a merge.": "标有“自带列表”的部件也在这辆车自己的列表里。请在那里选择，无需合并。",
 "Two addresses there? Take the IPv4 one: four numbers with dots between them.": "那里有两个地址？请用 IPv4 地址：四个数字，中间用点隔开。",
-"This car’s own list has all of these too. Pick them there, without a merge.": "这辆车自己的列表里也有全部这些部件。请在那里选择，无需合并。"
+"This car’s own list has all of these too. Pick them there, without a merge.": "这辆车自己的列表里也有全部这些部件。请在那里选择，无需合并。",
+"To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "以后想恢复，请用这次编辑之前的存档，所以请保留那次下载。“重新移除住所”是第二种办法，但还没有人在主机上测试过。"
 }

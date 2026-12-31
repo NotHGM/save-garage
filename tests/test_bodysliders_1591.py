@@ -233,6 +233,38 @@ class Code(unittest.TestCase):
         self.assertTrue(out[2])
         self.assertEqual(out[2], out[3])
 
+    def test_a_code_read_off_a_picture(self):
+        """1.71.0 (kashlifepolo92, fqjcs on Discord): no dash behind SGBODY1, dots missing between kits, O for 0, line breaks."""
+        cv, wb, el = kit('Chest: volume', 1.0), kit('Weight: butt', -0.5), kit('Chest: volume', 0.5)
+        posted = ('SGBODY1bb53d042.07168619.0f29664d.2de666db.2b7db278.ae407e41.Oc24c77c.abOce5d8.3b5365db.41255628.bec15f6b.4db43c13.'
+                  'a74ebb70.128a6180.ff83119d.04e549dO.27f135a5.d8ff1ffd172d88ae.dob1ddf4.b0360bc4.6634b4d2.07c1795f.5c732539.cf2d2ce2.'
+                  'ed696a27.66592cba')
+        lines = ('bona\n10:56 AM\nSGBODY1-\nbb53d042.07168619.0f29664d.2de666db.2b7db2\n78.ae407e41.Oc24c77c.abOce5d8.3b5365db.412\n'
+                 '55628.bec15f6b.4db43c13.a74ebb70.128a6180.ff\n83119d.04e549dO.27f135a5.d8ff1ffd.172d88ae.do b1ddf4.b0360bc4.6634b4d2.'
+                 '07c1795f.5c732539.\ncf2d2ce2.ed696a27.66592cba')
+        good = ['SGBODY1%s.%s' % (cv, wb), 'SGBODY1-%s%s' % (cv, wb), 'SGBODY1 %s %s' % (cv, wb), 'SGBODY1-%s.%s bad food cafe' % (cv, wb), posted, lines]
+        bad = ['SGBODY1%s%s' % (cv[:-1], wb), 'SGBODY1%s%s' % (cv, el), 'SGBODY1%s12345678' % cv, 'SGBODY1']
+        with tempfile.TemporaryDirectory() as d:
+            files = {n: os.path.join(d, n) for n in ('sl.json', 'cases.json')}
+            for n, v in (('sl.json', {'sliders': L.SLIDERS}), ('cases.json', good + bad)):
+                with open(files[n], 'w') as fh:
+                    json.dump(v, fh)
+            r = nodescript.run(['node', '-e', CODE_JS, str(ROOT / 'ui' / 'app.js'), files['sl.json'], files['cases.json']], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        out = json.loads(r.stdout)['out']
+        want = {BY['Chest: volume']['id']: cv, BY['Weight: butt']['id']: wb}
+        for text, got in zip(good[:4], out):
+            self.assertEqual(got, want, text)
+        self.assertEqual(len(out[4] or {}), 27, 'the code as it was posted')
+        self.assertIn('66592c6a', out[4].values(), 'its last kit was misread as 66592cba')
+        self.assertEqual(out[5], out[4], 'the same one, line by line')
+        for text, got in zip(bad, out[len(good):]):
+            self.assertIsNone(got, text)
+        kits = sorted({o[1] for x in L.SLIDERS for o in x['opts']})      # a misread digit never makes another kit
+        self.assertGreater(min(sum(a != b for a, b in zip(k, q)) for i, k in enumerate(kits) for q in kits[i + 1:]), 2)
+        find = APP[APP.index('  function findCode(q) {'):][:1400]
+        self.assertIn(r'/^SGBODY1-?[0-9A-F]/i', find)
+
     def test_a_code_with_words_around_it(self):
         """1.70.0 (veryportal): a name, quotes or a sentence around the code; a damaged code is still refused."""
         cv, wb = kit('Chest: volume', 1.0), kit('Weight: butt', -0.5)

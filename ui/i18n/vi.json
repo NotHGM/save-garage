@@ -10667,7 +10667,6 @@
 "Restore Jason’s house": "Khôi phục nhà của Jason",
 "Brings Jason’s Key Lento house back after the story burnt it down: standing again and yours, with its parking and its icon on the map. Players worked this out and had it running on their own consoles. Save Garage hasn’t tested it on a console yet.": "Đưa nhà của Jason ở Key Lento trở lại sau khi bị thiêu rụi trong cốt truyện: đứng vững và là của bạn, cùng chỗ đỗ xe và biểu tượng trên bản đồ. Người chơi đã tìm ra cách này và đã chạy được trên máy của họ. Save Garage chưa thử trên máy chơi game nào.",
 "Don’t leave money in the bedroom stash there. One player lost it when switching characters.": "Đừng để tiền trong chỗ giấu ở phòng ngủ đó. Một người chơi đã mất tiền khi đổi nhân vật.",
-"Only the save from before this edit brings the old state back, so keep that download.": "Chỉ bản lưu trước chỉnh sửa này mới đưa về trạng thái cũ, vì vậy hãy giữ bản tải xuống đó.",
 "Don’t restore the house": "Không khôi phục ngôi nhà",
 "It closes a step of Chapter 5 that the game keeps open. If a game update adds more story, it may not start on this save.": "Việc này đóng một bước của Chương 5 mà trò chơi vẫn để mở. Nếu bản cập nhật trò chơi thêm cốt truyện, nó có thể không bắt đầu trong bản lưu này.",
 "Moses’ car list won’t close": "Danh sách xe của Moses không đóng lại",
@@ -14299,5 +14298,6 @@
 "Own list": "Có trong danh sách riêng",
 "Parts marked “Own list” are in this car’s own list too. Pick them there, without a merge.": "Các bộ phận ghi “Có trong danh sách riêng” cũng nằm trong danh sách của chính xe này. Hãy chọn ở đó, không cần ghép.",
 "Two addresses there? Take the IPv4 one: four numbers with dots between them.": "Có hai địa chỉ? Hãy dùng địa chỉ IPv4: bốn số cách nhau bằng dấu chấm.",
-"This car’s own list has all of these too. Pick them there, without a merge.": "Danh sách của chính xe này cũng có đủ các bộ phận này. Hãy chọn ở đó, không cần ghép."
+"This car’s own list has all of these too. Pick them there, without a merge.": "Danh sách của chính xe này cũng có đủ các bộ phận này. Hãy chọn ở đó, không cần ghép.",
+"To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "Để quay lại sau này, hãy dùng bản lưu trước chỉnh sửa này, vì vậy hãy giữ bản tải xuống đó. “Gỡ lại các căn nhà” là cách thứ hai, nhưng chưa ai thử trên máy chơi game."
 }

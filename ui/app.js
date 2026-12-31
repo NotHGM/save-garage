@@ -13113,14 +13113,20 @@
   // 1.70.0 (veryportal on Discord: "an error message about a body code starting with SGBODY1 even though it's in there"):
   // the name, the quotes or the sentence a code was posted with may stand around it. The code itself is read as strictly
   // as before: a kit that is cut off, a dot with nothing after it or a kit left behind a gap still makes it invalid.
+  // 1.71.0 (kashlifepolo92 and asn_ on Discord, a code read off a picture): the dash behind SGBODY1 or a dot between two
+  // kits may be missing. A kit is always 8 digits, so when the code as it should be isn't there, it is cut into eights;
+  // each kit still has to be in the table.
   function clShapeRead(R, text) {
+    return clShapeKits(R, text, /^(?:\s*[0-9a-fo]){8}(?:\s*\.(?:\s*[0-9a-fo]){8})*/i) || clShapeKits(R, text, /^(?:\s*[0-9a-fo]){8}(?:\s*\.?(?:\s*[0-9a-fo]){8})*/i);
+  }
+  function clShapeKits(R, text, code) {
     if (typeof text !== 'string' || text.length >= CL_CODE_TYPED) return null;
-    const at = /SGBODY1\s*-/i.exec(text);
+    const at = /SGBODY1\s*-?/i.exec(text);
     if (!at) return null;
     const body = text.slice(at.index + at[0].length).split(/SGBODY1/i)[0];
-    const m = /^(?:\s*[0-9a-fo]){8}(?:\s*\.(?:\s*[0-9a-fo]){8})*/i.exec(body), rest = m ? body.slice(m[0].length) : '';
+    const m = code.exec(body), rest = m ? body.slice(m[0].length) : '';
     if (!m || !/^(?:$|[\s"'`*_)\]}>»”’,;/\\])/.test(rest) || /^\s*\.\s*(?:$|[0-9a-f])/i.test(rest) || /(?:^|[^0-9a-z])[0-9a-f]{8}(?![0-9a-z])/i.test(rest)) return null;
-    const t = m[0].replace(/\s+/g, '').replace(/o/gi, '0');
+    const t = m[0].replace(/[\s.]+/g, '').replace(/o/gi, '0').replace(/(.{8})(?=.)/g, '$1.');
     if (t.length > CL_CODE_MAX - 8) return null;
     const SL = Array.isArray(R?.sliders) ? R.sliders : [], kits = t.toLowerCase().split('.');
     if (!SL.length || kits.length > SL.length) return null;
@@ -13129,7 +13135,10 @@
       if (!x || !clHex(x.id) || !Array.isArray(x.opts)) continue;
       for (const o of x.opts) if (Array.isArray(o) && clHex(o[1]) && typeof o[0] === 'number' && o[0] >= -1 && o[0] <= 1) layer.set(o[1], x.id);
     }
-    for (const k of kits) { const l = layer.get(k); if (!l || Object.hasOwn(out, l)) return null; out[l] = k; }
+    // 1.71.0: one digit misread off a picture (66592cba for 66592c6a). No two kits of the table are that close to each
+    // other, so the only kit one digit away is the one that was meant
+    const near = k => { const c = [...layer.keys()].filter(x => [...x].filter((d, i) => d !== k[i]).length === 1); return c.length === 1 ? c[0] : ''; };
+    for (const x of kits) { const k = layer.has(x) ? x : near(x), l = layer.get(k); if (!l || Object.hasOwn(out, l)) return null; out[l] = k; }
     return out;
   }
   // 1.71.0 (GitHub #625, pedrolara-boop on a PS5): while Lucia and Jason have the same chest volume, the game shows hers
@@ -29837,7 +29846,7 @@
         <li>Some players report that Lucia no longer does things on her own around the homes, and that the Workout Wear and Swimwear outfits can’t be changed in the wardrobe anymore. Save Garage can change those two: search for Gym and beach outfits in Find a feature.</li>
         <li>One PS5 player also reports that the character you aren’t playing only follows you around inside the homes, and that the love scenes there don’t start.</li>
         <li>It closes a step of Chapter 5 that the game keeps open. If a game update adds more story, it may not start on this save.</li>
-        <li>Only the save from before this edit brings the old state back, so keep that download.</li></ul>` : ''}
+        <li>To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.</li></ul>` : ''}
       ${state}
       ${offer ? `<div class="row"><button type="button" class="btn small" id="ga-house-btn" data-act="ga-house" aria-pressed="${on}" ${exp ? '' : 'disabled'}>${ic(on ? 'restore' : 'wrench')}${on ? 'Don’t restore the house' : 'Restore Jason’s house'}</button></div>` : ''}${gaHomesHTML(s)}${gaUndoHTML(s)}</div>`;
   }
@@ -35845,10 +35854,10 @@
     if (!t || t.length > 20000) return null;
     if (/SGCHAR1\s*-/i.test(t)) return {kind: 'char', code: t.slice(t.search(/SGCHAR1/i))};   // 1.71.0: a character as one code (charcode.py)
     if (/\bnpc\.\d+\s*=/i.test(t)) return {kind: 'npc', code: t};      // 1.71.0: a whole character's code (nsIsCode)
-    const bodyAt = /SGBODY1\s*-\s*[0-9A-F]/i.exec(t);
+    const bodyAt = /SGBODY1\s*-?\s*[0-9A-F]/i.exec(t);
     if (bodyAt && bodyAt.index) return {kind: 'body', code: t.slice(bodyAt.index)};   // 1.70.0: a name or a quote before it
     const code = /^SG/i.test(t) ? t.replace(/\s+/g, '') : t;
-    if (/^SGBODY1-[0-9A-F]/i.test(code)) return {kind: 'body', code};   // 1.62.0: a body code (read strictly in Body sliders, clShapeRead)
+    if (/^SGBODY1-?[0-9A-F]/i.test(code)) return {kind: 'body', code};   // 1.62.0: a body code (read strictly in Body sliders, clShapeRead)
     if (/^SGV[12]-[0-9A-Z]/i.test(code)) return {kind: 'car', code};
     if (/^SG[12]-[LJ]-[0-9A-Z]/i.test(code)) return {kind: 'outfit', code};
     const h = /^(?:0x)?([0-9a-f]{8})$/i.exec(t);

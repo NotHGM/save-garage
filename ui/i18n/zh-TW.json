@@ -10667,7 +10667,6 @@
 "Restore Jason’s house": "復原 Jason 的房子",
 "Brings Jason’s Key Lento house back after the story burnt it down: standing again and yours, with its parking and its icon on the map. Players worked this out and had it running on their own consoles. Save Garage hasn’t tested it on a console yet.": "讓 Jason 在劇情中被燒毀的 Key Lento 房子回來：重新立起並歸你所有，附停車位和地圖圖示。這個方法由玩家摸索出來，並在他們自己的主機上執行過。Save Garage 尚未在主機上測試。",
 "Don’t leave money in the bedroom stash there. One player lost it when switching characters.": "不要把錢留在那裡的臥室藏匿處。有一位玩家在切換角色時弄丟了錢。",
-"Only the save from before this edit brings the old state back, so keep that download.": "只有這次編輯之前的存檔才能回到原來的狀態，請保留那次下載。",
 "Don’t restore the house": "不復原房子",
 "It closes a step of Chapter 5 that the game keeps open. If a game update adds more story, it may not start on this save.": "它會結束第 5 章中遊戲一直保持未完成的一個步驟。如果以後遊戲更新加入更多劇情，在此存檔中可能無法開始。",
 "Moses’ car list won’t close": "Moses 的車輛清單無法結束",
@@ -14299,5 +14298,6 @@
 "Own list": "自帶清單",
 "Parts marked “Own list” are in this car’s own list too. Pick them there, without a merge.": "標有「自帶清單」的部件也在這輛車自己的清單裡。請在那裡選擇，無需合併。",
 "Two addresses there? Take the IPv4 one: four numbers with dots between them.": "那裡有兩個位址？請用 IPv4 位址：四個數字，中間用點隔開。",
-"This car’s own list has all of these too. Pick them there, without a merge.": "這輛車自己的清單裡也有全部這些部件。請在那裡選擇，無需合併。"
+"This car’s own list has all of these too. Pick them there, without a merge.": "這輛車自己的清單裡也有全部這些部件。請在那裡選擇，無需合併。",
+"To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "以後想恢復，請用這次編輯之前的存檔，所以請保留那次下載。「重新移除住所」是第二種辦法，但還沒有人在主機上測試過。"
 }

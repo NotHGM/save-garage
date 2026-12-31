@@ -10667,7 +10667,6 @@
 "Restore Jason’s house": "استعادة منزل Jason",
 "Brings Jason’s Key Lento house back after the story burnt it down: standing again and yours, with its parking and its icon on the map. Players worked this out and had it running on their own consoles. Save Garage hasn’t tested it on a console yet.": "يعيد منزل Jason في Key Lento بعد أن احترق في القصة: قائمًا من جديد وملكًا لك، مع مواقفه وأيقونته على الخريطة. اكتشف اللاعبون هذه الطريقة وشغّلوها على أجهزتهم. لم يختبرها Save Garage على جهاز بعد.",
 "Don’t leave money in the bedroom stash there. One player lost it when switching characters.": "لا تترك مالًا في مخبأ غرفة النوم هناك. فقده أحد اللاعبين عند تبديل الشخصية.",
-"Only the save from before this edit brings the old state back, so keep that download.": "لا يعيد الحالة القديمة إلا الحفظ السابق لهذا التعديل، فاحتفظ بذلك التنزيل.",
 "Don’t restore the house": "عدم استعادة المنزل",
 "It closes a step of Chapter 5 that the game keeps open. If a game update adds more story, it may not start on this save.": "يُغلق هذا خطوة في الفصل 5 تُبقيها اللعبة مفتوحة. إذا أضاف تحديث للعبة قصة جديدة، فقد لا تبدأ في هذا الحفظ.",
 "Moses’ car list won’t close": "قائمة سيارات Moses لا تُغلق",
@@ -14299,5 +14298,6 @@
 "Own list": "في قائمتها",
 "Parts marked “Own list” are in this car’s own list too. Pick them there, without a merge.": "القطع التي عليها «في قائمتها» موجودة أيضًا في قائمة هذه السيارة نفسها. اخترها من هناك دون دمج.",
 "Two addresses there? Take the IPv4 one: four numbers with dots between them.": "هل يظهر عنوانان؟ خذ عنوان IPv4: أربعة أرقام بينها نقاط.",
-"This car’s own list has all of these too. Pick them there, without a merge.": "كل هذه القطع موجودة أيضًا في قائمة هذه السيارة نفسها. اخترها من هناك دون دمج."
+"This car’s own list has all of these too. Pick them there, without a merge.": "كل هذه القطع موجودة أيضًا في قائمة هذه السيارة نفسها. اخترها من هناك دون دمج.",
+"To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "للرجوع لاحقًا استخدم الحفظ السابق لهذا التعديل، فاحتفظ بذلك التنزيل. «إزالة المنازل مجددًا» طريقة ثانية، لكن لم يجربها أحد على جهاز بعد."
 }

@@ -10667,7 +10667,6 @@
 "Restore Jason’s house": "Jasonの家を復元",
 "Brings Jason’s Key Lento house back after the story burnt it down: standing again and yours, with its parking and its icon on the map. Players worked this out and had it running on their own consoles. Save Garage hasn’t tested it on a console yet.": "ストーリーで焼け落ちたJasonのKey Lentoの家を元に戻します。家は再び建ち、所有済みになり、駐車スペースとマップのアイコンも戻ります。この方法はプレイヤーが見つけ、自分のコンソールで動かしています。Save Garageではまだコンソールで試していません。",
 "Don’t leave money in the bedroom stash there. One player lost it when switching characters.": "寝室の隠し場所にお金を置いたままにしないでください。キャラクターを切り替えたときに失ったプレイヤーがいます。",
-"Only the save from before this edit brings the old state back, so keep that download.": "以前の状態に戻せるのは、この編集より前のセーブだけです。そのダウンロードを残しておいてください。",
 "Don’t restore the house": "家を復元しない",
 "It closes a step of Chapter 5 that the game keeps open. If a game update adds more story, it may not start on this save.": "ゲームが未完了のままにしているチャプター5のステップを閉じます。今後のアップデートでストーリーが追加されても、このセーブでは始まらない可能性があります。",
 "Moses’ car list won’t close": "Moses の車リストが閉じない",
@@ -14299,5 +14298,6 @@
 "Own list": "この車のリストにも",
 "Parts marked “Own list” are in this car’s own list too. Pick them there, without a merge.": "「この車のリストにも」と付いたパーツは、この車自身のリストにもあります。マージせずに、そちらから選んでください。",
 "Two addresses there? Take the IPv4 one: four numbers with dots between them.": "アドレスが2つある場合は、IPv4のほうを使ってください。4つの数字が点で区切られています。",
-"This car’s own list has all of these too. Pick them there, without a merge.": "この車自身のリストにも全部あります。マージせずに、そちらから選んでください。"
+"This car’s own list has all of these too. Pick them there, without a merge.": "この車自身のリストにも全部あります。マージせずに、そちらから選んでください。",
+"To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "後で元に戻すには、この編集より前のセーブを使います。そのダウンロードを残しておいてください。「住居を元に戻す」という方法もありますが、本体で試した人はまだいません。"
 }

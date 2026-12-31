@@ -10667,7 +10667,6 @@
 "Restore Jason’s house": "Jason házának visszaállítása",
 "Brings Jason’s Key Lento house back after the story burnt it down: standing again and yours, with its parking and its icon on the map. Players worked this out and had it running on their own consoles. Save Garage hasn’t tested it on a console yet.": "Visszahozza Jason Key Lento-i házát, miután a történetben leégett: újra állni fog, a tiéd lesz, a parkolójával és a térképen látható ikonjával együtt. Játékosok jöttek rá a módszerre, és saját konzoljukon működésre bírták. A Save Garage még nem tesztelte konzolon.",
 "Don’t leave money in the bedroom stash there. One player lost it when switching characters.": "Ne hagyj pénzt az ottani hálószobai tárolóban. Egy játékos elvesztette, amikor karaktert váltott.",
-"Only the save from before this edit brings the old state back, so keep that download.": "Csak a szerkesztés előtti mentés állítja vissza a régi állapotot, ezért őrizd meg azt a letöltést.",
 "Don’t restore the house": "Ne állítsd vissza a házat",
 "It closes a step of Chapter 5 that the game keeps open. If a game update adds more story, it may not start on this save.": "Ez lezárja a Chapter 5 egyik olyan lépését, amelyet a játék nyitva tart. Ha egy játékfrissítés új történetet ad hozzá, előfordulhat, hogy ezen a mentésen nem indul el.",
 "Moses’ car list won’t close": "Moses autólistája nem zárul le",
@@ -14299,5 +14298,6 @@
 "Own list": "Saját lista",
 "Parts marked “Own list” are in this car’s own list too. Pick them there, without a merge.": "A „Saját lista” jelölésű alkatrészek ennek az autónak a saját listájában is benne vannak. Válaszd őket onnan, összevonás nélkül.",
 "Two addresses there? Take the IPv4 one: four numbers with dots between them.": "Két cím látszik? Az IPv4-címet használd: négy szám, pontokkal elválasztva.",
-"This car’s own list has all of these too. Pick them there, without a merge.": "Ennek az autónak a saját listájában is mind benne van. Válaszd őket onnan, összevonás nélkül."
+"This car’s own list has all of these too. Pick them there, without a merge.": "Ennek az autónak a saját listájában is mind benne van. Válaszd őket onnan, összevonás nélkül.",
+"To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "Ha később vissza akarsz térni, használd a szerkesztés előtti mentést, ezért őrizd meg azt a letöltést. Az „Otthonok ismételt kivétele” a második lehetőség, de konzolon még senki sem próbálta."
 }

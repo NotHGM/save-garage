@@ -10667,7 +10667,6 @@
 "Restore Jason’s house": "Restaurar a casa do Jason",
 "Brings Jason’s Key Lento house back after the story burnt it down: standing again and yours, with its parking and its icon on the map. Players worked this out and had it running on their own consoles. Save Garage hasn’t tested it on a console yet.": "Traz de volta a casa do Jason em Key Lento depois que a história a queimou: de pé de novo e sua, com as vagas e o ícone no mapa. Jogadores descobriram como fazer isso e usaram nos próprios consoles. O Save Garage ainda não testou em um console.",
 "Don’t leave money in the bedroom stash there. One player lost it when switching characters.": "Não deixe dinheiro no esconderijo do quarto. Um jogador perdeu o dinheiro ao trocar de personagem.",
-"Only the save from before this edit brings the old state back, so keep that download.": "Só o save de antes desta edição traz o estado antigo de volta, então guarde esse download.",
 "Don’t restore the house": "Não restaurar a casa",
 "It closes a step of Chapter 5 that the game keeps open. If a game update adds more story, it may not start on this save.": "Isso fecha uma etapa do Capítulo 5 que o jogo mantém aberta. Se uma atualização do jogo trouxer mais história, ela pode não começar neste save.",
 "Moses’ car list won’t close": "A lista de carros do Moses não fecha",
@@ -14299,5 +14298,6 @@
 "Own list": "Na lista dele",
 "Parts marked “Own list” are in this car’s own list too. Pick them there, without a merge.": "As peças marcadas com “Na lista dele” também estão na lista deste carro. Escolha por lá, sem mesclar.",
 "Two addresses there? Take the IPv4 one: four numbers with dots between them.": "Aparecem dois endereços? Use o IPv4: quatro números separados por pontos.",
-"This car’s own list has all of these too. Pick them there, without a merge.": "A lista deste carro também tem todas estas. Escolha por lá, sem mesclar."
+"This car’s own list has all of these too. Pick them there, without a merge.": "A lista deste carro também tem todas estas. Escolha por lá, sem mesclar.",
+"To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "Para voltar depois, use o save de antes desta edição, então guarde esse download. “Tirar as casas de novo” é um segundo caminho, mas ninguém testou em um console ainda."
 }

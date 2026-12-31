@@ -10667,7 +10667,6 @@
 "Restore Jason’s house": "Восстановить дом Jason",
 "Brings Jason’s Key Lento house back after the story burnt it down: standing again and yours, with its parking and its icon on the map. Players worked this out and had it running on their own consoles. Save Garage hasn’t tested it on a console yet.": "Возвращает дом Jason в Key Lento после того, как он сгорел по сюжету: он снова стоит и принадлежит вам, с парковкой и значком на карте. Способ нашли игроки, и у них он работал на их консолях. Save Garage ещё не проверял это на консоли.",
 "Don’t leave money in the bedroom stash there. One player lost it when switching characters.": "Не оставляйте деньги в тайнике в спальне. Один игрок потерял их при смене персонажа.",
-"Only the save from before this edit brings the old state back, so keep that download.": "Прежнее состояние вернёт только сохранение, сделанное до этой правки, поэтому не удаляйте ту загрузку.",
 "Don’t restore the house": "Не восстанавливать дом",
 "It closes a step of Chapter 5 that the game keeps open. If a game update adds more story, it may not start on this save.": "Это закрывает шаг главы 5, который игра держит открытым. Если обновление игры добавит продолжение сюжета, оно может не начаться в этом сохранении.",
 "Moses’ car list won’t close": "Список машин Мозеса не закрывается",
@@ -14299,5 +14298,6 @@
 "Own list": "В своём списке",
 "Parts marked “Own list” are in this car’s own list too. Pick them there, without a merge.": "Детали с пометкой «В своём списке» есть и в списке самой этой машины. Выбери их там, без слияния.",
 "Two addresses there? Take the IPv4 one: four numbers with dots between them.": "Там два адреса? Возьми IPv4: четыре числа, разделённые точками.",
-"This car’s own list has all of these too. Pick them there, without a merge.": "В списке самой этой машины они тоже есть все. Выбери их там, без слияния."
+"This car’s own list has all of these too. Pick them there, without a merge.": "В списке самой этой машины они тоже есть все. Выбери их там, без слияния.",
+"To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "Чтобы потом вернуться, возьми сохранение, сделанное до этой правки, поэтому не удаляй ту загрузку. «Снова убрать дома» это второй способ, но на консоли его ещё никто не проверял."
 }

@@ -10667,7 +10667,6 @@
 "Restore Jason’s house": "Restaurer la maison de Jason",
 "Brings Jason’s Key Lento house back after the story burnt it down: standing again and yours, with its parking and its icon on the map. Players worked this out and had it running on their own consoles. Save Garage hasn’t tested it on a console yet.": "Fait revenir la maison de Jason à Key Lento après l’incendie de l’histoire : elle est de nouveau debout et à vous, avec ses places de stationnement et son icône sur la carte. Des joueurs ont trouvé la méthode et l’ont fait fonctionner sur leurs propres consoles. Save Garage ne l’a pas encore testée sur une console.",
 "Don’t leave money in the bedroom stash there. One player lost it when switching characters.": "Ne laissez pas d’argent dans la cachette de la chambre. Un joueur l’a perdu en changeant de personnage.",
-"Only the save from before this edit brings the old state back, so keep that download.": "Seule la sauvegarde d’avant cette modification ramène l’ancien état : gardez donc ce téléchargement.",
 "Don’t restore the house": "Ne pas restaurer la maison",
 "It closes a step of Chapter 5 that the game keeps open. If a game update adds more story, it may not start on this save.": "Cela termine une étape du chapitre 5 que le jeu garde ouverte. Si une mise à jour du jeu ajoute une suite à l’histoire, elle pourrait ne pas démarrer sur cette sauvegarde.",
 "Moses’ car list won’t close": "La liste de voitures de Moses ne se ferme pas",
@@ -14299,5 +14298,6 @@
 "Own list": "Dans sa liste",
 "Parts marked “Own list” are in this car’s own list too. Pick them there, without a merge.": "Les pièces marquées « Dans sa liste » sont aussi dans la liste de cette voiture. Choisis-les là, sans fusion.",
 "Two addresses there? Take the IPv4 one: four numbers with dots between them.": "Deux adresses s’affichent ? Prends l’adresse IPv4 : quatre nombres séparés par des points.",
-"This car’s own list has all of these too. Pick them there, without a merge.": "La liste de cette voiture les a toutes aussi. Choisis-les là, sans fusion."
+"This car’s own list has all of these too. Pick them there, without a merge.": "La liste de cette voiture les a toutes aussi. Choisis-les là, sans fusion.",
+"To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "Pour revenir en arrière plus tard, prends la sauvegarde d’avant cette modification : garde donc ce téléchargement. « Retirer les logements » est un deuxième moyen, mais personne ne l’a encore testé sur une console."
 }
