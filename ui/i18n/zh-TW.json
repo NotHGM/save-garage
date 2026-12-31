@@ -12822,5 +12822,13 @@
 "{0} goes to {1}. It is written when you save your edits.": "{0} 將停入 {1}。儲存編輯時寫入。",
 "{0} comes off {1}.": "{0} 將從 {1} 上取下。",
 "{0} goes on {1}. It is written when you save your edits.": "{0} 將用在 {1} 上。儲存編輯時寫入。",
-"Customizable livery": "可自訂塗裝"
+"Customizable livery": "可自訂塗裝",
+"Wraps and liveries for this vehicle": "適用於此載具的貼膜和塗裝",
+"Art not shown": "未顯示設計",
+"One goes on at a time: a new one takes the place of the one on the vehicle. Select a picture to see it larger.": "一次只能用一個：新的會取代載具上現有的。選擇圖片可放大檢視。",
+"Select one to add this vehicle with it, or to put it on yours.": "選擇一個，即可新增帶有它的此載具，或用在你的載具上。",
+"Every wrap and livery of the game": "遊戲中的所有貼膜和塗裝",
+"Stickers and badges": "貼紙與徽標",
+"The game’s data gives them no name. Where the 3D files have one, View in 3D shows it on the vehicle.": "遊戲資料沒有為它們命名。如果 3D 檔案中有，「3D 檢視」會在載具上顯示。",
+"Livery taken off": "已取下設計"
 }

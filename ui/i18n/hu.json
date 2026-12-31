@@ -12822,5 +12822,13 @@
 "{0} goes to {1}. It is written when you save your edits.": "{0} ide kerül: {1}. A módosítások mentésekor íródik be.",
 "{0} comes off {1}.": "{0} lekerül erről: {1}.",
 "{0} goes on {1}. It is written when you save your edits.": "{0} felkerül erre: {1}. A módosítások mentésekor íródik be.",
-"Customizable livery": "Testreszabható fényezésminta"
+"Customizable livery": "Testreszabható fényezésminta",
+"Wraps and liveries for this vehicle": "Fóliázások és fényezésminták ehhez a járműhöz",
+"Art not shown": "A minta nem látszik",
+"One goes on at a time: a new one takes the place of the one on the vehicle. Select a picture to see it larger.": "Egyszerre egy lehet rajta: az új a mostani helyére kerül. Válassz egy képet a nagyításhoz.",
+"Select one to add this vehicle with it, or to put it on yours.": "Válassz egyet, hogy ezzel add hozzá a járművet, vagy hogy a tiédre tedd.",
+"Every wrap and livery of the game": "A játék összes fóliázása és fényezésmintája",
+"Stickers and badges": "Matricák és emblémák",
+"The game’s data gives them no name. Where the 3D files have one, View in 3D shows it on the vehicle.": "A játék adatai nem adnak nekik nevet. Ha a 3D-fájlokban megvan, a Megtekintés 3D-ben megmutatja a járművön.",
+"Livery taken off": "Minta levéve"
 }

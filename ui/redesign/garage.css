@@ -394,3 +394,15 @@
   .wr-row { grid-template-columns: 4rem minmax(0, 1fr); } .wr-row .btn { grid-column: 1 / -1; } .wr-th { width: 4rem; }
 }
 @media (prefers-reduced-motion: reduce) { .wr-card { transition: none; } .wr-card:hover { transform: none; } }
+/* the designs and stickers on a vehicle's sheet (wrSheet) */
+.wr-minis, .wr-sticks { list-style: none; margin: 0; padding: 0; }
+.wr-minis { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .6rem; }
+.wr-mini { display: grid; gap: .3rem; align-content: start; padding: .4rem; font-size: var(--sg-text-small); border: 1px solid var(--sg-line-1); border-radius: var(--sg-radius-md); }
+.wr-mini .wr-pic { cursor: zoom-in; }
+.wr-mini.is-on, .wr-stick.is-on { border-color: var(--sg-accent-solid); }
+.wr-sticks { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: .5rem; }
+.wr-stick { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; padding: .4rem .6rem; font-size: var(--sg-text-small); border: 1px solid var(--sg-line-1); border-radius: var(--sg-radius-md); }
+.wr-stick > span:first-child { display: flex; align-items: center; gap: .4rem; }
+.wr-stick .icon { width: .95rem; height: .95rem; }
+.wr-mini b { overflow-wrap: anywhere; }
+.wr-mini .btn.is-on, .wr-stick .btn.is-on { border-color: var(--sg-accent-solid); }

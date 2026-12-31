@@ -88,6 +88,25 @@ class Wear(unittest.TestCase):
         self.assertEqual(self.out['kinds'], ['paint', 'race', 'flame', 'stripe', 'street', 'race', 'other'])
 
 
+class OnTheSheet(unittest.TestCase):
+    def test_a_click_puts_one_on_or_takes_it_off_with_an_undo(self):
+        act = JS[JS.index("if (a === 'ga-wr-wear') {"):JS.index("if (a === 'ga-wr-close')")]
+        self.assertIn("wrWear(s, car, {model: car.model, slot}, on ? '' : w)", act)
+        self.assertIn('stChPut(s, car, sl, on ? null : w)', act)            # a sticker, as the studio writes it
+        self.assertIn("act: 'ga-sheet-undo'", act)
+        self.assertIn("${out ? '' : wrSheet(s, v) + gaSheetVersions(s, v)}", JS)  # not on a vehicle that leaves
+
+    @unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')
+    def test_view_in_3d_with_the_design_on(self):
+        line = lambda a: JS[JS.index(a):JS.index('\n', JS.index(a))]
+        js = """var S = {models3d: {manifest: {garage: {aa: {}}}}}, G3D_MOD_SYNC = {hasModel: (v, w) => w === '0a0a0a0a'}, WR_HASH = {livery: '805d8f10'}, esc = x => x, slotOf = () => null, wrVarName = () => 'One',
+          m3dBtn = () => '<button data-act="m3d">', joaat = () => '1f';\n""" + line('  const wr3d =') + '\n' + line('  const wr3dBtn =') + """
+          const x = {model: 'aa', label: 'Alpha', slot: 'livery'}; console.log(JSON.stringify([wr3dBtn(x, '0a0a0a0a'), wr3dBtn(x, '0b0b0b0b'), wr3dBtn(x, '0a0a0a0a', 'badges_sticker')]));"""
+        r = nodescript.run(['node', '-e', js], capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(json.loads(r.stdout), ['<button data-act="m3d" data-fit="805d8f10:0a0a0a0a">', '', '<button data-act="m3d" data-fit="0000001f:0a0a0a0a">'])
+
+
 class Languages(unittest.TestCase):
     def test_every_language_has_the_same_numbers(self):
         texts = ['Wraps', 'Replace a vehicle', '{0} designs for {1} models, from the game’s own data. Pick one, then choose: a new vehicle, one in the place of yours, or the art on a vehicle you have.',

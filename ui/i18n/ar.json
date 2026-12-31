@@ -12822,5 +12822,13 @@
 "{0} goes to {1}. It is written when you save your edits.": "{0} تذهب إلى {1}. يُكتب عند حفظ تعديلاتك.",
 "{0} comes off {1}.": "يُزال {0} من {1}.",
 "{0} goes on {1}. It is written when you save your edits.": "يُطبَّق {0} على {1}. يُكتب عند حفظ تعديلاتك.",
-"Customizable livery": "تصميم قابل للتخصيص"
+"Customizable livery": "تصميم قابل للتخصيص",
+"Wraps and liveries for this vehicle": "التغليفات والتصاميم لهذه المركبة",
+"Art not shown": "التصميم غير ظاهر",
+"One goes on at a time: a new one takes the place of the one on the vehicle. Select a picture to see it larger.": "واحد فقط في كل مرة: الجديد يأخذ مكان الموجود على المركبة. اختر صورة لتكبيرها.",
+"Select one to add this vehicle with it, or to put it on yours.": "اختر واحدًا لإضافة هذه المركبة به، أو لوضعه على مركبتك.",
+"Every wrap and livery of the game": "كل تغليفات اللعبة وتصاميمها",
+"Stickers and badges": "الملصقات والشعارات",
+"The game’s data gives them no name. Where the 3D files have one, View in 3D shows it on the vehicle.": "لا تعطيها بيانات اللعبة أسماء. وإن وُجد الملصق في الملفات ثلاثية الأبعاد، يُظهره العرض ثلاثي الأبعاد على المركبة.",
+"Livery taken off": "أُزيل التصميم"
 }

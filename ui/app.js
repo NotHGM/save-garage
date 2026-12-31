@@ -7482,6 +7482,7 @@
     // a game configuration look opens on its own configuration (info.config, data-config on its 3D button)
     const gvFirst = gv ? (/^\d{1,3}$/.test(info.config || '') && gv.configs[info.config] ? info.config
       : Object.keys(gv.configs).find(n => gv.configs[n].exact) ?? configs[0]) : null;
+    const fitOn = /^[0-9a-f]{8}:[0-9a-f]{8}$/.test(info.fit || '') ? {mods: {[info.fit.slice(0, 8)]: info.fit.slice(9)}} : {};   // a livery or sticker to see on it (wr3dBtn)
     const vers = gv ? gaConfigVersions(info.key) : {}, ownPaint = gv && /^#[0-9a-f]{6}$/i.test(info.paint || '') ? info.paint : '';
     // the photo of the version a configuration is, under the model: the wrap a 3D model may not have
     const shot = c => { const so = vers[c], pic = so && gaVerPic(info.key, so); return pic && pic.how !== 'render' ? `<figure class="m3d-photo"><img src="${esc(pic.big)}" alt="${esc(so.name)}"><figcaption>${esc(T(GA_PIC_HOW[pic.how]))}: <b data-no-i18n>${esc(so.name)}</b></figcaption></figure>` : ''; };
@@ -7568,7 +7569,7 @@
           if (C.hair && !(g.hair && g.slot === 'hair')) await viewer.setSlot('base-hair', m3dTier(C.hair), {defer: true, ...opts});
           await viewer.setSlot('piece', m3dTier(g.src), {layer: g.layer, hides: g.hides, tint: g.tint, defer: true, ...opts});
           viewer.cull(); viewer.frame(); viewer.highlight(null);
-        } else if (gv) { await viewer.loadAssembly((await g3dModule()).assemble(gv, d.querySelector('[data-m3d-config]')?.value || gvFirst, viewer.quality), opts); if (ownPaint && !sig.aborted) viewer.setPaint(d.querySelector('[data-m3d-paint]')?.value || ownPaint); }
+        } else if (gv) { await viewer.loadAssembly((await g3dModule()).assemble(gv, d.querySelector('[data-m3d-config]')?.value || gvFirst, viewer.quality, fitOn), opts); if (ownPaint && !sig.aborted) viewer.setPaint(d.querySelector('[data-m3d-paint]')?.value || ownPaint); }
         else if (veh) await viewer.loadVehicle(r.src, {paint: r.paint, ...opts});
         else if (r.from === 'assets' && r.tint) { viewer.clear(); await viewer.setSlot('piece', r.src, {tint: r.tint, ...opts}); }
         else await viewer.show(r.src, opts);
@@ -7621,7 +7622,7 @@
       const c = e.target.value, src = gv ? null : c ? r.configs[c] : r.src;
       if (gv) { const pc = d.querySelector('[data-m3d-paint]'), box = d.querySelector('[data-m3d-shot]'); if (pc) pc.value = gv.configs[c]?.paint || '#b01818'; if (box) box.innerHTML = shot(c); }
       e.target.disabled = true;
-      try { if (gv) await viewer.loadAssembly((await g3dModule()).assemble(gv, c, viewer.quality), {signal: ctl.signal}); else await viewer.setConfig(src, {signal: ctl.signal}); say(''); } catch (err) { if (!ctl.signal.aborted) say(M3D_ERR[err?.code] || M3D_ERR.offline, true); }
+      try { if (gv) await viewer.loadAssembly((await g3dModule()).assemble(gv, c, viewer.quality, fitOn), {signal: ctl.signal}); else await viewer.setConfig(src, {signal: ctl.signal}); say(''); } catch (err) { if (!ctl.signal.aborted) say(M3D_ERR[err?.code] || M3D_ERR.offline, true); }
       e.target.disabled = false;
     });
     d.addEventListener('keydown', e => {
@@ -21896,7 +21897,7 @@
   // Each is written as the page writes it already: the Mod shop's livery pick, else words of the record (stChPut, gcWrap), so
   // the engine checks it the same way. One art at a time: the game puts a new one in the place of the one before.
   // EXPERIMENTAL, as every livery the page writes. A design the data gives no name is listed as one with no name
-  const WR_DESIGN = '46268fee';
+  const WR_DESIGN = '46268fee', WR_HASH = {livery: '805d8f10', [WR_DESIGN]: WR_DESIGN};
   const WR = {d: null, state: 'idle', dlg: null, id: '', w: '', mode: 'add', what: 'all', q: '', kind: '', mine: false, max: 0, msg: ''};
   const WR_KINDS = [['', 'All'], ['wrap', 'Wraps'], ['paint', 'Special paint'], ['race', 'Racing and sponsors'], ['street', 'Art and street style'], ['flame', 'Flames'], ['stripe', 'Stripes and two-tone'], ['other', 'No name in the game’s data']];
   const WR_KIND_ICON = {wrap: 'sparkles', paint: 'palette', race: 'trophy', street: 'image', flame: 'gem', stripe: 'sliders', other: 'info'};
@@ -21967,6 +21968,8 @@
     return plain && {...plain, how: 'plain'};
   }
   const WR_PIC = {own: 'Your photo', web: 'Showroom picture from the web', ps5: 'Photo from a PS5', render: '3D render', worn: 'A car of the game that wears it. The picture doesn’t show the art', plain: 'The picture doesn’t show the art'};
+  // View in 3D with the design on, where the 3D files have it
+  const wr3dBtn = (x, w, slot = x.slot) => (wr3d(x.model, w) ? (m3dBtn('vehicle', x.model, {title: `${x.label} · ${wrVarName(slotOf(S.slot), x, w)}`, sub: '', compact: false}) || '').replace('data-act="m3d"', `data-act="m3d" data-fit="${esc(`${WR_HASH[slot] || (parseInt(joaat(slot), 16) >>> 0).toString(16).padStart(8, '0')}:${w}`)}"`) : '');
 
   // ---- what is on a vehicle, and putting a design on it
   const wrRecOf = car => stRecWords(car);
@@ -22105,7 +22108,7 @@
         <div class="wr-tags">${x.kinds.map(wrTag).join('')}</div>
         ${x.words.length > 1 ? `<h3>${esc(T('Designs'))}</h3><div class="wr-vars">${x.words.map(v => `<button type="button" class="gc-chip${v === w ? ' is-on' : ''}" data-act="ga-wr-var" data-w="${v}" aria-pressed="${v === w}">${v === w ? ic('check') : ''}<span data-no-i18n>${esc(wrVarName(s, x, v))}</span></button>`).join('')}</div>` : ''}
         ${cs.length ? `<h3>${esc(T('Colours'))}</h3><ul class="wr-cols">${cs.map(c => `<li>${gcSw(c)}<span data-no-i18n>${esc(gcName(c.c))} <small>${esc(c.at.map(gcLayName).join(', '))}</small></span></li>`).join('')}</ul>` : ''}
-        <div class="row">${full ? m3dBtn('vehicle', x.model, {title, sub: x.label, compact: false, config: gaVerConfig(x.model, x.so)}) || '' : ''}${gaPhotoBtns(key, pic?.how === 'own' ? pic : {how: pic?.how === 'web' || pic?.how === 'ps5' ? pic.how : 'render'}, `${title} ${x.label}`)}</div></div>
+        <div class="row">${wr3dBtn(x, w)}${full ? m3dBtn('vehicle', x.model, {title, sub: x.label, compact: false, config: gaVerConfig(x.model, x.so)}) || '' : ''}${gaPhotoBtns(key, pic?.how === 'own' ? pic : {how: pic?.how === 'web' || pic?.how === 'ps5' ? pic.how : 'render'}, `${title} ${x.label}`)}</div></div>
       <div class="wr-side"><div class="wr-modes" role="tablist" aria-label="${esc(T('What to do with it'))}">${WR_MODES.map(([k, l, i]) => `<button type="button" role="tab" class="wr-mode${mode === k ? ' is-on' : ''}" data-act="ga-wr-mode" data-mode="${k}" aria-selected="${mode === k}">${ic(i)}<span>${esc(T(l))}</span></button>`).join('')}</div>
         ${!exp ? ga3Problem(esc(T('Wraps and liveries are written only with Experimental on.')), esc(T('Turn on Experimental at the top of this tab.')), `<button type="button" class="btn small" data-act="ga-wr-exp">${esc(T('Turn on Experimental'))}</button>`)
           : why ? ga3Problem(esc(why), '', '') : `<p class="note">${esc(T(lead))}</p>${what}${mode === 'add' ? wrAddRows(s, x) : mode === 'rep' ? wrRepRows(s, x) : wrMineRows(s, x, w)}`}</div>
@@ -22148,7 +22151,18 @@
     if (a === 'ga-wr-kind') { WR.kind = b.dataset.kind; WR.max = 0; gaSheetDraw(); $(`[data-act="ga-wr-kind"][data-kind="${WR.kind}"]`)?.focus({preventScroll: true}); return; }
     if (a === 'ga-wr-mine') { WR.mine = !WR.mine; WR.max = 0; gaSheetDraw(); $('[data-act="ga-wr-mine"]')?.focus({preventScroll: true}); return; }
     if (a === 'ga-wr-more') { WR.max = (WR.max || WR_PAGE) + WR_PAGE * 2; const m = $('#wr-cards'); if (m) m.innerHTML = wrCards(s); return; }
+    if (a === 'ga-wr-all') { Object.assign(WR, {q: b.dataset.q || '', kind: '', mine: false, max: 0}); S.ga.sub = 'wraps'; gaRender(); $('#ga-tab-wraps')?.focus({preventScroll: true}); $('#wr')?.scrollIntoView({block: 'start'}); return; }
     if (a === 'ga-wr-open') { wrOpen(b.dataset.id, b.dataset.w || '', b.dataset.mode || ''); return; }
+    if (a === 'ga-wr-wear') {                    // from a vehicle's sheet: on, or off again
+      const v = gaSheetCar(s, gaSheetOn(s)), car = v && !v.cat && geCars(s, gaPlan(s.file)).find(c => c.id === gaSheetEd(v).id), w = b.dataset.w, slot = b.dataset.slot;
+      if (!car || !pmWrites(s.file, car) || !gaExpOn(s.file)) return;
+      const was = gaSheetSnap(s), on = b.getAttribute('aria-pressed') === 'true';
+      if (WR_HASH[slot]) wrWear(s, car, {model: car.model, slot}, on ? '' : w);
+      else { const sl = stExtraSlots(s, car).find(y => y.slot === slot); if (sl) { stChPut(s, car, sl, on ? null : w); mmKeep(s.file, car); gaTidy(s.file); } }
+      S.ga.sheetWas = was; gaSheetDraw(); $(`[data-act="ga-wr-wear"][data-w="${w}"]`)?.focus({preventScroll: true});
+      toast(gaFill('{0}. It is written when you save your edits.', on ? T('Livery taken off') : wrName(s, w)), 'ok', {act: 'ga-sheet-undo', label: T('Undo')});
+      return;
+    }
     if (a === 'ga-wr-close') { WR.dlg?.close(); return; }
     if (a === 'ga-wr-go') { WR.dlg?.close(); S.ga.sub = b.dataset.sub; gaRender(); $(`#ga-tab-${S.ga.sub}`)?.focus({preventScroll: true}); return; }
     if (a === 'ga-wr-exp') { gaExpSet(true); gaRender(); wrDraw(); return; }
@@ -22179,6 +22193,28 @@
       if (gaSheetSnap(s) === was) { WR.msg = T('That is on your vehicle already.'); S.ga.sheetWas = null; } else S.ga.sheetWas = was;
       gaSheetDraw(); wrDraw();
     } finally { WR.busy = false; }
+  }
+
+  // ---- the same on a vehicle's sheet: every design and sticker its model takes, the one on it marked, a click puts it on
+  function wrSheet(s, v) {
+    const mine = !v.cat && !v.rep && (v.a ? stAddWrites(v.a) : !!(v.modEdit && v.key)), car = mine ? gaSheetEd(v) : null, exp = gaExpOn(s.file), on = new Set(car ? wrOn(s, car) : []);
+    const list = wrAll(s).filter(x => x.model === v.model && x.words.length && !(x.so && !x.so.art && x.so.look && false)), items = list.flatMap(x => x.words.map(w => ({x, w, slot: x.slot, name: wrVarName(s, x, w)})));
+    const st = stCarData(v.model)?.o || {}, sticker = ['badges_sticker', 'sticker', 'badges', 'mudflaps_stickers', 'calipers_sticker', 'livery_roof'].flatMap(slot => (st[slot] || []).map((w, i) => ({slot, w, name: stName(s.file, w) || gaFill('{0} {1}', T(ST_SLOT_NAMES[slot]), nf.format(i + 1))})));
+    const wait = WR.state === 'wait' || SD.state === 'wait';
+    if (!items.length && !sticker.length) return wait ? `<section class="gsh-vers"><h4>${esc(T('Wraps and liveries for this vehicle'))}</h4><p class="note">${esc(T('Loading the designs…'))}</p></section>` : '';
+    const rec = car ? stRecWords(car) : [], stOn = i => { if (!car) return false; const e = stCh(s, car, i.slot); return e ? e.put?.includes(i.w) : rec.includes(i.w); };
+    items.sort((a, b) => on.has(b.w) - on.has(a.w) || (wr3d(v.model, b.w) - wr3d(v.model, a.w)));
+    const all = !!S.keep?.['wrs:' + v.model], shown = all ? items : items.slice(0, 12);
+    const btn = (slot, w, is, name) => (car ? `<button type="button" class="btn small${is ? ' is-on' : ''}" data-act="ga-wr-wear" data-slot="${slot}" data-w="${w}" aria-pressed="${is}" aria-label="${esc(`${T(is ? 'Remove' : 'Apply')}: ${name}`)}"${exp ? '' : ' disabled'}>${ic(is ? 'check' : 'palette')}${esc(T(is ? 'On this vehicle' : 'Apply'))}</button>` : '');
+    const card = i => { const pic = wrPic(i.x, i.w), is = on.has(i.w);
+      return `<li class="wr-mini${is ? ' is-on' : ''}"><button type="button" class="wr-pic" data-act="ga-wr-open" data-id="${esc(i.x.id)}" data-w="${i.w}" aria-haspopup="dialog" aria-label="${esc(`${T('Preview')}: ${i.name}`)}">${pic ? `<img src="${esc(pic.src)}" alt="" loading="lazy" decoding="async">` : ic('car')}${pic && (['plain', 'worn'].includes(pic.how) || (pic.how === 'render' && !wr3d(v.model, i.w))) ? `<span class="wr-n">${esc(T('Art not shown'))}</span>` : ''}</button><b data-no-i18n>${esc(i.name)}</b><span class="wr-tags">${i.x.kinds.map(wrTag).join('')}</span><span class="row">${btn(i.slot, i.w, is, i.name)}</span></li>`; };
+    const chip = i => { const is = stOn(i), d3 = wr3dBtn({model: v.model, label: v.label, words: [i.w], so: null, slot: i.slot, name: i.name}, i.w, i.slot);
+      return `<li class="wr-stick${is ? ' is-on' : ''}"><span>${ic('sparkles')}<b data-no-i18n>${esc(i.name)}</b></span><span class="row">${d3}${btn(i.slot, i.w, is, i.name)}</span></li>`; };
+    return `<section class="gsh-vers wr-sheet"><h4>${esc(T('Wraps and liveries for this vehicle'))} <em class="mx-count" data-no-i18n>${nf.format(items.length)}</em></h4>
+      <p class="note">${esc(T(car ? 'One goes on at a time: a new one takes the place of the one on the vehicle. Select a picture to see it larger.' : 'Select one to add this vehicle with it, or to put it on yours.'))}</p>${car && !exp ? `<p class="note">${esc(T('Turn on Experimental to change parts here.'))}</p>` : ''}
+      <ul class="wr-minis">${shown.map(card).join('')}</ul>
+      <div class="row">${items.length > shown.length ? `<button type="button" class="btn small" data-act="ga-sheet-wraps">${esc(gaFill('Show all {0}', nf.format(items.length)))}</button>` : ''}<button type="button" class="btn small quiet" data-act="ga-wr-all">${ic('sparkles')}${esc(T('Every wrap and livery of the game'))}</button></div>
+      ${sticker.length ? `<h4>${esc(T('Stickers and badges'))} <em class="mx-count" data-no-i18n>${nf.format(sticker.length)}</em></h4><p class="note">${esc(T('The game’s data gives them no name. Where the 3D files have one, View in 3D shows it on the vehicle.'))}</p><ul class="wr-sticks">${sticker.map(chip).join('')}</ul>` : ''}</section>`;
   }
 
   // ---- EXPCODES' FORK: CAR EDITOR STUDIO (ported in 1.57.0 from expcodes' fork, github.com/expcodes/
@@ -23130,7 +23166,7 @@
       <div class="gsh-main"><header class="gsh-head"><div><h3 data-no-i18n>${esc(v.label)}</h3>${gaKindTag(on.so || gaSoOf(s.file, v))}${sub ? `<p data-no-i18n>${esc(sub)}</p>` : ''}</div>
         <div class="row">${v.cat || out || v.rep ? '' : v.a ? gaShield(s.file, null, v.a) : gaShield(s.file, v) + gaGoCar(v)}${v.cat && !((on.so || on.art) && gaSheetAddWhy(s, on)) ? `<button type="button" class="btn small primary" data-act="ga-sheet-add" data-guid="${esc(v.guid)}">${ic('plus')}<span>${esc(T('Add to my garage'))}</span></button>` : ''}<button type="button" class="btn small" data-act="ga-sheet-copy" data-guid="${esc(v.guid)}">${ic('copy')}<span>Copy as text</span></button>${v.cat ? '' : `<button type="button" class="btn small quiet" data-act="ga-sheet-copy">${ic('copy')}<span>Copy all vehicles</span></button>`}</div></header>
         ${G.specs ? '' : `<div class="callout warn">${esc(T('Save Garage is still running an older engine. Close it and start it again to see each version and its top speed.'))}</div>`}
-        ${gaSheetState(s, on, v, out)}${gaSheetHero(s, v)}${out ? '' : gaSheetVersions(s, v)}
+        ${gaSheetState(s, on, v, out)}${gaSheetHero(s, v)}${out ? '' : wrSheet(s, v) + gaSheetVersions(s, v)}
         <p class="note">${out || v.rep ? '' : esc(T(v.cat ? 'This vehicle as the game makes it. This sheet isn’t about one in your save.' : can ? 'Click a value to change it. Nothing is written until you save your edits.' : 'What your save holds now. Changes you haven’t saved aren’t shown here.'))}</p>
         <div class="gsh-body">${gaSheetHtml(s, v, !v.cat && !out && !v.rep)}</div></div></div>`;
   }
@@ -23276,6 +23312,7 @@
       if (p) { S.ga.sheetGuid = 'pick:' + p.uid; gaSheetDraw(); $('.gsh-main')?.scrollIntoView({block: 'start'}); }
       return;
     }
+    if (a === 'ga-sheet-wraps') { (S.keep ||= {})['wrs:' + gaSheetCar(s, gaSheetOn(s)).model] = true; gaSheetDraw(); return; }
     if (a === 'ga-sheet-undo') { gaSheetUndo(s); return; }
     const onNow = gaSheetOn(s), v = !b.dataset.guid && onNow?.a && !onNow.rep ? gaSheetCar(s, onNow) : S.garage[s.file].vehicles.find(x => x.guid === (b.dataset.guid || onNow?.id));
     if (a === 'ga-sheet-keep') { if (v) { gaKeepCar(s.file, v); gaTidy(s.file); gaSheetDraw(); toast(gaFill('{0} stays in your garage.', v.label), 'ok'); } return; }
