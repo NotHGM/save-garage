@@ -14827,5 +14827,9 @@
 "Sump guard": "واقي حوض الزيت",
 "Sissy bar": "مسند ظهر خلفي",
 "Front aero cover": "غطاء هوائي أمامي",
-"Rear aero cover": "غطاء هوائي خلفي"
+"Rear aero cover": "غطاء هوائي خلفي",
+"Take the front plate off a car": "إزالة اللوحة الأمامية من السيارة",
+"The plates of motorcycles only sit at the back.": "لوحات الدراجات النارية تكون في الخلف فقط.",
+"Open the car in the Car Editor Studio, press Merge, pick the Sanchez and take its Plate frame and one of its Plate designs.": "افتح السيارة في Car Editor Studio، واضغط دمج، واختر Sanchez ثم خذ منها «إطار اللوحة» وأحد خيارات «تصميم اللوحة».",
+"The plate is a little smaller than a car’s, and this is not tested in the game yet.": "اللوحة أصغر قليلًا من لوحة السيارة، ولم يُختبر ذلك في اللعبة بعد."
 }

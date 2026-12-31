@@ -14827,5 +14827,9 @@
 "Sump guard": "Kartervédő",
 "Sissy bar": "Sissy bar",
 "Front aero cover": "Első aeroburkolat",
-"Rear aero cover": "Hátsó aeroburkolat"
+"Rear aero cover": "Hátsó aeroburkolat",
+"Take the front plate off a car": "Az első rendszám levétele egy autóról",
+"The plates of motorcycles only sit at the back.": "A motorok rendszáma csak hátul van.",
+"Open the car in the Car Editor Studio, press Merge, pick the Sanchez and take its Plate frame and one of its Plate designs.": "Nyisd meg az autót a Car Editor Studio alatt, nyomd meg ezt: Összevonás, válaszd a Sanchezt, majd vedd át ezt: Rendszámtábla-keret, és egyet innen: Rendszámtábla mintája.",
+"The plate is a little smaller than a car’s, and this is not tested in the game yet.": "A rendszám kicsit kisebb, mint az autóké, és ezt a játékban még nem próbálták ki."
 }

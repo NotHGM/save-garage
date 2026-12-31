@@ -14827,5 +14827,9 @@
 "Sump guard": "Karter koruması",
 "Sissy bar": "Sissy bar",
 "Front aero cover": "Ön aero kapak",
-"Rear aero cover": "Arka aero kapak"
+"Rear aero cover": "Arka aero kapak",
+"Take the front plate off a car": "Arabanın ön plakasını çıkar",
+"The plates of motorcycles only sit at the back.": "Motosiklet plakaları yalnızca arkada durur.",
+"Open the car in the Car Editor Studio, press Merge, pick the Sanchez and take its Plate frame and one of its Plate designs.": "Arabayı Car Editor Studio içinde aç, Birleştir düğmesine bas, Sanchez'i seç, onun \"Plaka çerçevesi\" listesinden ve \"Plaka tasarımı\" listesinden birer seçenek al.",
+"The plate is a little smaller than a car’s, and this is not tested in the game yet.": "Plaka araba plakasından biraz küçüktür ve bu henüz oyunda denenmedi."
 }

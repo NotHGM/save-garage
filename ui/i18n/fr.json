@@ -14827,5 +14827,9 @@
 "Sump guard": "Protection de carter",
 "Sissy bar": "Sissy bar",
 "Front aero cover": "Cache aéro avant",
-"Rear aero cover": "Cache aéro arrière"
+"Rear aero cover": "Cache aéro arrière",
+"Take the front plate off a car": "Enlever la plaque avant d'une voiture",
+"The plates of motorcycles only sit at the back.": "Les plaques de moto sont seulement à l'arrière.",
+"Open the car in the Car Editor Studio, press Merge, pick the Sanchez and take its Plate frame and one of its Plate designs.": "Ouvre la voiture dans Car Editor Studio, appuie sur Fusion, choisis la Sanchez, puis prends son « Cadre de plaque » et un choix de « Motif de plaque ».",
+"The plate is a little smaller than a car’s, and this is not tested in the game yet.": "La plaque est un peu plus petite que celle d'une voiture, et ce n'est pas encore testé dans le jeu."
 }

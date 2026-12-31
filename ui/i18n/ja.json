@@ -14827,5 +14827,9 @@
 "Sump guard": "サンプガード",
 "Sissy bar": "シーシーバー",
 "Front aero cover": "フロントエアロカバー",
-"Rear aero cover": "リアエアロカバー"
+"Rear aero cover": "リアエアロカバー",
+"Take the front plate off a car": "車のフロントナンバープレートを外す",
+"The plates of motorcycles only sit at the back.": "バイクのナンバープレートは後ろにだけ付きます。",
+"Open the car in the Car Editor Studio, press Merge, pick the Sanchez and take its Plate frame and one of its Plate designs.": "Car Editor Studio でその車を開き、「マージ」を押して Sanchez を選び、「ナンバープレートのフレーム」と「ナンバープレートのデザイン」から 1 つずつ選んでください。",
+"The plate is a little smaller than a car’s, and this is not tested in the game yet.": "プレートは車のものより少し小さく、ゲーム内ではまだ試されていません。"
 }

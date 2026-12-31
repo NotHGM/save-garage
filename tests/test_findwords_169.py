@@ -11,6 +11,8 @@ import nodescript
 ROOT = Path(__file__).resolve().parents[1]
 JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
 WANT = {
+    'neck tattoo': 'Tattoos', 'tattoo hashes': 'Tattoos',   # wlsig., Discord, 31 Dec 2026
+    'remove front plate': 'Take the front plate off a car', 'only rear plate': 'Take the front plate off a car',   # ant1226, z14nn_, .bashz and others, Discord
     'drag parachute': 'Drag parachute', 'drag chute': 'Drag parachute', 'car parachute': 'Drag parachute',   # holahlava, Discord, 31 Dec 2026
     'is it safe': 'Is Save Garage safe?', 'will i get banned': 'Is Save Garage safe?', 'does it steal my data': 'Is Save Garage safe?', 'virus': 'Is Save Garage safe?',   # the owner, 28 Dec 2026
     'stunt maps': 'Map builder', 'custom race with ai drivers': 'Map builder', 'make my own race track': 'Map builder',   # the owner, 28 Dec 2026

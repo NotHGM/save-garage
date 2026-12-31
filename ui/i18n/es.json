@@ -14827,5 +14827,9 @@
 "Sump guard": "Protector de cárter",
 "Sissy bar": "Respaldo sissy bar",
 "Front aero cover": "Cubierta aerodinámica delantera",
-"Rear aero cover": "Cubierta aerodinámica trasera"
+"Rear aero cover": "Cubierta aerodinámica trasera",
+"Take the front plate off a car": "Quitar la matrícula delantera de un coche",
+"The plates of motorcycles only sit at the back.": "Las matrículas de moto solo van detrás.",
+"Open the car in the Car Editor Studio, press Merge, pick the Sanchez and take its Plate frame and one of its Plate designs.": "Abre el coche en Car Editor Studio, pulsa Fusionar, elige la Sanchez y toma su Marco de matrícula y uno de su lista Diseño de matrícula.",
+"The plate is a little smaller than a car’s, and this is not tested in the game yet.": "La matrícula es un poco más pequeña que la de un coche, y esto aún no se ha probado en el juego."
 }

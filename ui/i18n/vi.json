@@ -14827,5 +14827,9 @@
 "Sump guard": "Tấm chắn cácte",
 "Sissy bar": "Tựa lưng sissy bar",
 "Front aero cover": "Ốp khí động học trước",
-"Rear aero cover": "Ốp khí động học sau"
+"Rear aero cover": "Ốp khí động học sau",
+"Take the front plate off a car": "Tháo biển số trước của xe",
+"The plates of motorcycles only sit at the back.": "Biển số xe máy chỉ nằm ở phía sau.",
+"Open the car in the Car Editor Studio, press Merge, pick the Sanchez and take its Plate frame and one of its Plate designs.": "Mở xe trong Car Editor Studio, nhấn Ghép, chọn Sanchez rồi lấy một lựa chọn trong \"Khung biển số\" và một trong \"Mẫu biển số\".",
+"The plate is a little smaller than a car’s, and this is not tested in the game yet.": "Biển số nhỏ hơn biển ô tô một chút, và cách này chưa được thử trong game."
 }

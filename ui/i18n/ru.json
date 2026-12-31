@@ -14827,5 +14827,9 @@
 "Sump guard": "Защита картера",
 "Sissy bar": "Сисси-бар",
 "Front aero cover": "Передний аэрокожух",
-"Rear aero cover": "Задний аэрокожух"
+"Rear aero cover": "Задний аэрокожух",
+"Take the front plate off a car": "Снять с машины передний номер",
+"The plates of motorcycles only sit at the back.": "Номера мотоциклов стоят только сзади.",
+"Open the car in the Car Editor Studio, press Merge, pick the Sanchez and take its Plate frame and one of its Plate designs.": "Открой машину в Car Editor Studio, нажми «Слияние», выбери Sanchez и возьми у него «Рамка номера» и один вариант из «Дизайн номера».",
+"The plate is a little smaller than a car’s, and this is not tested in the game yet.": "Номер чуть меньше автомобильного, и в игре это ещё не проверено."
 }
