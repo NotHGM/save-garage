@@ -47,6 +47,15 @@ class VipHint(unittest.TestCase):
         for f in (ROOT / 'ui' / 'i18n').glob('*.json'):
             self.assertIn(json.dumps(says, ensure_ascii=False) + ':', f.read_text('utf-8'), f.stem)
 
+    def test_second_account(self):
+        """GarlicSaves' account page: making more accounts for the limit may get the account banned (visiteuse, 31 Dec 2026)."""
+        says = 'Don’t make a second account to get around it: GarlicSaves says that can get you banned there.'
+        app = (ROOT / 'ui' / 'app.js').read_text('utf-8')
+        card = app[app.index('  const gsReset = () =>'):app.index('  function gsLine(')]
+        self.assertIn(says, card)
+        for f in (ROOT / 'ui' / 'i18n').glob('*.json'):
+            self.assertIn(json.dumps(says, ensure_ascii=False) + ':', f.read_text('utf-8'), f.stem)
+
 
 if __name__ == '__main__':
     unittest.main()

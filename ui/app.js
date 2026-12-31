@@ -1563,7 +1563,8 @@
   // told that time itself
   // 1.70.0 (x503u and others on Discord: "15 of 15 used" after one send): what that page counts is keys, not sends
   // 1.71.0 (#963, GarlicSaves): it has a second free limit, free_ppr_network_limit, so "0 used" and the limit can both be true
-  const gsReset = () => `<p class="detail gs-reset"><a href="https://garlicsaves.com/account" target="_blank" rel="noopener noreferrer">${esc(T('See when your limit resets'))}</a> ${esc(T('Sign in there with the account you use here.'))} ${esc(T('If it says 0 used, check that it is the same account, then try again here.'))} ${esc(T('GarlicSaves also has one free limit for a whole network, so another player at home or on the same VPN can use it up.'))} ${esc(T('The page counts “Free PPR derivations”. One transfer uses several of them, so a single send can be enough to reach the limit.'))}</p>`;
+  // (GarlicSaves' account page, 31 Dec 2026) players told each other to use a second account
+  const gsReset = () => `<p class="detail gs-reset"><a href="https://garlicsaves.com/account" target="_blank" rel="noopener noreferrer">${esc(T('See when your limit resets'))}</a> ${esc(T('Sign in there with the account you use here.'))} ${esc(T('If it says 0 used, check that it is the same account, then try again here.'))} ${esc(T('GarlicSaves also has one free limit for a whole network, so another player at home or on the same VPN can use it up.'))} ${esc(T('The page counts “Free PPR derivations”. One transfer uses several of them, so a single send can be enough to reach the limit.'))} ${esc(T('Don’t make a second account to get around it: GarlicSaves says that can get you banned there.'))}</p>`;
   function gsLine(cls = 'detail gs-live', limited = false) {
     gsWant(false);
     if (limited) return `<p class="detail gs-why">${esc(T(GS_LIMITED))}</p>${gsReset()}`;
