@@ -14008,5 +14008,9 @@
 "Without it, the game should make a new one, and your manual saves are in Load Game.": "O olmadan oyun yenisini oluşturmalı; elle aldığınız kayıtlar Oyun Yükle bölümünde.",
 "Nobody has tried this on a PS5 yet.": "Bunu henüz kimse PS5’te denemedi.",
 "Does the game stay on a black screen when it opens this Autosave?": "Oyun bu otomatik kaydı açarken siyah ekranda mı kalıyor?",
-"Then remove it here and send the other saves back.": "O hâlde buradan kaldırın ve diğer kayıtları geri gönderin."
+"Then remove it here and send the other saves back.": "O hâlde buradan kaldırın ve diğer kayıtları geri gönderin.",
+"My police car can’t be filled up at a gas station": "Polis arabama benzinlikte yakıt alamıyorum",
+"The game gives no fuel to a car on the police spec.": "Oyun, polis özelliğindeki bir arabaya yakıt vermez.",
+"Under Your garages, press Change this car and turn off Police spec.": "Garajlarınız altında Bu arabayı değiştir’e basın ve Polis özelliği’ni kapatın.",
+"Gas stations and mod shops take the car again then, but it loses its siren sound.": "O zaman benzinlikler ve modifiye atölyeleri arabayı yeniden kabul eder, ama siren sesi gider."
 }

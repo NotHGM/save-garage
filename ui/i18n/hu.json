@@ -14008,5 +14008,9 @@
 "Without it, the game should make a new one, and your manual saves are in Load Game.": "Nélküle a játéknak újat kell készítenie, a kézi mentéseidet pedig a Játék betöltése menüben találod.",
 "Nobody has tried this on a PS5 yet.": "Ezt még senki sem próbálta PS5-ön.",
 "Does the game stay on a black screen when it opens this Autosave?": "Fekete képernyőn marad a játék, amikor megnyitja ezt az automatikus mentést?",
-"Then remove it here and send the other saves back.": "Akkor távolítsd el itt, és küldd vissza a többi mentést."
+"Then remove it here and send the other saves back.": "Akkor távolítsd el itt, és küldd vissza a többi mentést.",
+"My police car can’t be filled up at a gas station": "A rendőrautómat nem lehet megtankolni a benzinkúton",
+"The game gives no fuel to a car on the police spec.": "A játék nem ad üzemanyagot a rendőrségi kivitelű autónak.",
+"Under Your garages, press Change this car and turn off Police spec.": "A Garázsaid alatt nyomd meg az Autó módosítása gombot, és kapcsold ki a Rendőrségi kivitelt.",
+"Gas stations and mod shops take the car again then, but it loses its siren sound.": "Ezután a benzinkutak és a műhelyek újra elfogadják az autót, de elveszíti a szirénája hangját."
 }

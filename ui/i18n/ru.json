@@ -14008,5 +14008,9 @@
 "Without it, the game should make a new one, and your manual saves are in Load Game.": "Без него игра должна создать новое, а ручные сохранения находятся в «Загрузить игру».",
 "Nobody has tried this on a PS5 yet.": "На PS5 это ещё никто не пробовал.",
 "Does the game stay on a black screen when it opens this Autosave?": "Игра остаётся на чёрном экране, когда открывает это автосохранение?",
-"Then remove it here and send the other saves back.": "Тогда удали его здесь и отправь остальные сохранения обратно."
+"Then remove it here and send the other saves back.": "Тогда удали его здесь и отправь остальные сохранения обратно.",
+"My police car can’t be filled up at a gas station": "Мою полицейскую машину нельзя заправить на заправке",
+"The game gives no fuel to a car on the police spec.": "Игра не заправляет машину с полицейской спецификацией.",
+"Under Your garages, press Change this car and turn off Police spec.": "В разделе «Твои гаражи» нажми «Изменить эту машину» и выключи «Полицейская спецификация».",
+"Gas stations and mod shops take the car again then, but it loses its siren sound.": "Тогда заправки и автомастерские снова примут машину, но она лишится звука сирены."
 }

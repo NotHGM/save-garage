@@ -14008,5 +14008,9 @@
 "Without it, the game should make a new one, and your manual saves are in Load Game.": "Sin él, el juego debería crear uno nuevo, y tus partidas manuales están en Cargar partida.",
 "Nobody has tried this on a PS5 yet.": "Nadie lo ha probado todavía en una PS5.",
 "Does the game stay on a black screen when it opens this Autosave?": "¿El juego se queda en pantalla negra al abrir este autoguardado?",
-"Then remove it here and send the other saves back.": "Entonces quítalo aquí y envía de vuelta las demás partidas."
+"Then remove it here and send the other saves back.": "Entonces quítalo aquí y envía de vuelta las demás partidas.",
+"My police car can’t be filled up at a gas station": "Mi coche de policía no se puede repostar en la gasolinera",
+"The game gives no fuel to a car on the police spec.": "El juego no da combustible a un coche con especificación policial.",
+"Under Your garages, press Change this car and turn off Police spec.": "En Tus garajes, pulsa Cambiar este coche y desactiva Especificación policial.",
+"Gas stations and mod shops take the car again then, but it loses its siren sound.": "Entonces las gasolineras y los talleres vuelven a aceptar el coche, pero pierde el sonido de la sirena."
 }

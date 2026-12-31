@@ -14008,5 +14008,9 @@
 "Without it, the game should make a new one, and your manual saves are in Load Game.": "それがなければゲームが新しく作るはずで、手動セーブは「ゲームをロード」にあります。",
 "Nobody has tried this on a PS5 yet.": "PS5ではまだ誰も試していません。",
 "Does the game stay on a black screen when it opens this Autosave?": "このオートセーブを開くと、ゲームが黒い画面のままになりますか？",
-"Then remove it here and send the other saves back.": "その場合はここで取り除き、ほかのセーブを送り返してください。"
+"Then remove it here and send the other saves back.": "その場合はここで取り除き、ほかのセーブを送り返してください。",
+"My police car can’t be filled up at a gas station": "パトカーがガソリンスタンドで給油できない",
+"The game gives no fuel to a car on the police spec.": "警察スペックの車には、ゲームが給油させてくれません。",
+"Under Your garages, press Change this car and turn off Police spec.": "「あなたのガレージ」で「この車を変更」を押し、「警察スペック」をオフにしてください。",
+"Gas stations and mod shops take the car again then, but it loses its siren sound.": "するとガソリンスタンドと改造ショップで再び使えますが、サイレンの音はなくなります。"
 }

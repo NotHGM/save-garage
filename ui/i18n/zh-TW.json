@@ -14008,5 +14008,9 @@
 "Without it, the game should make a new one, and your manual saves are in Load Game.": "沒有它，遊戲應該會新建一個，你的手動存檔在「載入遊戲」裡。",
 "Nobody has tried this on a PS5 yet.": "還沒有人在 PS5 上試過。",
 "Does the game stay on a black screen when it opens this Autosave?": "遊戲開啟這個自動存檔時會一直黑畫面嗎？",
-"Then remove it here and send the other saves back.": "那就在這裡移除它，再把其他存檔傳回去。"
+"Then remove it here and send the other saves back.": "那就在這裡移除它，再把其他存檔傳回去。",
+"My police car can’t be filled up at a gas station": "我的警車沒辦法在加油站加油",
+"The game gives no fuel to a car on the police spec.": "遊戲不給警用規格的車加油。",
+"Under Your garages, press Change this car and turn off Police spec.": "在「你的車庫」裡按「更改這輛車」，然後關閉「警用規格」。",
+"Gas stations and mod shops take the car again then, but it loses its siren sound.": "這樣加油站和改裝店就會重新接受這輛車，但它會失去警笛聲。"
 }

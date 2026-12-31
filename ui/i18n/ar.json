@@ -14008,5 +14008,9 @@
 "Without it, the game should make a new one, and your manual saves are in Load Game.": "من دونه يُفترض أن تنشئ اللعبة حفظًا جديدًا، وتجد ملفات الحفظ اليدوية في تحميل اللعبة.",
 "Nobody has tried this on a PS5 yet.": "لم يجرب أحد هذا على PS5 بعد.",
 "Does the game stay on a black screen when it opens this Autosave?": "هل تبقى اللعبة على شاشة سوداء عند فتح هذا الحفظ التلقائي؟",
-"Then remove it here and send the other saves back.": "إذًا أزله هنا وأعد إرسال بقية ملفات الحفظ."
+"Then remove it here and send the other saves back.": "إذًا أزله هنا وأعد إرسال بقية ملفات الحفظ.",
+"My police car can’t be filled up at a gas station": "لا يمكن تعبئة سيارة الشرطة في محطة الوقود",
+"The game gives no fuel to a car on the police spec.": "لا تعطي اللعبة وقودًا لسيارة بمواصفات الشرطة.",
+"Under Your garages, press Change this car and turn off Police spec.": "في «مرائبك» اضغط «غيّر هذه السيارة» وأوقف مواصفات الشرطة.",
+"Gas stations and mod shops take the car again then, but it loses its siren sound.": "عندها تقبلها محطات الوقود وورش التعديل من جديد، لكنها تفقد صوت الصفارة."
 }
