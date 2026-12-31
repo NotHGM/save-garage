@@ -12617,5 +12617,18 @@
 "This isn’t tested on PS5 and Xbox yet.": "PS5와 Xbox에서는 아직 테스트하지 않았습니다.",
 "There are ramps at these places already.": "이 자리에는 이미 램프가 있습니다.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, “GarlicSaves에 백업”을 눌렀을 때만:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "그 다운로드의 잠긴 원래 세이브. 이 사본은 백업으로 당신의 GarlicSaves 계정에 남아요."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "그 다운로드의 잠긴 원래 세이브. 이 사본은 백업으로 당신의 GarlicSaves 계정에 남아요.",
+"No hunger": "배고픔 없음",
+"No tiredness": "피로 없음",
+"No strength loss": "근력 감소 없음",
+"No cardio loss": "유산소 감소 없음",
+"Turn all four on": "네 가지 모두 켜기",
+"Turn all four off": "네 가지 모두 끄기",
+"All four will be on.": "네 가지 모두 켜질 거예요.",
+"All four will be off.": "네 가지 모두 꺼질 거예요.",
+"After you save your edits:": "수정 사항을 저장한 뒤:",
+"All four are on in this save.": "이 세이브에서는 네 가지 모두 켜져 있어요.",
+"{0} of {1} are on in this save.": "이 세이브에서는 {1}개 중 {0}개가 켜져 있어요.",
+"A meal, a sleep or a workout turned the others off.": "식사, 수면 또는 운동이 나머지를 껐어요.",
+"All four are off in this save, as in a normal game.": "이 세이브에서는 네 가지 모두 꺼져 있어요. 일반 게임과 같아요."
 }

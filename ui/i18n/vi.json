@@ -12617,5 +12617,18 @@
 "This isn’t tested on PS5 and Xbox yet.": "Điều này chưa được thử trên PS5 và Xbox.",
 "There are ramps at these places already.": "Những chỗ này đã có dốc rồi.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, chỉ khi bạn nhấn “Sao lưu lên GarlicSaves”:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "các bản lưu gốc, còn khóa, của lần tải đó. Bản sao này ở lại trong tài khoản GarlicSaves của bạn để dự phòng."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "các bản lưu gốc, còn khóa, của lần tải đó. Bản sao này ở lại trong tài khoản GarlicSaves của bạn để dự phòng.",
+"No hunger": "Không đói",
+"No tiredness": "Không mệt",
+"No strength loss": "Không mất sức mạnh",
+"No cardio loss": "Không mất tim mạch",
+"Turn all four on": "Bật cả bốn",
+"Turn all four off": "Tắt cả bốn",
+"All four will be on.": "Cả bốn sẽ được bật.",
+"All four will be off.": "Cả bốn sẽ được tắt.",
+"After you save your edits:": "Sau khi bạn lưu chỉnh sửa:",
+"All four are on in this save.": "Cả bốn đang bật trong bản lưu này.",
+"{0} of {1} are on in this save.": "{0} trên {1} đang bật trong bản lưu này.",
+"A meal, a sleep or a workout turned the others off.": "Một bữa ăn, giấc ngủ hoặc buổi tập đã tắt các mục còn lại.",
+"All four are off in this save, as in a normal game.": "Cả bốn đang tắt trong bản lưu này, như trò chơi bình thường."
 }

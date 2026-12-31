@@ -389,6 +389,9 @@ def _timers(t, who):
     return ((s, e), out, now) if kinds.count(MEAL) == kinds.count(SLEEP) == 1 and len(set(kinds)) == len(kinds) else None
 
 
+FREEZE_PARTS = (('hunger', MEAL), ('sleep', SLEEP), ('strength', STRENGTH_LOSS), ('cardio', CARDIO_LOSS))
+
+
 def _frozen(rows, now):
     """The timers of (9, 8, 1, 0) that stand further ahead than the game sets them."""
     return {k for v, k in rows if k in (MEAL, SLEEP, STRENGTH_LOSS, CARDIO_LOSS) and v - now > FROZEN_FROM}
@@ -494,12 +497,13 @@ def read(b):
             weight = {'value': _in_range(wv), 'raw': wv, 'stat': stat, 'max': WEIGHT_MAX, 'outOfRange': out,
                       'inShape': prog % 4, 'consistent': prog % 4 == wv, 'bodyShape': prog, 'lockedAtTop': who in TOP_LOCKED}
             body = _body(ph, st, who, looks.get(who))
-        freeze = None
+        freeze = parts = None
         tm = None if problem else _timers(sv.text(SEC), who)
         if tm:
             far = _frozen(tm[1], tm[2])
             freeze = {'on': len(far) == 4, 'some': bool(far)}
-        chars.append({'key': who, 'name': NAME[who], 'levels': lv, 'weight': weight, 'body': body, 'freeze': freeze})
+            parts = {n: k in far for n, k in FREEZE_PARTS}      # which of the four stand far ahead
+        chars.append({'key': who, 'name': NAME[who], 'levels': lv, 'weight': weight, 'body': body, 'freeze': freeze, 'freezeParts': parts})
     return {'feature': FEATURE, 'characters': chars, 'max': LEVEL_MAX, 'charMax': CHAR_MAX, 'weightMax': WEIGHT_MAX,
             'weightOffered': WEIGHT_OFFERED, 'problem': problem, 'repair': _repair_choice(chars), 'risk': 'experimental'}
 

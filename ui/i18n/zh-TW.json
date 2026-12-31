@@ -12617,5 +12617,18 @@
 "This isn’t tested on PS5 and Xbox yet.": "PS5 和 Xbox 上尚未測試。",
 "There are ramps at these places already.": "這些位置上已經有坡道了。",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves，只在你點擊「備份到 GarlicSaves」時：",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "那次下載的原始鎖定存檔。這份副本會作為備份保留在你的 GarlicSaves 帳號中。"
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "那次下載的原始鎖定存檔。這份副本會作為備份保留在你的 GarlicSaves 帳號中。",
+"No hunger": "不飢餓",
+"No tiredness": "不疲勞",
+"No strength loss": "力量不下降",
+"No cardio loss": "有氧不下降",
+"Turn all four on": "四項全開",
+"Turn all four off": "四項全關",
+"All four will be on.": "四項都會開啟。",
+"All four will be off.": "四項都會關閉。",
+"After you save your edits:": "儲存修改之後：",
+"All four are on in this save.": "此存檔中四項都已開啟。",
+"{0} of {1} are on in this save.": "此存檔中已開啟 {0} 項，共 {1} 項。",
+"A meal, a sleep or a workout turned the others off.": "吃飯、睡覺或鍛鍊關閉了其餘的項目。",
+"All four are off in this save, as in a normal game.": "此存檔中四項都已關閉，和正常遊戲一樣。"
 }

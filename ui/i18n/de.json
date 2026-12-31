@@ -12617,5 +12617,18 @@
 "This isn’t tested on PS5 and Xbox yet.": "Auf PS5 und Xbox ist das noch nicht getestet.",
 "There are ramps at these places already.": "An diesen Stellen stehen schon Rampen.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, nur wenn du auf „Auf GarlicSaves sichern“ klickst:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "die originalen, gesperrten Spielstände dieses Downloads. Diese Kopie bleibt als Sicherung in deinem GarlicSaves-Konto."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "die originalen, gesperrten Spielstände dieses Downloads. Diese Kopie bleibt als Sicherung in deinem GarlicSaves-Konto.",
+"No hunger": "Kein Hunger",
+"No tiredness": "Keine Müdigkeit",
+"No strength loss": "Kein Stärkeverlust",
+"No cardio loss": "Kein Cardio-Verlust",
+"Turn all four on": "Alle vier einschalten",
+"Turn all four off": "Alle vier ausschalten",
+"All four will be on.": "Alle vier werden an sein.",
+"All four will be off.": "Alle vier werden aus sein.",
+"After you save your edits:": "Nach dem Speichern deiner Änderungen:",
+"All four are on in this save.": "Alle vier sind in diesem Spielstand an.",
+"{0} of {1} are on in this save.": "{0} von {1} sind in diesem Spielstand an.",
+"A meal, a sleep or a workout turned the others off.": "Eine Mahlzeit, Schlaf oder ein Training hat die anderen ausgeschaltet.",
+"All four are off in this save, as in a normal game.": "Alle vier sind in diesem Spielstand aus, wie in einem normalen Spiel."
 }

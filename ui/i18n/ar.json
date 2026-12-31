@@ -12617,5 +12617,18 @@
 "This isn’t tested on PS5 and Xbox yet.": "لم يُختبر هذا على PS5 وXbox بعد.",
 "There are ramps at these places already.": "توجد منحدرات في هذه الأماكن بالفعل.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves، فقط إذا ضغطت على «نسخ احتياطي إلى GarlicSaves»:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "ملفات الحفظ الأصلية المقفلة لذلك التنزيل. تبقى هذه النسخة في حسابك على GarlicSaves كنسخة احتياطية."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "ملفات الحفظ الأصلية المقفلة لذلك التنزيل. تبقى هذه النسخة في حسابك على GarlicSaves كنسخة احتياطية.",
+"No hunger": "بلا جوع",
+"No tiredness": "بلا تعب",
+"No strength loss": "بلا فقدان للقوة",
+"No cardio loss": "بلا فقدان للياقة",
+"Turn all four on": "تشغيل الأربعة",
+"Turn all four off": "إيقاف الأربعة",
+"All four will be on.": "ستكون الأربعة قيد التشغيل.",
+"All four will be off.": "ستكون الأربعة متوقفة.",
+"After you save your edits:": "بعد حفظ تعديلاتك:",
+"All four are on in this save.": "الأربعة قيد التشغيل في هذا الحفظ.",
+"{0} of {1} are on in this save.": "{0} من {1} قيد التشغيل في هذا الحفظ.",
+"A meal, a sleep or a workout turned the others off.": "وجبة أو نوم أو تمرين أوقف البقية.",
+"All four are off in this save, as in a normal game.": "الأربعة متوقفة في هذا الحفظ، كما في اللعب العادي."
 }

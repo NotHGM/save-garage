@@ -12617,5 +12617,18 @@
 "This isn’t tested on PS5 and Xbox yet.": "Ezt PS5-ön és Xboxon még nem tesztelték.",
 "There are ramps at these places already.": "Ezeken a helyeken már vannak rámpák.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, csak ha a „Biztonsági mentés a GarlicSavesre” gombra kattintasz:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "az adott letöltés eredeti, zárolt mentései. Ez a másolat biztonsági másolatként a GarlicSaves-fiókodban marad."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "az adott letöltés eredeti, zárolt mentései. Ez a másolat biztonsági másolatként a GarlicSaves-fiókodban marad.",
+"No hunger": "Nincs éhség",
+"No tiredness": "Nincs fáradtság",
+"No strength loss": "Nincs erővesztés",
+"No cardio loss": "Nincs állóképesség-vesztés",
+"Turn all four on": "Mind a négy bekapcsolása",
+"Turn all four off": "Mind a négy kikapcsolása",
+"All four will be on.": "Mind a négy be lesz kapcsolva.",
+"All four will be off.": "Mind a négy ki lesz kapcsolva.",
+"After you save your edits:": "A módosítások mentése után:",
+"All four are on in this save.": "Ebben a mentésben mind a négy be van kapcsolva.",
+"{0} of {1} are on in this save.": "Ebben a mentésben {1} közül {0} van bekapcsolva.",
+"A meal, a sleep or a workout turned the others off.": "Egy étkezés, alvás vagy edzés kikapcsolta a többit.",
+"All four are off in this save, as in a normal game.": "Ebben a mentésben mind a négy ki van kapcsolva, mint egy normál játékban."
 }

@@ -31250,15 +31250,19 @@
   // 1.70.0 (#817): the hunger, sleep, strength and cardio timers far ahead (levels.py HUNGER, SLEEP AND FITNESS LOSS);
   // d.levels[who].freeze is 1 (on) or 0 (back to normal)
   const FREEZE_NAME = 'No hunger, tiredness or fitness loss';
+  const FREEZE_PARTS = [['hunger', 'No hunger', 'health'], ['sleep', 'No tiredness', 'sun-moon'], ['strength', 'No strength loss', 'strength'], ['cardio', 'No cardio loss', 'cardio']];
   function freezeField(L, key, dl) {
-    const f = L && !L.problem ? L.characters.find(x => x.key === key)?.freeze : null;
+    const c = L && !L.problem ? L.characters.find(x => x.key === key) : null, f = c?.freeze, parts = c?.freezeParts;
     if (!f) return '';
-    const pick = dl.freeze, btn = (to, text) => `<button type="button" class="btn small" data-act="world-fill" data-what="freeze" data-who="${key}" data-to="${to}">${text}</button>`;
+    const pick = dl.freeze, btn = (to, text, main) => `<button type="button" class="btn small${main ? ' primary' : ' quiet'}" data-act="world-fill" data-what="freeze" data-who="${key}" data-to="${to}">${text}</button>`;
     const help = 'The game stops counting toward hungry and tired, and toward losing strength and cardio, for about ten years of game time. A meal starts hunger again, a night’s sleep can start tiredness again, and a finished workout starts the loss of what it trained again: turn this on once more after that. A player tested these values on a PS5 with his own editor. Save Garage’s own version isn’t tested yet, so keep a backup.';
-    const ctl = pick != null ? pp3Waiting(pick ? 'Will be turned on.' : 'Will be turned off.', `data-act="world-undo" data-what="freeze" data-who="${key}"`)
-      : (f.on ? '' : btn(1, 'Turn on')) + (f.some ? (f.on ? '' : ' ') + btn(0, 'Turn off') : '');
-    return worldField(FREEZE_NAME, 'experimental', help, `<div class="world-acts">${ctl}</div>`,
-      f.on ? 'On in this save.' : f.some ? 'Partly on: a meal, a sleep or a workout started some of it again.' : 'Over time the game no longer makes this character hungry, tired or weaker.');
+    // the four parts, each lit when it is on: as the save has them, or as they will be with the pick
+    const on = FREEZE_PARTS.map(([id, label, icon]) => [label, icon, pick != null ? !!pick : f.on || !!parts?.[id]]), n = on.filter(x => x[2]).length;
+    const list = `<ul class="fz" role="list">${on.map(([label, icon, lit]) => `<li class="fz-i${lit ? ' is-on' : ''}">${ic(lit ? 'check-circle' : icon)}<span class="fz-t">${label}</span><span class="fz-s">${lit ? 'On' : 'Off'}</span></li>`).join('')}</ul>`;
+    const ctl = pick != null ? pp3Waiting(pick ? 'All four will be on.' : 'All four will be off.', `data-act="world-undo" data-what="freeze" data-who="${key}"`)
+      : (f.on ? '' : btn(1, 'Turn all four on', true)) + (f.some ? btn(0, 'Turn all four off') : '');
+    const line = pick != null ? 'After you save your edits:' : f.on ? 'All four are on in this save.' : f.some ? `${n} of 4 are on in this save. A meal, a sleep or a workout turned the others off.` : 'All four are off in this save, as in a normal game.';
+    return worldField(FREEZE_NAME, 'experimental', help, `${list}<div class="world-acts">${ctl}</div>`, line);
   }
 
   // Repair body after an edit (levels.py BODY STUCK, experimental): the body value, the strength and the weight written
