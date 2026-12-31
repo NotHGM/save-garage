@@ -12633,5 +12633,13 @@
 "This is what Save Garage can put there. The game may have limits of its own, such as the size of a car, that aren’t known yet.": "これはSave Garageが置ける車の種類です。車のサイズなど、ゲーム側にまだわかっていない制限があるかもしれません。",
 "On one player’s PS5, a pickup moved into this garage was gone after loading. The game may not take large vehicles here.": "あるプレイヤーのPS5では、このガレージに移したピックアップがロード後に消えていました。大型車はここに置けない可能性があります。",
 "Standout": "スタンドアウト",
-"Game configuration": "ゲーム内構成"
+"Game configuration": "ゲーム内構成",
+"This is the last car the game has in use, so it can’t be removed or replaced.": "ゲームが使用中の最後の車なので、外したり置き換えたりできません。",
+"Get into another car in the game, save, then download the save again.": "ゲームで別の車に乗ってセーブし、もう一度ダウンロードしてください。",
+"The game keeps a list of the cars in use, and it can’t be left empty.": "ゲームは使用中の車のリストを持っており、空にはできません。",
+"The car in use can’t be removed": "使用中の車は外せません",
+"Picked to be removed or replaced: {0}.": "外すか置き換えるために選択：{0}。",
+"Your edits take out every one of these cars. Keep at least one:": "編集によりこれらの車がすべてなくなります。少なくとも1台を残してください：",
+"It stays in the save.": "セーブデータに残ります。",
+"A car in use stays now, so this can be saved.": "使用中の車が1台残るため、保存できます。"
 }

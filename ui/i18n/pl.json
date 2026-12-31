@@ -12633,5 +12633,13 @@
 "This is what Save Garage can put there. The game may have limits of its own, such as the size of a car, that aren’t known yet.": "Tyle może tam postawić Save Garage. Gra może mieć własne ograniczenia, na przykład rozmiar auta, które nie są jeszcze znane.",
 "On one player’s PS5, a pickup moved into this garage was gone after loading. The game may not take large vehicles here.": "Na PS5 jednego gracza pickup przeniesiony do tego garażu zniknął po wczytaniu. Gra może nie przyjmować tu dużych pojazdów.",
 "Standout": "Standout",
-"Game configuration": "Konfiguracja z gry"
+"Game configuration": "Konfiguracja z gry",
+"This is the last car the game has in use, so it can’t be removed or replaced.": "To ostatni samochód, którego gra używa, więc nie można go usunąć ani zastąpić.",
+"Get into another car in the game, save, then download the save again.": "Wsiądź w grze do innego samochodu, zapisz i pobierz zapis ponownie.",
+"The game keeps a list of the cars in use, and it can’t be left empty.": "Gra prowadzi listę używanych samochodów i nie może ona być pusta.",
+"The car in use can’t be removed": "Używanego samochodu nie można usunąć",
+"Picked to be removed or replaced: {0}.": "Wybrane do usunięcia lub zastąpienia: {0}.",
+"Your edits take out every one of these cars. Keep at least one:": "Twoje zmiany usuwają wszystkie te samochody. Zostaw co najmniej jeden:",
+"It stays in the save.": "Zostaje w zapisie.",
+"A car in use stays now, so this can be saved.": "Używany samochód teraz zostaje, więc możesz zapisać."
 }

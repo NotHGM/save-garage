@@ -12633,5 +12633,13 @@
 "This is what Save Garage can put there. The game may have limits of its own, such as the size of a car, that aren’t known yet.": "هذا ما يستطيع Save Garage وضعه هناك. قد تكون للعبة حدود خاصة بها، مثل حجم السيارة، لم تُعرف بعد.",
 "On one player’s PS5, a pickup moved into this garage was gone after loading. The game may not take large vehicles here.": "على PS5 لأحد اللاعبين، اختفت شاحنة بيك أب نُقلت إلى هذا المرآب بعد التحميل. ربما لا تقبل اللعبة المركبات الكبيرة هنا.",
 "Standout": "مميزة (Standout)",
-"Game configuration": "تكوين من اللعبة"
+"Game configuration": "تكوين من اللعبة",
+"This is the last car the game has in use, so it can’t be removed or replaced.": "هذه آخر سيارة تستخدمها اللعبة، لذلك لا يمكن إزالتها أو استبدالها.",
+"Get into another car in the game, save, then download the save again.": "اركب سيارة أخرى في اللعبة، واحفظ، ثم نزّل الحفظ من جديد.",
+"The game keeps a list of the cars in use, and it can’t be left empty.": "تحتفظ اللعبة بقائمة السيارات المستخدمة، ولا يمكن أن تصبح فارغة.",
+"The car in use can’t be removed": "لا يمكن إزالة السيارة المستخدمة",
+"Picked to be removed or replaced: {0}.": "المختارة للإزالة أو الاستبدال: {0}.",
+"Your edits take out every one of these cars. Keep at least one:": "تعديلاتك تزيل كل هذه السيارات. أبقِ واحدة على الأقل:",
+"It stays in the save.": "تبقى في الحفظ.",
+"A car in use stays now, so this can be saved.": "تبقى الآن سيارة مستخدمة، لذلك يمكن الحفظ."
 }

@@ -12633,5 +12633,13 @@
 "This is what Save Garage can put there. The game may have limits of its own, such as the size of a car, that aren’t known yet.": "Ezeket tudja a Save Garage odatenni. A játéknak lehetnek saját korlátai, például az autó mérete, amelyek még nem ismertek.",
 "On one player’s PS5, a pickup moved into this garage was gone after loading. The game may not take large vehicles here.": "Egy játékos PS5-én az ebbe a garázsba áthelyezett pickup betöltés után eltűnt. Lehet, hogy a játék itt nem fogad nagy járműveket.",
 "Standout": "Kiemelt (Standout)",
-"Game configuration": "Játékbeli konfiguráció"
+"Game configuration": "Játékbeli konfiguráció",
+"This is the last car the game has in use, so it can’t be removed or replaced.": "Ez az utolsó autó, amelyet a játék használ, ezért nem távolítható el és nem cserélhető le.",
+"Get into another car in the game, save, then download the save again.": "Ülj át a játékban egy másik autóba, ments, majd töltsd le újra a mentést.",
+"The game keeps a list of the cars in use, and it can’t be left empty.": "A játék listát vezet a használt autókról, és az nem lehet üres.",
+"The car in use can’t be removed": "A használt autó nem távolítható el",
+"Picked to be removed or replaced: {0}.": "Eltávolításra vagy cserére kiválasztva: {0}.",
+"Your edits take out every one of these cars. Keep at least one:": "A módosításaid mindezeket az autókat elveszik. Tarts meg legalább egyet:",
+"It stays in the save.": "A mentésben marad.",
+"A car in use stays now, so this can be saved.": "Most marad egy használt autó, így menthetsz."
 }
