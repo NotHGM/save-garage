@@ -14,8 +14,8 @@
   const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text) x.textContent = text; return x; };
   const cover = el('div', 'sgweb-cover'), box = el('div', 'sgweb-box'), bar = el('progress', 'sgweb-bar'), say = el('p', 'sgweb-text', 'Loading Save Garage…');
   cover.setAttribute('role', 'status');
-  bar.max = 100; bar.setAttribute('aria-label', 'Loading Save Garage');
-  box.append(el('strong', 'sgweb-h', 'Save Garage'), say, bar, el('p', 'sgweb-sub', 'It runs in your browser, on this device. Your save is never uploaded.'));
+  bar.max = 100; bar.setAttribute('aria-label', 'Loading Save Garage…');
+  box.append(el('strong', 'sgweb-h', 'Save Garage'), say, bar, el('p', 'sgweb-sub', 'Runs in your browser, on this device. Your save is never uploaded.'));
   cover.append(box);
   const slow = setTimeout(() => { if (!SG.ready && !SG.failed) box.append(el('p', 'sgweb-sub', 'The first visit takes longest. After that your browser keeps most of it.')); }, 9000);
   const onPage = f => document.body ? f() : document.addEventListener('DOMContentLoaded', f, {once: true});
@@ -34,7 +34,7 @@
       stopped: ['Save Garage stopped.', 'Start again to carry on. The edits you saved are still here.'],
     }[kind];
     box.replaceChildren(el('strong', 'sgweb-h', why[0]), el('p', 'sgweb-text', why[1]));
-    const again = el('button', 'btn primary', 'Start again'), app = el('a', 'btn quiet', 'Get the app'), acts = el('div', 'sgweb-acts');
+    const again = el('button', 'btn primary', 'Start again'), app = el('a', 'btn quiet', 'Get the Save Garage app'), acts = el('div', 'sgweb-acts');
     again.type = 'button'; app.href = '/download';
     again.addEventListener('click', () => location.reload());
     acts.append(again, app);

@@ -3929,7 +3929,7 @@
       const image = slot === 'SARC0015' ? 'sdimg_sce_sdmemory' : 'sdimg_SAVEDATA' + slot, inner = slot === 'SARC0015' ? 'memory.dat' : slot;
       if (WEB) return `<p class="detail">Your save goes back to the PS5 with the Save Garage app on a computer. Download the file here first.</p>
         <div class="row"><button class="btn primary" type="button" data-act="local-export">${ic('download')}Download the edited file</button></div>
-        <ol class="how plat-steps"><li><strong>Open the Save Garage app on a computer.</strong> <a href="/download" target="_blank" rel="noopener">Get the app</a></li><li><strong>Choose “Put a save file on my PS5”, and pick the file you downloaded.</strong></li><li><strong>The app shows you the rest.</strong></li></ol>${unsaved}`;
+        <ol class="how plat-steps"><li><strong>Open the Save Garage app on a computer.</strong> <a href="/download" target="_blank" rel="noopener">Get the Save Garage app</a></li><li><strong>Choose “Put a save file on my PS5”, and pick the file you downloaded.</strong></li><li><strong>The app shows you the rest.</strong></li></ol>${unsaved}`;
       return `${otherPlatform(src) ? `<p class="plat-risk">${src === 'vodka' ? `${platRisk(src)}<span>A player sent VODKA saves to a normal PS5 with Data Transfer, and they loaded.</span>` : `${riskTag('caution')}<span>An Xbox Autosave has been loaded on a jailbroken PS5 through Garlic Manager. Sending one with Data Transfer hasn’t been tested yet.</span>`}</p>${journey('pick', src)}`
           : `<p class="detail">Send your edited save straight to your PS5 (any unsaved edits are saved first), or export the file.</p>${st.localFrom && (!st.console?.hostId || fromHere({console: st.console}, st.localFrom))   // sendloop-162: another PS5's download can't take it
             ? '<p class="note">This save is from a download kept on this computer. Send to PS5 puts it back in that download, so no new download is needed.</p>'
@@ -5407,6 +5407,7 @@
   function viewWebStart() {
     vodkaLoad(); platLoad();
     const busy = running() || vodkaBusy ? 'disabled' : '', W = window.SG_WEB, last = W.lastFolder, picks = W.pc.canWrite();
+    const phone = /Android|iPhone|iPad|iPod/.test(navigator.userAgent);     // no folders to choose or drop there, and no PC game
     return `<section class="title-card st3-head"><h1>Edit your GTA VI save in your browser</h1>
         <p>Open a save file you have, change what you like, then download the edited file. There is nothing to install.</p></section>
       <div class="stack st3-body web-start">
@@ -5414,14 +5415,14 @@
           <h2 class="h3" id="web-open-h">Open your save</h2>
           <p>A save from a PS5 (already decrypted), an Xbox or a PC. Or one that somebody sent you.</p>
           <div class="row"><label class="btn primary file-btn">${ic('upload')}<span>Choose a file</span><input type="file" data-local-open ${busy}></label>
-            <label class="btn file-btn">${ic('folder')}<span>Choose a folder</span><input type="file" webkitdirectory data-local-folder ${busy}></label></div>
-          <p class="note">You can also drop the file or the folder here.</p>
+            ${phone ? '' : `<label class="btn file-btn">${ic('folder')}<span>Choose a folder</span><input type="file" webkitdirectory data-local-folder ${busy}></label>`}</div>
+          ${phone ? '' : '<p class="note">You can also drop the file or the folder here.</p>'}
           <p class="vh" role="status" data-plat-live></p></section>
         <div class="fp-found" data-found>${foundBox()}</div>
         <div data-pick-msg>${pickNote()}</div>
         ${W.kept ? '' : '<div class="callout"><span>This tab can’t keep your edits after a reload.</span> <span>Save Garage may be open in another tab, or this is a private window. Download your file before you close it.</span></div>'}
         <div class="local-recent" data-local-recent></div>
-        <section class="panel" aria-labelledby="web-pc-h"><h2 class="h3" id="web-pc-h">You play on a PC?</h2>
+        ${phone ? '' : `<section class="panel" aria-labelledby="web-pc-h"><h2 class="h3" id="web-pc-h">You play on a PC?</h2>
           <p class="detail">With Tequila or VODKA you don’t need to look for the file. Choose the folder your game’s launcher keeps its data in, and Save Garage lists your saves.</p>
           ${vodkaErr ? problemCard(vodkaErr, {level: 3, ctx: {errText: platErr, perm: false}}) : ''}
           <div class="row">${last ? `<button class="btn primary" type="button" data-act="web-pc-again" ${busy}>${ic('pc')}<span>Open your game’s folder again</span></button>` : ''}
@@ -5434,7 +5435,7 @@
           <details class="other-save" data-keep="webPcWhere" ${S.keep.webPcWhere ? 'open' : ''}><summary>${ic('chevron-down')}Where is that folder?</summary>
             <p class="detail">Press Windows and R, paste one of these, then press Enter. The folder that opens is the one to choose.</p>
             <ul class="how"><li><strong data-no-i18n>Tequila</strong> <span class="path" data-no-i18n>%APPDATA%\\app.tequila.launcher\\data</span></li><li><strong data-no-i18n>VODKA</strong> <span class="path" data-no-i18n>%APPDATA%\\app.skuza.vodka\\data</span></li></ul>
-            <p class="detail">If you chose another data folder in the launcher’s settings, use that one.</p></details></section>
+            <p class="detail">If you chose another data folder in the launcher’s settings, use that one.</p></details></section>`}
         <div class="web-two"><section class="panel" aria-labelledby="web-can-h"><h2 class="h3" id="web-can-h">What works here</h2>
             <ul><li>Every edit the app has: money, cars, clothes, characters, the map and more.</li><li>Saves from a PS5, an Xbox and the PC versions, and files you exported from Save Garage.</li><li>Your edits are kept in this browser, also after a reload.</li></ul></section>
           <section class="panel" aria-labelledby="web-cant-h"><h2 class="h3" id="web-cant-h">What needs the app</h2>
