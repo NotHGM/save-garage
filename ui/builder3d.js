@@ -178,16 +178,18 @@ function gpuOf(renderer) {
 }
 
 // ------------------------------------------------------------------------------------------------------------ the view
+let worn = false;                                        // the card gave up while it drew the real world: a level lower from then on
 export async function createView(host, o) {
   const {D} = o, A = await o.assets, B = await loadBase('map/', {ground: D.ground, places: {}});
-  let frameHook = () => {};
+  let frameHook = () => {}, style = 'sat';
   const map = await createScene(host, B, {vex: 1, trueGround: true, freeCamera: true, grain: 0.55, walls: true, nearArt: true, keepFrame: !!o.keepFrame, look: {style: o.look === 'map' ? 'map' : 'sat'}, realTiles: true,
     tiles: createTiles(B, {remote: A?.base ? A.base + 'map/m3d/' : null, ground: true, loadGround: async () => D.ground, log: m => console.info(m)}),
-    loadGameMap: () => loadGameMap(B), loadMinimap: () => loadMinimap(B), checkGlb, log: m => console.info(m), beforeRender: () => frameHook(), onLost: () => o.on.lost?.()});
+    loadGameMap: () => loadGameMap(B), loadMinimap: () => loadMinimap(B), checkGlb, log: m => console.info(m), beforeRender: () => frameHook(), onLost: () => { if (style === 'real') worn = true; o.on.lost?.(); }});
   const {scene, camera, renderer, origin: [ox, oy]} = map.three, canvas = map.canvas;
   // the game's own world (builder-world.js), where the host has it and this computer can draw it
-  const level = chooseLevel({...gpuOf(renderer), narrow: Math.min(innerWidth, innerHeight) < 700, coarse: matchMedia('(pointer: coarse)').matches, memory: navigator.deviceMemory}), hosted = A?.base && level !== 'none' ? await loadManifest(A.base) : null;
-  let style = o.look || (hosted && level !== 'weak' ? 'real' : 'sat'), real = null;
+  const best = chooseLevel({...gpuOf(renderer), narrow: Math.min(innerWidth, innerHeight) < 700, coarse: matchMedia('(pointer: coarse)').matches, memory: navigator.deviceMemory}), level = worn && best !== 'none' && best !== 'weak' ? lower(best) || 'low' : best, hosted = A?.base && level !== 'none' ? await loadManifest(A.base) : null;
+  style = o.look || (hosted && level !== 'weak' ? 'real' : 'sat');
+  let real = null;
   if (style === 'real' && !hosted) style = 'sat';
   let gone = false;
   if (A?.base) readArt(A.mapArt || A.base + 'map/', B.grid, m => console.info(m)).then(a => { if (a && !gone) map.setArt(a); }).catch(e => console.warn('Map builder: the map pictures', e));
@@ -539,12 +541,12 @@ export async function createView(host, o) {
     down = null; controls.enabled = true;
     if (d.moved) { o.on.drag(d.kind, d.last, 'end'); return; }
     if (e.type !== 'pointerup' || Math.hypot(e.clientX - d.x, e.clientY - d.y) >= 5 || (d.kind && d.kind !== 'xy')) return;
-    if (d.id === null && distance() > WHOLE) { const p = api.at(e.clientX, e.clientY); if (p) o.on.ground?.(p.x, p.y); return; }
+    if (d.id === null && distance() > WHOLE) { const p = api.at(e.clientX, e.clientY); if (p) o.on.ground?.(p.x, p.y, real ? p.z : undefined); return; }
     o.on.pick(d.id, d.add, d.point || api.at(e.clientX, e.clientY));
   };
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', up);
-  canvas.addEventListener('dblclick', e => { if (field.size) return; aim(e); if (hitThing(true)) return; const p = api.at(e.clientX, e.clientY); if (p) o.on.ground?.(p.x, p.y); });
+  canvas.addEventListener('dblclick', e => { if (field.size) return; aim(e); if (hitThing(true)) return; const p = api.at(e.clientX, e.clientY); if (p) o.on.ground?.(p.x, p.y, real ? p.z : undefined); });
   canvas.addEventListener('wheel', () => { fly = null; }, {passive: true});
 
   // ---- the camera: OrbitControls moves it, the map is told where it looks
@@ -625,10 +627,22 @@ export async function createView(host, o) {
     zoom(f) { const t = controls.target; go(t.clone(), new THREE.Vector3().lerpVectors(t, camera.position, 1 / f).sub(t).clampLength(controls.minDistance, controls.maxDistance).add(t)); },
     pan(dx, dy) { fly = null; for (const v of [controls.target, camera.position]) { v.x += dx; v.z -= dy; } controls.update(); follow(); ground(); request(); },
     setLook: setStyle, get style() { return style; }, get hosted() { return !!hosted; }, get real() { return real; },
-    at(cx, cy) {                                           // the ground under a point of the window
+    // the ground at x, y as one sees it: with the real world on its kerbs and ramps, and a roof when `below` (the highest it may be) says so.
+    // The heights things are saved by stay floorAt's wherever the two are not close or nothing real is there
+    ground(x, y, below = Infinity) {
+      const g = floorAt(D, x, y);
+      if (!real?.covers(x, y)) return g;
+      const z = real.down(x, y, below < Infinity ? Math.max(below, g + 0.6) : g + 0.6);
+      return z === null || z < g - 0.6 || g === 0 && z < 0 ? g : z;
+    },
+    at(cx, cy) {                                           // the ground under a point of the window, or what of the real world is in front of it
       const r = canvas.getBoundingClientRect();
       if (cx < r.left || cy < r.top || cx > r.right || cy > r.bottom) return null;
-      return map.pickGround(cx - r.left, cy - r.top);
+      const p = map.pickGround(cx - r.left, cy - r.top);
+      if (!real) return p;
+      at.set((cx - r.left) / r.width * 2 - 1, -(cy - r.top) / r.height * 2 + 1); ray.setFromCamera(at, camera);
+      const d = real.hit(ray.ray.origin, ray.ray.direction, 6000), q = d === null ? null : toGame(ray.ray.at(d, hitP));
+      return !q || q.z < 0 && p ? p : {x: q.x, y: q.y, z: q.z};
     },
     distance, far: () => distance() > WHOLE,
     heading() { const c = toGame(camera.position), t = target(); return Math.atan2(t.y - c.y, t.x - c.x) / rad - 90; },   // the way the camera looks, 0 is north

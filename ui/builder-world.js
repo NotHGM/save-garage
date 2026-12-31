@@ -177,9 +177,11 @@ export async function createWorld(o) {
           const r = yield* readBin(buf), h = r.h;
           if (gone || !things.has(t.hash)) return;
           kindsOf(h, r); t.mat = useMaterials(h, null); rebase(r, t.mat.base);
-          const g = geometry(new THREE.InstancedBufferGeometry(), h, r, false); g.instanceCount = 0; r.idx = null;
           t.h = h; t.bytes = bytesOf(h); t.radius = Math.hypot(h.b[3] - h.b[0], h.b[4] - h.b[1], h.b[5] - h.b[2]) / 2;
           t.plant = !!M.plants[t.hash];
+          const solid = t.radius > 1.6 && !t.plant && h.g.some(g => g[0] === SOLID);       // big enough to stand something on: its shape stays for hit()
+          const g = geometry(new THREE.InstancedBufferGeometry(), h, r, solid); g.instanceCount = 0;
+          if (solid) { t.pos = r.pos; t.idx = r.idx; }
           const m = t.mesh = new THREE.Mesh(g, thingMats.list);
           m.customDepthMaterial = thingMats.depth; m.matrixAutoUpdate = false; m.matrixWorldAutoUpdate = false; m.matrix.makeScale(h.s, h.s, h.s).setPosition(...h.o); m.matrixWorld.copy(m.matrix);
           m.receiveShadow = true; m.castShadow = true; m.visible = false; m.renderOrder = 3; m.frustumCulled = false;
@@ -343,14 +345,14 @@ export async function createWorld(o) {
     for (const t of things.values()) {
       if (!t.mesh) continue;
       const a = t.list, g = t.mesh.geometry, n = a ? a.length / 10 : 0;
-      t.mesh.visible = n > 0; g.instanceCount = n; placed += n;
+      t.mesh.visible = n > 0; g.instanceCount = t.n = n; placed += n;
       if (!n) continue;
       if (!t.room || t.room < n) {
         t.room = Math.max(4, Math.ceil(n * 1.4));
         t.buf = new THREE.InstancedInterleavedBuffer(new Float32Array(t.room * 10), 10); t.buf.setUsage(THREE.DynamicDrawUsage);
         g.setAttribute('iPos', new THREE.InterleavedBufferAttribute(t.buf, 3, 0)); g.setAttribute('iQuat', new THREE.InterleavedBufferAttribute(t.buf, 4, 3)); g.setAttribute('iScale', new THREE.InterleavedBufferAttribute(t.buf, 3, 7));
       }
-      t.buf.array.set(a); t.buf.clearUpdateRanges(); t.buf.addUpdateRange(0, a.length); t.buf.needsUpdate = true; t.list = null;
+      t.buf.array.set(a); t.buf.clearUpdateRanges(); t.buf.addUpdateRange(0, a.length); t.buf.needsUpdate = true; t.list = null; t.n = n;
     }
   }
 
@@ -422,12 +424,12 @@ export async function createWorld(o) {
   }
 
   // ---- what is where, for the pointer and for putting things down
-  const inv = [0, 0, 0], dir = [0, 0, 0];
-  function hit(rayO, rayD, far = 4000) {                    // along a ray of the scene: the distance to the nearest solid surface, or null
+  const inv = [0, 0, 0], dir = [0, 0, 0], iq = new THREE.Quaternion(), io = new THREE.Vector3(), id = new THREE.Vector3();
+  function hit(rayO, rayD, far = 4000, only = null) {       // along a ray of the scene: the distance to the nearest solid surface, or null; only: in tiles of this tier
     let best = null;
     for (const T of tiles.values()) {
       const p = T.shown && T[T.shown];
-      if (!p?.mesh || !p.pos) continue;
+      if (!p?.mesh || !p.pos || only && T.shown !== only) continue;
       const h = p.h, x0 = p.at[0] + h.o[0], y0 = h.o[1], z0 = p.at[2] + h.o[2], size = [h.b[3] - h.b[0], h.b[4] - h.b[1], h.b[5] - h.b[2]];
       let t0 = 0, t1 = best ?? far;
       const O = [rayO.x - x0, rayO.y - y0, rayO.z - z0], R = [rayD.x, rayD.y, rayD.z];
@@ -443,6 +445,19 @@ export async function createWorld(o) {
         if (q) best = q.t;
       }
     }
+    for (const t of things.values()) {                      // the shared things: each copy in its own turn and size
+      if (!t.pos || !t.n) continue;
+      const h = t.h, c = [0, 1, 2].map(i => h.o[i] + (h.b[i + 3] - h.b[i]) / 2);
+      for (let i = 0; i < t.n; i++) {
+        const a = t.buf.array, k = i * 10, big = Math.max(a[k + 7], a[k + 8], a[k + 9]), R = (t.radius + Math.hypot(...c)) * big;
+        io.set(rayO.x - a[k], rayO.y - a[k + 1], rayO.z - a[k + 2]);
+        const along = -io.dot(rayD); if (along < -R || io.lengthSq() - along * along > R * R || along - R > (best ?? far)) continue;
+        iq.set(-a[k + 3], -a[k + 4], -a[k + 5], a[k + 6]); io.applyQuaternion(iq); id.copy(rayD).applyQuaternion(iq);
+        inv[0] = (io.x / a[k + 7] - h.o[0]) / h.s; inv[1] = (io.y / a[k + 8] - h.o[1]) / h.s; inv[2] = (io.z / a[k + 9] - h.o[2]) / h.s;
+        dir[0] = id.x / a[k + 7] / h.s; dir[1] = id.y / a[k + 8] / h.s; dir[2] = id.z / a[k + 9] / h.s;
+        for (const [cls, first, count] of h.g) { if (cls !== SOLID) continue; const q = rayTriangles(inv, dir, t.pos, t.idx, first, count, 4, best ?? far); if (q) best = q.t; }
+      }
+    }
     return best;
   }
   const DOWN = new THREE.Vector3(0, -1, 0), from = new THREE.Vector3();
@@ -451,7 +466,7 @@ export async function createWorld(o) {
   const api = {
     get on() { return on; }, level: o.level, U,
     update, frame, hit, covers,
-    down(x, y, top = 1000) { const t = hit(from.set(x - ox, top, -(y - oy)), DOWN, 3000); return t === null ? null : top - t; },       // the first surface under a point, in the game's metres
+    down(x, y, top = 1000) { const t = hit(from.set(x - ox, top, -(y - oy)), DOWN, 3000, 'near'); return t === null ? null : top - t; },       // the first surface under a point, in the game's metres; only where it is shown as from close by
     get shadowStale() { const s = shadowStale; shadowStale = false; return s; },
     setOn(v) { on = v; group.visible = v; dome.visible = v; if (sea) sea.visible = v; if (grass) grass.visible = v; if (!v) { for (const T of [...tiles.values()]) { dropPart(T, 'mid'); dropPart(T, 'near'); } tiles.clear(); o.mask(null); } stale = true; o.request(); },
     stats() {
