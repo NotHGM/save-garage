@@ -174,7 +174,9 @@ EVIDENCE = {
                          'editor can put it in another outfit (Allow pieces the game hasn’t given).'},
     '8175868d': {'note': 'Costume piece shared by Costume Party and Colossus, worn with a state whose word '
                                                'isn’t known (9a169951).'},
-    '72909e34': {'note': 'Costume piece shared by Costume Party and Colossus.'},
+    '72909e34': {'label': 'Ratman mask', 'grade': 'candidate',
+                 'note': 'Costume piece shared by Costume Party and Colossus. A player’s two outfit codes: without it the '
+                         'Ratman mask was missing in the game, with it the mask shows (Discord, 31 Dec 2026).'},
     'b01fda7c': {'note': 'Costume piece shared by Costume Party and Colossus.'},
     'e8b80b13': {'note': 'Costume piece, Jason only (Costume Party).'},
     '5981b546': {'label': 'Choker', 'grade': 'ps5',

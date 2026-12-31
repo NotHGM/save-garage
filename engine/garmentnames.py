@@ -2618,7 +2618,7 @@ LABELS = {
     "7282f740": ["Cushioned Mesh Runners (Dark Gray)", 4, 19, None, "game"],
     "72879f57": ["Long Sleeve Shrug (Lilac Lace)", 6, 5, None, "game"],
     "728dc191": ["Sleeveless Trucker Jacket (Sun Bleached Indigo)", 5, 1, None, "game"],
-    "72909e34": ["Costume Party / Colossus costume piece", None, None, None, "costume"],
+    "72909e34": ["Ratman mask (likely)", None, None, None, "costume"],      # by hand (1.71.0): garments.EVIDENCE
     "7291d2f9": ["Basic Jersey T-Shirt (Dark Gray Heather Melange)", None, None, None, "game"],
     "72a6b902": ["Heat Zipped Track Jacket (Light Sage)", 10, 5, None, "game"],
     "72accbe0": ["Leonida Cocktail T-Shirt (White)", 33, 41, None, "game"],
