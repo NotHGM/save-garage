@@ -11,6 +11,7 @@ import nodescript
 ROOT = Path(__file__).resolve().parents[1]
 JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
 WANT = {
+    'drag parachute': 'Drag parachute', 'drag chute': 'Drag parachute', 'car parachute': 'Drag parachute',   # holahlava, Discord, 31 Dec 2026
     'is it safe': 'Is Save Garage safe?', 'will i get banned': 'Is Save Garage safe?', 'does it steal my data': 'Is Save Garage safe?', 'virus': 'Is Save Garage safe?',   # the owner, 28 Dec 2026
     'stunt maps': 'Map builder', 'custom race with ai drivers': 'Map builder', 'make my own race track': 'Map builder',   # the owner, 28 Dec 2026
     'skin tone hash is not applying': 'A skin tone code doesn’t show, or face and body have different skin',   # lennover, Discord, 28 Dec 2026

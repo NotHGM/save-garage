@@ -346,6 +346,23 @@ class StudioData(unittest.TestCase):
         self.assertEqual(self.d['cars']['00abb0c0']['h']['mass'], 265)
         self.assertEqual(self.d['cars']['00abb0c0']['h']['steer'], 40.1)
 
+    def test_numbered_lists_get_a_name(self):
+        # holahlava and bigliquidg (Discord, 31 Dec 2026): the drag parachute was "Unnamed list 11e06ead"
+        js = (ROOT / 'ui' / 'app.js').read_text('utf-8')
+        block = js[js.index('const ST_SLOT_NAMES = {'):js.index('const stNoName')]
+        named = dict(re.findall(r"'([0-9a-f]{8})': '([^']+)'", block))
+        self.assertGreater(len(named), 30)
+        self.assertEqual((named['11e06ead'], named['2012e970']), ('Drag chute', 'Wheelie bar'))
+        used = {k for c in self.d['cars'].values() for k in c['o']}
+        self.assertEqual(set(named) - used, set())
+        # the names follow the options the game itself names in the list
+        for slot, word in (('11e06ead', 'Drag Chute'), ('2012e970', 'Wheelie Bar')):
+            names = {self.d['names'][w] for c in self.d['cars'].values() for w in c['o'].get(slot, []) if w in self.d['names']}
+            self.assertTrue(names and all(word in n for n in names), names)
+        for lang in (ROOT / 'ui' / 'i18n').glob('*.json'):
+            d = json.loads(lang.read_text('utf-8'))
+            self.assertEqual([n for n in named.values() if n not in d], [], lang.name)
+
     def test_known_slot_names_hash(self):
         import money
         for h, name in self.d['slots'].items():

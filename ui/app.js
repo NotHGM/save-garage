@@ -24147,7 +24147,7 @@
       else if (!w && open(sl) && !GA_SHEET_SKIP.test(sl.slot) && !Object.values(ST_LIGHT_SLOT).includes(sl.slot)) (by[(ST_EXTRA_GROUP.find(([re]) => re.test(sl.slot)) || [null, 'sides'])[1]] ||= []).push(row(geSlotLabel(sl), T('Factory'), {ed: 's:' + sl.slot, stock: true})); }
     for (const w of words) {
       if (seen.has(w)) continue;
-      const sl = at.get(w), label = sl && !/^[0-9a-f]{8}$/.test(sl) ? ST_SLOT_NAMES[sl] || GE_SLOT[sl] : '';
+      const sl = at.get(w), label = sl && !stNoName(sl) ? ST_SLOT_NAMES[sl] || GE_SLOT[sl] : '';
       if (label || (sl && GA_SHEET_SKIP.test(sl))) part(sl, label, w, list[sl]); else unnamed++;
     }
     sec('Paint', [...paint, ...(by.livery || []).map(([, val, o]) => ['Livery design', val, o])], paintNote);
@@ -24816,8 +24816,20 @@
     wheel_rim_size_rear: 'Rear wheel size', wheel_size: 'Whole wheel size', wheel_size_rear: 'Rear whole wheel size', wheel_spacing: 'Wheel spacing',
     wheel_spacing_front: 'Front wheel spacing', wheel_spacing_rear: 'Rear wheel spacing', wheel_width: 'Wheel width',
     wheel_width_front: 'Front wheel width', wheel_width_rear: 'Rear wheel width', windows: 'Windows', wing_l: 'Left fender', wing_mirrors: 'Mirrors',
-    wing_r: 'Right fender'};
-  const ST_EXTRA_GROUP = [[/^lights_bullbar$/, 'other'], [/^livery/, 'livery'], [/^respray_int_/, 'interior'], [/^(respray_|paint_)/, 'finish'], [/^(engine|suspension|aero)/, 'perf'],
+    wing_r: 'Right fender',
+    // 1.71.0 (holahlava, bigliquidg): lists the game's data gives only a number, named after what is in them
+    '46268fee': 'Body livery', 'ac89920d': 'Interior props', '4acff0eb': 'Seat props', 'fc3062ec': 'Door props inside', '232d2b5f': 'Outside props', '71101f81': 'Accent finish',
+    '58236da8': 'Second accent finish', '341c88ca': 'Badge finish', '228a800e': 'Second badge finish', '77eb1976': 'Wiper finish', '9e0b14c2': 'Headlight cover finish',
+    '35c7e31d': 'Door handle finish', 'df2c750a': 'Fuel cap finish', '58ebcb76': 'Chassis frame finish', '1b060a0c': 'Paint finish', 'e3bfb1ac': 'Rim colours',
+    '8fa5bfc6': 'Window tint', 'f665aa7a': 'Body stickers', '574ac2cd': 'Rear window stickers', 'b341236f': 'Side window stickers', 'e9e16d84': 'Rear bumper stickers',
+    '1ace9851': 'Left headrest stickers', 'b93c5532': 'Right headrest stickers', '1c85a733': 'Full body graffiti', '11e06ead': 'Drag chute', '2012e970': 'Wheelie bar',
+    '626a2997': 'Truck bed extras', '983ba8fd': 'Rear accessories', 'd450d996': 'Cargo container', '11480fe5': 'Sump guard', '7bd41e6f': 'Sissy bar',
+    '794fffd3': 'Front aero cover', '9e5f49f1': 'Rear aero cover'};
+  const stNoName = k => /^[0-9a-f]{8}$/.test(k) && !ST_SLOT_NAMES[k];   // a list nobody has a name for
+  const ST_EXTRA_GROUP = [[/^lights_bullbar$/, 'other'], [/^(livery|46268fee|1c85a733)/, 'livery'],
+    [/^(ac89920d|4acff0eb|fc3062ec|1ace9851|b93c5532)$/, 'interior'], [/^(71101f81|58236da8|341c88ca|228a800e|77eb1976|9e0b14c2|35c7e31d|df2c750a|58ebcb76|1b060a0c)$/, 'finish'],
+    [/^e3bfb1ac$/, 'wheels'], [/^(11e06ead|2012e970|626a2997|983ba8fd|d450d996|7bd41e6f)$/, 'rear'],
+    [/^(232d2b5f|8fa5bfc6|f665aa7a|574ac2cd|b341236f|e9e16d84|11480fe5|794fffd3|9e5f49f1)$/, 'sides'], [/^respray_int_/, 'interior'], [/^(respray_|paint_)/, 'finish'], [/^(engine|suspension|aero)/, 'perf'],
     [/^(rims|tyres|calipers|brakediscs|lights_rims|spare_wheels|sprocket|bike_|wheel_)/, 'wheels'], [/^(seat|interior|steering|doorcard)/, 'interior'],
     [/^(lights|headlights|sirens|searchlight|exhaust_vfx)/, 'lights'], [/^(plate|plaques)/, 'plate'], [/^(roof|bonnet|induction|snorkel|aerials)/, 'top'],
     [/^(truckbed|towing|exhaust|cargo|utility|fuel_tank)/, 'rear'],
@@ -24827,7 +24839,7 @@
   const ST_EXTRA_SAVE = 'The Mod shop has no list for this part. A pick is saved as the car’s part words.';
   // lists of add-ons a car does without: they offer None, which takes the part's word out of the record again (rim lights
   // that were put on and saved had no way back, Discord 28 Dec)
-  const ST_CAN_OFF = /^(aerials|arch_covers|badges|badges_sticker|bullbars|calipers_sticker|cargo|curbfeelers|dirt|exhaust_vfx|flag|lights_(bullbar|rims|rims_rear|roof|truckbed)|livery|livery_roof|mudflaps_(f|r|stickers)|plaques|rims_rear|roof_(accessories|attachments|scoops)|searchlight|sign_mesh|sirens_\w+|snorkel|snorkel_body|spare_wheels|sticker|towing|towing_front|tyres_sidewall_sticker|(bonnet|boot|bumper_f|bumper_r|interior|truckbed)_accessories)$/;
+  const ST_CAN_OFF = /^(aerials|arch_covers|badges|badges_sticker|bullbars|calipers_sticker|cargo|curbfeelers|dirt|exhaust_vfx|flag|lights_(bullbar|rims|rims_rear|roof|truckbed)|livery|livery_roof|mudflaps_(f|r|stickers)|plaques|rims_rear|roof_(accessories|attachments|scoops)|searchlight|sign_mesh|sirens_\w+|snorkel|snorkel_body|spare_wheels|sticker|towing|towing_front|tyres_sidewall_sticker|(bonnet|boot|bumper_f|bumper_r|interior|truckbed)_accessories|46268fee|1c85a733|ac89920d|4acff0eb|fc3062ec|1ace9851|b93c5532|11e06ead|2012e970|626a2997|983ba8fd|d450d996|232d2b5f|f665aa7a|574ac2cd|b341236f|e9e16d84)$/;
   const stCanOff = sl => !!sl.extra && ST_CAN_OFF.test(sl.slot);
   // rear rims of their own: without the word the car wears the front rims at the back too (99rpdt47: on in the save, no way back)
   const stOffName = sl => sl.extra && sl.slot === 'rims_rear' ? 'Same as the front rims' : sl.slot === 'light_tint_rear' || stCanOff(sl) ? 'None' : 'Factory';
@@ -24835,7 +24847,7 @@
     const c = stCarData(car.model);
     if (!c) return [];
     const own = new Set((geSlots(s.file, car.model) || []).map(sl => sl.slot));
-    return Object.keys(c.o).filter(k => !own.has(k) && c.o[k].length).map(k => ({slot: k, label: ST_SLOT_NAMES[k] || GE_SLOT[k] || '', hash: /^[0-9a-f]{8}$/.test(k), options: c.o[k], stock: [], nullable: true, extra: true})).concat(stKitSlot(car));
+    return Object.keys(c.o).filter(k => !own.has(k) && c.o[k].length).map(k => ({slot: k, label: ST_SLOT_NAMES[k] || GE_SLOT[k] || '', hash: stNoName(k), options: c.o[k], stock: [], nullable: true, extra: true})).concat(stKitSlot(car));
   }
   // a slot's name on the page: the Mod shop's, the studio's, else (a list the game's data doesn't name) its number
   const stSlotText = sl => sl.extra && (sl.hash || !sl.label) ? `${T('Unnamed list')} ${sl.slot}` : T(geSlotLabel(sl));
@@ -25025,7 +25037,7 @@
   // without them); it has none for the rest
   function stCodeRow(s, car) {
     const CH = ST.hqWay && typeof stChModel === 'function' ? stChModel(s, car) : null, G3 = G3D_MOD_SYNC?.MM_SLOT_NAMES || {};
-    const cat = sl => CH?.cats.find(x => x.id === (sl.hash ? parseInt(sl.slot, 16) : parseInt(joaat(sl.slot), 16)) >>> 0);
+    const cat = sl => CH?.cats.find(x => x.id === parseInt(/^[0-9a-f]{8}$/.test(sl.slot) ? sl.slot : joaat(sl.slot), 16) >>> 0);
     const how = sl => (ST.hqWay && cat(sl) ? `data-act="st-chopen" data-cat="${cat(sl).id}"` : !ST.hqWay || (!CH && !sl.extra) ? `data-act="st-part-open" data-id="${esc(sl.slot)}"` : '');
     return r => {
       const go = how(r.sl), hint = r.sl.hash ? G3[r.sl.slot] : '';
@@ -25198,8 +25210,8 @@
     const dc = sd.cars[from];
     if (!dc) return `${back('st-mg-from', stCarName(X, from))}<div class="st-list"><p class="st-note">${esc(T('Its parts couldn’t be read. Pick another car.'))}</p></div>`;
     // 1.71.0: the save's catalogue names the lists the studio has no word for (Bull bar, Skid plate, Whip lights ...)
-    const gl = Object.fromEntries((S.garage[s.file]?.mods?.slots || []).flatMap(x => [[x.slot, x.label], [x.hash, x.label]])), known = sl => gl[sl] || (/^[0-9a-f]{8}$/.test(sl) ? '' : ST_SLOT_NAMES[sl] || GE_SLOT[sl] || '');
-    const nameOf = sl => stSlotText({slot: sl, label: ST_SLOT_NAMES[sl] || GE_SLOT[sl] || gl[sl] || '', extra: true, hash: !gl[sl] && /^[0-9a-f]{8}$/.test(sl)});
+    const gl = Object.fromEntries((S.garage[s.file]?.mods?.slots || []).flatMap(x => [[x.slot, x.label], [x.hash, x.label]])), known = sl => gl[sl] || ST_SLOT_NAMES[sl] || GE_SLOT[sl] || '';
+    const nameOf = sl => stSlotText({slot: sl, label: ST_SLOT_NAMES[sl] || GE_SLOT[sl] || gl[sl] || '', extra: true, hash: !gl[sl] && stNoName(sl)});
     // 1.71.0 (bloodymane5): what this car's own list of the same kind has too needs no merge
     const mySlots = geSlots(s.file, car.model) || [], cdo = stCarData(car.model)?.o || {};
     const ownOf = sl => new Set([...(mySlots.find(x => x.slot === sl || x.hash === sl)?.options || []), ...(cdo[sl] || [])]);
@@ -36712,6 +36724,7 @@
     // big_warbz on Discord (31 Dec 2026): imported a model pack on a Mac, still nothing in 3D
     ['The 3D view stays empty or doesn’t work', 'Close Save Garage completely and start it again. The 3D models load from savegarage.dev by themselves, so a firewall, a VPN or an ad blocker can stop them. You don’t need to import any files for this. Update the browser, or open Save Garage in Chrome, Firefox or Edge.', {tab: 'garage'}, '3d viewer couldn’t start in this browser old safari 3d viewer not working 3d view broken 3d model not showing black screen blank loading import 3d models imported mac macos webgl car clothes preview'],
     // user_wl2024, bossman_96336, yung_bratz420, satx_skyline_210 on Discord: donk rims. The library's sizes are the rim's share of the wheel, 0.64 to 0.90
+    ['Drag parachute', 'Some muscle cars have one of their own, like the Gauntlet Hellfire. For any other car, open the car in the Car Editor Studio, press Merge, pick Gauntlet Hellfire and then Drag chute. On another car it may sit differently.', {tab: 'garage', ga: 'studio', stcat: 'merge'}, 'drag chute parachute on car dragster drag race car parachute braking chute back of the car'],
     ['I want rims bigger than size 27', 'Size 27 is the biggest the game has: the rim fills 90% of the wheel. For bigger rims, make the whole wheel bigger: in the Car Editor Studio open Wheels, scroll down and pick a larger Whole wheel size.', {tab: 'garage', ga: 'studio', stcat: 'wheels'}, 'bigger rims larger rims huge rims donk rims 28 29 30 32 inch rims sizing 27 max limit rim size skinny tires low profile'],
     // ghostxpilot on Discord (31 Dec 2026), who had to call his police cars again and again; reddiablo1111 turned the spec off
     ['Paint the wheel arches in the car’s colour', 'Under Your garages, press Change this car and look for Arch cover finish. Primary body paint gives the arch covers the colour of the car. Only cars with arch covers have this list.', {tab: 'garage', ga: 'mine', find: 'Change this car'},
