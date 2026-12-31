@@ -1330,6 +1330,7 @@
     enc_decrypt_bad: PB.enc_decrypt_failed, enc_decrypt_bad_backup: PB.enc_decrypt_failed,
     xbox_broker_timeout: PB.xbox_signed_out, xbox_broker_failed: PB.xbox_signed_out});
   // families: a code with no entry of its own gets its family's card, with the code's own ERR text as Why
+  const PB_LIVE = {};          // what only the running page knows, filled in below: inUse() (THE CAR IN USE)
   const PB_FAMILY = [
     [/^save_(.*_layout|not_jsav|ledger_not_found|unproven_format|award_condition|fog_(version|entry|repeat)|card_items_unknown|watch_items_unknown|look_layout|glitch_no_looks)$|^enc_bad_|^enc_no_(keystone|sfo|template|layout|account)$/,
       {tone: 'warn', title: 'Save Garage left this part of the save alone', steps: [PB_SAFE, 'Download the save again and try once more.', 'If it still happens, Save Garage needs an update. ' + PB_SEND]}],
@@ -1612,6 +1613,14 @@
       Object.assign(p, {title: own.title, why: own.why, steps: [...own.steps], fix: {...own.fix, data: {pid: String(e.ownTool.pid)}}});
     }
     if (raw === 'save_police_spec_conflict') p.why = gaPspecWhy(e.detail) || p.why;
+    // the car in use: which cars were picked, with their version, garage and spot, and a button that keeps one. The page
+    // names them from the save it shows; the engine's own detail stands in when it can't
+    if (raw === 'save_vehicle_active') {
+      const cars = PB_LIVE.inUse?.() || [], keep = c => ({act: 'ga-keep-inuse', data: {guid: c.guid}, label: c.keep});
+      Object.assign(p, {title: 'The car in use can’t be removed', why: 'The game keeps a list of the cars in use, and it can’t be left empty.' + (!cars.length && e.detail ? ` Picked to be removed or replaced: ${e.detail}.` : ''),
+        steps: cars.length ? [['Your edits take out every one of these cars. Keep at least one:', cars.map(c => c.say).join('; ')], 'Save again.'] : ['Change or undo it in the Garage.', 'Save again.'],
+        fix: cars.length ? keep(cars[0]) : {go: {tab: 'garage', ga: 'mine'}, label: 'Open Your garages'}, ...(cars[1] ? {fix2: keep(cars[1])} : {})});
+    }
     // item_limit: who has how many, what the edit adds and the most Save Garage writes (engine money.item_detail)
     const il = raw === 'save_item_limit' && itemLimitDetail(e.detail);
     if (il) p.why = itemFullText(il.who, il.have, il.add, il.cap, true, il.cars, il.groups);
@@ -18141,6 +18150,7 @@
       const x = vshPicked();
       if (!x || x.refused || !VSH.target || !VSH.trial || VSH.trial.refused) return;
       const e = vshEntry(x, VSH.target), uid = String(++g.seq), m = X.byId.get(x.car.model);
+      if (e.replace && gaLastStop(s.file, gaCarAt(s.file, e.replace).v)) return;
       const spot = e.spot || e.replace;
       if (e.replace) { delete g.remove[spot]; delete g.replace[spot]; delete S.ga.open[`${s.file}:${spot}`]; const v = gaCarAt(s.file, spot).v; if (v?.key) { delete g.plates[v.key]; delete g.upgrades[v.key]; } }
       vshDraft(s.file)[uid] = {...e, uid, label: m?.label || x.check?.label || x.car.model, replaceLabel: e.replace ? gaCarAt(s.file, e.replace).label : '',
@@ -18736,11 +18746,25 @@
     if (!sets.length) return '';
     const row = v => { const rid = gaLooseId(v), rm = !!g.remove[rid], name = X.byId.get(v.model)?.label || v.label || v.model;
       return `<li><span><span data-no-i18n>${esc(name)}${v.plate ? ` (${esc(v.plate)})` : ''}</span>${v.tracked ? ' <span class="ga-flag is-active">Active car</span>' : ''}${rm ? ' <span class="ga-flag warn">Will be removed</span>' : ''}</span>
-        ${rid ? `<button type="button" class="btn small quiet${rm ? '' : ' ga-danger'}" data-act="ga-rmloose" data-rid="${esc(rid)}" data-ident="${esc(rid)}" aria-label="${esc(`${T(rm ? 'Keep this car' : 'Remove')}: ${name}`)}">${ic(rm ? 'restore' : 'trash')}${rm ? 'Keep this car' : 'Remove'}</button>` : ''}</li>`; };
+        ${rid ? `<button type="button" class="btn small quiet${rm ? '' : ' ga-danger'}" data-act="ga-rmloose" data-rid="${esc(rid)}" data-ident="${esc(rid)}" aria-label="${esc(`${T(rm ? 'Keep this car' : 'Remove')}: ${name}`)}"${!rm && gaLastInUse(s.file, v) ? ` disabled title="${esc(T(GA_LAST))}"` : ''}>${ic(rm ? 'restore' : 'trash')}${rm ? 'Keep this car' : 'Remove'}</button>` : ''}</li>`; };
     return `<div class="group ga-carsout"><div class="section-head"><h3>${esc(T(GA_OUT.title))}</h3></div>
       ${sets.map(([who, l]) => `<p><b>${esc(T(GA_OUT.head).replace('{0}', whoName(who)).replace('{1}', nf.format(l.length)))}</b></p><ul class="ga-carsout-list">${l.map(row).join('')}</ul>`).join('')}
       <p class="note">${esc(T(GA_OUT.help))}</p><p class="note">${esc(T(GA_OUT.fix))}</p></div>`;
   }
+  // THE CAR IN USE (garage.py inUse, vehicle_active): the game keeps lists of the cars a character is using, and none may be
+  // left empty. So the last car of a list can't be removed or replaced: its buttons say so, before anything is picked
+  function gaGoing(file) {
+    const g = gaDraft(file), out = new Set();
+    for (const v of S.garage[file]?.vehicles || []) {
+      const mine = v.spotId && gaCarAt(file, v.spotId).v === v;            // a second car naming the same spot is a loose one
+      if (g.remove[gaLooseId(v)] || (mine && (g.remove[v.spotId] || g.replace[v.spotId] || Object.values(g.shared || {}).some(x => x.replace === v.spotId)))) out.add(v.guid);
+    }
+    return out;
+  }
+  // a list with v in it and every other car of it going already: v is the last one
+  const gaUseLists = file => S.garage[file]?.inUse || [(S.garage[file]?.vehicles || []).filter(v => v.tracked).map(v => v.guid)].filter(l => l.length);
+  const gaLastInUse = (file, v) => { if (!v?.guid) return false; const go = gaGoing(file); return !go.has(v.guid) && gaUseLists(file).some(l => l.includes(v.guid) && l.every(x => x === v.guid || go.has(x))); };
+  const GA_LAST = 'This is the last car the game has in use, so it can’t be removed or replaced.', GA_LAST_FIX = 'Get into another car in the game, save, then download the save again.';
   // RECORD NUMBERS (garage.py, 1.58.0; Discord, 1.57.0: "some of the cars that I added can't be called through
   // ScooterBros ... The car isn't there, another car is, and the registration on that car has disappeared"): an added
   // car whose record carries the number of another vehicle of the save (a donor's number, as 1.57.0 and other editors
@@ -19135,6 +19159,7 @@
     const g = gaDraft(file), ident = v.key || o.id, spot = esc(o.id);
     const replacing = S.ga.replaceFor && S.ga.replaceFor.file === file && S.ga.replaceFor.spot === o.id;
     const canReplace = v.where === 'garage' || !!v.guest;   // guest: an edition car parked in an ordinary garage
+    const last = gaLastInUse(file, v), stop = last ? ' disabled' : '';
     // the tracker removal of this car (garage.py REMOVE TRACKER): only where read() offers it
     // Move (garage.py MOVING CARS): with Experimental on, for a car read() says can move
     const moveOk = !!(v.moveEdit && gaMoveKey(v) && gaExpOn(file)), moveOpen = moveOk && (S.ga.moveFor === `${file}:${o.id}` || !!gaMoveOf(file, v));
@@ -19144,8 +19169,8 @@
       : '';
     return `<div class="ga-mod-sec ga3-more"><div class="ga-mod-sec-head"><span class="ga-mod-sec-title">More for this car</span></div>
       <div class="ga-car-acts">${v.key ? geBtn('v:' + v.key, v.label) : ''}${v.shareable && v.key ? vshMenu(v.key, v.label) : ''}${trackBtn}
-      ${canReplace ? `<button class="btn small ga-repl${replacing ? ' is-on' : ''}" data-act="ga-replace" data-spot="${spot}" data-ident="${esc(ident)}" aria-pressed="${!!replacing}" aria-describedby="${sid}-n">${ic('refresh')}${replacing ? 'Choosing…' : 'Replace'}</button>` : ''}
-      ${moveBtn}<button class="btn small ga-danger" data-act="ga-rmcar" data-spot="${spot}" data-ident="${esc(ident)}" aria-describedby="${sid}-n">${ic('trash')}Remove</button></div>
+      ${canReplace ? `<button class="btn small ga-repl${replacing ? ' is-on' : ''}" data-act="ga-replace" data-spot="${spot}" data-ident="${esc(ident)}" aria-pressed="${!!replacing}" aria-describedby="${sid}-n"${stop}>${ic('refresh')}${replacing ? 'Choosing…' : 'Replace'}</button>` : ''}
+      ${moveBtn}<button class="btn small ga-danger" data-act="ga-rmcar" data-spot="${spot}" data-ident="${esc(ident)}" aria-describedby="${sid}-n"${stop}>${ic('trash')}Remove</button></div>${last ? gaLastNote : ''}
       <p class="ga-mod-note">${canReplace ? esc(T('Replace swaps this car for another one in the same spot. Remove takes it out of the save.'))
         : gaOnlyCar(file, v) ? esc(T(GA_ONLY_CAR)) : esc(T('Remove takes this car out of the save.'))}</p>${canReplace ? gaTakesHere(o.garage) : ''}${moveOpen ? gaMoveCtl(file, v, sid) : ''}</div>`;
   }
@@ -19433,12 +19458,13 @@
         const modTag = v.modded ? `<span class="ga-flag is-modded"${v.slotModel ? ` title="${esc(`${T('Its inventory slot is for another model:')} ${v.slotModel}`)}"` : ''}>Modded</span>${gaCalledAs(v)}` : '';
         const plateTag = rm ? '' : v.plate ? `<span class="ga-mini-plate" data-no-i18n dir="ltr" title="${esc(T('License plate'))}">${esc(v.plate)}</span>` : gaNoPlate(v);
         const activeTag = v.tracked ? `<span class="ga-flag is-active" title="${esc(T('Currently active or last driven in game'))}">Active car</span>` : '';
+        const last = gaLastInUse(s.file, v);
         const noRecTag = !v.record && v.where !== 'exclusive' ? `<span class="ga-flag" title="${esc(T('Without a parts record the game spawns the car without wheels.'))}">No parts record</span>` : '';
         const topRight = [rm ? '<span class="ga-flag warn">Will be removed</span>' : '', modTag, activeTag].filter(Boolean).join('');
         const metaChips = [ownerTag, plateTag, noRecTag].filter(Boolean).join('');
         const act = !rid ? ''
           : rm ? `<div class="ga-car-acts"><button class="btn small" data-act="ga-rmloose" data-rid="${esc(rid)}" aria-describedby="${lid}-n">${ic('restore')}Keep this car</button></div>`
-          : `<div class="ga-car-acts ga3-acts">${gaLooseBtn(s.file, v, rid, lid)}${geBtn(v.modEdit && v.key ? 'v:' + v.key : 'm:' + m.model, m.label || m.name)}${v.shareable && v.key ? vshMenu(v.key, m.label || m.name) : ''}<button class="btn small quiet ga-danger" data-act="ga-rmloose" data-rid="${esc(rid)}" data-ident="${esc(rid)}" aria-describedby="${lid}-n">${ic('trash')}Remove</button></div>`;
+          : `<div class="ga-car-acts ga3-acts">${gaLooseBtn(s.file, v, rid, lid)}${geBtn(v.modEdit && v.key ? 'v:' + v.key : 'm:' + m.model, m.label || m.name)}${v.shareable && v.key ? vshMenu(v.key, m.label || m.name) : ''}<button class="btn small quiet ga-danger" data-act="ga-rmloose" data-rid="${esc(rid)}" data-ident="${esc(rid)}" aria-describedby="${lid}-n"${last ? ' disabled' : ''}>${ic('trash')}Remove</button></div>${last ? gaLastNote : ''}`;
         const warn = rm && v.tracked ? '<p class="ga-loose-warn">The game has a character driving this car. If you still use it, switch cars in the game first.</p>' : '';
         const subLine = m.class ? `<span class="ga-vcard-sub">${esc(gaClass(m.class))}</span>` : '';
         return `<li class="ga-vcard ga3-car is-loose${rm ? ' is-removing' : ''}${!rm && S.ga.lmore?.[`${s.file}:${rid}`] ? ' is-open' : ''}">
@@ -28953,6 +28979,31 @@
   // the Dominator Buggy and the '55 Stanier (garage.py EDITION_GARAGE_ONLY): their edition garage holds only that car and
   // goes with it, so removing one frees nothing useful. The page asks first (1.48.0); not for one the player parked in an
   // ordinary garage (v.guest, 1.70.0): that garage stays and its spot is free
+  // every car of such a list picked to go (an edit kept from before): those cars
+  function gaAllInUse(file) {
+    const go = gaGoing(file), ids = new Set(gaUseLists(file).filter(l => l.length && l.every(x => go.has(x))).flat());
+    return (S.garage[file]?.vehicles || []).filter(v => ids.has(v.guid));
+  }
+  // where a car is, in words: its garage and spot, or who has it out
+  function gaWhereSay(file, v) {
+    const o = v.spotId && gaPlan(file).spots.get(v.spotId);
+    return o ? `${gaPropText(o.garage.prop)}, ${T(`Spot ${o.index + 1}`)}` : T(gaLooseWhere(v)) + (v.owner ? `, ${whoName(v.owner)}` : '');
+  }
+  // the car, its version, its plate and where it is: Toros, Lustrous Toros, SAV  GAR (Paradise Garage, Spot 1)
+  const gaCarNm = (file, v) => gaIndex(S.garage[file]).byId.get(v.model)?.label || v.label || v.model;
+  const gaCarSay = (file, v) => `${[...new Set([gaCarNm(file, v), v.variant?.name, v.plate].filter(Boolean))].join(', ')} (${gaWhereSay(file, v)})`;
+  PB_LIVE.inUse = () => {
+    const file = S.slot; if (!S.garage[file]?.vehicles) return [];
+    const go = gaGoing(file), all = gaAllInUse(file);
+    return (all.length ? all : S.garage[file].vehicles.filter(v => v.tracked && go.has(v.guid))).map(v => ({guid: v.guid, name: v.variant?.name || gaCarNm(file, v), say: gaCarSay(file, v), keep: `${T('Keep this car')}: ${v.variant?.name || gaCarNm(file, v)}`}));
+  };
+  const gaLastNote = `<p class="note ga-last">${ic('lock')}<span>${GA_LAST} ${GA_LAST_FIX}</span></p>`;
+  const gaLastStop = (file, v) => { if (!gaLastInUse(file, v)) return false; toast(`${gaCarSay(file, v)}. ${T(GA_LAST)} ${T(GA_LAST_FIX)}`, 'warn'); return true; };
+  // take the removal or the replacement of a car back
+  function gaKeepCar(file, v) {
+    const g = gaDraft(file); delete g.remove[gaLooseId(v)];
+    if (v.spotId && gaCarAt(file, v.spotId).v === v) { delete g.remove[v.spotId]; delete g.replace[v.spotId]; for (const [k, x] of Object.entries(g.shared || {})) if (x.replace === v.spotId) delete g.shared[k]; }
+  }
   const GA_ONLY_CAR = 'This garage only holds this car; removing the car removes the garage too.';
   const gaOnlyCar = (file, v) => !!v && v.where === 'exclusive' && !v.guest && (S.garage[file]?.editionCars || []).some(e => e.model === v.model && e.garageOnly);
   // 1.57.0 (addcar-157): a car standing in a garage shows with the loose cars when another car holds its spot, or its
@@ -35383,6 +35434,8 @@
           : `<div class="callout info"><strong>${esc(STAGE[job.stage] || 'Working…')}</strong>
             ${percent == null ? '' : ` <progress value="${percent}" max="100"></progress> ${percent}%`}
             ${job.status === 'running' ? '<button type="button" class="link" data-act="cancel">Cancel</button>' : ''}</div>`;
+      } else if (kinds.includes(job.kind) && job.status === 'error' && job.error?.code === 'save_vehicle_active' && S.garage[S.slot]?.vehicles && !PB_LIVE.inUse().length) {
+        html = `<div class="callout info">${esc(T('A car in use stays now, so this can be saved. Save again.'))}</div>`;   // that refusal is dealt with
       } else if (kinds.includes(job.kind) && job.status !== 'idle') {
         const stage = STAGE[job.stage] || job.stage || '';
         if (job.status === 'running') {
@@ -36302,6 +36355,14 @@
     if (row && !e.target.closest('a, button, input, select, label, textarea') && W3.viewer) { w3dPick(row.dataset.w3dRow); return; }
     if (!b || b.disabled) return;
     const a = b.dataset.act;
+    if (a === 'ga-keep-inuse') {                // the car in use: that car's removal or replacement taken back
+      const v = S.garage[S.slot]?.vehicles?.find(x => x.guid === b.dataset.guid);
+      if (!v) return;
+      gaKeepCar(S.slot, v); gaTidy(S.slot); S.localError = null;
+      S.mainKey = ''; renderMain(); renderJob(); renderPending(); renderCounts();
+      toast(`${gaCarSay(S.slot, v)}. ${T('It stays in the save. Save again.')}`, 'ok');
+      return;
+    }
     if (a === 'pb-close') {                     // a problem card's Close: a toast hides, a card next to a control goes
       if (toastEl.contains(b)) { toastEl.classList.remove('show'); toastEl.setAttribute('role', 'status'); toastEl.setAttribute('aria-live', 'polite'); toastEl.removeAttribute('aria-label'); }
       else b.closest('.pb-near')?.remove();
@@ -37444,6 +37505,7 @@
           const repSpot = gaPlan(s.file).spots.get(rf.spot);
           if (so.called) return;               // an aircraft standout goes in only called, never as a replacement (card disabled)
           if (!repSpot || !gaStandoutGarage(repSpot.garage)) { toast(T('A configuration can only replace a car parked inside a standard garage.')); return; }
+          if (gaLastStop(s.file, gaCarAt(s.file, S.ga.replaceFor.spot).v)) { S.ga.replaceFor = null; gaRender(); return; }   // begun while another car was in use too
           gaReplaceStandout(s.file, so.model, so.preset, so.name);
           S.ga.sub = 'mine'; S.ga.garageKey = ''; S.ga.mineQ = '';
           gaRender();
@@ -37464,6 +37526,7 @@
       if (a === 'ga-add') {
         if (S.ga.replaceFor && S.ga.replaceFor.file === s.file) {
           const spot = S.ga.replaceFor.spot;
+          if (gaLastStop(s.file, gaCarAt(s.file, S.ga.replaceFor.spot).v)) { S.ga.replaceFor = null; gaRender(); return; }   // begun while another car was in use too
           gaReplacePick(s.file, b.dataset.id, b.dataset.police === '1', b.dataset.variant || '', b.dataset.pspec === '1');
           S.ga.sub = 'mine'; S.ga.garageKey = ''; S.ga.mineQ = '';
           gaRender();
@@ -37576,7 +37639,7 @@
       }
       if (a === 'ga-rmcar') {                   // take a parked car out of the save (or keep it); the keyboard stays near it
         const spot = b.dataset.spot;
-        if (!g.remove[spot] && gaOnlyCar(s.file, gaCarAt(s.file, spot).v) && !confirm(T(GA_ONLY_CAR))) return;
+        if (!g.remove[spot] && (gaLastStop(s.file, gaCarAt(s.file, spot).v) || (gaOnlyCar(s.file, gaCarAt(s.file, spot).v) && !confirm(T(GA_ONLY_CAR))))) return;
         if (g.remove[spot]) delete g.remove[spot];
         else { const car = gaCarAt(s.file, spot); g.remove[spot] = {spot, ident: b.dataset.ident || spot, model: car.v?.model, label: car.label};
           if (car.v) delete g.remove[gaLooseId(car.v)];
@@ -37589,7 +37652,7 @@
       }
       if (a === 'ga-rmloose') {                 // take a phone / personal / non-garage car out of the save (or keep it)
         const rid = b.dataset.rid;
-        if (!g.remove[rid] && gaOnlyCar(s.file, gaLooseCar(s.file, rid).v) && !confirm(T(GA_ONLY_CAR))) return;
+        if (!g.remove[rid] && (gaLastStop(s.file, gaLooseCar(s.file, rid).v) || (gaOnlyCar(s.file, gaLooseCar(s.file, rid).v) && !confirm(T(GA_ONLY_CAR))))) return;
         if (g.remove[rid]) delete g.remove[rid];
         else { const car = gaLooseCar(s.file, rid); g.remove[rid] = {rid, ident: b.dataset.ident || rid, model: car.v?.model, label: car.label, from: car.from};
           // the spot entry is this car's only when it names this car (1.57.0: a second car naming a spot another car
@@ -37602,6 +37665,7 @@
       }
       if (a === 'ga-replace') {                 // choose a model for this car's spot; switches straight to Add a car
         const spot = b.dataset.spot, on = S.ga.replaceFor?.file === s.file && S.ga.replaceFor.spot === spot;
+        if (!on && gaLastStop(s.file, gaCarAt(s.file, spot).v)) return;
         if (on) S.ga.replaceFor = null;
         else { const car = gaCarAt(s.file, spot); S.ga.replaceFor = {file: s.file, spot, ident: b.dataset.ident || spot, label: car.label};
           delete g.remove[spot]; delete S.ga.open[`${s.file}:${spot}`];
@@ -38000,6 +38064,14 @@
       S.saving = null; S.saveAsk = {file: s.file, kind: 'restore'}; renderPending(); return false;
     }
     if (mustSignIn(S.state)) { S.saving = null; goSignIn('edit'); return false; }   // the drafts stay here while signing in
+    if (d.garage?.remove?.length || d.garage?.replace?.length || d.garage?.shared?.length) {   // THE CAR IN USE: before anything is sent
+      if (!S.garage[s.file] && !opts.cars) {      // edits kept from before, the Garage not opened yet
+        S.saving = {file: s.file, at: Date.now()}; S.localError = null; renderPending();
+        api('/api/garage?file=' + encodeURIComponent(s.file)).then(x => { S.garage[s.file] = x; gaTidy(s.file); }, () => { /* the save's own check decides */ }).then(() => saveSlot(s.file, {...opts, cars: true, again: true})).catch(saveCrash);
+        return true;
+      }
+      if (S.garage[s.file]?.vehicles && gaAllInUse(s.file).length) { saveRefused('save_vehicle_active'); return false; }
+    }
     if (d.outfitEditor && !opts.checked) {     // the Outfit editor's check first: an outfit it refuses never fails the save late
       S.saving = {file: s.file, at: Date.now()}; S.localError = null; renderPending();
       // the save clicked for is saved, even when another save was opened while the check ran (1.52.0 dropped it silently)

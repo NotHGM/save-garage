@@ -12743,5 +12743,13 @@
 "Select again to undo.": "再次选择即可撤销。",
 "Make this car bulletproof, with both grades (5 of 5).": "让这辆车防弹，并装上两个等级（5/5）。",
 "Players say the game drops the second grades after a ScooterBrothers call.": "玩家说，用 ScooterBrothers 叫车后，游戏会去掉第二个等级。",
-"Parts, paint and wheels": "零件、涂装和车轮"
+"Parts, paint and wheels": "零件、涂装和车轮",
+"This is the last car the game has in use, so it can’t be removed or replaced.": "这是游戏正在使用的最后一辆车，所以不能移除或替换。",
+"Get into another car in the game, save, then download the save again.": "在游戏中换乘另一辆车，保存，然后重新下载存档。",
+"The game keeps a list of the cars in use, and it can’t be left empty.": "游戏会保存一份使用中车辆的列表，它不能为空。",
+"The car in use can’t be removed": "使用中的车不能移除",
+"Picked to be removed or replaced: {0}.": "选择移除或替换的车：{0}。",
+"Your edits take out every one of these cars. Keep at least one:": "你的修改会移除所有这些车。请至少保留一辆：",
+"It stays in the save.": "它会留在存档中。",
+"A car in use stays now, so this can be saved.": "现在保留了一辆使用中的车，可以保存了。"
 }

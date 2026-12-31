@@ -12740,5 +12740,13 @@
 "Select again to undo.": "Geri almak için yeniden seç.",
 "Make this car bulletproof, with both grades (5 of 5).": "Bu aracı iki kademeyle birlikte kurşun geçirmez yap (5/5).",
 "Players say the game drops the second grades after a ScooterBrothers call.": "Oyuncular, bir ScooterBrothers çağrısından sonra oyunun ikinci kademeleri kaldırdığını söylüyor.",
-"Parts, paint and wheels": "Parçalar, boya ve jantlar"
+"Parts, paint and wheels": "Parçalar, boya ve jantlar",
+"This is the last car the game has in use, so it can’t be removed or replaced.": "Bu, oyunun kullandığı son araba; bu yüzden kaldırılamaz veya değiştirilemez.",
+"Get into another car in the game, save, then download the save again.": "Oyunda başka bir arabaya bin, kaydet ve kaydı yeniden indir.",
+"The game keeps a list of the cars in use, and it can’t be left empty.": "Oyun kullanılan arabaların listesini tutar ve bu liste boş kalamaz.",
+"The car in use can’t be removed": "Kullanılan araba kaldırılamaz",
+"Picked to be removed or replaced: {0}.": "Kaldırılmak veya değiştirilmek üzere seçilenler: {0}.",
+"Your edits take out every one of these cars. Keep at least one:": "Düzenlemelerin bu arabaların hepsini çıkarıyor. En az birini tut:",
+"It stays in the save.": "Kayıtta kalır.",
+"A car in use stays now, so this can be saved.": "Artık kullanılan bir araba kalıyor, kaydedebilirsin."
 }

@@ -12740,5 +12740,13 @@
 "Select again to undo.": "Выбери ещё раз, чтобы отменить.",
 "Make this car bulletproof, with both grades (5 of 5).": "Сделать эту машину пуленепробиваемой, с обоими уровнями (5 из 5).",
 "Players say the game drops the second grades after a ScooterBrothers call.": "Игроки говорят, что после вызова ScooterBrothers игра убирает вторые уровни.",
-"Parts, paint and wheels": "Детали, краска и колёса"
+"Parts, paint and wheels": "Детали, краска и колёса",
+"This is the last car the game has in use, so it can’t be removed or replaced.": "Это последняя машина, которую использует игра, поэтому её нельзя убрать или заменить.",
+"Get into another car in the game, save, then download the save again.": "Сядь в игре в другую машину, сохранись и снова скачай сохранение.",
+"The game keeps a list of the cars in use, and it can’t be left empty.": "Игра ведёт список используемых машин, и он не может быть пустым.",
+"The car in use can’t be removed": "Используемую машину нельзя убрать",
+"Picked to be removed or replaced: {0}.": "Выбраны для удаления или замены: {0}.",
+"Your edits take out every one of these cars. Keep at least one:": "Твои изменения убирают все эти машины. Оставь хотя бы одну:",
+"It stays in the save.": "Она остаётся в сохранении.",
+"A car in use stays now, so this can be saved.": "Теперь одна используемая машина остаётся, можно сохранять."
 }

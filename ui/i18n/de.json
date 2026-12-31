@@ -12740,5 +12740,13 @@
 "Select again to undo.": "Zum Rückgängigmachen noch einmal auswählen.",
 "Make this car bulletproof, with both grades (5 of 5).": "Dieses Auto kugelsicher machen, mit beiden Stufen (5 von 5).",
 "Players say the game drops the second grades after a ScooterBrothers call.": "Spieler sagen, dass das Spiel die zweiten Stufen nach einem Anruf bei ScooterBrothers entfernt.",
-"Parts, paint and wheels": "Teile, Lack und Räder"
+"Parts, paint and wheels": "Teile, Lack und Räder",
+"This is the last car the game has in use, so it can’t be removed or replaced.": "Das ist das letzte Auto, das das Spiel in Gebrauch hat, daher kann es nicht entfernt oder ersetzt werden.",
+"Get into another car in the game, save, then download the save again.": "Steig im Spiel in ein anderes Auto, speichere und lade den Spielstand erneut herunter.",
+"The game keeps a list of the cars in use, and it can’t be left empty.": "Das Spiel führt eine Liste der Autos in Gebrauch, und sie darf nicht leer sein.",
+"The car in use can’t be removed": "Das Auto in Gebrauch kann nicht entfernt werden",
+"Picked to be removed or replaced: {0}.": "Zum Entfernen oder Ersetzen ausgewählt: {0}.",
+"Your edits take out every one of these cars. Keep at least one:": "Deine Änderungen entfernen alle diese Autos. Behalte mindestens eines:",
+"It stays in the save.": "Es bleibt im Spielstand.",
+"A car in use stays now, so this can be saved.": "Jetzt bleibt ein Auto in Gebrauch, also kannst du speichern."
 }

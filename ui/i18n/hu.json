@@ -12740,5 +12740,13 @@
 "Select again to undo.": "A visszavonáshoz válaszd ki újra.",
 "Make this car bulletproof, with both grades (5 of 5).": "Tedd golyóállóvá ezt az autót, mindkét fokozattal (5/5).",
 "Players say the game drops the second grades after a ScooterBrothers call.": "Játékosok szerint a játék egy ScooterBrothers-hívás után eltávolítja a második fokozatokat.",
-"Parts, paint and wheels": "Alkatrészek, fényezés és kerekek"
+"Parts, paint and wheels": "Alkatrészek, fényezés és kerekek",
+"This is the last car the game has in use, so it can’t be removed or replaced.": "Ez az utolsó autó, amelyet a játék használ, ezért nem távolítható el és nem cserélhető le.",
+"Get into another car in the game, save, then download the save again.": "Ülj át a játékban egy másik autóba, ments, majd töltsd le újra a mentést.",
+"The game keeps a list of the cars in use, and it can’t be left empty.": "A játék listát vezet a használt autókról, és az nem lehet üres.",
+"The car in use can’t be removed": "A használt autó nem távolítható el",
+"Picked to be removed or replaced: {0}.": "Eltávolításra vagy cserére kiválasztva: {0}.",
+"Your edits take out every one of these cars. Keep at least one:": "A módosításaid mindezeket az autókat elveszik. Tarts meg legalább egyet:",
+"It stays in the save.": "A mentésben marad.",
+"A car in use stays now, so this can be saved.": "Most marad egy használt autó, így menthetsz."
 }
