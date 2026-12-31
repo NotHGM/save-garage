@@ -5,23 +5,24 @@
 // The host has <assets>/map/world/manifest.json ("sg-world/1") and, per tile of 128 m (ix = floor(x / 128), iy likewise):
 //   m/<ix>_<iy>.bin   the middle tier: ground, buildings and big things as they look from some way off, and where plants stand
 //   n/<ix>_<iy>.bin   the near tier: everything as it looks from close by, and where the shared things (o/) stand
+//   f/<bx>_<by>.bin   8 x 8 tiles from kilometres away: only the big buildings, in plain colours
 //   g/<ix>_<iy>_<px>.webp  the ground's picture from above, at 256, 512 and 1024 pixels
 // and shared by all: o/<aa>/<hash>.bin things, t/<aa>/<hash>.webp pictures, i/<hash>.webp plants seen from eight sides.
 
 export const CELL = 128;
 export const tileKey = (ix, iy) => ix + '_' + iy;
 
-// what the page can afford: metres for the tiers, memory in bytes, requests at a time
+// what the page can afford: metres for the tiers, triangles for plants in their real shape, memory in bytes, requests at a time
 export const LEVELS = {
-  high: {near: 175, keep: 1.18, mid: 1250, objects: 1, plants: 95, shade: true, memory: 560e6, jobs: 8, ground: [[190, 1024], [460, 512], [1e9, 256]]},
-  medium: {near: 95, keep: 1.18, mid: 850, objects: 0.75, plants: 55, shade: true, memory: 360e6, jobs: 6, ground: [[130, 1024], [330, 512], [1e9, 256]]},
-  low: {near: 0, keep: 1.18, mid: 620, objects: 0, plants: 0, shade: false, memory: 160e6, jobs: 4, ground: [[90, 512], [1e9, 256]]},
+  high: {near: 175, keep: 1.18, mid: 1000, far: 5200, objects: 1, plants: 95, leaves: 2.6e6, shade: true, memory: 560e6, jobs: 8, ground: [[190, 1024], [460, 512], [1e9, 256]]},
+  medium: {near: 95, keep: 1.18, mid: 750, far: 3600, objects: 0.75, plants: 55, leaves: 0.9e6, shade: true, memory: 360e6, jobs: 6, ground: [[130, 1024], [330, 512], [1e9, 256]]},
+  low: {near: 0, keep: 1.18, mid: 560, far: 2200, objects: 0, plants: 0, leaves: 0, shade: false, memory: 160e6, jobs: 4, ground: [[90, 512], [1e9, 256]]},
 };
 
 export function readManifest(j) {
   if (j?.format !== 'sg-world/1' || j.cell !== CELL || !j.mid || typeof j.mid !== 'object') throw new Error('world: format');
   const ok = /^-?\d{1,3}_-?\d{1,3}$/, take = o => { const m = new Map(); for (const [k, v] of Object.entries(o || {}).slice(0, 20000)) if (ok.test(k) && v > 0) m.set(k, +v); return m; };
-  return {rev: /^[\w-]{1,24}$/.test(j.rev || '') ? j.rev : '0', mid: take(j.mid), near: take(j.near), detail: Array.isArray(j.detail) ? j.detail.slice(0, 4) : [], plants: j.plants && typeof j.plants === 'object' ? j.plants : {}, water: !!j.water};
+  return {rev: /^[\w-]{1,24}$/.test(j.rev || '') ? j.rev : '0', mid: take(j.mid), near: take(j.near), far: take(j.far), detail: Array.isArray(j.detail) ? j.detail.slice(0, 4) : [], plants: j.plants && typeof j.plants === 'object' ? j.plants : {}, water: !!j.water};
 }
 
 // how far the camera is from a tile, over the ground and up
@@ -47,6 +48,16 @@ export function wantedTiles(cam, L, M, has = () => false) {
     if (L.near && M.near.has(key) && near <= lim(L.near)) out.push({key, ix, iy, tier: 'near', d: near, order: near * (1.4 - 0.4 * ahead) + 60});
   }
   return out.sort((a, b) => a.order - b.order);
+}
+
+// the far blocks of 8 x 8 tiles wanted for a camera, nearest first: [{key, bx, by, d}]
+export function wantedBlocks(cam, L, M) {
+  const out = [], B = CELL * 8;
+  for (const key of M.far.keys()) {
+    const [bx, by] = key.split('_').map(Number), d = Math.hypot(Math.max(bx * B - cam.x, 0, cam.x - bx * B - B), Math.max(by * B - cam.y, 0, cam.y - by * B - B));
+    if (d <= L.far) out.push({key, bx, by, d});
+  }
+  return out.sort((a, b) => a.d - b.d);
 }
 
 // which held things to let go so that `bytes` fits `limit`: first what nobody wants, longest unseen first; what is in use stays

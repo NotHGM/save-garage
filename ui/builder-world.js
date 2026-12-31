@@ -10,11 +10,11 @@
 // Positions are the page's scene: x east, y up, z south, round the map's own middle.
 
 import * as THREE from 'three';
-import {CELL, LEVELS, tileKey, readManifest, wantedTiles, evict, groundSize, readBin, rayTriangles} from './builder-world-plan.js';
+import {CELL, LEVELS, tileKey, readManifest, wantedTiles, wantedBlocks, evict, groundSize, readBin, rayTriangles} from './builder-world-plan.js';
 import {createPools} from './builder-world-gpu.js';
 import {TAB, uniforms, materials, plantMaterial, grassMaterial, sky, water, bedMaterial} from './builder-world-look.js';
 
-const SOLID = 0, CUT = 1, GROUND = 4, BED = 1536;
+const SOLID = 0, CUT = 1, GROUND = 4, FAR = 5, BED = 1536;
 
 async function getFile(url, signal) {
   const r = await fetch(url, {signal, credentials: 'omit', mode: 'cors'});
@@ -162,6 +162,28 @@ export async function createWorld(o) {
     p.bytes = (h.nv ? bytesOf(h) : 0) + r.rest.byteLength; p.st = 2; p.since = clock;
     stale = true;
   }
+  // ---- what stands kilometres away: a mesh per 8 x 8 tiles, a cell of the material table for each tile, so that it goes where the tile itself shows
+  const blocks = new Map();
+  function loadBlock(b) {
+    b.st = 1; b.stop = new AbortController();
+    start({fail: () => { b.st = 3; }}, async () => {
+      try {
+        const buf = await getBin(root + 'f/' + b.key + '.bin' + rev, b.stop.signal);
+        await soon((function* () {
+          const r = yield* readBin(buf), h = r.h;
+          if (gone || blocks.get(b.key) !== b) return;
+          b.base = take(h.t.length); if (b.base < 0) throw new Error('world: too many materials');
+          b.n = h.t.length; b.of = h.k; rebase(r, b.base);
+          h.g = [[FAR, 0, h.ni]];
+          const m = b.mesh = new THREE.Mesh(geometry(new THREE.BufferGeometry(), h, r, false), tileMats.list);
+          m.matrixAutoUpdate = false; m.matrixWorldAutoUpdate = false; m.matrix.makeScale(h.s, h.s, h.s).setPosition(b.bx * CELL * 8 - ox + h.o[0], h.o[1], oy - b.by * CELL * 8 + h.o[2]); m.matrixWorld.copy(m.matrix); m.renderOrder = 3;
+          b.bytes = bytesOf(h); b.st = 2; group.add(m); blockTable(b); shownChanged();
+        })());
+      } catch (e) { if (e?.name === 'AbortError') b.st = 0; throw e; }
+    });
+  }
+  function blockTable(b) { for (let i = 0; i < b.n; i++) { const k = b.of[i]; matTab.set((b.base + i) * 2, -1, tiles.get(tileKey(b.bx * 8 + k % 8, b.by * 8 + (k >> 3)))?.shown ? 0 : 1, 0, 0); matTab.set((b.base + i) * 2 + 1, 1, 1, 1, 1); } }
+  function dropBlock(b) { b.stop?.abort(); if (b.mesh) { group.remove(b.mesh); b.mesh.geometry.dispose(); give(b.base, b.n); } blocks.delete(b.key); }
   function useThing(hash) {
     let t = things.get(hash);
     if (!t) things.set(hash, t = {hash, st: 0, uses: 0, used: 0, order: 1e9, bytes: 0});
@@ -212,8 +234,8 @@ export async function createWorld(o) {
   function plantCards(T, h, v) {
     const n = h.bn, pos = new Float32Array(n * 4), look = new Float32Array(n * 4), pics = [], used = h.i.map(([hash]) => {
       const p = M.plants[hash];
-      if (!p) return null;
-      const e = picture('i/' + hash + '.webp', 512, true, [84, 92, 52]);
+      if (!p || Math.max(p[0], p[1]) < 1.5) return null;    // too small to see from where the cards begin
+      const e = picture('i/' + hash + '.webp', p[3] === 256 ? 256 : 512, true, [84, 92, 52]);
       if (e) { e.uses++; pics.push(e); }
       return e && {id: e.id, w: p[0], h: p[1], foot: p[2]};
     });
@@ -231,7 +253,7 @@ export async function createWorld(o) {
     g.instanceCount = k; g.boundingSphere = new THREE.Sphere(new THREE.Vector3((T.ix + 0.5) * CELL - ox, pos[1] + 5, -((T.iy + 0.5) * CELL - oy)), 220);
     const m = new THREE.Mesh(g, plantMat);
     m.matrixAutoUpdate = false; m.matrixWorldAutoUpdate = false; m.visible = false; m.renderOrder = 3; m.receiveShadow = true;
-    m.onBeforeRender = () => { plantMat.uniforms.close.value = T.shown === 'near' ? L.plants : 0; plantMat.uniformsNeedUpdate = true; };
+    m.onBeforeRender = () => { plantMat.uniforms.close.value = T.shown === 'near' ? plantReach : 0; plantMat.uniformsNeedUpdate = true; };
     group.add(m);
     return {mesh: m, pics};
   }
@@ -248,7 +270,7 @@ export async function createWorld(o) {
     if (T.shown === tier) T.shown = null;
   }
   function dropThing(t) { t.stop?.abort(); if (t.mesh) { group.remove(t.mesh); t.mesh.geometry.dispose(); } dropMaterials(t.mat); things.delete(t.hash); }
-  const geometryBytes = () => { let s = 0; for (const T of tiles.values()) s += (T.mid?.bytes || 0) + (T.near?.bytes || 0); for (const t of things.values()) s += t.bytes; return s; };
+  const geometryBytes = () => { let s = 0; for (const T of tiles.values()) s += (T.mid?.bytes || 0) + (T.near?.bytes || 0); for (const t of things.values()) s += t.bytes; for (const b of blocks.values()) s += b.bytes || 0; return s; };
 
   // ---- choosing: every so often, when the camera moved or something came
   const ready = p => p && p.st === 2;
@@ -287,11 +309,14 @@ export async function createWorld(o) {
         if (t.st === 2) for (const e of t.mat.pics) pic(e, w.order + 90, T.d);
       }
     }
+    const far = on ? wantedBlocks(cam, L, M) : [], keep = new Set(far.map(b => b.key)); let lost = false;
+    for (const b of [...blocks.values()]) if (!keep.has(b.key)) { lost ||= !!b.mesh; dropBlock(b); }
+    for (const w of far) { let b = blocks.get(w.key); if (!b) blocks.set(w.key, b = {...w, st: 0}); if (b.st === 0) queue.push({order: 520 + w.d * 0.2, b}); }
     for (const q of queue) { if (q.e) q.e.listed = false; if (q.t) q.t.listed = false; }
     queue.sort((a, b) => b.order - a.order);                // the last one is next
     pump();
     // what shows
-    let changed = false;
+    let changed = lost;
     for (const T of tiles.values()) {
       const near = T.wants.near && complete(T.near), next = near ? 'near' : ready(T.mid) && (T.wants.mid || T.wants.near) ? 'mid' : ready(T.near) && T.wants.mid && complete(T.near) ? 'near' : null;
       if (next !== T.shown) { T.shown = next; changed = true; }
@@ -311,6 +336,7 @@ export async function createWorld(o) {
     while (active < L.jobs * 2 && queue.length) {
       const q = queue.pop();
       if (q.T) { if (active >= L.jobs && q.order > 400) { queue.push(q); break; } const p = q.T[q.tier]; if (!p || p.st === 3) loadPart(q.T, q.tier); }
+      else if (q.b) { if (active >= 3) { queue.push(q); break; } if (q.b.st === 0 && blocks.get(q.b.key) === q.b) loadBlock(q.b); }       // last, and not many at once
       else if (q.t) { if (q.t.st === 0 && q.t.uses > 0) loadThing(q.t); }
       else if (q.e.st === 0 || q.e.st === 2 && q.e.ground) loadPicture(q.e);
     }
@@ -318,16 +344,20 @@ export async function createWorld(o) {
   let bedStale = true;
   function shownChanged() {
     placedAt = null; bedStale = true; shadowStale = true;
-    o.mask([...tiles.values()].filter(T => T.shown).map(T => [T.ix, T.iy]));
+    const list = [];
+    for (const b of blocks.values()) if (b.mesh) { blockTable(b); for (let k = 0; k < 64; k++) list.push([b.bx * 8 + k % 8, b.by * 8 + (k >> 3), 128]); }
+    for (const T of tiles.values()) if (T.shown) list.push([T.ix, T.iy, 255]);
+    o.mask(list);
   }
 
   // ---- the shared things round the camera, as copies of one shape each
-  let placedAt = null, shadowStale = true, placed = 0;
+  let plantReach = L.plants, placedAt = null, shadowStale = true, placed = 0;
   function place() {
     const e = camera.position;
     if (placedAt && Math.hypot(e.x - placedAt.x, e.y - placedAt.y, e.z - placedAt.z) < 3) return;
     placedAt = e.clone(); U.plantEye.value.copy(e); shadowStale = true; placed = 0;
     for (const t of things.values()) t.list = null;
+    const green = [];                                      // plants wait for the end: as many as may be, the nearest first
     for (const T of tiles.values()) {
       if (T.shown !== 'near' || !T.near?.n) continue;
       const p = T.near, v = p.rest;
@@ -338,10 +368,13 @@ export async function createWorld(o) {
         const x = v.getFloat32(at, true) + p.at[0], y = v.getFloat32(at + 4, true), z = v.getFloat32(at + 8, true) + p.at[2], sy = v.getUint16(at + 22, true) / 2048;
         const d = Math.hypot(x - e.x, y - e.y, z - e.z), size = t.radius * sy, near = v.getUint16(at + 32, true), far = t.plant ? L.plants : Math.min(v.getUint16(at + 34, true), size * 90) * L.objects;
         if (d - size > far || d < near) continue;
-        const a = t.list ||= [];
+        const a = t.plant ? [] : t.list ||= [];
+        if (t.plant) green.push({d, t, a});
         a.push(x, y, z, v.getInt16(at + 12, true) / 32767, v.getInt16(at + 14, true) / 32767, v.getInt16(at + 16, true) / 32767, v.getInt16(at + 18, true) / 32767, v.getUint16(at + 20, true) / 2048, sy, v.getUint16(at + 24, true) / 2048);
       }
     }
+    let room = L.leaves; plantReach = L.plants;
+    for (const g of green.sort((a, b) => a.d - b.d)) { if ((room -= g.t.h.ni / 3) < 0) { plantReach = Math.max(8, g.d); break; } (g.t.list ||= []).push(...g.a); }
     for (const t of things.values()) {
       if (!t.mesh) continue;
       const a = t.list, g = t.mesh.geometry, n = a ? a.length / 10 : 0;
@@ -373,7 +406,7 @@ export async function createWorld(o) {
       if (!p?.mesh) continue;
       const g = p.h.g.find(x => x[0] === GROUND);
       if (!g) continue;
-      const m = new THREE.Mesh(p.mesh.geometry, new Array(5).fill(null).map((_, i) => i === GROUND ? bedMat : hidden)); m.matrixAutoUpdate = false; m.matrixWorldAutoUpdate = false; m.matrixWorld.copy(p.mesh.matrixWorld); S.add(m);
+      const m = new THREE.Mesh(p.mesh.geometry, new Array(6).fill(null).map((_, i) => i === GROUND ? bedMat : hidden)); m.matrixAutoUpdate = false; m.matrixWorldAutoUpdate = false; m.matrixWorld.copy(p.mesh.matrixWorld); S.add(m);
     }
     const old = renderer.getRenderTarget(), auto = renderer.shadowMap.autoUpdate, colour = renderer.getClearColor(new THREE.Color()), alpha = renderer.getClearAlpha();
     renderer.shadowMap.autoUpdate = false; renderer.setRenderTarget(bed); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(S, bedCam);
@@ -468,14 +501,16 @@ export async function createWorld(o) {
     update, frame, hit, covers,
     down(x, y, top = 1000) { const t = hit(from.set(x - ox, top, -(y - oy)), DOWN, 3000, 'near'); return t === null ? null : top - t; },       // the first surface under a point, in the game's metres; only where it is shown as from close by
     get shadowStale() { const s = shadowStale; shadowStale = false; return s; },
-    setOn(v) { on = v; group.visible = v; dome.visible = v; if (sea) sea.visible = v; if (grass) grass.visible = v; if (!v) { for (const T of [...tiles.values()]) { dropPart(T, 'mid'); dropPart(T, 'near'); } tiles.clear(); o.mask(null); } stale = true; o.request(); },
+    setOn(v) { on = v; group.visible = v; dome.visible = v; if (sea) sea.visible = v; if (grass) grass.visible = v; if (!v) { for (const T of [...tiles.values()]) { dropPart(T, 'mid'); dropPart(T, 'near'); } tiles.clear(); for (const b of [...blocks.values()]) dropBlock(b); o.mask(null); } stale = true; o.request(); },
     stats() {
       let mid = 0, near = 0, tris = 0; for (const T of tiles.values()) { if (T.shown === 'mid') mid++; if (T.shown === 'near') near++; }
-      return {done: !stale && !active && !work.length && !queue.length, mid, near, wanted: wanted.length, queue: queue.length, active, work: work.length, placed, pictures: pools.used(), pictureMB: Math.round(pools.bytes() / 1e6), shapeMB: Math.round(geometryBytes() / 1e6), packed: pools.packed};
+      let far = 0; for (const b of blocks.values()) if (b.mesh) far++;
+      return {far, done: !stale && !active && !work.length && !queue.length, mid, near, wanted: wanted.length, queue: queue.length, active, work: work.length, placed, pictures: pools.used(), pictureMB: Math.round(pools.bytes() / 1e6), shapeMB: Math.round(geometryBytes() / 1e6), packed: pools.packed};
     },
     dispose() {
       gone = true;
       for (const T of tiles.values()) { dropPart(T, 'mid'); dropPart(T, 'near'); } for (const t of [...things.values()]) dropThing(t);
+      for (const b of [...blocks.values()]) dropBlock(b);
       for (const e of entries.values()) e.stop?.abort();
       tiles.clear(); entries.clear(); o.mask(null);
       scene.remove(group, dome); if (sea) { scene.remove(sea); sea.geometry.dispose(); sea.material.dispose(); } if (grass) { scene.remove(grass); grass.geometry.dispose(); grass.material.dispose(); }

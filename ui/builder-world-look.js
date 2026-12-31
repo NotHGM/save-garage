@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 
 export const TAB = 512;                                    // the tables' width
-export const CLASSES = ['solid', 'cut', 'laid', 'glass', 'ground'];
+export const CLASSES = ['solid', 'cut', 'laid', 'glass', 'ground', 'far'];
 
 export function uniforms(pools, matTab, texTab) {
   const U = {matTab: {value: matTab.three}, texTab: {value: texTab.three}, eye: {value: new THREE.Vector3()}, time: {value: 0}, grid: {value: new THREE.Vector2()},
@@ -86,7 +86,7 @@ const vert = (kind, inst) => `
     vP = p; vN = n; vC = aCol;
     vec4 worldPosition = vec4(p, 1.0); vec3 transformedNormal = (viewMatrix * vec4(n, 0.0)).xyz;
     #include <shadowmap_vertex>
-    gl_Position = projectionMatrix * viewMatrix * worldPosition;
+    gl_Position = projectionMatrix * viewMatrix * worldPosition;${kind === 'far' ? '\n    if (a.y == 0.0) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);       // its tile shows a better one' : ''}
   }`;
 
 const LIGHT = `
@@ -108,7 +108,7 @@ const frag = kind => `
   void main() {
     vec2 dx = dFdx(vUv), dy = dFdy(vUv);
     vec4 c = vec4(vMean, 1.0);
-    vec3 n = normalize(vN), v = eye - vP; float far = length(v); v /= far;
+    vec3 n = ${kind === 'far' ? 'normalize(cross(dFdx(vP), dFdy(vP)))' : 'normalize(vN)'}, v = eye - vP; float far = length(v); v /= far;
     ${kind === 'ground' ? `
     if (vPic.x > -0.5) c.rgb = pic(vPic.x, vec3(clamp(vUv, 0.5 / vPic.z, 1.0 - 0.5 / vPic.z), vPic.y), dx, dy).rgb;
     c.rgb = pow(c.rgb, vec3(2.2));
@@ -140,7 +140,7 @@ const frag = kind => `
     float soft = c.g > c.b * 1.12 && c.g > c.r * 0.8 ? 1.0 : 0.0;     // leaves let light through
     if (soft > 0.5) n = normalize(mix(n, vec3(0.0, 1.0, 0.0), 0.35));
     vec3 col = lit(c.rgb, n, soft * 0.55, 1.0);` : kind === 'laid' ? `
-    c.a *= vC.a; if (c.a < 0.02) discard;
+    c.a *= vC.a * mix(0.42, 1.0, smoothstep(0.01, 0.09, max(c.r, max(c.g, c.b)))); if (c.a < 0.02) discard;       // rubber and dirt is a film, paint covers
     vec3 col = lit(c.rgb, n, 0.0, 1.0);` : `
     vec3 h = reflect(-v, n); float f = pow(1.0 - max(dot(n, v), 0.0), 5.0) * 0.22;
     vec3 col = lit(c.rgb, n, 0.0, 1.0) + skyAt(vec3(h.x, abs(h.y), h.z)) * f * 0.5;`}
