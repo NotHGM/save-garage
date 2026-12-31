@@ -109,15 +109,18 @@ class PicturesAndPicks(unittest.TestCase):
           var G = {vehicles: [{guid: 'g1', model: 'aa', label: 'Alpha', where: 'garage', plate: 'X 1'}, {guid: 'g2', model: 'aa', label: 'Alpha', where: 'impound', variant: {id: '01', name: 'Pop Alpha'}}],
             editionCars: [], special: [{model: 'bb'}], policeLooks: [{id: 'p1', model: 'aa', label: 'Police Alpha', modelLabel: 'Alpha', config: 3}], perfWords: {'00000002': ['engine', 4]}};
           var S = {garage: {f: G}, ga: {}, models3d: {manifest: {carpics: {models: {aa: 'aa/5'}}, garage: {aa: {configs: {0: {parts: ['0a']}, 3: {parts: ['0b']}, 5: {parts: ['0c']}}}}}}};
-          var gaIndex = () => ({models, byId, standouts: new Map([['aa:01', so]])}), gpLooks = g => g.policeLooks, gpRowOf = () => ({policeRow: true});
-          eval(line('  const gaHexes =') + line('  const gaSheetCars =') + line('  const gaSheetSet =') + fn('gaSheetAll') + fn('gaSheetCar') + fn('gaSheetList'));
+          var art = [], gaArt16 = () => art, gaIndex = () => ({models, byId, standouts: new Map([['aa:01', so]])}), gpLooks = g => g.policeLooks, gpRowOf = () => ({policeRow: true});
+          eval(line('  const gaArtName =') + line('  const gaHexes =') + line('  const gaSheetCars =') + line('  const gaSheetSet =') + fn('gaSheetAll') + fn('gaSheetCar') + fn('gaSheetList'));
           const s = {file: 'f'}, ids = set => { S.ga.sheetSet = set; return gaSheetList(s).map(x => x.id); }, out = {first: gaSheetSet(s)};
           for (const k of ['', 'mine', 'garage', 'add', 'police', 'special']) out[k || 'all'] = ids(k);
           S.ga.sheetQ = 'pop alpha'; out.found = ids(''); S.ga.sheetQ = '';
           const car = id => { const v = gaSheetCar(s, gaSheetAll(s).find(x => x.id === id)); return [v.cfg, v.mods.words, v.variant?.name ?? null, v.perf?.engine ?? null, !!v.key, !!v.modEdit]; };
           out.cars = [car('cat:add:aa'), car('cat:police:p1'), car('cat:special:aa:01'), car('cat:add:bb')];
           S.ga.sheetCfg = {'cat:add:aa': '0'}; out.picked = car('cat:add:aa')[1];
+          art = [{model: 'aa', preset: 'art-07', name: 'Artist Some One', wrap: ['00000007']}]; delete G._sheets; S.ga.sheetCfg = {}; out.special2 = ids('special'); out.art = car('cat:art:aa:art-07');
           console.log(JSON.stringify(out));""")
+        self.assertEqual(out['special2'], ['cat:add:bb', 'cat:special:aa:01', 'cat:art:aa:art-07'])       # an artist's wrap is a version too
+        self.assertEqual(out['art'], ['5', ['0c', '00000007'], 'Some One Alpha', 0, False, False])        # its model as it comes, and the wrap
         self.assertEqual(out['first'], 'mine')
         self.assertEqual((out['mine'], out['garage'], out['add']), (['g1', 'g2'], ['g1'], ['cat:add:aa', 'cat:add:bb']))
         self.assertEqual((out['police'], out['special']), (['cat:police:p1'], ['cat:add:bb', 'cat:special:aa:01']))
