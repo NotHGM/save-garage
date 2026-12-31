@@ -11995,7 +11995,6 @@
 "The wardrobe in a story mission is empty or only shows Exit": "ストーリーミッションのワードローブが空、またはExitしか表示されない",
 "Stuck story missions takes the mission’s own clothes out again, so the game can hand them out.": "「進まないストーリーミッション」がそのミッションの服をいったん取り除くので、ゲームがもう一度渡せるようになります。",
 "Stuck in the mission right now and can’t save there? Close the game, open the last save you made before the mission here and fix that one. Send it back, load it and start the mission again.": "今ミッションの途中で進めず、そこではセーブもできませんか？ゲームを終了し、ミッションの前に作った最後のセーブをここで開いて直してください。送り返して読み込み、ミッションを最初から始めてください。",
-"Change the new car": "新しい車を変更",
 "Keep the old car": "元の車を残す",
 "Takes the place of:": "入れ替える車：",
 "The new car’s parts can be changed after you send this save back and download it again.": "新しい車のパーツは、このセーブを送り返してもう一度ダウンロードした後に変更できます。",
@@ -13265,7 +13264,6 @@
 "Machine guns and missiles": "マシンガンとミサイル",
 "Big launcher: machine gun, rockets and missiles": "大型ランチャー：マシンガン、ロケット弾、ミサイル",
 "Doesn’t shoot": "撃てません",
-"Condition, performance and guns": "状態、性能、武器",
 "How do I use it?": "使い方は？",
 "Get in and hold L1 (LB on an Xbox): players say a crosshair shows. Or open the weapon wheel in the car: players say the car’s guns are in it.": "車に乗ってL1（XboxではLB）を長押しします。プレイヤーの話では照準が表示されます。または車内でウェポンホイールを開きます。プレイヤーの話では車の武器がそこにあります。",
 "Has it been tried?": "試した人はいますか？",
@@ -14673,5 +14671,6 @@
 "Crates, pallets and barrels": "木箱、パレット、樽",
 "Workshop and tools": "作業場と工具",
 "Farm and harbour": "農場と港",
-"Airport and aircraft": "空港と航空機"
+"Airport and aircraft": "空港と航空機",
+"Parts, paint and wheels": "パーツ、塗装、ホイール"
 }

@@ -11995,7 +11995,6 @@
 "The wardrobe in a story mission is empty or only shows Exit": "A ruhatár egy történetküldetésben üres, vagy csak a Kilépés látszik",
 "Stuck story missions takes the mission’s own clothes out again, so the game can hand them out.": "Az Elakadt történetküldetések újra kiveszi a küldetés saját ruháit, hogy a játék kioszthassa őket.",
 "Stuck in the mission right now and can’t save there? Close the game, open the last save you made before the mission here and fix that one. Send it back, load it and start the mission again.": "Most vagy elakadva a küldetésben, és nem tudsz ott menteni? Zárd be a játékot, nyisd meg itt a küldetés előtti utolsó mentésedet, és azt javítsd ki. Küldd vissza, töltsd be, és kezdd újra a küldetést.",
-"Change the new car": "Új autó módosítása",
 "Keep the old car": "Régi autó megtartása",
 "Takes the place of:": "Ennek a helyére kerül:",
 "The new car’s parts can be changed after you send this save back and download it again.": "Az új autó alkatrészeit azután módosíthatod, hogy visszaküldted ezt a mentést, és újra letöltötted.",
@@ -13265,7 +13264,6 @@
 "Machine guns and missiles": "Géppuskák és irányított rakéták",
 "Big launcher: machine gun, rockets and missiles": "Nagy kilövő: géppuska, rakéták és irányított rakéták",
 "Doesn’t shoot": "Nem lő",
-"Condition, performance and guns": "Állapot, teljesítmény és fegyverek",
 "How do I use it?": "Hogyan használom?",
 "Get in and hold L1 (LB on an Xbox): players say a crosshair shows. Or open the weapon wheel in the car: players say the car’s guns are in it.": "Szállj be, és tartsd nyomva az L1-et (Xboxon az LB-t): a játékosok szerint megjelenik egy célkereszt. Vagy nyisd meg a fegyverkereket az autóban: a játékosok szerint ott vannak az autó fegyverei.",
 "Has it been tried?": "Kipróbálta már valaki?",
@@ -14673,5 +14671,6 @@
 "Crates, pallets and barrels": "Ládák, raklapok és hordók",
 "Workshop and tools": "Műhely és szerszámok",
 "Farm and harbour": "Farm és kikötő",
-"Airport and aircraft": "Repülőtér és repülők"
+"Airport and aircraft": "Repülőtér és repülők",
+"Parts, paint and wheels": "Alkatrészek, fényezés és kerekek"
 }

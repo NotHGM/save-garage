@@ -11995,7 +11995,6 @@
 "The wardrobe in a story mission is empty or only shows Exit": "De garderobe in een verhaalmissie is leeg of toont alleen Exit",
 "Stuck story missions takes the mission’s own clothes out again, so the game can hand them out.": "Vastgelopen verhaalmissies haalt de kleding van de missie er weer uit, zodat het spel die kan geven.",
 "Stuck in the mission right now and can’t save there? Close the game, open the last save you made before the mission here and fix that one. Send it back, load it and start the mission again.": "Zit je nu vast in de missie en kun je daar niet opslaan? Sluit het spel, open hier de laatste save van vóór de missie en repareer die. Stuur hem terug, laad hem en begin de missie opnieuw.",
-"Change the new car": "De nieuwe auto wijzigen",
 "Keep the old car": "De oude auto houden",
 "Takes the place of:": "Komt in de plaats van:",
 "The new car’s parts can be changed after you send this save back and download it again.": "De onderdelen van de nieuwe auto kun je wijzigen nadat je deze save hebt teruggestuurd en opnieuw hebt gedownload.",
@@ -13265,7 +13264,6 @@
 "Machine guns and missiles": "Machinegeweren en geleide raketten",
 "Big launcher: machine gun, rockets and missiles": "Grote werper: machinegeweer, ongeleide en geleide raketten",
 "Doesn’t shoot": "Schiet niet",
-"Condition, performance and guns": "Staat, prestaties en wapens",
 "How do I use it?": "Hoe gebruik ik het?",
 "Get in and hold L1 (LB on an Xbox): players say a crosshair shows. Or open the weapon wheel in the car: players say the car’s guns are in it.": "Stap in en houd L1 ingedrukt (LB op een Xbox): spelers zeggen dat er dan een vizier verschijnt. Of open in de auto het wapenwiel: spelers zeggen dat de wapens van de auto daarin staan.",
 "Has it been tried?": "Heeft iemand het geprobeerd?",
@@ -14673,5 +14671,6 @@
 "Crates, pallets and barrels": "Kratten, pallets en vaten",
 "Workshop and tools": "Werkplaats en gereedschap",
 "Farm and harbour": "Boerderij en haven",
-"Airport and aircraft": "Vliegveld en vliegtuigen"
+"Airport and aircraft": "Vliegveld en vliegtuigen",
+"Parts, paint and wheels": "Onderdelen, lak en wielen"
 }

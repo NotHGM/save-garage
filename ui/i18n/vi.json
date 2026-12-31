@@ -11995,7 +11995,6 @@
 "The wardrobe in a story mission is empty or only shows Exit": "Tủ quần áo trong một nhiệm vụ câu chuyện bị trống hoặc chỉ hiển thị Lối ra",
 "Stuck story missions takes the mission’s own clothes out again, so the game can hand them out.": "Nhiệm vụ câu chuyện bị mắc kẹt lấy lại quần áo của chính nhiệm vụ đó ra, để trò chơi có thể trao chúng.",
 "Stuck in the mission right now and can’t save there? Close the game, open the last save you made before the mission here and fix that one. Send it back, load it and start the mission again.": "Bạn đang bị kẹt trong nhiệm vụ và không thể lưu ở đó? Hãy đóng trò chơi, mở ở đây bản lưu cuối cùng trước nhiệm vụ và sửa bản đó. Gửi nó trở lại, tải nó và bắt đầu lại nhiệm vụ.",
-"Change the new car": "Đổi chiếc xe mới",
 "Keep the old car": "Giữ chiếc xe cũ",
 "Takes the place of:": "Thay cho:",
 "The new car’s parts can be changed after you send this save back and download it again.": "Có thể đổi phụ tùng của chiếc xe mới sau khi bạn gửi bản lưu này trở lại và tải xuống lại.",
@@ -13265,7 +13264,6 @@
 "Machine guns and missiles": "Súng máy và tên lửa",
 "Big launcher: machine gun, rockets and missiles": "Bệ phóng lớn: súng máy, rocket và tên lửa",
 "Doesn’t shoot": "Không bắn được",
-"Condition, performance and guns": "Tình trạng, hiệu suất và súng",
 "How do I use it?": "Dùng thế nào?",
 "Get in and hold L1 (LB on an Xbox): players say a crosshair shows. Or open the weapon wheel in the car: players say the car’s guns are in it.": "Lên xe và giữ L1 (LB trên Xbox): người chơi nói rằng tâm ngắm sẽ hiện ra. Hoặc mở bánh xe vũ khí khi ở trong xe: người chơi nói rằng súng của xe nằm ở đó.",
 "Has it been tried?": "Đã có ai thử chưa?",
@@ -14673,5 +14671,6 @@
 "Crates, pallets and barrels": "Thùng gỗ, pallet và thùng phuy",
 "Workshop and tools": "Xưởng và dụng cụ",
 "Farm and harbour": "Nông trại và bến cảng",
-"Airport and aircraft": "Sân bay và máy bay"
+"Airport and aircraft": "Sân bay và máy bay",
+"Parts, paint and wheels": "Bộ phận, sơn và bánh xe"
 }

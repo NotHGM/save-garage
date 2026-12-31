@@ -11995,7 +11995,6 @@
 "The wardrobe in a story mission is empty or only shows Exit": "Garderoba w misji fabularnej jest pusta albo pokazuje tylko Exit",
 "Stuck story missions takes the mission’s own clothes out again, so the game can hand them out.": "Zablokowane misje fabularne wyjmuje ubrania tej misji, żeby gra mogła je wydać.",
 "Stuck in the mission right now and can’t save there? Close the game, open the last save you made before the mission here and fix that one. Send it back, load it and start the mission again.": "Utknąłeś teraz w misji i nie możesz tam zapisać? Zamknij grę, otwórz tutaj ostatni zapis sprzed misji i napraw go. Odeślij go, wczytaj i zacznij misję od nowa.",
-"Change the new car": "Zmień nowy samochód",
 "Keep the old car": "Zachowaj stary samochód",
 "Takes the place of:": "Zastępuje:",
 "The new car’s parts can be changed after you send this save back and download it again.": "Części nowego samochodu można zmienić po odesłaniu tego zapisu i pobraniu go ponownie.",
@@ -13265,7 +13264,6 @@
 "Machine guns and missiles": "Karabiny maszynowe i pociski kierowane",
 "Big launcher: machine gun, rockets and missiles": "Duża wyrzutnia: karabin maszynowy, rakiety i pociski kierowane",
 "Doesn’t shoot": "Nie strzela",
-"Condition, performance and guns": "Stan, osiągi i broń",
 "How do I use it?": "Jak tego używać?",
 "Get in and hold L1 (LB on an Xbox): players say a crosshair shows. Or open the weapon wheel in the car: players say the car’s guns are in it.": "Wsiądź i przytrzymaj L1 (LB na Xboksie): gracze mówią, że pojawia się celownik. Albo otwórz w aucie koło broni: gracze mówią, że jest tam broń auta.",
 "Has it been tried?": "Czy ktoś to sprawdził?",
@@ -14673,5 +14671,6 @@
 "Crates, pallets and barrels": "Skrzynie, palety i beczki",
 "Workshop and tools": "Warsztat i narzędzia",
 "Farm and harbour": "Farma i port",
-"Airport and aircraft": "Lotnisko i samoloty"
+"Airport and aircraft": "Lotnisko i samoloty",
+"Parts, paint and wheels": "Części, lakier i koła"
 }

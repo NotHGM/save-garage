@@ -11995,7 +11995,6 @@
 "The wardrobe in a story mission is empty or only shows Exit": "Bir hikâye görevindeki gardırop boş ya da yalnızca Exit gösteriyor",
 "Stuck story missions takes the mission’s own clothes out again, so the game can hand them out.": "Takılan hikâye görevleri, görevin kendi giysilerini geri çıkarır; böylece oyun onları verebilir.",
 "Stuck in the mission right now and can’t save there? Close the game, open the last save you made before the mission here and fix that one. Send it back, load it and start the mission again.": "Şu anda görevde takıldınız ve orada kaydedemiyor musunuz? Oyunu kapatın, görevden önce yaptığınız son kaydı burada açın ve onu düzeltin. Geri gönderin, yükleyin ve göreve yeniden başlayın.",
-"Change the new car": "Yeni arabayı değiştir",
 "Keep the old car": "Eski arabayı koru",
 "Takes the place of:": "Yerine geçtiği araç:",
 "The new car’s parts can be changed after you send this save back and download it again.": "Yeni arabanın parçaları, bu kaydı geri gönderip yeniden indirdikten sonra değiştirilebilir.",
@@ -13265,7 +13264,6 @@
 "Machine guns and missiles": "Makineli tüfekler ve füzeler",
 "Big launcher: machine gun, rockets and missiles": "Büyük fırlatıcı: makineli tüfek, roketler ve füzeler",
 "Doesn’t shoot": "Ateş etmez",
-"Condition, performance and guns": "Durum, performans ve silahlar",
 "How do I use it?": "Nasıl kullanırım?",
 "Get in and hold L1 (LB on an Xbox): players say a crosshair shows. Or open the weapon wheel in the car: players say the car’s guns are in it.": "Arabaya binin ve L1’i (Xbox’ta LB) basılı tutun: oyuncular bir nişangâh çıktığını söylüyor. Ya da arabada silah çarkını açın: oyuncular arabanın silahlarının orada olduğunu söylüyor.",
 "Has it been tried?": "Deneyen oldu mu?",
@@ -14673,5 +14671,6 @@
 "Crates, pallets and barrels": "Kasalar, paletler ve variller",
 "Workshop and tools": "Atölye ve aletler",
 "Farm and harbour": "Çiftlik ve liman",
-"Airport and aircraft": "Havaalanı ve uçaklar"
+"Airport and aircraft": "Havaalanı ve uçaklar",
+"Parts, paint and wheels": "Parçalar, boya ve jantlar"
 }

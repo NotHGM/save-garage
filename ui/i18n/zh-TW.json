@@ -11995,7 +11995,6 @@
 "The wardrobe in a story mission is empty or only shows Exit": "劇情任務裡的衣櫃是空的，或只顯示 Exit",
 "Stuck story missions takes the mission’s own clothes out again, so the game can hand them out.": "「卡住的劇情任務」會把任務自己的衣服再取出來，讓遊戲可以發放。",
 "Stuck in the mission right now and can’t save there? Close the game, open the last save you made before the mission here and fix that one. Send it back, load it and start the mission again.": "現在卡在任務裡，而且在那裡不能儲存？關閉遊戲，在這裡開啟任務之前的最後一個存檔並修復它。傳送回去，載入後重新開始任務。",
-"Change the new car": "更改新車",
 "Keep the old car": "保留舊車",
 "Takes the place of:": "取代的車：",
 "The new car’s parts can be changed after you send this save back and download it again.": "把這個存檔傳送回去並重新下載後，就可以更改新車的零件。",
@@ -13265,7 +13264,6 @@
 "Machine guns and missiles": "機槍和飛彈",
 "Big launcher: machine gun, rockets and missiles": "大型發射器：機槍、火箭彈和飛彈",
 "Doesn’t shoot": "不能射擊",
-"Condition, performance and guns": "狀況、性能與武器",
 "How do I use it?": "怎麼使用？",
 "Get in and hold L1 (LB on an Xbox): players say a crosshair shows. Or open the weapon wheel in the car: players say the car’s guns are in it.": "上車後按住 L1（Xbox 上是 LB）：有玩家說會出現準星。或者在車裡打開武器輪盤：有玩家說車上的武器就在裡面。",
 "Has it been tried?": "有人試過嗎？",
@@ -14673,5 +14671,6 @@
 "Crates, pallets and barrels": "木箱、棧板和桶",
 "Workshop and tools": "工作間和工具",
 "Farm and harbour": "農場和港口",
-"Airport and aircraft": "機場和飛機"
+"Airport and aircraft": "機場和飛機",
+"Parts, paint and wheels": "零件、塗裝和車輪"
 }

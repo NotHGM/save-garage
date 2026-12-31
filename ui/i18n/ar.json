@@ -11995,7 +11995,6 @@
 "The wardrobe in a story mission is empty or only shows Exit": "خزانة الملابس في مهمة قصة فارغة أو لا تعرض إلا Exit",
 "Stuck story missions takes the mission’s own clothes out again, so the game can hand them out.": "«مهام القصة العالقة» تزيل ملابس المهمة نفسها من جديد، فتستطيع اللعبة أن تعطيها لك.",
 "Stuck in the mission right now and can’t save there? Close the game, open the last save you made before the mission here and fix that one. Send it back, load it and start the mission again.": "عالق في المهمة الآن ولا تستطيع الحفظ هناك؟ أغلق اللعبة، وافتح هنا آخر حفظ قمت به قبل المهمة وأصلحه. أرسله مرة أخرى، ثم حمّله وابدأ المهمة من جديد.",
-"Change the new car": "غيّر السيارة الجديدة",
 "Keep the old car": "أبقِ السيارة القديمة",
 "Takes the place of:": "تحل محل:",
 "The new car’s parts can be changed after you send this save back and download it again.": "يمكن تغيير قطع السيارة الجديدة بعد أن ترسل هذا الحفظ وتنزّله من جديد.",
@@ -13265,7 +13264,6 @@
 "Machine guns and missiles": "رشاشات وصواريخ",
 "Big launcher: machine gun, rockets and missiles": "قاذف كبير: رشاش وقذائف وصواريخ",
 "Doesn’t shoot": "لا يطلق النار",
-"Condition, performance and guns": "الحالة والأداء والأسلحة",
 "How do I use it?": "كيف أستخدمه؟",
 "Get in and hold L1 (LB on an Xbox): players say a crosshair shows. Or open the weapon wheel in the car: players say the car’s guns are in it.": "اركب السيارة واضغط مطولًا على L1 (أو LB على Xbox): يقول اللاعبون إن علامة تصويب تظهر. أو افتح عجلة الأسلحة داخل السيارة: يقول اللاعبون إن أسلحة السيارة موجودة فيها.",
 "Has it been tried?": "هل جرّبه أحد؟",
@@ -14673,5 +14671,6 @@
 "Crates, pallets and barrels": "صناديق ومنصات نقالة وبراميل",
 "Workshop and tools": "ورشة وأدوات",
 "Farm and harbour": "مزرعة وميناء",
-"Airport and aircraft": "مطار وطائرات"
+"Airport and aircraft": "مطار وطائرات",
+"Parts, paint and wheels": "القطع والطلاء والعجلات"
 }

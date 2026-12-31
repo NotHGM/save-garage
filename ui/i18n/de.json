@@ -11995,7 +11995,6 @@
 "The wardrobe in a story mission is empty or only shows Exit": "Der Kleiderschrank in einer Story-Mission ist leer oder zeigt nur Exit",
 "Stuck story missions takes the mission’s own clothes out again, so the game can hand them out.": "„Hängengebliebene Story-Missionen“ nimmt die Kleidung der Mission wieder heraus, damit das Spiel sie vergeben kann.",
 "Stuck in the mission right now and can’t save there? Close the game, open the last save you made before the mission here and fix that one. Send it back, load it and start the mission again.": "Hängst du gerade in der Mission fest und kannst dort nicht speichern? Schließ das Spiel, öffne hier den letzten Spielstand von vor der Mission und repariere ihn. Schick ihn zurück, lade ihn und starte die Mission neu.",
-"Change the new car": "Das neue Auto ändern",
 "Keep the old car": "Das alte Auto behalten",
 "Takes the place of:": "Ersetzt:",
 "The new car’s parts can be changed after you send this save back and download it again.": "Die Teile des neuen Autos lassen sich ändern, nachdem du diesen Spielstand zurückgeschickt und neu heruntergeladen hast.",
@@ -13265,7 +13264,6 @@
 "Machine guns and missiles": "Maschinengewehre und Lenkraketen",
 "Big launcher: machine gun, rockets and missiles": "Großer Werfer: Maschinengewehr, ungelenkte Raketen und Lenkraketen",
 "Doesn’t shoot": "Schießt nicht",
-"Condition, performance and guns": "Zustand, Leistung und Waffen",
 "How do I use it?": "Wie benutze ich das?",
 "Get in and hold L1 (LB on an Xbox): players say a crosshair shows. Or open the weapon wheel in the car: players say the car’s guns are in it.": "Steig ein und halte L1 gedrückt (LB auf einer Xbox): Spieler sagen, dass dann ein Fadenkreuz erscheint. Oder öffne im Auto das Waffenrad: Spieler sagen, dass die Waffen des Autos dort zu finden sind.",
 "Has it been tried?": "Hat das schon jemand ausprobiert?",
@@ -14673,5 +14671,6 @@
 "Crates, pallets and barrels": "Kisten, Paletten und Fässer",
 "Workshop and tools": "Werkstatt und Werkzeug",
 "Farm and harbour": "Bauernhof und Hafen",
-"Airport and aircraft": "Flughafen und Flugzeuge"
+"Airport and aircraft": "Flughafen und Flugzeuge",
+"Parts, paint and wheels": "Teile, Lack und Räder"
 }

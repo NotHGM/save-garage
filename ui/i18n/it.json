@@ -11995,7 +11995,6 @@
 "The wardrobe in a story mission is empty or only shows Exit": "Il guardaroba in una missione della storia è vuoto o mostra solo Exit",
 "Stuck story missions takes the mission’s own clothes out again, so the game can hand them out.": "Missioni della storia bloccate toglie di nuovo i vestiti della missione, così il gioco può consegnarli.",
 "Stuck in the mission right now and can’t save there? Close the game, open the last save you made before the mission here and fix that one. Send it back, load it and start the mission again.": "Sei bloccato nella missione e lì non puoi salvare? Chiudi il gioco, apri qui l’ultimo salvataggio fatto prima della missione e sistema quello. Rimandalo, caricalo e ricomincia la missione.",
-"Change the new car": "Cambia l’auto nuova",
 "Keep the old car": "Tieni l’auto vecchia",
 "Takes the place of:": "Prende il posto di:",
 "The new car’s parts can be changed after you send this save back and download it again.": "I pezzi dell’auto nuova si possono cambiare dopo aver rimandato questo salvataggio e averlo scaricato di nuovo.",
@@ -13265,7 +13264,6 @@
 "Machine guns and missiles": "Mitragliatrici e missili",
 "Big launcher: machine gun, rockets and missiles": "Lanciatore grande: mitragliatrice, razzi e missili",
 "Doesn’t shoot": "Non spara",
-"Condition, performance and guns": "Condizioni, prestazioni e armi",
 "How do I use it?": "Come si usa?",
 "Get in and hold L1 (LB on an Xbox): players say a crosshair shows. Or open the weapon wheel in the car: players say the car’s guns are in it.": "Sali in auto e tieni premuto L1 (LB su Xbox): i giocatori dicono che compare un mirino. Oppure apri la ruota delle armi in auto: i giocatori dicono che le armi dell’auto sono lì.",
 "Has it been tried?": "Qualcuno l’ha provato?",
@@ -14673,5 +14671,6 @@
 "Crates, pallets and barrels": "Casse, pallet e barili",
 "Workshop and tools": "Officina e attrezzi",
 "Farm and harbour": "Fattoria e porto",
-"Airport and aircraft": "Aeroporto e aerei"
+"Airport and aircraft": "Aeroporto e aerei",
+"Parts, paint and wheels": "Parti, vernice e ruote"
 }

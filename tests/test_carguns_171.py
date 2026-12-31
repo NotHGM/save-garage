@@ -389,7 +389,7 @@ class ThePage(unittest.TestCase):
     def test_every_language(self):
         texts = re.findall(r"'([^'\n]*)'", js_between(self.js, '  const GA_GUN_PLACES =', '  const gaGunsOk ='))
         texts += re.findall(r"air \? '([^']+)'", js_between(self.js, '  function gaGunsCtl(', '  const gaGunsDraw =')) + ['Pick None here and save again.']
-        texts = [t for t in texts if t[:1].isupper()] + ['Guns on this car', 'Condition, performance and guns', re.search(r"const GA_CALL_GUNS = '([^']+)'", self.js).group(1)]
+        texts = [t for t in texts if t[:1].isupper()] + ['Guns on this car', re.search(r"const GA_CALL_GUNS = '([^']+)'", self.js).group(1)]
         texts += re.findall(r"    save_guns_(?:no_vehicle|not_offered|fixed|one_top): '([^']+)'", self.js) + re.findall(r"\? '([^']+)'", js_between(self.js, '    const notes = air ?', '.filter(Boolean);\n'))
         self.assertGreaterEqual(len(texts), 28)
         for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json')):

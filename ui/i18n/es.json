@@ -11995,7 +11995,6 @@
 "The wardrobe in a story mission is empty or only shows Exit": "El vestuario de una misión de la historia está vacío o solo muestra Exit",
 "Stuck story missions takes the mission’s own clothes out again, so the game can hand them out.": "Misiones de la historia atascadas quita la ropa propia de la misión para que el juego pueda entregarla.",
 "Stuck in the mission right now and can’t save there? Close the game, open the last save you made before the mission here and fix that one. Send it back, load it and start the mission again.": "¿Estás atascado en la misión y no puedes guardar ahí? Cierra el juego, abre aquí la última partida que guardaste antes de la misión y arregla esa. Envíala de vuelta, cárgala y empieza la misión de nuevo.",
-"Change the new car": "Cambiar el coche nuevo",
 "Keep the old car": "Conservar el coche antiguo",
 "Takes the place of:": "Sustituye a:",
 "The new car’s parts can be changed after you send this save back and download it again.": "Las piezas del coche nuevo se pueden cambiar después de enviar esta partida de vuelta y descargarla otra vez.",
@@ -13265,7 +13264,6 @@
 "Machine guns and missiles": "Ametralladoras y misiles",
 "Big launcher: machine gun, rockets and missiles": "Lanzador grande: ametralladora, cohetes y misiles",
 "Doesn’t shoot": "No dispara",
-"Condition, performance and guns": "Estado, rendimiento y armas",
 "How do I use it?": "¿Cómo se usa?",
 "Get in and hold L1 (LB on an Xbox): players say a crosshair shows. Or open the weapon wheel in the car: players say the car’s guns are in it.": "Sube al coche y mantén pulsado L1 (LB en una Xbox): los jugadores dicen que aparece una mira. O abre la rueda de armas dentro del coche: los jugadores dicen que las armas del coche están ahí.",
 "Has it been tried?": "¿Lo ha probado alguien?",
@@ -14673,5 +14671,6 @@
 "Crates, pallets and barrels": "Cajas, palés y barriles",
 "Workshop and tools": "Taller y herramientas",
 "Farm and harbour": "Granja y puerto",
-"Airport and aircraft": "Aeropuerto y aviones"
+"Airport and aircraft": "Aeropuerto y aviones",
+"Parts, paint and wheels": "Piezas, pintura y ruedas"
 }

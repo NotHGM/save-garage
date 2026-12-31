@@ -11995,7 +11995,6 @@
 "The wardrobe in a story mission is empty or only shows Exit": "Гардероб в сюжетной миссии пуст или показывает только Exit",
 "Stuck story missions takes the mission’s own clothes out again, so the game can hand them out.": "«Застрявшие сюжетные миссии» снова убирает одежду самой миссии, чтобы игра могла её выдать.",
 "Stuck in the mission right now and can’t save there? Close the game, open the last save you made before the mission here and fix that one. Send it back, load it and start the mission again.": "Застрял в миссии и не можешь там сохраниться? Закрой игру, открой здесь последнее сохранение, сделанное до миссии, и исправь его. Отправь его обратно, загрузи и начни миссию заново.",
-"Change the new car": "Изменить новую машину",
 "Keep the old car": "Оставить старую машину",
 "Takes the place of:": "Заменяет:",
 "The new car’s parts can be changed after you send this save back and download it again.": "Детали новой машины можно изменить после того, как ты отправишь это сохранение обратно и скачаешь его снова.",
@@ -13265,7 +13264,6 @@
 "Machine guns and missiles": "Пулемёты и самонаводящиеся ракеты",
 "Big launcher: machine gun, rockets and missiles": "Большая пусковая установка: пулемёт и оба вида ракет",
 "Doesn’t shoot": "Не стреляет",
-"Condition, performance and guns": "Состояние, характеристики и оружие",
 "How do I use it?": "Как этим пользоваться?",
 "Get in and hold L1 (LB on an Xbox): players say a crosshair shows. Or open the weapon wheel in the car: players say the car’s guns are in it.": "Сядь в машину и удерживай L1 (LB на Xbox): игроки говорят, что появляется прицел. Или открой в машине колесо оружия: игроки говорят, что оружие машины там.",
 "Has it been tried?": "Кто-нибудь это проверял?",
@@ -14673,5 +14671,6 @@
 "Crates, pallets and barrels": "Ящики, поддоны и бочки",
 "Workshop and tools": "Мастерская и инструменты",
 "Farm and harbour": "Ферма и гавань",
-"Airport and aircraft": "Аэропорт и самолёты"
+"Airport and aircraft": "Аэропорт и самолёты",
+"Parts, paint and wheels": "Детали, краска и колёса"
 }

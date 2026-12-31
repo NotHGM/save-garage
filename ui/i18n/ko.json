@@ -11995,7 +11995,6 @@
 "The wardrobe in a story mission is empty or only shows Exit": "스토리 미션의 옷장이 비어 있거나 Exit만 보임",
 "Stuck story missions takes the mission’s own clothes out again, so the game can hand them out.": "진행이 막힌 스토리 미션이 그 미션의 옷을 다시 빼서 게임이 옷을 줄 수 있게 합니다.",
 "Stuck in the mission right now and can’t save there? Close the game, open the last save you made before the mission here and fix that one. Send it back, load it and start the mission again.": "지금 미션에서 막혔고 거기서는 저장할 수 없나요? 게임을 종료하고, 미션 전에 만든 마지막 저장을 여기서 열어 고치세요. 다시 보내서 불러온 뒤 미션을 처음부터 시작하세요.",
-"Change the new car": "새 차 바꾸기",
 "Keep the old car": "기존 차 유지",
 "Takes the place of:": "대신하는 차:",
 "The new car’s parts can be changed after you send this save back and download it again.": "새 차의 부품은 이 저장을 다시 보내고 새로 다운로드한 뒤에 바꿀 수 있습니다.",
@@ -13265,7 +13264,6 @@
 "Machine guns and missiles": "기관총과 미사일",
 "Big launcher: machine gun, rockets and missiles": "대형 발사기: 기관총, 로켓, 미사일",
 "Doesn’t shoot": "발사되지 않음",
-"Condition, performance and guns": "상태, 성능, 무기",
 "How do I use it?": "어떻게 쓰나요?",
 "Get in and hold L1 (LB on an Xbox): players say a crosshair shows. Or open the weapon wheel in the car: players say the car’s guns are in it.": "차에 타서 L1(Xbox에서는 LB)을 길게 누르세요. 플레이어들 말로는 조준점이 나타납니다. 또는 차 안에서 무기 휠을 여세요. 플레이어들 말로는 차의 무기가 거기에 있습니다.",
 "Has it been tried?": "누가 시험해 봤나요?",
@@ -14673,5 +14671,6 @@
 "Crates, pallets and barrels": "상자, 팔레트, 통",
 "Workshop and tools": "작업장과 공구",
 "Farm and harbour": "농장과 항구",
-"Airport and aircraft": "공항과 항공기"
+"Airport and aircraft": "공항과 항공기",
+"Parts, paint and wheels": "부품, 도색, 휠"
 }

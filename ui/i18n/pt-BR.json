@@ -11995,7 +11995,6 @@
 "The wardrobe in a story mission is empty or only shows Exit": "O guarda-roupa de uma missão da história está vazio ou só mostra Exit",
 "Stuck story missions takes the mission’s own clothes out again, so the game can hand them out.": "Missões da história travadas tira de novo as roupas da própria missão, para o jogo poder entregá-las.",
 "Stuck in the mission right now and can’t save there? Close the game, open the last save you made before the mission here and fix that one. Send it back, load it and start the mission again.": "Travou na missão agora e não consegue salvar lá? Feche o jogo, abra aqui o último save feito antes da missão e corrija esse. Envie de volta, carregue e comece a missão de novo.",
-"Change the new car": "Mudar o carro novo",
 "Keep the old car": "Manter o carro antigo",
 "Takes the place of:": "Fica no lugar de:",
 "The new car’s parts can be changed after you send this save back and download it again.": "As peças do carro novo podem ser mudadas depois de enviar este save de volta e baixá-lo de novo.",
@@ -13265,7 +13264,6 @@
 "Machine guns and missiles": "Metralhadoras e mísseis",
 "Big launcher: machine gun, rockets and missiles": "Lançador grande: metralhadora, foguetes e mísseis",
 "Doesn’t shoot": "Não atira",
-"Condition, performance and guns": "Estado, desempenho e armas",
 "How do I use it?": "Como eu uso?",
 "Get in and hold L1 (LB on an Xbox): players say a crosshair shows. Or open the weapon wheel in the car: players say the car’s guns are in it.": "Entre no carro e segure L1 (LB no Xbox): jogadores dizem que aparece uma mira. Ou abra a roda de armas dentro do carro: jogadores dizem que as armas do carro estão nela.",
 "Has it been tried?": "Alguém já testou?",
@@ -14673,5 +14671,6 @@
 "Crates, pallets and barrels": "Caixotes, paletes e barris",
 "Workshop and tools": "Oficina e ferramentas",
 "Farm and harbour": "Fazenda e porto",
-"Airport and aircraft": "Aeroporto e aviões"
+"Airport and aircraft": "Aeroporto e aviões",
+"Parts, paint and wheels": "Peças, pintura e rodas"
 }
