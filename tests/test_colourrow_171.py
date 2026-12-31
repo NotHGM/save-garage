@@ -1,6 +1,9 @@
 """1.71.0: Lucia's hair colour row goes out with a hair colour only other characters wear (barber.py THE HAIR COLOUR ROW,
 GitHub #949). Run: python3 tests/test_colourrow_171.py"""
+import json
+import shutil
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -10,6 +13,8 @@ import barber as B  # noqa: E402
 import charlooks as L  # noqa: E402
 import featurelib as fl  # noqa: E402
 import money  # noqa: E402
+import nodescript  # noqa: E402
+from test_anyhash_162 import PAGE_JS  # noqa: E402
 from test_barber import LATE, have, load, rows  # noqa: E402
 
 VICKI, SALON = '2ad6cf0d', '42a9a6b5'
@@ -88,6 +93,30 @@ class Rows(unittest.TestCase):
         back, log = look(out, restore=kept)
         self.assertEqual(fl.Save(back).text(L.LOOKS), fl.Save(self.b).text(L.LOOKS))
         self.assertEqual(log[0]['styleRow'], 'left')
+
+    @unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')
+    def test_the_page_keeps_her_colour_for_the_way_back(self):
+        """The page's own copy of her look, from the first pick to Put back: the colour row is in what it sends."""
+        js = PAGE_JS.split('const off = ')[0] + """
+ctx.EXP = true;
+(async () => {
+  await A.onCharLooks('cl-use', {dataset: {who: 'lucia', id: 'vicki'}});
+  const pick = A.clEdit(ctx.D.charLooks);
+  await A.onCharLooks('cl-restore', {dataset: {who: 'lucia'}});
+  console.log(JSON.stringify({pick, back: A.clEdit(ctx.D.charLooks)}));
+})();
+"""
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / 'r.json'
+            f.write_text(json.dumps(L.read(self.b)))
+            r = nodescript.run(['node', '-e', js, str(ROOT / 'ui' / 'app.js'), str(f)], capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr[-900:])
+        got = json.loads(r.stdout)
+        out, log = L.apply(self.b, {'experimental': True, **got['pick']})
+        self.assertEqual(log[0]['colourRow'], 'out')
+        back, log = L.apply(out, {'experimental': True, **got['back']})
+        self.assertEqual(log[0]['colourRow'], 'back')
+        self.assertEqual(rows(back, 'lucia'), rows(self.b, 'lucia'))
 
 
 if __name__ == '__main__':

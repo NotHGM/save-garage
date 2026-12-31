@@ -93,7 +93,7 @@ class OnASaveInOrdinaryClothes(unittest.TestCase):
         return [k for k, _ in L.worn_state(fl.Save(b).text(L.LOOKS), 'lucia')['kits'][1]]
 
     def back(self, out, custom):
-        r = {k: v for k, v in self.own.items() if k in ('records', 'size', 'worn', 'barber', 'whole') and v is not None}
+        r = {k: v for k, v in self.own.items() if k in ('records', 'size', 'worn', 'barber', 'barberColour', 'whole') and v is not None}
         r['hashes'] = [[e['hash'], 'piece', e.get('slot') or H.piece_slot(e['hash'], None)] for e in custom]
         return L.apply(out, {'experimental': True, 'lucia': {'restore': r}})[0]
 

@@ -109,7 +109,7 @@ class InTheLook(unittest.TestCase):
         y = put(x, second)
         self.assertEqual(held(y), {second}, 'the game draws one make-up')
         self.assertIn(second, {L._kitid(e) for e in L.worn_state(L.fl.Save(y).text(L.LOOKS), 'lucia')['cache'][1]})
-        back = {k: v for k, v in own.items() if k in ('records', 'size', 'worn', 'barber', 'whole') and v is not None}
+        back = {k: v for k, v in own.items() if k in ('records', 'size', 'worn', 'barber', 'barberColour', 'whole') and v is not None}
         back['hashes'] = [[first, 'overlay'], [second, 'overlay']]
         self.assertEqual(L.apply(y, {'experimental': True, 'lucia': {'restore': back}})[0], b)
 

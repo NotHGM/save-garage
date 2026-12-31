@@ -12449,7 +12449,7 @@
     if (ahOn(file, who, own)) return;            // 1.62.0 (anyhash-162): custom hashes on: not the own look, the copy stays
     const all = clAll();
     const was = ahHashOk(all[`${file}|${who}`]?.custom);   // 1.62.0 (anyhash-162): the custom hashes picked stay listed
-    all[`${file}|${who}`] = {records: own.records, size: own.size, ...(own.worn ? {worn: own.worn} : {}), ...(own.barber ? {barber: own.barber} : {}), ...(clWholeOk(own.whole) ? {whole: own.whole} : {}), ...(was.length ? {custom: was} : {}), at: Date.now()};
+    all[`${file}|${who}`] = {records: own.records, size: own.size, ...(own.worn ? {worn: own.worn} : {}), ...(own.barber ? {barber: own.barber} : {}), ...(own.barberColour ? {barberColour: own.barberColour} : {}), ...(clWholeOk(own.whole) ? {whole: own.whole} : {}), ...(was.length ? {custom: was} : {}), at: Date.now()};
     try { localStorage.setItem(CL_KEY, JSON.stringify(all)); } catch { /* full or private: the game's own look stays offered */ }
   }
   // 1.62.0 (anyhash-162; engine charlookshash.py THE WAY BACK): the custom hashes written to a character, kept with the
@@ -12535,7 +12535,7 @@
         const size = Number.isInteger(v.restore.size) && v.restore.size > 0 ? {size: v.restore.size} : {};
         const worn = v.restore.worn && clHex(v.restore.worn.active) && clHex(v.restore.worn.last)   // the outfit pointers (a confirmed look moves them)
           ? {worn: {active: v.restore.worn.active, last: v.restore.worn.last}} : {};
-        const barber = clRowOk(v.restore.barber) ? {barber: v.restore.barber} : {};
+        const barber = {...(clRowOk(v.restore.barber) ? {barber: v.restore.barber} : {}), ...(clRowOk(v.restore.barberColour) ? {barberColour: v.restore.barberColour} : {})};   // barberColour: 1.71.0 (her salon hair colour's row)
         const whole = clWholeOk(v.restore.whole) ? {whole: v.restore.whole} : {};   // 1.60.0 (nikolook)
         const anyway = v.restore.anyway === true ? {anyway: true} : {};   // 1.61.0 (lookback): Put it back anyway
         const hs = ahHashOk(v.restore.hashes), hashes = hs.length ? {hashes: hs} : {};   // 1.62.0 (anyhash-162)
@@ -12934,7 +12934,7 @@
   // records as they are now: the edit's restore with anyway, after a confirm), the look the game gives, an earlier
   // download, or the Barber, the body sliders and Character looks.
   const clRestoreOf = kept => ({records: kept.records, ...(Number.isInteger(kept.size) ? {size: kept.size} : {}), ...(kept.worn ? {worn: kept.worn} : {}),
-    ...(kept.barber ? {barber: kept.barber} : {}), ...(clWholeOk(kept.whole) ? {whole: kept.whole} : {}), ...(ahHashOk(kept.custom).length ? {hashes: ahHashOk(kept.custom)} : {})});
+    ...(kept.barber ? {barber: kept.barber} : {}), ...(kept.barberColour ? {barberColour: kept.barberColour} : {}), ...(clWholeOk(kept.whole) ? {whole: kept.whole} : {}), ...(ahHashOk(kept.custom).length ? {hashes: ahHashOk(kept.custom)} : {})});
   function clKb(s, who) {
     const R = S.items[s.file]?.charLooks, kept = clKept(s.file, who);
     if (!R || !kept) return null;

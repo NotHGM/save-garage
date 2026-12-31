@@ -212,7 +212,7 @@ class Page(unittest.TestCase):
     def test_note_under_the_parts(self):
         self.assertIn("const CL_HAIR_NOTE = '%s';" % NOTE, APP)
         self.assertIn("who === 'lucia' && parts.includes('hair')", APP)
-        self.assertIn("const barber = clRowOk(v.restore.barber) ? {barber: v.restore.barber} : {};", APP)
+        self.assertIn("clRowOk(v.restore.barber) ? {barber: v.restore.barber} : {}", APP)
 
     def test_translated(self):
         split = re.compile(r'(?<=[.!?…:])\s+(?=[A-Z0-9"“\'‘$(¡¿])')
