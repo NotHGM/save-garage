@@ -115,7 +115,9 @@ class Looks(unittest.TestCase):
             for parts in (['face', 'hair'], ['hair'], None):
                 c = {'preset': pid, **({'parts': parts} if parts else {})}
                 out, log = go(b, **c)
-                self.assertEqual(rows(out), {**before, 'style': []}, (pid, parts))
+                # 1.71.0 (barber.py THE HAIR COLOUR ROW): a look with another hair colour takes her colour row out too
+                gone = {'style': [], 'colour': []}
+                self.assertEqual(rows(out), {**before, **gone}, (pid, parts))
                 self.assertEqual((log[0]['styleRow'], log[0]['styleItem']), ('out', '1b4dbfc8'), (pid, parts))
                 # the records, the worn record and the cache agree: the look's hairstyle, the row is gone
                 hair = L.look_styles('lucia', p)

@@ -345,7 +345,9 @@ class BarberRow(unittest.TestCase):
             out, log = go(b, who, preset=pid)
             self.assertEqual(rows(out), rows(b), pid)
             lucia = rows(b, 'lucia')
-            self.assertEqual(rows(out, 'lucia'), {**lucia, 'style': []} if pid != 'own' else lucia, pid)
+            # (1.71.0: her colour row goes too, both looks wear another hair colour, barber.py THE HAIR COLOUR ROW)
+            gone = {} if pid == 'own' or who == 'jason' else {'style': [], 'colour': []}
+            self.assertEqual(rows(out, 'lucia'), {**lucia, **gone}, pid)
 
 
 def _hulk():

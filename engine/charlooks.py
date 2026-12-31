@@ -4234,9 +4234,11 @@ def apply(b, choice):
                         raise fl.FeatureError('verify_failed')
             if inv0 is not None:
                 inv2 = new_inv
-        if (ch[0] == 'preset' and who in BB.COLOUR_CUT and inv2 is not None and 'hair' in ch[1][1]
-                and BB.unsold_colours({k for k, _ in ch[1][0].get('hair') or []})):
-            inv2, ckept, _ = cut_style(inv2, who, slot=BB.COLOUR_SLOT)
+        dye = (BB.row_colours({k for k, _ in ch[1][0].get('hair') or []}) if ch[0] == 'preset' and who in BB.COLOUR_CUT
+               and inv2 is not None and 'hair' in ch[1][1] else set())
+        if dye and (BB.unsold_colours(dye) or not ch[1][0].get('kept')):
+            # Mandy's Light Blonde is sold: a row naming it stays, one naming another colour would win over it as well
+            inv2, ckept, _ = cut_style(inv2, who, dye, slot=BB.COLOUR_SLOT)
             if ckept is not None:
                 col_done, col_item = 'out', ckept['item']
         # 1.60.0 (nikolook): the director rows of a recipe look, in (its rows) or back (the kept copy's)

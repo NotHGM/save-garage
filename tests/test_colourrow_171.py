@@ -66,6 +66,21 @@ class Rows(unittest.TestCase):
         out, _ = look(self.b, preset='vicki', parts=['face'])
         self.assertEqual(rows(out, 'lucia'), rows(self.b, 'lucia'))
 
+    def test_a_look_with_a_colour_the_salon_sells(self):
+        """Mandy's Light Blonde: a row naming another colour goes out, one naming hers stays."""
+        blonde = '18661102'
+        self.assertNotEqual('%08x' % self.row[0][0], blonde)
+        out, log = look(self.b, preset='mandy', parts=['face', 'hair'])
+        self.assertNotIn(SLOT, rows(out, 'lucia'))
+        self.assertEqual(log[0]['colourRow'], 'out')
+        self.assertEqual(look(out, preset='mandy', parts=['face', 'hair']), (out, []))
+        back, _ = look(out, restore=own(self.b))
+        self.assertEqual(rows(back, 'lucia'), rows(self.b, 'lucia'))
+        bought, _ = B.apply(self.b, {'lucia': {'colour': blonde}})
+        out, log = look(bought, preset='mandy', parts=['face', 'hair'])
+        self.assertEqual([i for i, _ in rows(out, 'lucia')[SLOT]], [int(blonde, 16)])
+        self.assertNotIn('colourRow', log[0])
+
     def test_a_copy_kept_before_still_goes_back(self):
         """A copy from 1.70.0 has no colour row in it: her look comes back, and only the rows stay out."""
         kept = {k: v for k, v in own(self.b).items() if k != 'barberColour'}

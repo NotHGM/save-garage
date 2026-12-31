@@ -141,6 +141,7 @@ THE HAIR COLOUR ROW (1.71.0; GitHub #949, usureluvlad1709-sketch, Xbox, 1.70.0)
   (unsold_colours) takes Lucia's colour row out, here and with a look's hair (charlooks.py). The story colour keeps it:
   25 game-written saves hold it beside the row. Jason's is left, nobody has seen what his does. Picking a salon colour
   afterwards puts a row in again, as buying one does.
+  Ten looks wear a colour the salon sells (Mandy's Light Blonde): there the row goes out when it names another colour.
 
 SEVERAL HAIRSTYLE ROWS (1.60.0, piercings; vitherenegade, Discord thread 1581357668646256793, about 1.59.x on a PS5:
   "full face piercings during NPC swaps as well as a ponytail", and the same "during hairstyle changes to Lucia in Save
@@ -1347,11 +1348,15 @@ ROW_WHY = {'several': "has more than one (Tools & hair's Remove button clears th
            'layout': "has one laid out differently from the game's rows, or an inventory Save Garage can't read"}
 
 
+def row_colours(kits):
+    """(1.71.0, THE HAIR COLOUR ROW) The colours of the hair on the head among Lucia's kits ({kit hex}) that a colour row
+    naming another one would win over: every one but the story's."""
+    return {k for k in kits if _kind('lucia', _i(k)) == 'colour' and _i(k) != STORY_COLOUR}
+
+
 def unsold_colours(kits):
-    """(1.71.0, THE HAIR COLOUR ROW) The hair colours only other characters wear among Lucia's kits ({kit hex}): a colour of
-    the hair on the head that no barber sells and the story doesn't give her."""
-    return {k for k in kits if _kind('lucia', _i(k)) == 'colour' and _i(k) != STORY_COLOUR
-            and not (BY_ID['lucia']['colour'].get(k) or {}).get('row')}
+    """(1.71.0, THE HAIR COLOUR ROW) Those of them that no barber sells: only other characters wear them."""
+    return {k for k in row_colours(kits) if not (BY_ID['lucia']['colour'].get(k) or {}).get('row')}
 
 
 def _inv_spans(t, who):
