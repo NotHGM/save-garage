@@ -1169,7 +1169,8 @@ def arm_v4_fallback(sock, address, seconds=None):
     if V4_FALLBACK["since"] is None:
         V4_FALLBACK["since"] = now
     stamp = V4_FALLBACK["since"]
-    wait = seconds if seconds is not None else V4_FALLBACK_SECONDS
+    # after a switch from IPv4 there is nothing to switch back to, only something to say: no hurry
+    wait = seconds if seconds is not None else V6_FALLBACK_SECONDS if V6_FALLBACK["on"] else V4_FALLBACK_SECONDS
     timer = threading.Timer(max(0.0, stamp + wait - now), v4_fallback_due, args=(sock, address, stamp, wait))
     timer.daemon = True
     timer.start()
@@ -1209,6 +1210,10 @@ def v4_fallback_due(sock, address, stamp, seconds):
 # wasn't tried in this send yet. Each way is tried once: with both tried, "both" says so and the send stays as it is.
 # "since": when the first IPv4 answer with no data connection after it went out; "can": this PC has an IPv6 address there;
 # "told": said once that nothing is left to try. DT_NO_V4_FALLBACK=1 turns this off too.
+# V6_FALLBACK_SECONDS is longer than the 20 s above: on a PS5 (14.42, 31 Dec 2026) that took the IPv4 answer and got its
+# save, the data connections came 34 s and 33 s after the answers, so a short wait would end a try that works. A PS5 that
+# turns the answer down connects again, which ends the wait at once (ipv4_turned_down).
+V6_FALLBACK_SECONDS = float(os.environ.get("DT_V6_FALLBACK_SECONDS") or 90)
 V6_FALLBACK = {"on": False, "since": None, "can": False, "told": False, "sock": None}
 
 
@@ -1247,7 +1252,7 @@ def arm_v6_fallback(sock, seconds=None):
         V6_FALLBACK["since"] = now
     stamp = V6_FALLBACK["since"]
     V6_FALLBACK.update(can=not V4_FALLBACK["on"] and has_ipv6(sock), sock=sock)
-    wait = seconds if seconds is not None else V4_FALLBACK_SECONDS
+    wait = seconds if seconds is not None else V6_FALLBACK_SECONDS
     timer = threading.Timer(max(0.0, stamp + wait - now), v6_fallback_due, args=(stamp,))
     timer.daemon = True
     timer.start()

@@ -348,6 +348,7 @@ SCENARIOS = {
 #   v6     'ok' it opens the data connection to the IPv6 address it was given; 'blocked' it never does (a network or a
 #          firewall that drops IPv6, the Mac report on 1.56.0): it waits on the control connection, as a PS5 does
 #   v4     'blocked' and 'refused' the same for the IPv4 address: it waits, or closes at once (NW-102265-6)
+#   v4_after  how long it takes before it opens the data connection to the IPv4 address
 #   pc_v6  False: this computer has no IPv6 address
 #   retry  after Save Garage closes the control connection, it connects again (the PS5's own retry, or the player
 #          picking Save Garage again); otherwise it gives up there
@@ -447,6 +448,8 @@ class SimPS5:
                 self.closed_by_save_garage += 1
                 return None
             raise AssertionError('Save Garage sent something unexpected while the PS5 waited')
+        if addr.version == 4 and self.policy.get('v4_after'):
+            time.sleep(self.policy['v4_after'] / self.scale)
         sock = socket.create_connection((str(addr), self.data_port), timeout=10)
         self.data_targets.append('IPv%d' % addr.version)
         return self.Channel(self, sock, data=True)
@@ -523,14 +526,16 @@ PS5_SCENARIOS = {
                          {'v6': 'blocked', 'retry': True, 'ctl': 'ipv6'}, {}, 'stalled'),
     'v4_remembered': ('Send over IPv4 (remembered for this PS5): the IPv4 answer from the start',
                       {'v6': 'blocked'}, {'DT_FORCE_LEGACY': '1'}, 'done'),
-    'v4_stall_to_v6': ('IPv4 remembered, and it no longer gets through: 20 s later the send goes on over IPv6',
-                       {'v4': 'blocked', 'retry': True}, {'DT_FORCE_LEGACY': '1'}, 'done'),
+    'v4_slow': ('The PS5 takes the IPv4 answer and opens its data connection 34 s later (a real one, 31 Dec 2026): left alone',
+                {'v4_after': 34}, {'DT_FORCE_LEGACY': '1'}, 'done'),
+    'v4_stall_to_v6': ('IPv4 remembered, and it no longer gets through: 90 s later the send goes on over IPv6',
+                       {'v4': 'blocked', 'retry': True, 'wait': 120}, {'DT_FORCE_LEGACY': '1'}, 'done'),
     'v4_refused_to_v6': ('The same, with a PS5 that turns the IPv4 answer down at once: IPv6 on its next connection',
                          {'v4': 'refused', 'retry': True}, {'DT_FORCE_LEGACY': '1'}, 'done'),
     'no_pc_v6': ('This computer has no IPv6 address: IPv4 from the first answer, nothing to wait for',
                  {'v6': 'blocked', 'pc_v6': False}, {}, 'done'),
-    'both_blocked': ('Neither way gets through: each is tried once, then it is said', {'v6': 'blocked', 'v4': 'blocked', 'retry': True}, {}, 'stalled'),
-    'both_blocked_v4_first': ('The same, IPv4 remembered', {'v6': 'blocked', 'v4': 'blocked', 'retry': True}, {'DT_FORCE_LEGACY': '1'}, 'stalled'),
+    'both_blocked': ('Neither way gets through: each is tried once, then it is said', {'v6': 'blocked', 'v4': 'blocked', 'retry': True, 'wait': 120}, {}, 'stalled'),
+    'both_blocked_v4_first': ('The same, IPv4 remembered', {'v6': 'blocked', 'v4': 'blocked', 'retry': True, 'wait': 120}, {'DT_FORCE_LEGACY': '1'}, 'stalled'),
 }
 
 
@@ -618,6 +623,7 @@ def ps5_run(name, scale=20, dir=None):
         stack.enter_context(patch.object(dt, 'DATA_PORT', data_port))
         stack.enter_context(patch.object(dt, 'METADATA_PATH', str(metadata)))
         stack.enter_context(patch.object(dt, 'V4_FALLBACK_SECONDS', 20 / scale))
+        stack.enter_context(patch.object(dt, 'V6_FALLBACK_SECONDS', 90 / scale))
         stack.enter_context(patch.object(dt, 'derive_session', return_value=PS5_KEYS))
         stack.enter_context(patch.object(dt, 'has_ipv6', return_value=policy.get('pc_v6', True)))
         stack.enter_context(patch.object(dt, 'select_link_local', return_value=bytes(15) + b'\1'))     # '::1'

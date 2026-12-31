@@ -1643,7 +1643,7 @@ again (or `ipv6_data_unreached` when there was no IPv4 path to switch to). The P
 `{"worked": bool}` then (`worked`: a data connection came over IPv4 since), else `null`. `POST /api/upload/ipv4`
 `{"on": false}` forgets it (the page's Send over IPv4 switch turned off), and a remembered send that never worked and
 got no data connection forgets it too. The other direction works the same way: an IPv4 answer to a PS5 that asked for its
-data over IPv6, with no data connection after it, goes on over IPv6 (`job.hint` `ipv6_fallback`), when this computer has an
+data over IPv6, with no data connection 90 s after it (or once the PS5 connects again without one), goes on over IPv6 (`job.hint` `ipv6_fallback`), when this computer has an
 IPv6 address for the PS5. With none, the send starts on IPv4 at once. Each way is tried once in a send; when nothing is left,
 `job.hint` is `{"code": "no_way_through", "both": bool}` (`both`: IPv4 and IPv6 were tried). Whatever chose IPv4, the
 switch too, a data connection over it is remembered, and one over IPv6 after a switch forgets it. A send-back that hears nothing from the PS5 for 20 minutes while it waits for it

@@ -54,6 +54,13 @@ class Ways(v6.Upload):
                 self.assertIn({'code': 'ipv6_fallback', 'platform': sys.platform}, hints)
                 self.assertFalse(self.remembered)                              # the next send starts over IPv6
 
+    def test_a_ps5_that_takes_its_time_over_ipv4_is_left_alone(self):
+        r, hints, logs = self.go('v4_slow', cfg=self.known(False))
+        self.assertEqual([kind for kind, _ in r['answers']], ['legacy', 'legacy'])
+        self.assertEqual([l for l in r['lines'] if l.startswith('[fallback]')], [])
+        self.assertEqual((r['closed_by_save_garage'], [h for h in hints if h]), (0, []))
+        self.assertTrue(self.remembered[HOST]['worked'])
+
     def test_both_tried_once_then_said(self):
         for name, cfg in (('both_blocked', None), ('both_blocked_v4_first', self.known(True))):
             with self.subTest(name):
