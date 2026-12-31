@@ -14340,5 +14340,16 @@
 "Your last change is undone.": "تم التراجع عن آخر تغيير.",
 "Takes your last change back": "يتراجع عن آخر تغيير لك",
 "Update the browser, or open Save Garage in Chrome, Firefox or Edge.": "حدّث المتصفح، أو افتح Save Garage في Chrome أو Firefox أو Edge.",
-"Filter by place and skin tone": "تصفية حسب المكان ولون البشرة"
+"Filter by place and skin tone": "تصفية حسب المكان ولون البشرة",
+"1 total isn’t Lucia plus Jason.": "مجموع واحد لا يساوي Lucia زائد Jason.",
+"{0} totals aren’t Lucia plus Jason.": "{0} من المجاميع لا تساوي Lucia زائد Jason.",
+"The game counts most things for Lucia, for Jason and together.": "تحسب اللعبة معظم الأشياء لـ Lucia ولـ Jason ولهما معًا.",
+"That stops adding up when single numbers were changed.": "يختل ذلك عندما تتغير أرقام منفردة.",
+"The game doesn’t mind, it only looks odd.": "لا تهتم اللعبة بذلك، لكنه يبدو غريبًا فقط.",
+"Nothing goes down: a total that is too small goes up, and what a total has more is shared out between the two.": "لا ينقص أي رقم: المجموع الصغير جدًا يرتفع، وما يزيد في المجموع يُوزَّع بين الاثنين.",
+"A total you typed yourself stays as it is.": "المجموع الذي كتبته بنفسك يبقى كما هو.",
+"Make them add up": "اجعلها متطابقة",
+"Show which": "أظهر أيها",
+"1 total adds up now.": "مجموع واحد أصبح متطابقًا.",
+"{0} totals add up now.": "{0} من المجاميع أصبحت متطابقة."
 }

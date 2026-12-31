@@ -14340,5 +14340,16 @@
 "Your last change is undone.": "Đã hoàn tác thay đổi gần nhất.",
 "Takes your last change back": "Hoàn tác thay đổi gần nhất của bạn",
 "Update the browser, or open Save Garage in Chrome, Firefox or Edge.": "Hãy cập nhật trình duyệt, hoặc mở Save Garage bằng Chrome, Firefox hay Edge.",
-"Filter by place and skin tone": "Lọc theo nơi chốn và màu da"
+"Filter by place and skin tone": "Lọc theo nơi chốn và màu da",
+"1 total isn’t Lucia plus Jason.": "1 tổng không bằng Lucia cộng Jason.",
+"{0} totals aren’t Lucia plus Jason.": "{0} tổng không bằng Lucia cộng Jason.",
+"The game counts most things for Lucia, for Jason and together.": "Trò chơi đếm hầu hết mọi thứ cho Lucia, cho Jason và chung cả hai.",
+"That stops adding up when single numbers were changed.": "Các số này không còn khớp khi từng số riêng lẻ bị thay đổi.",
+"The game doesn’t mind, it only looks odd.": "Trò chơi không bận tâm, chỉ là trông hơi lạ.",
+"Nothing goes down: a total that is too small goes up, and what a total has more is shared out between the two.": "Không số nào giảm: tổng quá nhỏ sẽ tăng lên, còn phần dư của tổng được chia cho hai người.",
+"A total you typed yourself stays as it is.": "Tổng do chính bạn nhập sẽ giữ nguyên.",
+"Make them add up": "Làm cho khớp",
+"Show which": "Xem những mục nào",
+"1 total adds up now.": "1 tổng đã khớp.",
+"{0} totals add up now.": "{0} tổng đã khớp."
 }

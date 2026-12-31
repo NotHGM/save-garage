@@ -14340,5 +14340,16 @@
 "Your last change is undone.": "Последнее изменение отменено.",
 "Takes your last change back": "Отменяет твоё последнее изменение",
 "Update the browser, or open Save Garage in Chrome, Firefox or Edge.": "Обнови браузер или открой Save Garage в Chrome, Firefox или Edge.",
-"Filter by place and skin tone": "Фильтр по месту и тону кожи"
+"Filter by place and skin tone": "Фильтр по месту и тону кожи",
+"1 total isn’t Lucia plus Jason.": "1 общий счёт не равен Lucia плюс Jason.",
+"{0} totals aren’t Lucia plus Jason.": "Общих счётов, которые не равны Lucia плюс Jason: {0}.",
+"The game counts most things for Lucia, for Jason and together.": "Игра считает почти всё для Lucia, для Jason и вместе.",
+"That stops adding up when single numbers were changed.": "Это перестаёт сходиться, если менялись отдельные числа.",
+"The game doesn’t mind, it only looks odd.": "Игре это не мешает, просто выглядит странно.",
+"Nothing goes down: a total that is too small goes up, and what a total has more is shared out between the two.": "Ничего не уменьшается: слишком маленький общий счёт растёт, а лишнее делится между двумя.",
+"A total you typed yourself stays as it is.": "Общий счёт, который ты ввёл сам, остаётся как есть.",
+"Make them add up": "Свести суммы",
+"Show which": "Показать какие",
+"1 total adds up now.": "1 общий счёт теперь сходится.",
+"{0} totals add up now.": "Теперь сходятся общие счёты: {0}."
 }

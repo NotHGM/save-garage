@@ -14340,5 +14340,16 @@
 "Your last change is undone.": "最後の変更を元に戻しました。",
 "Takes your last change back": "最後の変更を元に戻します",
 "Update the browser, or open Save Garage in Chrome, Firefox or Edge.": "ブラウザーを更新するか、Chrome、Firefox、EdgeでSave Garageを開いてください。",
-"Filter by place and skin tone": "場所と肌の色で絞り込む"
+"Filter by place and skin tone": "場所と肌の色で絞り込む",
+"1 total isn’t Lucia plus Jason.": "1件の合計がLuciaとJasonの合計と合っていません。",
+"{0} totals aren’t Lucia plus Jason.": "{0}件の合計がLuciaとJasonの合計と合っていません。",
+"The game counts most things for Lucia, for Jason and together.": "ゲームはほとんどのことをLucia、Jason、2人合計の3つで数えています。",
+"That stops adding up when single numbers were changed.": "数字を1つだけ変えると、合わなくなります。",
+"The game doesn’t mind, it only looks odd.": "ゲームに影響はなく、見た目が不自然なだけです。",
+"Nothing goes down: a total that is too small goes up, and what a total has more is shared out between the two.": "減る数字はありません。小さすぎる合計は増え、合計の余りは2人に分けられます。",
+"A total you typed yourself stays as it is.": "自分で入力した合計はそのままです。",
+"Make them add up": "合計を合わせる",
+"Show which": "どれかを表示",
+"1 total adds up now.": "1件の合計が合いました。",
+"{0} totals add up now.": "{0}件の合計が合いました。"
 }

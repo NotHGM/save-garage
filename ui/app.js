@@ -30901,6 +30901,54 @@
     return (t.index = rows);
   }
 
+  // #986: the game counts most things for Lucia, for Jason and together (engine/statsums.py: only the ones that always add
+  // up). The sums of a save that don't, with the edits waiting; one whose parts alone are edited is left out, because the
+  // engine moves its total along (savedit._apply_stats).
+  function statOff(s) {
+    const t = S.stats[s.file];
+    if (!t?.sums?.length) return [];
+    const d = draftOf(s.file).stats, G = Object.fromEntries(t.groups.map(g => [g.key, g])), out = [];
+    for (const [g, ...rows] of t.sums) {
+      const was = rows.map(r => G[g].value[r]), dr = rows.map(r => d[`${g}:${r}`]), now = was.map((v, i) => (dr[i] ? dr[i].newValue : v));
+      if (now[0] === now[1] + now[2] || (!dr[0] && was[0] === was[1] + was[2])) continue;
+      out.push({g, rows, was, now, typed: !!dr[0]});
+    }
+    return out;
+  }
+  // What makes one add up. Nothing goes down: a total that is too small goes up, and what a total has more is shared out
+  // the way the two share it now (about half each when neither has any). A total typed by hand stays and is shared out.
+  function statEven({now: [all, lucia, jason], typed}, rnd = Math.random) {
+    const sum = lucia + jason;
+    if (all < sum && !typed) return [sum, lucia, jason];
+    const l = Math.round(all * (sum > 0 ? lucia / sum : 0.4 + rnd() * 0.2));
+    return [all, l, all - l];
+  }
+  function statOffHtml(s) {
+    const off = statOff(s);
+    if (!off.length) return '';
+    const name = new Map(statIndex(s.file).map(x => [x.g + ':' + x.r, x.game || x.name])), n = nf.format(off.length);
+    return `<div class="callout info st-off" role="note"><p><strong>${esc(off.length === 1 ? '1 total isn’t Lucia plus Jason.' : `${n} totals aren’t Lucia plus Jason.`)}</strong> <span>${esc('The game counts most things for Lucia, for Jason and together. That stops adding up when single numbers were changed. The game doesn’t mind, it only looks odd.')}</span></p>
+      <p>${esc('Nothing goes down: a total that is too small goes up, and what a total has more is shared out between the two. A total you typed yourself stays as it is.')}</p>
+      <div class="row"><button type="button" class="btn small primary" data-act="st-even">${esc('Make them add up')}</button></div>
+      <details class="more-help" data-keep="stOff" ${S.keep.stOff ? 'open' : ''}><summary>${esc('Show which')}</summary><ul data-no-i18n>${off.slice(0, 40).map(x => `<li>${esc(name.get(`${x.g}:${x.rows[0]}`) || '')}: ${nf.format(x.now[0])} (Lucia ${nf.format(x.now[1])}, Jason ${nf.format(x.now[2])})</li>`).join('')}${off.length > 40 ? `<li>${esc(T(`${nf.format(off.length - 40)} more`))}</li>` : ''}</ul></details></div>`;
+  }
+  function statMakeEven(s) {
+    const off = statOff(s), t = S.stats[s.file], d = draftOf(s.file).stats, G = Object.fromEntries(t.groups.map(g => [g.key, g]));
+    const name = new Map(statIndex(s.file).map(x => [x.g + ':' + x.r, x]));
+    let n = 0;
+    for (const x of off) {
+      const to = statEven(x), rows = x.rows.map(r => name.get(`${x.g}:${r}`));
+      if (to.some((v, i) => !(v >= 0 && v <= TYPE_MAX[rows[i].type]))) continue;
+      n++;
+      x.rows.forEach((r, i) => {
+        const k = `${x.g}:${r}`;
+        if (to[i] === x.was[i] && !savedEdit(s, 'stats', k)) { delete d[k]; return; }
+        d[k] = {group: x.g, row: r, base: G[x.g].base[r], qual: G[x.g].qual[r], owner: G[x.g].owner[r], value: x.was[i], newValue: to[i], label: `${rows[i].name} (${rows[i].owner})`};
+      });
+    }
+    return n;
+  }
+
   function filteredStats(file) {
     const f = S.find;
     const words = f.q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -30922,6 +30970,7 @@
         <label class="toggle"><input type="checkbox" role="switch" data-find="varies" ${f.varies ? 'checked' : ''}><span class="track" aria-hidden="true"></span> Only stats that change between my saves</label>
         <label class="toggle"><input type="checkbox" role="switch" data-find="named" ${f.named ? 'checked' : ''}><span class="track" aria-hidden="true"></span> Only named stats</label>
         <label class="toggle"><input type="checkbox" role="switch" data-find="game" ${f.game ? 'checked' : ''}><span class="track" aria-hidden="true"></span> Only stats the game shows</label></div></div>
+      <div id="alloff">${statOffHtml(s)}</div>
       <div id="allrows">${allRows(s)}</div></div>`;
   }
 
@@ -38252,7 +38301,7 @@
     }
     const now = el.dataset.now == null ? orig : el.type === 'checkbox' ? el.dataset.now === '1' : JSON.parse(el.dataset.now);
     mark(cellEl, (same ? orig : newValue) !== now, el);
-    if (kind === 'stat') updateTotal(el);
+    if (kind === 'stat') { updateTotal(el); const off = $('#alloff'); if (off) off.innerHTML = statOffHtml(s); }   // #986
     if (kind === 'money') { const f = $(`[data-face="${key}"]`); if (f) f.textContent = '$' + nf.format(same ? orig : newValue); }   // the bank card shows the new balance
     renderPending();
     renderCounts();
@@ -38842,6 +38891,12 @@
       S.pp3Who = b.dataset.who;
       const duo = $('.pp3-duo'); if (duo) duo.dataset.show = b.dataset.who;
       for (const x of $$('[data-act="pp3-who"]')) x.setAttribute('aria-pressed', String(x === b));
+      return;
+    }
+    if (a === 'st-even') {                     // All stats: the totals that aren't Lucia plus Jason (#986)
+      const s = slotOf(S.slot), n = s ? statMakeEven(s) : 0;
+      S.mainKey = ''; renderMain(); renderPending(); renderCounts();
+      toast(T(n === 1 ? '1 total adds up now.' : `${nf.format(n)} totals add up now.`));
       return;
     }
     if (a === 'pp3-varies-off') {              // All stats: every stat, not only those that change between saves

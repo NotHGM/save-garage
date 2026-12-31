@@ -22,6 +22,7 @@ import itemnames
 import meanings
 import money
 import statnames
+import statsums
 import weapontypes
 
 M32 = 0xffffffff
@@ -1117,7 +1118,8 @@ def stats_table(sec_txt):
     return {'groups': [{'key': g, 'type': G['type'], 'base': G['base'], 'qual': G['qual'], 'owner': G['owner'], 'value': G['value']}
                        for g, G in groups.items() if G['value']],
             'names': names, 'labels': labels, 'means': means,
-            'protected': {MONEY_GROUP: list(money_bases(A))}}
+            'protected': {MONEY_GROUP: list(money_bases(A))},
+            'sums': statsums.rows(groups, tables, money_bases(A))}      # #986: the page offers to make them add up
 
 
 # ---------------------------------------------------------------- stunts (Completion tab)

@@ -14340,5 +14340,16 @@
 "Your last change is undone.": "Son değişikliğin geri alındı.",
 "Takes your last change back": "Son değişikliğini geri alır",
 "Update the browser, or open Save Garage in Chrome, Firefox or Edge.": "Tarayıcıyı güncelle ya da Save Garage’ı Chrome, Firefox veya Edge’de aç.",
-"Filter by place and skin tone": "Yere ve ten rengine göre filtrele"
+"Filter by place and skin tone": "Yere ve ten rengine göre filtrele",
+"1 total isn’t Lucia plus Jason.": "1 toplam, Lucia artı Jason değil.",
+"{0} totals aren’t Lucia plus Jason.": "{0} toplam, Lucia artı Jason değil.",
+"The game counts most things for Lucia, for Jason and together.": "Oyun çoğu şeyi Lucia için, Jason için ve birlikte sayar.",
+"That stops adding up when single numbers were changed.": "Tek tek sayılar değiştirildiğinde bu tutmaz olur.",
+"The game doesn’t mind, it only looks odd.": "Oyun için sorun değil, sadece tuhaf görünür.",
+"Nothing goes down: a total that is too small goes up, and what a total has more is shared out between the two.": "Hiçbir sayı düşmez: Çok küçük olan toplam artar, toplamdaki fazlalık ikisi arasında paylaştırılır.",
+"A total you typed yourself stays as it is.": "Kendi yazdığın toplam olduğu gibi kalır.",
+"Make them add up": "Toplamları tuttur",
+"Show which": "Hangileri olduğunu göster",
+"1 total adds up now.": "1 toplam artık tutuyor.",
+"{0} totals add up now.": "{0} toplam artık tutuyor."
 }

@@ -14343,5 +14343,16 @@
 "Your last change is undone.": "已撤销你的上一次更改。",
 "Takes your last change back": "撤销你的上一次更改",
 "Update the browser, or open Save Garage in Chrome, Firefox or Edge.": "请更新浏览器，或者用 Chrome、Firefox 或 Edge 打开 Save Garage。",
-"Filter by place and skin tone": "按地点和肤色筛选"
+"Filter by place and skin tone": "按地点和肤色筛选",
+"1 total isn’t Lucia plus Jason.": "1 个总数不等于 Lucia 加 Jason。",
+"{0} totals aren’t Lucia plus Jason.": "{0} 个总数不等于 Lucia 加 Jason。",
+"The game counts most things for Lucia, for Jason and together.": "游戏里大多数数据会分别统计 Lucia、Jason 和两人合计。",
+"That stops adding up when single numbers were changed.": "单独改过某些数字后，就对不上了。",
+"The game doesn’t mind, it only looks odd.": "游戏不受影响，只是看起来奇怪。",
+"Nothing goes down: a total that is too small goes up, and what a total has more is shared out between the two.": "不会有数字变小：太小的总数会变大，总数多出的部分会分给两人。",
+"A total you typed yourself stays as it is.": "你自己输入的总数保持不变。",
+"Make them add up": "让总数对上",
+"Show which": "查看是哪些",
+"1 total adds up now.": "1 个总数已对上。",
+"{0} totals add up now.": "{0} 个总数已对上。"
 }

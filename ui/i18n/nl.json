@@ -14340,5 +14340,16 @@
 "Your last change is undone.": "Je laatste wijziging is ongedaan gemaakt.",
 "Takes your last change back": "Maakt je laatste wijziging ongedaan",
 "Update the browser, or open Save Garage in Chrome, Firefox or Edge.": "Werk de browser bij of open Save Garage in Chrome, Firefox of Edge.",
-"Filter by place and skin tone": "Filteren op plek en huidskleur"
+"Filter by place and skin tone": "Filteren op plek en huidskleur",
+"1 total isn’t Lucia plus Jason.": "1 totaal is niet Lucia plus Jason.",
+"{0} totals aren’t Lucia plus Jason.": "{0} totalen zijn niet Lucia plus Jason.",
+"The game counts most things for Lucia, for Jason and together.": "Het spel telt de meeste dingen voor Lucia, voor Jason en samen.",
+"That stops adding up when single numbers were changed.": "Dat klopt niet meer als losse getallen zijn veranderd.",
+"The game doesn’t mind, it only looks odd.": "Het spel heeft er geen last van, het ziet er alleen vreemd uit.",
+"Nothing goes down: a total that is too small goes up, and what a total has more is shared out between the two.": "Er gaat niets omlaag: een te klein totaal gaat omhoog, en wat een totaal te veel heeft, wordt over de twee verdeeld.",
+"A total you typed yourself stays as it is.": "Een totaal dat je zelf hebt ingetypt, blijft zoals het is.",
+"Make them add up": "Laten kloppen",
+"Show which": "Toon welke",
+"1 total adds up now.": "1 totaal klopt nu.",
+"{0} totals add up now.": "{0} totalen kloppen nu."
 }

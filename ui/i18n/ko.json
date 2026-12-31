@@ -14340,5 +14340,16 @@
 "Your last change is undone.": "마지막 변경을 되돌렸습니다.",
 "Takes your last change back": "마지막 변경을 되돌립니다",
 "Update the browser, or open Save Garage in Chrome, Firefox or Edge.": "브라우저를 업데이트하거나 Chrome, Firefox 또는 Edge에서 Save Garage를 여세요.",
-"Filter by place and skin tone": "장소와 피부 톤으로 거르기"
+"Filter by place and skin tone": "장소와 피부 톤으로 거르기",
+"1 total isn’t Lucia plus Jason.": "합계 1개가 Lucia와 Jason을 더한 값과 다릅니다.",
+"{0} totals aren’t Lucia plus Jason.": "합계 {0}개가 Lucia와 Jason을 더한 값과 다릅니다.",
+"The game counts most things for Lucia, for Jason and together.": "게임은 대부분의 항목을 Lucia, Jason, 둘의 합계로 셉니다.",
+"That stops adding up when single numbers were changed.": "숫자 하나만 바꾸면 합이 맞지 않게 됩니다.",
+"The game doesn’t mind, it only looks odd.": "게임에는 문제가 없고 보기에 이상할 뿐입니다.",
+"Nothing goes down: a total that is too small goes up, and what a total has more is shared out between the two.": "줄어드는 숫자는 없습니다. 너무 작은 합계는 올라가고, 합계에서 남는 만큼은 둘에게 나뉩니다.",
+"A total you typed yourself stays as it is.": "직접 입력한 합계는 그대로 둡니다.",
+"Make them add up": "합계 맞추기",
+"Show which": "어떤 것인지 보기",
+"1 total adds up now.": "합계 1개가 이제 맞습니다.",
+"{0} totals add up now.": "합계 {0}개가 이제 맞습니다."
 }

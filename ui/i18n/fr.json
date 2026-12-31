@@ -14340,5 +14340,16 @@
 "Your last change is undone.": "Ta dernière modification est annulée.",
 "Takes your last change back": "Annule ta dernière modification",
 "Update the browser, or open Save Garage in Chrome, Firefox or Edge.": "Mets le navigateur à jour, ou ouvre Save Garage dans Chrome, Firefox ou Edge.",
-"Filter by place and skin tone": "Filtrer par lieu et teint"
+"Filter by place and skin tone": "Filtrer par lieu et teint",
+"1 total isn’t Lucia plus Jason.": "1 total n’est pas Lucia plus Jason.",
+"{0} totals aren’t Lucia plus Jason.": "{0} totaux ne sont pas Lucia plus Jason.",
+"The game counts most things for Lucia, for Jason and together.": "Le jeu compte presque tout pour Lucia, pour Jason et ensemble.",
+"That stops adding up when single numbers were changed.": "Le compte n’est plus bon quand des nombres ont été changés un par un.",
+"The game doesn’t mind, it only looks odd.": "Ça ne gêne pas le jeu, c’est juste bizarre à voir.",
+"Nothing goes down: a total that is too small goes up, and what a total has more is shared out between the two.": "Rien ne baisse : un total trop petit augmente, et ce qu’un total a en trop est réparti entre les deux.",
+"A total you typed yourself stays as it is.": "Un total que tu as tapé toi-même reste tel quel.",
+"Make them add up": "Faire tomber juste",
+"Show which": "Voir lesquels",
+"1 total adds up now.": "1 total tombe juste maintenant.",
+"{0} totals add up now.": "{0} totaux tombent juste maintenant."
 }

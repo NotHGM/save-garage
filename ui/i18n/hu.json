@@ -14340,5 +14340,16 @@
 "Your last change is undone.": "Az utolsó módosításod vissza lett vonva.",
 "Takes your last change back": "Visszavonja az utolsó módosításodat",
 "Update the browser, or open Save Garage in Chrome, Firefox or Edge.": "Frissítsd a böngészőt, vagy nyisd meg a Save Garage-et Chrome-ban, Firefoxban vagy Edge-ben.",
-"Filter by place and skin tone": "Szűrés hely és bőrszín szerint"
+"Filter by place and skin tone": "Szűrés hely és bőrszín szerint",
+"1 total isn’t Lucia plus Jason.": "1 összesített érték nem Lucia plusz Jason.",
+"{0} totals aren’t Lucia plus Jason.": "{0} összesített érték nem Lucia plusz Jason.",
+"The game counts most things for Lucia, for Jason and together.": "A játék a legtöbb dolgot Luciának, Jasonnek és együtt is számolja.",
+"That stops adding up when single numbers were changed.": "Ez nem jön ki, ha egyes számokat külön módosítottak.",
+"The game doesn’t mind, it only looks odd.": "A játékot ez nem zavarja, csak furcsán néz ki.",
+"Nothing goes down: a total that is too small goes up, and what a total has more is shared out between the two.": "Semmi sem csökken: a túl kicsi összesített érték nő, a többlet pedig kettejük között oszlik el.",
+"A total you typed yourself stays as it is.": "Amit te magad írtál be összesített értéknek, az úgy marad.",
+"Make them add up": "Legyenek összhangban",
+"Show which": "Mutasd, melyek",
+"1 total adds up now.": "1 összesített érték most már stimmel.",
+"{0} totals add up now.": "{0} összesített érték most már stimmel."
 }
