@@ -18023,7 +18023,7 @@
         ...(pl && !pl.error && (!pl.blank || e.experimental === true) ? {plate: gaPlateOut(pl)} : {}), ...(a.police === true && !a.edition ? {police: true, record: 'donor'} : {}),
         ...(a.police === true && !a.edition && /^[0-9a-f]{8}$/.test(String(a.variant || '')) ? {variant: String(a.variant)} : {}),
         ...(a.standout && a.police !== true && !a.edition && /^[0-9a-f]{8}$/.test(String(a.standout)) ? {standout: String(a.standout), record: 'donor'} : {}),
-        ...(geModsOk(a.mods) && !a.edition && !a.standout ? {mods: geModsOk(a.mods)} : {}),
+        ...(geModsOk(a.mods) && !a.edition && !(a.standout && a.slotModel) ? {mods: geModsOk(a.mods)} : {}),
         ...(e.experimental === true && a.record === 'donor' && gaProtectionChoice(a.bulletproof) ? {bulletproof: a.bulletproof} : {}),
         ...(gaMmIn(a) ? {mm: gaMmIn(a)} : {}),
         ...(gaSirenOk(a.siren) && a.police === true && !a.edition && !a.standout ? {siren: gaSirenOk(a.siren)} : {}),
@@ -18112,7 +18112,7 @@
   // EXPCODES' FORK: an add's mmswap as kept in an edit, back as its studio edits (as the parked cars' mmSwaps come back)
   function gaMmIn(a) {
     const x = a?.mmswap, ok = v => Array.isArray(v) ? v.map(w => String(w).toLowerCase()).filter(w => /^[0-9a-f]{8}$/.test(w)) : [];
-    if (!x || typeof x !== 'object' || a.record !== 'donor' || a.edition || a.standout || a.armed) return null;
+    if (!x || typeof x !== 'object' || a.record !== 'donor' || a.edition || (a.standout && a.slotModel) || a.armed) return null;
     const put = ok(x.put), drop = ok(x.drop), rows = Array.isArray(x.rows) ? x.rows.filter(r => r && /^[0-9a-f]{8}$/.test(String(r.item)) && typeof r.slot === 'string') : [];
     return put.length || drop.length || rows.length ? mmSavedIn(put, drop, rows) : null;
   }
@@ -18132,8 +18132,8 @@
       .map(a => ({model: a.model, ...(a.edition ? {edition: true} : {}), ...(a.spot ? {spot: a.spot} : !a.edition && a.at ? {spot: a.at, spotAuto: true} : {}), ...(a.record ? {record: a.record} : {}),
                   ...(a.plate && a.record === 'donor' ? {plate: a.plate} : {}), ...(a.police ? {police: true} : {}), ...(a.police && a.variant ? {variant: a.variant} : {}),
                   ...(a.standout ? {standout: a.standout} : {}),
-                  ...(a.mods && Object.keys(a.mods).length && a.record === 'donor' && !a.edition && !a.standout && !(a.armed && a.slotModel && !gaPspecSends(a)) ? {mods: {...a.mods}} : {}),
-                  ...(a.mm && a.mods && Object.keys(a.mods).length && a.record === 'donor' && !a.edition && !a.standout && !(a.armed && a.slotModel && !gaPspecSends(a)) ? {mods: gaAddMods(a) || undefined} : {}),   // EXPCODES' FORK: a slot the studio's edits hold is theirs
+                  ...(a.mods && Object.keys(a.mods).length && a.record === 'donor' && !a.edition && !(a.standout && a.slotModel) && !(a.armed && a.slotModel && !gaPspecSends(a)) ? {mods: {...a.mods}} : {}),
+                  ...(a.mm && a.mods && Object.keys(a.mods).length && a.record === 'donor' && !a.edition && !(a.standout && a.slotModel) && !(a.armed && a.slotModel && !gaPspecSends(a)) ? {mods: gaAddMods(a) || undefined} : {}),   // EXPCODES' FORK: a slot the studio's edits hold is theirs
                   ...(gaSirenOk(a.siren) && a.police && a.record === 'donor' && !a.edition && !a.standout ? {siren: gaSirenOk(a.siren)} : {}),
                   ...(gaOwnerOk(a.owner) && !a.edition ? {owner: gaOwnerOk(a.owner)} : {}),
                   // police spec only where garage.py takes it (gaPspecWith): a pick that clashes goes without it
@@ -22666,7 +22666,7 @@
     for (const [key, a] of Object.entries(g.add)) {
       if (a.edition) continue;
       const m = X.byId.get(a.model);
-      out.push({id: 'a:' + key, kind: 'add', a, key, model: a.model, label: (a.police ? 'Police ' : '') + (m?.label || a.model), where: T('Will be added')});
+      out.push({id: 'a:' + key, kind: 'add', a, key, model: a.model, label: (a.police ? 'Police ' : '') + (m?.label || a.model), where: T('Will be added'), parts: stAddWrites(a)});
     }
     // any other car of the game opened from Add a car, Edition & Special or Police & emergency: tried on here only
     const sel = S.ga.ge.sel;
@@ -22754,7 +22754,7 @@
     if (car.kind === 'car' || car.rz) return null;                              // the randomizer's vehicle has rolled parts of its own
     const a = car.kind === 'add' ? car.a : null, f = slotOf(S.slot)?.file;
     if (a ? !stAddWrites(a) || a.slotModel : !f || !S.garage[f] || gaAutoRecord(gaIndex(S.garage[f]).byId.get(car.model)) !== 'donor') return null;
-    const k = `model=${encodeURIComponent(car.model)}${a?.police ? `&police=1${a.variant ? `&variant=${encodeURIComponent(a.variant)}` : ''}` : ''}`;
+    const k = `model=${encodeURIComponent(car.model)}${a?.police ? `&police=1${a.variant ? `&variant=${encodeURIComponent(a.variant)}` : ''}` : a?.standout ? `&standout=${encodeURIComponent(a.standout)}` : ''}`;
     if (!GA_BUILD.wait[k]) {
       GA_BUILD.wait[k] = true;
       api('/api/garage/build?' + k).then(r => { GA_BUILD.got[k] = Array.isArray(r?.words) && r.words.length ? r : null; geRefresh(); }).catch(() => { GA_BUILD.got[k] = null; });
@@ -23035,7 +23035,7 @@
     const car = cars.find(c => c.id === E.sel), src = geSource(car), tier = m3dQuality() === 'hd' ? 'hd' : 'web', vw = GE.viewer;
     const loaded = !!vw && GE.key.startsWith(car.id + '|');
     const slots = geSlots(s.file, car.model);
-    const canWrite = car.kind === 'car' ? !!car.v.modEdit : car.kind === 'add' ? car.a.record === 'donor' && !car.a.edition && !car.a.standout : false;
+    const canWrite = car.kind === 'car' ? !!car.v.modEdit : car.kind === 'add' ? car.a.record === 'donor' && !car.a.edition && (!car.a.standout || !!car.parts) : false;
     const why = car.kind === 'model' ? 'Add this car to write its parts. You can try them on here.'
       : car.kind === 'car' && !car.v.modEdit ? ({not_parked: 'This car isn’t parked in a garage spot, so its mods can’t be changed here.',
       no_record: 'This car has no record yet, so there is nothing to write its mods into. Call it once in the game and park it in a garage.',
@@ -23265,7 +23265,7 @@
     if (typeof stHqWay === 'function' && stHqWay(s, cars.find(c => c.id === E.sel))) return stEditorHq(s, plan);
     const car = cars.find(c => c.id === E.sel), info = stInfo(s, car), vw = GE.viewer, src = geSource(car);
     const loaded = !!vw && GE.key.startsWith(car.id + '|');
-    const canWrite = car.kind === 'car' ? !!car.v.modEdit : car.kind === 'add' ? car.a.record === 'donor' && !car.a.edition && !car.a.standout : false;
+    const canWrite = car.kind === 'car' ? !!car.v.modEdit : car.kind === 'add' ? car.a.record === 'donor' && !car.a.edition && (!car.a.standout || !!car.parts) : false;
     const expOn = gaExpOn(s.file), live = (canWrite && expOn) || car.kind === 'model';
     // 1.57.0 (studiomerge): the Mod shop's own checks, now here. FORCE (garage.py MODS FORCE) on for this parked car lists
     // Factory even where the model has no stock part to go back to; a locked slot can't be changed
@@ -23468,7 +23468,7 @@
   const ST_EXP_ONLY = 'Turn on Experimental at the top of the Garage tab to change this car’s parts.';
   const ST_WHY_EDITION = 'An edition car comes as the game delivers it, so its parts can’t be changed here.';
   const ST_WHY_STANDOUT = 'A Standout Vehicle comes with its own parts, so they can’t be changed here.';
-  const stCanWrite = car => car.kind === 'car' ? !!car.v.modEdit : car.kind === 'add' ? car.a.record === 'donor' && !car.a.edition && !car.a.standout : false;
+  const stCanWrite = car => car.kind === 'car' ? !!car.v.modEdit : car.kind === 'add' ? car.a.record === 'donor' && !car.a.edition && (!car.a.standout || !!car.parts) : false;
   function stNoWrite(car, canWrite, expOn) {
     if (car.kind === 'model') return '';
     if (!canWrite) return stWhy(car, false)[0] || 'This car’s mods can’t be changed.';
@@ -26532,7 +26532,7 @@
     E.want = true;
     const car = cars.find(c => c.id === E.sel), info = stInfoHq(s, car), vw = GE.viewer;
     const loaded = !!vw && GE.key.startsWith(car.id + '|');
-    const canWrite = car.kind === 'car' ? !!car.v.modEdit : car.kind === 'add' ? car.a.record === 'donor' && !car.a.edition && !car.a.standout : false;
+    const canWrite = car.kind === 'car' ? !!car.v.modEdit : car.kind === 'add' ? car.a.record === 'donor' && !car.a.edition && (!car.a.standout || !!car.parts) : false;
     const live = (canWrite && gaExpOn(s.file)) || car.kind === 'model';
     const total = cars.reduce((n, c) => n + (c.kind === 'model' ? 0 : stCountHq(s, c)), 0);
     const edited = cars.filter(c => c.kind !== 'model' && stCountHq(s, c)).length;
@@ -28756,7 +28756,7 @@
   const PM_MINE = 'These part merges are experimental and largely untested on console, so keep a backup of your save.';
   const pmGarage = () => S.models3d?.manifest?.garage || {};
   // EXPCODES' FORK: a car being added that gets a record takes the studio's edits too (garage.py add 'mmswap'), in the same Save
-  const stAddWrites = a => !!a && a.record === 'donor' && !a.edition && !a.standout && !a.armed && !a.shared;
+  const stAddWrites = a => !!a && a.record === 'donor' && !a.edition && (!a.standout || (!a.slotModel && !!S.garage?.[S.slot]?.standoutMods)) && !a.armed && !a.shared;   // standoutMods: garage.py takes them
   const pmWrites = (file, car) => (car.kind === 'car' && !!car.v.modEdit) || (car.kind === 'add' && stAddWrites(car.a));   // EXPCODES' FORK: forced, no Experimental needed
   function pmStore(file, car, make) {
     if (car.kind === 'add' && pmWrites(file, car)) { if (make) car.a.mm ||= {}; return car.a.mm || {}; }
