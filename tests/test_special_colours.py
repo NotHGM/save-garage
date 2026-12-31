@@ -27,7 +27,7 @@ const PM = {}, pmStore = (f, car, make) => (make ? (PM[car.id] ||= {}) : PM[car.
 const S = {garage: {f: {standouts: SO}}}, gaIndex = G => ({standouts: new Map(G.standouts.map(x => [x.model + ':' + x.preset, x]))});
 const draft = {mods: {}}, gaDraft = () => draft, gePicks = (f, car) => draft.mods[car.v.key] || {}, geSwaps = () => ({}), stWordSlot = () => new Map(), stRecWords = car => car.words;
 const picked = [], geSelect = el => picked.push([el.dataset.geSlot, el.value]);
-let SLOTS = []; const geSlots = () => SLOTS;
+let SLOTS = []; const geSlots = () => SLOTS, ART = {model: '4ee74355', preset: 'art-228d17f9', name: 'Artist Felipe Pantone', mmParts: '', wrap: ['228d17f9'], art: true}, gaArt16 = () => [ART];
 eval((take('  const ST_LIGHT = [', '  function stLightList(s, car, M) {') + take('  function stLightM(s, car) {', '  // what the 3D view draws of them (look.tints)')
   + take('  const ST_PAINT_LAY = [', '  // 1.70.0 (messwavei') + take('  function stPaintHead(row) {', '  const ST_DOOR_ROW = [')
   + take('  const SPV = {', '  function gcList(') + take('  function gcPut(', '  function gcAct(')).replace(/^  (const|let) /gm, '  var '));
@@ -42,9 +42,14 @@ out.swaps = Object.values(PM.a).every(e => e.put.length === 1 && e.drop.length <
 gcPut(s, a, gcColours(purple)[0], 'pP', 'r1'); out.rim = now(a, 'r1c');   // a rim list is another list: by its name
 const kinds = new Set(stLightM(s, a).words.map(w => stLightKind(w)).filter(Boolean)); out.once = stLightM(s, a).words.filter(w => stLightKind(w)).length === kinds.size;
 const b = car('b', purple); gcPut(s, b, gcOf(purple).lay.pP, 'pP', 'pP'); out.same = Object.keys(PM.b || {}).length;   // on it already: nothing waits
-SLOTS = [{slot: 'livery', options: [...cat.wrap]}]; gcWrap(s, car('c', by('Dragon Gate Furia')), cat); out.own = [picked, Object.keys(PM.c || {})];
+SLOTS = [{slot: 'livery', options: [...cat.wrap]}]; gcWrap(s, car('c', by('Dragon Gate Furia')), cat); out.own = [[...picked], Object.keys(PM.c || {})];
 SLOTS = [{slot: 'livery', options: []}]; gcWrap(s, car('d', ruby), cat); out.other = PM.d['mg:livery'];
 gcWrap(s, car('d', ruby), ruby); out.back = PM.d['mg:livery'] || null;             // its own again: the other one goes, nothing waits
+// an artist's wrap: found by its key, no paint of its own, a livery pick on its own model and another car's part elsewhere
+out.art = [gcGet('f', '4ee74355:art-228d17f9')?.name, gcColours(ART).length];
+SLOTS = [{slot: 'livery', options: ART.wrap}]; picked.length = 0; gcWrap(s, car('g', purple), ART); out.artOwn = [picked, Object.keys(PM.g || {})];
+SLOTS = [{slot: 'livery', options: []}]; gcWrap(s, car('h', cat), ART); out.artOther = PM.h['mg:livery'];
+gcWrap(s, car('h', cat), cat); out.artBack = PM.h['mg:livery'] || null;
 console.log(JSON.stringify(out));
 """
 
@@ -77,6 +82,10 @@ class SpecialColours(unittest.TestCase):
         self.assertEqual(out['own'], [[['livery', '4b7746bf']], []])                         # the Mod shop's own pick
         self.assertEqual((out['other']['put'], out['other']['drop']), (['4b7746bf'], ['7ac84eb7']))
         self.assertIsNone(out['back'])
+        self.assertEqual(out['art'], ['Artist Felipe Pantone', 0])
+        self.assertEqual(out['artOwn'], [[['livery', '228d17f9']], []])
+        self.assertEqual((out['artOther']['put'], out['artOther']['drop']), (['228d17f9'], ['4b7746bf']))
+        self.assertIsNone(out['artBack'])
 
     def test_it_is_wired_where_colours_are_picked(self):
         self.assertIn("if (a.startsWith('ga-col-')) { gcAct(a, b); return; }", JS)

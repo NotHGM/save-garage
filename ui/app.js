@@ -23859,12 +23859,14 @@
   // by stLightPick as if picked in its list. A wrap is a livery part: on its own model it is the Mod shop's livery pick, on
   // another model a part of another car. What the game shows of it there isn't known. EXPERIMENTAL, like the lists it fills
   const SPV = {dlg: null, back: '', q: '', set: '', sel: '', to: '', msg: '', undo: null};
-  const GC_SETS = [['', 'All'], ['wrap', 'With a wrap'], ['pearl', 'Pearl and flake paint'], ['model', 'This model']];
+  const GC_SETS = [['', 'All'], ['wrap', 'With a wrap'], ['pearl', 'Pearl and flake paint'], ['art', 'Artist wraps'], ['model', 'This model']];
+  // a version by its key, or an artist's wrap (gaArt16): a wrap with no paint of its own
+  const gcGet = (file, id) => gaIndex(S.garage[file]).standouts.get(id) || gaArt16(file).find(x => gcKey(x) === id);
   const gcHexes = x => String(x || '').match(/.{8}/g) || [];
   // a version's picture, {src, big}: the photo from a PS5, else the render of its 3D model; or null
   function gcPic(so) {
     if (so.image) return {src: `art/standouts/${so.image}`, big: `art/standouts/${so.image}`};
-    const key = gaCarKey(null, so), dir = key && S.models3d.manifest.carpics.dir;
+    const key = so.art ? gaCarKey({model: so.model}) : gaCarKey(null, so), dir = key && S.models3d.manifest.carpics.dir;
     return key ? {src: `${dir}${key}-320.webp`, big: `${dir}${key}-640.webp`} : null;
   }
   const gcLays = pre => (pre === 'p' ? ST_PAINT_LAY : ST_RIM_LAY);
@@ -23911,7 +23913,7 @@
     const X = gaIndex(S.garage[s.file]), q = SPV.q.toLowerCase().trim().split(/\s+/).filter(Boolean);
     const text = so => (so._gcText ||= [so.name, X.byId.get(so.model)?.label, ...gcColours(so).flatMap(c => [c.c[1], gcName(c.c), c.f && stOptT(c.f[1])])].filter(Boolean).join(' ').toLowerCase());
     const pearl = so => Object.entries(gcOf(so).lay).some(([k, x]) => k[0] === 'p' && /pearl|flake/i.test(x.f?.[1] || ''));
-    return [...X.standouts.values()].filter(so => (SPV.set !== 'wrap' || gcOf(so).wrap.length) && (SPV.set !== 'model' || so.model === car.model) && (SPV.set !== 'pearl' || pearl(so)) && q.every(w => text(so).includes(w)))
+    return [...X.standouts.values(), ...gaArt16(s.file)].filter(so => (SPV.set !== 'art' || so.art) && (SPV.set !== 'wrap' || gcOf(so).wrap.length) && (SPV.set !== 'model' || so.model === car.model) && (SPV.set !== 'pearl' || pearl(so)) && q.every(w => text(so).includes(w)))
       .sort((a, b) => a.name.localeCompare(b.name, undefined, {numeric: true}));
   }
   const gcSw = c => `<i class="gc-sw" style="background:linear-gradient(135deg, #${esc(mmHex(c.c[2]) || '808080')} 45%, #${esc(mmHex(c.s?.[2]) || mmHex(c.c[2]) || '808080')})" aria-hidden="true"></i>`;
@@ -23923,7 +23925,7 @@
     return gcList(s, car).map(card).join('') || `<p class="note">${esc(T('No vehicles match. Clear the search.'))}</p>`;
   }
   function gcSide(s, car) {
-    const X = gaIndex(S.garage[s.file]), so = X.standouts.get(SPV.sel);
+    const X = gaIndex(S.garage[s.file]), so = gcGet(s.file, SPV.sel);
     if (!so) return `<p class="note">${esc(T('Pick a vehicle to see its colours.'))}</p>`;
     const G = gcOf(so), cs = gcColours(so), pic = gcPic(so), can = mmX() && pmWrites(s.file, car), M = stLightM(s, car), at = gcPlaces(s, car);
     const has = pre => Object.keys(G.lay).some(k => k[0] === pre && at.includes(k)), dis = can ? '' : ' disabled', n = [has('p'), has('r'), G.wrap.length].filter(Boolean).length;
@@ -23936,8 +23938,8 @@
     return `${pic ? `<img class="gc-big" src="${esc(pic.big)}" alt="">` : ''}<div><h3 data-no-i18n>${esc(so.name)}</h3><p class="note" data-no-i18n>${esc(X.byId.get(so.model)?.label || '')}</p></div>
       ${can ? '' : `<p class="callout warn">${esc(T(mmX() ? 'This car’s parts can’t be changed here.' : MM_X_OFF))}</p>`}
       ${n ? `<div class="row">${n > 1 ? all('all', 'Everything', true) : ''}${has('p') ? all('p', 'Body paint', n === 1) : ''}${has('r') ? all('r', 'Rim colours', n === 1) : ''}${G.wrap.length ? all('wrap', 'Wrap', n === 1) : ''}</div>` : ''}
-      ${G.wrap.length ? `<p class="note">${esc(T('This version has a wrap over its paint, so the paint alone won’t look like the picture.'))}${so.model !== car.model ? ` ${esc(T('The wrap was made for another model: on yours it can look stretched, show in part or not show at all.'))}` : ''}</p>` : ''}
-      ${cs.length ? `<h4>${esc(T('One colour at a time'))}</h4><ul class="gc-rows">${cs.map(row).join('')}</ul>` : `<p class="note">${esc(T('This version comes in its model’s own colours, so there is no paint to copy.'))}</p>`}`;
+      ${G.wrap.length && !so.art ? `<p class="note">${esc(T('This version has a wrap over its paint, so the paint alone won’t look like the picture.'))}${so.model !== car.model ? ` ${esc(T('The wrap was made for another model: on yours it can look stretched, show in part or not show at all.'))}` : ''}</p>` : ''}
+      ${cs.length ? `<h4>${esc(T('One colour at a time'))}</h4><ul class="gc-rows">${cs.map(row).join('')}</ul>` : `<p class="note">${esc(T(so.art ? 'Only the wrap goes on. The picture doesn’t show it.' : 'This version comes in its model’s own colours, so there is no paint to copy.'))}</p>${so.art && so.model !== car.model ? `<p class="note">${esc(T('The wrap was made for another model: on yours it can look stretched, show in part or not show at all.'))}</p>` : ''}`}`;
   }
   const gcFoot = () => `<p class="gc-msg" role="status">${esc(SPV.msg || T('Not tested on a PS5, so keep a backup. Nothing is written until you save your edits.'))}</p>${SPV.undo ? `<button type="button" class="btn small" data-act="ga-col-undo">${ic('restore')}${esc(T('Undo'))}</button>` : ''}<button type="button" class="btn small" data-act="ga-col-close">${esc(T('Close'))}</button>`;
   function gcDraw(list = false) {
@@ -23975,7 +23977,7 @@
   function gcPut(s, car, x, from, to) {
     for (const k of 'cfs') { const w = x[k] ? gcWord(x[k], from + k, to + k) : null; if (w != null) stLightPick(s, car, to + k, w, true); }
   }
-  const gcWraps = file => new Set((S.garage[file]?.standouts || []).flatMap(x => x.wrap || []));
+  const gcWraps = file => new Set([...(S.garage[file]?.standouts || []), ...gaArt16(file)].flatMap(x => x.wrap || []));
   // the wrap: the Mod shop's own livery pick when the model has it, else a part of another car, with the car's own livery out
   function gcWrap(s, car, so) {
     const w = gcOf(so).wrap[0], store = pmStore(s.file, car, true), sl = (geSlots(s.file, car.model) || []).find(x => x.slot === 'livery'), own = sl?.options || [];
@@ -24010,7 +24012,7 @@
       if (u) { if (ST.hist[ST.hist.length - 1] === u.hist) ST.hist.pop(); stRestore(u.snap); }
       SPV.undo = null; SPV.msg = T('Undone.'); redraw(); return;
     }
-    const car = geCar(), so = gaIndex(S.garage[s.file]).standouts.get(SPV.sel);
+    const car = geCar(), so = gcGet(s.file, SPV.sel);
     if (!car || !so || !mmX() || !pmWrites(s.file, car)) return;
     const snap = stSnap(s.file, car), hist = ST.hqWay ? {...stSnapHq(s.file), pm: JSON.stringify(S.ga.ge.pm?.[car.id] || {}), car: car.id} : snap, at = gcPlaces(s, car);
     let say;
