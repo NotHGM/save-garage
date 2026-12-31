@@ -10,10 +10,11 @@
 // Positions are the page's scene: x east, y up, z south, round the map's own middle.
 
 import * as THREE from 'three';
-import {CELL, LEVELS, tileKey, readManifest, wantedTiles, wantedBlocks, evict, groundSize, readBin, rayTriangles} from './builder-world-plan.js';
+import {CELL, LEVELS, tileKey, readManifest, wantedTiles, wantedBlocks, evict, groundSize, pictureSide, readBin, rayTriangles} from './builder-world-plan.js';
 import {createPools} from './builder-world-gpu.js';
 import {TAB, uniforms, materials, plantMaterial, grassMaterial, sky, water, bedMaterial} from './builder-world-look.js';
 
+const TIERS = ['low', 'mid', 'near'], DIRS = {low: 'l/', mid: 'm/', near: 'n/'}, SHARP = {near: [20, 100], thing: [25, 70], mid: [150, 300], low: [0, 0], plants: [190, 460]};
 const SOLID = 0, CUT = 1, GROUND = 4, FAR = 5, BED = 1536;
 
 async function getFile(url, signal) {
@@ -37,10 +38,10 @@ export async function createWorld(o) {
   let gone = false, on = true, cam = {x: 0, y: 0, h: 0, tx: 0, ty: 0}, clock = 0;
 
   // ---- pictures and materials
-  const pools = createPools(renderer, L.memory * 0.62, {spare: P => {          // when a pool is full: the longest unused picture nobody shows, or a ground picture too sharp for its distance
+  const pools = createPools(renderer, L.memory * 0.5, {spare: P => {          // when a pool is full: the longest unused picture nobody shows, or a ground picture too sharp for its distance
     let old = null;
     for (const e of P.held) if (!e.pinned && e.uses <= 0 && (!old || e.used < old.used)) old = e;
-    if (!old && P.side === 1024) for (const e of P.held) if (e.want < 1024 && (!old || e.used < old.used)) old = e;
+    if (!old) for (const e of P.held) if (e.want && e.want < P.side && P.side > 128 && (!old || e.used < old.used)) old = e;
     return old;
   }});
   const texTab = pools.table(TAB, 128), matTab = pools.table(TAB, 256), freeIds = Array.from({length: TAB * 64}, (_, i) => TAB * 64 - 1 - i);
@@ -109,7 +110,7 @@ export async function createWorld(o) {
     for (const [cls, first, count] of h.g) for (let i = first; i < first + count; i++) k[r.pos[r.idx[i] * 4 + 3]] = cls;
     h.kinds = k;
   };
-  const bytesOf = h => h.nv * 28 + h.ni * (h.nv > 65535 ? 8 : 4);
+  const bytesOf = h => h.nv * 20 + h.ni * (h.nv > 65535 ? 4 : 2);       // on the card
   const rebase = (r, base) => { const p = r.pos; for (let i = 3; i < p.length; i += 4) p[i] += base; };
 
   // ---- work done a little a frame
@@ -134,7 +135,7 @@ export async function createWorld(o) {
     const p = T[tier] = {st: 1, tier, stop: new AbortController(), used: clock};
     start({fail: () => { if (T[tier] === p) T[tier] = {st: 3, tier, retry: clock + 20000}; }}, async () => {
       try {
-        const buf = await getBin(root + (tier === 'mid' ? 'm/' : 'n/') + T.key + '.bin' + rev, p.stop.signal);
+        const buf = await getBin(root + DIRS[tier] + T.key + '.bin' + rev, p.stop.signal);
         await soon(buildPart(T, p, buf));
       } catch (e) { if (T[tier] === p && e?.name === 'AbortError') T[tier] = null; throw e; }
     });
@@ -150,14 +151,14 @@ export async function createWorld(o) {
       const mesh = p.mesh = new THREE.Mesh(geometry(new THREE.BufferGeometry(), h, r, true), tileMats.list);
       mesh.customDepthMaterial = tileMats.depth; mesh.matrixAutoUpdate = false;
       mesh.matrix.makeScale(h.s, h.s, h.s).setPosition(p.at[0] + h.o[0], h.o[1], p.at[2] + h.o[2]); mesh.matrixWorld.copy(mesh.matrix); mesh.matrixWorldAutoUpdate = false;
-      mesh.visible = false; mesh.receiveShadow = true; mesh.castShadow = p.tier === 'near' || !M.near.has(T.key); mesh.renderOrder = 3;
+      mesh.visible = false; mesh.receiveShadow = true; mesh.castShadow = p.tier === 'near' || p.tier === 'mid' && !M.near.has(T.key); mesh.renderOrder = 3;
       p.pos = r.pos; p.idx = r.idx;
       group.add(mesh);
     }
     const rest = new DataView(r.rest);
-    if (p.tier === 'mid' && h.bn) p.plants = plantCards(T, h, rest);
+    if (p.tier !== 'near' && h.bn) p.plants = plantCards(T, h, rest);
     if (p.tier === 'near' && h.n) {
-      p.things = h.i.map(hash => useThing(hash)); p.n = h.n; p.rest = rest;
+      p.things = h.i.map((hash, i) => useThing(hash, (h.r?.[i] ?? 20) / 10)); p.n = h.n; p.rest = rest;
     }
     p.bytes = (h.nv ? bytesOf(h) : 0) + r.rest.byteLength; p.st = 2; p.since = clock;
     stale = true;
@@ -166,7 +167,7 @@ export async function createWorld(o) {
   const blocks = new Map();
   function loadBlock(b) {
     b.st = 1; b.stop = new AbortController();
-    start({fail: () => { b.st = 3; }}, async () => {
+    start({fail: () => { b.st = 3; b.retry = clock + 30000; }}, async () => {
       try {
         const buf = await getBin(root + 'f/' + b.key + '.bin' + rev, b.stop.signal);
         await soon((function* () {
@@ -184,15 +185,15 @@ export async function createWorld(o) {
   }
   function blockTable(b) { for (let i = 0; i < b.n; i++) { const k = b.of[i]; matTab.set((b.base + i) * 2, -1, tiles.get(tileKey(b.bx * 8 + k % 8, b.by * 8 + (k >> 3)))?.shown ? 0 : 1, 0, 0); matTab.set((b.base + i) * 2 + 1, 1, 1, 1, 1); } }
   function dropBlock(b) { b.stop?.abort(); if (b.mesh) { group.remove(b.mesh); b.mesh.geometry.dispose(); give(b.base, b.n); } blocks.delete(b.key); }
-  function useThing(hash) {
+  function useThing(hash, radius) {
     let t = things.get(hash);
-    if (!t) things.set(hash, t = {hash, st: 0, uses: 0, used: 0, order: 1e9, bytes: 0});
+    if (!t) things.set(hash, t = {hash, radius, plant: !!M.plants[hash], st: 0, uses: 0, used: 0, gap: 1e9, d: 1e9, bytes: 0});
     t.uses++;
     return t;
   }
   function loadThing(t) {
     t.st = 1; t.stop = new AbortController();
-    start({fail: () => { t.st = 3; }}, async () => {
+    start({fail: e => { t.st = 3; t.retry = e?.gone ? Infinity : clock + 15000; }}, async () => {
       try {
         const buf = await getBin(root + 'o/' + t.hash.slice(0, 2) + '/' + t.hash + '.bin', t.stop.signal);
         await soon((function* () {
@@ -200,7 +201,6 @@ export async function createWorld(o) {
           if (gone || !things.has(t.hash)) return;
           kindsOf(h, r); t.mat = useMaterials(h, null); rebase(r, t.mat.base);
           t.h = h; t.bytes = bytesOf(h); t.radius = Math.hypot(h.b[3] - h.b[0], h.b[4] - h.b[1], h.b[5] - h.b[2]) / 2;
-          t.plant = !!M.plants[t.hash];
           const solid = t.radius > 1.6 && !t.plant && h.g.some(g => g[0] === SOLID);       // big enough to stand something on: its shape stays for hit()
           const g = geometry(new THREE.InstancedBufferGeometry(), h, r, solid); g.instanceCount = 0;
           if (solid) { t.pos = r.pos; t.idx = r.idx; }
@@ -213,17 +213,18 @@ export async function createWorld(o) {
     });
   }
   function loadPicture(e) {
-    const size = e.ground ? e.want : e.side, back = e.st;
+    // a big picture comes small first and sharp when the rest is there
+    const size = e.st === 0 && !e.ground && !e.pinned && e.side >= 256 ? Math.min(e.want, Math.max(128, e.side / 4)) : e.want, back = e.st;
     e.st = 1; e.stop = new AbortController();
-    start({fail: () => { e.st = 3; }}, async () => {
+    start({fail: x => { e.st = 3; e.retry = x?.gone ? Infinity : clock + 15000; }}, async () => {
       try {
-        const url = e.ground ? root + e.file + '_' + size + '.webp' + rev : root + e.file, blob = await (await getFile(url, e.stop.signal)).blob();
+        const url = e.ground ? root + e.file + '_' + size + '.webp' + rev : root + (size < e.side ? e.file.replace('.webp', `_${size}.webp`) : e.file), blob = await (await getFile(url, e.stop.signal)).blob();
         const side = Math.max(128, Math.min(1024, size)), img = await createImageBitmap(blob, {premultiplyAlpha: 'none', colorSpaceConversion: 'none', ...(size < 128 ? {resizeWidth: 128, resizeHeight: 128, resizeQuality: 'pixelated'} : {})});
         if (img.width !== side || img.height !== side) throw new Error('world: a picture of the wrong size');
         await soon(once(() => {
           if (gone) return;
           const ok = pools.put(img, side, e.alpha, e);
-          img.close(); e.st = ok ? 2 : 4; e.has = ok ? size : 0; e.used = clock; slot(e);
+          img.close(); e.st = ok ? 2 : 4; e.retry = clock + 8000; e.has = ok ? size : 0; e.used = clock; slot(e);
         }));
       } catch (x) { if (x?.name === 'AbortError') e.st = back === 2 ? 2 : 0; throw x; }
     });
@@ -269,8 +270,9 @@ export async function createWorld(o) {
     for (const t of p.things || []) { t.uses--; t.used = clock; }
     if (T.shown === tier) T.shown = null;
   }
-  function dropThing(t) { t.stop?.abort(); if (t.mesh) { group.remove(t.mesh); t.mesh.geometry.dispose(); } dropMaterials(t.mat); things.delete(t.hash); }
-  const geometryBytes = () => { let s = 0; for (const T of tiles.values()) s += (T.mid?.bytes || 0) + (T.near?.bytes || 0); for (const t of things.values()) s += t.bytes; for (const b of blocks.values()) s += b.bytes || 0; return s; };
+  function unloadThing(t) { t.stop?.abort(); if (t.mesh) { group.remove(t.mesh); t.mesh.geometry.dispose(); } dropMaterials(t.mat); Object.assign(t, {st: 0, mesh: null, mat: null, pos: null, idx: null, buf: null, room: 0, n: 0, bytes: 0}); }
+  function dropThing(t) { unloadThing(t); things.delete(t.hash); }
+  const geometryBytes = () => { let s = 0; for (const T of tiles.values()) for (const k of TIERS) s += T[k]?.bytes || 0; for (const t of things.values()) s += t.bytes; for (const b of blocks.values()) s += b.bytes || 0; return s; };
 
   // ---- choosing: every so often, when the camera moved or something came
   const ready = p => p && p.st === 2;
@@ -278,57 +280,85 @@ export async function createWorld(o) {
     if (!ready(p)) return false;
     if (p.full || clock - p.since > 6000) return true;
     let n = 0, ok = 0;
-    for (const t of p.things || []) { n++; if (t.st >= 2) ok++; }
+    for (const t of p.things || []) if (t.gap < 0) { n++; if (t.st >= 2) ok++; }
     if (ok < n * 0.97) return false;
     n = ok = 0;
     for (const e of p.mat?.pics || []) { n++; if (e.st >= 2) ok++; }
     if (ok < n * 0.9) return false;
     return p.full = true;
   }
+  // how near the closest copy of each shared thing is, and how far that is from where it is drawn at all
+  function measure() {
+    const e = camera.position;
+    for (const t of things.values()) t.gap = t.d = 1e9;
+    for (const T of tiles.values()) {
+      const p = T.near, v = p?.rest;
+      if (!ready(p) || !p.n || v.byteLength < p.n * 36) continue;
+      for (let i = 0; i < p.n; i++) {
+        const at = i * 36, t = p.things[v.getUint16(at + 26, true)];
+        if (!t) continue;
+        const s = v.getUint16(at + 22, true) / 2048, d = Math.max(0, Math.hypot(v.getFloat32(at, true) + p.at[0] - e.x, v.getFloat32(at + 4, true) - e.y, v.getFloat32(at + 8, true) + p.at[2] - e.z) - t.radius * s), gap = d - reachOf(t, v.getUint16(at + 34, true), s);
+        if (d < t.d) t.d = d; if (gap < t.gap) t.gap = gap;
+      }
+    }
+  }
+  const reachOf = (t, far, s) => t.plant ? L.plants : Math.min(far, t.radius * s * 90) * L.objects;
+  let tight = 1, pass = 0;                                 // tight: less reach while the shapes in use don't fit
   function choose() {
-    stale = false;
-    wanted = on ? wantedTiles(cam, L, M, k => tiles.has(k)) : [];
+    stale = false; pass++;
+    const Q = tight < 1 ? {...L, near: L.near * tight, mid: L.mid * tight} : L;
+    wanted = on ? wantedTiles(cam, Q, M, k => tiles.has(k)) : [];
+    measure();
     for (const T of tiles.values()) { T.wants = {}; }
-    for (const w of wanted) { let T = tiles.get(w.key); if (!T) tiles.set(w.key, T = {key: w.key, ix: w.ix, iy: w.iy, wants: {}, mid: null, near: null, shown: null, ground: null}); T.wants[w.tier] = w; T.d = Math.min(w.d, T.wants.near?.d ?? 1e9, T.wants.mid?.d ?? 1e9); }
+    for (const w of wanted) { let T = tiles.get(w.key); if (!T) tiles.set(w.key, T = {key: w.key, ix: w.ix, iy: w.iy, wants: {}, low: null, mid: null, near: null, shown: null, ground: null}); T.d = Object.keys(T.wants).length ? Math.min(T.d, w.d) : w.d; T.wants[w.tier] = w; }
     // called off: what is still on its way and no longer wanted
-    for (const T of tiles.values()) for (const tier of ['mid', 'near']) if (T[tier]?.st === 1 && !T.wants[tier]) dropPart(T, tier);
+    for (const T of tiles.values()) for (const tier of TIERS) if (T[tier]?.st === 1 && !T.wants[tier]) dropPart(T, tier);
     // the queue, by order; pictures behind the shapes that carry them
     queue = [];
-    const pic = (e, order, d) => { if (e.ground) e.want = Math.min(...[groundSize(d, L), 1024]); if (e.order > order) e.order = order; e.used = clock; if (e.st === 0 || e.ground && e.st === 2 && e.has !== e.want && (e.has < e.want || e.has > e.want * 2)) { if (!e.listed) { e.listed = true; queue.push({order, e}); } else { const q = queue.find(x => x.e === e); if (q && q.order > order) q.order = order; } } };
+    const pics = [];
+    const pic = (e, order, d, sharp) => {
+      if (e.pass !== pass) { e.pass = pass; e.want = 0; e.order = 1e9; e.used = clock; pics.push(e); }
+      e.want = Math.max(e.want, e.ground ? groundSize(d, L) : e.pinned ? e.side : pictureSide(e.side, d, sharp)); e.order = Math.min(e.order, order);
+    };
     for (const w of wanted) {
       const T = tiles.get(w.key), p = T[w.tier];
-      if (w.tier === 'mid' && T.shown === 'near' && !p) continue;
+      if (w.tier !== 'near' && T.shown === 'near' && !p && (w.tier === 'low' || !T.low)) continue;
       if (!p || p.st === 3 && clock > p.retry) { queue.push({order: w.order, T, tier: w.tier}); continue; }
       if (p.st !== 2) continue;
       p.used = clock;
       if (T.ground) pic(T.ground, w.order + 20, T.d);
-      for (const e of p.mat?.pics || []) if (!e.ground) pic(e, w.order + (w.tier === 'near' ? 70 : 260), T.d);
-      for (const e of p.plants?.pics || []) pic(e, w.order + 160, T.d);
+      for (const e of p.mat?.pics || []) if (!e.ground) pic(e, w.order + (w.tier === 'near' ? 70 : 160), w.d, SHARP[w.tier]);
+      for (const e of p.plants?.pics || []) pic(e, w.order + 160, w.d, SHARP.plants);
       for (const t of p.things || []) {
-        if (t.st === 0 && !t.listed) { t.listed = true; queue.push({order: w.order + 40, t}); }
-        if (t.st === 2) for (const e of t.mat.pics) pic(e, w.order + 90, T.d);
+        if (t.gap > 30) continue;
+        if (t.st === 3 && clock > t.retry) t.st = 0;
+        if (t.st === 0) { if (t.pass !== pass) { t.pass = pass; queue.push({order: 60 + t.d, t}); } }
+        else if (t.st === 2) for (const e of t.mat.pics) pic(e, 100 + t.d, t.d, SHARP.thing);
       }
     }
+    for (const e of pics) if (e.st === 0 || e.st > 2 && clock > e.retry && (e.st = 0, true)) queue.push({order: e.order, e}); else if (e.st === 2 && (e.has < e.want || e.ground && e.has > e.want * 2)) queue.push({order: e.order + 320, e});
     const far = on ? wantedBlocks(cam, L, M) : [], keep = new Set(far.map(b => b.key)); let lost = false;
     for (const b of [...blocks.values()]) if (!keep.has(b.key)) { lost ||= !!b.mesh; dropBlock(b); }
-    for (const w of far) { let b = blocks.get(w.key); if (!b) blocks.set(w.key, b = {...w, st: 0}); if (b.st === 0) queue.push({order: 520 + w.d * 0.2, b}); }
-    for (const q of queue) { if (q.e) q.e.listed = false; if (q.t) q.t.listed = false; }
+    for (const w of far) { let b = blocks.get(w.key); if (!b) blocks.set(w.key, b = {...w, st: 0}); if (b.st === 0 || b.st === 3 && clock > b.retry) queue.push({order: 520 + w.d * 0.2, b}); }
     queue.sort((a, b) => b.order - a.order);                // the last one is next
     pump();
     // what shows
     let changed = lost;
     for (const T of tiles.values()) {
-      const near = T.wants.near && complete(T.near), next = near ? 'near' : ready(T.mid) && (T.wants.mid || T.wants.near) ? 'mid' : ready(T.near) && T.wants.mid && complete(T.near) ? 'near' : null;
+      const near = T.wants.near && complete(T.near), any = T.wants.low || T.wants.mid || T.wants.near, next = near ? 'near' : !any ? null : ready(T.mid) && (T.wants.mid || !ready(T.low)) ? 'mid' : ready(T.low) && !(T.shown === 'near' && T.wants.mid) ? 'low' : ready(T.near) && complete(T.near) ? 'near' : null;
       if (next !== T.shown) { T.shown = next; changed = true; }
-      for (const tier of ['mid', 'near']) if (T[tier]?.mesh) T[tier].mesh.visible = next === tier;
-      if (T.mid?.plants) T.mid.plants.mesh.visible = next !== null;
+      for (const tier of TIERS) if (T[tier]?.mesh) T[tier].mesh.visible = next === tier;
+      const card = next === 'low' ? T.low.plants : T.mid?.plants || T.low?.plants;       // the near tier has its trees from the middle one's cards from some way off on
+      for (const q of [T.low?.plants, T.mid?.plants]) if (q) q.mesh.visible = q === card && next !== null;
     }
     // room: tiles and things nobody wants, the longest unseen first
     const held = [];
-    for (const T of tiles.values()) for (const tier of ['mid', 'near']) if (T[tier]?.st === 2) held.push({id: [T, tier], bytes: T[tier].bytes, used: T[tier].used, wanted: !!T.wants[tier] || T.shown === tier});
-    for (const t of things.values()) if (t.st === 2) held.push({id: t, bytes: t.bytes, used: t.used, wanted: t.uses > 0});
-    for (const id of evict(held, L.memory * 0.38)) { if (Array.isArray(id)) dropPart(...id); else dropThing(id); }
-    for (const [k, T] of tiles) if (!T.wants.mid && !T.wants.near && !T.mid && !T.near) tiles.delete(k);
+    for (const T of tiles.values()) for (const tier of TIERS) if (T[tier]?.st === 2) held.push({id: [T, tier], bytes: T[tier].bytes, used: T[tier].used, wanted: !!T.wants[tier] || T.shown === tier});
+    for (const t of things.values()) { if (t.gap < 40) t.used = clock; if (t.st === 2) held.push({id: t, bytes: t.bytes, used: t.used, wanted: t.uses > 0 && t.gap < 60}); }
+    const room = L.memory * 0.5;
+    for (const id of evict(held, room)) { if (Array.isArray(id)) dropPart(...id); else if (id.uses > 0) unloadThing(id); else dropThing(id); }
+    const now = geometryBytes(); if (now > room * 1.02 && tight > 0.55) { tight *= 0.92; stale = true; } else if (now < room * 0.7 && tight < 1) tight = Math.min(1, tight * 1.03);
+    for (const [k, T] of tiles) if (!Object.keys(T.wants).length && !T.low && !T.mid && !T.near) tiles.delete(k);
     forget();
     if (changed) { shownChanged(); }
   }
@@ -336,9 +366,9 @@ export async function createWorld(o) {
     while (active < L.jobs * 2 && queue.length) {
       const q = queue.pop();
       if (q.T) { if (active >= L.jobs && q.order > 400) { queue.push(q); break; } const p = q.T[q.tier]; if (!p || p.st === 3) loadPart(q.T, q.tier); }
-      else if (q.b) { if (active >= 3) { queue.push(q); break; } if (q.b.st === 0 && blocks.get(q.b.key) === q.b) loadBlock(q.b); }       // last, and not many at once
+      else if (q.b) { if (active >= 3) { queue.push(q); break; } if ((q.b.st === 0 || q.b.st === 3) && blocks.get(q.b.key) === q.b) loadBlock(q.b); }       // last, and not many at once
       else if (q.t) { if (q.t.st === 0 && q.t.uses > 0) loadThing(q.t); }
-      else if (q.e.st === 0 || q.e.st === 2 && q.e.ground) loadPicture(q.e);
+      else if (q.e.st === 0 || q.e.st === 2 && q.e.has !== q.e.want) loadPicture(q.e);
     }
   }
   let bedStale = true;
@@ -366,7 +396,7 @@ export async function createWorld(o) {
         const at = i * 36, t = p.things[v.getUint16(at + 26, true)];
         if (!t || t.st !== 2) continue;
         const x = v.getFloat32(at, true) + p.at[0], y = v.getFloat32(at + 4, true), z = v.getFloat32(at + 8, true) + p.at[2], sy = v.getUint16(at + 22, true) / 2048;
-        const d = Math.hypot(x - e.x, y - e.y, z - e.z), size = t.radius * sy, near = v.getUint16(at + 32, true), far = t.plant ? L.plants : Math.min(v.getUint16(at + 34, true), size * 90) * L.objects;
+        const d = Math.hypot(x - e.x, y - e.y, z - e.z), size = t.radius * sy, near = v.getUint16(at + 32, true), far = reachOf(t, v.getUint16(at + 34, true), sy);
         if (d - size > far || d < near) continue;
         const a = t.plant ? [] : t.list ||= [];
         if (t.plant) green.push({d, t, a});
@@ -390,7 +420,7 @@ export async function createWorld(o) {
   }
 
   // ---- the ground's heights from straight above, for the water's depth and the grass
-  const bedSize = o.level === 'high' ? 2048 : 1024, bed = renderer.getContext().getExtension('EXT_color_buffer_float') ? new THREE.WebGLRenderTarget(bedSize, bedSize, {type: THREE.FloatType, format: THREE.RGBAFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false}) : null;
+  const bedSize = o.level === 'high' ? 2048 : 1024, bed = renderer.getContext().getExtension('EXT_color_buffer_float') ? new THREE.WebGLRenderTarget(bedSize, bedSize, {type: THREE.FloatType, format: THREE.RGFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false}) : null;
   const bedCam = new THREE.OrthographicCamera(-BED / 2, BED / 2, BED / 2, -BED / 2, 0, 3000), bedMat = bedMaterial(U), bedBox = {value: new THREE.Vector4(1e9, 1e9, BED, BED)};
   bedCam.up.set(0, 0, -1);
   U.bed = {value: bed?.texture || null}; U.bedBox = bedBox;
@@ -458,7 +488,7 @@ export async function createWorld(o) {
 
   // ---- what is where, for the pointer and for putting things down
   const inv = [0, 0, 0], dir = [0, 0, 0], iq = new THREE.Quaternion(), io = new THREE.Vector3(), id = new THREE.Vector3();
-  function hit(rayO, rayD, far = 4000, only = null) {       // along a ray of the scene: the distance to the nearest solid surface, or null; only: in tiles of this tier
+  function hit(rayO, rayD, far = 4000, only = null, ground = false) {       // along a ray of the scene: the distance to the nearest solid surface, or null; only: in tiles of this tier; ground: nothing but the ground
     let best = null;
     for (const T of tiles.values()) {
       const p = T.shown && T[T.shown];
@@ -473,12 +503,12 @@ export async function createWorld(o) {
       if (t0 > t1 + 1e-6) continue;
       for (let c = 0; c < 3; c++) { inv[c] = O[c] / h.s; dir[c] = R[c] / h.s; }
       for (const [cls, first, count] of h.g) {
-        if (cls !== GROUND && cls !== SOLID) continue;
+        if (cls !== GROUND && (ground || cls !== SOLID)) continue;
         const q = rayTriangles(inv, dir, p.pos, p.idx, first, count, 4, best ?? far);
         if (q) best = q.t;
       }
     }
-    for (const t of things.values()) {                      // the shared things: each copy in its own turn and size
+    if (!ground) for (const t of things.values()) {         // the shared things: each copy in its own turn and size
       if (!t.pos || !t.n) continue;
       const h = t.h, c = [0, 1, 2].map(i => h.o[i] + (h.b[i + 3] - h.b[i]) / 2);
       for (let i = 0; i < t.n; i++) {
@@ -499,17 +529,17 @@ export async function createWorld(o) {
   const api = {
     get on() { return on; }, level: o.level, U,
     update, frame, hit, covers,
-    down(x, y, top = 1000) { const t = hit(from.set(x - ox, top, -(y - oy)), DOWN, 3000, 'near'); return t === null ? null : top - t; },       // the first surface under a point, in the game's metres; only where it is shown as from close by
+    down(x, y, top = 1000, ground = false) { const t = hit(from.set(x - ox, top, -(y - oy)), DOWN, 3000, 'near', ground); return t === null ? null : top - t; },       // the first surface under a point, in the game's metres; only where it is shown as from close by
     get shadowStale() { const s = shadowStale; shadowStale = false; return s; },
-    setOn(v) { on = v; group.visible = v; dome.visible = v; if (sea) sea.visible = v; if (grass) grass.visible = v; if (!v) { for (const T of [...tiles.values()]) { dropPart(T, 'mid'); dropPart(T, 'near'); } tiles.clear(); for (const b of [...blocks.values()]) dropBlock(b); o.mask(null); } stale = true; o.request(); },
+    setOn(v) { on = v; group.visible = v; dome.visible = v; if (sea) sea.visible = v; if (grass) grass.visible = v; if (!v) { for (const T of [...tiles.values()]) for (const k of TIERS) dropPart(T, k); tiles.clear(); for (const b of [...blocks.values()]) dropBlock(b); o.mask(null); } stale = true; o.request(); },
     stats() {
-      let mid = 0, near = 0, tris = 0; for (const T of tiles.values()) { if (T.shown === 'mid') mid++; if (T.shown === 'near') near++; }
+      let mid = 0, near = 0, low = 0; for (const T of tiles.values()) { if (T.shown === 'low') low++; if (T.shown === 'mid') mid++; if (T.shown === 'near') near++; }
       let far = 0; for (const b of blocks.values()) if (b.mesh) far++;
-      return {far, done: !stale && !active && !work.length && !queue.length, mid, near, wanted: wanted.length, queue: queue.length, active, work: work.length, placed, pictures: pools.used(), pictureMB: Math.round(pools.bytes() / 1e6), shapeMB: Math.round(geometryBytes() / 1e6), packed: pools.packed};
+      return {far, low, tight: +tight.toFixed(2), done: !stale && !active && !work.length && !queue.length, mid, near, wanted: wanted.length, queue: queue.length, active, work: work.length, placed, pictures: pools.used(), pictureMB: Math.round(pools.bytes() / 1e6), shapeMB: Math.round(geometryBytes() / 1e6), packed: pools.packed};
     },
     dispose() {
       gone = true;
-      for (const T of tiles.values()) { dropPart(T, 'mid'); dropPart(T, 'near'); } for (const t of [...things.values()]) dropThing(t);
+      for (const T of tiles.values()) for (const k of TIERS) dropPart(T, k); for (const t of [...things.values()]) dropThing(t);
       for (const b of [...blocks.values()]) dropBlock(b);
       for (const e of entries.values()) e.stop?.abort();
       tiles.clear(); entries.clear(); o.mask(null);

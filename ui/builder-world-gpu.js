@@ -51,7 +51,7 @@ void main() {
 }`;
 
 // the pools: [side, see-through], and how many layers each gets for a memory budget (a share of it, of what a layer takes)
-export const SHAPES = [[512, 0, 0.36], [256, 0, 0.16], [128, 0, 0.03], [512, 1, 0.24], [256, 1, 0.1], [128, 1, 0.03], [1024, 0, 0.08]];
+export const SHAPES = [[512, 0, 0.3], [256, 0, 0.23], [128, 0, 0.1], [512, 1, 0.13], [256, 1, 0.11], [128, 1, 0.06], [1024, 0, 0.07]];
 export function poolSizes(budget, packed, most = 2048) {
   return SHAPES.map(([side, alpha, share]) => {
     const bytes = side * side * (packed ? alpha ? 1 : 0.5 : 4) * 4 / 3;

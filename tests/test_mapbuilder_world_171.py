@@ -20,9 +20,9 @@ SCRIPT = r"""
 import * as W from %s;
 const out = {};
 const no = f => { try { f(); return 'taken'; } catch { return 'refused'; } };
-const mid = {}, near = {};
+const mid = {}, near = {}, far = {'0_0': 9, '-3_1': 9, '40_0': 9};
 for (let x = -20; x < 20; x++) for (let y = -20; y < 20; y++) { mid[x + '_' + y] = 1000; if (x < 0) near[x + '_' + y] = 5000; }
-const M = W.readManifest({format: 'sg-world/1', cell: 128, rev: 'abc', mid, near: {...near, '../x': 5, '1_1_1': 4}, water: true});
+const M = W.readManifest({format: 'sg-world/1', cell: 128, rev: 'abc', mid, low: mid, far, near: {...near, '../x': 5, '1_1_1': 4}, water: true});
 out.manifest = [M.mid.size, M.near.size, M.rev, M.water];
 out.bad = [no(() => W.readManifest(null)), no(() => W.readManifest({format: 'sg-world/2', cell: 128, mid: {}})), no(() => W.readManifest({format: 'sg-world/1', cell: 64, mid: {}}))];
 const L = W.LEVELS.high, cam = {x: -300, y: 10, h: 2, tx: -340, ty: 10}, list = W.wantedTiles(cam, L, M);
@@ -30,16 +30,20 @@ out.first = list[0].key + list[0].tier;
 out.sorted = list.every((t, i) => !i || list[i - 1].order <= t.order);
 out.reach = [Math.max(...list.filter(t => t.tier === 'mid').map(t => t.d)) <= L.mid, Math.max(...list.filter(t => t.tier === 'near').map(t => t.d)) <= L.near];
 out.once = new Set(list.map(t => t.key + t.tier)).size === list.length;
+out.lowBehind = list.filter(t => t.tier === 'low').every(t => t.d > L.mid * 0.9 && t.d <= L.low);
+out.covered = (() => { const got = new Set(list.map(t => t.key)); for (const k of M.mid.keys()) { const [x, y] = k.split('_').map(Number); if (W.tileDistance(x, y, cam) <= L.low && !got.has(k)) return k; } return ''; })();
+out.blocks = W.wantedBlocks(cam, L, M).map(b => b.key);
+out.sides = [W.pictureSide(512, 10, [20, 100]), W.pictureSide(512, 50, [20, 100]), W.pictureSide(512, 500, [20, 100]), W.pictureSide(256, 500, [20, 100]), W.pictureSide(64, 500, [20, 100])];
 out.nearIsMid = list.filter(t => t.tier === 'near').every(t => list.some(o => o.key === t.key && o.tier === 'mid'));
 out.east = W.wantedTiles({x: 600, y: 10, h: 2, tx: 640, ty: 10}, L, M).filter(t => t.tier === 'near').length;      // no near files there
-const ahead = list.find(t => t.key === '-6_0' && t.tier === 'mid'), behind = list.find(t => t.key === '0_0' && t.tier === 'mid');
+const ahead = list.find(t => t.key === '-5_0' && t.tier === 'mid'), behind = list.find(t => t.key === '-1_0' && t.tier === 'mid');
 out.ahead = [ahead.order < behind.order, ahead.d, behind.d];
 out.low = W.wantedTiles(cam, W.LEVELS.low, M).filter(t => t.tier === 'near').length;
 out.sky = W.wantedTiles({...cam, h: 4000}, L, M).length;
 // a tile held stays a little longer than it takes to be wanted, so nothing flickers at the edge
 const edge = {x: -129 - L.near, y: 64, h: 2, tx: -900, ty: 64}, wants = has => W.wantedTiles(edge, L, M, has).some(t => t.key === '-1_0' && t.tier === 'near');
 out.keep = [wants(() => false), wants(k => k === '-1_0')];
-out.level = Object.values(W.LEVELS).map(l => [l.memory, l.mid, l.jobs]);
+out.level = Object.values(W.LEVELS).map(l => [l.memory, l.mid, l.jobs, l.low, l.far]);
 // room
 const held = [{id: 'a', bytes: 50, used: 5, wanted: false}, {id: 'b', bytes: 50, used: 1, wanted: false}, {id: 'c', bytes: 50, used: 0, wanted: true}, {id: 'd', bytes: 10, used: 9, wanted: false}];
 out.evict = [W.evict(held, 200), W.evict(held, 120), W.evict(held, 70), W.evict(held, 10)];
@@ -87,6 +91,9 @@ class Plan(unittest.TestCase):
         self.assertEqual(o['reach'], [True, True])
         self.assertTrue(o['once'])
         self.assertTrue(o['nearIsMid'], 'a near tile without its middle tier behind it')
+        self.assertTrue(o['lowBehind'])
+        self.assertEqual(o['covered'], '', 'a tile in reach that nothing is asked for')
+        self.assertEqual(o['blocks'], ['0_0', '-3_1'])
         self.assertTrue(o['ahead'][0], 'what is behind the camera comes before what is ahead')
 
     def test_tiers_follow_what_is_hosted_and_the_level(self):
@@ -97,7 +104,7 @@ class Plan(unittest.TestCase):
         self.assertEqual(o['keep'], [False, True])
 
     def test_memory_goes_down_with_the_level(self):
-        for k in range(3):
+        for k in range(5):
             v = [x[k] for x in self.out['level']]
             self.assertEqual(v, sorted(v, reverse=True))
             self.assertEqual(len(set(v)), 3)
@@ -108,6 +115,9 @@ class Plan(unittest.TestCase):
 
     def test_the_ground_is_sharp_near_by_only(self):
         self.assertEqual(self.out['ground'], [1024, 512, 256])
+
+    def test_pictures_get_smaller_with_the_distance(self):
+        self.assertEqual(self.out['sides'], [512, 256, 128, 128, 64])
 
     def test_a_file_is_read_and_a_broken_one_refused(self):
         pos, uv, idx, rest, col, nrm = self.out['read']

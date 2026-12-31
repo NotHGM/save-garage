@@ -629,10 +629,10 @@ export async function createView(host, o) {
     setLook: setStyle, get style() { return style; }, get hosted() { return !!hosted; }, get real() { return real; },
     // the ground at x, y as one sees it: with the real world on its kerbs and ramps, and a roof when `below` (the highest it may be) says so.
     // The heights things are saved by stay floorAt's wherever the two are not close or nothing real is there
-    ground(x, y, below = Infinity) {
+    ground(x, y, below = Infinity, bare = false) {          // bare: without what stands on it, to drive on
       const g = floorAt(D, x, y);
       if (!real?.covers(x, y)) return g;
-      const z = real.down(x, y, below < Infinity ? Math.max(below, g + 0.6) : g + 0.6);
+      const z = real.down(x, y, below < Infinity ? Math.max(below, g + 0.6) : g + 0.6, bare);
       return z === null || z < g - 0.6 || g === 0 && z < 0 ? g : z;
     },
     at(cx, cy) {                                           // the ground under a point of the window, or what of the real world is in front of it

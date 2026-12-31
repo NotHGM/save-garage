@@ -492,7 +492,7 @@ export function createBuilder(o) {
     const racing = S.mode === 'race';
     if (racing && S.race.gates.length < 2) { say('Lay at least two checkpoints first.'); return; }
     stopDrive(true);
-    const solid = S.items.filter(x => !isCar(x.k) || x.f), w = makeWorld({floor, items: solid, boxOf}), parked = S.items.filter(x => isCar(x.k) && !x.f && !/^(boat|heli|plane)$/.test(thing.get(x.k).kind));
+    const solid = S.items.filter(x => !isCar(x.k) || x.f), w = makeWorld({floor: (x, y) => view.ground(x, y, Infinity, true), items: solid, boxOf}), parked = S.items.filter(x => isCar(x.k) && !x.f && !/^(boat|heli|plane)$/.test(thing.get(x.k).kind));
     let cars, race, t = null;
     if (racing) {
       t = track();

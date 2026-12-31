@@ -24,13 +24,13 @@ const BED = `
     vec2 s = vec2(textureSize(bed, 0)), q = (p - bedBox.xy) / bedBox.zw * s - 0.5; q.y = s.y - 1.0 - q.y;
     if (q.x < 1.0 || q.y < 1.0 || q.x > s.x - 2.0 || q.y > s.y - 2.0) return vec2(0.0);
     ivec2 i = ivec2(floor(q)); vec2 f = fract(q);
-    vec2 a = texelFetch(bed, i, 0).ra, b = texelFetch(bed, i + ivec2(1, 0), 0).ra, c = texelFetch(bed, i + ivec2(0, 1), 0).ra, d = texelFetch(bed, i + ivec2(1, 1), 0).ra;
-    return vec2(mix(mix(a.x, b.x, f.x), mix(c.x, d.x, f.x), f.y), min(min(a.y, b.y), min(c.y, d.y)));
+    vec2 a = texelFetch(bed, i, 0).rg, b = texelFetch(bed, i + ivec2(1, 0), 0).rg, c = texelFetch(bed, i + ivec2(0, 1), 0).rg, d = texelFetch(bed, i + ivec2(1, 1), 0).rg;
+    return vec2(mix(mix(a.x, b.x, f.x), mix(c.x, d.x, f.x), f.y), min(min(a.y, b.y), min(c.y, d.y)));       // the second: over 0.5 where the ground is known
   }`;
 export function bedMaterial(U) {                            // the ground seen from straight above: height, and its picture's cell
   return new THREE.ShaderMaterial({uniforms: {matTab: U.matTab, texTab: U.texTab}, side: THREE.DoubleSide,
     vertexShader: `${TABLES} ${PLACE(false)} varying float vH; flat varying float vM; void main() { vec3 n; vec3 p = stand(n); vH = p.y; vM = aPos.w; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`,
-    fragmentShader: 'varying float vH; flat varying float vM; void main() { gl_FragColor = vec4(vH, vM, 0.0, 1.0); }'});
+    fragmentShader: 'varying float vH; flat varying float vM; void main() { gl_FragColor = vec4(vH, vM + 1.0, 0.0, 1.0); }'});
 }
 
 // ---- what all the shaders share
@@ -126,7 +126,7 @@ const frag = kind => `
       c.rgb *= mix(vec3(1.0), clamp(mix(vec3(g), d, 0.35), 0.35, 1.9), 0.85 * (1.0 - smoothstep(25.0, 90.0, far)));
     }
     vec3 col = lit(c.rgb, n, 0.0, 1.0);` : `
-    float lod = 0.0;
+    float lod = 0.0;${kind === 'cut' ? ' if (vPic.x < -0.5) discard;       // no picture yet: not a wall' : ''}
     if (vPic.x > -0.5) {
       c = pic(vPic.x, vec3(vUv, vPic.y), dx, dy);
       lod = max(0.0, 0.5 * log2(max(dot(dx, dx), dot(dy, dy)) * vPic.z * vPic.z));
@@ -278,7 +278,7 @@ export function grassMaterial(U, count) {
       vec2 g = bedAt(w);
       if (d < reach && g.y > 0.5) {
         ivec2 s = textureSize(bed, 0); vec2 q = (w - bedBox.xy) / bedBox.zw * vec2(s); q.y = float(s.y) - q.y;
-        float mi = texelFetch(bed, ivec2(q), 0).g; vec4 a = cell(matTab, mi * 2.0), b = cell(matTab, mi * 2.0 + 1.0);
+        float mi = texelFetch(bed, ivec2(q), 0).g - 1.0; vec4 a = cell(matTab, mi * 2.0), b = cell(matTab, mi * 2.0 + 1.0);
         if (a.x >= 0.0) {
           vec4 t = cell(texTab, a.x * 2.0);
           if (t.x > -0.5) {
