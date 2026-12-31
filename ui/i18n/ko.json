@@ -14951,5 +14951,13 @@
 "{0} goes to {1}. It is written when you save your edits.": "{0}이(가) {1}(으)로 갑니다. 편집을 저장하면 기록됩니다.",
 "{0} comes off {1}.": "{0}을(를) {1}에서 제거합니다.",
 "{0} goes on {1}. It is written when you save your edits.": "{0}을(를) {1}에 적용합니다. 편집을 저장하면 기록됩니다.",
-"Customizable livery": "맞춤 설정 가능한 리버리"
+"Customizable livery": "맞춤 설정 가능한 리버리",
+"Wraps and liveries for this vehicle": "이 차량용 랩핑 및 리버리",
+"Art not shown": "디자인이 보이지 않음",
+"One goes on at a time: a new one takes the place of the one on the vehicle. Select a picture to see it larger.": "한 번에 하나만 적용됩니다: 새 디자인이 기존 것을 대신합니다. 이미지를 선택하면 크게 볼 수 있습니다.",
+"Select one to add this vehicle with it, or to put it on yours.": "하나를 골라 이 차량을 그 디자인으로 추가하거나 내 차량에 적용하세요.",
+"Every wrap and livery of the game": "게임의 모든 랩핑 및 리버리",
+"Stickers and badges": "스티커 및 엠블럼",
+"The game’s data gives them no name. Where the 3D files have one, View in 3D shows it on the vehicle.": "게임 데이터에는 이름이 없습니다. 3D 파일에 있으면 3D로 보기에서 차량에 표시됩니다.",
+"Livery taken off": "디자인 제거됨"
 }

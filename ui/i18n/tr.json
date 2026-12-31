@@ -14951,5 +14951,13 @@
 "{0} goes to {1}. It is written when you save your edits.": "{0}, {1} konumuna gidiyor. Düzenlemelerinizi kaydettiğinizde yazılır.",
 "{0} comes off {1}.": "{0}, {1} aracından çıkıyor.",
 "{0} goes on {1}. It is written when you save your edits.": "{0}, {1} aracına uygulanıyor. Düzenlemelerinizi kaydettiğinizde yazılır.",
-"Customizable livery": "Özelleştirilebilir desen"
+"Customizable livery": "Özelleştirilebilir desen",
+"Wraps and liveries for this vehicle": "Bu araç için kaplamalar ve desenler",
+"Art not shown": "Desen görünmüyor",
+"One goes on at a time: a new one takes the place of the one on the vehicle. Select a picture to see it larger.": "Aynı anda bir tane olur: yenisi araçtakinin yerine geçer. Büyütmek için bir görsel seçin.",
+"Select one to add this vehicle with it, or to put it on yours.": "Bu aracı onunla eklemek ya da sizinkine uygulamak için birini seçin.",
+"Every wrap and livery of the game": "Oyundaki tüm kaplamalar ve desenler",
+"Stickers and badges": "Çıkartmalar ve amblemler",
+"The game’s data gives them no name. Where the 3D files have one, View in 3D shows it on the vehicle.": "Oyun verileri bunlara ad vermiyor. 3D dosyalarda varsa, 3D görüntüle onu araçta gösterir.",
+"Livery taken off": "Desen çıkarıldı"
 }

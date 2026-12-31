@@ -14951,5 +14951,13 @@
 "{0} goes to {1}. It is written when you save your edits.": "{0} встанет сюда: {1}. Запишется, когда ты сохранишь правки.",
 "{0} comes off {1}.": "{0} снимается с {1}.",
 "{0} goes on {1}. It is written when you save your edits.": "{0} наносится на {1}. Запишется, когда ты сохранишь правки.",
-"Customizable livery": "Настраиваемая ливрея"
+"Customizable livery": "Настраиваемая ливрея",
+"Wraps and liveries for this vehicle": "Плёнки и ливреи для этого транспорта",
+"Art not shown": "Рисунка не видно",
+"One goes on at a time: a new one takes the place of the one on the vehicle. Select a picture to see it larger.": "Можно нанести только один: новый встанет вместо нынешнего. Выбери изображение, чтобы увеличить.",
+"Select one to add this vehicle with it, or to put it on yours.": "Выбери один, чтобы добавить этот транспорт с ним или нанести на свой.",
+"Every wrap and livery of the game": "Все плёнки и ливреи игры",
+"Stickers and badges": "Наклейки и эмблемы",
+"The game’s data gives them no name. Where the 3D files have one, View in 3D shows it on the vehicle.": "В данных игры у них нет названий. Если наклейка есть в 3D-файлах, «Посмотреть в 3D» покажет её на транспорте.",
+"Livery taken off": "Рисунок снят"
 }

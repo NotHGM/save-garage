@@ -14951,5 +14951,13 @@
 "{0} goes to {1}. It is written when you save your edits.": "{0}は{1}に入ります。編集を保存すると書き込まれます。",
 "{0} comes off {1}.": "{0}を{1}から外します。",
 "{0} goes on {1}. It is written when you save your edits.": "{0}を{1}に付けます。編集を保存すると書き込まれます。",
-"Customizable livery": "カスタマイズできる塗装デザイン"
+"Customizable livery": "カスタマイズできる塗装デザイン",
+"Wraps and liveries for this vehicle": "この車両用のラッピングと塗装デザイン",
+"Art not shown": "デザインは写っていません",
+"One goes on at a time: a new one takes the place of the one on the vehicle. Select a picture to see it larger.": "付けられるのは1つだけ：新しいものが今のものと入れ替わります。画像を選ぶと大きく表示されます。",
+"Select one to add this vehicle with it, or to put it on yours.": "1つ選ぶと、それを付けてこの車両を追加するか、自分の車両に付けられます。",
+"Every wrap and livery of the game": "ゲーム内のすべてのラッピングと塗装デザイン",
+"Stickers and badges": "ステッカーとエンブレム",
+"The game’s data gives them no name. Where the 3D files have one, View in 3D shows it on the vehicle.": "ゲームデータに名前はありません。3Dファイルにあるものは「3Dで見る」で車両上に表示されます。",
+"Livery taken off": "デザインを外しました"
 }

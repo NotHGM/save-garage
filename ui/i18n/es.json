@@ -14951,5 +14951,13 @@
 "{0} goes to {1}. It is written when you save your edits.": "{0} va a {1}. Se escribe cuando guardes tus cambios.",
 "{0} comes off {1}.": "{0} se quita de {1}.",
 "{0} goes on {1}. It is written when you save your edits.": "{0} se pone en {1}. Se escribe cuando guardes tus cambios.",
-"Customizable livery": "Librea personalizable"
+"Customizable livery": "Librea personalizable",
+"Wraps and liveries for this vehicle": "Vinilos y libreas para este vehículo",
+"Art not shown": "Diseño no visible",
+"One goes on at a time: a new one takes the place of the one on the vehicle. Select a picture to see it larger.": "Se pone uno a la vez: el nuevo ocupa el lugar del que lleva el vehículo. Selecciona una imagen para verla más grande.",
+"Select one to add this vehicle with it, or to put it on yours.": "Elige uno para añadir este vehículo con él, o para ponerlo en el tuyo.",
+"Every wrap and livery of the game": "Todos los vinilos y libreas del juego",
+"Stickers and badges": "Pegatinas y emblemas",
+"The game’s data gives them no name. Where the 3D files have one, View in 3D shows it on the vehicle.": "Los datos del juego no les dan nombre. Si los archivos 3D tienen uno, Ver en 3D lo muestra en el vehículo.",
+"Livery taken off": "Diseño quitado"
 }
