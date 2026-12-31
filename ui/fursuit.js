@@ -9,7 +9,7 @@ export const ZONED = '86d1eaad';                       // the head made for thre
 export const CHASE = 'c69879c5';                       // his head; his suit, paws and tail don't show on a console (engine/fursuit.py)
 export const KIT = {head: 'b6f2da7a', body: '6df7e091', hands: 'ecd49679', feet: '37d14207', tail: '918a3c27'};
 export const PARTS = ['head', 'body', 'hands', 'tail', 'feet'];
-const NAME = {head: 'Head', body: 'Body', hands: 'Handpaws', feet: 'Footpaws', tail: 'Tail'};
+const NAME = {head: 'Head', body: 'Suit body', hands: 'Handpaws', feet: 'Footpaws', tail: 'Tail'};
 export const BASES = {head: [[KIT.head, 'Mascot'], [CHASE, 'Chase'], [ZONED, 'Three colours (no iris)']]};
 // what each tint colours, and what that is (engine/fursuit.py, COLOUR ZONES)
 const PLACES = {
@@ -300,7 +300,7 @@ export function create(root, host) {
         <div class="fs-pal">${GROUPS.map(g => `<div class="fs-grp"><h4>${esc(T(g))}</h4><div class="fs-sws">${SORTED[g].map(n => `<button type="button" class="fs-sw${sel === n ? ' is-on' : ''}" style="--c:${hexOf(n)}" data-fs-row="${n}" aria-pressed="${sel === n}" aria-label="${esc(T(NAMED[n] || g))} ${n}" title="${esc(T(NAMED[n] || g))} ${n}"${dis}></button>`).join('')}</div></div>`).join('')}</div>`;
     const mine = presets();
     const saved = `<details class="fs-saved"${ui.saved ? ' open' : ''}><summary>${esc(T('Saved presets'))}</summary>${mine.map((m, i) => `<div class="fs-slot"><input type="text" maxlength="20" data-fs-name="${i}" value="${esc(m?.name || '')}" placeholder="${esc(T('Preset'))} ${i + 1}" aria-label="${esc(T('Name of preset'))} ${i + 1}">
-        <button type="button" class="btn small" data-fs-load="${i}"${m ? dis : ' disabled'}>${esc(T('Wear'))}</button><button type="button" class="btn small quiet" data-fs-keep="${i}">${esc(T(m ? 'Replace' : 'Save'))}</button></div>`).join('')}</details>`;
+        <button type="button" class="btn small" data-fs-load="${i}"${m ? dis : ' disabled'}>${esc(T('Wear preset'))}</button><button type="button" class="btn small quiet" data-fs-keep="${i}">${esc(T(m ? 'Replace' : 'Save'))}</button></div>`).join('')}</details>`;
     const slots = (host.slots() || []).filter(s => s.listed);
     return `${on ? '' : `<p class="note fs-exp">${esc(T(host.expText))}</p>`}
       <label class="toggle fs-wear"><input type="checkbox" role="switch" data-fs-wear ${staged ? 'checked' : ''}${dis}><span class="track" aria-hidden="true"></span> <strong>${esc(T('Put this fursuit on Jason'))}</strong></label>
