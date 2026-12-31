@@ -79,7 +79,7 @@ const onThisComputer = () => here, ic = n => `<i data-ic="${n}"></i>`, esc = s =
 const stepChip = none, xboxWinNote = none, returnNote = none, savesSafe = none, st3Ready = none, st3Time = none, empty = none,
   jobBox = none, fw = none, riskTag = none, stepGuide = none, howSaves = none, signinFirst = none, keptCard = none, anySaveCard = none, st3Trap = none, advanced = none,
   helpLink = none, st3Menu = none, vodkaConnect = none, pcFoundCard = none, netsApart = none, openLocal = () => '<section class="local-picker"></section>', running = () => false;
-const CAPS = [], NOTHING_ON_PS5 = [], JOB_TIME = {};
+const CAPS = [], NOTHING_ON_PS5 = [], JOB_TIME = {}, WEB = false;
 const S = {consoles: null, searching: false, keep: {}, state: {job: {}}};
 """ + src + """
 const at = (html, s) => html.indexOf(s);

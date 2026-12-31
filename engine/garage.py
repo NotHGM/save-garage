@@ -4026,13 +4026,15 @@ def _police_kit(mh):
     return gpk.MODELS.get(mh) or {'sound': (), 'liveries': (), 'lights': ()}
 
 
+@functools.lru_cache(maxsize=None)
 def _livery_words(mh):
-    """Every word that fills a model's livery slot: its police liveries and the mod editor's livery options."""
+    """Every word that fills a model's livery slot: its police liveries and the mod editor's livery options. Asked for
+    every part of every special vehicle, so each model's is worked out once."""
     out = {w for w, _ in _police_kit(mh)['liveries']}
     e = (gmods.MODS.get(mh) or {}).get('livery')
     if e:
         out |= set(gmods.words(e[0])) | set(gmods.words(e[1]))
-    return out | set(gmods.words(gmods.LOOSE.get('livery', '')))
+    return frozenset(out | set(gmods.words(gmods.LOOSE.get('livery', ''))))
 
 
 def _siren_ok(mh, words):

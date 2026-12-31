@@ -1,0 +1,22 @@
+/* Save Garage in the browser (web/): the cover until the engine answers, and the first page's own parts. */
+.sgweb-cover { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; overflow: auto; padding: 1.5rem; background: var(--ground, #0a0a0e); color: var(--ink, #f4f1ea); }
+.sgweb-loading body { overflow: hidden; }
+.sgweb-box { display: grid; gap: .75rem; width: min(26rem, 100%); text-align: center; }
+.sgweb-box p { margin: 0; }
+.sgweb-h { font-size: 1.375rem; }
+.sgweb-bar { width: 100%; height: .5rem; accent-color: var(--accent, #ff7ab8); }
+.sgweb-sub { font-size: .875rem; opacity: .78; }
+.sgweb-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+.sgweb-more { text-align: start; font-size: .8125rem; }
+.sgweb-more pre { max-height: 12rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.web-start { display: grid; gap: 1.25rem; }
+.web-start > .panel:not(.web-drop), .web-two > .panel { display: grid; gap: .625rem; align-content: start; justify-items: start; }
+.web-start > .panel > *, .web-two > .panel > * { margin-block: 0; }
+.web-drop { display: grid; gap: .75rem; justify-items: center; text-align: center; border-style: dashed; padding-block: 2rem; }
+.web-drop p { margin: 0; max-width: 34rem; }
+.web-drop.is-over { outline: 3px solid currentColor; outline-offset: -3px; }
+.web-drop .row { justify-content: center; }
+.web-two { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); }
+.web-two ul, .web-facts ul { margin: 0; padding-inline-start: 1.2rem; display: grid; gap: .4rem; }
+.web-note { font-size: .875rem; }
