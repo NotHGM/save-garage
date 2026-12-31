@@ -12617,5 +12617,18 @@
 "This isn’t tested on PS5 and Xbox yet.": "Auf PS5 und Xbox ist das noch nicht getestet.",
 "There are ramps at these places already.": "An diesen Stellen stehen schon Rampen.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, nur wenn du auf „Auf GarlicSaves sichern“ klickst:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "die originalen, gesperrten Spielstände dieses Downloads. Diese Kopie bleibt als Sicherung in deinem GarlicSaves-Konto."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "die originalen, gesperrten Spielstände dieses Downloads. Diese Kopie bleibt als Sicherung in deinem GarlicSaves-Konto.",
+"Repair, wash and fill up": "Reparieren, waschen und volltanken",
+"Do all three": "Alle drei erledigen",
+"Repair all": "Alle reparieren",
+"Wash all": "Alle waschen",
+"Fill all tanks": "Alle volltanken",
+"1 car": "1 Auto",
+"Turn on Experimental to use these.": "Schalte Experimentell ein, um diese zu nutzen.",
+"1 car picked.": "1 Auto ausgewählt.",
+"{0} cars picked.": "{0} Autos ausgewählt.",
+"1 car is parked in a garage.": "1 Auto steht in einer Garage.",
+"{0} cars are parked in a garage.": "{0} Autos stehen in einer Garage.",
+"For those the save keeps no fuel, dirt or damage, so there is nothing to change.": "Für diese speichert der Spielstand weder Tank noch Schmutz oder Schäden, also gibt es nichts zu ändern.",
+"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "Jedes Auto hier ist draußen in der Welt, daher stehen Tank, Schmutz und Schäden im Spielstand."
 }

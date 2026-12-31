@@ -12617,5 +12617,18 @@
 "This isn’t tested on PS5 and Xbox yet.": "Op PS5 en Xbox is dit nog niet getest.",
 "There are ramps at these places already.": "Op deze plekken staan al hellingen.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, alleen als je op ‘Back-up maken op GarlicSaves’ klikt:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "de originele, vergrendelde savegames van die download. Deze kopie blijft als back-up in je GarlicSaves-account staan."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "de originele, vergrendelde savegames van die download. Deze kopie blijft als back-up in je GarlicSaves-account staan.",
+"Repair, wash and fill up": "Repareren, wassen en tanken",
+"Do all three": "Alle drie doen",
+"Repair all": "Alles repareren",
+"Wash all": "Alles wassen",
+"Fill all tanks": "Alle tanks vullen",
+"1 car": "1 auto",
+"Turn on Experimental to use these.": "Zet Experimenteel aan om deze te gebruiken.",
+"1 car picked.": "1 auto gekozen.",
+"{0} cars picked.": "{0} auto’s gekozen.",
+"1 car is parked in a garage.": "1 auto staat in een garage.",
+"{0} cars are parked in a garage.": "{0} auto’s staan in een garage.",
+"For those the save keeps no fuel, dirt or damage, so there is nothing to change.": "Daarvoor bewaart de save geen brandstof, vuil of schade, dus er valt niets te wijzigen.",
+"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "Elke auto hier is buiten in de wereld, dus brandstof, vuil en schade staan in de save."
 }

@@ -19128,6 +19128,28 @@
       <span class="ga-up-bar-acts">${missing ? `<button type="button" class="btn small" data-act="ga-up-all">${ic('plus')}Upgrade all parked cars</button>` : ''}
       ${staged ? `<button type="button" class="btn small quiet" data-act="ga-up-clear">${ic('restore')}Undo upgrades</button>` : ''}</span></div>`;
   }
+  // REPAIR, WASH AND FILL UP (garage.py CONDITION): the same picks as a car's own Condition, for every car that has
+  // something to do. Only a car out in the world holds fuel, dirt and damage; for a parked one the save keeps none
+  function gaCare(file) {
+    const g = gaDraft(file), cars = (S.garage[file]?.vehicles || []).filter(v => v.key && !g.remove[v.spotId] && !g.replace[v.spotId] && !g.remove[gaLooseId(v)]), out = cars.filter(v => v.condition && v.conditionEdit);
+    const need = {repair: v => v.condition.damaged || !!v.repairCost, clean: v => v.condition.dirt > 0, refuel: v => v.condition.fuel != null && v.condition.fuel < 1};
+    const has = (v, k) => { const x = g.condition[v.key] || {}; return k === 'refuel' ? x.refuel === true || x.fuel === 1 : x[k] === true; };
+    const todo = k => out.filter(v => need[k](v) && !has(v, k));
+    return {cars, out, todo, picked: out.filter(v => Object.keys(need).some(k => has(v, k)))};
+  }
+  const gaCarsN = n => n === 1 ? '1 car' : `${nf.format(n)} cars`;
+  function gaCareBar(file) {
+    const C = gaCare(file), exp = gaExpOn(file), n = {repair: C.todo('repair').length, clean: C.todo('clean').length, refuel: C.todo('refuel').length};
+    if (!C.cars.length) return '';
+    const all = new Set(['repair', 'clean', 'refuel'].flatMap(k => C.todo(k).map(v => v.key))).size;
+    const btn = (k, icon, title, c) => `<button type="button" class="care-btn${k === 'all' ? ' is-all' : ''}" data-act="ga-care" data-do="${k}" ${exp && c ? '' : 'disabled'}>${ic(icon)}<span class="care-t">${title}</span><span class="care-n">${esc(c ? gaCarsN(c) : 'Nothing to do')}</span></button>`;
+    const parked = C.cars.length - C.out.length;
+    return `<section class="care" aria-labelledby="care-h"><h4 class="ga3-h" id="care-h">Repair, wash and fill up</h4> ${riskTag('experimental')}
+      <div class="care-row">${btn('all', 'sparkles', 'Do all three', all)}${btn('repair', 'wrench', 'Repair all', n.repair)}${btn('clean', 'wind', 'Wash all', n.clean)}${btn('refuel', 'gauge', 'Fill all tanks', n.refuel)}</div>
+      ${exp ? '' : `<p class="note">Turn on Experimental to use these.</p><label class="toggle exp-switch"><input type="checkbox" role="switch" data-ga-exp><span class="track" aria-hidden="true"></span> ${sign('caution')}<strong>Experimental</strong></label>`}
+      ${C.picked.length ? `<p class="world-acts"><span class="note">${esc(C.picked.length === 1 ? '1 car picked. Save edits to apply it.' : `${nf.format(C.picked.length)} cars picked. Save edits to apply it.`)}</span> <button type="button" class="btn small quiet" data-act="ga-care" data-do="undo">Undo</button></p>` : ''}
+      <p class="note">${parked ? `<span>${esc(parked === 1 ? '1 car is parked in a garage.' : `${nf.format(parked)} cars are parked in a garage.`)}</span> <span>For those the save keeps no fuel, dirt or damage, so there is nothing to change.</span>` : 'Every car here is out in the world, so its fuel, dirt and damage are in the save.'}</p></section>`;
+  }
   // the red tag, after the 1.45.0 PS5 test (a car added the 1.44.1 way had no tag and took mods): what to do about an
   // old car that has one. The 1.45.0 bar and per-car button that cleared a save bit are gone: that bit isn't the cause.
   const GA_TAG_NOTE = 'Cars added by Save Garage 1.42.2 or later don’t get the red tag. If a car added by an older version has one and can’t be customised, remove it here and add it again.';
@@ -19207,6 +19229,7 @@
     return `<div class="group ga-own"><div class="section-head"><h3>Your garages</h3>${riskTag('tested')}
         <p id="ga-plate-help">Select Change this car to change a parked car’s plate or add Turbo, Transmission and Nitrous, tested on a PS5. A plate takes up to 3 letters or numbers on each side of the state emblem. New body parts and liveries are in the Car Editor Studio.</p></div>
       <p class="note">${esc(T(GA_TAG_NOTE))}</p>
+      ${gaCareBar(s.file)}
       ${gaBulkPlates(s)}
       ${gaBuildPresets(s)}
       <div class="ga-mine-bar">
@@ -36766,6 +36789,15 @@
         else S.ga.moveFor = k;
         gaTidy(s.file); gaRender();
         $(`[data-act="ga-move"][data-spot="${CSS.escape(spot)}"]`)?.focus({preventScroll: true});
+        return;
+      }
+      if (a === 'ga-care') {                    // repair, wash, fill up, or all three, on every car that needs it
+        const C = gaCare(s.file), what = b.dataset.do;
+        if (what === 'undo') { for (const v of C.picked) delete g.condition[v.key]; }
+        else if (gaExpOn(s.file)) for (const k of what === 'all' ? ['repair', 'clean', 'refuel'] : [what]) for (const v of C.todo(k)) {
+          if (k === 'refuel') gaCondFuelSet(s.file, v.key, 1); else g.condition[v.key] = {...(g.condition[v.key] || {}), [k]: true};
+        }
+        gaTidy(s.file); gaRender();
         return;
       }
       if (a === 'ga-up-all' || a === 'ga-up-clear') {

@@ -12617,5 +12617,18 @@
 "This isn’t tested on PS5 and Xbox yet.": "PS5 和 Xbox 上尚未測試。",
 "There are ramps at these places already.": "這些位置上已經有坡道了。",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves，只在你點擊「備份到 GarlicSaves」時：",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "那次下載的原始鎖定存檔。這份副本會作為備份保留在你的 GarlicSaves 帳號中。"
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "那次下載的原始鎖定存檔。這份副本會作為備份保留在你的 GarlicSaves 帳號中。",
+"Repair, wash and fill up": "修理、清洗和加油",
+"Do all three": "三項全做",
+"Repair all": "全部修理",
+"Wash all": "全部清洗",
+"Fill all tanks": "全部加滿油",
+"1 car": "1 輛車",
+"Turn on Experimental to use these.": "開啟實驗功能後才能使用這些按鈕。",
+"1 car picked.": "已選 1 輛車。",
+"{0} cars picked.": "已選 {0} 輛車。",
+"1 car is parked in a garage.": "1 輛車停在車庫裡。",
+"{0} cars are parked in a garage.": "{0} 輛車停在車庫裡。",
+"For those the save keeps no fuel, dirt or damage, so there is nothing to change.": "存檔不保存這些車的油量、髒污和損壞，所以沒有可改的內容。",
+"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "這裡的每輛車都在遊戲世界中，所以油量、髒污和損壞都在存檔裡。"
 }

@@ -6632,3 +6632,16 @@ details.cp3-details pre { max-width: 100%; overflow-x: auto; }
 /* several cars of one character out at once (1.70.0) */
 .ga-carsout-list { list-style: none; margin: .4rem 0 .8rem; padding: 0; display: grid; gap: .35rem; max-width: 40rem; }
 .ga-carsout-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+
+/* Garage: repair, wash and fill up */
+.care { padding: var(--sg-space-4); margin-block: var(--sg-space-4); border-radius: var(--sg-radius-md); background: var(--sg-surface-1); border: 1px solid var(--sg-line-1); }
+.care .ga3-h { display: inline-block; margin: 0 .5rem .7rem 0; }
+.care-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .6rem; }
+.care-btn { display: grid; grid-template-columns: auto 1fr; column-gap: .7rem; align-items: center; padding: .7rem .9rem; text-align: start; border-radius: var(--sg-radius-md); border: 1px solid var(--sg-line-2); background: var(--sg-surface-2); color: var(--sg-text-1); cursor: pointer; }
+.care-btn .icon { grid-row: 1 / span 2; width: 1.5rem; height: 1.5rem; }
+.care-btn.is-all { border-color: #3ddc97; background: rgb(61 220 151 / .16); }
+.care-t { font-weight: 700; } .care-n { font-size: var(--sg-text-small); color: var(--sg-text-2); }
+.care-btn:disabled { opacity: .6; cursor: default; }
+.care > p { margin: .7rem 0 0; }
+
+.care-btn:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 2px; }

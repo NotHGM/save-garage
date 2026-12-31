@@ -12617,5 +12617,18 @@
 "This isn’t tested on PS5 and Xbox yet.": "لم يُختبر هذا على PS5 وXbox بعد.",
 "There are ramps at these places already.": "توجد منحدرات في هذه الأماكن بالفعل.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves، فقط إذا ضغطت على «نسخ احتياطي إلى GarlicSaves»:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "ملفات الحفظ الأصلية المقفلة لذلك التنزيل. تبقى هذه النسخة في حسابك على GarlicSaves كنسخة احتياطية."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "ملفات الحفظ الأصلية المقفلة لذلك التنزيل. تبقى هذه النسخة في حسابك على GarlicSaves كنسخة احتياطية.",
+"Repair, wash and fill up": "إصلاح وغسل وتعبئة",
+"Do all three": "تنفيذ الثلاثة",
+"Repair all": "إصلاح الكل",
+"Wash all": "غسل الكل",
+"Fill all tanks": "تعبئة كل الخزانات",
+"1 car": "سيارة واحدة",
+"Turn on Experimental to use these.": "فعّل الوضع التجريبي لاستخدام هذه الأزرار.",
+"1 car picked.": "تم اختيار سيارة واحدة.",
+"{0} cars picked.": "السيارات المختارة: {0}.",
+"1 car is parked in a garage.": "سيارة واحدة متوقفة في مرآب.",
+"{0} cars are parked in a garage.": "السيارات المتوقفة في مرآب: {0}.",
+"For those the save keeps no fuel, dirt or damage, so there is nothing to change.": "لا يحفظ الملف لهذه السيارات وقودًا ولا أوساخًا ولا أضرارًا، لذلك لا شيء لتغييره.",
+"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "كل السيارات هنا موجودة في عالم اللعبة، لذلك وقودها وأوساخها وأضرارها محفوظة."
 }

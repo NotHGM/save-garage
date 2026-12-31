@@ -12617,5 +12617,18 @@
 "This isn’t tested on PS5 and Xbox yet.": "PS5とXboxではまだ試していません。",
 "There are ramps at these places already.": "これらの場所にはもうランプがあります。",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves（「GarlicSavesにバックアップ」を押した場合のみ）：",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "そのダウンロードの、ロックされた元のセーブデータ。このコピーはバックアップとしてあなたのGarlicSavesアカウントに残ります。"
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "そのダウンロードの、ロックされた元のセーブデータ。このコピーはバックアップとしてあなたのGarlicSavesアカウントに残ります。",
+"Repair, wash and fill up": "修理・洗車・給油",
+"Do all three": "3つすべて行う",
+"Repair all": "すべて修理",
+"Wash all": "すべて洗車",
+"Fill all tanks": "すべて満タン",
+"1 car": "1台",
+"Turn on Experimental to use these.": "使うには実験的機能をオンにしてください。",
+"1 car picked.": "1台を選択しました。",
+"{0} cars picked.": "{0}台を選択しました。",
+"1 car is parked in a garage.": "1台がガレージに駐車中です。",
+"{0} cars are parked in a garage.": "{0}台がガレージに駐車中です。",
+"For those the save keeps no fuel, dirt or damage, so there is nothing to change.": "駐車中の車の燃料・汚れ・損傷はセーブデータに残らないため、変更するものはありません。",
+"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "ここの車はすべてゲーム内の世界に出ているため、燃料・汚れ・損傷がセーブデータにあります。"
 }

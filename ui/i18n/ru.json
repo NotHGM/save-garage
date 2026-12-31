@@ -12617,5 +12617,18 @@
 "This isn’t tested on PS5 and Xbox yet.": "На PS5 и Xbox это ещё не проверено.",
 "There are ramps at these places already.": "В этих местах уже есть рампы.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, только если ты нажмёшь «Сохранить копию в GarlicSaves»:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "исходные заблокированные сохранения этой загрузки. Эта копия остаётся в твоём аккаунте GarlicSaves как резервная."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "исходные заблокированные сохранения этой загрузки. Эта копия остаётся в твоём аккаунте GarlicSaves как резервная.",
+"Repair, wash and fill up": "Починить, помыть и заправить",
+"Do all three": "Сделать всё сразу",
+"Repair all": "Починить все",
+"Wash all": "Помыть все",
+"Fill all tanks": "Заправить все",
+"1 car": "1 машина",
+"Turn on Experimental to use these.": "Включи экспериментальный режим, чтобы их использовать.",
+"1 car picked.": "Выбрана 1 машина.",
+"{0} cars picked.": "Выбрано машин: {0}.",
+"1 car is parked in a garage.": "1 машина стоит в гараже.",
+"{0} cars are parked in a garage.": "Машин в гараже: {0}.",
+"For those the save keeps no fuel, dirt or damage, so there is nothing to change.": "Для них сохранение не хранит топливо, грязь и повреждения, поэтому менять нечего.",
+"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "Все машины здесь находятся в мире игры, поэтому их топливо, грязь и повреждения есть в сохранении."
 }

@@ -12617,5 +12617,18 @@
 "This isn’t tested on PS5 and Xbox yet.": "Điều này chưa được thử trên PS5 và Xbox.",
 "There are ramps at these places already.": "Những chỗ này đã có dốc rồi.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, chỉ khi bạn nhấn “Sao lưu lên GarlicSaves”:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "các bản lưu gốc, còn khóa, của lần tải đó. Bản sao này ở lại trong tài khoản GarlicSaves của bạn để dự phòng."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "các bản lưu gốc, còn khóa, của lần tải đó. Bản sao này ở lại trong tài khoản GarlicSaves của bạn để dự phòng.",
+"Repair, wash and fill up": "Sửa, rửa và đổ đầy",
+"Do all three": "Làm cả ba",
+"Repair all": "Sửa tất cả",
+"Wash all": "Rửa tất cả",
+"Fill all tanks": "Đổ đầy mọi bình",
+"1 car": "1 xe",
+"Turn on Experimental to use these.": "Bật Thử nghiệm để dùng các nút này.",
+"1 car picked.": "Đã chọn 1 xe.",
+"{0} cars picked.": "Đã chọn {0} xe.",
+"1 car is parked in a garage.": "1 xe đang đỗ trong gara.",
+"{0} cars are parked in a garage.": "{0} xe đang đỗ trong gara.",
+"For those the save keeps no fuel, dirt or damage, so there is nothing to change.": "Bản lưu không giữ nhiên liệu, bụi bẩn hay hư hỏng của những xe đó, nên không có gì để thay đổi.",
+"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "Mọi xe ở đây đều đang ở ngoài thế giới, nên nhiên liệu, bụi bẩn và hư hỏng có trong bản lưu."
 }

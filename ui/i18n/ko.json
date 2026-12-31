@@ -12617,5 +12617,18 @@
 "This isn’t tested on PS5 and Xbox yet.": "PS5와 Xbox에서는 아직 테스트하지 않았습니다.",
 "There are ramps at these places already.": "이 자리에는 이미 램프가 있습니다.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, “GarlicSaves에 백업”을 눌렀을 때만:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "그 다운로드의 잠긴 원래 세이브. 이 사본은 백업으로 당신의 GarlicSaves 계정에 남아요."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "그 다운로드의 잠긴 원래 세이브. 이 사본은 백업으로 당신의 GarlicSaves 계정에 남아요.",
+"Repair, wash and fill up": "수리, 세차, 주유",
+"Do all three": "세 가지 모두 하기",
+"Repair all": "모두 수리",
+"Wash all": "모두 세차",
+"Fill all tanks": "모두 가득 채우기",
+"1 car": "차 1대",
+"Turn on Experimental to use these.": "사용하려면 실험 기능을 켜세요.",
+"1 car picked.": "차 1대를 골랐어요.",
+"{0} cars picked.": "차 {0}대를 골랐어요.",
+"1 car is parked in a garage.": "차 1대가 차고에 주차되어 있어요.",
+"{0} cars are parked in a garage.": "차 {0}대가 차고에 주차되어 있어요.",
+"For those the save keeps no fuel, dirt or damage, so there is nothing to change.": "그 차들은 세이브에 연료, 먼지, 손상이 저장되지 않아서 바꿀 것이 없어요.",
+"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "여기 있는 차는 모두 게임 세계에 나와 있어서 연료, 먼지, 손상이 세이브에 있어요."
 }

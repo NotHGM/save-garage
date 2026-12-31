@@ -12617,5 +12617,18 @@
 "This isn’t tested on PS5 and Xbox yet.": "Bu henüz PS5 ve Xbox’ta test edilmedi.",
 "There are ramps at these places already.": "Bu yerlerde zaten rampa var.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, yalnızca “GarlicSaves’e yedekle” düğmesine basarsanız:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "o indirmenin özgün, kilitli kayıtları. Bu kopya, yedek olarak GarlicSaves hesabınızda kalır."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "o indirmenin özgün, kilitli kayıtları. Bu kopya, yedek olarak GarlicSaves hesabınızda kalır.",
+"Repair, wash and fill up": "Onar, yıka ve doldur",
+"Do all three": "Üçünü de yap",
+"Repair all": "Hepsini onar",
+"Wash all": "Hepsini yıka",
+"Fill all tanks": "Tüm depoları doldur",
+"1 car": "1 araba",
+"Turn on Experimental to use these.": "Bunları kullanmak için Deneysel’i aç.",
+"1 car picked.": "1 araba seçildi.",
+"{0} cars picked.": "{0} araba seçildi.",
+"1 car is parked in a garage.": "1 araba garajda park hâlinde.",
+"{0} cars are parked in a garage.": "{0} araba garajda park hâlinde.",
+"For those the save keeps no fuel, dirt or damage, so there is nothing to change.": "Bunlar için kayıtta yakıt, kir veya hasar tutulmaz; bu yüzden değiştirilecek bir şey yok.",
+"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "Buradaki her araba oyun dünyasında; bu yüzden yakıtı, kiri ve hasarı kayıtta."
 }
