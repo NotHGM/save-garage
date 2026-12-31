@@ -2954,7 +2954,7 @@
     S.mainKey = key; S.shownView = view;
     const scroll = window.scrollY, inner = keepScrolls(), editor = view === 'edit' ? keepEditor(newView) : null;
     main.innerHTML = (xboxUI() && view === 'edit' ? window.SGXboxFlow.editorNav() : '') + ({connect: viewConnect, signin: viewSignin, pair: viewPair, download: viewDownload, edit: viewEdit, send: viewSend, credits: viewCredits, help: viewHelp, usage: viewUsage, discord: viewDiscord, safety: viewSafety})[view]();
-    if (view === 'edit') fitSections();
+    if (view === 'edit') { fitSections(); subNav(); }
     if (xboxUI() && view === 'edit') main.insertAdjacentHTML('beforeend', window.SGXboxFlow.editorSend());
     const kept = editor ? editor() : false;      // the wardrobe editor: the same elements, patched (keepEditor), before anything mounts in it
     const recent = main.querySelector('[data-local-recent]');
@@ -14616,6 +14616,7 @@
         const who = S.wd.who, gunsHere = [...wdGuns(s.file, who)].filter(g => (WDX.fits[g] || []).length);
         const sub = ['clothing', 'weapons', 'outfits', 'editor', 'fursuit', 'barber', 'tools'].includes(S.wd.sub) ? S.wd.sub : 'clothing';
         tabsEl.outerHTML = wdSubTabs(s, gunsHere, sub);
+        subNav();
       }
       gn3dMount();                               // the gun in 3D with the parts picked now
     }
@@ -28520,7 +28521,6 @@
     return `<div class="pp3 pp3-stats" data-pp3-scope="stats">${pp3Adv('Stats', 'The numbers on the game’s stats screens. Change a few, send the save, and check it loads before changing more.', `<p>${esc(STATS_NOTE)}</p>`)}
       <div class="pp3-tools"><span class="search">${ic('search')}<input type="search" data-pp3-q placeholder="Search stats, for example kills or time" aria-label="Search stats" value="${esc(q)}" autocomplete="off"></span>
         <span class="pp3-edits"><span>Edits waiting</span> <span class="tag" data-count="stats"></span></span></div>
-      <nav class="pp3-jump" aria-label="Groups of stats">${groups.map(([id, name]) => `<a class="chip-btn" href="#pp3-g-${id}" data-pp3-jump>${name}</a>`).join('')}</nav>
       ${boostBar(s.file)}${cats}<p class="empty" data-pp3-none ${none ? '' : 'hidden'}>No stats match this search.</p></div>`;
   }
 
@@ -30635,6 +30635,7 @@
     for (const g of $$('[data-pp3-group]', scope)) g.hidden = !g.querySelector('[data-pp3-hay]:not([hidden])');
     const none = $('[data-pp3-none]', scope);
     if (none) none.hidden = shown > 0;
+    subNav();
   }
 
   // a World field: its name and test status, one plain line, the control, and the whole description under Show details.
@@ -35438,12 +35439,62 @@
   // the bar that stays at the top: the section bar inside a section, else the top bar while it is sticky (styles.css). Its
   // height is the room above a place that is scrolled to, so the place isn't behind it (1.70.0)
   const topRoom = () => {
-    const bar = main.querySelector('.edit-nav') || $('#mast');
-    const h = bar && getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0;
+    const bar = main.querySelector('.edit-nav') || $('#mast'), sub = main.querySelector('.sub-nav');
+    const nav = bar && getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0, h = nav + (sub ? sub.offsetHeight : 0);
+    document.documentElement.style.setProperty('--nav-room', nav + 'px');
     const v = h + 'px';
     if (document.documentElement.style.getPropertyValue('--top-room') !== v) document.documentElement.style.setProperty('--top-room', v);
   };
   if ($('#mast')) new ResizeObserver(topRoom).observe($('#mast'));
+  const navSize = new ResizeObserver(topRoom);        // the sections grow a row when their names are translated
+  // ---- THE SECOND MENU: under the sections, in another colour, the parts of the section that is open. It stays in view as
+  // the sections do. A section with its own tabs (Garage, Wardrobe) has those here; any other has its headings, and the
+  // one being read is marked as the page scrolls
+  function subHeads() {
+    const name = SECTIONS.find(([id]) => id === S.tab)?.[1], title = h => h.matches('.mx-title, .pp3-adv h2') || (h.tagName === 'H2' && [name, T(name)].includes(h.textContent.trim()));
+    const all = $$('#panel :is(h2, h3)').filter(h => h.offsetParent && h.textContent.trim() && !title(h) && !h.closest('details:not([open]), dialog, [data-no-sub]')), top = all.filter(h => h.tagName === 'H2');
+    return (top.length > 1 ? top : all).slice(0, 24);
+  }
+  let subJump = 0;
+  function subNav() {
+    const nav = main.querySelector('.edit-nav'), old = main.querySelector('.sub-nav'), panelEl = $('#panel');
+    const tabs = nav && panelEl ? [...(panelEl.querySelector('.ga-tabs')?.querySelectorAll('[role="tab"]') || [])] : [];
+    const heads = nav && panelEl && !tabs.length ? subHeads() : [];
+    navSize.disconnect(); if (nav) navSize.observe(nav);
+    if (tabs.length < 2 && heads.length < 2) { old?.remove(); return; }
+    const x = old?.querySelector('.sub-row')?.scrollLeft || 0, had = document.activeElement?.closest?.('.sub-nav') ? [...old.querySelectorAll('button')].indexOf(document.activeElement) : -1;
+    const el = document.createElement('nav');
+    el.className = 'sub-nav'; el.setAttribute('aria-label', T('In this section'));
+    el.innerHTML = `<div class="sub-row">${tabs.length
+      ? tabs.map(t => `<button type="button" class="sub-i" data-act="${esc(t.dataset.act)}" data-sub="${esc(t.dataset.sub)}" ${t.getAttribute('aria-selected') === 'true' ? 'aria-current="true"' : ''}>${t.querySelector('svg')?.outerHTML || ''}<span>${esc(t.querySelector('.ga-tab-lbl')?.textContent || t.textContent)}</span>${t.querySelector('.ga-tab-dot') ? '<span class="sub-dot" aria-hidden="true"></span>' : ''}</button>`).join('')
+      : heads.map((h, i) => { h.id ||= `sub-h-${i}`; return `<button type="button" class="sub-i" data-act="sub-jump" data-to="${esc(h.id)}"><span>${esc(h.textContent.trim())}</span></button>`; }).join('')}</div>`;
+    panelEl.classList.toggle('has-sub-tabs', !!tabs.length);
+    if (old) old.replaceWith(el); else nav.after(el);
+    navSize.observe(el);
+    el.querySelector('.sub-row').scrollLeft = x;
+    if (had >= 0) el.querySelectorAll('button')[had]?.focus({preventScroll: true});
+    if (tabs.length) subShow(el.querySelector('[aria-current]')); else subSpy();
+    topRoom();
+  }
+  // the marked item kept in view in a row that scrolls sideways
+  const subShow = b => { const row = b?.parentElement; if (row && (b.offsetLeft < row.scrollLeft || b.offsetLeft + b.offsetWidth > row.scrollLeft + row.clientWidth)) row.scrollLeft = Math.max(0, b.offsetLeft - 24); };
+  function subSpy() {
+    const items = $$('.sub-nav [data-act="sub-jump"]');
+    if (!items.length || Date.now() < subJump) return;
+    const line = (main.querySelector('.sub-nav').getBoundingClientRect().bottom || 0) + 40;
+    const end = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+    let on = items[0], at = -Infinity;           // two side by side (Lucia and Jason): the first one
+    for (const b of items) { const y = document.getElementById(b.dataset.to)?.getBoundingClientRect().top; if (y <= line && y > at + 8) { on = b; at = y; } }
+    if (end && window.scrollY > 0) on = items.at(-1);
+    subMark(on, items);
+  }
+  function subMark(on, items = $$('.sub-nav [data-act="sub-jump"]')) {
+    if (on.getAttribute('aria-current')) return;
+    for (const b of items) if (b === on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+    subShow(on);
+  }
+  let subTick = 0;
+  addEventListener('scroll', () => { subTick ||= requestAnimationFrame(() => { subTick = 0; subSpy(); }); }, {passive: true});
   // the page keeps room for the bar, and toasts sit above it
   const barHeight = () => document.documentElement.style.setProperty('--bar-h', pendingEl.hidden ? '0px' : pendingEl.offsetHeight + 'px');
   new ResizeObserver(barHeight).observe(pendingEl);
@@ -36898,6 +36949,14 @@
       const z = Math.max(P.bounds.z[0], x.z - P.lift);    // the lift is added again when it is written
       for (const [a, v] of [['x', x.x], ['y', x.y], ['z', z]]) box.querySelector(`[data-tp="${a}"]`).value = r(v);
       onTeleport(box.querySelector('[data-tp="x"]'));
+      return;
+    }
+    if (a === 'sub-jump') {                     // the second menu: to that heading, marked until the page settles
+      const h = document.getElementById(b.dataset.to);
+      if (!h) return;
+      subJump = Date.now() + 900; subMark(b);
+      const group = h.closest('.group, section'), box = group && group.id !== 'panel' && group.querySelector('h2, h3') === h ? group : h;
+      window.scrollTo({top: window.scrollY + box.getBoundingClientRect().top - main.querySelector('.sub-nav').getBoundingClientRect().height - (parseFloat(document.documentElement.style.getPropertyValue('--nav-room')) || 0) - 12, behavior: motionOK() ? 'smooth' : 'auto'});
       return;
     }
     if (a === 'world-fill' || a === 'world-undo') {
