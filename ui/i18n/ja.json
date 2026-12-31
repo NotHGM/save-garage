@@ -13967,5 +13967,8 @@
 "Deleting GTA VI from the home screen removes the game, not the save.": "ホーム画面からGTA VIを削除すると、セーブではなくゲーム本体が消えます。",
 "White letters or patterns all over the tyres": "タイヤ全体に白い文字や模様が出る",
 "The car wears a livery of a plane, helicopter or boat, and the game puts it on the tyres too.": "車に飛行機、ヘリコプター、ボートのラッピングが付いていて、ゲームはそれをタイヤにも表示します。",
-"Under Your garages, turn on Experimental, press Change this car and set Livery to Stock or to another livery.": "「あなたのガレージ」で「実験的」をオンにし、「この車を変更」を押して、ラッピングを純正か別のものにしてください。"
+"Under Your garages, turn on Experimental, press Change this car and set Livery to Stock or to another livery.": "「あなたのガレージ」で「実験的」をオンにし、「この車を変更」を押して、ラッピングを純正か別のものにしてください。",
+"I want rims bigger than size 27": "サイズ27より大きいホイールにしたい",
+"Size 27 is the biggest the game has: the rim fills 90% of the wheel.": "サイズ27がゲームで最大で、ホイールが車輪の90%を占めます。",
+"For bigger rims, make the whole wheel bigger: in the Car Editor Studio open Wheels, scroll down and pick a larger Whole wheel size.": "もっと大きくするには車輪全体を大きくします。Car Editor Studioで「ホイール」を開き、下にスクロールして大きい「ホイール全体のサイズ」を選んでください。"
 }
