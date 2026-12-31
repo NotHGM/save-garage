@@ -5429,7 +5429,9 @@
 "Left out for now. These collectibles include the wrecks Wyman’s Classic Car Collection waits for, and the save doesn’t say which ones they are, so marking them all can leave that mission stuck. Offered once the story is complete and all five of Wyman’s cars are collected.": "Egyelőre kihagyva. Ezek a gyűjthető tárgyak közé tartoznak azok a roncsok is, amelyekre Wyman klasszikusautó-gyűjteményének küldetése vár. A mentés nem jelzi, melyek ezek, ezért ha mindet megtaláltnak jelölnénk, a küldetés elakadhatna. Akkor lesz elérhető, ha a történet befejeződött, és Wyman mind az öt autója megvan.",
 "The underwater and WAiNK scan targets and the unnamed collectibles (cocaine flamingos and playlists) are left out until the story is complete and all five of Wyman’s cars are collected: among them are the wrecks Wyman’s Classic Car Collection waits for, and marking those found leaves that mission stuck.": "A víz alatti és WAiNK-beolvasási célpontok, valamint a név nélküli gyűjthető tárgyak (kokainos flamingók és lejátszási listák) kimaradnak addig, amíg a történet be nem fejeződik, és Wyman mind az öt autója össze nem gyűlik. Köztük vannak azok a roncsok is, amelyekre Wyman klasszikusautó-gyűjteményének küldetése vár; ha ezeket megtaláltnak jelölnéd, a küldetés elakadhatna.",
 "Nothing to send yet: you haven’t changed anything in this download. Open the editor, make your edits, choose Save edits to this save, then Send to Xbox.": "Még nincs mit küldeni: ebben a letöltésben semmit sem módosítottál. Nyisd meg a szerkesztőt, végezd el a módosításokat, válaszd a Módosítások mentése ebbe a mentésbe lehetőséget, majd küldd el az Xboxra.",
-"Nothing new to send: your Xbox has these edits already. Start GTA VI on the Xbox to load them, or make more edits first.": "Nincs új küldendő módosítás: az Xboxodon már ezek a módosítások vannak. Indítsd el a GTA VI-ot az Xboxon a betöltésükhöz, vagy előbb végezz további módosításokat.",
+"Nothing new to send: your Xbox has these edits already.": "Nincs új küldendő módosítás: az Xboxodon már ezek a módosítások vannak.",
+"Start GTA VI on the Xbox to load them, or make more edits first.": "Indítsd el a GTA VI-ot az Xboxon a betöltésükhöz, vagy előbb végezz további módosításokat.",
+"The Stanier’s blacked-out windows; can sit out of line, depending on the car.": "A Stanier elsötétített ablakai; autótól függően elcsúszva is ülhetnek.",
 "Download Xbox saves first (step 3), then edit them.": "Először töltsd le az Xbox-mentéseket (3. lépés), utána szerkeszd őket.",
 "Save Garage would normally refuse this piece. It’s saved anyway because you turned on an experimental option for this outfit under Advanced options. The game may hide the whole outfit, or drop the piece when the save loads.": "A Save Garage normál esetben elutasítaná ezt a ruhadarabot. Mégis elmenti, mert ennél az öltözéknél bekapcsoltál egy kísérleti lehetőséget a Speciális beállításokban. A játék elrejtheti a teljes öltözéket, vagy a mentés betöltésekor eltávolíthatja ezt a darabot.",
 "None of the saves in this download could be read, even after asking GarlicSaves and Save Garage’s backup service to decrypt them. The saves on your PS5 are fine. In the game, make a manual save, close the game fully, then download again.": "A letöltésben lévő mentések egyike sem volt olvasható, még azután sem, hogy a GarlicSaves és a Save Garage biztonsági mentési szolgáltatása is megpróbálta visszafejteni őket. A PS5-ön lévő mentéseid rendben vannak. A játékban készíts kézi mentést, zárd be teljesen a játékot, majd töltsd le újra.",
@@ -14860,7 +14862,8 @@
 "Only Microsoft can unlock it.": "Csak a Microsoft tudja feloldani.",
 "Sign in at account.microsoft.com and follow the steps there.": "Jelentkezz be az account.microsoft.com oldalon, és kövesd az ottani lépéseket.",
 "Never pay anyone who offers to unlock it.": "Soha ne fizess annak, aki felajánlja a feloldását.",
-"We don’t know why it happens: Save Garage uses the sign-in of the Xbox app on your PC and never asks for your password.": "Nem tudjuk, miért történik: a Save Garage a gépeden lévő Xbox alkalmazás bejelentkezését használja, és soha nem kéri a jelszavadat.",
+"We don’t know why it happens:": "Nem tudjuk, miért történik:",
+"Save Garage uses the sign-in of the Xbox app on your PC and never asks for your password.": "a Save Garage a gépeden lévő Xbox alkalmazás bejelentkezését használja, és soha nem kéri a jelszavadat.",
 "Some players could hardly use Focus mode after they raised Focus early in the story.": "Néhány játékos alig tudta használni a Koncentráció módot, miután a történet elején megemelte a Koncentrációt.",
 "On a save from late in the story it worked.": "Egy, a történet vége felé készült mentésben működött.",
 "No change in the game?": "Nincs változás a játékban?",
@@ -14978,6 +14981,7 @@
 "Leave the PS5 and this page as they are.": "Hagyd a PS5-öt és ezt az oldalt úgy, ahogy van.",
 "If you cancel and start again, the send needs new keys, and the ones it got are used up.": "Ha megszakítod és újrakezded, a küldéshez új kulcsok kellenek, és a már megérkezettek elvesznek.",
 "A gun has no ammo, even after you buy some": "Egy fegyverhez nincs lőszer, még vásárlás után sem",
-"Add its ammo under Missing ammo.": "Add hozzá a lőszerét a Hiányzó lőszer résznél.",
-"Not there, or still at 0? The character’s inventory may be full. Take out some clothes you don’t wear, then try again.": "Nincs ott, vagy még mindig 0? Lehet, hogy tele van a karakter leltára. Vegyél ki néhány ruhát, amit nem hordasz, aztán próbáld újra."
+"Add its ammo under Missing ammo. Not there, or still at 0? The character’s inventory may be full. Take out some clothes you don’t wear, then try again.": "Add hozzá a lőszerét a Hiányzó lőszer résznél. Nincs ott, vagy még mindig 0? Lehet, hogy tele van a karakter leltára. Vegyél ki néhány ruhát, amit nem hordasz, aztán próbáld újra.",
+"A line at the neck?": "Vonal látszik a nyakon?",
+"Untick this: the body then takes the skin tone that comes with the face.": "Vedd ki innen a pipát: ekkor a test az archoz tartozó bőrszínt kapja."
 }

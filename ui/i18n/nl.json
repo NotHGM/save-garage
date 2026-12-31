@@ -5429,7 +5429,9 @@
 "Left out for now. These collectibles include the wrecks Wyman’s Classic Car Collection waits for, and the save doesn’t say which ones they are, so marking them all can leave that mission stuck. Offered once the story is complete and all five of Wyman’s cars are collected.": "Voorlopig weggelaten. Onder deze verzamelobjecten zitten de wrakken waar Wymans klassiekerverzameling op wacht, en de savegame laat niet zien welke dat zijn. Ze allemaal markeren kan die missie laten vastlopen. Wordt aangeboden zodra het verhaal is uitgespeeld en alle vijf auto’s van Wyman zijn opgehaald.",
 "The underwater and WAiNK scan targets and the unnamed collectibles (cocaine flamingos and playlists) are left out until the story is complete and all five of Wyman’s cars are collected: among them are the wrecks Wyman’s Classic Car Collection waits for, and marking those found leaves that mission stuck.": "De onderwater- en WAiNK-scandoelen en de naamloze verzamelobjecten (cocaïneflamingo’s en playlists) blijven weggelaten tot het verhaal is uitgespeeld en alle vijf auto’s van Wyman zijn opgehaald: daaronder zitten de wrakken waar Wymans klassiekerverzameling op wacht, en ze als gevonden markeren laat die missie vastlopen.",
 "Nothing to send yet: you haven’t changed anything in this download. Open the editor, make your edits, choose Save edits to this save, then Send to Xbox.": "Nog niets om te sturen: je hebt niets veranderd in deze download. Open de editor, maak je wijzigingen, kies Wijzigingen in deze savegame opslaan en daarna Naar Xbox sturen.",
-"Nothing new to send: your Xbox has these edits already. Start GTA VI on the Xbox to load them, or make more edits first.": "Niets nieuws om te sturen: je Xbox heeft deze wijzigingen al. Start GTA VI op de Xbox om ze te laden, of maak eerst meer wijzigingen.",
+"Nothing new to send: your Xbox has these edits already.": "Niets nieuws om te sturen: je Xbox heeft deze wijzigingen al.",
+"Start GTA VI on the Xbox to load them, or make more edits first.": "Start GTA VI op de Xbox om ze te laden, of maak eerst meer wijzigingen.",
+"The Stanier’s blacked-out windows; can sit out of line, depending on the car.": "De zwarte ruiten van de Stanier; afhankelijk van de auto kunnen ze scheef zitten.",
 "Download Xbox saves first (step 3), then edit them.": "Download eerst Xbox-saves (stap 3) en bewerk ze daarna.",
 "Save Garage would normally refuse this piece. It’s saved anyway because you turned on an experimental option for this outfit under Advanced options. The game may hide the whole outfit, or drop the piece when the save loads.": "Normaal weigert Save Garage dit kledingstuk. Het wordt toch opgeslagen omdat je voor deze outfit een experimentele optie hebt aangezet onder Geavanceerde opties. De game kan de hele outfit verbergen, of het kledingstuk weglaten als de savegame laadt.",
 "None of the saves in this download could be read, even after asking GarlicSaves and Save Garage’s backup service to decrypt them. The saves on your PS5 are fine. In the game, make a manual save, close the game fully, then download again.": "Geen van de savegames in deze download kon worden gelezen, ook niet nadat GarlicSaves en de reservedienst van Save Garage ze hadden ontsleuteld. De savegames op je PS5 zijn in orde. Maak in de game een handmatige save, sluit de game helemaal af en download dan opnieuw.",
@@ -14860,7 +14862,8 @@
 "Only Microsoft can unlock it.": "Alleen Microsoft kan het ontgrendelen.",
 "Sign in at account.microsoft.com and follow the steps there.": "Meld je aan op account.microsoft.com en volg de stappen daar.",
 "Never pay anyone who offers to unlock it.": "Betaal nooit iemand die aanbiedt het te ontgrendelen.",
-"We don’t know why it happens: Save Garage uses the sign-in of the Xbox app on your PC and never asks for your password.": "We weten niet waarom het gebeurt: Save Garage gebruikt de aanmelding van de Xbox-app op je pc en vraagt nooit om je wachtwoord.",
+"We don’t know why it happens:": "We weten niet waarom het gebeurt:",
+"Save Garage uses the sign-in of the Xbox app on your PC and never asks for your password.": "Save Garage gebruikt de aanmelding van de Xbox-app op je pc en vraagt nooit om je wachtwoord.",
 "Some players could hardly use Focus mode after they raised Focus early in the story.": "Sommige spelers konden de Focusmodus nauwelijks gebruiken nadat ze Focus vroeg in het verhaal hadden verhoogd.",
 "On a save from late in the story it worked.": "Op een save van laat in het verhaal werkte het wel.",
 "No change in the game?": "Geen verandering in het spel?",
@@ -14978,6 +14981,7 @@
 "Leave the PS5 and this page as they are.": "Laat de PS5 en deze pagina zoals ze zijn.",
 "If you cancel and start again, the send needs new keys, and the ones it got are used up.": "Als je annuleert en opnieuw begint, zijn er nieuwe sleutels nodig en zijn de sleutels die er al waren verbruikt.",
 "A gun has no ammo, even after you buy some": "Een wapen heeft geen munitie, ook niet als je die koopt",
-"Add its ammo under Missing ammo.": "Voeg de munitie toe onder Ontbrekende munitie.",
-"Not there, or still at 0? The character’s inventory may be full. Take out some clothes you don’t wear, then try again.": "Staat het er niet bij, of blijft het op 0? Misschien is de inventaris van het personage vol. Haal kleding weg die je niet draagt en probeer het opnieuw."
+"Add its ammo under Missing ammo. Not there, or still at 0? The character’s inventory may be full. Take out some clothes you don’t wear, then try again.": "Voeg de munitie toe onder Ontbrekende munitie. Staat het er niet bij, of blijft het op 0? Misschien is de inventaris van het personage vol. Haal kleding weg die je niet draagt en probeer het opnieuw.",
+"A line at the neck?": "Een lijn in de nek?",
+"Untick this: the body then takes the skin tone that comes with the face.": "Haal dit vinkje weg: het lichaam krijgt dan de huidskleur die bij het gezicht hoort."
 }

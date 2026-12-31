@@ -5429,7 +5429,9 @@
 "Left out for now. These collectibles include the wrecks Wyman’s Classic Car Collection waits for, and the save doesn’t say which ones they are, so marking them all can leave that mission stuck. Offered once the story is complete and all five of Wyman’s cars are collected.": "Пока не трогаем. Среди этих коллекционных предметов есть остовы машин, которых ждёт коллекция классических машин Уаймана, а по сохранению не видно, какие это предметы. Если отметить их все, это задание может застрять. Станет доступно, когда сюжет пройден и все пять машин Уаймана забраны.",
 "The underwater and WAiNK scan targets and the unnamed collectibles (cocaine flamingos and playlists) are left out until the story is complete and all five of Wyman’s cars are collected: among them are the wrecks Wyman’s Classic Car Collection waits for, and marking those found leaves that mission stuck.": "Подводные цели и цели WAiNK для сканирования и безымянные коллекционные предметы (кокаиновые фламинго и плейлисты) не трогаем, пока сюжет не пройден и все пять машин Уаймана не забраны: среди них есть остовы машин, которых ждёт коллекция классических машин Уаймана, и если отметить их найденными, это задание застревает.",
 "Nothing to send yet: you haven’t changed anything in this download. Open the editor, make your edits, choose Save edits to this save, then Send to Xbox.": "Пока нечего отправлять: в этой загрузке ничего не изменено. Откройте редактор, внесите изменения, выберите «Сохранить изменения в этом сохранении», затем «Отправить на Xbox».",
-"Nothing new to send: your Xbox has these edits already. Start GTA VI on the Xbox to load them, or make more edits first.": "Нечего отправлять заново: эти изменения уже есть на Xbox. Запустите GTA VI на Xbox, чтобы загрузить их, или сначала внесите новые изменения.",
+"Nothing new to send: your Xbox has these edits already.": "Нечего отправлять заново: эти изменения уже есть на Xbox.",
+"Start GTA VI on the Xbox to load them, or make more edits first.": "Запустите GTA VI на Xbox, чтобы загрузить их, или сначала внесите новые изменения.",
+"The Stanier’s blacked-out windows; can sit out of line, depending on the car.": "Чёрные стёкла Stanier; на некоторых машинах могут сидеть со смещением.",
 "Download Xbox saves first (step 3), then edit them.": "Сначала скачайте сохранения Xbox (шаг 3), затем измените их.",
 "Save Garage would normally refuse this piece. It’s saved anyway because you turned on an experimental option for this outfit under Advanced options. The game may hide the whole outfit, or drop the piece when the save loads.": "Обычно Save Garage не пропускает эту вещь. Она всё равно сохраняется, потому что для этого наряда в разделе «Дополнительные параметры» включена экспериментальная опция. Игра может скрыть весь наряд или выбросить вещь при загрузке сохранения.",
 "None of the saves in this download could be read, even after asking GarlicSaves and Save Garage’s backup service to decrypt them. The saves on your PS5 are fine. In the game, make a manual save, close the game fully, then download again.": "Ни одно сохранение из этой загрузки не удалось прочитать, даже после расшифровки через GarlicSaves и резервный сервис Save Garage. Сохранения на твоей PS5 в порядке. Сделай в игре ручное сохранение, полностью закрой игру, затем скачай снова.",
@@ -14860,7 +14862,8 @@
 "Only Microsoft can unlock it.": "Разблокировать его может только Microsoft.",
 "Sign in at account.microsoft.com and follow the steps there.": "Войди на account.microsoft.com и следуй указаниям.",
 "Never pay anyone who offers to unlock it.": "Никогда не плати тем, кто предлагает его разблокировать.",
-"We don’t know why it happens: Save Garage uses the sign-in of the Xbox app on your PC and never asks for your password.": "Мы не знаем, почему так бывает: Save Garage использует вход приложения Xbox на твоём ПК и никогда не спрашивает пароль.",
+"We don’t know why it happens:": "Мы не знаем, почему так бывает:",
+"Save Garage uses the sign-in of the Xbox app on your PC and never asks for your password.": "Save Garage использует вход приложения Xbox на твоём ПК и никогда не спрашивает пароль.",
 "Some players could hardly use Focus mode after they raised Focus early in the story.": "Некоторые игроки почти не могли использовать режим концентрации после того, как повысили концентрацию в начале сюжета.",
 "On a save from late in the story it worked.": "На сохранении из конца сюжета это работало.",
 "No change in the game?": "В игре ничего не изменилось?",
@@ -14978,6 +14981,7 @@
 "Leave the PS5 and this page as they are.": "Оставь PS5 и эту страницу как есть.",
 "If you cancel and start again, the send needs new keys, and the ones it got are used up.": "Если отменить и начать заново, для отправки понадобятся новые ключи, а уже полученные пропадут.",
 "A gun has no ammo, even after you buy some": "У оружия нет патронов, даже если их купить",
-"Add its ammo under Missing ammo.": "Добавь патроны к нему в разделе «Недостающие боеприпасы».",
-"Not there, or still at 0? The character’s inventory may be full. Take out some clothes you don’t wear, then try again.": "Их там нет или всё ещё 0? Возможно, инвентарь персонажа заполнен. Убери часть одежды, которую не носишь, и попробуй снова."
+"Add its ammo under Missing ammo. Not there, or still at 0? The character’s inventory may be full. Take out some clothes you don’t wear, then try again.": "Добавь патроны к нему в разделе «Недостающие боеприпасы». Их там нет или всё ещё 0? Возможно, инвентарь персонажа заполнен. Убери часть одежды, которую не носишь, и попробуй снова.",
+"A line at the neck?": "Видна линия на шее?",
+"Untick this: the body then takes the skin tone that comes with the face.": "Сними эту галочку: тогда тело получит оттенок кожи, который идёт вместе с лицом."
 }

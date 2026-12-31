@@ -5429,7 +5429,9 @@
 "Left out for now. These collectibles include the wrecks Wyman’s Classic Car Collection waits for, and the save doesn’t say which ones they are, so marking them all can leave that mission stuck. Offered once the story is complete and all five of Wyman’s cars are collected.": "暫時不包括。這些收集品中有懷曼的經典車收藏任務在等的車輛殘骸，而存檔裡看不出是哪幾個。全部標記可能讓這個任務卡住。等劇情通關、懷曼的五輛車都已提走後才會提供。",
 "The underwater and WAiNK scan targets and the unnamed collectibles (cocaine flamingos and playlists) are left out until the story is complete and all five of Wyman’s cars are collected: among them are the wrecks Wyman’s Classic Car Collection waits for, and marking those found leaves that mission stuck.": "在劇情通關、懷曼的五輛車都已提走之前，水下和 WAiNK 掃描目標以及未命名的收集品（可卡因火烈鳥和播放列表）不包括在內：其中有懷曼的經典車收藏任務在等的車輛殘骸，把它們標記為已找到會讓這個任務卡住。",
 "Nothing to send yet: you haven’t changed anything in this download. Open the editor, make your edits, choose Save edits to this save, then Send to Xbox.": "還沒有可傳送的內容：你沒有修改這次下載中的任何存檔。打開編輯器進行修改，選擇「將修改儲存到此存檔」，然後選擇「傳送至 Xbox」。",
-"Nothing new to send: your Xbox has these edits already. Start GTA VI on the Xbox to load them, or make more edits first.": "沒有新內容可傳送：你的 Xbox 已經有這些修改。在 Xbox 上啟動 GTA VI 即可載入，或先做更多修改。",
+"Nothing new to send: your Xbox has these edits already.": "沒有新內容可傳送：你的 Xbox 已經有這些修改。",
+"Start GTA VI on the Xbox to load them, or make more edits first.": "在 Xbox 上啟動 GTA VI 即可載入，或先做更多修改。",
+"The Stanier’s blacked-out windows; can sit out of line, depending on the car.": "Stanier 的全黑車窗；視車輛而定，可能會錯位。",
 "Download Xbox saves first (step 3), then edit them.": "請先下載 Xbox 存檔（第 3 步），再進行編輯。",
 "Save Garage would normally refuse this piece. It’s saved anyway because you turned on an experimental option for this outfit under Advanced options. The game may hide the whole outfit, or drop the piece when the save loads.": "Save Garage 通常會拒絕這件衣物。由於你在高級選項中為此服裝開啟了實驗性選項，它仍會被儲存。讀取存檔時，遊戲可能會隱藏整套服裝，或丟棄這件衣物。",
 "None of the saves in this download could be read, even after asking GarlicSaves and Save Garage’s backup service to decrypt them. The saves on your PS5 are fine. In the game, make a manual save, close the game fully, then download again.": "即使請 GarlicSaves 和 Save Garage 的備用服務解密，這次下載中的存檔仍然都無法讀取。你 PS5 上的存檔沒有問題。請在遊戲中手動存檔，完全關閉遊戲，然後重新下載。",
@@ -14860,7 +14862,8 @@
 "Only Microsoft can unlock it.": "只有 Microsoft 能解鎖。",
 "Sign in at account.microsoft.com and follow the steps there.": "在 account.microsoft.com 登入並依照指示操作。",
 "Never pay anyone who offers to unlock it.": "絕對不要付錢給聲稱能幫你解鎖的人。",
-"We don’t know why it happens: Save Garage uses the sign-in of the Xbox app on your PC and never asks for your password.": "我們不知道原因：Save Garage 使用你電腦上 Xbox 應用程式的登入，絕不會詢問你的密碼。",
+"We don’t know why it happens:": "我們不知道原因：",
+"Save Garage uses the sign-in of the Xbox app on your PC and never asks for your password.": "Save Garage 使用你電腦上 Xbox 應用程式的登入，絕不會詢問你的密碼。",
 "Some players could hardly use Focus mode after they raised Focus early in the story.": "有些玩家在劇情早期提高專注後，幾乎無法使用專注模式。",
 "On a save from late in the story it worked.": "在劇情後期的存檔上可以正常使用。",
 "No change in the game?": "遊戲裡沒有變化？",
@@ -14978,6 +14981,7 @@
 "Leave the PS5 and this page as they are.": "請讓 PS5 和此頁面保持原樣。",
 "If you cancel and start again, the send needs new keys, and the ones it got are used up.": "如果取消並重新開始，傳送需要新的金鑰，已收到的就作廢了。",
 "A gun has no ammo, even after you buy some": "武器沒有彈藥，買了也還是 0",
-"Add its ammo under Missing ammo.": "在「尚未攜帶的彈藥」裡新增它的彈藥。",
-"Not there, or still at 0? The character’s inventory may be full. Take out some clothes you don’t wear, then try again.": "那裡沒有，或者仍然是 0？角色的物品欄可能滿了。拿掉一些不穿的衣服，然後再試一次。"
+"Add its ammo under Missing ammo. Not there, or still at 0? The character’s inventory may be full. Take out some clothes you don’t wear, then try again.": "在「尚未攜帶的彈藥」裡新增它的彈藥。那裡沒有，或者仍然是 0？角色的物品欄可能滿了。拿掉一些不穿的衣服，然後再試一次。",
+"A line at the neck?": "脖子處有分界線？",
+"Untick this: the body then takes the skin tone that comes with the face.": "取消勾選此項：身體就會使用這張臉自帶的膚色。"
 }

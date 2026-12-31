@@ -5429,7 +5429,9 @@
 "Left out for now. These collectibles include the wrecks Wyman’s Classic Car Collection waits for, and the save doesn’t say which ones they are, so marking them all can leave that mission stuck. Offered once the story is complete and all five of Wyman’s cars are collected.": "مستبعد حاليًا. من بين هذه المقتنيات هياكل السيارات التي تنتظرها مجموعة وايمان للسيارات الكلاسيكية، ولا يبين ملف الحفظ أيها هي. وضع علامة على جميعها قد يجعل تلك المهمة عالقة. يتاح عند اكتمال القصة واستلام سيارات وايمان الخمس كلها.",
 "The underwater and WAiNK scan targets and the unnamed collectibles (cocaine flamingos and playlists) are left out until the story is complete and all five of Wyman’s cars are collected: among them are the wrecks Wyman’s Classic Car Collection waits for, and marking those found leaves that mission stuck.": "تبقى أهداف المسح تحت الماء وأهداف WAiNK والمقتنيات غير المسماة (فلامنغو الكوكايين وقوائم التشغيل) مستبعدة حتى تكتمل القصة وتُستلم سيارات وايمان الخمس كلها: من بينها هياكل السيارات التي تنتظرها مجموعة وايمان للسيارات الكلاسيكية، ووضع علامة العثور عليها يجعل تلك المهمة عالقة.",
 "Nothing to send yet: you haven’t changed anything in this download. Open the editor, make your edits, choose Save edits to this save, then Send to Xbox.": "لا يوجد ما يُرسل بعد: لم تغيّر أي شيء في هذا التنزيل. افتح المحرر، وأجرِ تعديلاتك، واختر حفظ التعديلات في ملف الحفظ هذا، ثم إرسال إلى Xbox.",
-"Nothing new to send: your Xbox has these edits already. Start GTA VI on the Xbox to load them, or make more edits first.": "لا يوجد جديد لإرساله: هذه التعديلات موجودة على Xbox بالفعل. شغّل GTA VI على Xbox لتحميلها، أو أجرِ تعديلات أخرى أولاً.",
+"Nothing new to send: your Xbox has these edits already.": "لا يوجد جديد لإرساله: هذه التعديلات موجودة على Xbox بالفعل.",
+"Start GTA VI on the Xbox to load them, or make more edits first.": "شغّل GTA VI على Xbox لتحميلها، أو أجرِ تعديلات أخرى أولاً.",
+"The Stanier’s blacked-out windows; can sit out of line, depending on the car.": "نوافذ Stanier المعتمة؛ قد لا تكون في مكانها تمامًا حسب السيارة.",
 "Download Xbox saves first (step 3), then edit them.": "نزّل ملفات حفظ Xbox أولاً (الخطوة 3)، ثم عدّلها.",
 "Save Garage would normally refuse this piece. It’s saved anyway because you turned on an experimental option for this outfit under Advanced options. The game may hide the whole outfit, or drop the piece when the save loads.": "عادةً يرفض Save Garage هذه القطعة. لكنها تُحفظ لأنك فعّلت خياراً تجريبياً لهذا الزي ضمن خيارات متقدمة. قد تُخفي اللعبة الزي كله، أو تُسقط القطعة عند تحميل ملف الحفظ.",
 "None of the saves in this download could be read, even after asking GarlicSaves and Save Garage’s backup service to decrypt them. The saves on your PS5 are fine. In the game, make a manual save, close the game fully, then download again.": "تعذّرت قراءة كل ملفات الحفظ في هذا التنزيل، حتى بعد طلب فك تشفيرها من GarlicSaves ومن خدمة Save Garage الاحتياطية. ملفات الحفظ على جهاز PS5 سليمة. في اللعبة، أنشئ حفظًا يدويًا، وأغلق اللعبة تمامًا، ثم نزّلها مجددًا.",
@@ -14860,7 +14862,8 @@
 "Only Microsoft can unlock it.": "مايكروسوفت وحدها تستطيع فتحه.",
 "Sign in at account.microsoft.com and follow the steps there.": "سجّل الدخول على account.microsoft.com واتبع الخطوات هناك.",
 "Never pay anyone who offers to unlock it.": "لا تدفع أبدًا لمن يعرض عليك فتحه.",
-"We don’t know why it happens: Save Garage uses the sign-in of the Xbox app on your PC and never asks for your password.": "لا نعرف سبب حدوث ذلك: يستخدم Save Garage تسجيل دخول تطبيق Xbox على حاسوبك ولا يطلب كلمة مرورك أبدًا.",
+"We don’t know why it happens:": "لا نعرف سبب حدوث ذلك:",
+"Save Garage uses the sign-in of the Xbox app on your PC and never asks for your password.": "يستخدم Save Garage تسجيل دخول تطبيق Xbox على حاسوبك ولا يطلب كلمة مرورك أبدًا.",
 "Some players could hardly use Focus mode after they raised Focus early in the story.": "بعض اللاعبين لم يتمكنوا تقريبًا من استخدام وضع التركيز بعد أن رفعوا التركيز في بداية القصة.",
 "On a save from late in the story it worked.": "ونجح ذلك في حفظ من أواخر القصة.",
 "No change in the game?": "لا تغيير في اللعبة؟",
@@ -14978,6 +14981,7 @@
 "Leave the PS5 and this page as they are.": "اترك جهاز PS5 وهذه الصفحة كما هما.",
 "If you cancel and start again, the send needs new keys, and the ones it got are used up.": "إذا ألغيت وبدأت من جديد فسيحتاج الإرسال إلى مفاتيح جديدة، وتُستهلك المفاتيح التي وصلت.",
 "A gun has no ammo, even after you buy some": "سلاح بلا ذخيرة، حتى بعد أن تشتريها",
-"Add its ammo under Missing ammo.": "أضف ذخيرته ضمن الذخيرة الناقصة.",
-"Not there, or still at 0? The character’s inventory may be full. Take out some clothes you don’t wear, then try again.": "ليست هناك، أو ما زالت عند 0؟ قد يكون مخزون الشخصية ممتلئًا. أزل بعض الملابس التي لا ترتديها، ثم حاول مجددًا."
+"Add its ammo under Missing ammo. Not there, or still at 0? The character’s inventory may be full. Take out some clothes you don’t wear, then try again.": "أضف ذخيرته ضمن الذخيرة الناقصة. ليست هناك، أو ما زالت عند 0؟ قد يكون مخزون الشخصية ممتلئًا. أزل بعض الملابس التي لا ترتديها، ثم حاول مجددًا.",
+"A line at the neck?": "هل يظهر خط عند الرقبة؟",
+"Untick this: the body then takes the skin tone that comes with the face.": "ألغِ هذا الخيار: عندها يأخذ الجسم لون البشرة الذي يأتي مع الوجه."
 }

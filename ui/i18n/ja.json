@@ -5429,7 +5429,9 @@
 "Left out for now. These collectibles include the wrecks Wyman’s Classic Car Collection waits for, and the save doesn’t say which ones they are, so marking them all can leave that mission stuck. Offered once the story is complete and all five of Wyman’s cars are collected.": "今は対象外です。これらの収集品には、ワイマンのクラシックカー・コレクションが待っている車の残骸が含まれていますが、セーブデータからはどれがそれなのか分かりません。すべてを済みにすると、そのミッションが進まなくなることがあります。ストーリーをクリアし、ワイマンの車を5台すべて受け取った後に選べるようになります。",
 "The underwater and WAiNK scan targets and the unnamed collectibles (cocaine flamingos and playlists) are left out until the story is complete and all five of Wyman’s cars are collected: among them are the wrecks Wyman’s Classic Car Collection waits for, and marking those found leaves that mission stuck.": "水中とWAiNKのスキャン対象と名前のない収集品（コカインフラミンゴとプレイリスト）は、ストーリーをクリアしてワイマンの車を5台すべて受け取るまで対象外です。その中にはワイマンのクラシックカー・コレクションが待っている車の残骸があり、発見済みにするとそのミッションが進まなくなります。",
 "Nothing to send yet: you haven’t changed anything in this download. Open the editor, make your edits, choose Save edits to this save, then Send to Xbox.": "まだ送信するものがありません。このダウンロードでは何も変更していません。エディターを開いて編集し、「このセーブデータに編集を保存」を選んでから「Xbox に送信」を選んでください。",
-"Nothing new to send: your Xbox has these edits already. Start GTA VI on the Xbox to load them, or make more edits first.": "新しく送信するものはありません。これらの編集はすでに Xbox にあります。Xbox で GTA VI を起動して読み込むか、先に別の編集をしてください。",
+"Nothing new to send: your Xbox has these edits already.": "新しく送信するものはありません。",
+"Start GTA VI on the Xbox to load them, or make more edits first.": "これらの編集はすでに Xbox にあります。Xbox で GTA VI を起動して読み込むか、先に別の編集をしてください。",
+"The Stanier’s blacked-out windows; can sit out of line, depending on the car.": "Stanierの真っ黒な窓。車によっては位置がずれることがあります。",
 "Download Xbox saves first (step 3), then edit them.": "先に Xbox セーブをダウンロードしてから（ステップ 3）、編集してください。",
 "Save Garage would normally refuse this piece. It’s saved anyway because you turned on an experimental option for this outfit under Advanced options. The game may hide the whole outfit, or drop the piece when the save loads.": "通常、Save Garage はこのアイテムを拒否します。この衣装で詳細オプションの実験的なオプションをオンにしたため、そのまま保存されます。ゲームが衣装全体を非表示にしたり、セーブデータの読み込み時にアイテムを外したりする場合があります。",
 "None of the saves in this download could be read, even after asking GarlicSaves and Save Garage’s backup service to decrypt them. The saves on your PS5 are fine. In the game, make a manual save, close the game fully, then download again.": "GarlicSavesとSave Garageのバックアップサービスに復号を依頼しても、このダウンロードのセーブデータはどれも読み込めませんでした。PS5のセーブデータは無事です。ゲーム内で手動セーブをして、ゲームを完全に終了してから、もう一度ダウンロードしてください。",
@@ -14860,7 +14862,8 @@
 "Only Microsoft can unlock it.": "ロックを解除できるのはMicrosoftだけです。",
 "Sign in at account.microsoft.com and follow the steps there.": "account.microsoft.comにサインインし、表示される手順に従ってください。",
 "Never pay anyone who offers to unlock it.": "解除すると持ちかける人には絶対にお金を払わないでください。",
-"We don’t know why it happens: Save Garage uses the sign-in of the Xbox app on your PC and never asks for your password.": "原因は分かっていません。Save GarageはPCのXboxアプリのサインインを使い、パスワードを尋ねることはありません。",
+"We don’t know why it happens:": "原因は分かっていません。",
+"Save Garage uses the sign-in of the Xbox app on your PC and never asks for your password.": "Save GarageはPCのXboxアプリのサインインを使い、パスワードを尋ねることはありません。",
 "Some players could hardly use Focus mode after they raised Focus early in the story.": "ストーリー序盤で集中力を上げたあと、集中モードがほとんど使えなくなったプレイヤーがいます。",
 "On a save from late in the story it worked.": "ストーリー終盤のセーブでは使えました。",
 "No change in the game?": "ゲームで変わりませんか？",
@@ -14978,6 +14981,7 @@
 "Leave the PS5 and this page as they are.": "PS5とこのページはそのままにしてください。",
 "If you cancel and start again, the send needs new keys, and the ones it got are used up.": "キャンセルしてやり直すと新しいキーが必要になり、届いたキーは無駄になります。",
 "A gun has no ammo, even after you buy some": "弾薬を買っても武器の弾が0のまま",
-"Add its ammo under Missing ammo.": "「不足している弾薬」でその弾薬を追加してください。",
-"Not there, or still at 0? The character’s inventory may be full. Take out some clothes you don’t wear, then try again.": "見つからない、またはまだ0のままですか？キャラクターのインベントリがいっぱいかもしれません。着ていない服をいくつか外してから、もう一度試してください。"
+"Add its ammo under Missing ammo. Not there, or still at 0? The character’s inventory may be full. Take out some clothes you don’t wear, then try again.": "「不足している弾薬」でその弾薬を追加してください。見つからない、またはまだ0のままですか？キャラクターのインベントリがいっぱいかもしれません。着ていない服をいくつか外してから、もう一度試してください。",
+"A line at the neck?": "首に境目が見えますか？",
+"Untick this: the body then takes the skin tone that comes with the face.": "このチェックを外すと、体が顔に付いてくる肌の色になります。"
 }

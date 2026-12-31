@@ -5429,7 +5429,9 @@
 "Left out for now. These collectibles include the wrecks Wyman’s Classic Car Collection waits for, and the save doesn’t say which ones they are, so marking them all can leave that mission stuck. Offered once the story is complete and all five of Wyman’s cars are collected.": "지금은 제외돼요. 이 수집품 중에는 와이먼의 클래식 카 컬렉션이 기다리는 차량 잔해가 있는데, 세이브에는 그게 어느 것인지 나와 있지 않아요. 전부 표시하면 그 미션이 멈출 수 있어요. 스토리를 끝내고 와이먼의 차 다섯 대를 모두 받은 뒤에 선택할 수 있어요.",
 "The underwater and WAiNK scan targets and the unnamed collectibles (cocaine flamingos and playlists) are left out until the story is complete and all five of Wyman’s cars are collected: among them are the wrecks Wyman’s Classic Car Collection waits for, and marking those found leaves that mission stuck.": "수중 스캔 대상, WAiNK 스캔 대상, 이름 없는 수집품(코카인 플라밍고와 플레이리스트)은 스토리를 끝내고 와이먼의 차 다섯 대를 모두 받을 때까지 제외돼요. 그중에는 와이먼의 클래식 카 컬렉션이 기다리는 차량 잔해가 있어서, 찾은 것으로 표시하면 그 미션이 멈춰요.",
 "Nothing to send yet: you haven’t changed anything in this download. Open the editor, make your edits, choose Save edits to this save, then Send to Xbox.": "아직 보낼 것이 없어요: 이 다운로드에서 바꾼 것이 없습니다. 편집기를 열어 수정한 다음 이 세이브에 수정 사항 저장을 누르고, Xbox로 보내기를 누르세요.",
-"Nothing new to send: your Xbox has these edits already. Start GTA VI on the Xbox to load them, or make more edits first.": "새로 보낼 것이 없어요: Xbox에 이미 이 수정 사항이 있습니다. Xbox에서 GTA VI를 실행해 불러오거나, 먼저 더 수정하세요.",
+"Nothing new to send: your Xbox has these edits already.": "새로 보낼 것이 없어요: Xbox에 이미 이 수정 사항이 있습니다.",
+"Start GTA VI on the Xbox to load them, or make more edits first.": "Xbox에서 GTA VI를 실행해 불러오거나, 먼저 더 수정하세요.",
+"The Stanier’s blacked-out windows; can sit out of line, depending on the car.": "Stanier의 까만 창문. 차에 따라 위치가 어긋날 수 있어요.",
 "Download Xbox saves first (step 3), then edit them.": "먼저 Xbox 저장 파일을 다운로드(3단계)한 다음 편집하세요.",
 "Save Garage would normally refuse this piece. It’s saved anyway because you turned on an experimental option for this outfit under Advanced options. The game may hide the whole outfit, or drop the piece when the save loads.": "보통 Save Garage는 이 아이템을 거부합니다. 이 의상에 대해 고급 옵션에서 실험적 옵션을 켰기 때문에 그래도 저장돼요. 세이브를 불러올 때 게임이 의상 전체를 숨기거나 아이템을 빼 버릴 수 있어요.",
 "None of the saves in this download could be read, even after asking GarlicSaves and Save Garage’s backup service to decrypt them. The saves on your PS5 are fine. In the game, make a manual save, close the game fully, then download again.": "GarlicSaves와 Save Garage 백업 서비스에 복호화를 요청했지만 이 다운로드의 세이브를 하나도 읽지 못했어요. PS5에 있는 세이브는 안전해요. 게임에서 수동 저장을 하고 게임을 완전히 닫은 다음 다시 다운로드하세요.",
@@ -14860,7 +14862,8 @@
 "Only Microsoft can unlock it.": "잠금은 Microsoft만 풀 수 있습니다.",
 "Sign in at account.microsoft.com and follow the steps there.": "account.microsoft.com에 로그인해 안내를 따르세요.",
 "Never pay anyone who offers to unlock it.": "풀어 주겠다는 사람에게 절대 돈을 내지 마세요.",
-"We don’t know why it happens: Save Garage uses the sign-in of the Xbox app on your PC and never asks for your password.": "왜 생기는지는 모릅니다. Save Garage는 PC의 Xbox 앱 로그인을 사용하며 비밀번호를 절대 묻지 않습니다.",
+"We don’t know why it happens:": "왜 생기는지는 모릅니다.",
+"Save Garage uses the sign-in of the Xbox app on your PC and never asks for your password.": "Save Garage는 PC의 Xbox 앱 로그인을 사용하며 비밀번호를 절대 묻지 않습니다.",
 "Some players could hardly use Focus mode after they raised Focus early in the story.": "이야기 초반에 집중력을 올린 뒤 집중 모드를 거의 쓸 수 없었던 플레이어들이 있습니다.",
 "On a save from late in the story it worked.": "이야기 후반 세이브에서는 작동했습니다.",
 "No change in the game?": "게임에서 바뀐 게 없나요?",
@@ -14978,6 +14981,7 @@
 "Leave the PS5 and this page as they are.": "PS5와 이 페이지를 그대로 두세요.",
 "If you cancel and start again, the send needs new keys, and the ones it got are used up.": "취소하고 다시 시작하면 새 키가 필요하고, 이미 받은 키는 소모됩니다.",
 "A gun has no ammo, even after you buy some": "탄약을 사도 총의 탄약이 0으로 남아요",
-"Add its ammo under Missing ammo.": "부족한 탄약에서 그 탄약을 추가하세요.",
-"Not there, or still at 0? The character’s inventory may be full. Take out some clothes you don’t wear, then try again.": "없거나 여전히 0인가요? 캐릭터의 인벤토리가 가득 찼을 수 있어요. 입지 않는 옷을 몇 벌 빼고 다시 해 보세요."
+"Add its ammo under Missing ammo. Not there, or still at 0? The character’s inventory may be full. Take out some clothes you don’t wear, then try again.": "부족한 탄약에서 그 탄약을 추가하세요. 없거나 여전히 0인가요? 캐릭터의 인벤토리가 가득 찼을 수 있어요. 입지 않는 옷을 몇 벌 빼고 다시 해 보세요.",
+"A line at the neck?": "목에 경계선이 보이나요?",
+"Untick this: the body then takes the skin tone that comes with the face.": "이 체크를 해제하면 몸이 얼굴과 함께 오는 피부색으로 바뀝니다."
 }

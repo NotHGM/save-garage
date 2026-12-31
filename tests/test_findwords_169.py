@@ -3,9 +3,11 @@ advanced options in outfit editor to put in code", "how do i move a car to anoth
 colour and Add a character (Kerosene) had no entry at all. A plural finds the singular, and a sentence that finds nothing
 is tried again without its small words. The search runs under Node."""
 import json
+import re
 import unittest
 from pathlib import Path
 
+import i18nlook
 import nodescript
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,6 +19,7 @@ WANT = {
     'swap locked cars': 'Change a car: plate, upgrades, remove or replace', 'venturas elegy': 'Edition & Special', 'crosstown garage': 'Edition & Special', 'gta+': 'Edition & Special',   # adzzy2k, oldirtymatthew, Discord, 31 Dec 2026
     'zero ammo': 'A gun has no ammo, even after you buy some', 'gun has no ammo': 'A gun has no ammo, even after you buy some', 'ammo stays at 0': 'A gun has no ammo, even after you buy some',   # apollodasungod, brenynn_19485, Discord, 31 Dec 2026; #800
     'jet destroyed': 'My jet or helicopter isn’t in ScooterBrothers', 'store lazer': 'My jet or helicopter isn’t in ScooterBrothers',   # johnnycox1, Discord, 31 Dec 2026
+    'line at the neck': 'A skin tone code doesn’t show, or face and body have different skin', 'two tone': 'A skin tone code doesn’t show, or face and body have different skin',   # deadboy021, Davo1996 (#1014), 31 Dec 2026
     'pc save to ps5': 'Open a save on this computer', 'vodka save ps5': 'Open a save on this computer',   # dharmacode, Discord, 31 Dec 2026
     'old safehouses': 'Restore Jason’s house', 'leg holster': 'Open the Wardrobe',   # blurstxr, sebasneids, Discord, 31 Dec 2026
     'racing livery': 'Wraps, liveries and special paint', 'flames': 'Wraps, liveries and special paint', 'mystery paint': 'Wraps, liveries and special paint', 'stickers': 'Wraps, liveries and special paint',
@@ -135,6 +138,14 @@ class PlayersWords(unittest.TestCase):
         self.assertIn("cp3Fold('compStoryBlock'", JS)
         # saige.systems on Discord: "I can't even save" (inside the mission), so the tool says which save to fix
         self.assertIn('open the last save you made before the mission here and fix that one.', between('  function storyBlockFix(s) {', '  const sbNotListed = '))
+
+    def test_every_problem_is_translated(self):
+        """Its title and its answer, as the page looks them up: the whole text, else each sentence (ui/i18n.js)."""
+        rows = re.findall(r"^    \['([^']*)', '([^']*)',", between('  const FIXES = [', '  const fold = '), re.M)
+        self.assertGreater(len(rows), 40)
+        for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json')):
+            d = json.loads(f.read_text('utf-8'))
+            self.assertEqual((f.stem, [x for r in rows for x in r if not i18nlook.look(d, x)]), (f.stem, []))
 
     def test_the_barber_says_where_npc_hairstyles_are(self):
         i = JS.index('Want a hairstyle an NPC wears?')

@@ -5429,7 +5429,9 @@
 "Left out for now. These collectibles include the wrecks Wyman’s Classic Car Collection waits for, and the save doesn’t say which ones they are, so marking them all can leave that mission stuck. Offered once the story is complete and all five of Wyman’s cars are collected.": "Escluso per ora. Tra questi collezionabili ci sono i relitti che la collezione di auto d’epoca di Wyman aspetta, e il salvataggio non dice quali sono. Segnarli tutti può bloccare quella missione. Proposto quando la storia è completata e tutte e cinque le auto di Wyman sono state ritirate.",
 "The underwater and WAiNK scan targets and the unnamed collectibles (cocaine flamingos and playlists) are left out until the story is complete and all five of Wyman’s cars are collected: among them are the wrecks Wyman’s Classic Car Collection waits for, and marking those found leaves that mission stuck.": "Gli obiettivi da scansionare sott’acqua e con WAiNK e i collezionabili senza nome (fenicotteri della cocaina e playlist) restano esclusi finché la storia non è completata e tutte e cinque le auto di Wyman non sono state ritirate: tra questi ci sono i relitti che la collezione di auto d’epoca di Wyman aspetta, e segnarli come trovati blocca quella missione.",
 "Nothing to send yet: you haven’t changed anything in this download. Open the editor, make your edits, choose Save edits to this save, then Send to Xbox.": "Ancora niente da inviare: non hai cambiato nulla in questo download. Apri l’editor, fai le tue modifiche, scegli Salva le modifiche a questo salvataggio, poi Invia a Xbox.",
-"Nothing new to send: your Xbox has these edits already. Start GTA VI on the Xbox to load them, or make more edits first.": "Niente di nuovo da inviare: la tua Xbox ha già queste modifiche. Avvia GTA VI sulla Xbox per caricarle, oppure fai prima altre modifiche.",
+"Nothing new to send: your Xbox has these edits already.": "Niente di nuovo da inviare: la tua Xbox ha già queste modifiche.",
+"Start GTA VI on the Xbox to load them, or make more edits first.": "Avvia GTA VI sulla Xbox per caricarle, oppure fai prima altre modifiche.",
+"The Stanier’s blacked-out windows; can sit out of line, depending on the car.": "I vetri oscurati della Stanier; a seconda dell’auto possono risultare fuori posto.",
 "Download Xbox saves first (step 3), then edit them.": "Scarica prima i salvataggi Xbox (passo 3), poi modificali.",
 "Save Garage would normally refuse this piece. It’s saved anyway because you turned on an experimental option for this outfit under Advanced options. The game may hide the whole outfit, or drop the piece when the save loads.": "Di solito Save Garage rifiuterebbe questo capo. Viene salvato comunque perché hai attivato un’opzione sperimentale per questo outfit in Opzioni avanzate. Il gioco potrebbe nascondere l’intero outfit o scartare il capo quando il salvataggio si carica.",
 "None of the saves in this download could be read, even after asking GarlicSaves and Save Garage’s backup service to decrypt them. The saves on your PS5 are fine. In the game, make a manual save, close the game fully, then download again.": "Non è stato possibile leggere nessuno dei salvataggi di questo download, nemmeno dopo aver chiesto a GarlicSaves e al servizio di riserva di Save Garage di decifrarli. I salvataggi sulla tua PS5 sono a posto. Nel gioco, fai un salvataggio manuale, chiudi del tutto il gioco, poi scarica di nuovo.",
@@ -14860,7 +14862,8 @@
 "Only Microsoft can unlock it.": "Solo Microsoft può sbloccarlo.",
 "Sign in at account.microsoft.com and follow the steps there.": "Accedi su account.microsoft.com e segui i passaggi indicati.",
 "Never pay anyone who offers to unlock it.": "Non pagare mai chi si offre di sbloccarlo.",
-"We don’t know why it happens: Save Garage uses the sign-in of the Xbox app on your PC and never asks for your password.": "Non sappiamo perché succede: Save Garage usa l’accesso dell’app Xbox sul tuo PC e non chiede mai la tua password.",
+"We don’t know why it happens:": "Non sappiamo perché succede:",
+"Save Garage uses the sign-in of the Xbox app on your PC and never asks for your password.": "Save Garage usa l’accesso dell’app Xbox sul tuo PC e non chiede mai la tua password.",
 "Some players could hardly use Focus mode after they raised Focus early in the story.": "Alcuni giocatori quasi non sono riusciti a usare la modalità Concentrazione dopo aver alzato Concentrazione all’inizio della storia.",
 "On a save from late in the story it worked.": "Su un salvataggio di fine storia ha funzionato.",
 "No change in the game?": "Nessun cambiamento nel gioco?",
@@ -14978,6 +14981,7 @@
 "Leave the PS5 and this page as they are.": "Lascia la PS5 e questa pagina così come sono.",
 "If you cancel and start again, the send needs new keys, and the ones it got are used up.": "Se annulli e ricominci, l’invio ha bisogno di nuove chiavi, e quelle già arrivate sono consumate.",
 "A gun has no ammo, even after you buy some": "Un’arma non ha munizioni, neanche dopo averle comprate",
-"Add its ammo under Missing ammo.": "Aggiungi le sue munizioni in Munizioni mancanti.",
-"Not there, or still at 0? The character’s inventory may be full. Take out some clothes you don’t wear, then try again.": "Non ci sono, o restano a 0? Forse l’inventario del personaggio è pieno. Togli qualche vestito che non indossi e riprova."
+"Add its ammo under Missing ammo. Not there, or still at 0? The character’s inventory may be full. Take out some clothes you don’t wear, then try again.": "Aggiungi le sue munizioni in Munizioni mancanti. Non ci sono, o restano a 0? Forse l’inventario del personaggio è pieno. Togli qualche vestito che non indossi e riprova.",
+"A line at the neck?": "Una linea sul collo?",
+"Untick this: the body then takes the skin tone that comes with the face.": "Togli la spunta qui: il corpo prende allora il tono di pelle che arriva con il volto."
 }

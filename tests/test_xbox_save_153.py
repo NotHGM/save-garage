@@ -315,8 +315,9 @@ class Page(unittest.TestCase):
             self.assertNotIn('—', s)
             for f in files:
                 d = json.loads(f.read_text('utf-8'))
-                self.assertTrue(d.get(s), (f.name, s))
-                self.assertNotIn('—', d[s])
+                say = i18nlook.look(d, s)                # the whole text, else each sentence, as the page does
+                self.assertTrue(say, (f.name, s))
+                self.assertNotIn('—', say)
         for f in files:                                  # one key a line, as the delta scripts write them
             lines = f.read_text('utf-8').split('\n')
             self.assertEqual((lines[0], lines[-1]), ('{', '}'), f.name)

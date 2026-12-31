@@ -13036,7 +13036,7 @@
   const CL_SKIN_MIX = {lucia: 'The face and the body come from different people here, so the skin can have another shade at the neck. Tick Keep Lucia’s own skin to give both the same one.',
     jason: 'The face and the body come from different people here, so the skin can have another shade at the neck. Tick Keep Jason’s own skin to give both the same one.'};
   // ridiona on Discord: with the box ticked the burnt skin was gone, but the face had Raul's tone and the body Jason's
-  const CL_OWNSKIN_FACE = 'Some faces bring a skin colour of their own, so in the game the face can still have another shade than the body.';
+  const CL_OWNSKIN_FACE = 'Some faces bring a skin colour of their own, so in the game the face can still have another shade than the body. A line at the neck? Untick this: the body then takes the skin tone that comes with the face.';
   function clOwnSkinHtml(who, list, pick, on) {
     if (!list.some(clOwnSkinAvail)) return '';
     const picked = pick?.preset ? list.find(p => p.id === pick.preset) : null, off = !!picked && !clSkinCan(list, pick);
@@ -37369,7 +37369,7 @@
     // imakecitizenapp on Discord (30 Dec 2026)
     ['How do I take a custom hash off again?', 'Not saved yet? Press Remove next to it under Custom hash. Already in your save? Put the character’s own look back in NPC swap. That takes off the whole look you added.', {tab: 'npcswap'}, 'remove delete undo custom hash hashes code codes npc tattoo look put back'],
     // lennover, miles324565950, xoti2, bona, badspender on Discord (28 Dec 2026)
-    ['A skin tone code doesn’t show, or face and body have different skin', 'Skin tone has the game’s own tones to pick from, and the order that worked for players.', {tab: 'npcswap', open: 'nsToneFold', find: 'Skin tone'}, 'skin tone hash not applying complexion body skin and face skin different tanned lighter mandy valentina vicki deselect body and skin head body mismatch'],
+    ['A skin tone code doesn’t show, or face and body have different skin', 'Skin tone has the game’s own tones to pick from, and the order that worked for players.', {tab: 'npcswap', open: 'nsToneFold', find: 'Skin tone'}, 'line at the neck line on neck two tone two skin tones head and body dont match skin tone hash not applying complexion body skin and face skin different tanned lighter mandy valentina vicki deselect body and skin head body mismatch'],
     // apocv. and koi.leray on Discord (28 Dec 2026), jdpc-dev on GitHub #771: right after the game starts only hair, teeth and clothes show
     // sweet_yamzz91, lisus_30, m7girlie, kkaustic and more on Discord (up to 31 Dec 2026)
     ['Lucia’s or Jason’s own face comes back after a cutscene or mission', 'Some story missions dress Lucia or Jason themselves, and that brings the own look back. The game does this, so Save Garage can’t prevent it. Finish the mission, save in the game and put the look on again in NPC swap.', {tab: 'npcswap'}, 'original face keeps coming back during cutscenes cut scene npc swap reverts reverted reverting changes back default lucia jason model resets look gone after mission story'],

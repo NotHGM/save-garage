@@ -5455,7 +5455,9 @@
 "Left out for now. These collectibles include the wrecks Wyman’s Classic Car Collection waits for, and the save doesn’t say which ones they are, so marking them all can leave that mission stuck. Offered once the story is complete and all five of Wyman’s cars are collected.": "Bị bỏ lại cho bây giờ. Những đồ sưu tầm này bao gồm các xác tàu mà Bộ sưu tập xe cổ điển của Wyman đang chờ đợi và tệp lưu không cho biết đó là những xác tàu nào, vì vậy việc đánh dấu tất cả chúng có thể khiến nhiệm vụ đó bị mắc kẹt. Được cung cấp sau khi câu chuyện hoàn thành và tất cả năm chiếc xe của Wyman đều được thu thập.",
 "The underwater and WAiNK scan targets and the unnamed collectibles (cocaine flamingos and playlists) are left out until the story is complete and all five of Wyman’s cars are collected: among them are the wrecks Wyman’s Classic Car Collection waits for, and marking those found leaves that mission stuck.": "Các mục tiêu quét dưới nước và WAiNK cũng như các bộ sưu tập không tên (chim hồng hạc cocaine và danh sách phát) bị bỏ lại cho đến khi câu chuyện hoàn tất và tất cả năm chiếc xe của Wyman đều được thu thập: trong số đó có những xác tàu mà Bộ sưu tập xe cổ điển của Wyman đang chờ đợi và đánh dấu những chiếc xe được tìm thấy để lại nhiệm vụ bị mắc kẹt.",
 "Nothing to send yet: you haven’t changed anything in this download. Open the editor, make your edits, choose Save edits to this save, then Send to Xbox.": "Chưa có gì để gửi: bạn chưa thay đổi bất cứ điều gì trong lần tải xuống này. Mở trình chỉnh sửa, thực hiện các chỉnh sửa của bạn, chọn Lưu các chỉnh sửa tệp vào tệp lưu này, sau đó Gửi tới Xbox.",
-"Nothing new to send: your Xbox has these edits already. Start GTA VI on the Xbox to load them, or make more edits first.": "Không có gì mới để gửi: Xbox của bạn đã có những chỉnh sửa này rồi. Khởi động GTA VI trên Xbox để tải chúng hoặc thực hiện nhiều chỉnh sửa hơn trước.",
+"Nothing new to send: your Xbox has these edits already.": "Không có gì mới để gửi: Xbox của bạn đã có những chỉnh sửa này rồi.",
+"Start GTA VI on the Xbox to load them, or make more edits first.": "Khởi động GTA VI trên Xbox để tải chúng hoặc thực hiện nhiều chỉnh sửa hơn trước.",
+"The Stanier’s blacked-out windows; can sit out of line, depending on the car.": "Kính đen kịt của Stanier; tùy xe có thể bị lệch vị trí.",
 "Download Xbox saves first (step 3), then edit them.": "Tải xuống Xbox lưu trước (bước 3), sau đó chỉnh sửa chúng.",
 "Save Garage would normally refuse this piece. It’s saved anyway because you turned on an experimental option for this outfit under Advanced options. The game may hide the whole outfit, or drop the piece when the save loads.": "Save Garage thường sẽ từ chối phần này. Dù sao thì nó cũng được lưu vì bạn đã bật tùy chọn thử nghiệm cho trang phục này trong Tùy chọn nâng cao. Trò chơi có thể ẩn toàn bộ trang phục hoặc đánh rơi mảnh khi tải tệp lưu.",
 "None of the saves in this download could be read, even after asking GarlicSaves and Save Garage’s backup service to decrypt them. The saves on your PS5 are fine. In the game, make a manual save, close the game fully, then download again.": "Không có tệp lưu nào trong bản tải xuống này có thể đọc được, ngay cả sau khi yêu cầu dịch vụ sao lưu của GarlicSaves và Save Garage giải mã chúng. Các tệp lưu trên PS5 của bạn vẫn ổn. Vào game, tạo file save thủ công, đóng game hoàn toàn rồi tải lại.",
@@ -14860,7 +14862,8 @@
 "Only Microsoft can unlock it.": "Chỉ Microsoft mới có thể mở khóa.",
 "Sign in at account.microsoft.com and follow the steps there.": "Đăng nhập tại account.microsoft.com và làm theo các bước ở đó.",
 "Never pay anyone who offers to unlock it.": "Đừng bao giờ trả tiền cho người đề nghị mở khóa giúp.",
-"We don’t know why it happens: Save Garage uses the sign-in of the Xbox app on your PC and never asks for your password.": "Chúng tôi không biết vì sao việc này xảy ra: Save Garage dùng phiên đăng nhập của ứng dụng Xbox trên PC và không bao giờ hỏi mật khẩu của bạn.",
+"We don’t know why it happens:": "Chúng tôi không biết vì sao việc này xảy ra:",
+"Save Garage uses the sign-in of the Xbox app on your PC and never asks for your password.": "Save Garage dùng phiên đăng nhập của ứng dụng Xbox trên PC và không bao giờ hỏi mật khẩu của bạn.",
 "Some players could hardly use Focus mode after they raised Focus early in the story.": "Một số người chơi gần như không dùng được chế độ Tập trung sau khi tăng Tập trung ở đầu cốt truyện.",
 "On a save from late in the story it worked.": "Trên bản lưu ở cuối cốt truyện thì nó hoạt động.",
 "No change in the game?": "Trong game không có gì thay đổi?",
@@ -14978,6 +14981,7 @@
 "Leave the PS5 and this page as they are.": "Hãy để nguyên PS5 và trang này.",
 "If you cancel and start again, the send needs new keys, and the ones it got are used up.": "Nếu bạn hủy và bắt đầu lại, việc gửi cần khóa mới, còn các khóa đã đến coi như đã dùng.",
 "A gun has no ammo, even after you buy some": "Súng không có đạn, kể cả sau khi mua",
-"Add its ammo under Missing ammo.": "Thêm đạn cho súng ở mục Thiếu đạn.",
-"Not there, or still at 0? The character’s inventory may be full. Take out some clothes you don’t wear, then try again.": "Không có ở đó, hoặc vẫn là 0? Có thể túi đồ của nhân vật đã đầy. Bỏ bớt quần áo không mặc rồi thử lại."
+"Add its ammo under Missing ammo. Not there, or still at 0? The character’s inventory may be full. Take out some clothes you don’t wear, then try again.": "Thêm đạn cho súng ở mục Thiếu đạn. Không có ở đó, hoặc vẫn là 0? Có thể túi đồ của nhân vật đã đầy. Bỏ bớt quần áo không mặc rồi thử lại.",
+"A line at the neck?": "Có đường ranh ở cổ?",
+"Untick this: the body then takes the skin tone that comes with the face.": "Bỏ dấu tích này: cơ thể sẽ lấy màu da đi kèm khuôn mặt."
 }
