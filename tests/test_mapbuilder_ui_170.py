@@ -96,6 +96,12 @@ class Wiring(unittest.TestCase):
         have = {p.stem for p in (UI / 'art' / 'props').glob('*.webp')}
         self.assertEqual(have, set(placed.OBJECTS))
 
+    def test_every_model_can_be_listed(self):
+        """The page takes every object's 3D model from the list: room for all of them, and each key in a form it reads."""
+        js = (UI / 'builder-models.js').read_text(encoding='utf-8')
+        self.assertLessEqual(len(placed.OBJECTS), int(re.search(r'j\.props \|\| \{\}\)\.slice\(0, (\d+)\)', js)[1]))
+        self.assertEqual([k for k in placed.OBJECTS if not re.fullmatch('[a-z0-9_]{1,40}', k)], [])
+
     def test_the_teleport_map_is_untouched(self):
         """What the builder needs of the shared map (ui/map3d/scene.js) is off unless asked for."""
         js = (UI / 'map3d' / 'scene.js').read_text(encoding='utf-8')
