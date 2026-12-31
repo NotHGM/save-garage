@@ -34624,7 +34624,7 @@
         ${uploading || keyBlock(st) || !S.keyCheck?.done || st.backupReady !== true || !prepReady(st) ? '' : sendSafeNotice()}
         ${!uploading && (keyBlock(st) || !S.keyCheck?.done || st.backupReady !== true || !prepReady(st) || !S.sendSafe) ? '' : `${gsDeleteWarn()}<div class="st3-steps"><ol class="how">
           ${S.overwrite ? '<li><strong>Leave the GTA VI save on the PS5.</strong></li>' : `<li><strong>${target ? 'Switch the PS5 to that account and delete its GTA VI save.' : 'Delete the GTA VI save on the PS5.'}</strong>
-            <span class="path">Do it now, right before you send. Your backup is checked and kept on this computer.</span>${st3Screen(st3Menu([...PS5_MENU_DELETE, 'Grand Theft Auto VI']))}
+            <span class="path">Do it now, right before you send. Your backup is checked and kept on this computer.</span>${st3Screen(st3Menu([...PS5_MENU_DELETE, 'Grand Theft Auto VI']))}<span class="path">Stay in this menu. Deleting GTA VI from the home screen removes the game, not the save.</span>
             <span class="path">This only deletes the saves of the user you’re signed in as. Other users on this PS5 keep theirs.</span>
             <label class="check"><input type="checkbox" data-act="deleted" ${S.deleted ? 'checked' : ''}><span>I deleted the GTA VI save on my PS5</span></label></li>`}
           <li><strong>Click Send save to PS5, then start the transfer on the PS5.</strong>${st3Screen(`${st3Menu(PS5_MENU_TRANSFER)}${st3Pick('Save Garage', 'send')}${st3Menu(['Start Transfer'], 'Then choose')}`)}${st3Trap(LISTED_TWICE)}</li>
