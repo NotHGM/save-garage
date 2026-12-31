@@ -31,6 +31,7 @@ import outfitshare as osh  # noqa: E402
 import vehicleshare as vs  # noqa: E402
 import sharecode2 as sc2  # noqa: E402
 import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
+from i18nlook import look  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 UI = ROOT / 'ui' / 'app.js'
@@ -471,9 +472,10 @@ class StudioListsWiring(unittest.TestCase):
             d = json.loads((ROOT / 'ui' / 'i18n' / ('%s.json' % lang)).read_text('utf-8'))
             for s in new:
                 self.assertNotIn('—', s)
-                self.assertTrue(d.get(s), (lang, s[:50]))
-                self.assertNotIn('—', d[s], (lang, s[:40]))
-                self.assertNotIn('–', d[s], (lang, s[:40]))
+                got = look(d, s)                                    # the whole text, else each sentence, as the page does
+                self.assertTrue(got, (lang, s[:50]))
+                self.assertNotIn('—', got, (lang, s[:40]))
+                self.assertNotIn('–', got, (lang, s[:40]))
 
 
 if __name__ == '__main__':
