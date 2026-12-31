@@ -91,7 +91,7 @@ const geDonorOf = () => '';
 const geFinishUi = (file, c, st) => c.kind === 'car' ? `<h4 class="st-gh">Paint finish</h4><button type="button" class="st-chip" data-act="ge-finish" data-item="0000f001">Flip</button>` : '';
 const gePaintNote = () => '';
 // the Mod shop's own sections: Force any part and Parts from other cars, as the page has them
-eval(take('  function geForceCtl(file, car, live) {', "  // EXPCODES' FORK: Merge Cars, the Garage tab beside"));
+eval(take('  function geForceCtl(file, car) {', "  // EXPCODES' FORK: Merge Cars, the Garage tab beside"));
 const gePsSection = (s, c) => `<section class="ge-sec ge-ps"><button type="button" class="btn small" data-act="ge-ps-open">Show parts from other cars</button></section>`;
 eval(take("  // ---- EXPCODES' FORK: CAR EDITOR STUDIO", '  function geEditor(s, plan) {') + take('  function geAct(b) {', '  function geKey(e) {') + `
   const s = {file: 'f'};
@@ -194,7 +194,13 @@ eval(take("  // ---- EXPCODES' FORK: CAR EDITOR STUDIO", '  function geEditor(s,
   EXP = false; stAct({dataset: {act: 'st-car', car: 'v:00000001'}});
   ST.cat = 'car'; h = stEditor(s, {});
   assert.match(h, /<input type="checkbox" role="switch" data-ga-exp>/);
-  assert.match(h, /data-act="ge-force"[^>]*disabled/);
+  // 1.71.0 (advansa3 on Discord: "that box never ticks when I press it"): Force asks for Experimental once, then ticks
+  assert.match(h, /data-act="ge-force"/); assert.doesNotMatch(h, /data-act="ge-force"[^>]*disabled/);
+  let asked = 0, say = false; globalThis.mmXAsk = () => { asked++; if (say) EXP = true; return say; };
+  geAct({dataset: {act: 'ge-force'}, checked: true}); assert.equal(asked, 1); assert.deepEqual(draft.modsForce, {});
+  say = true; geAct({dataset: {act: 'ge-force'}, checked: true}); assert.equal(asked, 2); assert.equal(draft.modsForce['00000001'], true);
+  geAct({dataset: {act: 'ge-force'}, checked: false}); assert.equal(asked, 2); assert.deepEqual(draft.modsForce, {});
+  EXP = false; h = stEditor(s, {});
   ST.slot = 'bumper_f'; h = stEditor(s, {}); assert.match(h, /data-p="0000000b" disabled/); ST.slot = '';
 
   // the way out: Done goes back to Your garages; to the car's trunk, the Trunks tab
@@ -244,7 +250,7 @@ class StudioMergeWiring(unittest.TestCase):
     def test_same_write_paths(self):
         studio = self.app[self.app.index("  // ---- EXPCODES' FORK: CAR EDITOR STUDIO"):self.app.index('  function geEditor(s, plan) {')]
         # the Mod shop's own controls, by the code they always used
-        for needle in ('geForceCtl(s.file, car, canWrite && expOn)', 'gePsSection(s, car, geSlots(s.file, car.model))',
+        for needle in ('geForceCtl(s.file, car)', 'gePsSection(s, car, geSlots(s.file, car.model))',
                        "gaPlateCtl(s.file, pv, 'st-car')", 'data-act="ga-plate-reset"', 'gaSirenCtl(s.file, null, car.key, car.a)',
                        'data-ge-sel="wt" data-ge-wt-slot=', 'data-ge-sel="cfg"', "gpSirenOpts(vw, 'ge', GE.busy)",
                        'data-act="ge-spin"', 'data-act="ge-lights"', 'data-act="ge-tint"', 'data-act="ge-paint"', 'data-act="ge-reset"',

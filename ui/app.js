@@ -23209,14 +23209,14 @@
   // parked car only, that tells the engine to write the parts picked for this car even when the model's own data lists
   // no slot or option for them. Mirrors the criminal profile's profileForce toggle and the keep-a-backup crash-warn
   // style. A forced part the game has no data for may crash the game, revert the car, or not show, so the warning is
-  // blunt. Disabled (shown greyed) while Experimental is off, as nothing writes then anyway.
-  function geForceCtl(file, car, live) {
+  // blunt. 1.71.0 (advansa3 on Discord: "that box never ticks when I press it"): it was greyed out while Experimental is
+  // off; a press asks once now and ticks it (ge-force), as the colours and parts do.
+  function geForceCtl(file, car) {
     if (!(car.kind === 'car' && car.v?.modEdit && car.v.key)) return '';
     const on = !!gaDraft(file).modsForce?.[car.v.key];
     return `<section class="ge-sec ge-force"><h4 class="ge-sec-h">${ic('wrench')}Force any part ${riskTag('experimental')}</h4>
-      <label class="ge-force-tog"><input type="checkbox" data-act="ge-force" data-key="${esc(car.v.key)}"${on ? ' checked' : ''}${live ? '' : ' disabled'}>
+      <label class="ge-force-tog"><input type="checkbox" data-act="ge-force" data-key="${esc(car.v.key)}"${on ? ' checked' : ''}>
         <span>${esc(T('Write a part even when the game lists no slot or option for it on this model'))}</span></label>
-      ${live ? '' : `<p class="note">${esc(T('Turn on Experimental above to use it.'))}</p>`}
       <p class="callout warn">${esc(T('Off unless you turn it on. With it on, Save Garage writes the part you pick into this car even when this model has no slot or option for it. The game can crash, revert the car, or just not show the part. Offline only. Keep a backup of your save.'))}</p></section>`;
   }
   // EXPCODES' FORK: Merge Cars, the Garage tab beside the Mod shop: the same 3D studio with the Workbench. The Mod shop
@@ -23583,7 +23583,7 @@
           <div class="st-card"><div class="st-card-k">${esc(T('Changes on this car'))}</div><div class="st-card-v">${nf.format(n)}</div>
             ${n && car.kind !== 'model' ? `<button type="button" class="st-chip" data-act="ge-reset">${ic('restore')}${esc(T('Undo changes to this car'))}</button>` : ''}
             ${stFreshN(s, car) ? `<button type="button" class="st-chip" data-act="st-fresh" ${live ? '' : 'disabled'} title="${esc(T('Every part back to the car’s factory one, on this car only, through the Mod shop. Written when you save edits.'))}">${ic('restore')}${esc(T('Back to factory'))}</button>` : ''}</div>
-          ${geForceCtl(s.file, car, canWrite && expOn)}
+          ${geForceCtl(s.file, car)}
           <div class="st-card st-card-3d">
             ${geCfgSel(src, cfgs)}
             ${gpSirenOpts(vw, 'ge', GE.busy)}
@@ -26926,7 +26926,7 @@
             ${stCountHq(s, car) ? `<button type="button" class="st-chip" data-act="ge-reset">${ic('restore')}${esc(T('Undo all on this car'))}</button>` : ''}
             ${CH && (CH.cats.some(x => x.mod) || hq.merged?.length || CH.words.some(w => stLightKind(w)) || Object.values(pmStore(s.file, car, false)).some(m => m?.saved)) ? `<button type="button" class="st-chip" data-act="st-fresh" title="${esc(T('Every option back to the factory one and every part of another car off, on this car only. Written when you save edits.'))}">${ic('restore')}${esc(T('Back to factory'))}</button>` : ''}</div>
           ${car.kind === 'car' && canWrite && !gaExpOn(s.file) ? `<div class="st-exp"><label class="toggle exp-switch"><input type="checkbox" role="switch" data-ga-exp><span class="track" aria-hidden="true"></span> ${sign('caution')}<strong>Experimental</strong></label></div>` : ''}
-          ${geForceCtl(s.file, car, canWrite && gaExpOn(s.file))}`,
+          ${geForceCtl(s.file, car)}`,
         paint: geFinishUi(s.file, car, true) + (CH && stPt() ? stPaintUi(s, car, CH) + stDoorUi(s, car, CH) + stLivUi(s, car, hq, X) : (sw.length ? `<h4 class="st-gh">${esc(T('Body paint'))} <span class="st-only">${esc(T('Shown only'))}</span></h4>${CH ? `<p class="st-note">${esc(T('Where the save keeps the body colour isn’t known yet, so this colours the 3D only. The car starts in its factory colours.'))}</p>` : ''}<div class="st-sw">${sw.map((c, i) => (mmHex(String(c).slice(1)) && c[0] === '#' ? `<button type="button" class="st-swb${c === paint ? ' is-on' : ''}" data-act="ge-paint" data-rgb="${c}" style="--sw:${c}" aria-label="${esc(allSw ? MMHQ.colours[i]?.name || c : c)}" title="${esc(allSw ? MMHQ.colours[i]?.name || c : c)}"></button>` : '')).join('')}</div>` : '')),
         wheels: CH ? stFitUiHq(s, car, CH, X) : '',
         presets: stPreUiHq(s, car, hq, CH, X),
@@ -30367,6 +30367,7 @@
     if (a === 'ge-force') {                               // FORCE override (garage.py MODS FORCE): per-car, experimental, offline only
       const car = geCar(), g = s && gaDraft(s.file);
       if (!car || car.kind !== 'car' || !car.v.key || !g) return;
+      if (b.checked && !gaExpOn(s.file) && !mmXAsk()) { gaRender(); return; }
       if (b.checked) g.modsForce[car.v.key] = true; else delete g.modsForce[car.v.key];
       gaTidy(s.file); gaRender(); return;
     }
