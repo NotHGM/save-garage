@@ -14,6 +14,7 @@ import money  # noqa: E402
 
 J = money.joaat
 FR36, IMPALER = J('fr36'), J('impaler5')
+PLAIN = 0xc2eb1a2b          # part of the game's own first configuration of nine models, sold in no shop
 PIG_ROOF, SCOOP = 0xc8351e9e, J('impaler5_scoop')
 VEHICLES = os.path.join(os.sep, 'home', 'helm', 'sandbox', 'gamefiles', 'out', 'vehicles', 'vehicles', 'vehicles.json')
 
@@ -23,9 +24,10 @@ def words(mh):
 
 
 class PlainBuilds(unittest.TestCase):
-    def test_the_fr36_has_no_livery(self):
-        self.assertNotIn('livery', {s for s, w in garage._slot_words(FR36, list(words(FR36))).items() if w})
-        self.assertEqual(garage.added_build(garage.fl.hexid(FR36))['slots'].get('livery'), None)
+    def test_the_fr36_has_no_graffiti(self):
+        # 1.71.0: the word every ordinary FR36 has in the livery slot is read (nine models' own builds hold it), no other
+        self.assertEqual(garage._slot_words(FR36, list(words(FR36)))['livery'], [PLAIN])
+        self.assertEqual(garage.added_build(garage.fl.hexid(FR36))['slots']['livery'], ['%08x' % PLAIN])
 
     def test_the_impaler_is_no_police_car(self):
         self.assertFalse({PIG_ROOF, SCOOP} & words(IMPALER))

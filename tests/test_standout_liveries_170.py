@@ -63,6 +63,44 @@ class Lists(unittest.TestCase):
         gold = next(r for k, r in standout.offered() if r['name'] == 'Gold Rush Tempesta')
         self.assertEqual(garage._slot_words(TEMPESTA, gold['parts'])['livery'], [GOLD])   # another one takes its place
 
+    def test_a_bought_livery_beside_the_builds_own_is_not_a_slot_held_twice(self):
+        """An ordinary FR36 comes with c2eb1a2b in the livery slot. 1.70.0 didn't know the word, so a livery picked there
+        stands beside it in the save: that car must stay editable, and the next livery takes the place of both."""
+        fr36, plain, mine, item = 0xe43c11e5, 0xc2eb1a2b, 0xc19b2479, 'ffc651c5'
+        b = open(GAME, 'rb').read()
+        old = {c['key'] for c in garage.read(b)['vehicles']}
+        b, _ = garage.apply(b, {'add': [{'model': '%08x' % fr36, 'spot': FREE}], 'experimental': True})
+        key = next(c['key'] for c in garage.read(b)['vehicles'] if c['key'] not in old)
+        known = dict(gm.LOOSE_SLOT)
+        gm.LOOSE_SLOT.pop(plain)                                 # as 1.70.0 read it
+        try:
+            two, _ = garage.apply(b, {'mods': [{'key': key, 'set': {'livery': '%08x' % mine}}], 'experimental': True})
+        finally:
+            gm.LOOSE_SLOT.update(known)
+        c = car(two, int(key, 16))
+        self.assertTrue({'%08x' % plain, '%08x' % mine} <= set(c['mods']['words']))
+        self.assertEqual(c['mods']['slots']['livery'], {'part': '%08x' % mine, 'item': item, 'locked': False})
+        off, _ = garage.apply(two, {'mods': [{'key': key, 'set': {'livery': None}}], 'experimental': True})
+        c = car(off, int(key, 16))
+        self.assertFalse({'%08x' % plain, '%08x' % mine} & set(c['mods']['words']))
+        self.assertEqual(c['mods']['slots']['livery'], {'part': None, 'item': None, 'locked': False})
+
+    def test_a_helicopters_livery_on_a_car_comes_off_again(self):
+        """low_life_josh20 (Discord, 31 Dec 2026): white letters all over the tyres, from an aircraft's livery on the car."""
+        air = 0x59e07736                                         # one only the game's own aircraft wear, in no shop list
+        self.assertNotIn(air, gm.LOOSE_SLOT)
+        b = open(GAME, 'rb').read()
+        old = {c['key'] for c in garage.read(b)['vehicles']}
+        b, _ = garage.apply(b, {'add': [{'model': '%08x' % TOROS, 'spot': FREE}], 'experimental': True})
+        key = next(c['key'] for c in garage.read(b)['vehicles'] if c['key'] not in old)
+        on, _ = garage.apply(b, {'mmSwaps': [{'key': key, 'put': ['%08x' % air], 'drop': [], 'rows': []}], 'experimental': True})
+        self.assertEqual(car(on, int(key, 16))['mods']['slots']['livery'], {'part': '%08x' % air, 'item': None, 'locked': False})
+        for pick in ('%08x' % gm.slots(TOROS)['livery']['options'][0], None):
+            off, _ = garage.apply(on, {'mods': [{'key': key, 'set': {'livery': pick}}], 'experimental': True})
+            c = car(off, int(key, 16))
+            self.assertNotIn('%08x' % air, c['mods']['words'])
+            self.assertEqual(c['mods']['slots']['livery']['part'], pick)
+
     def test_a_word_two_standouts_of_one_model_share_is_offered_nowhere(self):
         self.assertFalse([m for m, ws in standout.LIVERIES.items() if 0x0d191472 in ws])
 

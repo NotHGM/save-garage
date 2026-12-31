@@ -2685,6 +2685,17 @@ def _check_mods(mh, pairs, force=False):
     return out
 
 
+# liveries of planes and helicopters that only the game's own aircraft wear (no shop list has them). The Car Editor Studio
+# puts them on cars, and in the game they show on the tyres too (low_life_josh20 on Discord, 31 Dec 2026: white letters all
+# over the tyres). Read as the livery they are, so another livery or none takes them off again
+AIRCRAFT_LIVERIES = (
+    '03e4e10d079257380a8f01c411cdca21125ccab0134e2e4c1d47777522787816284a0c3b28529ac02891c77d2ad6b43a'
+    '347600ac353571723c37221641c9b7644b024b705167c80c59e077365ec8950a63bf0c336a398e946e0a8596775c8e75'
+    '8055b33188cf8b028cd285c98debb7118ef40548913e5f4a95784a8298a70b569fb02fe3a035e749b6666539bba76372'
+    'bd0d55c2cb9cb47ed116a506d146ff85d16c9ea3d5e3ad94dd31a521e646a8b6e99c9c2cef3f3ae4fe65b33d')
+_AIRCRAFT_LIVERIES = frozenset(gmods.words(AIRCRAFT_LIVERIES))
+
+
 def _slot_words(mh, words):
     """{slot: [the record's words in that slot]} for a model's mod slots (its options, a shared shop part of the
     slot: gmods.LOOSE, or a part of that slot of another model: PARTS FROM OTHER CARS)."""
@@ -2692,8 +2703,22 @@ def _slot_words(mh, words):
     other = _swap_slot_of()
     for slot, d in gmods.slots(mh).items():
         opts = set(d['options'])
-        out[slot] = [w for w in words if w in opts or gmods.LOOSE_SLOT.get(w) == slot or other.get(w) == slot]
+        out[slot] = [w for w in words if w in opts or gmods.LOOSE_SLOT.get(w) == slot or other.get(w) == slot or
+                     slot == 'livery' and w in _AIRCRAFT_LIVERIES]
     return out
+
+
+def _slot_word(mh, slot, ws):
+    """(the word a slot's words ws stand for or None, whether the slot is held twice) on a car of model mh. The livery
+    slot is never "held twice" (1.71.0): an ordinary build can come with one of the game's own liveries (garagemods,
+    CONFIGURATION LIVERIES; the FR36 and eight more have c2eb1a2b), the Car Editor Studio stacks liveries, and until
+    1.70.0 a picked one could end up beside those. The model's own shop livery is the car's then, else the last word,
+    and a new livery takes the place of them all (_mod_changes)."""
+    if slot == 'livery' and len(ws) > 1:
+        opts = gmods.slots(mh)[slot]['options']
+        own = [w for w in ws if w in opts]
+        return (own or ws)[-1], False
+    return (ws[0] if len(ws) == 1 else None), len(ws) > 1
 
 
 def _car_mods(v, recs, cars=None):
@@ -2731,8 +2756,9 @@ def _car_mods(v, recs, cars=None):
         for slot, ws in _slot_words(m['hash'], words).items():
             sh = J('slotid_vmod_%s_base_%s' % (m['name'], slot))
             rows = [k for k in kids if k['slot'] == sh]
-            locked = len(ws) > 1 or len(rows) > 1 or any(k['list'] != 1 or v['kids'].get(k['guid']) for k in rows)
-            st['slots'][slot] = {'word': ws[0] if len(ws) == 1 else None, 'words': ws, 'rows': rows, 'slot': sh,
+            word, twice = _slot_word(m['hash'], slot, ws)
+            locked = twice or len(rows) > 1 or any(k['list'] != 1 or v['kids'].get(k['guid']) for k in rows)
+            st['slots'][slot] = {'word': word, 'words': ws, 'rows': rows, 'slot': sh,
                                  'locked': locked}
     return out
 
@@ -2783,6 +2809,7 @@ def _mod_changes(st, want):
                 words.remove(old)
             else:
                 words[words.index(old)] = new
+            words = [w for w in words if w == new or w == old or w not in ss['words']]   # _slot_word: the build's own livery goes too
         if not rows_ok:
             if have is not None:
                 remove.append(have)
@@ -3476,8 +3503,9 @@ def _mods_for_build(mh, d, pairs):
     words = _build_words(d)
     st = {'words': words, 'slots': {}}
     for slot, ws in _slot_words(mh, words).items():
-        st['slots'][slot] = {'word': ws[0] if len(ws) == 1 else None, 'words': ws, 'rows': [],
-                             'slot': J('slotid_vmod_%s_base_%s' % (name, slot)), 'locked': len(ws) > 1}
+        word, twice = _slot_word(mh, slot, ws)
+        st['slots'][slot] = {'word': word, 'words': ws, 'rows': [],
+                             'slot': J('slotid_vmod_%s_base_%s' % (name, slot)), 'locked': twice}
     new, _remove, add, _changes = _mod_changes(st, want)
     if set(new) & set(TRACKER_WORDS):
         raise fl.FeatureError('verify_failed')          # TRACKERS: never written
@@ -8130,7 +8158,7 @@ def _apply_main(b, req):
             got = record_words(bytes(by_key[o['key']][K_REC_BYTES]['$data'])) or ()
             sw = _slot_words(a['model'], got)
             want = _check_mods(a['model'], a['mods'])
-            if any(sw[sl] != ([w] if w is not None else []) for sl, (w, _i) in want.items()) or set(got) & set(TRACKER_WORDS):
+            if any(_slot_word(a['model'], sl, sw[sl]) != (w, False) for sl, (w, _i) in want.items()) or set(got) & set(TRACKER_WORDS):
                 raise fl.FeatureError('verify_failed')
         s.set_text(SEC_VEH, vt2)
         for p in plates:
