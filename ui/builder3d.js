@@ -581,11 +581,11 @@ export async function createView(host, o) {
 
   // ---- the real world: on with the look 'real', a level lower when the pictures come too slowly
   let quality = level === 'weak' ? 'low' : level, starting = null, lastFrame = 0, lastMove = 0, tooSlow = slowness();
-  const HAZE = {near: 200, far: 15000, colour: new THREE.Color()};
+  const HAZE = {near: 0, far: 9000, colour: new THREE.Color()};
   function startReal() {
     if (real || starting || !hosted) return;
     const me = starting = createWorld({renderer, scene, camera, origin: [ox, oy], base: A.base, manifest: hosted, level: quality, request: () => map.three.redraw(), mask: list => { if (!gone) map.three.realTiles(list); }, log: m => console.info(m)})
-      .then(w => { if (starting !== me) { w?.dispose(); return; } starting = null; real = w; if (!w) return; HAZE.colour.setRGB(0.78, 0.87, 0.93); map.three.air(HAZE); renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; real.update(controls.target); request(); })
+      .then(w => { if (starting !== me) { w?.dispose(); return; } starting = null; real = w; if (!w) return; HAZE.colour.setRGB(0.474, 0.552, 0.604); map.three.air(HAZE); renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; real.update(controls.target); request(); })
       .catch(e => { if (starting === me) starting = null; console.warn('Map builder: the real world', e); });
   }
   function stopReal() {

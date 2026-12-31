@@ -250,7 +250,7 @@ export function water(U, geometry) {
         float foam = (1.0 - smoothstep(0.03, 0.32, deep)) * smoothstep(0.45, 0.8, noise(w * 1.7 + time * 0.25) * 0.6 + noise(w * 0.35 - time * 0.12) * 0.5);
         c = mix(c, vec3(1.0), foam * 0.6);
         float clear = clamp(1.0 - exp(-thick * 0.42) + f * 0.8 + foam * 0.5, 0.0, 0.985) * smoothstep(0.0, 0.08, deep);
-        gl_FragColor = vec4(film(airy(c, vP)), clear * (1.0 - smoothstep(2600.0, 4800.0, far)));
+        gl_FragColor = vec4(film(airy(c, vP)), clear * (1.0 - smoothstep(6500.0, 9500.0, far)));
         #include <colorspace_fragment>
       }`}));
   m.renderOrder = 4; m.frustumCulled = false;

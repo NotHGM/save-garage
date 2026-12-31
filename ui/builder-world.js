@@ -220,7 +220,7 @@ export async function createWorld(o) {
       try {
         const url = e.ground ? root + e.file + '_' + size + '.webp' + rev : root + (size < e.side ? e.file.replace('.webp', `_${size}.webp`) : e.file), blob = await (await getFile(url, e.stop.signal)).blob();
         const side = Math.max(128, Math.min(1024, size)), img = await createImageBitmap(blob, {premultiplyAlpha: 'none', colorSpaceConversion: 'none', ...(size < 128 ? {resizeWidth: 128, resizeHeight: 128, resizeQuality: 'pixelated'} : {})});
-        if (img.width !== side || img.height !== side) throw new Error('world: a picture of the wrong size');
+        if (img.width !== side || img.height !== side) throw new Error('world: a picture of the wrong size ' + url.slice(root.length));
         await soon(once(() => {
           if (gone) return;
           const ok = pools.put(img, side, e.alpha, e);
@@ -449,8 +449,9 @@ export async function createWorld(o) {
   let sea = null;
   if (M.water) getFile(root + 'water.json' + rev).then(r => r.json()).then(q => {
     if (gone || !Array.isArray(q)) return;
-    const v = [];
-    for (const [x0, y0, x1, y1, z, s] of q.slice(0, 20000)) {   // s: 0 a rectangle, 1 to 4 the half with its right angle at sw, se, ne, nw
+    const v = [], B = [1e9, 1e9, -1e9, -1e9]; for (const r of q) if (r[4] < 1) { B[0] = Math.min(B[0], r[0]); B[1] = Math.min(B[1], r[1]); B[2] = Math.max(B[2], r[2]); B[3] = Math.max(B[3], r[3]); }
+    const R = 12000, open = B[0] < B[2] ? [[B[0] - R, B[1] - R, B[2] + R, B[1], 0.3, 0], [B[0] - R, B[3], B[2] + R, B[3] + R, 0.3, 0], [B[0] - R, B[1], B[0], B[3], 0.3, 0], [B[2], B[1], B[2] + R, B[3], 0.3, 0]] : [];   // the open sea round the map
+    for (const [x0, y0, x1, y1, z, s] of q.slice(0, 20000).concat(open)) {   // s: 0 a rectangle, 1 to 4 the half with its right angle at sw, se, ne, nw
       const c = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], tri = s ? [[c[(s + 2) % 4], c[s - 1], c[s % 4]]] : [[c[0], c[1], c[2]], [c[0], c[2], c[3]]];
       for (const t of tri) for (const [x, y] of t) v.push(x - ox, z, -(y - oy));
     }
