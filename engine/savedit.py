@@ -563,10 +563,14 @@ def _apply(b, edits, items0):
         except Exception as e:                       # a path that no longer exists, for example
             raise SaveError('stale_item') from e
         log += rlog
+    kits0 = {}
     if edits.get('gunGear'):                         # items taken out from under a gun, or a gun reset to its standard kit
         import gungear                               # (gungear.py, GitHub #199). 1.69.0 (GitHub #666): after the ammo and
         if not edits.get('raw'):                     # money edits, whose rows moved when these went first (save_stale_item);
             guns.check_kept(held, guns.held_weapons(b), strict=False)    # so the weapons are checked up to here,
+        if edits.get('items'):
+            import items
+            kits0 = items.kits_held(b)               # a version taken out makes room for another (items.kits_before)
         b, glog = _step('gunGear', gungear.apply, b, edits['gunGear'])   # and the rest of the edit must keep what is left
         held = guns.held_weapons(b)
         log += glog
@@ -613,7 +617,8 @@ def _apply(b, edits, items0):
         log += glog
     if edits.get('items'):                           # after the guns (a gun both add is the guns' one) and before Completion, for the compendium
         import items
-        b, ilog = _step('items', items.apply, b, edits['items'], worn_guard=True)   # 1.58.0: never a worn piece (items.py WORN NOW)
+        with items.kits_before(kits0):
+            b, ilog = _step('items', items.apply, b, edits['items'], worn_guard=True)   # 1.58.0: never a worn piece (items.py WORN NOW)
         log += ilog
     if edits.get('nails'):                            # the nail salon (nails.py, experimental): keep one manicure/pedicure
         import nails                                  # row (taking the others out) or take them all out, through items.remove

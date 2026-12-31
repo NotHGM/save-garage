@@ -163,6 +163,8 @@ game loaded and saved again (2 Dec 2026). The other items, and whether they stay
 aren't tested yet. Removing the shop cosmetics (remove()) is tested on a PS5 by players: the shops worked again (albi,
 shadowrx_, WWRRRYYYYY, Spiker; see removing shop cosmetics below).
 """
+import contextlib
+import contextvars
 import json
 from collections import Counter, defaultdict
 
@@ -210,15 +212,46 @@ GAME_MAX_KITS, GAME_MAX_PARTS, GAME_MAX_PER_SLOT = 3, 34, 5
 # GUNS): Duke 556, Duke 1922, Wortham W-10, Klose K17, Kozlov KZ-59, Girardi ES9, Hawk & Little .38, Fortune & Son
 # Laird 350, Fortune & Son Moreland 850, Zhang Wu Type 9. 1.69.0 (GitHub #589): the Klose K17 is 7, every version there is:
 # two players' saves held six from the game, and both had all seven after DWNPLY's K17 was added and one bought back. 1.71.0 (GitHub #907): the KZ-59 is 7 too, game-written
-# saves show 5; Data-Spirit's Nightmare couldn't go in without another version going out
+# saves show 5; Data-Spirit's Nightmare couldn't go in without another version going out. The
+# Laird 350 is 6 for the same reason (GitHub #589, Hacoboh: the Hunter's Laird 350), its five variants and the standard one
 GAME_KITS = {0x298d4e30: 8, 0x63701876: 6, 0x241c85a2: 6, 0x5875b5dc: 7, 0x5dd5e66d: 7,
-             0x362c337e: 4, 0xb0942fb7: 4, 0x13a8dc79: 4, 0xf238661c: 4, 0x817f229b: 4}
+             0x362c337e: 4, 0xb0942fb7: 4, 0x13a8dc79: 6, 0xf238661c: 4, 0x817f229b: 4}
 
 
 def kit_max(w):
     """The most kits gun w may hold after an add: what the game itself writes on it (GAME_KITS), never under
     GAME_MAX_KITS."""
     return max(GAME_MAX_KITS, GAME_KITS.get(w, 0))
+
+
+# {(who, gun): kits} before the same edit took versions out from under a gun (savedit: gunGear goes first). A gun a save
+# already holds past its bound could give a version up for another one, and then the other one was left out all the same:
+# the version was gone and nothing came for it (GitHub #589, Hacoboh). One out, one in never holds more than before.
+_KITS_BEFORE = contextvars.ContextVar('sg_gun_kits_before', default=None)
+
+
+@contextlib.contextmanager
+def kits_before(held):
+    tok = _KITS_BEFORE.set(dict(held or {}))
+    try:
+        yield
+    finally:
+        _KITS_BEFORE.reset(tok)
+
+
+def kits_held(b):
+    """{(who, gun): how many kits it holds}; a character whose inventory can't be read is left out."""
+    out = {}
+    try:
+        _, invs = guns._inventories(fl.Save(b).text(SEC))
+    except (fl.FeatureError, money.SaveError, ValueError, KeyError, TypeError, IndexError):
+        return out
+    for who, nth in guns.NTH.items():
+        try:
+            out.update({(who, w): g['kitRows'] for w, g in _State(invs[nth], who).guns.items()})
+        except (fl.FeatureError, money.SaveError, ValueError, KeyError, TypeError, IndexError):
+            continue
+    return out
 
 ITEMS = {int(e['id'], 16): e for e in itemcatalog.ITEMS}
 GUNS = {int(w, 16): g for w, g in itemcatalog.GUNS.items()}
@@ -570,7 +603,8 @@ class _Plan:
             raise fl.FeatureError('gun_not_owned')
         if k in info['kits'] or (c.get('b') and info['base'] is not None):
             return 'has'
-        if info['kitRows'] >= kit_max(w):                        # WHAT ONE GUN HOLDS: left out, not refused
+        if info['kitRows'] >= max(kit_max(w), (_KITS_BEFORE.get() or {}).get((self.who, w), 0)):   # WHAT ONE GUN HOLDS: left out,
+                                                                 # not refused
             self.full.append((k, w))
             self.full_kits[w] = info['kitRows']
             return 'gun_full'

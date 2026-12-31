@@ -90,6 +90,38 @@ class TheBoundIsPerGun(unittest.TestCase):
         self.assertNotIn('%08x' % KALINGA, r['gunKitMax'])
 
 
+class AVersionForAnother(unittest.TestCase):
+    """1.71.0 (GitHub #589, Hacoboh: "Save garage deleted the fincredible but did not add the hunters laird"): a gun that
+    holds more versions than its bound gives one up for another in the same edit."""
+
+    def swap(self, out):
+        b = k17_save(CAMINOS, PTT, SAN4SAN, NITE, EJ)                      # six on it
+        with mock.patch.dict(items.GAME_KITS, {POLYMER: 4}):
+            v = offer(b, DWNPLY)
+            self.assertTrue(v['full'])
+            edit = {'items': kit_add('lucia', DWNPLY)}
+            if out:
+                edit['gunGear'] = {'remove': [{'owner': 'lucia', 'gun': v['gunKey'], 'item': PTT}]}
+            return savedit.apply(b, edit)
+
+    def test_one_out_one_in(self):
+        b, log = self.swap(True)
+        kits = kits_of(b)[0]
+        self.assertIn(DWNPLY, kits)
+        self.assertNotIn(PTT, kits)
+        self.assertEqual(len(kits), 6)
+        self.assertFalse(any(x.get('step') == 'gun_full' for x in log))
+
+    def test_nothing_out_nothing_in(self):
+        b, log = self.swap(False)
+        self.assertNotIn(DWNPLY, kits_of(b)[0])
+        self.assertTrue(any(x.get('step') == 'gun_full' for x in log))
+
+    def test_the_laird_takes_every_version(self):
+        laird = 0x13a8dc79
+        self.assertEqual(items.kit_max(laird), 1 + sum('13a8dc79' in v['g'] for v in items.VARIANTS))
+
+
 class Issue364(unittest.TestCase):
     def test_dwnplys_k17_goes_on_a_k17_with_three_kits(self):
         b = k17_save(CAMINOS, PTT)
