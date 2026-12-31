@@ -32355,8 +32355,12 @@
     return 'ready';
   }
   const prepReady = st => prepState(st, st?.job || {}, sendTarget(st)) === 'ready';
-  const prepAuto = (st, job) => !running() && (st.readyToUpload || sendTarget(st)) && !sentBack(job) && st.backupReady === true
+  // only the page the player is on: a second tab or window left on this step got every save ready to send as soon as it was
+  // saved in the first one, and the first one went to Send back with it. The other page starts when it is gone back to
+  const pageInUse = () => typeof document === 'undefined' || typeof document.hasFocus !== 'function' || document.hasFocus();
+  const prepAuto = (st, job) => pageInUse() && !running() && (st.readyToUpload || sendTarget(st)) && !sentBack(job) && st.backupReady === true
     && !mustSignIn(st) && prepState(st, job, sendTarget(st)) === 'needed' && S.prepSig !== prepSig(st, sendTarget(st));
+  if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('focus', () => { const st = S.state; if (st && S.shownView === 'send' && viewFor(st) === 'send' && prepAuto(st, st.job || {})) sendPrep(); });
   function sendPrep() {
     const st = S.state, to = sendTarget(st);
     if (!st || running()) return;
