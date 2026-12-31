@@ -12617,5 +12617,21 @@
 "This isn’t tested on PS5 and Xbox yet.": "Aún no se ha probado en PS5 ni en Xbox.",
 "There are ramps at these places already.": "Ya hay rampas en estos lugares.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, solo si pulsas «Guardar copia en GarlicSaves»:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "las partidas originales y bloqueadas de esa descarga. Esta copia se queda en tu cuenta de GarlicSaves como copia de seguridad."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "las partidas originales y bloqueadas de esa descarga. Esta copia se queda en tu cuenta de GarlicSaves como copia de seguridad.",
+"Before dawn": "Madrugada",
+"Morning": "Mañana",
+"Late morning": "Final de la mañana",
+"Midday": "Mediodía",
+"Afternoon": "Tarde",
+"Late afternoon": "Final de la tarde",
+"Evening": "Noche",
+"Same day": "Mismo día",
+"Next day": "Día siguiente",
+"Now it is day {0} of your game, {1}:{2}.": "Ahora es el día {0} de tu juego, {1}:{2}.",
+"Will be day {0}, {1}:{2}.": "Será el día {0}, {1}:{2}.",
+"The game counts its time from the start of the story, so Save Garage shows the day of your game, not a date.": "El juego cuenta el tiempo desde el inicio de la historia, así que Save Garage muestra el día de tu juego y no una fecha.",
+"The date shown before, in 1970, was only how computers count time: the game itself shows no year.": "La fecha que se mostraba antes, en 1970, era solo la forma en que los ordenadores cuentan el tiempo: el propio juego no muestra el año.",
+"With 0 days the day stays the same.": "Con 0 días, el día sigue siendo el mismo.",
+"Now": "Ahora",
+"Days later moves the game’s clock forward, as sleeping does: cooldowns and restocks run out, and fitness, food and energy can drop too.": "Días después adelanta el reloj del juego, como al dormir: las esperas y las reposiciones terminan, y también pueden bajar la forma física, la comida y la energía."
 }

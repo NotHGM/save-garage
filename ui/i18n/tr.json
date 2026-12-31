@@ -12617,5 +12617,21 @@
 "This isn’t tested on PS5 and Xbox yet.": "Bu henüz PS5 ve Xbox’ta test edilmedi.",
 "There are ramps at these places already.": "Bu yerlerde zaten rampa var.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, yalnızca “GarlicSaves’e yedekle” düğmesine basarsanız:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "o indirmenin özgün, kilitli kayıtları. Bu kopya, yedek olarak GarlicSaves hesabınızda kalır."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "o indirmenin özgün, kilitli kayıtları. Bu kopya, yedek olarak GarlicSaves hesabınızda kalır.",
+"Before dawn": "Şafaktan önce",
+"Morning": "Sabah",
+"Late morning": "Geç sabah",
+"Midday": "Öğle",
+"Afternoon": "Öğleden sonra",
+"Late afternoon": "İkindi",
+"Evening": "Akşam",
+"Same day": "Aynı gün",
+"Next day": "Ertesi gün",
+"Now it is day {0} of your game, {1}:{2}.": "Şu an oyununun {0}. günü, {1}:{2}.",
+"Will be day {0}, {1}:{2}.": "{0}. gün, {1}:{2} olacak.",
+"The game counts its time from the start of the story, so Save Garage shows the day of your game, not a date.": "Oyun zamanı hikâyenin başından itibaren sayar; bu yüzden Save Garage tarih değil, oyununun gününü gösterir.",
+"The date shown before, in 1970, was only how computers count time: the game itself shows no year.": "Önceden görünen 1970 tarihi yalnızca bilgisayarların zamanı sayma biçimiydi: oyunun kendisi yıl göstermez.",
+"With 0 days the day stays the same.": "0 günle gün aynı kalır.",
+"Now": "Şu an",
+"Days later moves the game’s clock forward, as sleeping does: cooldowns and restocks run out, and fitness, food and energy can drop too.": "Gün sonra, uyumak gibi oyunun saatini ileri alır: beklemeler ve yenilenmeler biter; kondisyon, yemek ve enerji de düşebilir."
 }
