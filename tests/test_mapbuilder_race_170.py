@@ -162,46 +162,130 @@ class Maps(unittest.TestCase):
         self.assertEqual({m.get('group') for m in self.maps.values() if m['kind'] == 'race'}, {None})
 
 
+def _races():
+    d = json.loads((UI / 'map' / 'races.json').read_text(encoding='utf-8'))
+    return d['format'], d['races']
+
+
+def _beside(r, x, y, h=None):
+    """How far a place is from the course's line, and how far a heading there is off the way the line goes."""
+    P = r['line'] + (r['line'][:1] if r['closed'] else [])
+    found = []
+    for a, b in zip(P, P[1:]):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        t = max(0, min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / ((dx * dx + dy * dy) or 1)))
+        found.append((math.dist((x, y), (a[0] + t * dx, a[1] + t * dy)), abs((math.degrees(math.atan2(-dx, dy)) - (h or 0) + 180) % 360 - 180)))
+    near = min(found)[0]
+    return near, min(w for d, w in found if d < near + .5)                       # at a bend of the line either side counts
+
+
 class Races(unittest.TestCase):
+    HIT = {'Shoreline', 'Freeway Run', 'Airport Run', 'Mural Tour', 'Little Cuba Run', 'Port Cruise', 'The Tunnel', 'Beach Blast', 'Rialto Run'}
+    ANIMAL = {'Farm Tour', 'Red Canyon Run', 'Log Jam', 'Golf Tour', 'Strip Mine', 'Mountainside', 'Landfill', 'Wetlands Circuit'}
+
     def test_the_games_races(self):
-        """Names, places and checkpoints only, on the map."""
-        d = json.loads((UI / 'map' / 'races.json').read_text(encoding='utf-8'))
-        self.assertEqual(d['format'], 'sg-races/1')
-        self.assertEqual(len(d['races']), 12)
+        """Names, places and checkpoints only, on the map: every race and racing challenge the game has."""
+        form, races = _races()
+        self.assertEqual(form, 'sg-races/2')
+        self.assertEqual((len(races), sum(r['rivals'] for r in races)), (53, 40))
+        self.assertEqual(len({(r['name'], r['series'], r['meet']) for r in races}), 53)
+        by = {}
+        for r in races:
+            by.setdefault(r['series'], set()).add(r['name'])
+        self.assertEqual((by["Hit 'n' Run VC"], by['Animal Crackers']), (self.HIT, self.ANIMAL))
+        self.assertEqual({k: len(v) for k, v in by.items() if k.startswith(('Gellhorn', 'Boone', 'Ambrosia', 'Thrillbilly'))}, {
+            'Gellhorn Raceway - Keep It PG': 5, 'Gellhorn Raceway - Supercars': 3, 'Gellhorn Raceway - Superbikes': 3, 'Boone Speedway - Elimination Races': 2,
+            'Ambrosia Raceway - Demolition Races': 2, 'Thrillbilly Mud Club - Oval': 2, 'Thrillbilly Mud Club - Dirt Track': 6})
         bounds, meets = placed.read(mb.make())['bounds'], {}
-        for r in d['races']:
-            vc = r['series'] == "Hit 'n' Run VC"
-            self.assertEqual(set(r), {'name', 'series', 'gates', 'ramps', 'meet', 'go'})
-            self.assertIn(r['meet'], ('Salton', 'La Perle', 'Ocean Beach', 'Gloriana Key') if vc else ("Redshaw's", 'Ranchers', 'Big Pine'))
-            self.assertEqual(meets.setdefault(r['meet'], r['go']), r['go'])      # one place for each meet
-            x, y, z = r['go']                                                    # on the ground beside the organiser
-            self.assertLess(abs(teleport.ground(x, y)['surface'] - z), .6, r['name'])
-            self.assertRegex(r['name'], r"^[A-Z][A-Za-z ]+$")
-            self.assertGreaterEqual(len(r['gates']), 8)
-            for g in r['gates']:
-                self.assertEqual(len(g), 4)
-                for a, v in zip('xyz', g):
-                    lo, hi = bounds[a]
-                    self.assertTrue(lo <= v <= hi, r['name'])
+        for r in races:
+            who = f"{r['name']} / {r['series']}"
+            self.assertEqual(set(r), {'name', 'series', 'rivals', 'type', 'closed', 'length', 'gates', 'line', 'ramps', 'walls', 'arch', 'meet', 'go'})
+            self.assertIn(r['type'], ('laps', 'lap', 'way') if r['rivals'] else ('trial', 'foot', 'stunt'), who)
+            if r['rivals']:
+                self.assertEqual(meets.setdefault(r['meet'], r['go']), r['go'])  # one place for each meet
+                self.assertEqual(r['closed'], r['type'] != 'way', who)
+            else:
+                self.assertLess(math.dist(r['go'][:2], r['gates'][0][:2]), 12, who)
+            x, y, z = r['go']                                                    # on the ground beside the organiser or the start
+            self.assertLess(abs(teleport.ground(x, y)['surface'] - z), .6, who)
+            self.assertRegex(r['name'], r"^[A-Z][A-Za-z0-9 ]+$")
+            for p in r['gates'] + r['line'] + r['ramps'] + [w for c in r['walls'] for w in c] + ([r['arch']] if r['arch'] else []):
+                for a, v in zip('xyz', p):
+                    self.assertTrue(bounds[a][0] <= v <= bounds[a][1], who)
+
+    def test_the_line_goes_through_the_checkpoints_in_order(self):
+        for r in _races()[1]:
+            who = f"{r['name']} / {r['series']}"
+            if r['type'] == 'stunt':                                             # a free ride in a park: only where it starts
+                self.assertEqual((r['line'], len(r['gates'])), ([], 1), who)
+                continue
+            self.assertGreaterEqual(len(r['gates']), 4 if r['rivals'] else 2, who)
+            P = r['line'] + (r['line'][:1] if r['closed'] else [])
+            self.assertLess(abs(sum(math.dist(a[:2], b[:2]) for a, b in zip(P, P[1:])) / r['length'] - 1), .08, who)
+            for i, g in enumerate(r['gates']):
+                self.assertLess(_beside(r, *g[:2])[0], 6 if i else 20, who)       # a grid may lie on the road that leads onto the course
+            at, i = 0, 0                                                         # each one lies further along than the one before
+            for g in r['gates'][1:]:
+                i = next((j for j in range(at, len(P) - 1) if (lambda b: b[0] < 6 and b[1] < 45)(_beside({'line': P[j:j + 2], 'closed': False}, g[0], g[1], g[3]))), None)
+                self.assertIsNotNone(i, (who, g))
+                at = i
 
     def test_ramps_stand_in_the_street(self):
-        """The checkpoints lie on corners and at the roadside, so ramps put there stood beside the middle of the road (the
-        owner's test of Little Cuba Run). Each race has its own places: near the course, on the ground, apart."""
-        d = json.loads((UI / 'map' / 'races.json').read_text(encoding='utf-8'))
-        for r in d['races']:
-            self.assertGreaterEqual(len(r['ramps']), 6, r['name'])
-            for x, y, z, h in r['ramps']:
-                near = min(r['gates'], key=lambda g: math.dist(g[:2], (x, y)))
-                self.assertLess(math.dist(near[:2], (x, y)), 50, r['name'])
-                if [x, y, z, h] not in r['gates']:                         # moved to the middle: only where the street is on the ground
-                    self.assertLess(abs(teleport.ground(x, y)['surface'] - z), 1, r['name'])
+        """Ramps put on checkpoints stood beside the middle of the road (the owner's test of Little Cuba Run), and some faced
+        backwards. Each course has its own places: in the middle, facing the way the race goes, apart, clear of the start."""
+        for r in _races()[1]:
+            who = f"{r['name']} / {r['series']}"
+            self.assertGreaterEqual(len(r['ramps']), 2 if r['rivals'] else 0, who)
+            for x, y, z, h, up in r['ramps']:
+                off, turned = _beside(r, x, y, h)
+                self.assertLess(off, 1.5, who)
+                self.assertLess(turned, 25, who)
+                self.assertLess(abs(up), 12, who)
+                self.assertGreater(math.dist((x, y), r['gates'][0][:2]), 15, who)
+                self.assertGreater(z, teleport.ground(x, y)['surface'] - 1.3, who)      # not in a tunnel under the ground
             for i, a in enumerate(r['ramps']):
                 for b in r['ramps'][:i]:
-                    self.assertGreater(math.dist(a[:2], b[:2]), 25, r['name'])
-        cuba = next(r for r in d['races'] if r['name'] == 'Little Cuba Run')
-        self.assertFalse([p for p in cuba['ramps'] if p in cuba['gates']])
+                    self.assertGreater(math.dist(a[:2], b[:2]), 25, who)
+
+    def test_walls_and_the_arch(self):
+        """Tyre walls stand beside the course, never on its line, and all of them fit in one build with a dozen ramps."""
+        limit = placed.read(mb.make())['maxItems']
+        for r in _races()[1]:
+            who = f"{r['name']} / {r['series']}"
+            self.assertLessEqual(sum(map(len, r['walls'])) + 13, limit, who)
+            for x, y, z, h in (w for c in r['walls'] for w in c):
+                self.assertGreater(_beside(r, x, y)[0], 2.5, who)
+            if r['arch']:
+                self.assertLess(_beside(r, *r['arch'][:2])[0], 1.5, who)
+
+    def test_everything_goes_into_a_save(self):
+        """What the buttons place on each course (all ramps, the walls and the arch) is written and read back the same."""
+        low = next(x['box'][2] for x in placed.read(mb.make())['catalogue']['objects'] if x['k'] == 'boat_ramp_long')
+        turn = lambda a: (a + 180) % 360 - 180
+        for r in _races()[1]:
+            items = [{'k': 'boat_ramp_long', 'p': [x, y, round(z - low, 2)], 'r': [up, 0, turn(h)], 'f': True} for x, y, z, h, up in r['ramps'][:12]]
+            items += [{'k': 'tyre_straight', 'p': [x, y, z], 'r': [0, 0, turn(h)], 'f': True} for c in r['walls'] for x, y, z, h in c]
+            items += [{'k': 'race_arch', 'p': r['arch'][:3], 'r': [0, 0, turn(r['arch'][3])], 'f': True}] if r['arch'] else []
+            if not items:
+                continue
+            b, _ = placed.apply(mb.make(), {'items': items})
+            got = placed.read(b)['items']
+            self.assertEqual(len(got), len(items), r['name'])
+            for a, c in zip(sorted(items, key=lambda i: i['p']), sorted(got, key=lambda i: i['p'])):
+                self.assertLess(math.dist(a['p'], c['p']), .01, r['name'])
+                self.assertLess(max(abs(turn(u - v)) for u, v in zip(a['r'], c['r'])), .1, r['name'])
+
+    def test_the_page(self):
         js = (UI / 'builder.js').read_text(encoding='utf-8')
         self.assertIn('const G = RACES[S.game].ramps', js)
+        self.assertIn("j?.format === 'sg-races/2'", js)
+        self.assertIn('view.setCourse(RACES[S.game].gates, onGround(RACES[S.game]), RACES[S.game].closed)', js)
+        self.assertIn('Against the game’s drivers', js)
+        words = [json.loads(f.read_text(encoding='utf-8')) for f in sorted((UI / 'i18n').glob('*.json'))]
+        self.assertEqual(len(words), 16)
+        for k in ('{0} of these {1} courses are raced against the game’s own drivers.', 'Against the game’s drivers', 'Racing challenges', 'Several laps', 'One lap', 'Point to point',
+                  'Time trial', 'On foot', 'Stunt run', 'Tyre walls in the corners', 'Start arch', 'Load in next to its start', 'We don’t know yet when.'):
+            self.assertTrue(all(w.get(k) for w in words), k)
 
     def test_a_race_is_never_sent(self):
         """The save holds no route, so the track stays out of the edit, and the page says so."""
