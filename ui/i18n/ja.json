@@ -12617,5 +12617,19 @@
 "This isn’t tested on PS5 and Xbox yet.": "PS5とXboxではまだ試していません。",
 "There are ramps at these places already.": "これらの場所にはもうランプがあります。",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves（「GarlicSavesにバックアップ」を押した場合のみ）：",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "そのダウンロードの、ロックされた元のセーブデータ。このコピーはバックアップとしてあなたのGarlicSavesアカウントに残ります。"
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "そのダウンロードの、ロックされた元のセーブデータ。このコピーはバックアップとしてあなたのGarlicSavesアカウントに残ります。",
+"One": "1個",
+"One click for strength, cardio and focus, the health, stamina, melee and focus bars, the special meter, skills to 60, health and armour.": "ワンクリックで、筋力・カーディオ・集中力、体力・スタミナ・近接・集中力のバー、スペシャルメーター、スキル60、体力、アーマーを最大にします。",
+"Health and armour are shared by both.": "体力とアーマーは2人で共通です。",
+"Max both": "2人とも最大",
+"Max Lucia": "Luciaを最大",
+"Max Jason": "Jasonを最大",
+"Max the relationship": "関係を最大",
+"All at the top": "すべて最大です",
+"1 change to make": "変更1件",
+"{0} changes to make": "変更{0}件",
+"Can’t be changed in this save": "このセーブデータでは変更できません",
+"The story has locked the relationship.": "ストーリーが関係をロックしています。",
+"Max it out overrides that, and it can go down again until you replay the finale.": "最大にするとこのロックが外れ、フィナーレをもう一度プレイするまで下がることがあります。",
+"At this point in the story the relationship goes up to {0}.": "ストーリーのこの時点では、関係の上限は{0}です。"
 }

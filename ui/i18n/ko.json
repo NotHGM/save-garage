@@ -12617,5 +12617,19 @@
 "This isn’t tested on PS5 and Xbox yet.": "PS5와 Xbox에서는 아직 테스트하지 않았습니다.",
 "There are ramps at these places already.": "이 자리에는 이미 램프가 있습니다.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, “GarlicSaves에 백업”을 눌렀을 때만:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "그 다운로드의 잠긴 원래 세이브. 이 사본은 백업으로 당신의 GarlicSaves 계정에 남아요."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "그 다운로드의 잠긴 원래 세이브. 이 사본은 백업으로 당신의 GarlicSaves 계정에 남아요.",
+"One": "1개",
+"One click for strength, cardio and focus, the health, stamina, melee and focus bars, the special meter, skills to 60, health and armour.": "한 번의 클릭으로 근력, 유산소, 집중력, 체력·스태미나·근접 전투·집중력 바, 특수 게이지, 능력치 60, 체력과 방어구를 최대로 올려요.",
+"Health and armour are shared by both.": "체력과 방어구는 두 사람이 함께 써요.",
+"Max both": "둘 다 최대",
+"Max Lucia": "Lucia 최대",
+"Max Jason": "Jason 최대",
+"Max the relationship": "관계 최대",
+"All at the top": "모두 최대예요",
+"1 change to make": "변경할 항목 1개",
+"{0} changes to make": "변경할 항목 {0}개",
+"Can’t be changed in this save": "이 세이브에서는 바꿀 수 없어요",
+"The story has locked the relationship.": "스토리가 관계를 잠갔어요.",
+"Max it out overrides that, and it can go down again until you replay the finale.": "최대로 올리면 잠금을 무시하고, 마지막 임무를 다시 할 때까지 다시 내려갈 수 있어요.",
+"At this point in the story the relationship goes up to {0}.": "스토리의 이 시점에서는 관계가 {0}까지 올라가요."
 }

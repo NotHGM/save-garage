@@ -12617,5 +12617,19 @@
 "This isn’t tested on PS5 and Xbox yet.": "لم يُختبر هذا على PS5 وXbox بعد.",
 "There are ramps at these places already.": "توجد منحدرات في هذه الأماكن بالفعل.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves، فقط إذا ضغطت على «نسخ احتياطي إلى GarlicSaves»:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "ملفات الحفظ الأصلية المقفلة لذلك التنزيل. تبقى هذه النسخة في حسابك على GarlicSaves كنسخة احتياطية."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "ملفات الحفظ الأصلية المقفلة لذلك التنزيل. تبقى هذه النسخة في حسابك على GarlicSaves كنسخة احتياطية.",
+"One": "الواحدة",
+"One click for strength, cardio and focus, the health, stamina, melee and focus bars, the special meter, skills to 60, health and armour.": "نقرة واحدة للقوة واللياقة القلبية والتركيز، وأشرطة الصحة والتحمّل والقتال القريب والتركيز، والمقياس الخاص، والمهارات حتى 60، والصحة والدرع.",
+"Health and armour are shared by both.": "الصحة والدرع مشتركان بين الاثنين.",
+"Max both": "الاثنان إلى الأقصى",
+"Max Lucia": "Lucia إلى الأقصى",
+"Max Jason": "Jason إلى الأقصى",
+"Max the relationship": "العلاقة إلى الأقصى",
+"All at the top": "كل شيء عند الأقصى",
+"1 change to make": "تغيير واحد متبقٍّ",
+"{0} changes to make": "تغييرات متبقية: {0}",
+"Can’t be changed in this save": "لا يمكن تغييرها في هذا الحفظ",
+"The story has locked the relationship.": "قفلت القصة العلاقة.",
+"Max it out overrides that, and it can go down again until you replay the finale.": "رفعها إلى الأقصى يتجاوز ذلك، وقد تنخفض من جديد حتى تعيد لعب النهاية.",
+"At this point in the story the relationship goes up to {0}.": "في هذه المرحلة من القصة تصل العلاقة إلى {0}."
 }

@@ -12617,5 +12617,19 @@
 "This isn’t tested on PS5 and Xbox yet.": "Ezt PS5-ön és Xboxon még nem tesztelték.",
 "There are ramps at these places already.": "Ezeken a helyeken már vannak rámpák.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, csak ha a „Biztonsági mentés a GarlicSavesre” gombra kattintasz:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "az adott letöltés eredeti, zárolt mentései. Ez a másolat biztonsági másolatként a GarlicSaves-fiókodban marad."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "az adott letöltés eredeti, zárolt mentései. Ez a másolat biztonsági másolatként a GarlicSaves-fiókodban marad.",
+"One": "Darabja",
+"One click for strength, cardio and focus, the health, stamina, melee and focus bars, the special meter, skills to 60, health and armour.": "Egy kattintás: erő, állóképesség és koncentráció, az életerő-, állóképesség-, közelharc- és koncentrációsávok, a speciális képességmérő, a képességek 60-ig, életerő és páncél.",
+"Health and armour are shared by both.": "Az életerő és a páncél kettejüké közösen.",
+"Max both": "Mindketten maximumra",
+"Max Lucia": "Lucia maximumra",
+"Max Jason": "Jason maximumra",
+"Max the relationship": "Kapcsolat maximumra",
+"All at the top": "Minden a maximumon",
+"1 change to make": "1 módosítás hátravan",
+"{0} changes to make": "{0} módosítás hátravan",
+"Can’t be changed in this save": "Ebben a mentésben nem módosítható",
+"The story has locked the relationship.": "A történet zárolta a kapcsolatot.",
+"Max it out overrides that, and it can go down again until you replay the finale.": "A maximumra állítás ezt felülírja, és újra csökkenhet, amíg újra nem játszod a finálét.",
+"At this point in the story the relationship goes up to {0}.": "A történet ezen pontján a kapcsolat legfeljebb {0} lehet."
 }

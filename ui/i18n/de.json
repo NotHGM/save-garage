@@ -12617,5 +12617,19 @@
 "This isn’t tested on PS5 and Xbox yet.": "Auf PS5 und Xbox ist das noch nicht getestet.",
 "There are ramps at these places already.": "An diesen Stellen stehen schon Rampen.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, nur wenn du auf „Auf GarlicSaves sichern“ klickst:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "die originalen, gesperrten Spielstände dieses Downloads. Diese Kopie bleibt als Sicherung in deinem GarlicSaves-Konto."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "die originalen, gesperrten Spielstände dieses Downloads. Diese Kopie bleibt als Sicherung in deinem GarlicSaves-Konto.",
+"One": "Stück",
+"One click for strength, cardio and focus, the health, stamina, melee and focus bars, the special meter, skills to 60, health and armour.": "Ein Klick für Stärke, Cardio und Fokus, die Gesundheits-, Ausdauer-, Nahkampf- und Fokusleiste, die Spezialanzeige, Fähigkeiten auf 60, Gesundheit und Panzerung.",
+"Health and armour are shared by both.": "Gesundheit und Panzerung teilen sich beide.",
+"Max both": "Beide auf Max.",
+"Max Lucia": "Lucia auf Max.",
+"Max Jason": "Jason auf Max.",
+"Max the relationship": "Beziehung auf Max.",
+"All at the top": "Alles auf dem Höchstwert",
+"1 change to make": "1 Änderung möglich",
+"{0} changes to make": "{0} Änderungen möglich",
+"Can’t be changed in this save": "In diesem Spielstand nicht änderbar",
+"The story has locked the relationship.": "Die Story hat die Beziehung gesperrt.",
+"Max it out overrides that, and it can go down again until you replay the finale.": "Auf Max. setzen umgeht das, und sie kann wieder sinken, bis du das Finale noch einmal spielst.",
+"At this point in the story the relationship goes up to {0}.": "An dieser Stelle der Story geht die Beziehung bis {0}."
 }
