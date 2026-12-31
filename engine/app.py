@@ -24,6 +24,7 @@ import models3d
 import assetcache
 import pagecheck
 import assetgrant
+import helper
 import keepawake
 import bootstrap
 
@@ -65,6 +66,8 @@ else:
 VERSION = '1.70.0'
 # the 3D models' grant (engine/assetgrant.py, 1.57.0): asked of savegarage.dev's relay when the page first wants them
 ASSET_GRANTS = assetgrant.Grants(version=VERSION)
+# the chat window's helper on savegarage.dev (engine/helper.py, 1.71.0): official builds only
+HELPER = helper.Helper(lambda: DATA, version=VERSION)
 # The ports the PS5's Data Transfer is offered when it pairs and when a save is sent back: TCP 1004 (control), TCP 1005
 # (data) and UDP 1006 (its search), unless SAVEGARAGE_DT_PORT, SAVEGARAGE_DT_DATA_PORT and SAVEGARAGE_DT_DISCOVERY_PORT
 # say otherwise. Save Garage for Android can't listen below 1024 and names ports above it (the iPhone app can, and keeps
@@ -9913,7 +9916,7 @@ class _Parts:
 # pick).
 SCAN_QUIET_POSTS = frozenset(('/api/preview', '/api/discover', '/api/network', '/api/drafts', '/api/my-outfits', '/api/slot-note',
                               '/api/garage/buildpreset-preview', '/api/worker/test', '/api/update/check',
-                              '/api/outfit-editor/check', '/api/local-open-folder'))
+                              '/api/outfit-editor/check', '/api/local-open-folder', '/api/helper'))
 
 
 def public_state(polling=False):
@@ -10013,6 +10016,7 @@ def public_state(polling=False):
         s['garlicHealth'] = garlic_health()
         s['encryptedCrypto'] = enc_crypto_ready()      # an encrypted PS5 save can be opened and exported (sign-in or worker)
         s['backupService'] = backup_state()
+        s['helper'] = {'available': HELPER.available() and not WEBEDIT}
         s['velocityService'] = velocity_state()
         s['ownPs5'] = own_state()
         s['pool'] = pool_state()
@@ -12226,6 +12230,11 @@ class H(BaseHTTPRequestHandler):
                     return self._send(200, mmhq.ls(str(folder or '')) if path.endswith('/ls') else mmhq.start(folder, UI, DATA))
                 except mmhq.ImportError_ as e:
                     raise Fail(str(e))
+            if path == '/api/helper':                  # one question to the helper (engine/helper.py)
+                try:
+                    return self._send(200, HELPER.ask(body))
+                except ValueError as e:
+                    raise Fail('bad_request', 'helper: %s' % e)
             if path == '/api/drafts':                  # one save's unsaved edits kept ({key, draft}), or dropped (draft null)
                 if not isinstance(body, dict) or body.get('key') not in draft_keys():
                     raise Fail('bad_slot')       # only a save open now: a draft never lands on another save
