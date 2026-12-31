@@ -199,7 +199,7 @@ class Freckles(unittest.TestCase):
     def test_find_leads_there(self):
         self.assertIn("['Make-up and freckles in 3D', [W_EDIT, W_WD, 'Outfit editor'], 'freckles", APP)
         for lang, d in LANGS.items():
-            for k in ('Freckles', 'Make-up and freckles in 3D', 'Open the new Wardrobe, then press Make-up.'):
+            for k in ('Freckles', 'Make-up and freckles in 3D', 'Open the Wardrobe, then press Make-up.'):
                 self.assertTrue(d.get(k), (lang, k))
 
 

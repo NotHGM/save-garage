@@ -11996,7 +11996,7 @@
 "This outfit has no clothes in it. Put at least one piece in, or pick another outfit, then wear it now.": "この服装には服が入っていません。1点以上入れるか、別の服装を選んでから着せてください。",
 "Freckles": "そばかす",
 "Make-up and freckles in 3D": "メイクとそばかすを3Dで",
-"Open the new Wardrobe, then press Make-up.": "新しいワードローブを開き、「メイク」を押してください。",
+"Open the Wardrobe, then press Make-up.": "ワードローブを開き、「メイク」を押してください。",
 "The wardrobe in a story mission is empty or only shows Exit": "ストーリーミッションのワードローブが空、またはExitしか表示されない",
 "Stuck story missions takes the mission’s own clothes out again, so the game can hand them out.": "「進まないストーリーミッション」がそのミッションの服をいったん取り除くので、ゲームがもう一度渡せるようになります。",
 "Stuck in the mission right now and can’t save there? Close the game, open the last save you made before the mission here and fix that one. Send it back, load it and start the mission again.": "今ミッションの途中で進めず、そこではセーブもできませんか？ゲームを終了し、ミッションの前に作った最後のセーブをここで開いて直してください。送り返して読み込み、ミッションを最初から始めてください。",
@@ -14332,5 +14332,5 @@
 "{0} lights on top": "上部にライト {0} 個",
 "My make-up washes off in the game": "ゲーム内でメイクが落ちる",
 "A whole make-up comes off when she showers or sleeps.": "メイク一式は、シャワーを浴びたり眠ったりすると落ちます。",
-"Players say single pieces stay on, like lips, eyeliner and eyeshadow.": "プレイヤーによると、リップ、アイライナー、アイシャドウのような単品は落ちません。"
+"Players say single pieces stay on, like blush, lips, eyeliner and eyeshadow.": "プレイヤーによると、チーク、リップ、アイライナー、アイシャドウのような単品は落ちません。"
 }

@@ -14,7 +14,7 @@ const urlOf = (kit, small = false) => new URL(`../art/makeup/${small ? 't/' : ''
 const icon = n => `<svg class="icon" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 // kind: [the button, one piece's name, the card without one, what the panel says about it]
 export const KINDS = Object.freeze({
-  look: ['Whole looks', n => `Make-up ${n}`, 'No make-up', 'See each make-up of the game on Lucia, from soft to bold.'],
+  look: ['Whole looks', n => `Make-up ${n}`, 'No make-up', 'See each make-up of the game on Lucia, from soft to bold. A whole make-up comes off when she showers or sleeps. Players say single pieces stay on, like blush, lips, eyeliner and eyeshadow.'],
   blush: ['Blush', n => `Blush ${n}`, 'No blush', 'Only the cheeks and the base. It goes together with a whole make-up.'],
   lips: ['Lips', n => `Lips ${n}`, 'No lipstick', 'Only the lips. They go over a whole make-up.'],
   liner: ['Eyeliner', n => `Eyeliner ${n}`, 'No eyeliner', 'Only the eyeliner. It goes over a whole make-up.'],
