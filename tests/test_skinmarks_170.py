@@ -57,7 +57,7 @@ class SkinMarks(unittest.TestCase):
         self.assertEqual(L._short(L.PRESETS[('jason', 'raul')])['marks'], 2)
         self.assertEqual(L.marks_entry(L.PRESETS[('lucia', 'bailey')]), {})        # hers are out already
         self.assertEqual({k: v for k, v in L.marks_entry(L.PRESETS[('lucia', 'vicki')]).items() if k != 'makeup'},
-                         {'marks': 2, 'marksOut': True})                            # 1.71.0: hers too
+                         {'marks': 2, 'marksOut': True, 'tattooBox': True})                            # 1.71.0: hers too
         self.assertNotIn('marks', L.marks_entry(L.PRESETS[('jason', 'hitman')]))   # written whole: no box
         for bad in ({'omitMarks': True}, {'preset': 'raul', 'omitMarks': 1}):
             with self.assertRaises(fl.FeatureError):
