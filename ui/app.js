@@ -12649,7 +12649,7 @@
   const clRowOk = r => !!r && typeof r === 'object' && ['pos', 'at', 'n', 'items'].every(k => Number.isInteger(r[k]) && r[k] >= 0)
     && Array.isArray(r.row) && r.row.length > 0 && r.row.length < 64 && r.row.every(clTok) && clTok(r.entry) && clHex(r.item)
     && typeof r.guid === 'string' && /^-?\d{1,20}$/.test(r.guid);
-  const CL_TATTOO_BOX = ['valentina', 'tal_sr'];
+  const CL_TATTOO_BOX = ['valentina', 'tal_sr', 'vicki'];
   function clMandyOption(who, pick, parts) {
     return {...clMandyOnly(who, pick, parts), ...(typeof pick?.omitMarks === 'boolean' && (parts.includes('face') || pick.faceFrom) ? {omitMarks: pick.omitMarks} : {}),
       ...(pick?.omitMakeup === true && pick.preset !== 'own' && parts.includes('body') ? {omitMakeup: true} : {})};   // 1.70.0 (charlooks.skin_marks), 1.71.0 (charlooks.look_makeup)
@@ -37228,6 +37228,7 @@
     ['Duplicate a car', [W_EDIT, W_GA, 'Your garages'], 'duplicate dupe copy clone second same car twice another one like it two of the same vehicle', {tab: 'garage', ga: 'mine', find: 'Share'}, 'Press Share on the car, then Duplicate, and pick a free spot.'],
     ['Fire truck', [W_EDIT, W_GA, 'Share & import'], 'fire truck firetruck tanker benson fire department ready made car', {tab: 'garage', ga: 'share', find: 'Ready-made cars'}],
     ['Police & emergency', [W_EDIT, W_GA], 'police cop vcpd sheriff fire ems ambulance lights light bar lightbar siren unmarked police spec montagne riot highway patrol state trooper lhp livery liveries department car cars vehicle wildlife conservation coast guard ghost slicktop vice city pd vpd cruiser buffalo charger interceptor', {tab: 'garage', ga: 'police'}],
+    ['Wraps, liveries and special paint', [W_EDIT, W_GA], 'wraps livery liveries racing race flames stickers sponsor stripes mystery paint special design designs art artist anime itasha', {tab: 'garage', ga: 'wraps'}],
     ['Edition & Special', [W_EDIT, W_GA], 'edition standout special planes helicopters tank rhino lazer turret armed gun truck caracara pulsebike rocket bike jet fuel refuel', {tab: 'garage', ga: 'special'}],
     ['Standout vehicles', [W_EDIT, W_GA, 'Edition & Special'], 'standout unique', {tab: 'garage', ga: 'special', find: 'Standout vehicles'}],
     ['Game configuration looks', [W_EDIT, W_GA, 'Edition & Special'], 'widebody comet config hardtop elegy dubsta impaler pig police anime akane wrap itasha purple coquette d10', {tab: 'garage', ga: 'special', find: 'Game configuration looks'}],

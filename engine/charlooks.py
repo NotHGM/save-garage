@@ -1005,8 +1005,9 @@ BODY_DECALS = frozenset({'d7ecebfc'})
 SCAR_DECALS = frozenset({'0eddee95'})
 # 1.71.0 (GitHub #926, phf030remx; #424, EstVsq): the tattoos Valentina and Sexyy Red come with have no button that takes
 # them off. 'omitTattoos' leaves out what look_tattoos counts for these two: Mandy's marks from the save they are built
-# on, Mandy's body decal, and Valentina's own. Off, the look is written as before. Vicki's are what she is picked for.
-TATTOO_BOX = frozenset({('lucia', 'valentina'), ('lucia', 'tal_sr')})
+# on, Mandy's body decal, and Valentina's own. Off, the look is written as before. Vicki has
+# the box since GitHub #1014 (Davo1996): the big one on her chest (4ddc4266) and Mandy's marks.
+TATTOO_BOX = frozenset({('lucia', 'valentina'), ('lucia', 'tal_sr'), ('lucia', 'vicki')})
 LOOK_TATTOOS = frozenset(k for d in LOOK_NOTES.values() for k in d['tattoos']) | MAKEUP_DECALS | BODY_DECALS
 GEN_CACHE ={k: v.encode() for k, v in CC.entries().items()}
 # 1.59.0 (jasonlook): the game's own entries of a SAVE_LOOKS look's worn pieces, from its working save (charlooksworn

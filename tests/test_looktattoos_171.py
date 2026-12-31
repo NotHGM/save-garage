@@ -36,6 +36,23 @@ class LookTattoos(unittest.TestCase):
                 self.assertFalse(ink & set(M.cache_ids(again)))
                 self.assertEqual(M.go(b, preset=pid, omitTattoos=False)[0], full)
 
+    def test_vicki_without_her_tattoos(self):
+        """GitHub #1014 (Davo1996): "having the tattoos being an optional addition"."""
+        ink, b = {'4ddc4266', 'bdee046e', 'a28df068', 'd7ecebfc'}, M.save()
+        for more in ({}, {'parts': ['face', 'hair', 'body']}):
+            full, clean = M.go(b, preset='vicki', **more)[0], M.go(b, preset='vicki', omitTattoos=True, **more)[0]
+            self.assertIn('4ddc4266', M.cache_ids(full))
+            for slot in (M.LOOK, M.LOOK2, M.WORN):
+                self.assertEqual(sorted(M.kits(clean, slot)), sorted(k for k in M.kits(full, slot) if k not in ink))
+            self.assertFalse(ink & set(M.cache_ids(clean)))
+            again = M.go(full, preset='vicki', omitTattoos=True, **more)[0]        # a Vicki that is on already
+            self.assertFalse(ink & set(M.cache_ids(again)))
+            self.assertFalse(ink & set(M.kits(again, M.LOOK) + M.kits(again, M.WORN)))
+            self.assertEqual(L.read(clean, lazy=True)['characters']['lucia']['now'], 'vicki')
+        b = M.go(b, preset='vicki', omitTattoos=True)[0]
+        hair = M.go(b, preset='vicki', parts=['hair'])[0]                          # only her hair again brings none back
+        self.assertFalse(ink & set(M.kits(hair, M.LOOK)))
+
     def test_valentina_without_her_skin_marks(self):
         p, b = L.PRESETS[('lucia', 'valentina')], M.save()
         off = set(L.skin_marks(p))
@@ -48,15 +65,15 @@ class LookTattoos(unittest.TestCase):
         self.assertLess(M.cache_ids(clean).index('69967828'), 23)
 
     def test_who_has_the_box(self):
-        self.assertEqual({k for k, p in L.PRESETS.items() if L.marks_entry(p).get('tattooBox')}, {('lucia', i) for i in INK})
-        for who, pick in (('lucia', {'preset': 'vicki'}), ('jason', {'preset': 'raul'}), ('lucia', {})):
+        self.assertEqual({k for k, p in L.PRESETS.items() if L.marks_entry(p).get('tattooBox')}, {('lucia', i) for i in (*INK, 'vicki')})
+        for who, pick in (('lucia', {'preset': 'nicole'}), ('jason', {'preset': 'raul'}), ('lucia', {})):
             with self.assertRaises(fl.FeatureError):
                 L._choice(who, dict(pick, omitTattoos=True))
         with self.assertRaises(fl.FeatureError):
             L._choice('lucia', dict(preset='valentina', omitTattoos=1))
 
     def test_the_page(self):
-        self.assertIn("const CL_TATTOO_BOX = ['valentina', 'tal_sr'];", APP)
+        self.assertIn("const CL_TATTOO_BOX = ['valentina', 'tal_sr', 'vicki'];", APP)
         self.assertIn('return pick.omitTattoos === true ? {omitTattoos: true} : {};', APP)
         self.assertIn('data-cl-looktattoos', APP)
         import json
