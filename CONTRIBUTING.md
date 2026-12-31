@@ -51,9 +51,11 @@ strict. They are short, and every one of them is checked.
 
 Every pull request says exactly what was tested and how. The template has a place for each of these.
 
-1. **The full test suite.** Run all of it, from the repository root:
+1. **The full test suite.** Run all of it, from the repository root. The tests use a few packages the app itself doesn't
+   need, so install those first:
 
    ```
+   python3 -m pip install -r requirements.txt pytest numpy pillow playwright
    python3 -m pytest tests -q
    ```
 
