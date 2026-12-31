@@ -12617,5 +12617,16 @@
 "This isn’t tested on PS5 and Xbox yet.": "لم يُختبر هذا على PS5 وXbox بعد.",
 "There are ramps at these places already.": "توجد منحدرات في هذه الأماكن بالفعل.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves، فقط إذا ضغطت على «نسخ احتياطي إلى GarlicSaves»:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "ملفات الحفظ الأصلية المقفلة لذلك التنزيل. تبقى هذه النسخة في حسابك على GarlicSaves كنسخة احتياطية."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "ملفات الحفظ الأصلية المقفلة لذلك التنزيل. تبقى هذه النسخة في حسابك على GarlicSaves كنسخة احتياطية.",
+"Save Garage is trying another way to reach your PS5.": "يجرّب Save Garage طريقًا آخر للوصول إلى جهاز PS5.",
+"The first way didn’t get through. You don’t need to change any settings.": "لم ينجح الطريق الأول. لا تحتاج إلى تغيير أي إعداد.",
+"Save Garage tried both ways to reach your PS5, and neither got through.": "جرّب Save Garage الطريقين إلى جهاز PS5 ولم ينجح أي منهما.",
+"Save Garage couldn’t get the save through to your PS5.": "لم يتمكن Save Garage من إيصال الحفظ إلى جهاز PS5.",
+"Something on your home network is stopping it. Your edited save is safe on this computer. Check these, in this order:": "شيء ما في شبكة منزلك يمنع ذلك. الحفظ المعدّل آمن على هذا الحاسوب. تحقق مما يلي بهذا الترتيب:",
+"Connect the PS5 and this computer to the same home network, not to guest Wi-Fi.": "صِل جهاز PS5 وهذا الحاسوب بشبكة المنزل نفسها، وليس بشبكة Wi-Fi للضيوف.",
+"Turn off any VPN on this computer while you send.": "أوقف أي VPN على هذا الحاسوب أثناء الإرسال.",
+"Let Save Garage through the Windows Firewall: the button is on the Pair step.": "اسمح لـ Save Garage في جدار حماية Windows: الزر في خطوة الاقتران.",
+"Let Save Garage through this Mac’s firewall.": "اسمح لـ Save Garage في جدار حماية جهاز Mac هذا.",
+"Turn IPv6 on for this computer’s network.": "فعّل IPv6 لشبكة هذا الحاسوب.",
+"Turn your router off and on again, then try once more.": "أطفئ جهاز التوجيه وشغّله من جديد، ثم حاول مرة أخرى."
 }

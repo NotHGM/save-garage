@@ -347,6 +347,8 @@ SCENARIOS = {
 # '127.0.0.1' for its IPv4 address on the PS5's network. What the PS5 does is a policy:
 #   v6     'ok' it opens the data connection to the IPv6 address it was given; 'blocked' it never does (a network or a
 #          firewall that drops IPv6, the Mac report on 1.56.0): it waits on the control connection, as a PS5 does
+#   v4     'blocked' and 'refused' the same for the IPv4 address: it waits, or closes at once (NW-102265-6)
+#   pc_v6  False: this computer has no IPv6 address
 #   retry  after Save Garage closes the control connection, it connects again (the PS5's own retry, or the player
 #          picking Save Garage again); otherwise it gives up there
 #   ctl    'ipv4' its control connection is IPv4 (every PS5 seen); 'ipv6' it is IPv6, so there is no IPv4 path to fall
@@ -430,7 +432,10 @@ class SimPS5:
         """The data connection to addr, or None when this PS5 can't reach it: it then waits on the control connection
         until Save Garage closes it (None) or its own wait runs out (TimeoutError)."""
         import socket
-        if addr.version == 6 and self.policy.get('v6') == 'blocked':
+        if addr.version == 4 and self.policy.get('v4') == 'refused':
+            ctl.sock.close()
+            return None
+        if self.policy.get('v%d' % addr.version) == 'blocked':
             ctl.sock.settimeout(self.policy.get('wait', 30) / self.scale)
             try:
                 ctl.recv()
@@ -518,6 +523,14 @@ PS5_SCENARIOS = {
                          {'v6': 'blocked', 'retry': True, 'ctl': 'ipv6'}, {}, 'stalled'),
     'v4_remembered': ('Send over IPv4 (remembered for this PS5): the IPv4 answer from the start',
                       {'v6': 'blocked'}, {'DT_FORCE_LEGACY': '1'}, 'done'),
+    'v4_stall_to_v6': ('IPv4 remembered, and it no longer gets through: 20 s later the send goes on over IPv6',
+                       {'v4': 'blocked', 'retry': True}, {'DT_FORCE_LEGACY': '1'}, 'done'),
+    'v4_refused_to_v6': ('The same, with a PS5 that turns the IPv4 answer down at once: IPv6 on its next connection',
+                         {'v4': 'refused', 'retry': True}, {'DT_FORCE_LEGACY': '1'}, 'done'),
+    'no_pc_v6': ('This computer has no IPv6 address: IPv4 from the first answer, nothing to wait for',
+                 {'v6': 'blocked', 'pc_v6': False}, {}, 'done'),
+    'both_blocked': ('Neither way gets through: each is tried once, then it is said', {'v6': 'blocked', 'v4': 'blocked', 'retry': True}, {}, 'stalled'),
+    'both_blocked_v4_first': ('The same, IPv4 remembered', {'v6': 'blocked', 'v4': 'blocked', 'retry': True}, {'DT_FORCE_LEGACY': '1'}, 'stalled'),
 }
 
 
@@ -555,7 +568,8 @@ def ps5_run(name, scale=20, dir=None):
         dt.DATA_SEEN.clear()
         dt.DATA_REACHED.update(ipv6=None, answered=None, connections=0)
         dt.DATA_REACHED.pop('listener', None)
-        dt.V4_FALLBACK.update(on=False, since=None, address=None)
+        dt.V4_FALLBACK.update(on=False, since=None, address=None, why=None)
+        dt.V6_FALLBACK.update(on=False, since=None, can=False, told=False, sock=None)
 
     reset()
     with socket.socket(socket.AF_INET6, socket.SOCK_STREAM) as probe:
@@ -605,6 +619,7 @@ def ps5_run(name, scale=20, dir=None):
         stack.enter_context(patch.object(dt, 'METADATA_PATH', str(metadata)))
         stack.enter_context(patch.object(dt, 'V4_FALLBACK_SECONDS', 20 / scale))
         stack.enter_context(patch.object(dt, 'derive_session', return_value=PS5_KEYS))
+        stack.enter_context(patch.object(dt, 'has_ipv6', return_value=policy.get('pc_v6', True)))
         stack.enter_context(patch.object(dt, 'select_link_local', return_value=bytes(15) + b'\1'))     # '::1'
         stack.enter_context(patch.object(dt, 'local_global_ipv6', return_value=bytes(15) + b'\1'))
         # 1.57.0: and the adapter's own global IPv6 (note_no_global_ipv6), so no "no global IPv6" line

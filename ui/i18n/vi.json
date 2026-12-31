@@ -12617,5 +12617,16 @@
 "This isn’t tested on PS5 and Xbox yet.": "Điều này chưa được thử trên PS5 và Xbox.",
 "There are ramps at these places already.": "Những chỗ này đã có dốc rồi.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, chỉ khi bạn nhấn “Sao lưu lên GarlicSaves”:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "các bản lưu gốc, còn khóa, của lần tải đó. Bản sao này ở lại trong tài khoản GarlicSaves của bạn để dự phòng."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "các bản lưu gốc, còn khóa, của lần tải đó. Bản sao này ở lại trong tài khoản GarlicSaves của bạn để dự phòng.",
+"Save Garage is trying another way to reach your PS5.": "Save Garage đang thử một đường khác tới PS5 của bạn.",
+"The first way didn’t get through. You don’t need to change any settings.": "Đường đầu tiên không được. Bạn không cần đổi cài đặt nào.",
+"Save Garage tried both ways to reach your PS5, and neither got through.": "Save Garage đã thử cả hai đường tới PS5 của bạn và đều không được.",
+"Save Garage couldn’t get the save through to your PS5.": "Save Garage không đưa được bản lưu tới PS5 của bạn.",
+"Something on your home network is stopping it. Your edited save is safe on this computer. Check these, in this order:": "Có gì đó trong mạng nhà bạn đang chặn. Bản lưu đã sửa vẫn an toàn trên máy tính này. Hãy kiểm tra lần lượt:",
+"Connect the PS5 and this computer to the same home network, not to guest Wi-Fi.": "Kết nối PS5 và máy tính này vào cùng một mạng nhà, không dùng Wi-Fi khách.",
+"Turn off any VPN on this computer while you send.": "Tắt mọi VPN trên máy tính này trong khi gửi.",
+"Let Save Garage through the Windows Firewall: the button is on the Pair step.": "Cho phép Save Garage qua Tường lửa Windows: nút nằm ở bước ghép nối.",
+"Let Save Garage through this Mac’s firewall.": "Cho phép Save Garage qua tường lửa của máy Mac này.",
+"Turn IPv6 on for this computer’s network.": "Bật IPv6 cho mạng của máy tính này.",
+"Turn your router off and on again, then try once more.": "Tắt rồi bật lại bộ định tuyến, sau đó thử thêm một lần."
 }

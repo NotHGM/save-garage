@@ -12617,5 +12617,16 @@
 "This isn’t tested on PS5 and Xbox yet.": "Non è ancora stato provato su PS5 e Xbox.",
 "There are ramps at these places already.": "In questi punti ci sono già delle rampe.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, solo se premi «Fai il backup su GarlicSaves»:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "i salvataggi originali e bloccati di quel download. Questa copia resta nel tuo account GarlicSaves come backup."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "i salvataggi originali e bloccati di quel download. Questa copia resta nel tuo account GarlicSaves come backup.",
+"Save Garage is trying another way to reach your PS5.": "Save Garage sta provando un’altra strada verso la tua PS5.",
+"The first way didn’t get through. You don’t need to change any settings.": "La prima non ha funzionato. Non devi cambiare nessuna impostazione.",
+"Save Garage tried both ways to reach your PS5, and neither got through.": "Save Garage ha provato entrambe le strade verso la tua PS5, e nessuna ha funzionato.",
+"Save Garage couldn’t get the save through to your PS5.": "Save Garage non è riuscito a far arrivare il salvataggio alla tua PS5.",
+"Something on your home network is stopping it. Your edited save is safe on this computer. Check these, in this order:": "Qualcosa nella tua rete di casa lo impedisce. Il salvataggio modificato è al sicuro su questo computer. Controlla questi punti, in quest’ordine:",
+"Connect the PS5 and this computer to the same home network, not to guest Wi-Fi.": "Collega la PS5 e questo computer alla stessa rete di casa, non al Wi-Fi per gli ospiti.",
+"Turn off any VPN on this computer while you send.": "Disattiva qualsiasi VPN su questo computer durante l’invio.",
+"Let Save Garage through the Windows Firewall: the button is on the Pair step.": "Consenti Save Garage nel firewall di Windows: il pulsante è nel passaggio di associazione.",
+"Let Save Garage through this Mac’s firewall.": "Consenti Save Garage nel firewall di questo Mac.",
+"Turn IPv6 on for this computer’s network.": "Attiva IPv6 per la rete di questo computer.",
+"Turn your router off and on again, then try once more.": "Spegni e riaccendi il router, poi riprova una volta."
 }

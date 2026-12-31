@@ -12617,5 +12617,16 @@
 "This isn’t tested on PS5 and Xbox yet.": "PS5とXboxではまだ試していません。",
 "There are ramps at these places already.": "これらの場所にはもうランプがあります。",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves（「GarlicSavesにバックアップ」を押した場合のみ）：",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "そのダウンロードの、ロックされた元のセーブデータ。このコピーはバックアップとしてあなたのGarlicSavesアカウントに残ります。"
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "そのダウンロードの、ロックされた元のセーブデータ。このコピーはバックアップとしてあなたのGarlicSavesアカウントに残ります。",
+"Save Garage is trying another way to reach your PS5.": "Save GarageがPS5への別の経路を試しています。",
+"The first way didn’t get through. You don’t need to change any settings.": "最初の経路ではつながりませんでした。設定を変える必要はありません。",
+"Save Garage tried both ways to reach your PS5, and neither got through.": "Save GarageはPS5への2つの経路を両方試しましたが、どちらもつながりませんでした。",
+"Save Garage couldn’t get the save through to your PS5.": "Save Garageはセーブをお使いのPS5に届けられませんでした。",
+"Something on your home network is stopping it. Your edited save is safe on this computer. Check these, in this order:": "家庭内のネットワークの何かが妨げています。編集したセーブはこのコンピューターに安全に残っています。次の順に確認してください：",
+"Connect the PS5 and this computer to the same home network, not to guest Wi-Fi.": "PS5とこのコンピューターを同じ家庭内ネットワークにつないでください。ゲスト用Wi-Fiは使わないでください。",
+"Turn off any VPN on this computer while you send.": "送信中は、このコンピューターのVPNをすべてオフにしてください。",
+"Let Save Garage through the Windows Firewall: the button is on the Pair step.": "WindowsファイアウォールでSave Garageを許可してください。ボタンはペアリングのステップにあります。",
+"Let Save Garage through this Mac’s firewall.": "このMacのファイアウォールでSave Garageを許可してください。",
+"Turn IPv6 on for this computer’s network.": "このコンピューターのネットワークでIPv6をオンにしてください。",
+"Turn your router off and on again, then try once more.": "ルーターの電源を入れ直してから、もう一度試してください。"
 }

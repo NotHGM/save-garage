@@ -12617,5 +12617,16 @@
 "This isn’t tested on PS5 and Xbox yet.": "PS5 和 Xbox 上尚未測試。",
 "There are ramps at these places already.": "這些位置上已經有坡道了。",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves，只在你點擊「備份到 GarlicSaves」時：",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "那次下載的原始鎖定存檔。這份副本會作為備份保留在你的 GarlicSaves 帳號中。"
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "那次下載的原始鎖定存檔。這份副本會作為備份保留在你的 GarlicSaves 帳號中。",
+"Save Garage is trying another way to reach your PS5.": "Save Garage 正在嘗試另一條通往你 PS5 的路徑。",
+"The first way didn’t get through. You don’t need to change any settings.": "第一條沒有連通。你不需要更改任何設定。",
+"Save Garage tried both ways to reach your PS5, and neither got through.": "Save Garage 嘗試了通往你 PS5 的兩條路徑，都沒有連通。",
+"Save Garage couldn’t get the save through to your PS5.": "Save Garage 沒能把存檔送到你的 PS5。",
+"Something on your home network is stopping it. Your edited save is safe on this computer. Check these, in this order:": "你的家用網路中有東西在阻擋。編輯過的存檔安全地保存在這台電腦上。請依序檢查：",
+"Connect the PS5 and this computer to the same home network, not to guest Wi-Fi.": "將 PS5 和這台電腦連接到同一個家用網路，不要用訪客 Wi-Fi。",
+"Turn off any VPN on this computer while you send.": "傳送時關閉這台電腦上的所有 VPN。",
+"Let Save Garage through the Windows Firewall: the button is on the Pair step.": "在 Windows 防火牆中允許 Save Garage：按鈕在配對步驟。",
+"Let Save Garage through this Mac’s firewall.": "在這台 Mac 的防火牆中允許 Save Garage。",
+"Turn IPv6 on for this computer’s network.": "為這台電腦的網路開啟 IPv6。",
+"Turn your router off and on again, then try once more.": "重新啟動路由器，然後再試一次。"
 }
