@@ -14481,5 +14481,8 @@
 "A record of money you spent or lost.": "Feljegyzés az elköltött vagy elvesztett pénzről.",
 "Changing it does not add or take money.": "Ennek módosítása nem ad és nem vesz el pénzt.",
 "Set to zero": "Nullázás",
-"Already zero": "Már nulla"
+"Already zero": "Már nulla",
+"Renamed when you save": "Mentéskor átnevezve",
+"Name in the game changes what the wardrobe shows.": "A Név a játékban azt módosítja, amit a gardrób mutat.",
+"The game keeps no text of your own there, so pick one of its names.": "A játék ott nem tárol saját szöveget, ezért válassz a neveiből."
 }

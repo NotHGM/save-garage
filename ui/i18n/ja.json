@@ -14481,5 +14481,8 @@
 "A record of money you spent or lost.": "使ったお金や失ったお金の記録の1つです。",
 "Changing it does not add or take money.": "これを変更してもお金は増えも減りもしません。",
 "Set to zero": "ゼロにする",
-"Already zero": "すでにゼロ"
+"Already zero": "すでにゼロ",
+"Renamed when you save": "保存時に名前を変更",
+"Name in the game changes what the wardrobe shows.": "「ゲーム内の名前」はワードローブの表示を変えます。",
+"The game keeps no text of your own there, so pick one of its names.": "ゲームは自由な文字を保存しないため、用意された名前から選んでください。"
 }

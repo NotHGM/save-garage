@@ -14481,5 +14481,8 @@
 "A record of money you spent or lost.": "Un registro dei soldi che hai speso o perso.",
 "Changing it does not add or take money.": "Cambiarlo non dà né toglie soldi.",
 "Set to zero": "Azzera",
-"Already zero": "Già a zero"
+"Already zero": "Già a zero",
+"Renamed when you save": "Rinominato quando salvi",
+"Name in the game changes what the wardrobe shows.": "Nome nel gioco cambia ciò che mostra il guardaroba.",
+"The game keeps no text of your own there, so pick one of its names.": "Il gioco non conserva lì un tuo testo, quindi scegli uno dei suoi nomi."
 }

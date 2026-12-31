@@ -14481,5 +14481,8 @@
 "A record of money you spent or lost.": "쓰거나 잃은 돈의 기록 중 하나예요.",
 "Changing it does not add or take money.": "이 값을 바꿔도 돈이 늘거나 줄지 않아요.",
 "Set to zero": "0으로 만들기",
-"Already zero": "이미 0"
+"Already zero": "이미 0",
+"Renamed when you save": "저장할 때 이름 변경",
+"Name in the game changes what the wardrobe shows.": "게임 속 이름은 옷장에 보이는 이름을 바꿔요.",
+"The game keeps no text of your own there, so pick one of its names.": "게임은 직접 쓴 글자를 저장하지 않으니 게임의 이름 중에서 고르세요."
 }

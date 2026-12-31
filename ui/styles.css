@@ -6868,3 +6868,8 @@ details.cp3-details pre { max-width: 100%; overflow-x: auto; }
 
 /* Deaths and Times busted to zero (app.js zeroBtn) */
 .zero-acts { display: inline-flex; gap: .4rem; }
+
+/* a saved outfit's name in the game, on its row (app.js ofNameCtl) */
+.of-name-ctl { display: inline-flex; align-items: center; gap: .5rem; font-size: var(--sg-text-small); }
+.of-name-ctl select { max-width: 15rem; }
+@media (max-width: 48rem) { .of-name-ctl { flex-wrap: wrap; } .of-name-ctl select { max-width: 100%; } }

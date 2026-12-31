@@ -14481,5 +14481,8 @@
 "A record of money you spent or lost.": "一項你花掉或失去的錢的紀錄。",
 "Changing it does not add or take money.": "變更它不會增加或減少金錢。",
 "Set to zero": "歸零",
-"Already zero": "已經是零"
+"Already zero": "已經是零",
+"Renamed when you save": "儲存時重新命名",
+"Name in the game changes what the wardrobe shows.": "「遊戲內名稱」會改變衣櫃中顯示的名字。",
+"The game keeps no text of your own there, so pick one of its names.": "遊戲不會在那裡保存你輸入的文字，所以請從它的名稱中選擇。"
 }

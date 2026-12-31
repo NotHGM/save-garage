@@ -14481,5 +14481,8 @@
 "A record of money you spent or lost.": "Запись о потраченных или потерянных деньгах.",
 "Changing it does not add or take money.": "Её изменение не добавляет и не отнимает деньги.",
 "Set to zero": "Обнулить",
-"Already zero": "Уже ноль"
+"Already zero": "Уже ноль",
+"Renamed when you save": "Переименуется при сохранении",
+"Name in the game changes what the wardrobe shows.": "Название в игре меняет то, что показывает гардероб.",
+"The game keeps no text of your own there, so pick one of its names.": "Игра не хранит там свой текст, поэтому выбери одно из её названий."
 }
