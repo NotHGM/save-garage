@@ -14302,5 +14302,11 @@
 "All {0} beards the barber sells are here.": "Alle {0} baarden die de kapper verkoopt, staan hier.",
 "Make-up (Lucia)": "Make-up (Lucia)",
 "Hairstyles, colours, make-up, beards and nails": "Kapsels, kleuren, make-up, baarden en nagels",
-"The salon’s make-ups, put on the way the game writes one bought there. Like one you buy, it can come off again after a while. Not tried in the game yet.": "De make-ups van de salon, aangebracht zoals het spel een daar gekochte schrijft. Net als een gekochte kan die er na een tijdje weer af gaan. Nog niet in het spel geprobeerd."
+"The salon’s make-ups, put on the way the game writes one bought there. Like one you buy, it can come off again after a while. Not tried in the game yet.": "De make-ups van de salon, aangebracht zoals het spel een daar gekochte schrijft. Net als een gekochte kan die er na een tijdje weer af gaan. Nog niet in het spel geprobeerd.",
+"Default order": "Standaardvolgorde",
+"Overall": "Totaal",
+"No estimate": "Geen schatting",
+"Looking up the vehicles’ handling…": "Rijgegevens van de voertuigen worden opgezocht…",
+"The vehicle data couldn’t be read, so the list isn’t sorted.": "De voertuiggegevens konden niet worden gelezen, dus de lijst is niet gesorteerd.",
+"Sorted by Save Garage’s estimate for each vehicle without upgrades, from its handling data. 100 is the best of the land vehicles. Vehicles with no estimate, such as aircraft and boats, come last.": "Gesorteerd op de schatting van Save Garage voor elk voertuig zonder upgrades, op basis van de rijgegevens. 100 is het beste landvoertuig. Voertuigen zonder schatting, zoals vliegtuigen en boten, staan achteraan."
 }

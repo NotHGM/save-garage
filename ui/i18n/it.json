@@ -14302,5 +14302,11 @@
 "All {0} beards the barber sells are here.": "Qui ci sono tutte le {0} barbe vendute dal barbiere.",
 "Make-up (Lucia)": "Trucco (Lucia)",
 "Hairstyles, colours, make-up, beards and nails": "Acconciature, colori, trucco, barbe e unghie",
-"The salon’s make-ups, put on the way the game writes one bought there. Like one you buy, it can come off again after a while. Not tried in the game yet.": "I trucchi del salone, applicati come il gioco scrive quello comprato lì. Come uno comprato, dopo un po’ può andare via. Non ancora provato nel gioco."
+"The salon’s make-ups, put on the way the game writes one bought there. Like one you buy, it can come off again after a while. Not tried in the game yet.": "I trucchi del salone, applicati come il gioco scrive quello comprato lì. Come uno comprato, dopo un po’ può andare via. Non ancora provato nel gioco.",
+"Default order": "Ordine predefinito",
+"Overall": "Complessivo",
+"No estimate": "Nessuna stima",
+"Looking up the vehicles’ handling…": "Ricerca dei dati di guida dei veicoli…",
+"The vehicle data couldn’t be read, so the list isn’t sorted.": "Non è stato possibile leggere i dati dei veicoli, quindi l’elenco non è ordinato.",
+"Sorted by Save Garage’s estimate for each vehicle without upgrades, from its handling data. 100 is the best of the land vehicles. Vehicles with no estimate, such as aircraft and boats, come last.": "Ordinato secondo la stima di Save Garage per ogni veicolo senza potenziamenti, dai suoi dati di guida. 100 è il migliore dei veicoli terrestri. I veicoli senza stima, come velivoli e barche, sono in fondo."
 }

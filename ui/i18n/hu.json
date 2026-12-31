@@ -14302,5 +14302,11 @@
 "All {0} beards the barber sells are here.": "Itt van mind a {0} szakáll, amit a borbély árul.",
 "Make-up (Lucia)": "Smink (Lucia)",
 "Hairstyles, colours, make-up, beards and nails": "Frizurák, hajszínek, smink, szakállak és körmök",
-"The salon’s make-ups, put on the way the game writes one bought there. Like one you buy, it can come off again after a while. Not tried in the game yet.": "A szalon sminkjei, úgy felvíve, ahogy a játék az ott vásároltat írja. Mint a megvásárolt smink, ez is lekophat egy idő után. A játékban még nem próbáltuk."
+"The salon’s make-ups, put on the way the game writes one bought there. Like one you buy, it can come off again after a while. Not tried in the game yet.": "A szalon sminkjei, úgy felvíve, ahogy a játék az ott vásároltat írja. Mint a megvásárolt smink, ez is lekophat egy idő után. A játékban még nem próbáltuk.",
+"Default order": "Alapértelmezett sorrend",
+"Overall": "Összesített",
+"No estimate": "Nincs becslés",
+"Looking up the vehicles’ handling…": "A járművek kezelési adatainak betöltése…",
+"The vehicle data couldn’t be read, so the list isn’t sorted.": "A járműadatokat nem sikerült beolvasni, ezért a lista nincs rendezve.",
+"Sorted by Save Garage’s estimate for each vehicle without upgrades, from its handling data. 100 is the best of the land vehicles. Vehicles with no estimate, such as aircraft and boats, come last.": "A Save Garage becslése szerint rendezve, minden járműnél fejlesztések nélkül, a kezelési adatai alapján. A 100 a legjobb szárazföldi jármű. A becslés nélküli járművek, például a légi járművek és a hajók, a végén állnak."
 }

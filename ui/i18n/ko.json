@@ -14302,5 +14302,11 @@
 "All {0} beards the barber sells are here.": "이발소에서 파는 수염 {0}개가 모두 여기에 있습니다.",
 "Make-up (Lucia)": "메이크업 (루시아)",
 "Hairstyles, colours, make-up, beards and nails": "헤어스타일, 색상, 메이크업, 수염, 손발톱",
-"The salon’s make-ups, put on the way the game writes one bought there. Like one you buy, it can come off again after a while. Not tried in the game yet.": "살롱 메이크업을 게임이 그곳에서 산 메이크업을 기록하는 방식 그대로 적용합니다. 직접 산 것처럼 시간이 지나면 지워질 수 있습니다. 게임에서는 아직 시험하지 않았습니다."
+"The salon’s make-ups, put on the way the game writes one bought there. Like one you buy, it can come off again after a while. Not tried in the game yet.": "살롱 메이크업을 게임이 그곳에서 산 메이크업을 기록하는 방식 그대로 적용합니다. 직접 산 것처럼 시간이 지나면 지워질 수 있습니다. 게임에서는 아직 시험하지 않았습니다.",
+"Default order": "기본 순서",
+"Overall": "종합",
+"No estimate": "추정치 없음",
+"Looking up the vehicles’ handling…": "차량의 주행 데이터를 불러오는 중…",
+"The vehicle data couldn’t be read, so the list isn’t sorted.": "차량 데이터를 읽을 수 없어 목록이 정렬되지 않았습니다.",
+"Sorted by Save Garage’s estimate for each vehicle without upgrades, from its handling data. 100 is the best of the land vehicles. Vehicles with no estimate, such as aircraft and boats, come last.": "각 차량의 주행 데이터로 업그레이드 없는 상태를 Save Garage가 추정한 값 순서입니다. 100은 지상 차량 중 최고입니다. 항공기와 보트처럼 추정치가 없는 차량은 맨 뒤에 나옵니다."
 }

@@ -2649,6 +2649,18 @@ button.w3e-wpic { cursor: pointer; }
 .vs-d { grid-column: 2 / -1; color: var(--sg-text-1); }
 .vs-fit { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin: .1rem 0 0; font-size: .75rem; color: var(--sg-text-3); }
 .vs-boost { color: var(--sg-text-3); }
+.wd-tools .ga-sort { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .4rem; }
+.wd-tools .ga-sort select { min-width: 11rem; }
+.ga-sort-tag { gap: .3rem; }
+.ga-sort-note { margin: 0 0 var(--sg-space-3); }
+.ga-card-vs { display: grid; gap: .25rem; margin-top: .35rem; }
+.ga-card-vs .vs-r { grid-template-columns: minmax(5.5rem, auto) minmax(0, 1fr) 1.8rem; gap: .4rem; font-size: .72rem; }
+@media (max-width: 600px) {   /* two cards side by side: the bar goes under its name, or it has no room */
+  .ga-card-vs .vs-r { grid-template-columns: minmax(0, 1fr) auto; row-gap: .1rem; }
+  .ga-card-vs .vs-bar { grid-area: 2 / 1 / 3 / -1; }
+}
+.ga-card-vs .is-sort .vs-k { color: var(--sg-text-1); }
+.ga-card-vs .is-sort .vs-bar i { background: var(--sg-sun-gold); }
 .ga-lmore { margin-top: .4rem; }
 .ga-lmore-panel { margin-top: .5rem; }
 /* an aircraft called with ScooterBrothers (1.53.0, experimental): its switch, and the warning under the pick */

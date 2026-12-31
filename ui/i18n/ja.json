@@ -14302,5 +14302,11 @@
 "All {0} beards the barber sells are here.": "理髪店で売っているひげ{0}種類がすべてここにあります。",
 "Make-up (Lucia)": "メイク（ルシア）",
 "Hairstyles, colours, make-up, beards and nails": "髪型、髪色、メイク、ひげ、ネイル",
-"The salon’s make-ups, put on the way the game writes one bought there. Like one you buy, it can come off again after a while. Not tried in the game yet.": "サロンのメイクです。ゲームがサロンで買ったメイクを記録するのと同じ形で付けます。買ったメイクと同じく、しばらくすると落ちることがあります。ゲーム内ではまだ試していません。"
+"The salon’s make-ups, put on the way the game writes one bought there. Like one you buy, it can come off again after a while. Not tried in the game yet.": "サロンのメイクです。ゲームがサロンで買ったメイクを記録するのと同じ形で付けます。買ったメイクと同じく、しばらくすると落ちることがあります。ゲーム内ではまだ試していません。",
+"Default order": "標準の順番",
+"Overall": "総合",
+"No estimate": "推定なし",
+"Looking up the vehicles’ handling…": "車両の走行データを読み込んでいます…",
+"The vehicle data couldn’t be read, so the list isn’t sorted.": "車両データを読み込めなかったため、リストは並べ替えられていません。",
+"Sorted by Save Garage’s estimate for each vehicle without upgrades, from its handling data. 100 is the best of the land vehicles. Vehicles with no estimate, such as aircraft and boats, come last.": "各車両の走行データから、アップグレードなしの状態で Save Garage が推定した値の順です。100 は陸上車両で最も高い値です。航空機やボートなど推定値のない車両は最後に表示されます。"
 }

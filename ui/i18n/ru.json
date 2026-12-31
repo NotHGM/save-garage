@@ -14302,5 +14302,11 @@
 "All {0} beards the barber sells are here.": "Здесь все бороды, которые продаёт барбершоп ({0}).",
 "Make-up (Lucia)": "Макияж (Лусия)",
 "Hairstyles, colours, make-up, beards and nails": "Причёски, цвета, макияж, бороды и ногти",
-"The salon’s make-ups, put on the way the game writes one bought there. Like one you buy, it can come off again after a while. Not tried in the game yet.": "Макияж из салона, нанесённый так, как игра записывает купленный там. Как и купленный, он может со временем сойти. В игре ещё не проверено."
+"The salon’s make-ups, put on the way the game writes one bought there. Like one you buy, it can come off again after a while. Not tried in the game yet.": "Макияж из салона, нанесённый так, как игра записывает купленный там. Как и купленный, он может со временем сойти. В игре ещё не проверено.",
+"Default order": "Обычный порядок",
+"Overall": "В целом",
+"No estimate": "Нет оценки",
+"Looking up the vehicles’ handling…": "Загружаю данные об управляемости машин…",
+"The vehicle data couldn’t be read, so the list isn’t sorted.": "Не удалось прочитать данные машин, поэтому список не отсортирован.",
+"Sorted by Save Garage’s estimate for each vehicle without upgrades, from its handling data. 100 is the best of the land vehicles. Vehicles with no estimate, such as aircraft and boats, come last.": "Отсортировано по оценке Save Garage для каждой машины без улучшений, по данным её управляемости. 100: лучший результат среди наземного транспорта. Транспорт без оценки, например самолёты и лодки, стоит в конце."
 }

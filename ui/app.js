@@ -1958,7 +1958,7 @@
     preview: {}, compExp: {}, keep: (() => { try { return JSON.parse(localStorage.getItem(KEEP_KEY)) || {}; } catch { return {}; } })(), items: {}, catalog: null, garments: null, outfitArt: null,
     gunsExp: null, consExp: null,
     wd: {who: 'lucia', sub: 'clothing', cat: 'tops', gearCat: 'weapons', q: '', gun: null, partKind: '', game: false, story: false, watch: false, view: 'grid', ofQ: '', ofFilter: 'all', ofOpen: {}, limit: 120},
-    garage: {}, ga: {q: '', cls: '', seen: false, view: 'grid', limit: 60, exp: null, target: null, replaceFor: null, moveFor: '', open: {}, trunkAddc: {}, trunkItem: {}, trunkQty: {},
+    garage: {}, ga: {q: '', cls: '', sort: '', seen: false, view: 'grid', limit: 60, exp: null, target: null, replaceFor: null, moveFor: '', open: {}, trunkAddc: {}, trunkItem: {}, trunkQty: {},
                      sub: 'mine', mineQ: '', garageKey: '', looseFilter: '', propFilter: 'all',
                      pol: {group: '', sel: null, want: false, tier: null, lights: false, cfg: {}, paint: {}, garage: '', spot: '', owner: ''},
                      ge: {sel: '', want: false, tier: null, cfg: {}, paint: {}, look: {}, tint: {}, wt: {}}},
@@ -21566,6 +21566,7 @@
               <button type="button" class="ga-vbtn" data-act="ga-view" data-value="grid" aria-pressed="${W.view !== 'list'}">${ic('grid')}Grid</button>
               <button type="button" class="ga-vbtn" data-act="ga-view" data-value="list" aria-pressed="${W.view === 'list'}">${ic('list')}List</button>
             </div>
+            ${gaSortSelect(W.sort)}
             <label class="toggle"><input type="checkbox" role="switch" id="ga-seen" data-ga-seen ${W.seen ? 'checked' : ''}><span class="track" aria-hidden="true"></span> Only models seen in a game garage</label></div>
           <div id="ga-models">${gaModelList(s, plan, gaListCan(s.file, plan))}</div></div></div>
       <dl class="wd-legend">${['garage_seen', 'garage_unseen', 'edition'].map(t => `<div><dt>${gaTagChip(t)}</dt><dd>${GA_LEGEND[t]}</dd></div>`).join('')}
@@ -21894,7 +21895,7 @@
   }
   // a page of the models the class and search leave, in a visual card grid or compact list, each with its tags and an Add button
   function gaModelList(s, plan, can) {
-    const g = gaDraft(s.file), list = gaFiltered(s.file), W = S.ga;
+    const g = gaDraft(s.file), W = S.ga, list = gaSorted(gaFiltered(s.file), W.sort);
     const hint = gaPoliceHint(s.file);
     if (!list.length) return hint + `<div class="empty"><p>No vehicles match. Clear the search.</p></div>`;
     const n = {};
@@ -21903,7 +21904,7 @@
     // an ungaragerable model's catalogue reason, as a tooltip: why the game keeps no story-mode way to own one
     const why = m => m.tag === 'garage_unseen' && m.reason ? ` title="${esc(m.reason)}"` : '';
     const shown = list.slice(0, W.limit);
-    const meta = `<div class="ga-meta"><span class="ga-count">${esc(list.length === 1 ? '1 vehicle' : `${nf.format(list.length)} vehicles`)}${shown.length < list.length ? esc(` · showing ${nf.format(shown.length)}`) : ''}</span></div>`;
+    const meta = `<div class="ga-meta"><span class="ga-count">${esc(list.length === 1 ? '1 vehicle' : `${nf.format(list.length)} vehicles`)}${shown.length < list.length ? esc(` · showing ${nf.format(shown.length)}`) : ''}</span></div>${gaSortNote(W.sort)}`;
     const more = list.length > shown.length ? `<div class="more"><button class="btn small" data-act="ga-more">${esc(`Show more (${nf.format(list.length - shown.length)} left)`)}</button></div>` : '';
     if (W.view !== 'list') {
       const cards = shown.map(m => {
@@ -21917,7 +21918,7 @@
             <span class="nm" data-no-i18n>${esc(m.label || m.name || m.model)}</span>
             <span class="sub"><span>${esc(gaClass(m.class))}</span>${m.edition ? `<span data-no-i18n> · ${esc(m.edition)}</span>` : ''}</span>
             ${(() => { const t = (m.tag === 'garage_seen' ? '' : gaTagChip(m.tag)) + (m.editionMissing ? `<span class="wd-tag ga-tag--exp" title="${esc(GA_ED_MISSING_NOTE)}">${GA_ED_MISSING}</span>` : '') + (gaAutoRecord(m) === 'donor' ? '' : gaRecordChip(m)) + parked;   // 1.53.0: the usual case (seen in a garage, with a record) goes unsaid; the legend below says what each tag means
-              return t ? `<div class="ga-card-tags">${t}</div>` : ''; })()}
+              return t ? `<div class="ga-card-tags">${t}</div>` : ''; })()}${gaSortBars(m.model, W.sort)}
           </div>
           <div class="ga-card-foot">${gaM3d(m)}${geBtn('m:' + m.model, m.label || m.name)}${addBtn(m)}</div>
         </li>`;
@@ -21926,7 +21927,7 @@
     }
     const rows = shown.map(m => `<li class="${n[gaRowKey(m)] ? 'on' : ''}"${why(m)}><div class="ga-mrow">${gaPic(m)}
         <span class="txt"><span class="nm" data-no-i18n>${esc(m.label || m.name || m.model)}</span><span class="sub"><span>${esc(gaClass(m.class))}</span>${m.edition ? `<span data-no-i18n> · ${esc(m.edition)}</span>` : ''}</span></span>
-        <span class="tags">${gaTagChip(m.tag)}${gaRecordChip(m)}${m.owned && !m.policeRow ? '<span class="wd-tag">In this save</span>' + gaParked(s.file, plan, m.model) : ''}${n[gaRowKey(m)] ? `<span class="wd-tag ga-tag--picked">${esc(`${nf.format(n[gaRowKey(m)])} picked`)}</span>` : ''}</span>
+        <span class="tags">${gaSortTag(m.model, W.sort)}${gaTagChip(m.tag)}${gaRecordChip(m)}${m.owned && !m.policeRow ? '<span class="wd-tag">In this save</span>' + gaParked(s.file, plan, m.model) : ''}${n[gaRowKey(m)] ? `<span class="wd-tag ga-tag--picked">${esc(`${nf.format(n[gaRowKey(m)])} picked`)}</span>` : ''}</span>
         ${gaM3d(m)}${geBtn('m:' + m.model, m.label || m.name)}${addBtn(m)}</div></li>`).join('');
     return `${hint}${meta}<ul class="ga-list${shown.some(gaArt) ? ' with-pics' : ''}">${rows}</ul>${more}`;
   }
@@ -23404,6 +23405,37 @@
     if (!VS_POOL(h)) return null;
     const base = vsScore(h), now = vsScore(h, lv);
     return VS_BARS.map(([k, label]) => ({k, label, base: vsRank(k, base[k]), now: vsRank(k, now[k])}));
+  }
+  // ADD A CAR, SORTED BY THE BARS: the list's vehicles from the best estimate down, each as it leaves the factory (no
+  // upgrades). One bar sorts by its score, so two cars on the same rounded bar still stand in the right order; overall
+  // by the average of the three bars. A vehicle with no bars (VS_POOL: aircraft, boats, trailers and the like, or no
+  // handling in the data) comes last, in the list's own order. It only reads: nothing here changes a save
+  const GA_SORTS = [['', 'Default order'], ...VS_BARS, ['all', 'Overall']];
+  const GA_SORT_NOTE = 'Sorted by Save Garage’s estimate for each vehicle without upgrades, from its handling data. 100 is the best of the land vehicles. Vehicles with no estimate, such as aircraft and boats, come last.';
+  const gaBarsAll = bars => bars.reduce((n, b) => n + b.base, 0) / bars.length;
+  function gaSorted(list, by) {
+    if (!by || !stData()) return list;
+    const score = m => { const bars = vsBars(m.model, null); return !bars ? -1 : by === 'all' ? gaBarsAll(bars) : vsScore(stCarData(m.model).h)[by]; };
+    return list.map(m => [score(m), m]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
+  }
+  const gaSortSelect = by => `<label class="ga-sel ga-sort" for="ga-sort"><span>${esc(T('Sort'))}</span><select id="ga-sort" data-ga-sort>${GA_SORTS.map(([k, label]) => `<option value="${k}"${k === (by || '') ? ' selected' : ''}>${esc(T(label))}</option>`).join('')}</select></label>`;
+  function gaSortNote(by) {
+    if (!by) return '';
+    return `<p class="note ga-sort-note">${esc(T(stData() ? GA_SORT_NOTE : SD.state === 'none' ? 'The vehicle data couldn’t be read, so the list isn’t sorted.' : 'Looking up the vehicles’ handling…'))}</p>`;
+  }
+  // a card's three bars while the list is sorted, the one it is sorted by marked; a row of the compact list has one figure
+  function gaSortBars(model, by) {
+    if (!by || !stData()) return '';
+    const bars = vsBars(model, null);
+    if (!bars) return `<p class="sub ga-sort-none">${esc(T('No estimate'))}</p>`;
+    return `<div class="ga-card-vs">${bars.map(b => `<div class="vs-r${b.k === by ? ' is-sort' : ''}"><span class="vs-k">${esc(T(b.label))}</span><span class="vs-bar" aria-hidden="true"><i style="width:${b.base}%"></i></span><span class="vs-v" data-no-i18n>${nf.format(b.base)}</span></div>`).join('')}</div>`;
+  }
+  function gaSortTag(model, by) {
+    if (!by || !stData()) return '';
+    const bars = vsBars(model, null);
+    if (!bars) return `<span class="wd-tag">${esc(T('No estimate'))}</span>`;
+    const n = by === 'all' ? Math.round(gaBarsAll(bars)) : bars.find(b => b.k === by).base;
+    return `<span class="wd-tag ga-sort-tag"><span>${esc(T(GA_SORTS.find(x => x[0] === by)[1]))}</span> <b data-no-i18n>${nf.format(n)}</b></span>`;
   }
   function vsUi(model, lv, cls = 'st-card', set = undefined, note = VS_NOTE) {     // set: the handling of a car on another drive set
     if (!stData()) return '';                       // the studio data loads once; the page draws again when it is in
@@ -29948,8 +29980,9 @@
     const s = slotOf(S.slot), G = s && S.garage[s.file];
     if (!G || G.failed || G.problem) return;
     const g = gaDraft(s.file), d = el.dataset;
-    if (d.gaSeen !== undefined) {
-      S.ga.seen = el.checked; S.ga.limit = GA_PAGE;
+    if (d.gaSeen !== undefined || d.gaSort !== undefined) {
+      if (d.gaSort !== undefined) S.ga.sort = el.value; else S.ga.seen = el.checked;
+      S.ga.limit = GA_PAGE;
       const m = $('#ga-models'), plan = gaPlan(s.file); if (m) m.innerHTML = gaModelList(s, plan, gaListCan(s.file, plan));
       return;
     }
@@ -40298,7 +40331,7 @@
     if (el.dataset.gshPhoto !== undefined) { const f = el.files?.[0]; el.value = ''; gaPhotoSave(el.dataset.gshPhoto, f); return; }
     if (el.dataset.gaTrSize !== undefined || el.dataset.gaTrCqty !== undefined || el.dataset.gaTrCval !== undefined || el.dataset.gaTrSqty !== undefined || el.dataset.gaTrAqty !== undefined || el.dataset.gaTrIqty !== undefined || el.dataset.gaTrItem !== undefined || el.dataset.gaTrAddc !== undefined) gaTrunkChange(el);
     if (el.dataset.gaSpot !== undefined || el.dataset.gaRecord !== undefined || el.dataset.gaPolice !== undefined || el.dataset.gaGive !== undefined || el.dataset.gaExp !== undefined
-        || el.dataset.gaSeen !== undefined || el.dataset.gaUp !== undefined || el.dataset.gaEng !== undefined || el.dataset.gaBulletproof !== undefined || el.dataset.gaGun !== undefined || el.dataset.gaCond !== undefined || el.dataset.gaTracker !== undefined || el.dataset.gaSirenBar !== undefined || el.dataset.gaSirenLivery !== undefined
+        || el.dataset.gaSeen !== undefined || el.dataset.gaSort !== undefined || el.dataset.gaUp !== undefined || el.dataset.gaEng !== undefined || el.dataset.gaBulletproof !== undefined || el.dataset.gaGun !== undefined || el.dataset.gaCond !== undefined || el.dataset.gaTracker !== undefined || el.dataset.gaSirenBar !== undefined || el.dataset.gaSirenLivery !== undefined
         || el.dataset.gaSirenLights !== undefined || el.dataset.gaSirenSound !== undefined || el.dataset.gaSirenMusic !== undefined || el.dataset.gaOwner !== undefined || el.dataset.gaPickOwner !== undefined
         || el.dataset.gaCall !== undefined || el.dataset.gaCallSlot !== undefined || el.dataset.gaArmed !== undefined || el.dataset.gaMove !== undefined || el.dataset.gaPspec !== undefined || el.dataset.gaDrive !== undefined
         || el.dataset.gaUnown !== undefined || el.dataset.gaUntrackBox !== undefined

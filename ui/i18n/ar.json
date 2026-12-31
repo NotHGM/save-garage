@@ -14302,5 +14302,11 @@
 "All {0} beards the barber sells are here.": "جميع اللحى التي يبيعها الحلاق وعددها {0} موجودة هنا.",
 "Make-up (Lucia)": "مكياج (لوسيا)",
 "Hairstyles, colours, make-up, beards and nails": "تسريحات الشعر وألوانه والمكياج واللحى والأظافر",
-"The salon’s make-ups, put on the way the game writes one bought there. Like one you buy, it can come off again after a while. Not tried in the game yet.": "مكياج الصالون، يوضع كما تكتبه اللعبة عند شرائه هناك. ومثل المكياج الذي تشتريه، قد يزول بعد فترة. لم يُجرَّب في اللعبة بعد."
+"The salon’s make-ups, put on the way the game writes one bought there. Like one you buy, it can come off again after a while. Not tried in the game yet.": "مكياج الصالون، يوضع كما تكتبه اللعبة عند شرائه هناك. ومثل المكياج الذي تشتريه، قد يزول بعد فترة. لم يُجرَّب في اللعبة بعد.",
+"Default order": "الترتيب الافتراضي",
+"Overall": "الإجمالي",
+"No estimate": "لا يوجد تقدير",
+"Looking up the vehicles’ handling…": "جارٍ البحث عن بيانات قيادة المركبات…",
+"The vehicle data couldn’t be read, so the list isn’t sorted.": "تعذّرت قراءة بيانات المركبات، لذلك لم تُرتَّب القائمة.",
+"Sorted by Save Garage’s estimate for each vehicle without upgrades, from its handling data. 100 is the best of the land vehicles. Vehicles with no estimate, such as aircraft and boats, come last.": "مرتبة حسب تقدير Save Garage لكل مركبة من دون ترقيات، استنادًا إلى بيانات قيادتها. القيمة 100 هي الأفضل بين المركبات البرية. المركبات التي لا تقدير لها، مثل الطائرات والقوارب، تأتي في النهاية."
 }

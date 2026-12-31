@@ -14302,5 +14302,11 @@
 "All {0} beards the barber sells are here.": "Tất cả {0} kiểu râu mà tiệm cắt tóc bán đều có ở đây.",
 "Make-up (Lucia)": "Trang điểm (Lucia)",
 "Hairstyles, colours, make-up, beards and nails": "Kiểu tóc, màu sắc, trang điểm, râu và móng tay",
-"The salon’s make-ups, put on the way the game writes one bought there. Like one you buy, it can come off again after a while. Not tried in the game yet.": "Các kiểu trang điểm của salon, áp dụng đúng cách trò chơi ghi kiểu mua ở đó. Giống như kiểu bạn mua, nó có thể phai đi sau một thời gian. Chưa thử trong trò chơi."
+"The salon’s make-ups, put on the way the game writes one bought there. Like one you buy, it can come off again after a while. Not tried in the game yet.": "Các kiểu trang điểm của salon, áp dụng đúng cách trò chơi ghi kiểu mua ở đó. Giống như kiểu bạn mua, nó có thể phai đi sau một thời gian. Chưa thử trong trò chơi.",
+"Default order": "Thứ tự mặc định",
+"Overall": "Tổng thể",
+"No estimate": "Không có ước tính",
+"Looking up the vehicles’ handling…": "Đang tra dữ liệu vận hành của các xe…",
+"The vehicle data couldn’t be read, so the list isn’t sorted.": "Không đọc được dữ liệu xe nên danh sách chưa được sắp xếp.",
+"Sorted by Save Garage’s estimate for each vehicle without upgrades, from its handling data. 100 is the best of the land vehicles. Vehicles with no estimate, such as aircraft and boats, come last.": "Sắp xếp theo ước tính của Save Garage cho từng xe khi chưa nâng cấp, dựa trên dữ liệu vận hành. 100 là xe trên cạn tốt nhất. Các phương tiện không có ước tính, như máy bay và thuyền, nằm ở cuối."
 }

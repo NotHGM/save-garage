@@ -14302,5 +14302,11 @@
 "All {0} beards the barber sells are here.": "Berberin sattığı {0} sakalın hepsi burada.",
 "Make-up (Lucia)": "Makyaj (Lucia)",
 "Hairstyles, colours, make-up, beards and nails": "Saç stilleri, renkler, makyaj, sakallar ve tırnaklar",
-"The salon’s make-ups, put on the way the game writes one bought there. Like one you buy, it can come off again after a while. Not tried in the game yet.": "Salonun makyajları, oyunun orada satın alınan makyajı yazdığı şekilde uygulanır. Satın alınan gibi bir süre sonra çıkabilir. Oyunda henüz denenmedi."
+"The salon’s make-ups, put on the way the game writes one bought there. Like one you buy, it can come off again after a while. Not tried in the game yet.": "Salonun makyajları, oyunun orada satın alınan makyajı yazdığı şekilde uygulanır. Satın alınan gibi bir süre sonra çıkabilir. Oyunda henüz denenmedi.",
+"Default order": "Varsayılan sıra",
+"Overall": "Genel",
+"No estimate": "Tahmin yok",
+"Looking up the vehicles’ handling…": "Araçların sürüş verileri aranıyor…",
+"The vehicle data couldn’t be read, so the list isn’t sorted.": "Araç verileri okunamadı, bu yüzden liste sıralanmadı.",
+"Sorted by Save Garage’s estimate for each vehicle without upgrades, from its handling data. 100 is the best of the land vehicles. Vehicles with no estimate, such as aircraft and boats, come last.": "Her aracın yükseltmesiz hâli için, sürüş verilerinden çıkarılan Save Garage tahminine göre sıralandı. 100, kara araçlarının en iyisidir. Uçak ve tekne gibi tahmini olmayan araçlar en sonda yer alır."
 }

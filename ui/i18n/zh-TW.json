@@ -14302,5 +14302,11 @@
 "All {0} beards the barber sells are here.": "理髮店販售的 {0} 種鬍子都在這裡。",
 "Make-up (Lucia)": "妝容（Lucia）",
 "Hairstyles, colours, make-up, beards and nails": "髮型、髮色、妝容、鬍子和指甲",
-"The salon’s make-ups, put on the way the game writes one bought there. Like one you buy, it can come off again after a while. Not tried in the game yet.": "沙龍的妝容，按遊戲記錄在那裡購買的妝容的方式畫上。和買來的一樣，過一段時間可能會掉。尚未在遊戲中試過。"
+"The salon’s make-ups, put on the way the game writes one bought there. Like one you buy, it can come off again after a while. Not tried in the game yet.": "沙龍的妝容，按遊戲記錄在那裡購買的妝容的方式畫上。和買來的一樣，過一段時間可能會掉。尚未在遊戲中試過。",
+"Default order": "預設順序",
+"Overall": "綜合",
+"No estimate": "無估算",
+"Looking up the vehicles’ handling…": "正在查詢車輛的操控資料…",
+"The vehicle data couldn’t be read, so the list isn’t sorted.": "無法讀取車輛資料，因此清單未排序。",
+"Sorted by Save Garage’s estimate for each vehicle without upgrades, from its handling data. 100 is the best of the land vehicles. Vehicles with no estimate, such as aircraft and boats, come last.": "依 Save Garage 根據操控資料對每輛未升級車輛的估算排序。100 為陸上車輛中的最高值。沒有估算的載具（例如飛機與船隻）排在最後。"
 }
