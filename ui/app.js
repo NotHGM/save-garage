@@ -19207,6 +19207,7 @@
     return `<div class="group ga-own"><div class="section-head"><h3>Your garages</h3>${riskTag('tested')}
         <p id="ga-plate-help">Select Change this car to change a parked car’s plate or add Turbo, Transmission and Nitrous, tested on a PS5. A plate takes up to 3 letters or numbers on each side of the state emblem. New body parts and liveries are in the Car Editor Studio.</p></div>
       <p class="note">${esc(T(GA_TAG_NOTE))}</p>
+      ${gaPlateBox(s)}
       ${gaBulkPlates(s)}
       ${gaBuildPresets(s)}
       <div class="ga-mine-bar">
@@ -19701,6 +19702,145 @@
     B.undo = null; B.done = 0;
     gaTidy(file); gaRender(); renderPending(); renderCounts();
   }
+  // A PLATE OF ITS OWN FOR EACH CAR: a text with numbers that count up (VJB001, VJB002 ...), random plates, or typed by
+  // hand. Every way fills the same list, which can be changed car by car before it is used; no two cars get one plate.
+  // Each is the car's own plate edit (g.plates, tested on a PS5; an added car's plate), and nothing is written until the
+  // save is saved
+  const PT_LEN = 2 * GA_HALF, PT_L = 'BCDFGHJKLMNPRSTVWXYZ', PT_D = '0123456789';     // no vowels: a random plate spells no word
+  const PT_STYLES = {abc123: 'LLLDDD', game: 'LLDDDL', mixed: 'AAAAAA'};
+  const PT = file => { const x = S.ga.pt; return x?.file === file ? x : (S.ga.pt = {file, scope: '', off: {}, vals: {}, pre: '', start: '1', style: 'abc123', undo: null, done: 0, msg: ''}); };
+  const ptKey = p => String(p || '').toUpperCase().replace(/ /g, '');                                // two plates are the same whatever their gap
+  const ptNow = (g, c) => c.a ? c.a.plate || GA_DONOR : g.plates[c.key]?.to ?? (c.v.plateState === 'placeholder' ? '' : c.v.plate || '');
+  const ptCan = c => !!c.a || !!(c.v.plateEdit && c.v.key);
+  const ptCars = file => { const g = gaDraft(file); return gbCars(file, true).filter(c => c.a || !(g.remove[c.v.spotId] || g.remove[gaLooseId(c.v)] || g.replace[c.v.spotId])); };
+  // the cars whose plate another car has too, less the one that keeps it: one that can't be changed here, else the first
+  function ptRepeats(file) {
+    const g = gaDraft(file), by = new Map();
+    for (const c of ptCars(file)) { const k = ptKey(ptNow(g, c)); if (k) by.set(k, [...(by.get(k) || []), c]); }
+    return [...by.values()].filter(l => l.length > 1).flatMap(l => { const keep = l.find(c => !ptCan(c)) || l[0]; return l.filter(c => c !== keep && ptCan(c)); });
+  }
+  const ptEmpty = file => { const g = gaDraft(file); return ptCars(file).filter(c => ptCan(c) && !ptNow(g, c)); };
+  function ptScope(file, scope) {
+    if (scope === 'all') return ptCars(file).filter(ptCan);
+    const want = new Set([...(scope !== 'empty' ? ptRepeats(file) : []), ...(scope !== 'rep' ? ptEmpty(file) : [])].map(c => c.key));
+    return ptCars(file).filter(c => want.has(c.key));
+  }
+  function ptRandom(used, style = 'abc123', rnd = Math.random) {
+    const pick = s => s[Math.floor(rnd() * s.length)], one = {L: PT_L, D: PT_D, A: PT_L + PT_D};
+    for (let i = 0; i < 5000; i++) {
+      const p = [...PT_STYLES[style]].map(k => pick(one[k])).join('');
+      if (!used.has(p) && /[A-Z]/.test(p) && /\d/.test(p)) { used.add(p); return p; }
+    }
+    return '';
+  }
+  // n plates of a text and numbers that count up from start, those in used left out: {list, error}
+  function ptSequence(pre, start, n, used) {
+    const w = PT_LEN - pre.length;
+    if (!/^[A-Z0-9]+$/.test(pre) || w < 1) return {list: [], error: 'text'};
+    if (!/^\d+$/.test(start) || String(Number(start)).length > w) return {list: [], error: 'start'};
+    const list = [];
+    for (let i = Number(start); list.length < n && i < 10 ** w; i++) { const p = pre + String(i).padStart(w, '0'); if (!used.has(p)) { used.add(p); list.push(p); } }
+    return {list, error: list.length < n ? 'few' : ''};
+  }
+  // the plates of every car the list doesn't change: what a new plate must not repeat
+  function ptUsed(file, but) { const g = gaDraft(file), no = new Set(but.map(c => c.key)); return new Set(ptCars(file).filter(c => !no.has(c.key)).map(c => ptKey(ptNow(g, c))).filter(Boolean)); }
+  // each car of the list with its new plate and what it means: '' (left as it is), 'bad', 'same' (another car has it) or 'ok'
+  function ptRows(file) {
+    const P = PT(file), g = gaDraft(file), list = ptScope(file, P.scope), on = list.filter(c => !P.off[c.key] && P.vals[c.key]);
+    const seen = new Map(); for (const k of ptUsed(file, on)) seen.set(k, 1);
+    for (const c of on) { const k = ptKey(P.vals[c.key]); seen.set(k, (seen.get(k) || 0) + 1); }
+    return list.map(c => { const val = P.vals[c.key] || '', off = !!P.off[c.key], pl = val ? gaParseTyped(val) : null, err = pl?.error || (pl?.blank ? 'bad_plate' : '');
+      return {c, now: ptNow(g, c), val, off, out: pl && !err ? gaPlateOut(pl) : '', st: off || !val ? '' : err ? 'bad' : seen.get(ptKey(val)) > 1 ? 'same' : 'ok', err}; });
+  }
+  function ptSet(file, c, to, undo) {
+    const g = gaDraft(file);
+    if (c.a) { undo && (undo.adds[c.ak] = c.a.plate ?? null); c.a.plate = to; return; }
+    if (undo) undo.plates[c.key] = g.plates[c.key] ? {...g.plates[c.key]} : null;
+    if (to === c.v.plate) delete g.plates[c.key]; else g.plates[c.key] = {key: c.key, from: c.v.plate || '', to};
+  }
+  const PT_SCOPES = [['rep', 'Repeated plates'], ['empty', 'Without a plate'], ['both', 'Repeated and without'], ['all', 'All cars']];
+  const PT_SAY = {bad: 'Not a valid plate', same: 'Another car has it', ok: 'Will change'};
+  const PT_ERR = {text: 'Type 1 to 5 letters or numbers for the text.', start: 'That number is too long for this text.', few: 'There aren’t enough numbers left for every car. Use a shorter text or a lower first number.'};
+  function gaPlateTool(s) {
+    const file = s.file, P = PT(file);
+    if (!ptCars(file).some(ptCan)) return '';
+    const n = Object.fromEntries(PT_SCOPES.map(([k]) => [k, ptScope(file, k).length]));
+    if (!P.scope) P.scope = n.rep ? 'rep' : n.empty ? 'empty' : 'all';
+    const rows = ptRows(file), on = rows.filter(x => !x.off), ok = rows.filter(x => x.st === 'ok'), wrong = rows.some(x => ['bad', 'same'].includes(x.st));
+    const w = PT_LEN - P.pre.length, seq = P.pre ? ptSequence(P.pre, P.start, on.length || 1, ptUsed(file, on.map(x => x.c))) : null;
+    const row = x => { const id = esc(x.c.key), name = gbName(x.c), pl = x.out ? gaParseTyped(x.out) : null;
+      return `<li class="pt-row${x.st ? ` is-${x.st}` : ''}${x.off ? ' is-off' : ''}"><label class="pt-car"><input type="checkbox" data-pt-on="${id}"${x.off ? '' : ' checked'}><span data-no-i18n>${esc(name)}</span></label>
+        <span class="pt-now">${x.now ? `<span class="ga-mini-plate" data-no-i18n dir="ltr">${esc(gaPlateSay(x.now))}</span>` : '<span class="ga-mini-plate is-none">No plate saved</span>'}</span>
+        <span class="pt-new"><input type="text" class="in" data-pt-val="${id}" value="${esc(x.val)}" maxlength="8" placeholder="${esc(T('New plate'))}" aria-label="${esc(`${T('New plate')}: ${name}`)}" autocomplete="off" spellcheck="false" dir="ltr"${x.off ? ' disabled' : ''}${['bad', 'same'].includes(x.st) ? ' aria-invalid="true"' : ''}>
+          <button type="button" class="btn small quiet" data-pt="one" data-key="${id}" aria-label="${esc(`${T('Random plate')}: ${name}`)}" title="${esc(T('Random plate'))}"${x.off ? ' disabled' : ''}>${ic('refresh')}</button></span>
+        ${pl ? `<span class="ga-plate-pv pt-pic" data-no-i18n dir="ltr">${gaPlatePic(pl.p8)}</span>` : '<span class="pt-pic"></span>'}
+        <span class="pt-st" role="status">${x.st === 'bad' ? esc(ERR['save_' + x.err] || T(PT_SAY.bad)) : x.st ? PT_SAY[x.st] : ''}</span></li>`; };
+    return `<section class="group pt" id="pt" aria-labelledby="pt-h"><div class="section-head"><h3 id="pt-h">Give each car its own plate</h3>${riskTag('tested')}
+        <p>Number them in sequence, make them at random, or type them yourself. You can change any of them in the list before you use it.</p></div>
+      <fieldset class="pt-step"><legend><span data-no-i18n>1. </span><span>Which cars</span></legend><div class="pt-chips">${PT_SCOPES.map(([k, l]) => `<button type="button" class="chip-btn" data-pt="scope" data-scope="${k}" aria-pressed="${P.scope === k}"><span>${l}</span> <b data-no-i18n>${nf.format(n[k])}</b></button>`).join('')}</div>
+        ${P.scope === 'rep' && n.rep ? '<p class="note">One car keeps each repeated plate. The others are listed here.</p>' : ''}
+        ${P.scope !== 'rep' && n.empty ? '<p class="note">Filling in an empty plate is optional: the game picks one when the car comes out.</p>' : ''}</fieldset>
+      ${!rows.length ? `<p class="note">No car to change here.</p>` : `<fieldset class="pt-step"><legend><span data-no-i18n>2. </span><span>Fill in the plates</span></legend><div class="pt-ways">
+        <div class="pt-way"><h4>In sequence</h4><div class="pt-seq"><label><span>Text</span><input type="text" class="in" data-pt-pre value="${esc(P.pre)}" maxlength="5" placeholder="VJB" autocomplete="off" spellcheck="false" dir="ltr"></label>
+          <label><span>First number</span><input type="text" inputmode="numeric" class="in" data-pt-start value="${esc(P.start)}" maxlength="5" autocomplete="off" dir="ltr"></label></div>
+          <p class="note">${seq?.list.length ? `<b class="pt-ex" data-no-i18n dir="ltr">${esc(seq.list[0])}${seq.list.length > 1 ? ` → ${esc(seq.list.at(-1))}` : ''}</b> ` : ''}${seq?.error ? `<span class="pt-warn">${PT_ERR[seq.error]}</span>` : seq ? '' : 'For example VJB and 1 make VJB001, VJB002 and so on. FA and 2015 make FA2015, FA2016.'}</p>
+          <button type="button" class="btn small primary" data-pt="seq"${seq?.list.length && on.length ? '' : ' disabled'}>${ic('list')}Fill in sequence</button></div>
+        <div class="pt-way"><h4>At random</h4><label class="ga-sel"><span>Style</span><select data-pt-style>${[['abc123', 'ABC123'], ['game', 'AB123C'], ['mixed', 'A1B2C3']].map(([k, l]) => `<option value="${k}"${P.style === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+          <p class="note">Every plate is different, and none is a plate you already have.</p>
+          <button type="button" class="btn small primary" data-pt="rnd"${on.length ? '' : ' disabled'}>${ic('refresh')}Fill at random</button></div></div></fieldset>
+      <fieldset class="pt-step"><legend><span data-no-i18n>3. </span><span>Check the list, then use it</span></legend>
+        <div class="ga-bulk-bar"><button type="button" class="btn small quiet" data-pt="tick">Select all</button><button type="button" class="btn small quiet" data-pt="untick">Select none</button>${rows.some(x => x.val) ? '<button type="button" class="btn small quiet" data-pt="clear">Empty the list</button>' : ''}</div>
+        ${P.msg ? `<p class="callout warn" role="status">${PT_ERR[P.msg]}</p>` : ''}
+        <ul class="pt-list" role="list">${rows.map(row).join('')}</ul></fieldset>`}
+      <div class="ga-bulk-bar"><button type="button" class="btn primary" data-pt="apply"${ok.length && !wrong ? '' : ' disabled'}>${ic('check')}${esc(!ok.length ? 'Use these plates' : ok.length === 1 ? 'Use this plate on 1 car' : `Use these plates on ${nf.format(ok.length)} cars`)}</button>
+        ${wrong ? '<span class="note pt-warn">Fix the plates marked in the list first.</span>' : ''}
+        ${P.undo ? `<button type="button" class="btn small quiet" data-pt="undo">${ic('undo')}Undo</button>` : ''}
+        ${P.done ? `<span class="ga-flag new" role="status">${esc((P.done === 1 ? T('Changed on 1 car') : T('Changed on {0} cars').replace('{0}', nf.format(P.done))) + '. ' + T('Not saved yet.'))}</span>` : ''}</div></section>`;
+  }
+  const gaPlateBox = s => { const h = gaPlateTool(s); return h && `<details class="ga-bulk-d" data-keep="ptOpen" ${S.keep?.ptOpen ? 'open' : ''}><summary>${ic('tag')}<span>Give each car its own plate</span></summary>${h}</details>`; };
+  document.addEventListener('click', e => {
+    const b = e.target.closest?.('[data-pt]'), s = slotOf(S.slot);
+    if (!b || b.disabled || !s || !S.garage[s.file]) return;
+    const file = s.file, P = PT(file), k = b.dataset.pt, on = () => ptRows(file).filter(x => !x.off).map(x => x.c);
+    let to = `[data-pt="${k}"]${b.dataset.key ? `[data-key="${CSS.escape(b.dataset.key)}"]` : ''}${b.dataset.scope ? `[data-scope="${b.dataset.scope}"]` : ''}`;
+    if (k !== 'undo' && k !== 'apply') { P.done = 0; P.msg = ''; }
+    if (k === 'open') { S.ga.sub = 'mine'; (S.keep ||= {}).ptOpen = true; P.scope = b.dataset.scope; gaRender(); $('#pt')?.scrollIntoView({block: 'start'}); $(`#pt [data-pt="scope"][data-scope="${b.dataset.scope}"]`)?.focus({preventScroll: true}); return; }
+    if (k === 'scope') P.scope = b.dataset.scope;
+    else if (k === 'tick' || k === 'untick') { for (const c of ptScope(file, P.scope)) if (k === 'tick') delete P.off[c.key]; else P.off[c.key] = true; }
+    else if (k === 'clear') { P.vals = {}; to = '[data-pt="seq"]'; }
+    else if (k === 'seq') { const l = on(), q = ptSequence(P.pre, P.start, l.length, ptUsed(file, l)); l.forEach((c, i) => { P.vals[c.key] = q.list[i] || ''; }); P.msg = q.error; }
+    else if (k === 'rnd') { const l = on(), used = ptUsed(file, l); for (const c of l) P.vals[c.key] = ptRandom(used, P.style); }
+    else if (k === 'one') { const l = on(), c = l.find(x => x.key === b.dataset.key), used = ptUsed(file, l); for (const x of l) if (x !== c && P.vals[x.key]) used.add(ptKey(P.vals[x.key])); if (c) P.vals[c.key] = ptRandom(used, P.style); }
+    else if (k === 'apply') {
+      const rows = ptRows(file), undo = {plates: {}, adds: {}};
+      if (rows.some(x => ['bad', 'same'].includes(x.st))) return;
+      const ok = rows.filter(x => x.st === 'ok');
+      for (const x of ok) { ptSet(file, x.c, x.out, undo); delete P.vals[x.c.key]; }
+      P.undo = ok.length ? undo : null; P.done = ok.length; to = '[data-pt="undo"]';
+      gaTidy(file);
+    } else if (k === 'undo') {
+      const g = gaDraft(file), u = P.undo; P.undo = null; P.done = 0; to = '[data-pt="scope"][aria-pressed="true"]';
+      for (const [key, x] of Object.entries(u?.plates || {})) if (x) g.plates[key] = x; else delete g.plates[key];
+      for (const [key, x] of Object.entries(u?.adds || {})) if (g.add[key]) { if (x) g.add[key].plate = x; else delete g.add[key].plate; }
+      gaTidy(file);
+    }
+    gbRefocus('#pt ' + to);
+  });
+  document.addEventListener('input', e => {
+    const el = e.target, s = slotOf(S.slot);
+    if (!s || !S.garage[s.file] || e.isComposing || !el.matches?.('[data-pt-pre],[data-pt-start],[data-pt-val]')) return;
+    const P = PT(s.file), d = el.dataset, pos = el.selectionStart; P.done = 0; P.msg = '';
+    if (d.ptPre !== undefined) { P.pre = el.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); gbRefocus('[data-pt-pre]', Math.min(pos, P.pre.length)); }
+    else if (d.ptStart !== undefined) { P.start = el.value.replace(/\D/g, ''); gbRefocus('[data-pt-start]', Math.min(pos, P.start.length)); }
+    else { P.vals[d.ptVal] = el.value.toUpperCase(); gbRefocus(`[data-pt-val="${CSS.escape(d.ptVal)}"]`, pos); }
+  });
+  document.addEventListener('change', e => {
+    const el = e.target, s = slotOf(S.slot);
+    if (!s || !S.garage[s.file] || !el.matches?.('[data-pt-on],[data-pt-style]')) return;
+    const P = PT(s.file); P.done = 0;
+    if (el.dataset.ptOn !== undefined) { if (el.checked) delete P.off[el.dataset.ptOn]; else P.off[el.dataset.ptOn] = true; gbRefocus(`[data-pt-on="${CSS.escape(el.dataset.ptOn)}"]`); }
+    else { P.style = el.value; gbRefocus('[data-pt-style]'); }
+  });
   function gbRefocus(sel, pos) {
     gaRender();
     const n = main.querySelector(sel);
