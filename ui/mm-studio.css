@@ -525,3 +525,14 @@ body.st-open #toast { z-index: 960; }
 /* EXPCODES' FORK: 3D viewer settings, the studio's first section: one menu a line */
 .st-view-card { display: grid; gap: var(--sg-space-2); }
 .st-view-card .m3d-opt { display: flex; justify-content: space-between; gap: var(--sg-space-3); }
+
+/* More: the part code box with what it finds (each part's code after its name), and the parts with no known slot */
+.st-code-in { display: flex; align-items: center; gap: var(--sg-space-2); margin: .15rem 0 .4rem; }
+.st-code-in .st-search { flex: 1 1 auto; min-width: 0; margin: 0; }
+.st-code-in .st-chip { flex: none; min-height: 2.5rem; }
+.st-part code, .st-loose code { font-family: ui-monospace, Menlo, Consolas, monospace; }
+.st-part code, .st-loose code { padding: 0; border: 0; background: none; color: var(--sg-text-3); font-size: .72rem; }
+.st-loose code { color: var(--sg-text-1); font-size: var(--sg-text-label); }
+.st-list > .st-loose:not(.st-row):not(.st-opt) { grid-column: auto; }
+.st-list > div.st-part { cursor: default; }
+.st-code-msg.is-err { color: var(--sg-sign-red-text); }

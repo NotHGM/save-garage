@@ -484,3 +484,13 @@ body.st-open #toast { z-index: 960; }
 /* 3D viewer settings, the studio's first section: one menu a line */
 .st-view-card { display: grid; gap: 8px; }
 .st-view-card .m3d-opt { display: flex; justify-content: space-between; gap: 12px; }
+/* More: the part code box with what it finds (each part's code after its name), and the parts with no known slot */
+.st-code-in { display: flex; align-items: center; gap: 6px; margin: 4px 0 6px; }
+.st-code-in .st-search { flex: 1 1 auto; margin: 0; }
+.st-code-in .st-chip { height: 30px; flex: none; }
+.st-part code, .st-loose code { font-family: ui-monospace, Menlo, Consolas, monospace; }
+.st-part code, .st-loose code { padding: 0; border: 0; background: none; color: var(--st-faint); font-size: 11px; }
+.st-loose code { color: var(--st-text); font-size: 12px; }
+.st-list > .st-loose:not(.st-row):not(.st-opt) { grid-column: auto; }
+.st-list > div.st-part { cursor: default; }
+.st-code-msg.is-err { color: #ff9a9a; }

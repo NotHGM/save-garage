@@ -439,7 +439,8 @@ class StudioListsWiring(unittest.TestCase):
         self.assertEqual(len(re.findall(r'pmStore\(s\.file, car, true\)', self.block)), 5)
         self.assertIn("nodraw: true, mg: true, x: true, hand: k}", self.block)
         self.assertIn("put: [part], drop: own.filter(x => x !== part), nodraw: true, mg: true, x: true}", self.block)
-        self.assertEqual(len(re.findall(r'geSelect\(\{dataset: \{geSlot: ', self.block)), 3)   # back to factory, full carbon, a preset
+        # back to factory, full carbon, a preset; and a part code the Mod shop sells (deliberately changed: stCodeOne, tests/test_partcodes_170.py)
+        self.assertEqual(len(re.findall(r'geSelect\(\{dataset: \{geSlot: ', self.block)), 4)
         self.assertNotIn('g.mods', self.act[self.act.index("'st-fresh'"):self.act.index("'st-undo'")])
         self.assertIn("fetch('studio/studio-cars.json')", self.block)
         self.assertNotIn('mm-hq', self.block)
