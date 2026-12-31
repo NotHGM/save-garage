@@ -24785,7 +24785,10 @@
     const w = String(weave || '').trim().toLowerCase();
     return `${w === 'forged' ? 'Forged Carbon' : w === 'plain' ? 'Plain Carbon' : 'Carbon'} ${!w ? 3 : big ? 2 : 1} ${/gloss/i.test(fin) ? 'Gloss' : 'Matte'}`; });
   // an option's name: the Mod shop's (garagemods NAMES), else the studio data's (the game's English text), carbon shortened
-  const stName = (file, p) => { const n = geName(file, p) ?? SD.d?.names?.[p] ?? ST_KIT_NAMES[p] ?? null; return n ? stCarbonName(n) : null; };
+  // 1.71.0 (jokubes33 on Discord, looking for the APC's turret with the rockets): the weapons, which the game gives no name
+  const ST_GUN_NAMES = {'7d49571e': 'Big launcher: machine gun, rockets and missiles', '0f8dde1e': 'Machine guns', f988b214: 'Rockets', ebcb1699: 'Missiles', de2dfb5f: 'Machine guns and rockets', d0675fd2: 'Machine guns and missiles',
+    '2534d3db': 'Roof turret', '341de5d4': 'Roof turret', '4dabe7f6': 'Roof turret', '07b616d2': 'Roof turret', c94ce5e2: 'Roof turret'};
+  const stName = (file, p) => { const n = geName(file, p) ?? SD.d?.names?.[p] ?? ST_KIT_NAMES[p] ?? (ST_GUN_NAMES[p] ? T(ST_GUN_NAMES[p]) : null); return n ? stCarbonName(n) : null; };
   // a list of numbered options (sizing 1 to 27, tyre width -0.18 to +0.3) in number order: the data lists them as they
   // were added. Kinds stay together in their first order; a list of named parts is left as it is
   function stNumSort(ws, name) {
@@ -24841,7 +24844,8 @@
     '8fa5bfc6': 'Window tint', 'f665aa7a': 'Body stickers', '574ac2cd': 'Rear window stickers', 'b341236f': 'Side window stickers', 'e9e16d84': 'Rear bumper stickers',
     '1ace9851': 'Left headrest stickers', 'b93c5532': 'Right headrest stickers', '1c85a733': 'Full body graffiti', '11e06ead': 'Drag chute', '2012e970': 'Wheelie bar',
     '626a2997': 'Truck bed extras', '983ba8fd': 'Rear accessories', 'd450d996': 'Cargo container', '11480fe5': 'Sump guard', '7bd41e6f': 'Sissy bar',
-    '794fffd3': 'Front aero cover', '9e5f49f1': 'Rear aero cover'};
+    '794fffd3': 'Front aero cover', '9e5f49f1': 'Rear aero cover', '9a9019bc': 'Guns, rockets and missiles',
+    '050257b2': 'Truck nuts', '90c4ff07': 'Tire model', f7ba2819: 'Engine finish', '1fa08033': 'Fork finish', a111027a: 'Exhaust finish', '4e618bce': 'Nerf bars', '6ae72f96': 'Sunstrip'};
   const stNoName = k => /^[0-9a-f]{8}$/.test(k) && !ST_SLOT_NAMES[k];   // a list nobody has a name for
   const ST_EXTRA_GROUP = [[/^lights_bullbar$/, 'other'], [/^(livery|46268fee|1c85a733)/, 'livery'],
     [/^(ac89920d|4acff0eb|fc3062ec|1ace9851|b93c5532)$/, 'interior'], [/^(71101f81|58236da8|341c88ca|228a800e|77eb1976|9e0b14c2|35c7e31d|df2c750a|58ebcb76|1b060a0c)$/, 'finish'],
@@ -25637,7 +25641,7 @@
     if (a === 'st-loose') { ST.y = main.querySelector('.st .st-list')?.scrollTop || 0; ST.loose = !ST.loose; geRefresh(); return; }
     if (a === 'st-part-open') { ST.back = main.querySelector('.st .st-list')?.scrollTop || 0; ST.slot = b.dataset.id; ST.q = ''; ST.y = 0; geRefresh(); main.querySelector('.st-opt.is-on')?.scrollIntoView({block: 'center'}); return; }
     // EXPCODES' FORK: the high-quality studio's clicks (stActHq), and its buttons on this one
-    if (a !== 'st-enter' && a !== 'st-exit' && (ST.hqWay || ['st-addcar', 'st-why', 'st-carbon-at', 'st-chclose', 'st-chopen', 'st-dec', 'st-fav', 'st-gall', 'st-gcar', 'st-gclose', 'st-gno3d', 'st-gown', 'st-hand', 'st-help', 'st-hsec', 'st-hq-close', 'st-hq-go', 'st-hq-import', 'st-hq-later', 'st-hq-open', 'st-hq-path', 'st-liv-all', 'st-noop', 'st-rz-all', 'st-rz-roll', 'st-swmode'].includes(a)) && typeof stActHq === 'function') { stActHq(b); return; }
+    if (a !== 'st-enter' && a !== 'st-exit' && (ST.hqWay || ['st-addcar', 'st-why', 'st-carbon-at', 'st-chclose', 'st-chopen', 'st-dec', 'st-fav', 'st-gall', 'st-gcar', 'st-gclose', 'st-gfind', 'st-gno3d', 'st-gown', 'st-hand', 'st-help', 'st-hsec', 'st-hq-close', 'st-hq-go', 'st-hq-import', 'st-hq-later', 'st-hq-open', 'st-hq-path', 'st-liv-all', 'st-noop', 'st-rz-all', 'st-rz-roll', 'st-swmode'].includes(a)) && typeof stActHq === 'function') { stActHq(b); return; }
     const keepY = () => { const l = main.querySelector('.st .st-list'); ST.y = l ? l.scrollTop : 0; };
     if (a === 'st-enter') { stOpen(S.ga.sub, b.dataset.car); gaRender(); return; }
     if (a === 'st-exit') {
@@ -26680,10 +26684,58 @@
     const ws = pmNorm(q).replace(/["”“]/g, '').split(' ').filter(w => w && !/^\d+$/.test(w));
     return ws.join('').length < 2 ? [] : ST_OWN.filter(([l, , w]) => { const hay = ` ${pmNorm(`${l} ${T(l)} ${w}`)}`; return ws.every(x => hay.includes(` ${x}`)); });
   };
+  // 1.71.0 (wartezzz on Discord, 31 Dec 2026: "why there's always a blank space ... when searching for something"): the search
+  // without imported 3D car files, over the lists Save Garage ships (ui/studio/studio-cars.json). A part is one name in one
+  // list. A press opens where it is: this car's own list, or Merge at that list of a car that has it
+  function stOwnParts(s) {
+    const sd = stData(), key = `${s.file}|${Object.keys(sd.names).length}|${T('Turret')}`;
+    if (STS.own?.key === key) return STS.own.rows;
+    const at = new Map(), lab = {}, gl = Object.fromEntries((S.garage?.[s.file]?.mods?.slots || []).flatMap(x => [[x.slot, x.label], [x.hash, x.label]]));
+    for (const [m, c] of Object.entries(sd.cars)) for (const [sl, ws] of Object.entries(c.o)) {
+      const l = lab[sl] ??= (n => n ? {t: T(n), n: `${pmNorm(n)} ${pmNorm(T(n))}`} : {t: '', n: ''})(ST_SLOT_NAMES[sl] || GE_SLOT[sl] || gl[sl] || '');
+      for (const w of ws) {
+        const name = stName(s.file, w) || '';
+        if (!name && !l.t) continue;                 // parts without a name are found by their list: one row for all of them
+        const k = `${sl}|${name}`, r = at.get(k);
+        if (!r) at.set(k, {sl, name, list: l.t || `${T('Unnamed list')} ${sl}`, nameN: pmNorm(name), listN: l.n, cars: new Map([[m, w]])});
+        else if (!r.cars.has(m)) r.cars.set(m, w);
+      }
+    }
+    STS.own = {key, rows: [...at.values()]};
+    return STS.own.rows;
+  }
+  // A part whose own name starts with what was typed first, then this car's own, then the fewest cars. A word that is in
+  // neither name can be a car's ("apc turret"): only the cars it names then
+  function stOwnFind(s, model, q, X) {
+    const ws = pmNorm(q).split(' ').filter(Boolean);
+    if (!ws.length) return [];
+    const hit = r => ws.every(w => ` ${r.nameN}`.includes(` ${w}`)) ? 0 : ws.every(w => r.nameN.includes(w)) ? 1 : 2;
+    const carsOf = new Map(ws.map(w => [w, new Set(Object.keys(stData().cars).filter(m => ` ${pmNorm(stCarName(X, m))}`.includes(` ${w}`)))]));
+    const out = [];
+    for (const r of stOwnParts(s)) {
+      const rest = ws.filter(w => !` ${r.nameN} ${r.listN}`.includes(w.length < 4 ? ` ${w}` : w));
+      if (rest.length === ws.length) continue;
+      const cars = rest.length ? [...r.cars.keys()].filter(m => rest.every(w => carsOf.get(w).has(m))) : [...r.cars.keys()];
+      if (cars.length) out.push({r, cars, own: cars.includes(model), h: hit(r)});
+    }
+    return out.sort((a, b) => (a.h - b.h) || (b.own - a.own) || (a.cars.length - b.cars.length) || a.r.name.localeCompare(b.r.name, undefined, {numeric: true}));
+  }
+  function stSearchOwn(s, car, X, ownHtml) {
+    const found = stOwnFind(s, car.model, ST.gq, X), shown = ST.gAll ? found : found.slice(0, 150);
+    const rows = shown.map(({r, cars, own}) => {
+      const from = own ? car.model : [...cars].sort((a, b) => stCarName(X, a).localeCompare(stCarName(X, b)))[0], n = cars.length - 1;
+      return `<button type="button" class="st-row st-row-2" data-act="st-gfind" data-m="${own ? '' : from}" data-slot="${esc(r.sl)}" data-w="${r.cars.get(from)}">
+        <span class="st-row-n"><span class="st-row-t" data-no-i18n>${esc(r.name || r.list)}</span><span class="st-row-tags">${esc(r.name ? r.list : T('Without a name'))}</span></span>
+        <span class="st-row-v">${own ? esc(T('This car')) : `<span data-no-i18n>${esc(stCarName(X, from))}</span>${n ? ` +${nf.format(n)}` : ''}`}</span>${ic('chevron-right')}</button>`; }).join('');
+    return `<div class="st-ph"><button type="button" class="st-back" data-act="st-gclose" aria-label="${esc(T('Back'))}">${ic('chevron-right')}</button><h3>${esc(T('Search: every vehicle'))}</h3><span class="st-ph-n">${nf.format(found.length)}</span></div>
+      <div class="st-list st-wide">${ownHtml}${stPoliceNote()}${rows ? `<h4 class="st-gh">${esc(T('Parts'))}</h4><p class="st-note">${esc(T('Press one to open the list it is in. A part of another car opens under Merge.'))}</p>${rows}` : ownHtml ? '' : `<p class="st-note">${esc(T('Nothing found. Try the tabs above.'))}</p>`}
+      ${found.length > shown.length ? `<button type="button" class="st-chip" data-act="st-gall">${esc(T('Show all'))} (${nf.format(found.length)})</button>` : ''}</div>`;
+  }
   function stSearch(s, car, hq, CH, X) {
     const mineRows = stOwnFound(ST.gq).map(([l, cat]) => `<button type="button" class="st-row" data-act="st-cat" data-own="1" data-cat="${cat}"><span class="st-row-n">${esc(T(l))}</span><span class="st-row-v">${esc(T(ST_CATS.find(c => c[0] === cat)?.[1] || ''))}</span>${ic('chevron-right')}</button>`).join('');
     const ownHtml = mineRows ? `<h4 class="st-gh">${esc(T('In this studio'))}</h4>${mineRows}` : '';
     const head = n => `<div class="st-ph"><button type="button" class="st-back" data-act="st-gclose" aria-label="Back">${ic('chevron-right')}</button><h3>${esc(T(ST.gOwn && STS.cars?.includes(car.model) ? 'Search: this car' : 'Search: every vehicle'))}</h3>${n == null ? '' : `<span class="st-ph-n">${nf.format(n)}</span>`}</div>`;
+    if (!stsLoad() && STS.state === 'none' && stData() && !(typeof mmHqSpec === 'function' && mmHqSpec(s.file, car))) return stSearchOwn(s, car, X, ownHtml);
     if (!stsLoad()) return `${head()}<div class="st-list st-wide">${ownHtml || (STS.state === 'none' ? `<p class="st-note">${esc(T('Nothing found. Try the tabs above.'))}</p>` : '')}${stPoliceNote()}<p class="st-note">${esc(T(STS.state === 'none' ? 'The list of every vehicle’s parts isn’t on this PC yet. Import 3D models, at the top, makes it from the high-quality car files.' : 'Loading the part names…'))}</p></div>`;
     const res = stsFind(pmNorm(ST.gq), ST.gNo3d), cur = STS.cars.indexOf(car.model), mine = cur >= 0 ? stsMine(cur) : new Set();
     const can = !!CH, hex = w => (w >>> 0).toString(16).padStart(8, '0');
@@ -28611,6 +28663,16 @@
     if (a === 'st-liv-all') { keepY(); STL.all = !STL.all; geRefresh(); return; }   // EXPCODES' FORK: Liveries of other vehicles (stLivUi)
     if (a === 'st-gno3d') { ST.gNo3d = !ST.gNo3d; ST.gOpen = ''; ST.gAll = false; ST.y = 0; geRefresh(); return; }
     if (a === 'st-gown') { ST.gOwn = !!b.dataset.v; ST.gOpen = ''; ST.gAll = false; ST.y = 0; geRefresh(); return; }
+    if (a === 'st-gfind') {             // 1.71.0: a find of stSearchOwn: its list on this car, or in Merge from the car that has it
+      const sl = b.dataset.slot, w = b.dataset.w;
+      ST.g = false; ST.all = false; ST.light = ''; ST.hmv = ''; ST.q = ''; ST.ch = 0; ST.y = 0; ST.back = 0;
+      if (b.dataset.m) { ST.cat = 'merge'; ST.mgFrom = b.dataset.m; ST.mgCat = sl; ST.openSlot = ''; }
+      else { const car = geCar(), x = [...(geSlots(s.file, car.model) || []), ...stExtraSlots(s, car)].find(y => y.slot === sl || y.hash === sl); ST.cat = x ? stCatOf(stSlotGroup(x)) : 'more'; ST.openSlot = x ? x.slot : sl; }
+      geRefresh();
+      const o = main.querySelector(`.st .st-opt[data-w="${w}"], .st .st-opt[data-p="${w}"]`);
+      if (o) { o.classList.add('is-found'); o.scrollIntoView({block: 'center'}); }
+      return;
+    }
     if (a === 'st-gcar') {
       const cat = Number(b.dataset.cat) >>> 0, c = (STS.cats || []).find(x => x.id === cat);
       if (b.dataset.m) S.ga.ge.sel = 'm:' + b.dataset.m;
@@ -28967,8 +29029,9 @@
     if (was != null && was !== ST.hqWay) {
       (ST.hk ||= {})[was ? 'hq' : 'std'] = [ST.hist, ST.fut];
       [ST.hist, ST.fut] = ST.hk[ST.hqWay ? 'hq' : 'std'] || [[], []];
-      ST.slot = ''; ST.ch = 0; ST.q = '';
+      ST.slot = ST.openSlot || ''; ST.ch = 0; ST.q = '';
     }
+    ST.openSlot = '';
     return ST.hqWay;
   }
   // EXPCODES' FORK: the high-quality studio's buttons on Save Garage's studio (stEditor): Import 3D models, Use high-quality
