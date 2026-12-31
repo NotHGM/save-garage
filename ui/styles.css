@@ -6639,3 +6639,19 @@ details.cp3-details pre { max-width: 100%; overflow-x: auto; }
 .gsh-kind.is-standout { color: #ffd166; border-color: rgb(255 209 102 / .6); background: rgb(255 209 102 / .12); }
 .gsh-kind.is-look { color: #c9a7ff; border-color: rgb(201 167 255 / .55); background: rgb(201 167 255 / .12); }
 .gsh-why { margin-block: .6rem; }
+/* the shield beside a car in the lists: full protection in one click (app.js gaShield) */
+.ga-shield { flex: none; display: inline-flex; align-items: center; gap: .3rem; min-height: 2.1rem; padding: .2rem .6rem; border: 1px solid var(--sg-line-2); border-radius: var(--sg-radius-pill); background: none; color: var(--sg-text-2); font: inherit; font-size: .8rem; cursor: pointer; }
+.ga-shield .icon { width: 1.15rem; height: 1.15rem; }
+.ga-shield b { font-variant-numeric: tabular-nums; }
+.ga-shield.is-part { color: #ffd166; border-color: rgb(255 209 102 / .5); }
+.ga-shield.is-full { color: #3ddc97; border-color: rgb(61 220 151 / .6); background: rgb(61 220 151 / .12); }
+.ga-shield.is-full .icon path { fill: rgb(61 220 151 / .35); }
+.ga-shield.is-picked { box-shadow: 0 0 0 2px rgb(251 210 107 / .55); }
+.ga-shield:disabled { cursor: not-allowed; }
+.ga-shield:disabled:not(.is-full) { opacity: .5; }
+.ga-shield:not(:disabled):hover { border-color: currentColor; }
+.ga-shield:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 2px; }
+.ga-vcard-title:has(> .ga-shield) { grid-template-columns: minmax(0, 1fr) auto; column-gap: .6rem; }
+.ga-vcard-title > .ga-shield { grid-column: 2; grid-row: 1 / span 2; align-self: start; }
+.ga-vcard-title:has(> .ga-shield) > :not(.ga-shield) { grid-column: 1; justify-self: start; }
+@media (max-width: 40rem) { .ga-shield { min-height: var(--sg-control-h); } }
