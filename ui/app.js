@@ -34,6 +34,11 @@
   const itemCap = (n, max, headroom) => Math.max((max ?? ITEM_SEEN) + (headroom ?? ITEM_HEADROOM), n || 0);   // the most Save Garage writes
   const nf2 = new Intl.NumberFormat('en-US', {maximumFractionDigits: 2});
   const main = $('#main'), routeEl = $('#route'), statusEl = $('#status'), pendingEl = $('#pending'), toastEl = $('#toast');
+  // Save Garage in the browser (savegarage.dev/edit; web/shim.js sets window.SG_WEB before this script): the engine runs in
+  // this browser, on a save file the player already has. A web page reaches no PS5 and no Xbox account, installs nothing
+  // and opens no folder of the computer by itself, so everything for that is left out: the steps, signing in, updates,
+  // Quit, the answers and search results that lead there. The app's page has no SG_WEB, and nothing here changes it.
+  const WEB = !!window.SG_WEB;
   // an icon from the sprite in index.html (Lucide, plus the gun, ammo and road signs drawn for Save Garage); flip: mirrored right to left
   const ic = (id, flip) => `<svg class="icon${flip ? ' icon--flip' : ''}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
   // the design system's motion switch: 0 under reduced motion (tokens.css)
@@ -166,7 +171,7 @@
   const SEND_SAFE_KEY = 'save-garage-send-safe';
   // 1.70.0: the folder of the last download made, for players who use a save in another program
   const newestButton = () => `<button class="btn small" type="button" data-act="open-folder" data-id="newest">${ic('folder')}Open the newest download</button>`;
-  const folderButton = (id, primary) => `<button class="btn small${primary ? ' primary' : ''}" type="button" data-act="open-folder" data-id="${esc(id || '')}">${ic('folder')}Open the folder</button>`;
+  const folderButton = (id, primary) => WEB ? '' : `<button class="btn small${primary ? ' primary' : ''}" type="button" data-act="open-folder" data-id="${esc(id || '')}">${ic('folder')}Open the folder</button>`;
   function sendSafeNotice() {
     const over = S.overwrite;
     return `<div class="callout danger send-safe" role="note" data-send-safe>
@@ -728,6 +733,12 @@
     save_title_bad: 'That name doesn’t work in the game. Use 1 to 60 letters and numbers, without emoji or the signs ~ < >.',
     xbox_keys_missing: 'This needs the key file. Set it up first.',
     // VODKA saves on this computer (vodka-161, engine/vodka.py)
+    web_unsupported: 'This needs the Save Garage app on a computer. A web page can’t do it.',
+    web_folder_denied: 'The browser didn’t allow changes in that folder, so nothing was written. Choose the folder again and allow it, or use “Read the folder only” and put the save back from a zip.',
+    web_folder_read: 'The browser couldn’t read that folder. Close the game, then choose the folder again.',
+    web_folder_changed: 'The game saved in that folder just now, so nothing was written. Close the game, then try again.',
+    web_folder_write: 'The browser couldn’t write the save into that folder, so the game keeps your old save. Close the game, then try again.',
+    web_folder_gone: 'Choose your game’s save folder again first.',
     vodka_not_a_folder: 'That folder doesn’t hold VODKA’s saves. Choose VODKA’s data folder, the one that holds 7952987A.',
     vodka_no_folder: 'Save Garage can’t find that VODKA save folder any more. Look again, or choose the folder again.',
     vodka_running: 'VODKA is running. Close VODKA, then try again. Save Garage puts a save back only while VODKA is closed.',
@@ -1507,7 +1518,7 @@
     if (now - GS.seen > 5000) GS.since = now;          // nothing wanted it for 5 s: a new wait or a new card
     GS.seen = now;
     // never in the savegarage.dev demo (window.SG_DEMO): its fixtures have no GarlicSaves to ask
-    if (window.SG_DEMO || GS.busy || now - GS.at < GS_EVERY || (error && GS.at && now - GS.since > GS_ERROR_FOR) || typeof api !== 'function') return;
+    if (window.SG_DEMO || WEB || GS.busy || now - GS.at < GS_EVERY || (error && GS.at && now - GS.since > GS_ERROR_FOR) || typeof api !== 'function') return;
     GS.busy = true; GS.at = now;
     api('/api/garlic/stats').then(d => { GS.data = d && d.ok === true ? {...d, got: Date.now()} : null; }, () => { GS.data = null; })
       .finally(() => { GS.busy = false; });
@@ -2272,10 +2283,11 @@
   // on this computer when Xbox is the console chosen (1.69.0: until then Where you'll play it, the one way back, was missing)
   const vodkaSave = () => S.state?.localEdit === true && S.state.platform?.source === 'vodka';
   const fileOpen = () => S.state?.localEdit === true && !S.state.xboxCloudSession;       // one save file from this computer, on its own
-  const xboxUI = () => window.SGPlatformChoice?.getPlatform() === 'xbox' && !fileOpen() && !S.pc;
+  const xboxUI = () => !WEB && window.SGPlatformChoice?.getPlatform() === 'xbox' && !fileOpen() && !S.pc;
   const pcPage = () => S.pc && onThisComputer() && !returnFile && flowView(S.state || {}) === 'connect';   // the PC saves (viewPC)
   const viewFor = st => SIDE.includes(S.manualView) ? S.manualView : flowView(st);
   function flowView(st) {
+    if (WEB) return st.localEdit ? 'edit' : S.pc && window.SG_WEB.pc.isOpen() ? 'connect' : 'download';   // open a save, then edit it
     if (st.webEdit) return st.localEdit ? 'edit' : 'download';   // webedit-168: the hosted editor is upload, then edit; no console flow
     if (xboxUI()) return window.SGXboxFlow.getStep();
     if (st.xboxCloudSession && S.manualView === 'connect') return 'connect';
@@ -2596,22 +2608,22 @@
   // ------------------------------------------------------------ header and route
   function renderFoot() {
     const st = S.state || {};
-    const connection = xboxUI() ? 'Runs on your own computer. Xbox saves are transferred through your Microsoft account’s cloud storage.' : 'Runs on your own computer. Your PS5 talks to it over your home network.';
+    const connection = WEB ? 'Runs in your browser, on this device. Your save is never uploaded.' : xboxUI() ? 'Runs on your own computer. Xbox saves are transferred through your Microsoft account’s cloud storage.' : 'Runs on your own computer. Your PS5 talks to it over your home network.';
     const note = $('#connection-note');
     if (note && note.dataset.source !== connection) { note.textContent = connection; note.dataset.source = connection; }
     // 1.60.0 (uilag-160): each poll writes only what changed. The same text or attribute written again every second
     // was a change to the page each time (the translation and the calmer-screens observers ran, and the next drawing
     // measured the whole page again), on every step, for as long as Save Garage was open
     setText($('#version'), st.version ? 'Version ' + st.version : '');
-    setHidden($('#version'), !!st.update && !window.SG_DEMO);     // the version button beside it says it (1.71.0)
-    setHidden($('#quit'), !st.canQuit);
+    setHidden($('#version'), !!st.update && !window.SG_DEMO && !WEB);     // the version button beside it says it (1.71.0)
+    setHidden($('#quit'), WEB || !st.canQuit);
     renderUpdate();
   }
 
   // the update row of the footer: what the updater is doing (state.update, see docs/API.md) and its controls; the
   // masthead's version pill; and the update prompt (openUpdate), which this opens by itself for a new version
   function renderUpdate() {
-    const box = $('#update'), u = S.state?.update;
+    const box = $('#update'), u = WEB ? null : S.state?.update;
     renderUpdatePill(u);
     if (!u) { setHidden(box, true); return; }    // a Save Garage from before 1.30.0, or the savegarage.dev demo
     updFollow(u);
@@ -2681,7 +2693,7 @@
     const sign = !g ? null : !g.signedIn ? ['wait', 'Not signed in to GarlicSaves'] : g.refused ? ['bad', 'GarlicSaves sign-in refused'] : ['ok', 'Signed in to GarlicSaves'];
     const down = S.restarting ? '' : S.offline ? '<span class="pill"><span class="dot bad"></span><b>Editor service not answering</b></span>'
       : S.slow ? '<span class="pill"><span class="dot wait"></span><b>Save Garage is taking long to answer</b></span>' : '';
-    const html = st.localEdit ? [down,
+    const html = WEB ? down + (st.localEdit ? '<span class="pill"><span class="dot ok"></span>Editing a save in your browser</span>' : '') : st.localEdit ? [down,
       '<span class="pill"><span class="dot ok"></span>Editing a file on this computer</span>'].join('') : pcPage() ? down : [
       down,
       c ? `<span class="pill"><span class="dot ${st.paired ? 'ok' : 'wait'}"></span><b>${esc(c.name)}</b>${st.paired ? 'paired' : 'not paired'}</span>` : '<span class="pill"><span class="dot"></span>No PS5 selected</span>',
@@ -2697,6 +2709,7 @@
     if (!st) return;
     setAttr($('#help-pill'), 'aria-current', viewFor(st) === 'help' ? 'page' : 'false');
     const safe = $('#safe-link');
+    if (WEB) { setHidden(safe, true); setHidden(routeEl, true); setAttr($('#discord-pill'), 'aria-current', viewFor(st) === 'discord' ? 'page' : 'false'); mastArt(flowView(st)); return; }
     if (safe) safe.hidden = !!st.webEdit;             // the hosted editor isn't on the player's computer, so the page's words don't fit it
     setAttr($('#discord-pill'), 'aria-current', viewFor(st) === 'discord' ? 'page' : 'false');
     const view = flowView(st);
@@ -3203,7 +3216,7 @@
   // GarlicSaves. Saves edited that way (/api/local-library), and decrypted files or folders from disk, open the same way. An
   // edited file goes back to a PS5 in a save of one of its downloads (/api/recover-slot). The server serves all of this to
   // this computer only, so the page offers it only here.
-  const onThisComputer = () => ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+  const onThisComputer = () => WEB || ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const saveFilename = name => /^(SARC[0-9]{4}|memory\.dat)$/.test(name);
   // a decrypted file's save, numbered as the game numbers them: SARC0000 is Manual save 1
   const slotLabel = name => name === 'memory.dat' ? 'Autosave' : `Manual save ${Number(name.slice(4)) + 1}`;
@@ -3382,7 +3395,7 @@
           <span class="porthole" aria-hidden="true">${ic(icon)}</span>
           <span class="dl-text">${title ? `<span class="dl-title">${title}</span>` : ''}${when(date)}${sub}${tags.length ? `<span class="dl-tags">${tags.join('')}</span>` : ''}</span>
           ${now ? '' : ic('chevron-right', 1)}</button>
-          <button class="dl-del dl-folder" type="button" data-act="open-folder" data-id="${esc(id)}" title="Open the folder" aria-label="${esc(`${T('Open the folder')}: ${delLabel}`)}">${ic('folder')}</button>
+          ${WEB ? '' : `<button class="dl-del dl-folder" type="button" data-act="open-folder" data-id="${esc(id)}" title="Open the folder" aria-label="${esc(`${T('Open the folder')}: ${delLabel}`)}">${ic('folder')}</button>`}
           <button class="dl-del" type="button" data-act="local-delete" data-kind="${delKind}" data-id="${esc(id)}" data-open="${now || openDel ? '1' : ''}" data-label="${esc(delLabel)}" title="Delete from this computer" aria-label="${esc(`${T('Delete from this computer')}: ${delLabel}`)}" ${running() ? 'disabled' : ''}>${ic('trash')}</button></div>${slots ? `<div class="dl-slots" data-backup-slots="${esc(id)}" aria-live="polite"></div>` : ''}
         ${delKind === 'download' && st.garlic?.signedIn && !st.garlic.devKey && !st.webEdit ? `<div class="dl-cloud" data-garlic-cloud="${esc(id)}">
           <div class="row">
@@ -3424,6 +3437,7 @@
         <ul class="dl-list">${list.join('')}</ul></details>`;
     const recs = [...(history.recoveries || []), ...(history.elsewhereRecoveries || [])];
     const rest = downloads.filter(id => id !== latest);
+    if (WEB) return files.length ? `<h2 class="h3">Edited here before</h2><p class="note">Kept in this browser only. Clearing the browser’s data deletes them.</p><ul class="dl-list">${files.map(edited).join('')}</ul>` : '';
     return [latest ? `<ul class="dl-list">${download(latest, 0)}</ul>` : '<p class="note">No downloads on this computer yet.</p>',
       rest.length ? more('dlEarlier', 'Earlier downloads', rest.map((id, i) => download(id, i + 1)), false) : '',
       recs.length ? more('dlRecovered', 'Recovered copies', recs.map(recovered), false) : '',
@@ -3597,10 +3611,11 @@
   const XBOX_BACK_HERE = 'To send an edited save back to your Xbox, use the Xbox cloud transfer on this PC: on the Connect step, click Choose your console, then Xbox Series X|S.';
   const XBOX_BACK_ELSEWHERE = 'Saves can go back onto an Xbox console only with the Xbox cloud transfer, which works only in Save Garage on Windows, on the PC itself. Xbox cloud storage refuses uploads from other apps.';
   const xboxBackHere = () => window.SGPlatformChoice?.isSupported() === true;
-  const xboxBack = () => xboxBackHere()
+  const XBOX_BACK_WEB = 'A web page can’t put a save on an Xbox. Xbox cloud storage takes saves only from the Xbox app’s own sign-in on Windows. Download the save here, then use the Save Garage app on a Windows PC: choose Xbox Series X|S there, and open the file you downloaded.';
+  const xboxBack = () => WEB ? XBOX_BACK_WEB : xboxBackHere()
     ? 'These files can’t go onto an Xbox console by themselves, because Xbox cloud storage refuses uploads from other apps. ' + XBOX_BACK_HERE
     : XBOX_BACK_ELSEWHERE;
-  const xboxOneWay = () => xboxBackHere()
+  const xboxOneWay = () => WEB ? XBOX_BACK_WEB : xboxBackHere()
     ? 'From an Xbox to a PS5 is one way here, because Xbox cloud storage refuses uploads from other apps. ' + XBOX_BACK_HERE
     : XBOX_BACK_ELSEWHERE + ' So here, from an Xbox to a PS5 is one way.';
 
@@ -3912,6 +3927,9 @@
       // Data Transfer first; then the file as a jailbroken PS5 keeps it, for Garlic Manager (target ps5-container). The
       // decrypted file of Export the file is not what the game reads there, so the page says so.
       const image = slot === 'SARC0015' ? 'sdimg_sce_sdmemory' : 'sdimg_SAVEDATA' + slot, inner = slot === 'SARC0015' ? 'memory.dat' : slot;
+      if (WEB) return `<p class="detail">Your save goes back to the PS5 with the Save Garage app on a computer. Download the file here first.</p>
+        <div class="row"><button class="btn primary" type="button" data-act="local-export">${ic('download')}Download the edited file</button></div>
+        <ol class="how plat-steps"><li><strong>Open the Save Garage app on a computer.</strong> <a href="/download" target="_blank" rel="noopener">Get the app</a></li><li><strong>Choose “Put a save file on my PS5”, and pick the file you downloaded.</strong></li><li><strong>The app shows you the rest.</strong></li></ol>${unsaved}`;
       return `${otherPlatform(src) ? `<p class="plat-risk">${src === 'vodka' ? `${platRisk(src)}<span>A player sent VODKA saves to a normal PS5 with Data Transfer, and they loaded.</span>` : `${riskTag('caution')}<span>An Xbox Autosave has been loaded on a jailbroken PS5 through Garlic Manager. Sending one with Data Transfer hasn’t been tested yet.</span>`}</p>${journey('pick', src)}`
           : `<p class="detail">Send your edited save straight to your PS5 (any unsaved edits are saved first), or export the file.</p>${st.localFrom && (!st.console?.hostId || fromHere({console: st.console}, st.localFrom))   // sendloop-162: another PS5's download can't take it
             ? '<p class="note">This save is from a download kept on this computer. Send to PS5 puts it back in that download, so no new download is needed.</p>'
@@ -4151,10 +4169,10 @@
     // is one line that opens on tap; on a computer it starts open. Opened or closed by hand, it stays that way
     const open = S.keep.localFile ?? !matchMedia('(max-width: 600px)').matches;
     return `<section class="panel local-file" aria-labelledby="lf-h"><details class="lf-fold" data-keep="localFile" ${open ? 'open' : ''}>
-      <summary class="lf-head"><h2 class="h3" id="lf-h">A save file on this computer</h2>${platTag(src)}${otherPlatform(src) ? platRisk(src) : ''}<span class="lf-hint">Send, export or close</span>${ic('chevron-down')}</summary>
+      <summary class="lf-head"><h2 class="h3" id="lf-h">${WEB ? 'Your save file' : 'A save file on this computer'}</h2>${platTag(src)}${otherPlatform(src) ? platRisk(src) : ''}<span class="lf-hint">${WEB ? 'Download or close' : 'Send, export or close'}</span>${ic('chevron-down')}</summary>
       <div class="lf-body">
       ${at ? `<p class="detail lf-from"><span>${kindText(p.kind, src)}</span>${p.fileName ? ` <span class="fn" data-no-i18n>${esc(p.fileName)}</span>` : ''}</p>` : ''}
-      ${vodkaSave() ? '' : `<p class="detail">${otherPlatform(src) ? 'You’re editing a copy on this computer. Save your edits, then choose where you’ll play it.' : 'You opened a save file from this computer. The game doesn’t change until you send the save to it.'}</p>`}
+      ${vodkaSave() ? '' : WEB ? '<p class="detail">You’re editing a copy in your browser. Save your edits, then download the file. The file you opened stays as it was.</p>' : `<p class="detail">${otherPlatform(src) ? 'You’re editing a copy on this computer. Save your edits, then choose where you’ll play it.' : 'You opened a save file from this computer. The game doesn’t change until you send the save to it.'}</p>`}
       ${S.state.encrypted ? `${encPanel(s)}<details class="other-save" data-keep="encOther" ${S.keep.encOther ? 'open' : ''}><summary>${ic('chevron-down')}Other ways to use this save</summary>` : ''}
       ${vodkaSave() ? `<div data-pc-out>${pcOut(s)}</div><details class="other-save" data-keep="pcElse" ${S.keep.pcElse ? 'open' : ''}><summary>${ic('chevron-down')}Play it somewhere else, or in another slot</summary>` : ''}
       <fieldset class="plat-dest"><legend>Where you’ll play it</legend>${destPicks('local', ['ps5', 'xbox'], [...XBOX_FORMAT.filter(d => d !== 'xbox'), ...vodkaDests()])}</fieldset>
@@ -4375,6 +4393,7 @@
     api('/api/vodka/status').then(v => {
       vodka = v;
       if (S.pc && !v.supported) pcSet(false);
+      if (WEB && !S.state?.localEdit) { S.mainKey = ''; renderMain(); return; }     // the last folder came back, or didn’t
       if (vodkaHere() !== had) { S.mainKey = ''; renderMain(); } else vodkaRedraw();
     }).catch(() => { vodkaAsked = false; });
   }
@@ -4429,7 +4448,7 @@
           <div class="row"><input id="vodka-path" type="text" spellcheck="false" autocomplete="off" data-no-i18n value="${esc(vodkaTyped)}" ${off}>
             <button class="btn small" type="submit" ${off}>${ic('folder')}Use this folder</button></div></form></details>`;
     const show = `<div class="row"><button class="btn${all.length ? ' small quiet' : ''}" type="button" data-act="pc-browse" ${off}>${ic(vodkaBusy === 'folder' ? 'spinner' : 'folder')}Choose the folder</button>
-        <button class="btn${all.length ? ' small' : ''} quiet" type="button" data-act="vodka-refresh" ${off}>${ic('search')}Look again</button>${vodka.chosen ? '<button class="link" type="button" data-act="vodka-forget">Forget the folder I chose</button>' : ''}</div>${typed}`;
+        <button class="btn${all.length ? ' small' : ''} quiet" type="button" data-act="vodka-refresh" ${off}>${ic('search')}Look again</button>${vodka.chosen ? '<button class="link" type="button" data-act="vodka-forget">Forget the folder I chose</button>' : ''}</div>${WEB ? '' : typed}`;
     if (!all.length) {
       const port = folders[0]?.port || vodka.here?.[0];
       return `${err}<div class="panel pc-none"><h2 class="h3">${port ? VK('VODKA is on this computer, but there is no save yet.', port) : 'Save Garage can’t find your game on this computer.'}</h2>
@@ -4448,7 +4467,7 @@
     return `${err}<h2 class="h3 pc-h" id="pc-h">Which save do you want to change?</h2>
       <ul class="pc-saves" role="list" aria-labelledby="pc-h">${all.map((x, i) => pcRow(x, i, off, many)).join('')}</ul>
       <details class="other-save" data-keep="pcMore" ${S.keep.pcMore ? 'open' : ''}><summary>${ic('chevron-down')}My save isn’t here</summary>
-        ${folders.map(f => `<p class="detail"><span>${VK('VODKA’s save folder:', f.port)}</span> <span class="fn" data-no-i18n>${esc(f.path)}</span></p>`).join('')}${show}</details>`;
+        ${folders.map(f => `<p class="detail"><span>${VK('VODKA’s save folder:', f.port)}</span> <span class="fn" data-no-i18n>${esc(pcFolderName(f))}</span></p>`).join('')}${show}</details>`;
   }
   // a new name for the game's Load Game list, written with the game closed; Undo puts the save back as it was
   async function pcRename(undo) {
@@ -4469,7 +4488,7 @@
   }
   function viewPC() {
     vodkaLoad();
-    return `<div class="sgpm-return-row"><button class="btn quiet sgpm-return" type="button" data-act="pc-close">I play on a console instead</button></div>
+    return `<div class="sgpm-return-row"><button class="btn quiet sgpm-return" type="button" data-act="pc-close">${WEB ? 'Open another kind of save' : 'I play on a console instead'}</button></div>
       <section class="title-card st3-head"><h1>Your PC saves</h1><p>Three steps: pick a save, change it, put it back in the game.</p>${vodka ? `<p>${riskTag(pcPort())}</p>` : ''}</section>
       <div class="stack st3-body" data-vodka>${vodkaBody()}</div>`;
   }
@@ -4492,13 +4511,20 @@
   }
   // a save opened from the PC game, on the Edit step: one button that puts it back, and what to do in the game after
   const pcRunning = () => vodka?.running === true;
+  // in the browser: a folder the page may only read gives the save back as a zip (web/folder.js)
+  const pcZip = () => WEB && !window.SG_WEB.folder?.write;
+  const pcPutText = () => pcZip() ? 'Download it for your game' : VK('Put it in VODKA’s saves');
+  const pcCloseFirst = () => WEB ? '<p class="note">Close the game before you press this. A web page can’t always see that it runs.</p>' : '';
   const pcPutButton = where => {
     const P = platState(where), busy = P.busy === 'vodka';
     return pcRunning() ? `<button class="btn primary" type="button" disabled>${ic('spinner')}${VK('Close VODKA first', vodka.runningPort || pcPort())}</button>`
-      : `<button class="btn primary" type="button" data-act="pc-put" ${busy || running() ? 'disabled' : ''}${busy ? ' aria-busy="true"' : ''}>${ic(busy ? 'spinner' : 'pc')}${busy ? 'Writing the save…' : VK('Put it in VODKA’s saves')}</button>`;
+      : `<button class="btn primary" type="button" data-act="pc-put" ${busy || running() ? 'disabled' : ''}${busy ? ' aria-busy="true"' : ''}>${ic(busy ? 'spinner' : pcZip() ? 'download' : 'pc')}${busy ? 'Writing the save…' : pcPutText()}</button>`;
   };
   // the save is in the game's folder: what to do in the game now, and the way back
-  const pcDone = (where, P, r) => `<div class="callout info plat-done pc-done" role="status" tabindex="-1"><div><strong>${r.undone ? VK('Your old save is back in VODKA’s saves.') : VK('The save is in VODKA’s saves.')}</strong></div>
+  const pcDone = (where, P, r) => r.web === 'zip' ? `<div class="callout info plat-done pc-done" role="status" tabindex="-1"><div><strong>Your save is in a zip in your Downloads folder.</strong></div>
+        <div><span class="fn" data-no-i18n>${esc(r.webFile || '')}</span></div>
+        <ol class="how plat-steps"><li><strong>Close the game.</strong></li><li><strong>Open the zip, and copy its folder 7952987A into the folder that already holds your 7952987A folder.</strong> <span>Let Windows merge the two. The save goes in beside your old one, and nothing is replaced.</span></li><li><strong>${VK('Start VODKA.')}</strong> <span>${r.slot === 'SARC0015' ? 'Choose Continue. It loads the Autosave.' : 'Choose Load Game, not Continue, and pick this save:'}</span>${r.slot === 'SARC0015' ? '' : ` <span>${esc(slotText(r.slot) || r.slot)}</span>`}</li></ol>
+        <div class="row"><button class="btn quiet" type="button" data-act="web-zip-again">${ic('download')}Download it again</button>${where === 'local' && vodkaSave() ? `<button class="btn" type="button" data-act="pc-again">${ic('pc')}Change another save</button>` : ''}</div></div>` : `<div class="callout info plat-done pc-done" role="status" tabindex="-1"><div><strong>${r.undone ? VK('Your old save is back in VODKA’s saves.') : VK('The save is in VODKA’s saves.')}</strong></div>
         <ol class="how plat-steps"><li><strong>${VK('Start VODKA.')}</strong></li><li><strong>${r.slot === 'SARC0015' ? 'Choose Continue. It loads the Autosave.' : 'Choose Load Game, not Continue, and pick this save:'}</strong>${r.slot === 'SARC0015' ? '' : ` <span>${esc(slotText(r.slot) || r.slot)}</span>${r.title ? ` <span data-no-i18n>“${esc(r.title)}”</span>` : ''}`}</li></ol>
         <div class="row">${where === 'local' && vodkaSave() ? `<button class="btn" type="button" data-act="pc-again">${ic('pc')}Change another save</button>` : ''}${r.backup && !r.undone ? `<button class="btn quiet" type="button" data-act="pc-undo" data-where="${where}" ${P.busy ? 'disabled' : ''}>${ic('restore')}Put my old save back</button>` : ''}</div></div>`;
   function pcOut(s) {
@@ -4506,7 +4532,7 @@
     const P = platState('local'), r = P.result?.target === 'vodka' ? P.result : null;
     if (r) return pcDone('local', P, r);
     const err = P.error && P.dest === 'vodka' && !S.keep.pcElse ? problemCard(P.error, {level: 3, ctx: {errText: platErr, perm: false}}) : '';
-    return `<div class="pc-put">${dirty(s) ? '<p class="detail">First press Save edits at the bottom of the page.</p>' : `${pcNameField('local', P, s, S.state.platform, 'back')}<div class="row">${pcPutButton('local')}</div>`}
+    return `<div class="pc-put">${dirty(s) ? '<p class="detail">First press Save edits at the bottom of the page.</p>' : `${pcNameField('local', P, s, S.state.platform, 'back')}${pcCloseFirst()}<div class="row">${pcPutButton('local')}</div>`}
       ${pcRunning() ? `<p class="note" role="status">${VK('This page notices by itself when VODKA is closed.', vodka.runningPort || pcPort())}</p>` : ''}${err}</div>`;
   }
   // while the player closes the game, or makes a first save, the page looks again by itself
@@ -4565,15 +4591,16 @@
     const r = P.result && P.result.target === 'vodka' && P.result.slot === o.slot ? P.result : null;
     if (r) return pcDone(where, P, r);
     // 1.71.0: the name and the button first; the slot, the folder and what happens there one line away
-    return `<div data-pc-wait>${o.name || ''}<p class="note"><span>Save slot</span> <strong>${esc(slotText(o.slot) || o.slot)}</strong>. <span>${has ? 'This replaces the save in that slot. Save Garage keeps a copy of it in its own data folder first.' : VK('That slot is empty in VODKA, so the save goes in as a new save.')}</span></p>
-      ${o.unsaved || ''}${o.keys || ''}<div class="row"><button class="btn primary" type="button" data-act="vodka-write" data-where="${where}" ${o.off || !ready ? 'disabled' : ''}${o.busy ? ' aria-busy="true"' : ''}>${ic(busy ? 'spinner' : 'pc')}${busy ? 'Writing the save…' : vodka.running ? VK('Close VODKA first', vodka.runningPort || pcPort()) : VK('Put it in VODKA’s saves')}</button></div>
+    return `<div data-pc-wait>${o.name || ''}<p class="note"><span>Save slot</span> <strong>${esc(slotText(o.slot) || o.slot)}</strong>. <span>${has ? WEB ? 'This replaces the save in that slot. The old version stays in the folder, and Save Garage keeps a copy of it in this browser.' : 'This replaces the save in that slot. Save Garage keeps a copy of it in its own data folder first.' : VK('That slot is empty in VODKA, so the save goes in as a new save.')}</span></p>
+      ${o.unsaved || ''}${o.keys || ''}<div class="row"><button class="btn primary" type="button" data-act="vodka-write" data-where="${where}" ${o.off || !ready ? 'disabled' : ''}${o.busy ? ' aria-busy="true"' : ''}>${ic(busy ? 'spinner' : 'pc')}${busy ? 'Writing the save…' : vodka.running ? VK('Close VODKA first', vodka.runningPort || pcPort()) : pcPutText()}</button></div>${pcCloseFirst()}
       ${vodka.running ? `<p class="note" role="status">${VK('This page notices by itself when VODKA is closed.', vodka.runningPort || pcPort())}</p>` : ''}${o.err || ''}
       <details class="other-save" data-keep="pcSlot" ${S.keep.pcSlot ? 'open' : ''}><summary>${ic('chevron-down')}Use another slot</summary>${o.slotPick || ''}
         <p class="detail">${VK('Save Garage puts this save into VODKA’s saves, in the slot you choose, as a new version. VODKA reads the newest version.')}</p>
-        <p class="detail"><span>${VK('VODKA’s save folder:')}</span> <span class="fn" data-no-i18n>${esc(f.path)}</span></p></details></div>`;
+        <p class="detail"><span>${VK('VODKA’s save folder:')}</span> <span class="fn" data-no-i18n>${esc(pcFolderName(f))}</span></p></details></div>`;
   }
   // vodkawrite-162: a write or an open that failed keeps what the engine said (the folder refused, the copy kept, the
   // exact error for Show details), not only its code; a code of its own is never the Linux PS5-port card (PermissionError)
+  const pcFolderName = f => WEB ? window.SG_WEB.folder?.name || '' : f.path;
   const vodkaFail = e => e?.code ? {code: e.code, detail: e.detail || '', vodka: e.vodka} : {code: 'request_failed', detail: String(e?.detail || e?.message || '')};
   async function vodkaWrite(where) {
     const st = S.state, s = slotOf(S.slot), f = vodkaFolderFor();
@@ -4635,13 +4662,14 @@
       vodkaRedraw();
     }
   }
-  async function vodkaChoose(how) {                  // true: forget it; 'browse': the computer's own folder window; else the path typed
+  async function vodkaChoose(how, read) {                  // true: forget it; 'browse': the computer's own folder window; else the path typed
     if (vodkaBusy) return;
     vodkaBusy = 'folder'; vodkaErr = null; vodkaRedraw();
     try {
-      vodka = how === 'browse' ? await api('/api/vodka/browse', {}) : await api('/api/vodka/folder', how ? {forget: true} : {path: vodkaTyped});
+      vodka = how === 'browse' ? await api('/api/vodka/browse', read ? {read: true} : {}) : await api('/api/vodka/folder', how ? {forget: true} : {path: vodkaTyped});
       if (!how) vodkaTyped = '';
-    } catch (e) { vodkaErr = e.code || 'request_failed'; }
+      if (WEB && how === 'browse') pcSet(true);
+    } catch (e) { vodkaErr = e.code === 'web_cancelled' ? null : WEB ? vodkaFail(e) : e.code || 'request_failed'; }
     vodkaBusy = null; S.mainKey = ''; renderMain();
   }
 
@@ -5374,7 +5402,87 @@
         <p class="note">Keep a copy of your original save. Save your edits first, then download.</p></div>`;
   }
 
+  // savegarage.dev/edit: the first page (web/). What to do, in words for somebody who never edited a save, then what a web
+  // page can and can't do. A file or folder dropped anywhere on it opens too (webDrop)
+  function viewWebStart() {
+    vodkaLoad(); platLoad();
+    const busy = running() || vodkaBusy ? 'disabled' : '', W = window.SG_WEB, last = W.lastFolder, picks = W.pc.canWrite();
+    return `<section class="title-card st3-head"><h1>Edit your GTA VI save in your browser</h1>
+        <p>Open a save file you have, change what you like, then download the edited file. There is nothing to install.</p></section>
+      <div class="stack st3-body web-start">
+        <section class="panel web-drop" data-web-drop aria-labelledby="web-open-h"><span class="porthole" aria-hidden="true">${ic('upload')}</span>
+          <h2 class="h3" id="web-open-h">Open your save</h2>
+          <p>A save from a PS5 (already decrypted), an Xbox or a PC. Or one that somebody sent you.</p>
+          <div class="row"><label class="btn primary file-btn">${ic('upload')}<span>Choose a file</span><input type="file" data-local-open ${busy}></label>
+            <label class="btn file-btn">${ic('folder')}<span>Choose a folder</span><input type="file" webkitdirectory data-local-folder ${busy}></label></div>
+          <p class="note">You can also drop the file or the folder here.</p>
+          <p class="vh" role="status" data-plat-live></p></section>
+        <div class="fp-found" data-found>${foundBox()}</div>
+        <div data-pick-msg>${pickNote()}</div>
+        ${W.kept ? '' : '<div class="callout"><span>This tab can’t keep your edits after a reload.</span> <span>Save Garage may be open in another tab, or this is a private window. Download your file before you close it.</span></div>'}
+        <div class="local-recent" data-local-recent></div>
+        <section class="panel" aria-labelledby="web-pc-h"><h2 class="h3" id="web-pc-h">You play on a PC?</h2>
+          <p class="detail">With Tequila or VODKA you don’t need to look for the file. Choose the folder your game’s launcher keeps its data in, and Save Garage lists your saves.</p>
+          ${vodkaErr ? problemCard(vodkaErr, {level: 3, ctx: {errText: platErr, perm: false}}) : ''}
+          <div class="row">${last ? `<button class="btn primary" type="button" data-act="web-pc-again" ${busy}>${ic('pc')}<span>Open your game’s folder again</span></button>` : ''}
+            <button class="btn" type="button" data-act="web-pc" ${busy}${vodkaBusy ? ' aria-busy="true"' : ''}>${ic(vodkaBusy ? 'spinner' : 'folder')}Choose the game’s folder</button>
+            ${picks ? `<button class="btn quiet" type="button" data-act="web-pc-read" ${busy}>${ic('folder')}Read the folder only</button>` : ''}</div>
+          ${picks ? `<p class="note">Your edited save goes straight back into the folder you choose.</p>
+            <p class="note">The browser doesn’t allow that inside AppData or Program Files. For those, use “Read the folder only”: you get a zip to copy back.</p>`
+            : `<p class="note">This browser can read a folder but not write into it, so you get your save back as a zip to copy into it.</p>
+            <p class="note">Chrome and Edge on a computer can put it back for you.</p>`}
+          <details class="other-save" data-keep="webPcWhere" ${S.keep.webPcWhere ? 'open' : ''}><summary>${ic('chevron-down')}Where is that folder?</summary>
+            <p class="detail">Press Windows and R, paste one of these, then press Enter. The folder that opens is the one to choose.</p>
+            <ul class="how"><li><strong data-no-i18n>Tequila</strong> <span class="path" data-no-i18n>%APPDATA%\\app.tequila.launcher\\data</span></li><li><strong data-no-i18n>VODKA</strong> <span class="path" data-no-i18n>%APPDATA%\\app.skuza.vodka\\data</span></li></ul>
+            <p class="detail">If you chose another data folder in the launcher’s settings, use that one.</p></details></section>
+        <div class="web-two"><section class="panel" aria-labelledby="web-can-h"><h2 class="h3" id="web-can-h">What works here</h2>
+            <ul><li>Every edit the app has: money, cars, clothes, characters, the map and more.</li><li>Saves from a PS5, an Xbox and the PC versions, and files you exported from Save Garage.</li><li>Your edits are kept in this browser, also after a reload.</li></ul></section>
+          <section class="panel" aria-labelledby="web-cant-h"><h2 class="h3" id="web-cant-h">What needs the app</h2>
+            <ul><li>Getting saves off a PS5 and sending them back.</li><li>Getting saves from your Xbox account and sending them back (Windows only).</li><li>Decrypting a save that is still locked by the PS5.</li></ul>
+            <div class="row"><a class="btn" href="/download" target="_blank" rel="noopener">${ic('download')}Get the Save Garage app</a></div></section></div>
+        <details class="other-save" data-keep="webXbox" ${S.keep.webXbox ? 'open' : ''}><summary>${ic('chevron-down')}I play on an Xbox. What can I do here?</summary>
+          <p class="detail">You can open an Xbox save file, a zip of it, or the folder an Xbox cloud save download made. Edit it, then download it again as Xbox files.</p>
+          <p class="detail">${XBOX_BACK_WEB}</p>
+          <p class="detail">Xbox saves are locked by the game. The first time, Save Garage gets one small file from GitHub that opens them. Nothing about you is sent.</p>
+          <div data-keys>${keysBody()}</div></details>
+        <details class="other-save" data-keep="webPrivacy" ${S.keep.webPrivacy ? 'open' : ''}><summary>${ic('chevron-down')}What happens to my save?</summary>
+          <p class="detail">Your save is read and edited on this device. It isn’t uploaded.</p>
+          <p class="detail">Your edits are kept in this browser’s storage until you delete them here or clear the browser’s data. On a shared computer, delete them when you’re done.</p>
+          <p class="detail">Like any website, savegarage.dev sees that your browser loaded this page and its files, with your IP address. For an Xbox or PC save, GitHub sees one download of the key file.</p>
+          <p class="detail">Editing a save is at your own risk. Keep a copy of the save you started with.</p>
+          <p class="detail"><a href="/privacy" target="_blank" rel="noopener">Privacy</a> · <a href="web/licences.txt" target="_blank" rel="noopener">Licences</a></p></details>
+      </div>`;
+  }
+  async function webDrop(items) {
+    const got = items.map(i => i.webkitGetAsEntry?.() || i.getAsFile?.()).filter(Boolean), one = got[0];
+    if (!one || running()) return;
+    if (one instanceof File) { openAnyFile(one, one.name); return; }
+    if (one.isFile) { one.file(f => openAnyFile(f, f.name), () => pickSay(T(ERR.web_folder_read), {code: 'web_folder_read'})); return; }
+    S.found = {busy: 'read'}; platRedraw();
+    try {
+      const r = await window.SG_WEB.pc.dropped(one);
+      S.found = null;
+      if (r.response) { vodkaErr = null; pcSet(true); vodka = await api('/api/vodka/status'); S.mainKey = ''; renderRoute(); renderMain(); return; }
+      const files = [];
+      for (const f of r.files) { const x = await f.get(); Object.defineProperty(x, 'webkitRelativePath', {value: [one.name, ...f.parts].join('/')}); files.push(x); }
+      if (files.length) folderUpload(files); else { S.found = {error: 'platform_no_saves'}; platRedraw(); }
+    } catch (e) { S.found = {error: e.code || 'web_folder_read'}; platRedraw(); }
+  }
+  if (WEB) {
+    const files = e => [...(e.dataTransfer?.types || [])].includes('Files') && !e.target.closest?.('[data-gsh-drop], dialog');
+    const over = on => { for (const el of $$('[data-web-drop]')) el.classList.toggle('is-over', on); };
+    document.addEventListener('dragover', e => { if (files(e)) { e.preventDefault(); over(true); } });
+    document.addEventListener('dragleave', e => { if (!e.relatedTarget) over(false); });
+    document.addEventListener('drop', e => {
+      if (!files(e)) return;
+      e.preventDefault(); over(false);                 // also away from the box: a page must not turn into the file dropped on it
+      if ($('[data-web-drop]')) webDrop([...e.dataTransfer.items]);
+    });
+    window.addEventListener('sgweb-kept', () => toast('This browser can’t keep your edits any more. Download your file before you close the page.', 'error'));
+  }
+
   function viewDownload() {
+    if (WEB) return viewWebStart();
     if (S.state.webEdit) return viewWebEdit();
     const st = S.state, again = st.hasSession, job = st.job || {};
     // 1.60.0 (nostory-160): edits saved and not sent (a download now, after the PS5's save was deleted, finds nothing);
@@ -36156,8 +36264,8 @@
 
   function viewHelp() {
     m3dLoad();
-    const toc = HELP.map(([g, name, icon, flip]) => `<li><a href="#help-${g}">${ic(icon, flip)}<span>${name}</span></a></li>`).join('');
-    const groups = HELP.map(([g, name, icon, flip, list]) => `
+    const toc = helpGroups().map(([g, name, icon, flip]) => `<li><a href="#help-${g}">${ic(icon, flip)}<span>${name}</span></a></li>`).join('');
+    const groups = helpGroups().map(([g, name, icon, flip, list]) => `
         <section class="help-group" id="help-${g}" aria-labelledby="help-${g}-h">
           <h2 id="help-${g}-h" tabindex="-1"><span class="porthole" aria-hidden="true">${ic(icon, flip)}</span>${name}</h2>
           <div class="qa-list">${list.map(([id, q, a]) => `
@@ -36197,7 +36305,7 @@
     return field ? `The edit for ${name} didn’t match this save (${field}). Reload the page and try again.`
       : `The edit for ${name} didn’t match this save. Reload the page and try again.`;
   }
-  const helpLink = (group, entry, text = 'Help') => `<button class="link help-link" type="button" data-act="go" data-view="help" data-help="${group}"${entry ? ` data-entry="${entry}"` : ''}>${ic('help', 1)}${text}</button>`;
+  const helpLink = (group, entry, text = 'Help') => WEB && !WEB_HELP.includes(group) ? '' : `<button class="link help-link" type="button" data-act="go" data-view="help" data-help="${group}"${entry ? ` data-entry="${entry}"` : ''}>${ic('help', 1)}${text}</button>`;
   // the online guide (1.56.0): a short "Read more" link out to the exact savegarage.dev guide or FAQ section for a topic,
   // so the error card and the key steps point to the same page the Discord helper does (its anchors are mirrored here from
   // savegarage-discord/config/faq-links.json). The link opens in the browser; nothing about the player or their save is sent.
@@ -36231,7 +36339,7 @@
     return u ? `<a class="link help-link guide-link" href="${u}" target="_blank" rel="noopener noreferrer">${ic('external', 1)}${text}</a>` : ''; };
   // a calm "See this step on savegarage.dev" affordance under a step's heading (not a warning, so no caution sign)
   // 1.70.0: and, beside it, what happens to the save (the Safety page), where people hand something over
-  const safeLink = topic => ['signin', 'pair', 'download', 'send'].includes(topic) && !S.state?.webEdit
+  const safeLink = topic => !WEB && ['signin', 'pair', 'download', 'send'].includes(topic) && !S.state?.webEdit
     ? ` <button class="link help-link safe-link" type="button" data-act="go" data-view="safety">${ic('lock')}Is this safe?</button>` : '';
   // 1.71.0 (the owner: "make the process of sending saves or using manual saves easier to understand since people find it
   // confusing"): the questions players ask on Discord about saves, each with one short answer, folded on every step
@@ -36536,11 +36644,17 @@
     'saves-gone': 'lost all progress missing deleted disappeared wiped erased reset started a new game starting start over again first mission save gone',
     'other-account': 'cant find my account change user psn wrong profile',
     limited: 'waiting for garlicsaves limit to pass reached 15 transfer keys 12 hours'};
+  // in the browser: nothing that leads to a step, an answer or a button that isn't there (WEB)
+  const WEB_HELP = ['edit'];
+  const WEB_GO = {'Open a save on this computer': {web: 'open'}, 'Open a save someone sent you': {web: 'open'}, 'Play on a PC (Tequila or VODKA)': {web: 'pc'}, 'Tequila saves on this PC': {web: 'pc'}};
+  const helpGroups = () => WEB ? HELP.filter(([g]) => WEB_HELP.includes(g)) : HELP;
+  const webHas = go => go.web || go.view ? !!go.web || ['help', 'credits', 'discord'].includes(go.view) : go.help ? WEB_HELP.includes(go.help[0]) : go.foot ? !/update/.test(go.foot) : go.open !== 'platOut';
   function findIndex() {
     const list = FIND.map(([t, w, k, go, line]) => ({t, w, k, go, ...(line ? {line} : {})}));
     for (const [g, name, , , answers] of HELP)
       for (const [id, q] of answers) list.push({t: stripTags(q), w: ['Help', name], k: HELP_KW[id] || '', go: {help: [g, id]}, help: true});
     for (const [t, line, go, k = ''] of FIXES) list.push({t, w: [W_EDIT, 'Fix a problem'], k: fold(`${line} ${k}`), go, line});
+    if (WEB) return list.map(e => WEB_GO[e.t] ? {...e, w: [], go: WEB_GO[e.t]} : e).filter(e => webHas(e.go));
     return list;
   }
   const FIND_START = ['Open a save on this computer', 'Which save should I edit?', 'Bank account', 'Unlock all clothing for both', 'Add a car', 'Import a shared car', 'Import a shared outfit', 'My outfits', 'Play as another character', 'Body sliders', 'Allow Save Garage through Windows Firewall', 'What does Experimental mean?', 'My edits don’t show in the game'];
@@ -36667,6 +36781,10 @@
   }
   // go to a target: a step, an Edit section (and sub-tab), a Help answer; then open the fold and bring the place into view
   function findGo(go) {
+    if (go.web) {
+      if (S.state?.localEdit) { toast('A save is open. Close the file first, then open another one.'); S.keep.localFile = true; localGoto('close'); return; }
+      S.manualView = null; S.mainKey = ''; renderRoute(); renderMain(); findLocate(go.web === 'pc' ? 'You play on a PC?' : 'Open your save'); return;
+    }
     const show = v => {
       if (SIDE.includes(v) && !SIDE.includes(S.manualView)) S.sideFrom = S.manualView;
       S.localError = null; S.manualView = v; S.mainKey = '';
@@ -36680,7 +36798,7 @@
     if (go.view === 'download' && go.open === 'localPick' && !available('download', st)) go = {...go, view: 'connect'};
     if (go.tab) {
       if (!available('edit', st) || !slotOf(S.slot)) {
-        toast(T('Open a save first: download one from your PS5, or open a save on this computer. Then this is in Edit.'));
+        toast(T(WEB ? 'Open a save first. Then this is in Edit.' : 'Open a save first: download one from your PS5, or open a save on this computer. Then this is in Edit.'));
         show(available('download', st) ? 'download' : 'connect');
         return;
       }
@@ -36764,10 +36882,10 @@
     const row = ([t, line, go], i) => `<li class="st3-fix"><div class="st3-fix-text"><span class="fix-t" id="fix-t-${i}">${t}</span><span class="fix-d">${line}</span></div>
         <button type="button" class="btn st3-fix-btn" data-act="fix-go" aria-describedby="fix-t-${i}" data-i="${i}">${go.help ? `${ic('help', 1)}<span>Read how to fix it</span>` : `<span>Open the fix</span>${ic('chevron-right', 1)}`}</button></li>`;
     const group = (g, title) => `<section class="st3-fix-group" aria-labelledby="fix-h-${g}"><h3 id="fix-h-${g}">${title}</h3>
-        <ul class="st3-fix-list" role="list">${FIXES.map((f, i) => fixGroup(f[2]) === g ? row(f, i) : '').join('')}</ul></section>`;
+        <ul class="st3-fix-list" role="list">${FIXES.map((f, i) => fixGroup(f[2]) === g && (!WEB || webHas(f[2])) ? row(f, i) : '').join('')}</ul></section>`;
     return `<div class="fix st3-fixes"><div class="section-head"><h2>Fix a problem</h2></div>
       <p class="detail">Pick what you see in the game. Each one opens the tool or the answer for it.</p>
-      ${group('game', 'In the game')}${group('net', 'Pairing, sending and PS Plus')}
+      ${group('game', 'In the game')}${WEB ? '' : group('net', 'Pairing, sending and PS Plus')}
       <div class="st3-other"><p class="st3-other-h">Not listed? Search every option with Find a feature, or open Help.</p>
       <div class="row"><button type="button" class="btn small" data-act="find-open">${ic('search')}Find a feature</button><button type="button" class="btn small quiet" data-act="go" data-view="help">${ic('help', 1)}Help</button></div></div></div>`;
   }
@@ -38531,20 +38649,23 @@
     if (!n && !s.modified) { hideBar(true); return; }
     // a PS5 save opened on its own goes straight to the PS5 from the bar (pull request #87); an encrypted one (a jailbroken
     // PS5's, encrypted again on the Edit step) and one from another platform (its destinations there) keep the Edit step
-    const direct = !xboxUI() && st.localEdit && !st.encrypted && !otherPlatform(st.platform?.source);
+    const direct = !WEB && !xboxUI() && st.localEdit && !st.encrypted && !otherPlatform(st.platform?.source);
     const summary = title => st.localEdit && !isDirty && direct
       ? `<div class="sum"><span id="pending-title">Edits saved on this computer</span>${slotLine(s)}<small>Not in your game yet. Press Send to PS5, or export the file.</small></div>
          <div class="row">${undoSavedBtn(s)}<button class="btn" data-act="local-export">${ic('download')}Export the file</button>
            <button class="btn primary" data-act="local-return">${ic('send', 1)}Send to PS5</button></div>`
       : fileOpen() && !isDirty && pcBound()          // 1.69.0: players took Edits saved for done, and VODKA never had them
       ? (platState('local').result?.target === 'vodka'
-        ? `<div class="sum"><span id="pending-title">${vodkaSentUndone() ? VK('Your old save is back in VODKA’s saves.') : VK('The save is in VODKA’s saves.')}</span>${slotLine(s)}<small>${VK('Start VODKA and load the save.')}</small></div>
+        ? `<div class="sum"><span id="pending-title">${platState('local').result.web === 'zip' ? 'Your save is in a zip in your Downloads folder.' : vodkaSentUndone() ? VK('Your old save is back in VODKA’s saves.') : VK('The save is in VODKA’s saves.')}</span>${slotLine(s)}<small>${VK('Start VODKA and load the save.')}</small></div>
          <div class="row">${vodkaSave() ? `<button class="btn" data-act="pc-again">${ic('pc')}Change another save</button>` : `<button class="btn quiet" data-act="local-close">Close the file</button>`}</div>`
-        : `<div class="sum"><span id="pending-title">Edits saved on this computer</span>${slotLine(s)}<small>${VK('VODKA doesn’t have them yet. Close VODKA, then put the save in VODKA’s saves.')}</small></div>
+        : `<div class="sum"><span id="pending-title">Edits saved on this computer</span>${slotLine(s)}<small>${pcZip() ? 'Not in your game yet. Download the file first.' : VK('VODKA doesn’t have them yet. Close VODKA, then put the save in VODKA’s saves.')}</small></div>
          <div class="row">${undoSavedBtn(s)}${pcPutButton('local')}</div>`)
       : st.xboxCloudSession && !isDirty      // 1.71.0: Go to export led nowhere in the Xbox steps
       ? `<div class="sum"><span id="pending-title">Edits saved on this computer</span>${slotLine(s)}<small>Not in your game yet. Edit another save, or go to Send back.</small></div>
          <div class="row">${undoSavedBtn(s)}<button class="btn primary" data-act="go" data-view="send">${ic('send', 1)}Go to send back</button></div>`
+      : WEB && !isDirty
+      ? `<div class="sum"><span id="pending-title">Edits saved in your browser</span>${slotLine(s)}<small>Not in your game yet. Download the file first.</small></div>
+         <div class="row">${undoSavedBtn(s)}${otherPlatform(st.platform?.source) ? `<button class="btn primary" data-act="local-goto-export">${ic('download')}Go to the download</button>` : `<button class="btn primary" data-act="local-export">${ic('download')}Download the edited file</button>`}</div>`
       : st.localEdit && !isDirty
       ? `<div class="sum"><span id="pending-title">Edits saved on this computer</span>${slotLine(s)}<small>${xboxUI() ? 'Edit another save, or send them back to Xbox.' : 'Not in your game yet. Export the file, or get it ready to send to the PS5.'}</small></div>
          <div class="row">${undoSavedBtn(s)}<button class="btn primary" data-act="local-goto-export">${ic('download')}Go to export</button></div>`
@@ -39221,6 +39342,9 @@
     if (a === 'pc-name-cancel') { const k = pcNaming?.key; pcNaming = null; vodkaErr = null; vodkaRedraw(); $(`[data-act="pc-name"][data-key="${CSS.escape(k || '')}"]`)?.focus(); return; }
     if (a === 'pc-name-undo') { pcRename(true); return; }
     if (a === 'pc-undo') { vodkaUndo(b.dataset.where); return; }
+    if (a === 'web-pc' || a === 'web-pc-read') { vodkaErr = null; vodkaChoose('browse', a === 'web-pc-read'); return; }
+    if (a === 'web-pc-again') { vodkaErr = null; window.SG_WEB.pc.again(true).then(ok => { if (ok) pcSet(true); else S.manualView = null; vodkaLoad(true); }, e => { vodkaErr = vodkaFail(e); S.mainKey = ''; renderMain(); }); return; }
+    if (a === 'web-zip-again') { window.SG_WEB.pc.saveAgain(); return; }
     if (a === 'pc-browse') { vodkaChoose('browse'); return; }
     if (a === 'vodka-goto') { vodkaGoto(); return; }
     if (a === 'local-goto-export') { localGoto('export'); return; }
