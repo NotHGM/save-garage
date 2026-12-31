@@ -15090,5 +15090,16 @@
 "Get it back in the game when you want it.": "Recupere-o no jogo quando quiser.",
 "It can stay there: your save works either way.": "Ele pode ficar lá: o save funciona do mesmo jeito.",
 "These are notices: none of them stops you from saving.": "São apenas avisos: nenhum deles impede você de salvar.",
-"In this section": "Nesta seção"
+"In this section": "Nesta seção",
+"Save Garage is trying another way to reach your PS5.": "O Save Garage está tentando outro caminho até o seu PS5.",
+"The first way didn’t get through. You don’t need to change any settings.": "O primeiro caminho não funcionou. Você não precisa mudar nenhuma configuração.",
+"Save Garage tried both ways to reach your PS5, and neither got through.": "O Save Garage tentou os dois caminhos até o seu PS5, e nenhum funcionou.",
+"Save Garage couldn’t get the save through to your PS5.": "O Save Garage não conseguiu levar o save até o seu PS5.",
+"Something on your home network is stopping it. Your edited save is safe on this computer. Check these, in this order:": "Algo na sua rede de casa está impedindo o envio. O seu save editado está seguro neste computador. Confira estes itens, nesta ordem:",
+"Connect the PS5 and this computer to the same home network, not to guest Wi-Fi.": "Conecte o PS5 e este computador à mesma rede de casa, não ao Wi-Fi de visitantes.",
+"Turn off any VPN on this computer while you send.": "Desligue qualquer VPN deste computador durante o envio.",
+"Let Save Garage through the Windows Firewall: the button is on the Pair step.": "Libere o Save Garage no Firewall do Windows: o botão está na etapa Parear.",
+"Let Save Garage through this Mac’s firewall.": "Libere o Save Garage no firewall deste Mac.",
+"Turn IPv6 on for this computer’s network.": "Ative o IPv6 na rede deste computador.",
+"Turn your router off and on again, then try once more.": "Desligue o roteador, ligue de novo e tente mais uma vez."
 }

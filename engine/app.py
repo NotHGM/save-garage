@@ -8741,14 +8741,16 @@ def idle_detail(minutes, seen):
 
 def upload_fallback_event(line):
     """dt_source's "[fallback] {...}" line (the automatic IPv4 fallback, 1.57.0): {'issue': 'ipv6_stall', 'advertised':
-    'link-local' | 'global', 'seconds': n, 'to': 'ipv4' | None}, or None for any other line."""
+    'link-local' | 'global', 'seconds': n, 'to': 'ipv4' | None}, or None for any other line. Also 'no_ipv6' (this computer
+    has no IPv6 address for the PS5, so the send starts on IPv4) and 'ipv4_stall' (no data connection after an IPv4
+    answer, 'to': 'ipv6' | None). 'both': True once IPv4 and IPv6 were both tried in this send."""
     if not line.startswith('[fallback] '):
         return None
     try:
         event = json.loads(line[len('[fallback] '):])
     except ValueError:
         return None
-    return event if isinstance(event, dict) and event.get('issue') == 'ipv6_stall' else None
+    return event if isinstance(event, dict) and event.get('issue') in ('ipv6_stall', 'no_ipv6', 'ipv4_stall') else None
 
 
 def upload_settings_refused(line):
@@ -9231,8 +9233,9 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
     auto_ipv4 = bool(remembered) and not ipv4 and not global_ipv6
     if auto_ipv4:
         ipv4 = True
-        log('Sending over IPv4 for this PS5: an earlier send over IPv6 got no data connection from it, so Save Garage '
-            'remembers IPv4 for it. Turn off Send over IPv4 on the Send back step to try IPv6 again.')
+        log('Sending over IPv4 for this PS5: %s, so Save Garage remembers IPv4 for it. If it does not get through this time, '
+            'Save Garage tries IPv6 by itself.' % ('it worked for an earlier send' if remembered.get('worked') else
+                                                    'an earlier send over IPv6 got no data connection from it'))
     elif ipv4:                  # IPv4 send-back (issue #48): the answer 1.30.0 gave, the data comes over IPv4
         # 1.61.0 (sendv4-161): only for a PS5 that asks for the older answer, or one this computer has no IPv6 address
         # for: a PS5 that asks over IPv6 turns the IPv4 answer down (#7, NW-102265-6), so it gets the answer it would get
@@ -9326,6 +9329,8 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
         times = [t for t in (drain_until, stall_at(), idle_due(), gave_up_due(), settle_due()) if t is not None]
         return min(times) if times else None
     fell_back = False               # the automatic IPv4 fallback switched this send to IPv4 (upload_fallback_event)
+    older_given = False             # the PS5 asked for its data over IPv6 and got the IPv4 answer (transfer_path_note's lines)
+    fell_to_v6 = False              # and the other way round: IPv4 got no data connection, so this send went on over IPv6
     v4_answered = False             # the PS5 got an answer with the IPv4 data address
     waiting_for_data = False
     data_seen = False
@@ -9463,6 +9468,21 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
             secs, where = event.get('seconds') or 20, {'global': 'global', 'local-only': 'local-only (fd..)'}.get(
                 event.get('advertised'), 'link-local')
             waiting_for_data = False            # the close that ends this try is the switch, not a PS5 giving up
+            if event['issue'] == 'no_ipv6':
+                fell_back = True
+                log('This computer has no IPv6 address on the network it uses for the PS5, so Save Garage sends over IPv4.')
+                continue
+            if event.get('to') == 'ipv6':
+                fell_to_v6, fell_back, older_given = True, False, False
+                log('No data connection came %d s after the PS5 was told to fetch the save over IPv4. Save Garage ended '
+                    'that try and goes on over IPv6. If the PS5 shows an error, pick Save Garage on it again.' % (event.get('seconds') or 0))
+                stage('waiting_console', hint={'code': 'ipv6_fallback', 'platform': sys.platform})
+                continue
+            if event.get('both') or event['issue'] == 'ipv4_stall':
+                log('No data connection came over IPv4 %s. Nothing is left to switch to.'
+                    % ('or IPv6' if event.get('both') else 'and this computer has no IPv6 address for the PS5'))
+                stage('waiting_console', hint={'code': 'no_way_through', 'platform': sys.platform, 'both': bool(event.get('both'))})
+                continue
             if where != 'global' and not data_seen:
                 remember_ipv6_answer(c, 'stalled')
             if event.get('to') == 'ipv4':
@@ -9486,6 +9506,8 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
             continue
         if low.startswith('[compat] console info advertises data address ipv4 '):
             v4_answered = True
+        if low.startswith(('[compat] ipv4 fallback', '[compat] ipv4 send-back')):
+            older_given = True
         if low.startswith('[compat] console info advertises data address '):
             # link-local, or a unique local fd... address (#291): neither is a global one
             link_local_answer = low.startswith(('[compat] console info advertises data address ipv6 link-local ',
@@ -9560,7 +9582,12 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
         elif '[data] connection from' in low:
             data_seen = True
             waiting_for_data, disconnects, no_global_ipv6 = False, 0, False
-            if (fell_back or auto_ipv4) and 'over IPv4' in connection_note(line):
+            if fell_to_v6 and 'over IPv6' in connection_note(line):
+                forget_ipv4(c)                  # IPv6 is the way that works for this PS5 now
+                log('The PS5 opened its data connection over IPv6 after the switch.')
+            # whatever chose IPv4, the player's switch too: it got through to a PS5 that asked for IPv6, so its next send
+            # starts there. In config.json, so an update, another browser or another port doesn't lose it
+            if (fell_back or auto_ipv4 or older_given) and 'over IPv4' in connection_note(line):
                 remember_ipv4(c, worked=True)
                 if fell_back:
                     log('The PS5 opened its data connection over IPv4 after the switch.')

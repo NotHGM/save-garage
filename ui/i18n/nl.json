@@ -15090,5 +15090,16 @@
 "Get it back in the game when you want it.": "Haal hem in de game terug wanneer je wilt.",
 "It can stay there: your save works either way.": "Hij kan daar blijven: je save werkt hoe dan ook.",
 "These are notices: none of them stops you from saving.": "Dit zijn meldingen: geen ervan houdt opslaan tegen.",
-"In this section": "In dit onderdeel"
+"In this section": "In dit onderdeel",
+"Save Garage is trying another way to reach your PS5.": "Save Garage probeert een andere weg naar je PS5.",
+"The first way didn’t get through. You don’t need to change any settings.": "De eerste weg werkte niet. Je hoeft geen instellingen te wijzigen.",
+"Save Garage tried both ways to reach your PS5, and neither got through.": "Save Garage heeft beide wegen naar je PS5 geprobeerd, en geen van beide werkte.",
+"Save Garage couldn’t get the save through to your PS5.": "Save Garage kreeg de save niet bij je PS5.",
+"Something on your home network is stopping it. Your edited save is safe on this computer. Check these, in this order:": "Iets in je thuisnetwerk houdt het tegen. Je bewerkte save staat veilig op deze computer. Controleer dit, in deze volgorde:",
+"Connect the PS5 and this computer to the same home network, not to guest Wi-Fi.": "Verbind de PS5 en deze computer met hetzelfde thuisnetwerk, niet met de gasten-wifi.",
+"Turn off any VPN on this computer while you send.": "Zet elke VPN op deze computer uit tijdens het verzenden.",
+"Let Save Garage through the Windows Firewall: the button is on the Pair step.": "Laat Save Garage door de Windows Firewall: de knop staat bij de stap Koppelen.",
+"Let Save Garage through this Mac’s firewall.": "Laat Save Garage door de firewall van deze Mac.",
+"Turn IPv6 on for this computer’s network.": "Zet IPv6 aan voor het netwerk van deze computer.",
+"Turn your router off and on again, then try once more.": "Zet je router uit en weer aan en probeer het nog een keer."
 }

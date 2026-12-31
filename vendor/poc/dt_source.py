@@ -977,9 +977,11 @@ def serve_command(sock, oracle_host, oracle_port, prepare_ipv6=None, address_att
             product_code = struct.unpack_from("<I", body, 48)[0]
             version_a = struct.unpack_from("<I", body, 76)[0]
             version_b = struct.unpack_from("<I", body, 84)[0]
-            extended = wants_extended(body)
+            extended = newer = wants_extended(body)
+            if cmd == 0x91 and newer:
+                ipv4_turned_down()
             # IPv4 send-back (issue #48): the answer 1.30.0 gave every console, so the data comes over IPv4
-            forced = extended and os.environ.get("DT_FORCE_LEGACY") == "1"
+            forced = extended and os.environ.get("DT_FORCE_LEGACY") == "1" and not V6_FALLBACK["on"]
             if forced and os.environ.get("DT_V6_FIRST") == "1":
                 forced = ipv4_switch_holds(sock)
             # A pinned IPv4 data address (a helper or relay in front of a phone, nopc/04) can't go in the newer console
@@ -987,6 +989,8 @@ def serve_command(sock, oracle_host, oracle_port, prepare_ipv6=None, address_att
             pinned_ipv4 = extended and not forced and ADDRESS_PINNED and address_kind(DATA_ADDRESS) == "IPv4"
             # the automatic IPv4 fallback (V4_FALLBACK): an IPv6 answer of this send-back got no data connection
             fallback = extended and not forced and not pinned_ipv4 and V4_FALLBACK["on"]
+            if extended and not (forced or pinned_ipv4 or fallback):
+                fallback = ipv4_at_once(sock)
             if forced or pinned_ipv4 or fallback:
                 extended = False
             if extended:
@@ -1092,6 +1096,8 @@ def serve_command(sock, oracle_host, oracle_port, prepare_ipv6=None, address_att
         print(f"[cmd] response complete cmd={cmd:#x}", flush=True)
         if v6_answer is not None:
             arm_v4_fallback(sock, v6_answer)     # the PS5 now fetches the save over IPv6: if it doesn't, IPv4
+        elif cmd in (0x91, 0x93) and newer:
+            arm_v6_fallback(sock)                # and the other way round: IPv4 given, if nothing comes, IPv6
         if cmd == 0x92:
             break
         if cmd not in (0x91, 0x93, 0xA1, 0xB3):
@@ -1157,13 +1163,14 @@ def control_ipv4(sock):
 def arm_v4_fallback(sock, address, seconds=None):
     """After an IPv6 answer went out on `sock`: unless a data connection comes first, end this try and switch the
     send-back to IPv4 V4_FALLBACK_SECONDS after the first such answer (see V4_FALLBACK). Returns the timer, or None."""
-    if V4_FALLBACK["on"] or ADDRESS_PINNED or os.environ.get("DT_NO_V4_FALLBACK") == "1":
+    if V4_FALLBACK["on"] or V6_FALLBACK["told"] or ADDRESS_PINNED or os.environ.get("DT_NO_V4_FALLBACK") == "1":
         return None
     now = time.monotonic()
     if V4_FALLBACK["since"] is None:
         V4_FALLBACK["since"] = now
     stamp = V4_FALLBACK["since"]
-    wait = seconds if seconds is not None else V4_FALLBACK_SECONDS
+    # after a switch from IPv4 there is nothing to switch back to, only something to say: no hurry
+    wait = seconds if seconds is not None else V6_FALLBACK_SECONDS if V6_FALLBACK["on"] else V4_FALLBACK_SECONDS
     timer = threading.Timer(max(0.0, stamp + wait - now), v4_fallback_due, args=(sock, address, stamp, wait))
     timer.daemon = True
     timer.start()
@@ -1173,6 +1180,11 @@ def arm_v4_fallback(sock, address, seconds=None):
 def v4_fallback_due(sock, address, stamp, seconds):
     if V4_FALLBACK["on"] or V4_FALLBACK["since"] != stamp:
         return                          # a data connection came, or the switch was already made
+    if V6_FALLBACK["on"]:               # IPv4 got no data connection either: both ways were tried, no third one
+        V4_FALLBACK["since"], V6_FALLBACK["told"] = None, True
+        print("[fallback] " + json.dumps({"issue": "ipv6_stall", "advertised": address_kind(address),
+                                          "seconds": int(seconds), "to": None, "both": True}), flush=True)
+        return
     ipv4 = control_ipv4(sock)
     event = {"issue": "ipv6_stall", "advertised": address_kind(address), "seconds": int(seconds),
              "to": "ipv4" if ipv4 else None}
@@ -1182,12 +1194,92 @@ def v4_fallback_due(sock, address, stamp, seconds):
         print(f"[compat] no data connection {int(seconds)} s after the IPv6 answer, and the PS5 did not reach this PC "
               "over IPv4, so there is no IPv4 data address to switch to", flush=True)
         return
-    V4_FALLBACK.update(on=True, address=ipv4, since=None)
+    V4_FALLBACK.update(on=True, address=ipv4, since=None, why="stall")
     print("[fallback] " + json.dumps(event), flush=True)
     print(f"[compat] no data connection {int(seconds)} s after the IPv6 answer: this try ends, and the next answer "
           "gives this PC's IPv4 data address", flush=True)
     try:
         sock.shutdown(socket.SHUT_RDWR)  # the try ends: the PS5 asks again (or the player picks Save Garage again)
+    except OSError:
+        pass
+
+
+# The other direction. A send-back that gave the IPv4 answer to a PS5 that asked for the newer one (IPv4 remembered for it,
+# or the switch above) and gets no data connection had nowhere to go: IPv6 was tried again on the next send only, or never
+# for a PS5 that IPv4 once worked for. Now the send goes on over IPv6, when this PC has an IPv6 address there and IPv6
+# wasn't tried in this send yet. Each way is tried once: with both tried, "both" says so and the send stays as it is.
+# "since": when the first IPv4 answer with no data connection after it went out; "can": this PC has an IPv6 address there;
+# "told": said once that nothing is left to try. DT_NO_V4_FALLBACK=1 turns this off too.
+# V6_FALLBACK_SECONDS is longer than the 20 s above: on a PS5 (14.42, 31 Dec 2026) that took the IPv4 answer and got its
+# save, the data connections came 34 s and 33 s after the answers, so a short wait would end a try that works. A PS5 that
+# turns the answer down connects again, which ends the wait at once (ipv4_turned_down).
+V6_FALLBACK_SECONDS = float(os.environ.get("DT_V6_FALLBACK_SECONDS") or 90)
+V6_FALLBACK = {"on": False, "since": None, "can": False, "told": False, "sock": None}
+
+
+def has_ipv6(sock):
+    """Whether the adapter carrying this connection has an IPv6 address the PS5 could be given. True when it can't be told."""
+    try:
+        try:
+            local_link_local(sock)
+            return True
+        except LocalIPv6Unavailable as exc:
+            return exc.adapter is None or bool(adapter_global_ipv6(sock)[1])    # None: no adapter known for this connection
+    except (ValueError, OSError):
+        return True
+
+
+def ipv4_at_once(sock):
+    """For a PS5 that asked for the newer console info: True when this PC has no IPv6 address on that adapter, so IPv4 is
+    the only answer there is. The send then starts on it, instead of ending with a card about a switch."""
+    if ADDRESS_PINNED or DATA_SEEN or DATA_REACHED["ipv6"] is not None or V6_FALLBACK["on"] or os.environ.get("DT_NO_V4_FALLBACK") == "1":
+        return False
+    ipv4 = control_ipv4(sock)
+    if ipv4 is None or has_ipv6(sock):
+        return False
+    V4_FALLBACK.update(on=True, address=ipv4, since=None)
+    print("[fallback] " + json.dumps({"issue": "no_ipv6", "to": "ipv4"}), flush=True)
+    return True
+
+
+def arm_v6_fallback(sock, seconds=None):
+    """After an IPv4 answer to a PS5 that asked for the newer one: as arm_v4_fallback, towards IPv6."""
+    if (V6_FALLBACK["on"] or V6_FALLBACK["told"] or DATA_REACHED["connections"] or ADDRESS_PINNED
+            or os.environ.get("DT_NO_V4_FALLBACK") == "1"):
+        return None
+    now = time.monotonic()
+    if V6_FALLBACK["since"] is None:
+        V6_FALLBACK["since"] = now
+    stamp = V6_FALLBACK["since"]
+    V6_FALLBACK.update(can=not V4_FALLBACK["on"] and has_ipv6(sock), sock=sock)
+    wait = seconds if seconds is not None else V6_FALLBACK_SECONDS
+    timer = threading.Timer(max(0.0, stamp + wait - now), v6_fallback_due, args=(stamp,))
+    timer.daemon = True
+    timer.start()
+    return timer
+
+
+def ipv4_turned_down():
+    """The PS5 begins again after an IPv4 answer with no data connection: it turned that answer down (NW-102265-6), so
+    there is nothing to wait for."""
+    if V6_FALLBACK["since"] is not None:
+        v6_fallback_due(V6_FALLBACK["since"])
+
+
+def v6_fallback_due(stamp):
+    if V6_FALLBACK["on"] or V6_FALLBACK["told"] or V6_FALLBACK["since"] != stamp or DATA_REACHED["connections"]:
+        return                          # a data connection came, or this was dealt with already
+    seconds, sock = int(time.monotonic() - stamp), V6_FALLBACK["sock"]
+    V6_FALLBACK.update(since=None, sock=None)
+    if not V6_FALLBACK["can"]:
+        V6_FALLBACK["told"] = True
+        print("[fallback] " + json.dumps({"issue": "ipv4_stall", "seconds": seconds, "to": None,
+                                          "both": bool(V4_FALLBACK["on"]) and V4_FALLBACK.get("why") == "stall"}), flush=True)
+        return
+    V6_FALLBACK["on"] = True
+    print("[fallback] " + json.dumps({"issue": "ipv4_stall", "seconds": seconds, "to": "ipv6"}), flush=True)
+    try:
+        sock.shutdown(socket.SHUT_RDWR)  # as v4_fallback_due: the PS5 asks again, or the player picks Save Garage again
     except OSError:
         pass
 
@@ -1264,7 +1356,7 @@ def data_server(listener, oracle_host, oracle_port):
             raise
         DATA_SEEN.add(address[0])        # a data connection opened: this console works, leave it on link-local (#56)
         DATA_REACHED["connections"] += 1
-        V4_FALLBACK["since"] = None      # and the IPv4 fallback's wait is over
+        V4_FALLBACK["since"] = V6_FALLBACK["since"] = None      # and the fallbacks' waits are over
         try:
             reached = note_data_reached(client.getsockname()[0])
         except OSError:

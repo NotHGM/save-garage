@@ -15090,5 +15090,16 @@
 "Get it back in the game when you want it.": "İstediğinde oyunda geri al.",
 "It can stay there: your save works either way.": "Orada kalabilir: kaydın her iki durumda da çalışır.",
 "These are notices: none of them stops you from saving.": "Bunlar yalnızca bildirim: hiçbiri kaydetmeni engellemez.",
-"In this section": "Bu bölümde"
+"In this section": "Bu bölümde",
+"Save Garage is trying another way to reach your PS5.": "Save Garage, PS5’inize ulaşmak için başka bir yol deniyor.",
+"The first way didn’t get through. You don’t need to change any settings.": "İlk yol işe yaramadı. Hiçbir ayarı değiştirmeniz gerekmez.",
+"Save Garage tried both ways to reach your PS5, and neither got through.": "Save Garage, PS5’inize giden iki yolu da denedi ve hiçbiri işe yaramadı.",
+"Save Garage couldn’t get the save through to your PS5.": "Save Garage kaydı PS5’inize ulaştıramadı.",
+"Something on your home network is stopping it. Your edited save is safe on this computer. Check these, in this order:": "Ev ağınızda bir şey bunu engelliyor. Düzenlenen kaydınız bu bilgisayarda güvende. Bunları bu sırayla kontrol edin:",
+"Connect the PS5 and this computer to the same home network, not to guest Wi-Fi.": "PS5’i ve bu bilgisayarı aynı ev ağına bağlayın, misafir Wi-Fi ağına değil.",
+"Turn off any VPN on this computer while you send.": "Gönderirken bu bilgisayardaki tüm VPN’leri kapatın.",
+"Let Save Garage through the Windows Firewall: the button is on the Pair step.": "Save Garage’a Windows Güvenlik Duvarı’nda izin verin: düğme eşleştirme adımında.",
+"Let Save Garage through this Mac’s firewall.": "Save Garage’a bu Mac’in güvenlik duvarında izin verin.",
+"Turn IPv6 on for this computer’s network.": "Bu bilgisayarın ağı için IPv6’yı açın.",
+"Turn your router off and on again, then try once more.": "Yönlendiricinizi kapatıp açın, sonra bir kez daha deneyin."
 }

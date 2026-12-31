@@ -15090,5 +15090,16 @@
 "Get it back in the game when you want it.": "Забери её в игре, когда захочешь.",
 "It can stay there: your save works either way.": "Она может остаться там: сохранение работает в любом случае.",
 "These are notices: none of them stops you from saving.": "Это только уведомления: ни одно не мешает сохранить.",
-"In this section": "В этом разделе"
+"In this section": "В этом разделе",
+"Save Garage is trying another way to reach your PS5.": "Save Garage пробует другой путь к твоей PS5.",
+"The first way didn’t get through. You don’t need to change any settings.": "Первый не сработал. Менять настройки не нужно.",
+"Save Garage tried both ways to reach your PS5, and neither got through.": "Save Garage попробовал оба пути к твоей PS5, и ни один не сработал.",
+"Save Garage couldn’t get the save through to your PS5.": "Save Garage не смог передать сохранение на твою PS5.",
+"Something on your home network is stopping it. Your edited save is safe on this computer. Check these, in this order:": "Что-то в домашней сети мешает. Изменённое сохранение в безопасности на этом компьютере. Проверь по порядку:",
+"Connect the PS5 and this computer to the same home network, not to guest Wi-Fi.": "Подключи PS5 и этот компьютер к одной домашней сети, а не к гостевому Wi-Fi.",
+"Turn off any VPN on this computer while you send.": "Выключи любой VPN на этом компьютере на время отправки.",
+"Let Save Garage through the Windows Firewall: the button is on the Pair step.": "Разреши Save Garage в брандмауэре Windows: кнопка находится на шаге сопряжения.",
+"Let Save Garage through this Mac’s firewall.": "Разреши Save Garage в брандмауэре этого Mac.",
+"Turn IPv6 on for this computer’s network.": "Включи IPv6 для сети этого компьютера.",
+"Turn your router off and on again, then try once more.": "Выключи и снова включи роутер, затем попробуй ещё раз."
 }

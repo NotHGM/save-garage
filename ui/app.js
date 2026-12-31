@@ -38356,6 +38356,22 @@
         <div>If the PS5 shows an error, choose OK, then search again on the PS5 and select Save Garage. Keep this page open.</div>
         <div class="row">${helpLink('send', 'nw', 'More help')}${guideLink('ipv6')}</div></div>`;
     }
+    // the send tries the other way by itself (dt_source V6_FALLBACK): said without the network's words, as nothing is to be
+    // done; and once neither way got through, what a player can check, the likeliest first
+    if (hint?.code === 'ipv6_fallback') {
+      return `<div class="callout ipv6" role="status"><strong>${esc(T('Save Garage is trying another way to reach your PS5.'))}</strong>
+        <div>${esc(T('The first way didn’t get through. You don’t need to change any settings.'))}</div>
+        <div>${esc(T('If the PS5 shows an error, choose OK, then search again on the PS5 and select Save Garage. Keep this page open.'))}</div></div>`;
+    }
+    if (hint?.code === 'no_way_through') {
+      return `<div class="callout warn no-way" role="status"><strong>${esc(T(hint.both ? 'Save Garage tried both ways to reach your PS5, and neither got through.' : 'Save Garage couldn’t get the save through to your PS5.'))}</strong>
+        <div>${esc(T('Something on your home network is stopping it. Your edited save is safe on this computer. Check these, in this order:'))}</div>
+        <ol class="how">${[['Connect the PS5 and this computer to the same home network, not to guest Wi-Fi.'], ['Turn off any VPN on this computer while you send.'],
+          ...(hint.platform === 'win32' ? [['Let Save Garage through the Windows Firewall: the button is on the Pair step.']] : hint.platform === 'darwin' ? [['Let Save Garage through this Mac’s firewall.', MAC_FIREWALL]] : []),
+          ...(hint.both ? [] : [['Turn IPv6 on for this computer’s network.', IPV6_HOW[hint.platform] || IPV6_HOW.linux]]),
+          ['Turn your router off and on again, then try once more.']].map(([lead, more]) => `<li><strong>${esc(T(lead))}</strong>${more ? `<span class="path">${esc(T(more))}</span>` : ''}</li>`).join('')}</ol>
+        <div class="row">${helpLink('send', 'nw', 'More help')}${guideLink('nw')}</div></div>`;
+    }
     if (hint?.code === 'ipv6_no_global') {
       // ipv6detect (1.56.0), reworded in 1.57.0 (GitHub #286): the PS5 asked for its data over IPv6 (the newer answer),
       // this computer has no global IPv6 on that network, only a link-local address the PS5 is not reaching. PS5s that

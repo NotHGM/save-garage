@@ -1667,7 +1667,11 @@ again (or `ipv6_data_unreached` when there was no IPv4 path to switch to). The P
 (`sendIpv4`, by its host ID), so its next send-back gives the IPv4 answer from the start; `state.console.sendIpv4` is
 `{"worked": bool}` then (`worked`: a data connection came over IPv4 since), else `null`. `POST /api/upload/ipv4`
 `{"on": false}` forgets it (the page's Send over IPv4 switch turned off), and a remembered send that never worked and
-got no data connection forgets it too. A send-back that hears nothing from the PS5 for 20 minutes while it waits for it
+got no data connection forgets it too. The other direction works the same way: an IPv4 answer to a PS5 that asked for its
+data over IPv6, with no data connection 90 s after it (or once the PS5 connects again without one), goes on over IPv6 (`job.hint` `ipv6_fallback`), when this computer has an
+IPv6 address for the PS5. With none, the send starts on IPv4 at once. Each way is tried once in a send; when nothing is left,
+`job.hint` is `{"code": "no_way_through", "both": bool}` (`both`: IPv4 and IPv6 were tried). Whatever chose IPv4, the
+switch too, a data connection over it is remembered, and one over IPv6 after a switch forgets it. A send-back that hears nothing from the PS5 for 20 minutes while it waits for it
 (`waiting_console`, or `console_connected` before the data connection starts) ends with `upload_no_ps5`, whose `detail`
 says how far the PS5 got (`job.ps5`: `null`, `search`, `control` or `data`). Cancel ends a send-back with `cancelled`.
 A job that reads as running while its worker thread is gone (or a send-back waiting for the PS5 that did nothing for 30

@@ -15090,5 +15090,16 @@
 "Get it back in the game when you want it.": "원할 때 게임에서 되찾으세요.",
 "It can stay there: your save works either way.": "그대로 두어도 세이브는 정상적으로 작동해요.",
 "These are notices: none of them stops you from saving.": "알림일 뿐이며 저장을 막지 않아요.",
-"In this section": "이 섹션에서"
+"In this section": "이 섹션에서",
+"Save Garage is trying another way to reach your PS5.": "Save Garage가 PS5로 가는 다른 경로를 시도하고 있습니다.",
+"The first way didn’t get through. You don’t need to change any settings.": "첫 번째 경로는 연결되지 않았습니다. 설정을 바꿀 필요가 없습니다.",
+"Save Garage tried both ways to reach your PS5, and neither got through.": "Save Garage가 PS5로 가는 두 경로를 모두 시도했지만 연결되지 않았습니다.",
+"Save Garage couldn’t get the save through to your PS5.": "Save Garage가 세이브를 PS5로 보내지 못했습니다.",
+"Something on your home network is stopping it. Your edited save is safe on this computer. Check these, in this order:": "집 네트워크의 무언가가 막고 있습니다. 편집한 세이브는 이 컴퓨터에 안전하게 있습니다. 다음을 순서대로 확인하세요:",
+"Connect the PS5 and this computer to the same home network, not to guest Wi-Fi.": "PS5와 이 컴퓨터를 같은 집 네트워크에 연결하세요. 게스트 Wi-Fi는 안 됩니다.",
+"Turn off any VPN on this computer while you send.": "보내는 동안 이 컴퓨터의 VPN을 모두 끄세요.",
+"Let Save Garage through the Windows Firewall: the button is on the Pair step.": "Windows 방화벽에서 Save Garage를 허용하세요. 버튼은 페어링 단계에 있습니다.",
+"Let Save Garage through this Mac’s firewall.": "이 Mac의 방화벽에서 Save Garage를 허용하세요.",
+"Turn IPv6 on for this computer’s network.": "이 컴퓨터의 네트워크에서 IPv6를 켜세요.",
+"Turn your router off and on again, then try once more.": "공유기를 껐다 켠 뒤 한 번 더 시도하세요."
 }

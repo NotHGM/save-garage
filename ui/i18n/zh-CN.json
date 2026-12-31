@@ -15093,5 +15093,16 @@
 "Get it back in the game when you want it.": "想要时在游戏中取回即可。",
 "It can stay there: your save works either way.": "它可以留在那里：存档照样能用。",
 "These are notices: none of them stops you from saving.": "这些只是提示：都不会阻止你保存。",
-"In this section": "本部分内容"
+"In this section": "本部分内容",
+"Save Garage is trying another way to reach your PS5.": "Save Garage 正在尝试另一条通往你 PS5 的路径。",
+"The first way didn’t get through. You don’t need to change any settings.": "第一条没有连通。你不需要更改任何设置。",
+"Save Garage tried both ways to reach your PS5, and neither got through.": "Save Garage 尝试了通往你 PS5 的两条路径，都没有连通。",
+"Save Garage couldn’t get the save through to your PS5.": "Save Garage 没能把存档送到你的 PS5。",
+"Something on your home network is stopping it. Your edited save is safe on this computer. Check these, in this order:": "你的家庭网络中有东西在阻止。编辑过的存档安全地保存在这台电脑上。请按顺序检查：",
+"Connect the PS5 and this computer to the same home network, not to guest Wi-Fi.": "将 PS5 和这台电脑连接到同一个家庭网络，不要用访客 Wi-Fi。",
+"Turn off any VPN on this computer while you send.": "发送时关闭这台电脑上的所有 VPN。",
+"Let Save Garage through the Windows Firewall: the button is on the Pair step.": "在 Windows 防火墙中允许 Save Garage：按钮在配对步骤。",
+"Let Save Garage through this Mac’s firewall.": "在这台 Mac 的防火墙中允许 Save Garage。",
+"Turn IPv6 on for this computer’s network.": "为这台电脑的网络开启 IPv6。",
+"Turn your router off and on again, then try once more.": "重启路由器，然后再试一次。"
 }

@@ -15090,5 +15090,16 @@
 "Get it back in the game when you want it.": "Szerezd vissza a játékban, amikor szeretnéd.",
 "It can stay there: your save works either way.": "Ott is maradhat: a mentésed így is működik.",
 "These are notices: none of them stops you from saving.": "Ezek csak értesítések: egyik sem akadályozza a mentést.",
-"In this section": "Ebben a részben"
+"In this section": "Ebben a részben",
+"Save Garage is trying another way to reach your PS5.": "A Save Garage más úton próbálja elérni a PS5-ödet.",
+"The first way didn’t get through. You don’t need to change any settings.": "Az első nem működött. Semmilyen beállítást nem kell módosítanod.",
+"Save Garage tried both ways to reach your PS5, and neither got through.": "A Save Garage mindkét utat megpróbálta a PS5-ödhöz, és egyik sem működött.",
+"Save Garage couldn’t get the save through to your PS5.": "A Save Garage nem tudta eljuttatni a mentést a PS5-ödre.",
+"Something on your home network is stopping it. Your edited save is safe on this computer. Check these, in this order:": "Valami az otthoni hálózatodon megakadályozza. A módosított mentésed biztonságban van ezen a gépen. Ellenőrizd ezeket, ebben a sorrendben:",
+"Connect the PS5 and this computer to the same home network, not to guest Wi-Fi.": "Csatlakoztasd a PS5-öt és ezt a gépet ugyanahhoz az otthoni hálózathoz, ne a vendég Wi-Fi-hez.",
+"Turn off any VPN on this computer while you send.": "Kapcsolj ki minden VPN-t ezen a gépen a küldés idejére.",
+"Let Save Garage through the Windows Firewall: the button is on the Pair step.": "Engedd át a Save Garage-t a Windows tűzfalon: a gomb a párosítás lépésnél van.",
+"Let Save Garage through this Mac’s firewall.": "Engedd át a Save Garage-t ennek a Macnek a tűzfalán.",
+"Turn IPv6 on for this computer’s network.": "Kapcsold be az IPv6-ot ennek a gépnek a hálózatán.",
+"Turn your router off and on again, then try once more.": "Kapcsold ki, majd be a routeredet, és próbáld meg még egyszer."
 }
