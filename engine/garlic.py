@@ -1342,6 +1342,9 @@ class KeyCount:
     Only times are kept, for SPAN seconds, at most MOST of them. A file that can't be read or written is the same as none."""
     SPAN = 12 * 3600
     MOST = 500
+    FREE = 15                  # keys a free account gets in SPAN (players' account pages on garlicsaves.com, Dec 2026)
+    SEND = 4                   # keys a whole send-back asks for: one for each connection, and it takes two control and two
+                               # data connections (vendor/poc/dt_source.py, DATA_SEEN's note on 14.40)
 
     def __init__(self, path, wall=time.time):
         self.path, self.wall = Path(path), wall
@@ -1366,6 +1369,16 @@ class KeyCount:
         with self._lock:
             self._at = self._recent() + [round(self.wall(), 1)]
             self._write()
+
+    def room(self):
+        """Whether a free account has keys left for a whole send-back, by this computer's own count: {'limit': FREE, 'need':
+        SEND, 'left', 'seconds': until SEND of them are free again, each SPAN after it was asked for, or 0 when they are}.
+        An estimate: keys asked for on another computer aren't in it."""
+        with self._lock:
+            at = sorted(self._recent())
+        left = max(0, self.FREE - len(at))
+        wait = 0 if left >= self.SEND else max(1, math.ceil(at[len(at) - self.FREE + self.SEND - 1] + self.SPAN - self.wall()))
+        return {'limit': self.FREE, 'need': self.SEND, 'left': left, 'seconds': wait}
 
     def clear(self):
         """Another account signs in next: its count starts at none."""

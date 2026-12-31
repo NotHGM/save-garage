@@ -12617,5 +12617,11 @@
 "This isn’t tested on PS5 and Xbox yet.": "Bu henüz PS5 ve Xbox’ta test edilmedi.",
 "There are ramps at these places already.": "Bu yerlerde zaten rampa var.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, yalnızca “GarlicSaves’e yedekle” düğmesine basarsanız:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "o indirmenin özgün, kilitli kayıtları. Bu kopya, yedek olarak GarlicSaves hesabınızda kalır."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "o indirmenin özgün, kilitli kayıtları. Bu kopya, yedek olarak GarlicSaves hesabınızda kalır.",
+"Keep the save on your PS5 for now: there aren’t enough transfer keys left for a send.": "Şimdilik kaydı PS5’inizde bırakın: bir gönderim için yeterli aktarım anahtarı kalmadı.",
+"The keys come from GarlicSaves, an outside service. It gives a free account about {0} in 12 hours. Save Garage has asked for {1} from this computer, and one send needs about {2}.": "Anahtarlar dış bir hizmet olan GarlicSaves’ten gelir. Ücretsiz bir hesaba 12 saatte yaklaşık {0} anahtar verir. Save Garage bu bilgisayardan {1} anahtar istedi ve bir gönderim yaklaşık {2} anahtar gerektirir.",
+"If you delete the save now, the send can stop before it is done, and you can’t play on from it until the limit resets.": "Kaydı şimdi silerseniz gönderim bitmeden durabilir ve sınır sıfırlanana kadar o kayıttan oynamaya devam edemezsiniz.",
+"By this count, a send has room again in {0}.": "Bu sayıma göre {0} sonra bir gönderim için yer olacak.",
+"Keep playing until then. Your edits stay on this computer. Each new try uses more keys.": "O zamana kadar oynamaya devam edin. Düzenlemeleriniz bu bilgisayarda kalır. Her yeni deneme daha fazla anahtar kullanır.",
+"I deleted it already: show the steps": "Zaten sildim: adımları göster"
 }

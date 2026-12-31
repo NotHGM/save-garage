@@ -12617,5 +12617,11 @@
 "This isn’t tested on PS5 and Xbox yet.": "Op PS5 en Xbox is dit nog niet getest.",
 "There are ramps at these places already.": "Op deze plekken staan al hellingen.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, alleen als je op ‘Back-up maken op GarlicSaves’ klikt:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "de originele, vergrendelde savegames van die download. Deze kopie blijft als back-up in je GarlicSaves-account staan."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "de originele, vergrendelde savegames van die download. Deze kopie blijft als back-up in je GarlicSaves-account staan.",
+"Keep the save on your PS5 for now: there aren’t enough transfer keys left for a send.": "Laat de save voorlopig op je PS5 staan: er zijn niet genoeg overdrachtssleutels over om te verzenden.",
+"The keys come from GarlicSaves, an outside service. It gives a free account about {0} in 12 hours. Save Garage has asked for {1} from this computer, and one send needs about {2}.": "De sleutels komen van GarlicSaves, een externe dienst. Die geeft een gratis account er ongeveer {0} in 12 uur. Save Garage heeft er vanaf deze computer {1} gevraagd, en één keer verzenden kost er ongeveer {2}.",
+"If you delete the save now, the send can stop before it is done, and you can’t play on from it until the limit resets.": "Als je de save nu verwijdert, kan het verzenden stoppen voordat het klaar is, en kun je er niet mee verder spelen tot de limiet is teruggezet.",
+"By this count, a send has room again in {0}.": "Volgens deze telling is er over {0} weer ruimte om te verzenden.",
+"Keep playing until then. Your edits stay on this computer. Each new try uses more keys.": "Speel tot die tijd gewoon verder. Je wijzigingen blijven op deze computer. Elke nieuwe poging kost meer sleutels.",
+"I deleted it already: show the steps": "Ik heb hem al verwijderd: toon de stappen"
 }

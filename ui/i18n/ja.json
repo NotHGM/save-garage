@@ -12617,5 +12617,11 @@
 "This isn’t tested on PS5 and Xbox yet.": "PS5とXboxではまだ試していません。",
 "There are ramps at these places already.": "これらの場所にはもうランプがあります。",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves（「GarlicSavesにバックアップ」を押した場合のみ）：",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "そのダウンロードの、ロックされた元のセーブデータ。このコピーはバックアップとしてあなたのGarlicSavesアカウントに残ります。"
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "そのダウンロードの、ロックされた元のセーブデータ。このコピーはバックアップとしてあなたのGarlicSavesアカウントに残ります。",
+"Keep the save on your PS5 for now: there aren’t enough transfer keys left for a send.": "今はPS5のセーブを残しておいてください：1回の送信に足りる転送キーがありません。",
+"The keys come from GarlicSaves, an outside service. It gives a free account about {0} in 12 hours. Save Garage has asked for {1} from this computer, and one send needs about {2}.": "キーは外部サービスのGarlicSavesから届きます。無料アカウントには12時間で約{0}個です。Save Garageはこのコンピューターから{1}個を要求しており、1回の送信には約{2}個必要です。",
+"If you delete the save now, the send can stop before it is done, and you can’t play on from it until the limit resets.": "今セーブを削除すると、送信が途中で止まることがあり、上限がリセットされるまで続きを遊べません。",
+"By this count, a send has room again in {0}.": "この計算では、{0}後に送信できる見込みです。",
+"Keep playing until then. Your edits stay on this computer. Each new try uses more keys.": "それまでは遊び続けられます。編集内容はこのコンピューターに残ります。再試行するたびにキーが減ります。",
+"I deleted it already: show the steps": "もう削除しました：手順を表示"
 }

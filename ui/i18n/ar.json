@@ -12617,5 +12617,11 @@
 "This isn’t tested on PS5 and Xbox yet.": "لم يُختبر هذا على PS5 وXbox بعد.",
 "There are ramps at these places already.": "توجد منحدرات في هذه الأماكن بالفعل.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves، فقط إذا ضغطت على «نسخ احتياطي إلى GarlicSaves»:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "ملفات الحفظ الأصلية المقفلة لذلك التنزيل. تبقى هذه النسخة في حسابك على GarlicSaves كنسخة احتياطية."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "ملفات الحفظ الأصلية المقفلة لذلك التنزيل. تبقى هذه النسخة في حسابك على GarlicSaves كنسخة احتياطية.",
+"Keep the save on your PS5 for now: there aren’t enough transfer keys left for a send.": "أبقِ الحفظ على جهاز PS5 الآن: لا تكفي مفاتيح النقل المتبقية لعملية إرسال.",
+"The keys come from GarlicSaves, an outside service. It gives a free account about {0} in 12 hours. Save Garage has asked for {1} from this computer, and one send needs about {2}.": "تأتي المفاتيح من GarlicSaves، وهي خدمة خارجية. تعطي الحساب المجاني نحو {0} مفتاحًا كل 12 ساعة. طلب Save Garage {1} من هذا الحاسوب، وتحتاج عملية إرسال واحدة إلى نحو {2}.",
+"If you delete the save now, the send can stop before it is done, and you can’t play on from it until the limit resets.": "إذا حذفت الحفظ الآن فقد يتوقف الإرسال قبل اكتماله، ولن تستطيع متابعة اللعب منه حتى يُعاد ضبط الحد.",
+"By this count, a send has room again in {0}.": "وفق هذا العدّ، يتوفر ما يكفي لعملية إرسال بعد {0}.",
+"Keep playing until then. Your edits stay on this computer. Each new try uses more keys.": "واصل اللعب حتى ذلك الحين. تبقى تعديلاتك على هذا الحاسوب. كل محاولة جديدة تستهلك مفاتيح أخرى.",
+"I deleted it already: show the steps": "حذفته بالفعل: أظهر الخطوات"
 }

@@ -12617,5 +12617,11 @@
 "This isn’t tested on PS5 and Xbox yet.": "Ce n’est pas encore testé sur PS5 et Xbox.",
 "There are ramps at these places already.": "Il y a déjà des rampes à ces endroits.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, seulement si tu cliques sur « Copier sur GarlicSaves » :",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "les sauvegardes d’origine, verrouillées, de ce téléchargement. Cette copie reste dans ton compte GarlicSaves comme copie de secours."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "les sauvegardes d’origine, verrouillées, de ce téléchargement. Cette copie reste dans ton compte GarlicSaves comme copie de secours.",
+"Keep the save on your PS5 for now: there aren’t enough transfer keys left for a send.": "Garde la sauvegarde sur ta PS5 pour l’instant : il ne reste pas assez de clés de transfert pour un envoi.",
+"The keys come from GarlicSaves, an outside service. It gives a free account about {0} in 12 hours. Save Garage has asked for {1} from this computer, and one send needs about {2}.": "Les clés viennent de GarlicSaves, un service externe. Il en donne environ {0} en 12 heures à un compte gratuit. Save Garage en a demandé {1} depuis cet ordinateur, et un envoi en demande environ {2}.",
+"If you delete the save now, the send can stop before it is done, and you can’t play on from it until the limit resets.": "Si tu supprimes la sauvegarde maintenant, l’envoi peut s’arrêter avant la fin, et tu ne pourras pas continuer la partie avant le retour de la limite à zéro.",
+"By this count, a send has room again in {0}.": "D’après ce compte, un envoi sera possible dans {0}.",
+"Keep playing until then. Your edits stay on this computer. Each new try uses more keys.": "Continue à jouer d’ici là. Tes modifications restent sur cet ordinateur. Chaque nouvel essai utilise d’autres clés.",
+"I deleted it already: show the steps": "Je l’ai déjà supprimée : montrer les étapes"
 }

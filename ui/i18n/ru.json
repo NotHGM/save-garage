@@ -12617,5 +12617,11 @@
 "This isn’t tested on PS5 and Xbox yet.": "На PS5 и Xbox это ещё не проверено.",
 "There are ramps at these places already.": "В этих местах уже есть рампы.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, только если ты нажмёшь «Сохранить копию в GarlicSaves»:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "исходные заблокированные сохранения этой загрузки. Эта копия остаётся в твоём аккаунте GarlicSaves как резервная."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "исходные заблокированные сохранения этой загрузки. Эта копия остаётся в твоём аккаунте GarlicSaves как резервная.",
+"Keep the save on your PS5 for now: there aren’t enough transfer keys left for a send.": "Пока оставь сохранение на PS5: ключей передачи не хватит на отправку.",
+"The keys come from GarlicSaves, an outside service. It gives a free account about {0} in 12 hours. Save Garage has asked for {1} from this computer, and one send needs about {2}.": "Ключи выдаёт GarlicSaves, внешний сервис. Бесплатный аккаунт получает около {0} за 12 часов. Save Garage запросил с этого компьютера {1}, а на одну отправку нужно около {2}.",
+"If you delete the save now, the send can stop before it is done, and you can’t play on from it until the limit resets.": "Если удалить сохранение сейчас, отправка может прерваться, и продолжить игру с него не получится, пока лимит не обновится.",
+"By this count, a send has room again in {0}.": "По этому подсчёту место для отправки появится через {0}.",
+"Keep playing until then. Your edits stay on this computer. Each new try uses more keys.": "До тех пор можно играть дальше. Твои правки остаются на этом компьютере. Каждая новая попытка тратит ещё ключи.",
+"I deleted it already: show the steps": "Уже удалено: показать шаги"
 }

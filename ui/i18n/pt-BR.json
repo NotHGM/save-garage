@@ -12617,5 +12617,11 @@
 "This isn’t tested on PS5 and Xbox yet.": "Isso ainda não foi testado no PS5 e no Xbox.",
 "There are ramps at these places already.": "Já existem rampas nesses lugares.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, só se você clicar em “Fazer backup no GarlicSaves”:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "os saves originais e bloqueados desse download. Essa cópia fica na sua conta do GarlicSaves como backup."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "os saves originais e bloqueados desse download. Essa cópia fica na sua conta do GarlicSaves como backup.",
+"Keep the save on your PS5 for now: there aren’t enough transfer keys left for a send.": "Deixe o save no PS5 por enquanto: não há chaves de transferência suficientes para um envio.",
+"The keys come from GarlicSaves, an outside service. It gives a free account about {0} in 12 hours. Save Garage has asked for {1} from this computer, and one send needs about {2}.": "As chaves vêm do GarlicSaves, um serviço externo. Ele dá a uma conta grátis cerca de {0} em 12 horas. O Save Garage já pediu {1} neste computador, e um envio precisa de cerca de {2}.",
+"If you delete the save now, the send can stop before it is done, and you can’t play on from it until the limit resets.": "Se você apagar o save agora, o envio pode parar no meio, e você não consegue continuar o jogo até o limite ser renovado.",
+"By this count, a send has room again in {0}.": "Por esta contagem, haverá chaves para um envio em {0}.",
+"Keep playing until then. Your edits stay on this computer. Each new try uses more keys.": "Continue jogando até lá. As suas edições ficam neste computador. Cada nova tentativa gasta mais chaves.",
+"I deleted it already: show the steps": "Já apaguei o save: mostrar as etapas"
 }
