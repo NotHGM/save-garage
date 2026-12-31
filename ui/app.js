@@ -49,7 +49,7 @@
     edit: ['texture-night-city-1600.webp', '50% 62%'], send: ['place-port-gellhorn-1600.webp', '30% 40%']};
   // the Edit step's sections, as round buttons: [tab, name, icon]; Overview shows Lucia, Jason and the bank
   const SECTIONS = [['overview', 'Overview', 'gauge'], ['money', 'Money', 'cash'], ['ammo', 'Guns and ammo', 'gun'], ['consumables', 'Consumables', 'health'], ['wardrobe', 'Clothes and outfits', 'shirt'], ['npcswap', 'NPC swap', 'user'], ['body', 'Body sliders', 'sliders'], ['garage', 'Garage', 'car'], ['stats', 'Stats', 'stats'],
-    ['completion', 'Completion', 'checklist'], ['missions', 'Missions', 'flag'], ['world', 'Lucia and Jason', 'world'], ['teleport', 'Teleport', 'pin'], ['builder', 'Map builder', 'cube'], ['trophies', 'Trophies', 'trophy'],
+    ['completion', 'Completion', 'checklist'], ['missions', 'Missions', 'flag'], ['world', 'Lucia and Jason', 'pair'], ['teleport', 'Teleport', 'pin'], ['builder', 'Map builder', 'cube'], ['trophies', 'Trophies', 'trophy'],
     ['fix', 'Fix a problem', 'wrench'], ['all', 'All stats', 'search'], ['data', 'Save data', 'data']];
   const EXPERT_TABS = ['all', 'data'];               // 1.71.0: every raw number and record: last, after a thin line
   // 1.53.0: the Edit step opens on what people come to do, not on the save's parts (players asked where things live:
@@ -33983,7 +33983,7 @@
   const barPct = (v, max) => Math.max(0, Math.min(100, (Number(v) || 0) / (max || 100) * 100)).toFixed(1);
   function characterGroups(s) {
     const P = S.world[s.file].player, L = S.world[s.file].levels, G = S.world[s.file].growth, d = draftOf(s.file).world;
-    if (!P) return '<div class="group"><div class="section-head"><h3>Jason and Lucia</h3></div><div class="callout">This part of the save can’t be read yet.</div></div>';
+    if (!P) return '<div class="group"><div class="section-head"><h3>Relationship</h3></div><div class="callout">This part of the save can’t be read yet.</div></div>';
     const who = P.characters.some(c => c.key === S.pp3Who) ? S.pp3Who : P.characters[0]?.key;
     // a phone shows one character at a time: this switch picks which (wider screens show both and hide it)
     const sw = P.characters.length > 1 ? `<div class="pp3-switch" role="group" aria-label="Lucia or Jason">${P.characters.map(c => `<button type="button" class="pp3-sw" data-act="pp3-who" data-who="${c.key}" aria-pressed="${who === c.key}" aria-controls="who-${c.key}">${person(c.key === 'jason' ? 'jason' : 'lucia', c.name)}<span class="tag" data-count="world-${c.key}"></span></button>`).join('')}</div>` : '';
@@ -34242,7 +34242,7 @@
         + (d.relationshipForce ? pp3Waiting('The relationship level will be repaired.', 'data-act="world-undo" data-what="relationshipForce"')
           : '<button class="btn small" data-act="world-fill" data-what="relationshipForce">Repair the relationship level</button>' + ctl);   // the repair sets the score too, so no score beside it
     }
-    return `<section class="group pp3-group" aria-labelledby="pp3-rel-h"><div class="section-head"><h3 id="pp3-rel-h">Jason and Lucia</h3></div><div class="pp3-cards">${worldField('Relationship', canForce || tooHigh ? 'experimental' : 'tested', help, ctl,
+    return `<section class="group pp3-group" aria-labelledby="pp3-rel-h"><div class="section-head"><h3 id="pp3-rel-h">Relationship</h3></div><div class="pp3-cards">${worldField('Relationship', canForce || tooHigh ? 'experimental' : 'tested', help, ctl,
       `How close Jason and Lucia are. A higher score is closer.${R.value != null ? ` Now ${R.value}.` : ''}`)}</div></section>`;
   }
   // at the cap, or a finished save: the top level, 90 or more and the story's lock (player.py leaves both alone)
