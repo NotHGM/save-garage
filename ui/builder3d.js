@@ -6,8 +6,8 @@
 // round y, then x, then z, as the game does it (three's 'ZXY'); the map's scene is y up round its own middle, and the
 // group `world` turns the one into the other.
 //
-// createView(host, o) with o.D (loadData), o.assets (a promise of {base, cars, mapArt} or null, see builder-models.js), o.look ('sat' or
-// 'map') and o.on {pick(id or null, add, the point {x, y}), drag(kind, value, phase), moved(), ground(x, y), lost(),
+// createView(host, o) with o.D (loadData), o.assets (a promise of {base, cars, mapArt} or null, see builder-models.js), o.look ('sat',
+// 'map', 'real' or null: real where it can be had, else sat) and o.on {pick(id or null, add, the point {x, y}), drag(kind, value, phase), moved(), ground(x, y), lost(),
 // loading(n)}. It returns {set(list, selected), look(x, y, z, distance), where(), top(), zoom(f), pan(dx, dy),
 // setLook(style), at(clientX, clientY), heading(), resize(), dispose()}. drag's kind is 'xy' ([dx, dy] metres), 'z'
 // (metres) or 'turn' (degrees), always from where the drag began; phase is 'start', 'move' or 'end'.
@@ -19,6 +19,8 @@ import {groundAt, terrainZ} from './teleport-map.js';
 import {createScene} from './map3d/scene.js';
 import {loadBase, loadGameMap, loadMinimap, createTiles, readArt, checkGlb} from './map3d/data.js';
 import {createModels} from './builder-models.js';
+import {createWorld, loadManifest} from './builder-world.js';
+import {chooseLevel, lower, slowness} from './builder-world-plan.js';
 
 const PATCH = 512, CELL = 4;                             // the ground round the camera's target: its side and its grid
 const FARTHEST = 26000, WHOLE = 2600;                    // how far out the camera goes; from here on it is the whole map
@@ -169,14 +171,24 @@ function vehicleShape(kind, b) {
 
 const boxOf = thing => thing.box || VEHICLE_BOX[thing.kind] || VEHICLE_BOX.car;
 
+// what the graphics card says about itself, for builder-world-plan.js chooseLevel
+function gpuOf(renderer) {
+  const gl = renderer.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info');
+  return {gpu: gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER), layers: gl.getParameter(gl.MAX_ARRAY_TEXTURE_LAYERS)};
+}
+
 // ------------------------------------------------------------------------------------------------------------ the view
 export async function createView(host, o) {
   const {D} = o, A = await o.assets, B = await loadBase('map/', {ground: D.ground, places: {}});
   let frameHook = () => {};
-  const map = await createScene(host, B, {vex: 1, trueGround: true, freeCamera: true, grain: 0.55, walls: true, nearArt: true, keepFrame: !!o.keepFrame, look: {style: o.look || 'sat'},
+  const map = await createScene(host, B, {vex: 1, trueGround: true, freeCamera: true, grain: 0.55, walls: true, nearArt: true, keepFrame: !!o.keepFrame, look: {style: o.look === 'map' ? 'map' : 'sat'}, realTiles: true,
     tiles: createTiles(B, {remote: A?.base ? A.base + 'map/m3d/' : null, ground: true, loadGround: async () => D.ground, log: m => console.info(m)}),
     loadGameMap: () => loadGameMap(B), loadMinimap: () => loadMinimap(B), checkGlb, log: m => console.info(m), beforeRender: () => frameHook(), onLost: () => o.on.lost?.()});
   const {scene, camera, renderer, origin: [ox, oy]} = map.three, canvas = map.canvas;
+  // the game's own world (builder-world.js), where the host has it and this computer can draw it
+  const level = chooseLevel({...gpuOf(renderer), narrow: Math.min(innerWidth, innerHeight) < 700, coarse: matchMedia('(pointer: coarse)').matches, memory: navigator.deviceMemory}), hosted = A?.base && level !== 'none' ? await loadManifest(A.base) : null;
+  let style = o.look || (hosted && level !== 'weak' ? 'real' : 'sat'), real = null;
+  if (style === 'real' && !hosted) style = 'sat';
   let gone = false;
   if (A?.base) readArt(A.mapArt || A.base + 'map/', B.grid, m => console.info(m)).then(a => { if (a && !gone) map.setArt(a); }).catch(e => console.warn('Map builder: the map pictures', e));
   canvas.classList.add('mb-canvas');
@@ -193,7 +205,7 @@ export async function createView(host, o) {
   const pmrem = new THREE.PMREMGenerator(renderer), room = new RoomEnvironment(), env = pmrem.fromScene(room, 0.04).texture;
   room.traverse(x => { x.geometry?.dispose(); x.material?.dispose?.(); }); pmrem.dispose();
   scene.environment = env; scene.environmentIntensity = 0.45;
-  const sun = new THREE.DirectionalLight(0xfff1dc, 1.5);
+  const sun = new THREE.DirectionalLight(0xfff1dc, 1.5), SUN_AT = new THREE.Vector3(-190, 330, 200);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.normalBias = 0.06; sun.shadow.bias = -0.0004;
@@ -219,7 +231,7 @@ export async function createView(host, o) {
   const PATCH_VERT = `varying vec2 vWorld; varying vec3 vNormal; varying float vDist; varying float vWet; uniform vec2 origin;
     void main() { vWet = 0.0; vec4 wp = modelMatrix * vec4(position, 1.0); vWorld = vec2(wp.x + origin.x, -wp.z + origin.y); vNormal = normal;
       vec4 mv = viewMatrix * wp; vDist = -mv.z; gl_Position = projectionMatrix * mv; }`;
-  const patchMat = map.three.groundMaterial(PATCH_VERT), shadeMat = new THREE.ShadowMaterial({opacity: 0.42, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2});
+  const patchMat = map.three.groundMaterial(PATCH_VERT), shadeMat = map.three.realCut(new THREE.ShadowMaterial({opacity: 0.42, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2}));
   function dropPatch() { if (!patch) return; scene.remove(patch); patch.children[0].geometry.dispose(); patch = null; map.three.cutGround(null); }
   function ground() {
     const t = target();
@@ -398,7 +410,7 @@ export async function createView(host, o) {
       t.edge.material.depthTest = t.edge.material.transparent = selected.size > 4;     // a big selection: only the lines in front, fainter
       t.edge.material.opacity = selected.size > 4 ? 0.5 : 1; t.edge.material.needsUpdate = true;
     }
-    placeGizmo();
+    placeGizmo(); shadowsOld = true;
     request();
   }
   const local = new THREE.Matrix4(), corner = new THREE.Vector3();
@@ -541,6 +553,7 @@ export async function createView(host, o) {
     const t = target(), c = toGame(camera.position), g = map.heightAt(c.x, c.y);
     if (c.z < g + 0.7) camera.position.y = g + 0.7;       // never under the ground
     map.setView({x: t.x, y: t.y, dist: distance()});
+    if (real) { real.update(controls.target); lastMove = performance.now(); }
     const far = distance() > WHOLE ? 'far' : 'near';
     if (far !== told) { told = far; if (!fly) ground(); }
     o.on.moved?.(far === 'far');
@@ -564,11 +577,38 @@ export async function createView(host, o) {
     requestAnimationFrame(step);
   }
 
+  // ---- the real world: on with the look 'real', a level lower when the pictures come too slowly
+  let quality = level === 'weak' ? 'low' : level, starting = null, lastFrame = 0, lastMove = 0, tooSlow = slowness();
+  const HAZE = {near: 200, far: 15000, colour: new THREE.Color()};
+  function startReal() {
+    if (real || starting || !hosted) return;
+    const me = starting = createWorld({renderer, scene, camera, origin: [ox, oy], base: A.base, manifest: hosted, level: quality, request: () => map.three.redraw(), mask: list => { if (!gone) map.three.realTiles(list); }, log: m => console.info(m)})
+      .then(w => { if (starting !== me) { w?.dispose(); return; } starting = null; real = w; if (!w) return; HAZE.colour.setRGB(0.78, 0.87, 0.93); map.three.air(HAZE); renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; real.update(controls.target); request(); })
+      .catch(e => { if (starting === me) starting = null; console.warn('Map builder: the real world', e); });
+  }
+  function stopReal() {
+    starting = null;
+    if (!real) return;
+    real.dispose(); real = null; map.three.air(null); map.three.realTiles(null); renderer.shadowMap.autoUpdate = true; request();
+  }
+  function setStyle(s) { style = s === 'real' && !hosted ? 'sat' : s; map.setLook({style: style === 'map' ? 'map' : 'sat'}); if (style === 'real') startReal(); else stopReal(); o.on.look?.(style); }
+  function realFrame() {
+    const now = performance.now(), ms = now - lastFrame; lastFrame = now;
+    if (now - lastMove < 300 && ms < 1500 && level !== 'weak' && tooSlow(ms) && lower(quality)) { quality = lower(quality); stopReal(); startReal(); return; }
+    real.frame();
+    if (real.shadowStale || shadowsOld) { renderer.shadowMap.needsUpdate = true; shadowsOld = false; }
+  }
+  let shadowsOld = true, shadowR = 0;
+  const sunAt = new THREE.Vector3(), sunOff = new THREE.Vector3();
   frameHook = () => {
+    if (real) realFrame();
     const t = controls.target, r = Math.min(170, Math.max(22, distance() * 0.9)), c = sun.shadow.camera;
     sun.castShadow = distance() < 700;
     if (c.right !== r) { Object.assign(c, {left: -r, right: r, top: r, bottom: -r, near: 1, far: 900}); c.updateProjectionMatrix(); }
-    sun.target.position.copy(t); sun.position.set(t.x - 190, t.y + 330, t.z + 200);
+    // the real world's shadows are drawn again only when something changed: their box then stays where it was
+    const at = real ? sunAt.set(Math.round(t.x / 8) * 8, Math.round(t.y / 4) * 4, Math.round(t.z / 8) * 8) : t;
+    if (real && (!at.equals(sun.target.position) || c.right !== shadowR || field.size)) { shadowR = c.right; renderer.shadowMap.needsUpdate = true; }
+    sun.target.position.copy(at); sun.position.copy(at).add(real ? sunOff.copy(real.U.sunDir.value).multiplyScalar(420) : SUN_AT);
     sun.target.updateMatrixWorld(); sun.updateMatrixWorld();
     sizeGizmo();
     if (ribbon) { const d = distance(); ribbon.wide.value = Math.max(0.55, d * 0.0022); ribbon.m.material.depthTest = d < 200; }
@@ -584,7 +624,7 @@ export async function createView(host, o) {
     whole() { go(toScene(-3200, -900, 0), toScene(-3200, -901, 15500)); },
     zoom(f) { const t = controls.target; go(t.clone(), new THREE.Vector3().lerpVectors(t, camera.position, 1 / f).sub(t).clampLength(controls.minDistance, controls.maxDistance).add(t)); },
     pan(dx, dy) { fly = null; for (const v of [controls.target, camera.position]) { v.x += dx; v.z -= dy; } controls.update(); follow(); ground(); request(); },
-    setLook(style) { map.setLook({style}); },
+    setLook: setStyle, get style() { return style; }, get hosted() { return !!hosted; }, get real() { return real; },
     at(cx, cy) {                                           // the ground under a point of the window
       const r = canvas.getBoundingClientRect();
       if (cx < r.left || cy < r.top || cx > r.right || cy > r.bottom) return null;
@@ -592,11 +632,11 @@ export async function createView(host, o) {
     },
     distance, far: () => distance() > WHOLE,
     heading() { const c = toGame(camera.position), t = target(); return Math.atan2(t.y - c.y, t.x - c.x) / rad - 90; },   // the way the camera looks, 0 is north
-    frameNow() { return map.frame(); }, stats: () => ({...map.stats(), loading, things: things.size, plain: [...things.values()].filter(t => t.own && typeof t.id !== 'string').length}),
+    frameNow() { return map.frame(); }, stats: () => ({...map.stats(), loading, things: things.size, ...(real && {world: real.stats()}), ...(starting && {world: {done: false}}), plain: [...things.values()].filter(t => t.own && typeof t.id !== 'string').length}),
     models,
     screen(x, y, z) { const v = toScene(x, y, z).project(camera), r = canvas.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; },
     handles() { sizeGizmo(); return {z: api.screen(centre.x, centre.y, arrow.position.z + arrow.scale.z * 0.8), turn: api.screen(centre.x + turn.scale.x, centre.y, turn.position.z)}; },
-    dispose() { gone = true; fly = null; clearTimeout(settle); controls.dispose(); for (const t of things.values()) erase(t); dropPatch(); shadeMat.dispose(); models.dispose(); env.dispose(); map.dispose(); },
+    dispose() { gone = true; fly = null; starting = null; real?.dispose(); real = null; clearTimeout(settle); controls.dispose(); for (const t of things.values()) erase(t); dropPatch(); shadeMat.dispose(); models.dispose(); env.dispose(); map.dispose(); },
   };
   return api;
 }

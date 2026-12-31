@@ -1,0 +1,473 @@
+// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// The Map builder's real world: the game's own ground, buildings, streets, trees and street furniture round the camera, from
+// hosted tiles of 128 m (builder-world-plan.js says which, builder-world-gpu.js keeps their pictures, builder-world-look.js
+// draws them). A tile shows its middle tier first and swaps to the near one when that is complete, so nothing overlaps or
+// blinks; where a tile shows, the page's old ground is left out (mask). Files come a few at a time, nearest first, are
+// unpacked a few milliseconds a frame, and requests nobody needs any more are called off.
+//
+// createWorld(o) with o {renderer, scene, camera, origin [ox, oy], base, level, request(), mask(tiles or null), log} is a promise of
+// null (nothing hosted) or {update(target, moved), frame(), hit(ray), down(x, y, from), covers(x, y), stats(), setOn(v), on, dispose()}.
+// Positions are the page's scene: x east, y up, z south, round the map's own middle.
+
+import * as THREE from 'three';
+import {CELL, LEVELS, tileKey, readManifest, wantedTiles, evict, groundSize, readBin, rayTriangles} from './builder-world-plan.js';
+import {createPools} from './builder-world-gpu.js';
+import {TAB, uniforms, materials, plantMaterial, grassMaterial, sky, water, bedMaterial} from './builder-world-look.js';
+
+const SOLID = 0, CUT = 1, GROUND = 4, BED = 1536;
+
+async function getFile(url, signal) {
+  const r = await fetch(url, {signal, credentials: 'omit', mode: 'cors'});
+  if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), {gone: r.status === 404});
+  return r;
+}
+const getBin = async (url, signal) => new Response((await getFile(url, signal)).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+
+export async function loadManifest(base) {                 // null when this host has no real world
+  if (typeof DecompressionStream === 'undefined' || typeof createImageBitmap === 'undefined') return null;
+  try { return readManifest(await (await fetch(base + 'map/world/manifest.json', {credentials: 'omit', mode: 'cors', cache: 'no-cache'})).json()); } catch { return null; }
+}
+
+export async function createWorld(o) {
+  const M = o.manifest || await loadManifest(o.base);
+  if (!M) return null;
+  const L = LEVELS[o.level] || LEVELS.medium, {renderer, scene, camera, origin: [ox, oy]} = o, root = o.base + 'map/world/', rev = '?r=' + M.rev, log = o.log || (() => {});
+  const entries = new Map(), tiles = new Map(), things = new Map();        // pictures by file, tiles by key, shared things by hash
+  const grains = [];
+  let gone = false, on = true, cam = {x: 0, y: 0, h: 0, tx: 0, ty: 0}, clock = 0;
+
+  // ---- pictures and materials
+  const pools = createPools(renderer, L.memory * 0.62, {spare: P => {          // when a pool is full: the longest unused picture nobody shows, or a ground picture too sharp for its distance
+    let old = null;
+    for (const e of P.held) if (!e.pinned && e.uses <= 0 && (!old || e.used < old.used)) old = e;
+    if (!old && P.side === 1024) for (const e of P.held) if (e.want < 1024 && (!old || e.used < old.used)) old = e;
+    return old;
+  }});
+  const texTab = pools.table(TAB, 128), matTab = pools.table(TAB, 256), freeIds = Array.from({length: TAB * 64}, (_, i) => TAB * 64 - 1 - i);
+  const U = uniforms(pools, matTab, texTab);
+  U.grid.value.set(((ox % 2048) + 2048) % 2048, ((-oy % 2048) + 2048) % 2048);
+  const slot = e => texTab.set(e.id * 2, e.pool ?? -1, e.layer ?? 0, e.pool >= 0 ? pools.pools[e.pool].side : 0, 1);
+  function picture(file, side, alpha, mean) {              // file: 't/…' or for the ground 'g/<key>'
+    let e = entries.get(file);
+    if (!e) {
+      const id = freeIds.pop();
+      if (id === undefined) return null;
+      entries.set(file, e = {file, side, alpha, id, uses: 0, st: 0, pool: -1, layer: 0, used: 0, want: side, order: 1e9, onDrop: () => { e.st = 0; e.has = 0; if (!gone) slot(e); }});
+      texTab.set(id * 2 + 1, mean[0] / 255, mean[1] / 255, mean[2] / 255, 1); slot(e);
+    }
+    return e;
+  }
+  function forget() {                                      // pictures long unused give their number back
+    if (freeIds.length > 2000) return;
+    for (const [f, e] of entries) if (e.uses <= 0 && e.st !== 1 && !e.pinned) { pools.drop(e); entries.delete(f); freeIds.push(e.id); if (freeIds.length > 6000) break; }
+  }
+  // runs of numbers in the material table
+  const runs = [[1, TAB * 128 - 1]];
+  function take(n) { for (const r of runs) if (r[1] >= n) { const at = r[0]; r[0] += n; r[1] -= n; return at; } return -1; }
+  function give(at, n) {
+    if (at < 0 || !n) return;
+    runs.push([at, n]); runs.sort((a, b) => a[0] - b[0]);
+    for (let i = runs.length - 1; i > 0; i--) if (runs[i - 1][0] + runs[i - 1][1] === runs[i][0]) { runs[i - 1][1] += runs[i][1]; runs.splice(i, 1); }
+    for (let i = runs.length - 1; i >= 0; i--) if (!runs[i][1] && runs.length > 1) runs.splice(i, 1);
+  }
+  // a file's own materials into the table: returns {base, n, pics}
+  function useMaterials(h, tile) {
+    const T = h.t || [], base = take(T.length), pics = [];
+    if (base < 0) throw new Error('world: too many materials');
+    const cls = new Uint8Array(T.length);
+    h.kinds?.forEach((k, i) => { cls[i] = k; });
+    T.forEach(([file, side, alpha, r, g, b, us, glow, cut], i) => {
+      let e = null;
+      if (cls[i] === GROUND) { e = tile?.ground || null; matTab.set((base + i) * 2, e ? e.id : -1, 1, 0, GROUND); matTab.set((base + i) * 2 + 1, tile ? tile.ix * CELL - ox : 0, tile ? -(tile.iy * CELL - oy) : 0, 0, 1); }
+      else {
+        if (typeof file === 'string' && /^[0-9a-f]{12}$/.test(file)) e = picture('t/' + file.slice(0, 2) + '/' + file + '.webp', side, !!alpha, [r, g, b]);
+        matTab.set((base + i) * 2, e ? e.id : -1, us || 1, cls[i] === CUT ? cut || 0.5 : 0, cls[i] + (glow ? 8 : 0));
+        matTab.set((base + i) * 2 + 1, (r || 0) / 255, (g || 0) / 255, (b || 0) / 255, 1);
+      }
+      if (e) { e.uses++; pics.push(e); }
+    });
+    return {base, n: T.length, pics};
+  }
+  function dropMaterials(m) { if (!m) return; for (const e of m.pics) { e.uses--; e.used = clock; } give(m.base, m.n); m.pics = []; }
+
+  // ---- meshes
+  const tileMats = materials(U, false), thingMats = materials(U, true), plantMat = plantMaterial(U);
+  const group = new THREE.Group(); group.matrixAutoUpdate = false; scene.add(group);
+  const free = function () { this.array = null; };          // after it went to the card
+  function geometry(g, h, r, keep) {
+    const pos = new THREE.BufferAttribute(r.pos, 4), uv = new THREE.BufferAttribute(r.uv, 2), nrm = new THREE.BufferAttribute(r.nrm, 4, true), col = new THREE.BufferAttribute(r.col, 4, true), idx = new THREE.BufferAttribute(r.idx, 1);
+    g.setAttribute('aPos', pos); g.setAttribute('aUv', uv); g.setAttribute('aNrm', nrm); g.setAttribute('aCol', col); g.setIndex(idx);
+    if (!keep) pos.onUpload(free);
+    for (const a of [uv, nrm, col]) a.onUpload(free);
+    for (const [cls, first, count] of h.g) g.addGroup(first, count, cls);
+    const c = [0, 1, 2].map(i => (h.b[i + 3] - h.b[i]) / 2 / h.s);
+    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(...c), Math.hypot(...c));
+    return g;
+  }
+  const kindsOf = (h, r) => {                              // the class of each material, from the groups that use it
+    const k = new Uint8Array(h.t.length);
+    for (const [cls, first, count] of h.g) for (let i = first; i < first + count; i++) k[r.pos[r.idx[i] * 4 + 3]] = cls;
+    h.kinds = k;
+  };
+  const bytesOf = h => h.nv * 28 + h.ni * (h.nv > 65535 ? 8 : 4);
+  const rebase = (r, base) => { const p = r.pos; for (let i = 3; i < p.length; i += 4) p[i] += base; };
+
+  // ---- work done a little a frame
+  const work = [];
+  const soon = gen => new Promise((ok, no) => { work.push({gen, ok, no}); o.request(); });
+  function doWork(ms) {
+    const end = performance.now() + ms;
+    while (work.length && performance.now() < end) {
+      const w = work[0];
+      try { const s = w.gen.next(); if (s.done) { work.shift(); w.ok(s.value); } } catch (e) { work.shift(); w.no(e); }
+    }
+  }
+  function* once(fn) { return fn(); }
+
+  // ---- what to load
+  let queue = [], active = 0, stale = false, wanted = [];
+  function start(job, run) {
+    active++;
+    run().catch(e => { if (e?.name !== 'AbortError') { job.fail?.(e); if (!e?.gone) log('world: ' + (e?.message || e)); } }).finally(() => { active--; if (!gone) { stale = true; pump(); o.request(); } });
+  }
+  function loadPart(T, tier) {
+    const p = T[tier] = {st: 1, tier, stop: new AbortController(), used: clock};
+    start({fail: () => { if (T[tier] === p) T[tier] = {st: 3, tier, retry: clock + 20000}; }}, async () => {
+      try {
+        const buf = await getBin(root + (tier === 'mid' ? 'm/' : 'n/') + T.key + '.bin' + rev, p.stop.signal);
+        await soon(buildPart(T, p, buf));
+      } catch (e) { if (T[tier] === p && e?.name === 'AbortError') T[tier] = null; throw e; }
+    });
+  }
+  function* buildPart(T, p, buf) {
+    const r = yield* readBin(buf), h = r.h;
+    if (gone || T[p.tier] !== p) return;
+    p.h = h; p.at = [T.ix * CELL - ox, 0, -(T.iy * CELL - oy)];
+    if (h.nv) {
+      kindsOf(h, r); yield;
+      if (h.g0 && !T.ground) { T.ground = picture('g/' + T.key, 1024, false, [120, 124, 96]); if (T.ground) T.ground.ground = true; }
+      p.mat = useMaterials(h, T); rebase(r, p.mat.base); yield;
+      const mesh = p.mesh = new THREE.Mesh(geometry(new THREE.BufferGeometry(), h, r, true), tileMats.list);
+      mesh.customDepthMaterial = tileMats.depth; mesh.matrixAutoUpdate = false;
+      mesh.matrix.makeScale(h.s, h.s, h.s).setPosition(p.at[0] + h.o[0], h.o[1], p.at[2] + h.o[2]); mesh.matrixWorld.copy(mesh.matrix); mesh.matrixWorldAutoUpdate = false;
+      mesh.visible = false; mesh.receiveShadow = true; mesh.castShadow = p.tier === 'near' || !M.near.has(T.key); mesh.renderOrder = 3;
+      p.pos = r.pos; p.idx = r.idx;
+      group.add(mesh);
+    }
+    const rest = new DataView(r.rest);
+    if (p.tier === 'mid' && h.bn) p.plants = plantCards(T, h, rest);
+    if (p.tier === 'near' && h.n) {
+      p.things = h.i.map(hash => useThing(hash)); p.n = h.n; p.rest = rest;
+    }
+    p.bytes = (h.nv ? bytesOf(h) : 0) + r.rest.byteLength; p.st = 2; p.since = clock;
+    stale = true;
+  }
+  function useThing(hash) {
+    let t = things.get(hash);
+    if (!t) things.set(hash, t = {hash, st: 0, uses: 0, used: 0, order: 1e9, bytes: 0});
+    t.uses++;
+    return t;
+  }
+  function loadThing(t) {
+    t.st = 1; t.stop = new AbortController();
+    start({fail: () => { t.st = 3; }}, async () => {
+      try {
+        const buf = await getBin(root + 'o/' + t.hash.slice(0, 2) + '/' + t.hash + '.bin', t.stop.signal);
+        await soon((function* () {
+          const r = yield* readBin(buf), h = r.h;
+          if (gone || !things.has(t.hash)) return;
+          kindsOf(h, r); t.mat = useMaterials(h, null); rebase(r, t.mat.base);
+          const g = geometry(new THREE.InstancedBufferGeometry(), h, r, false); g.instanceCount = 0; r.idx = null;
+          t.h = h; t.bytes = bytesOf(h); t.radius = Math.hypot(h.b[3] - h.b[0], h.b[4] - h.b[1], h.b[5] - h.b[2]) / 2;
+          t.plant = !!M.plants[t.hash];
+          const m = t.mesh = new THREE.Mesh(g, thingMats.list);
+          m.customDepthMaterial = thingMats.depth; m.matrixAutoUpdate = false; m.matrixWorldAutoUpdate = false; m.matrix.makeScale(h.s, h.s, h.s).setPosition(...h.o); m.matrixWorld.copy(m.matrix);
+          m.receiveShadow = true; m.castShadow = true; m.visible = false; m.renderOrder = 3; m.frustumCulled = false;
+          t.st = 2; group.add(m); placedAt = null;
+        })());
+      } catch (e) { if (e?.name === 'AbortError') t.st = 0; throw e; }
+    });
+  }
+  function loadPicture(e) {
+    const size = e.ground ? e.want : e.side, back = e.st;
+    e.st = 1; e.stop = new AbortController();
+    start({fail: () => { e.st = 3; }}, async () => {
+      try {
+        const url = e.ground ? root + e.file + '_' + size + '.webp' + rev : root + e.file, blob = await (await getFile(url, e.stop.signal)).blob();
+        const side = Math.max(128, Math.min(1024, size)), img = await createImageBitmap(blob, {premultiplyAlpha: 'none', colorSpaceConversion: 'none', ...(size < 128 ? {resizeWidth: 128, resizeHeight: 128, resizeQuality: 'pixelated'} : {})});
+        if (img.width !== side || img.height !== side) throw new Error('world: a picture of the wrong size');
+        await soon(once(() => {
+          if (gone) return;
+          const ok = pools.put(img, side, e.alpha, e);
+          img.close(); e.st = ok ? 2 : 4; e.has = ok ? size : 0; e.used = clock; slot(e);
+        }));
+      } catch (x) { if (x?.name === 'AbortError') e.st = back === 2 ? 2 : 0; throw x; }
+    });
+  }
+
+  // ---- far plants: cards, a mesh per tile
+  const card = new THREE.BufferAttribute(new Float32Array([0, 0, 1, 0, 1, 1, 0, 1]), 2), cardIdx = new THREE.BufferAttribute(new Uint16Array([0, 1, 2, 0, 2, 3]), 1);
+  function plantCards(T, h, v) {
+    const n = h.bn, pos = new Float32Array(n * 4), look = new Float32Array(n * 4), pics = [], used = h.i.map(([hash]) => {
+      const p = M.plants[hash];
+      if (!p) return null;
+      const e = picture('i/' + hash + '.webp', 512, true, [84, 92, 52]);
+      if (e) { e.uses++; pics.push(e); }
+      return e && {id: e.id, w: p[0], h: p[1], foot: p[2]};
+    });
+    let k = 0;
+    for (let i = 0; i < n; i++) {
+      const at = i * 12, q = used[v.getUint16(at + 6, true)], s = v.getUint16(at + 8, true) / 4096;
+      if (!q || h.bn * 12 > v.byteLength) continue;
+      pos.set([T.ix * CELL - 64 + v.getUint16(at, true) * 256 / 65535 - ox, v.getUint16(at + 2, true) * 0.01 - 50, -(T.iy * CELL - 64 + v.getUint16(at + 4, true) * 256 / 65535 - oy), v.getUint16(at + 10, true) / 65535 * Math.PI * 2], k * 4);
+      look.set([q.id, q.w * s, q.h * s, q.foot * s], k * 4); k++;
+    }
+    if (!k) return null;
+    const g = new THREE.InstancedBufferGeometry();
+    g.setAttribute('corner', card); g.setIndex(cardIdx);
+    g.setAttribute('iPos', new THREE.InstancedBufferAttribute(pos.subarray(0, k * 4), 4)); g.setAttribute('iLook', new THREE.InstancedBufferAttribute(look.subarray(0, k * 4), 4));
+    g.instanceCount = k; g.boundingSphere = new THREE.Sphere(new THREE.Vector3((T.ix + 0.5) * CELL - ox, pos[1] + 5, -((T.iy + 0.5) * CELL - oy)), 220);
+    const m = new THREE.Mesh(g, plantMat);
+    m.matrixAutoUpdate = false; m.matrixWorldAutoUpdate = false; m.visible = false; m.renderOrder = 3; m.receiveShadow = true;
+    m.onBeforeRender = () => { plantMat.uniforms.close.value = T.shown === 'near' ? L.plants : 0; plantMat.uniformsNeedUpdate = true; };
+    group.add(m);
+    return {mesh: m, pics};
+  }
+
+  // ---- dropping
+  function dropPart(T, tier) {
+    const p = T[tier];
+    if (!p) return;
+    p.stop?.abort(); T[tier] = null;
+    if (p.mesh) { group.remove(p.mesh); p.mesh.geometry.dispose(); }
+    dropMaterials(p.mat);
+    if (p.plants) { group.remove(p.plants.mesh); p.plants.mesh.geometry.dispose(); for (const e of p.plants.pics) { e.uses--; e.used = clock; } }
+    for (const t of p.things || []) { t.uses--; t.used = clock; }
+    if (T.shown === tier) T.shown = null;
+  }
+  function dropThing(t) { t.stop?.abort(); if (t.mesh) { group.remove(t.mesh); t.mesh.geometry.dispose(); } dropMaterials(t.mat); things.delete(t.hash); }
+  const geometryBytes = () => { let s = 0; for (const T of tiles.values()) s += (T.mid?.bytes || 0) + (T.near?.bytes || 0); for (const t of things.values()) s += t.bytes; return s; };
+
+  // ---- choosing: every so often, when the camera moved or something came
+  const ready = p => p && p.st === 2;
+  function complete(p) {                                   // the near tier may show: its things and pictures are here, or it waited long enough
+    if (!ready(p)) return false;
+    if (p.full || clock - p.since > 6000) return true;
+    let n = 0, ok = 0;
+    for (const t of p.things || []) { n++; if (t.st >= 2) ok++; }
+    if (ok < n * 0.97) return false;
+    n = ok = 0;
+    for (const e of p.mat?.pics || []) { n++; if (e.st >= 2) ok++; }
+    if (ok < n * 0.9) return false;
+    return p.full = true;
+  }
+  function choose() {
+    stale = false;
+    wanted = on ? wantedTiles(cam, L, M, k => tiles.has(k)) : [];
+    for (const T of tiles.values()) { T.wants = {}; }
+    for (const w of wanted) { let T = tiles.get(w.key); if (!T) tiles.set(w.key, T = {key: w.key, ix: w.ix, iy: w.iy, wants: {}, mid: null, near: null, shown: null, ground: null}); T.wants[w.tier] = w; T.d = Math.min(w.d, T.wants.near?.d ?? 1e9, T.wants.mid?.d ?? 1e9); }
+    // called off: what is still on its way and no longer wanted
+    for (const T of tiles.values()) for (const tier of ['mid', 'near']) if (T[tier]?.st === 1 && !T.wants[tier]) dropPart(T, tier);
+    // the queue, by order; pictures behind the shapes that carry them
+    queue = [];
+    const pic = (e, order, d) => { if (e.ground) e.want = Math.min(...[groundSize(d, L), 1024]); if (e.order > order) e.order = order; e.used = clock; if (e.st === 0 || e.ground && e.st === 2 && e.has !== e.want && (e.has < e.want || e.has > e.want * 2)) { if (!e.listed) { e.listed = true; queue.push({order, e}); } else { const q = queue.find(x => x.e === e); if (q && q.order > order) q.order = order; } } };
+    for (const w of wanted) {
+      const T = tiles.get(w.key), p = T[w.tier];
+      if (w.tier === 'mid' && T.shown === 'near' && !p) continue;
+      if (!p || p.st === 3 && clock > p.retry) { queue.push({order: w.order, T, tier: w.tier}); continue; }
+      if (p.st !== 2) continue;
+      p.used = clock;
+      if (T.ground) pic(T.ground, w.order + 20, T.d);
+      for (const e of p.mat?.pics || []) if (!e.ground) pic(e, w.order + (w.tier === 'near' ? 70 : 260), T.d);
+      for (const e of p.plants?.pics || []) pic(e, w.order + 160, T.d);
+      for (const t of p.things || []) {
+        if (t.st === 0 && !t.listed) { t.listed = true; queue.push({order: w.order + 40, t}); }
+        if (t.st === 2) for (const e of t.mat.pics) pic(e, w.order + 90, T.d);
+      }
+    }
+    for (const q of queue) { if (q.e) q.e.listed = false; if (q.t) q.t.listed = false; }
+    queue.sort((a, b) => b.order - a.order);                // the last one is next
+    pump();
+    // what shows
+    let changed = false;
+    for (const T of tiles.values()) {
+      const near = T.wants.near && complete(T.near), next = near ? 'near' : ready(T.mid) && (T.wants.mid || T.wants.near) ? 'mid' : ready(T.near) && T.wants.mid && complete(T.near) ? 'near' : null;
+      if (next !== T.shown) { T.shown = next; changed = true; }
+      for (const tier of ['mid', 'near']) if (T[tier]?.mesh) T[tier].mesh.visible = next === tier;
+      if (T.mid?.plants) T.mid.plants.mesh.visible = next !== null;
+    }
+    // room: tiles and things nobody wants, the longest unseen first
+    const held = [];
+    for (const T of tiles.values()) for (const tier of ['mid', 'near']) if (T[tier]?.st === 2) held.push({id: [T, tier], bytes: T[tier].bytes, used: T[tier].used, wanted: !!T.wants[tier] || T.shown === tier});
+    for (const t of things.values()) if (t.st === 2) held.push({id: t, bytes: t.bytes, used: t.used, wanted: t.uses > 0});
+    for (const id of evict(held, L.memory * 0.38)) { if (Array.isArray(id)) dropPart(...id); else dropThing(id); }
+    for (const [k, T] of tiles) if (!T.wants.mid && !T.wants.near && !T.mid && !T.near) tiles.delete(k);
+    forget();
+    if (changed) { shownChanged(); }
+  }
+  function pump() {
+    while (active < L.jobs * 2 && queue.length) {
+      const q = queue.pop();
+      if (q.T) { if (active >= L.jobs && q.order > 400) { queue.push(q); break; } const p = q.T[q.tier]; if (!p || p.st === 3) loadPart(q.T, q.tier); }
+      else if (q.t) { if (q.t.st === 0 && q.t.uses > 0) loadThing(q.t); }
+      else if (q.e.st === 0 || q.e.st === 2 && q.e.ground) loadPicture(q.e);
+    }
+  }
+  let bedStale = true;
+  function shownChanged() {
+    placedAt = null; bedStale = true; shadowStale = true;
+    o.mask([...tiles.values()].filter(T => T.shown).map(T => [T.ix, T.iy]));
+  }
+
+  // ---- the shared things round the camera, as copies of one shape each
+  let placedAt = null, shadowStale = true, placed = 0;
+  function place() {
+    const e = camera.position;
+    if (placedAt && Math.hypot(e.x - placedAt.x, e.y - placedAt.y, e.z - placedAt.z) < 3) return;
+    placedAt = e.clone(); U.plantEye.value.copy(e); shadowStale = true; placed = 0;
+    for (const t of things.values()) t.list = null;
+    for (const T of tiles.values()) {
+      if (T.shown !== 'near' || !T.near?.n) continue;
+      const p = T.near, v = p.rest;
+      if (v.byteLength < p.n * 36) continue;
+      for (let i = 0; i < p.n; i++) {
+        const at = i * 36, t = p.things[v.getUint16(at + 26, true)];
+        if (!t || t.st !== 2) continue;
+        const x = v.getFloat32(at, true) + p.at[0], y = v.getFloat32(at + 4, true), z = v.getFloat32(at + 8, true) + p.at[2], sy = v.getUint16(at + 22, true) / 2048;
+        const d = Math.hypot(x - e.x, y - e.y, z - e.z), size = t.radius * sy, near = v.getUint16(at + 32, true), far = t.plant ? L.plants : Math.min(v.getUint16(at + 34, true), size * 90) * L.objects;
+        if (d - size > far || d < near) continue;
+        const a = t.list ||= [];
+        a.push(x, y, z, v.getInt16(at + 12, true) / 32767, v.getInt16(at + 14, true) / 32767, v.getInt16(at + 16, true) / 32767, v.getInt16(at + 18, true) / 32767, v.getUint16(at + 20, true) / 2048, sy, v.getUint16(at + 24, true) / 2048);
+      }
+    }
+    for (const t of things.values()) {
+      if (!t.mesh) continue;
+      const a = t.list, g = t.mesh.geometry, n = a ? a.length / 10 : 0;
+      t.mesh.visible = n > 0; g.instanceCount = n; placed += n;
+      if (!n) continue;
+      if (!t.room || t.room < n) {
+        t.room = Math.max(4, Math.ceil(n * 1.4));
+        t.buf = new THREE.InstancedInterleavedBuffer(new Float32Array(t.room * 10), 10); t.buf.setUsage(THREE.DynamicDrawUsage);
+        g.setAttribute('iPos', new THREE.InterleavedBufferAttribute(t.buf, 3, 0)); g.setAttribute('iQuat', new THREE.InterleavedBufferAttribute(t.buf, 4, 3)); g.setAttribute('iScale', new THREE.InterleavedBufferAttribute(t.buf, 3, 7));
+      }
+      t.buf.array.set(a); t.buf.clearUpdateRanges(); t.buf.addUpdateRange(0, a.length); t.buf.needsUpdate = true; t.list = null;
+    }
+  }
+
+  // ---- the ground's heights from straight above, for the water's depth and the grass
+  const bedSize = o.level === 'high' ? 2048 : 1024, bed = renderer.getContext().getExtension('EXT_color_buffer_float') ? new THREE.WebGLRenderTarget(bedSize, bedSize, {type: THREE.FloatType, format: THREE.RGBAFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false}) : null;
+  const bedCam = new THREE.OrthographicCamera(-BED / 2, BED / 2, BED / 2, -BED / 2, 0, 3000), bedMat = bedMaterial(U), bedBox = {value: new THREE.Vector4(1e9, 1e9, BED, BED)};
+  bedCam.up.set(0, 0, -1);
+  U.bed = {value: bed?.texture || null}; U.bedBox = bedBox;
+  function drawBed() {
+    const e = camera.position, cx = Math.round(e.x / 32) * 32, cz = Math.round(e.z / 32) * 32, b = bedBox.value;
+    if (!bed || !bedStale && Math.hypot(cx - b.x - BED / 2, cz - b.y - BED / 2) < 220) return;
+    bedStale = false;
+    bedCam.position.set(cx, 1500, cz); bedCam.lookAt(cx, 0, cz); bedCam.updateMatrixWorld(true);
+    b.set(cx - BED / 2, cz - BED / 2, BED, BED);
+    const S = new THREE.Scene(); S.matrixWorldAutoUpdate = false;
+    for (const T of tiles.values()) {
+      const p = T.shown && T[T.shown];
+      if (!p?.mesh) continue;
+      const g = p.h.g.find(x => x[0] === GROUND);
+      if (!g) continue;
+      const m = new THREE.Mesh(p.mesh.geometry, new Array(5).fill(null).map((_, i) => i === GROUND ? bedMat : hidden)); m.matrixAutoUpdate = false; m.matrixWorldAutoUpdate = false; m.matrixWorld.copy(p.mesh.matrixWorld); S.add(m);
+    }
+    const old = renderer.getRenderTarget(), auto = renderer.shadowMap.autoUpdate, colour = renderer.getClearColor(new THREE.Color()), alpha = renderer.getClearAlpha();
+    renderer.shadowMap.autoUpdate = false; renderer.setRenderTarget(bed); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(S, bedCam);
+    renderer.setRenderTarget(old); renderer.setClearColor(colour, alpha); renderer.shadowMap.autoUpdate = auto;
+  }
+  const hidden = new THREE.MeshBasicMaterial({visible: false});
+
+  // ---- sky, water, grass
+  const dome = sky(U); scene.add(dome);
+  let sea = null;
+  if (M.water) getFile(root + 'water.json' + rev).then(r => r.json()).then(q => {
+    if (gone || !Array.isArray(q)) return;
+    const v = [];
+    for (const [x0, y0, x1, y1, z, s] of q.slice(0, 20000)) {   // s: 0 a rectangle, 1 to 4 the half with its right angle at sw, se, ne, nw
+      const c = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], tri = s ? [[c[(s + 2) % 4], c[s - 1], c[s % 4]]] : [[c[0], c[1], c[2]], [c[0], c[2], c[3]]];
+      for (const t of tri) for (const [x, y] of t) v.push(x - ox, z, -(y - oy));
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+    sea = water(U, g); sea.visible = on; scene.add(sea); o.request();
+  }).catch(e => log('world water: ' + (e?.message || e)));
+  const grass = L.plants && bed ? grassMaterial(U, o.level === 'high' ? 60000 : 24000) : null;
+  if (grass) scene.add(grass);
+
+  // ---- the grain of the ground
+  M.detail.forEach((file, i) => { const e = picture('d/' + i + '.webp', 512, false, [128, 128, 128]); e.pinned = true; e.uses = 1; e.grain = i; grains.push(e); });
+  function useGrains() { const v = [-1, -1, -1, -1]; for (const e of grains) if (e.st === 2 && e.pool === 0) v[e.grain] = e.layer; if (v.every(x => x >= 0)) U.detail.value.set(...v); }
+
+  // ---- driven by the page
+  let seen = null, last = 0, moving = 0, before = 0;
+  function update(target) {                                // target: {x, y} in the scene's metres; called when the camera moved
+    const e = camera.position;
+    cam = {x: e.x + ox, y: oy - e.z, h: Math.max(0, e.y - (target.y ?? 0)), tx: target.x + ox, ty: oy - target.z};
+    if (!seen || Math.hypot(e.x - seen.x, e.y - seen.y, e.z - seen.z) > 6 || Math.hypot(cam.tx - seen.tx, cam.ty - seen.ty) > 12) { seen = {x: e.x, y: e.y, z: e.z, tx: cam.tx, ty: cam.ty}; stale = true; }
+    moving = performance.now();
+  }
+  function frame() {                                       // before each picture
+    clock = performance.now();
+    if (!on) return;
+    for (const e of grains) if (e.st === 0) loadPicture(e);
+    if (stale && clock - last > 120) { last = clock; choose(); } else pump();
+    doWork(Math.max(clock - moving < 200 ? 5 : 11, Math.min(200, clock - before) * 0.3)); before = clock;       // a few milliseconds, or a third of what a slow computer takes anyway
+    useGrains(); pools.settle();
+    U.eye.value.copy(camera.position); U.time.value = clock / 1000 % 3600;
+    place(); drawBed();
+    dome.scale.setScalar(camera.far * 0.8);
+    if (grass) grass.visible = camera.position.y - 3 < 400;
+    if (stale || work.length || active) o.request();
+  }
+
+  // ---- what is where, for the pointer and for putting things down
+  const inv = [0, 0, 0], dir = [0, 0, 0];
+  function hit(rayO, rayD, far = 4000) {                    // along a ray of the scene: the distance to the nearest solid surface, or null
+    let best = null;
+    for (const T of tiles.values()) {
+      const p = T.shown && T[T.shown];
+      if (!p?.mesh || !p.pos) continue;
+      const h = p.h, x0 = p.at[0] + h.o[0], y0 = h.o[1], z0 = p.at[2] + h.o[2], size = [h.b[3] - h.b[0], h.b[4] - h.b[1], h.b[5] - h.b[2]];
+      let t0 = 0, t1 = best ?? far;
+      const O = [rayO.x - x0, rayO.y - y0, rayO.z - z0], R = [rayD.x, rayD.y, rayD.z];
+      for (let c = 0; c < 3 && t0 <= t1; c++) {
+        if (Math.abs(R[c]) < 1e-9) { if (O[c] < 0 || O[c] > size[c]) t1 = -1; continue; }
+        const a = -O[c] / R[c], b = (size[c] - O[c]) / R[c]; t0 = Math.max(t0, Math.min(a, b)); t1 = Math.min(t1, Math.max(a, b));
+      }
+      if (t0 > t1 + 1e-6) continue;
+      for (let c = 0; c < 3; c++) { inv[c] = O[c] / h.s; dir[c] = R[c] / h.s; }
+      for (const [cls, first, count] of h.g) {
+        if (cls !== GROUND && cls !== SOLID) continue;
+        const q = rayTriangles(inv, dir, p.pos, p.idx, first, count, 4, best ?? far);
+        if (q) best = q.t;
+      }
+    }
+    return best;
+  }
+  const DOWN = new THREE.Vector3(0, -1, 0), from = new THREE.Vector3();
+  const covers = (x, y) => !!tiles.get(tileKey(Math.floor(x / CELL), Math.floor(y / CELL)))?.shown;
+
+  const api = {
+    get on() { return on; }, level: o.level, U,
+    update, frame, hit, covers,
+    down(x, y, top = 1000) { const t = hit(from.set(x - ox, top, -(y - oy)), DOWN, 3000); return t === null ? null : top - t; },       // the first surface under a point, in the game's metres
+    get shadowStale() { const s = shadowStale; shadowStale = false; return s; },
+    setOn(v) { on = v; group.visible = v; dome.visible = v; if (sea) sea.visible = v; if (grass) grass.visible = v; if (!v) { for (const T of [...tiles.values()]) { dropPart(T, 'mid'); dropPart(T, 'near'); } tiles.clear(); o.mask(null); } stale = true; o.request(); },
+    stats() {
+      let mid = 0, near = 0, tris = 0; for (const T of tiles.values()) { if (T.shown === 'mid') mid++; if (T.shown === 'near') near++; }
+      return {done: !stale && !active && !work.length && !queue.length, mid, near, wanted: wanted.length, queue: queue.length, active, work: work.length, placed, pictures: pools.used(), pictureMB: Math.round(pools.bytes() / 1e6), shapeMB: Math.round(geometryBytes() / 1e6), packed: pools.packed};
+    },
+    dispose() {
+      gone = true;
+      for (const T of tiles.values()) { dropPart(T, 'mid'); dropPart(T, 'near'); } for (const t of [...things.values()]) dropThing(t);
+      for (const e of entries.values()) e.stop?.abort();
+      tiles.clear(); entries.clear(); o.mask(null);
+      scene.remove(group, dome); if (sea) { scene.remove(sea); sea.geometry.dispose(); sea.material.dispose(); } if (grass) { scene.remove(grass); grass.geometry.dispose(); grass.material.dispose(); }
+      dome.geometry.dispose(); dome.material.dispose(); bed?.dispose(); bedMat.dispose(); plantMat.dispose();
+      for (const m of [...tileMats.list, ...thingMats.list, tileMats.depth, thingMats.depth]) m.dispose();
+      pools.dispose();
+    },
+  };
+  return api;
+}
