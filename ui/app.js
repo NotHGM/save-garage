@@ -31187,7 +31187,7 @@
     const name = new Map(statIndex(s.file).map(x => [x.g + ':' + x.r, x.game || x.name])), n = nf.format(off.length);
     return `<div class="callout info st-off" role="note"><p><strong>${esc(off.length === 1 ? '1 total isn’t Lucia plus Jason.' : `${n} totals aren’t Lucia plus Jason.`)}</strong> <span>${esc('The game counts most things for Lucia, for Jason and together. That stops adding up when single numbers were changed. The game doesn’t mind, it only looks odd.')}</span></p>
       <p>${esc('Nothing goes down: a total that is too small goes up, and what a total has more is shared out between the two. A total you typed yourself stays as it is.')}</p>
-      <div class="row"><button type="button" class="btn small primary" data-act="st-even">${esc('Make them add up')}</button></div>
+      <div class="row"><button type="button" class="btn small primary" data-act="stat-even">${esc('Make them add up')}</button></div>
       <details class="more-help" data-keep="stOff" ${S.keep.stOff ? 'open' : ''}><summary>${esc('Show which')}</summary><ul data-no-i18n>${off.slice(0, 40).map(x => `<li>${esc(name.get(`${x.g}:${x.rows[0]}`) || '')}: ${nf.format(x.now[0])} (Lucia ${nf.format(x.now[1])}, Jason ${nf.format(x.now[2])})</li>`).join('')}${off.length > 40 ? `<li>${esc(T(`${nf.format(off.length - 40)} more`))}</li>` : ''}</ul></details></div>`;
   }
   function statMakeEven(s) {
@@ -39266,7 +39266,7 @@
       for (const x of $$('[data-act="pp3-who"]')) x.setAttribute('aria-pressed', String(x === b));
       return;
     }
-    if (a === 'st-even') {                     // All stats: the totals that aren't Lucia plus Jason (#986)
+    if (a === 'stat-even') {                   // All stats: the totals that aren't Lucia plus Jason (#986)
       const s = slotOf(S.slot), n = s ? statMakeEven(s) : 0;
       S.mainKey = ''; renderMain(); renderPending(); renderCounts();
       toast(T(n === 1 ? '1 total adds up now.' : `${nf.format(n)} totals add up now.`));

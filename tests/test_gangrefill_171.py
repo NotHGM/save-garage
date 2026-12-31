@@ -8,6 +8,7 @@ from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
+import synth  # noqa: F401  the engine's folder on the path
 import app
 import featurelib as fl
 import gangrefill as R
