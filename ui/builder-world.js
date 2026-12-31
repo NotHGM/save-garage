@@ -82,7 +82,7 @@ export async function createWorld(o) {
       if (cls[i] === GROUND) { e = tile?.ground || null; matTab.set((base + i) * 2, e ? e.id : -1, 1, 0, GROUND); matTab.set((base + i) * 2 + 1, tile ? tile.ix * CELL - ox : 0, tile ? -(tile.iy * CELL - oy) : 0, 0, 1); }
       else {
         if (typeof file === 'string' && /^[0-9a-f]{12}$/.test(file)) e = picture('t/' + file.slice(0, 2) + '/' + file + '.webp', side, !!alpha, [r, g, b]);
-        matTab.set((base + i) * 2, e ? e.id : -1, us || 1, cls[i] === CUT ? cut || 0.5 : 0, cls[i] + (glow ? 8 : 0));
+        matTab.set((base + i) * 2, e ? e.id : -1, us || 1, cls[i] === CUT ? cut || 0.5 : 0, cls[i] + (glow === 2 ? 16 : glow ? 8 : 0));       // 2: drawn-out asphalt
         matTab.set((base + i) * 2 + 1, (r || 0) / 255, (g || 0) / 255, (b || 0) / 255, 1);
       }
       if (e) { e.uses++; pics.push(e); }

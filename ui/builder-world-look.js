@@ -106,6 +106,21 @@ const frag = kind => `
   ${POOLS} ${AIR} ${LIGHT}
   flat varying vec4 vPic; flat varying vec3 vMean; flat varying vec2 vMat; varying vec3 vP; varying vec3 vN; varying vec2 vUv; varying vec4 vC;
   uniform vec4 detail; uniform vec2 grid;
+  // grain close by: grass, asphalt, concrete or sand, by the picture's colour
+  vec3 grain(vec3 c, float far) {
+    if (detail.x < -0.5 || far > 90.0) return c;
+    vec2 w = vP.xz + grid, q = w / 2.9, r = vec2(0.8 * w.x + 0.6 * w.y, -0.6 * w.x + 0.8 * w.y) / 2.3, gx = dFdx(w), gy = dFdy(w);
+    float hi = max(c.r, max(c.g, c.b)), lo = min(c.r, min(c.g, c.b)), sat = (hi - lo) / max(hi, 0.02), warm = c.r - c.b;
+    float green = smoothstep(0.0, 0.12, (c.g - c.r * 0.93) / max(hi, 0.02)) * smoothstep(0.1, 0.3, sat), sand = (1.0 - green) * smoothstep(0.22, 0.45, sat) * step(0.0, warm), hard = 1.0 - green - sand, pale = smoothstep(0.16, 0.36, hi);
+    vec3 d = vec3(0.0);
+    if (green > 0.02) d += green * pow(pic(0.0, vec3(q, detail.x), gx / 2.9, gy / 2.9).rgb, vec3(2.2)) / vec3(0.133, 0.156, 0.038);
+    if (hard * (1.0 - pale) > 0.02) d += hard * (1.0 - pale) * pow(pic(0.0, vec3(r, detail.y), gx / 2.3, gy / 2.3).rgb, vec3(2.2)) / vec3(0.22, 0.213, 0.19);
+    if (hard * pale > 0.02) d += hard * pale * pow(pic(0.0, vec3(r, detail.z), gx / 2.3, gy / 2.3).rgb, vec3(2.2)) / vec3(0.64, 0.6, 0.55);
+    if (sand > 0.02) d += sand * pow(pic(0.0, vec3(q, detail.w), gx / 2.9, gy / 2.9).rgb, vec3(2.2)) / vec3(0.42, 0.36, 0.28);
+    float g = dot(d, vec3(0.3, 0.59, 0.11));
+    c *= mix(vec3(1.0), clamp(mix(vec3(g), d, 0.35), 0.35, 1.9), 0.85 * (1.0 - smoothstep(25.0, 90.0, far)));
+    return c;
+  }
   void main() {
     vec2 dx = dFdx(vUv), dy = dFdy(vUv);
     vec4 c = vec4(vMean, 1.0);
@@ -113,26 +128,17 @@ const frag = kind => `
     ${kind === 'ground' ? `
     if (vPic.x > -0.5) c.rgb = pic(vPic.x, vec3(clamp(vUv, 0.5 / vPic.z, 1.0 - 0.5 / vPic.z), vPic.y), dx, dy).rgb;
     c.rgb = pow(c.rgb, vec3(2.2));
-    if (detail.x > -0.5 && far < 90.0) {                   // grain close by: grass, asphalt, concrete or sand, by the picture's colour
-      vec2 w = vP.xz + grid, q = w / 2.9, r = vec2(0.8 * w.x + 0.6 * w.y, -0.6 * w.x + 0.8 * w.y) / 2.3, gx = dFdx(w), gy = dFdy(w);
-      float hi = max(c.r, max(c.g, c.b)), lo = min(c.r, min(c.g, c.b)), sat = (hi - lo) / max(hi, 0.02), warm = c.r - c.b;
-      float green = smoothstep(0.0, 0.12, (c.g - c.r * 0.93) / max(hi, 0.02)) * smoothstep(0.1, 0.3, sat), sand = (1.0 - green) * smoothstep(0.22, 0.45, sat) * step(0.0, warm), hard = 1.0 - green - sand, pale = smoothstep(0.16, 0.36, hi);
-      vec3 d = vec3(0.0);
-      if (green > 0.02) d += green * pow(pic(0.0, vec3(q, detail.x), gx / 2.9, gy / 2.9).rgb, vec3(2.2)) / vec3(0.133, 0.156, 0.038);
-      if (hard * (1.0 - pale) > 0.02) d += hard * (1.0 - pale) * pow(pic(0.0, vec3(r, detail.y), gx / 2.3, gy / 2.3).rgb, vec3(2.2)) / vec3(0.22, 0.213, 0.19);
-      if (hard * pale > 0.02) d += hard * pale * pow(pic(0.0, vec3(r, detail.z), gx / 2.3, gy / 2.3).rgb, vec3(2.2)) / vec3(0.64, 0.6, 0.55);
-      if (sand > 0.02) d += sand * pow(pic(0.0, vec3(q, detail.w), gx / 2.9, gy / 2.9).rgb, vec3(2.2)) / vec3(0.42, 0.36, 0.28);
-      float g = dot(d, vec3(0.3, 0.59, 0.11));
-      c.rgb *= mix(vec3(1.0), clamp(mix(vec3(g), d, 0.35), 0.35, 1.9), 0.85 * (1.0 - smoothstep(25.0, 90.0, far)));
-    }
+    c.rgb = grain(c.rgb, far);
     vec3 col = lit(c.rgb, n, 0.0, 1.0);` : `
     float lod = 0.0;${kind === 'cut' ? ' if (vPic.x < -0.5) discard;       // no picture yet: not a wall' : ''}
+    ${kind === 'solid' ? 'if (vMat.x > 1.5) { dx = vec2(max(abs(dx.x), 0.03), dx.y); dy = vec2(dy.x, max(abs(dy.y), 0.03)); }       // a deck of a bridge: its picture is drawn out over 60 m, only the shades of it count' : ''}
     if (vPic.x > -0.5) {
       c = pic(vPic.x, vec3(vUv, vPic.y), dx, dy);
       lod = max(0.0, 0.5 * log2(max(dot(dx, dx), dot(dy, dy)) * vPic.z * vPic.z));
     }
     ${kind === 'cut' ? 'c.a *= 1.0 + lod * 0.28; if (c.a < vPic.w) discard;' : ''}
     c.rgb = pow(c.rgb, vec3(2.2)) * pow(vC.rgb, vec3(2.2));
+    ${kind === 'solid' ? 'if (vMat.x > 1.5 && n.y > 0.6) c.rgb = grain(c.rgb, far);' : ''}
     if (!gl_FrontFacing) n = -n;
     ${kind === 'glass' ? `
     vec3 h = reflect(-v, n); float f = 0.06 + 0.94 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
@@ -146,7 +152,7 @@ const frag = kind => `
     vec3 col = lit(c.rgb, n, 0.0, 1.0);` : `
     vec3 h = reflect(-v, n); float f = pow(1.0 - max(dot(n, v), 0.0), 5.0) * 0.22;
     vec3 col = lit(c.rgb, n, 0.0, 1.0) + skyAt(vec3(h.x, abs(h.y), h.z)) * f * 0.5;`}
-    if (vMat.x > 0.5) col += c.rgb * 0.9;`}
+    if (vMat.x > 0.5 && vMat.x < 1.5) col += c.rgb * 0.9;`}
     gl_FragColor = vec4(film(airy(col, vP)), ${kind === 'laid' || kind === 'glass' ? 'c.a' : '1.0'});
     #include <colorspace_fragment>
   }`;
