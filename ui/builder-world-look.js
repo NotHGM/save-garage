@@ -250,7 +250,9 @@ export function water(U, geometry) {
         vec3 n = normalize(vec3((a - h(w + vec2(e, 0.0))) / e * k * 0.55, 1.0, (a - h(w + vec2(0.0, e))) / e * k * 0.55));
         vec2 g = bedAt(vP.xz); float deep = g.y < 0.5 ? 9.0 : max(0.0, vP.y - g.x);
         float f = 0.02 + 0.98 * pow(1.0 - max(dot(n, v), 0.0), 5.0), thick = deep / max(0.25, abs(v.y));
-        vec3 body = mix(vec3(0.10, 0.42, 0.42), vec3(0.012, 0.10, 0.19), 1.0 - exp(-deep * 0.16));
+        // out where no sea bed is known the colour goes over to the deep one, without an edge
+        float open = 0.0; for (int i = 0; i < 6; i++) { float t = float(i) * 1.047; vec2 q = bedAt(vP.xz + vec2(cos(t), sin(t)) * (i % 2 == 0 ? 36.0 : 80.0)); open += q.y < 0.5 ? 9.0 : clamp(vP.y - q.x, 0.0, 9.0); }
+        vec3 body = mix(vec3(0.10, 0.42, 0.42), vec3(0.012, 0.10, 0.19), 1.0 - exp(-mix(deep, open / 6.0, smoothstep(1.5, 4.0, deep)) * 0.16));
         vec3 r = reflect(-v, n); r.y = abs(r.y);
         vec3 c = mix(body * (0.55 + 0.45 * sunDir.y) * 1.15, skyAt(r), min(f, 0.75)) + sunCol * pow(max(dot(r, sunDir), 0.0), 320.0) * 1.6 * k;
         float foam = (1.0 - smoothstep(0.03, 0.32, deep)) * smoothstep(0.45, 0.8, noise(w * 1.7 + time * 0.25) * 0.6 + noise(w * 0.35 - time * 0.12) * 0.5);
