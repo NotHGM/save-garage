@@ -13667,7 +13667,7 @@
 "Put on:": "Mettre sur :",
 "Pick a vehicle to see its colours.": "Choisissez un véhicule pour voir ses couleurs.",
 "This version has a wrap over its paint, so the paint alone won’t look like the picture.": "Cette version a un covering par-dessus sa peinture : la peinture seule ne ressemblera pas à l’image.",
-"The wrap was made for another model: on yours it can look stretched, show in part or not show at all.": "Le covering a été fait pour un autre modèle : sur le vôtre, il peut paraître étiré, ne s’afficher qu’en partie ou pas du tout.",
+"The wrap was made for another model: on yours it can look stretched, show in part or not show at all.": "Le covering a été fait pour un autre modèle : sur le tien, il peut paraître étiré, ne s’afficher qu’en partie ou pas du tout.",
 "This version comes in its model’s own colours, so there is no paint to copy.": "Cette version a les couleurs de son modèle, il n’y a donc pas de peinture à copier.",
 "Not tested on a PS5, so keep a backup. Nothing is written until you save your edits.": "Non testé sur une PS5, gardez donc une sauvegarde. Rien n’est écrit tant que vous n’enregistrez pas vos modifications.",
 "That is on your vehicle already.": "C’est déjà sur votre véhicule.",
@@ -14851,5 +14851,10 @@
 "Sunstrip": "Bandeau pare-soleil",
 "This car is in a safehouse’s parking, where the game keeps its story cars, so it isn’t shared.": "Cette voiture est sur le parking d’une planque, là où le jeu garde les voitures de l’histoire, elle n’est donc pas partagée.",
 "If it is your own car, park it in one of your garages in the game, save in the game, then share it.": "Si c’est ta propre voiture, gare-la dans un de tes garages dans le jeu, sauvegarde dans le jeu, puis partage-la.",
-"In a safehouse’s parking": "Sur le parking d’une planque"
+"In a safehouse’s parking": "Sur le parking d’une planque",
+"One is proven on a PS5: the Big Cat Furia’s wrap looks right on a Cypher.": "Un covering est vérifié sur une PS5 : celui de la Big Cat Furia rend bien sur une Cypher.",
+"How do I switch to rockets or missiles?": "Comment passer aux roquettes ou aux missiles ?",
+"Hold the weapon wheel button right as you get in, before the engine starts.": "Maintiens le bouton de la roue des armes au moment où tu montes, avant que le moteur démarre.",
+"Players say the other weapons are only in the wheel for that moment.": "Des joueurs disent que les autres armes ne sont dans la roue qu’à ce moment-là.",
+"If you miss it, get out and in again.": "Si tu le rates, descends et remonte."
 }
