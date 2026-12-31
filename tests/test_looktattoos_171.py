@@ -49,6 +49,14 @@ class LookTattoos(unittest.TestCase):
             self.assertFalse(ink & set(M.cache_ids(again)))
             self.assertFalse(ink & set(M.kits(again, M.LOOK) + M.kits(again, M.WORN)))
             self.assertEqual(L.read(clean, lazy=True)['characters']['lucia']['now'], 'vicki')
+        # only the face, over a whole Vicki from before: the box takes the tattoos of her body out too, without it they stay
+        for own in ({}, {'ownSkin': True}):
+            full = M.go(b, preset='vicki', **own)[0]
+            self.assertIn('4ddc4266', M.kits(M.go(full, preset='vicki', parts=['face'], **own)[0], M.LOOK))
+            face = M.go(full, preset='vicki', parts=['face'], omitTattoos=True, **own)[0]
+            for slot in (M.LOOK, M.LOOK2, M.WORN):
+                self.assertFalse(ink & set(M.kits(face, slot)))
+            self.assertFalse(ink & set(M.cache_ids(face)))
         b = M.go(b, preset='vicki', omitTattoos=True)[0]
         hair = M.go(b, preset='vicki', parts=['hair'])[0]                          # only her hair again brings none back
         self.assertFalse(ink & set(M.kits(hair, M.LOOK)))

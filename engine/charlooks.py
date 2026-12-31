@@ -1853,6 +1853,13 @@ def kept(who, kits, drop=()):
             and not (nails and AH().NA.part_of(k) in nails)]
 
 
+def ink_out(kits, p):
+    """A record's kits less the tattoos of a look picked with 'omitTattoos' ('inkOut'). An earlier write of the same look
+    can have left them there: with only the face picked, those of its body stayed on (GitHub #1014, Davo1996)."""
+    off = p.get('inkOut')
+    return [x for x in kits if x[0] not in off] if off else kits
+
+
 def reskin(who, kits, preset, parts):
     """The record's kits with the preset's groups in `parts` put in (module docstring). A hairstyle or hair colour the
     preset puts in replaces the record's own (1.58.0, barber.DOUBLED): every look ends with at most the one, whatever
@@ -1862,6 +1869,7 @@ def reskin(who, kits, preset, parts):
     A look with another character's face takes the player's shop face piercings out (1.61.0, GitHub #400,
     takes_piercings)."""
     out, done, put = [], set(), set()
+    kits = ink_out(kits, preset)
     mine = preset.get('ownSkin')
     has = {C.OWN[who].get(k) for k, _ in kits if k not in OWN_KEEP[who]} if mine else set()
     pierce = takes_piercings(preset, parts)
@@ -2166,8 +2174,9 @@ def _choice(who, c):
         off = SCAR_DECALS | MAKEUP_DECALS
         p = {**p, 'omitScars': True, **{g: [list(x) for x in p[g] if x[0] not in off] for g in ('face', 'body', 'worn')}}
     if c.get('omitTattoos'):          # 1.71.0 (TATTOO_BOX): from every group, whichever parts are picked
-        p = {**p, 'omitTattoos': True, **{g: [list(x) for x in p.get(g) or [] if ROLES.get(x[0]) != 'tattoo' and x[0] not in LOOK_TATTOOS]
-                                          for g in ('face', 'hair', 'body', 'worn')}}
+        ink = {x[0] for g in ('face', 'hair', 'body', 'worn') for x in p.get(g) or [] if ROLES.get(x[0]) == 'tattoo' or x[0] in LOOK_TATTOOS}
+        p = {**p, 'omitTattoos': True, 'inkOut': frozenset(ink), **{g: [list(x) for x in p.get(g) or [] if x[0] not in ink]
+                                                                    for g in ('face', 'hair', 'body', 'worn')}}
     if c.get('omitMakeup') and look_makeup(p):   # 1.71.0: from every group, like the tattoos; nothing to leave out, nothing done
         p = without_makeup(p)
     # 1.70.0: nothing to leave out, nothing done; 1.71.0: out unless the pick says False
@@ -3051,6 +3060,7 @@ def worn_for(who, kits, choice):
         return hashes_out(who, worn_for(who, kits, (kind, (hp, parts), _size) + tuple(choice[3:])), p,
                           [g for g in parts if g in GROUPS], worn=True)
     groups = [g for g in parts if g in GROUPS]
+    kits = ink_out(kits, p)
     if not p.get('cw'):
         mine = {k: g for g in GROUPS for k, _ in p[g]}
         worn = [tuple(x) for x in p.get('worn') or [] if mine.get(x[0]) in groups]
