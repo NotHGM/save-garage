@@ -110,6 +110,19 @@ class Engine(unittest.TestCase):
                       "        raise Fail('save_' + str(e), detail,", src)                       # Save edits
         self.assertIn("more = item_limit_groups(b, more)", src)                                   # the preview
 
+    def test_the_autosaves_title_in_any_language(self):
+        """#978, vinbranco: the badge says Autosave already, in whichever language the game is played."""
+        src = STUBS + line('  const isAuto = s =>') + line('  const missionName = s =>') + r"""
+const a = subtitle => missionName({file: 'sdimg_sce_sdmemory', subtitle}), m = subtitle => missionName({file: 'sdimg_SAVEDATASARC0003', subtitle});
+console.log(JSON.stringify([a('(Autosave) Gear Up'), a('(Salvamento automático) Gear Up'), a('（オートセーブ）Gear Up'), a('Gear Up'), a('(Autosave)'),
+  m('(Test) Slam Dunk'), m('Gear Up'), missionName({subtitle: '(Autosave) Gear Up'})]));"""
+        self.assertEqual(node(src), ['Gear Up', 'Gear Up', 'Gear Up', 'Gear Up', '(Autosave)', '(Test) Slam Dunk', 'Gear Up', 'Gear Up'])
+
+    def test_a_save_not_opened_yet_says_so(self):
+        for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json')):
+            self.assertTrue(json.loads(f.read_text('utf-8')).get('Open this save to see its mission'), f.name)
+        self.assertIn("x.decrypt === 'waiting' ? 'Open this save to see its mission'", JS)
+
     def test_the_open_save_after_a_download_is_unchanged(self):
         """Only the lists are ordered manual first: the page still opens (and decrypts first) what it did."""
         self.assertEqual(app.page_order(['sdimg_SAVEDATASARC0001', 'sdimg_sce_sdmemory', 'sdimg_SAVEDATASARC0004']),

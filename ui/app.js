@@ -2094,7 +2094,8 @@
   const slotIdTag = x => (id => id ? `<span class="slot-id" title="Save file name"><span data-no-i18n>${esc(id)}</span></span>` : '')(slotIdOf(x));
   // a Unix time in seconds (an ASAV header's: when the game saved) as a savedAt, or null outside 2020 to 2099
   const unixIso = t => Number.isFinite(t) && t >= 1577836800 && t < 4102444800 ? new Date(Math.floor(t) * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z') : null;
-  const missionName = s => String(s.subtitle || (s.decrypt ? '' : s.file)).replace(/^\(Autosave\)\s*/, '');
+  // the game puts "(Autosave)" before the Autosave's title, in the language it is played in: its badge says it already
+  const missionName = s => String(s.subtitle || (s.decrypt ? '' : s.file)).replace(isAuto(s) ? /^[(（][^)）]*[)）]\s*(?=\S)/ : /^\(Autosave\)\s*/, '');
   // 1.71.0: a save without a mission title (a file opened on its own) goes by its slot, "Manual save 3", not by its file's
   // name: a big SARC0002 read like an error code. The file's name stays beside it, small (slotIdTag)
   const noTitle = s => !s.decrypt && !!label(s) && (!s.subtitle || /^(sdimg_)?(SAVEDATA)?(SARC[0-9]{4}|memory\.dat|sce_sdmemory)$/i.test(s.subtitle));
@@ -3433,7 +3434,7 @@
               <span class="t"><span class="dl-tag raw">Not decrypted yet</span></span>${saved(left[name], newest)}</button>`).join('')}</div>` : '';
       box.innerHTML = names.length ? `<p class="note">Choose the save to edit.</p><div class="saves wrap">${names.map(name => `
             <button class="save" type="button" data-act="backup-slot" data-id="${esc(id)}" data-name="${esc(name)}">${label(name)}
-              <span class="t" data-no-i18n>${esc(slots[name] ? missionName({subtitle: slots[name]}) : name)}</span>${noteTag({note: notes?.[name]}, true)}${saved(times[name], newest)}</button>`).join('')}</div>${waitingHtml}${jobHere}`
+              <span class="t" data-no-i18n>${esc(slots[name] ? missionName({subtitle: slots[name], file: name === 'memory.dat' ? 'sdimg_sce_sdmemory' : name}) : name)}</span>${noteTag({note: notes?.[name]}, true)}${saved(times[name], newest)}</button>`).join('')}</div>${waitingHtml}${jobHere}`
           : `<p class="note">This download isn’t decrypted yet. Its original save is safe in its folder on this computer. Retry decrypting it here, without your PS5.</p>
             <div class="row"><button class="btn small primary" type="button" data-act="retry-decrypt" data-id="${esc(id)}" ${off}>${ic('refresh')}Retry decrypting</button>${folderButton(id)}</div>${jobHere}`;
       renderJob();
@@ -5716,7 +5717,7 @@
     const choose = multi && !st.localEdit && !st.webEdit;
     const row = `<div class="saves" role="group" aria-label="Choose a save">${manualFirst(openOrder(st)).map(x => `
         <button class="save" data-act="slot" data-file="${esc(x.file)}" aria-pressed="${x.file === s.file}">
-          <span class="k">${pickTag(x)}${slotIdTag(x)}${choose && x.file === st.openFirst && !isAuto(x) ? '<span class="slot-tag is-best">Recommended</span>' : ''}</span>${decInfo(x) && !missionName(x) ? '<span class="t dec-name">name shows once decrypted</span>' : `<span class="t" data-no-i18n>${esc(missionName(x))}</span>`}${noteTag(x, true)}${x.xboxContainer && x.percent != null ? `<span>${nf2.format(x.percent)}%</span>` : ''}${saved(x.savedAt, newest)}${x.modified ? '<span class="m">Edited</span>' : ''}${decState(x)}</button>`).join('')}</div>`;
+          <span class="k">${pickTag(x)}${slotIdTag(x)}${choose && x.file === st.openFirst && !isAuto(x) ? '<span class="slot-tag is-best">Recommended</span>' : ''}</span>${pendingDec(x) && !missionName(x) ? `<span class="t dec-name">${x.decrypt === 'waiting' ? 'Open this save to see its mission' : 'name shows once decrypted'}</span>` : `<span class="t" data-no-i18n>${esc(missionName(x))}</span>`}${noteTag(x, true)}${x.xboxContainer && x.percent != null ? `<span>${nf2.format(x.percent)}%</span>` : ''}${saved(x.savedAt, newest)}${x.modified ? '<span class="m">Edited</span>' : ''}${decState(x)}</button>`).join('')}</div>`;
     // 1.71.0 (the owner: "people find it confusing"): the choice as a question, one short line on which save to take and
     // what happens to the others, and Recommended on the manual save made last (it took the place of 1.68.0's long hint)
     const hasAuto = (st.slots || []).some(isAuto), hasManual = (st.slots || []).some(x => !isAuto(x));

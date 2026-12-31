@@ -57,7 +57,7 @@ const platTag = p => `<span class="plat-tag">${p}</span>`, keysBody = () => '';
 const XBOX_FORMAT = ['xbox', 'victory', 'whiplash', 'pcport'];
 const pendingDec = s => !!s?.decrypt;
 let S = {detail: {}, found: null, enc: null, sendIntent: false};
-""" + line('  const slotLabel = name =>') + line('  const slotText = slot =>') + line('  const missionName = s =>') \
+""" + line('  const slotLabel = name =>') + line('  const slotText = slot =>') + "\n  const isAuto = s => s.file === 'sdimg_sce_sdmemory';\n" + line('  const missionName = s =>') \
     + line('  const encName = n =>') + line('  const encState = () =>') + line('  const otherPlatform = p =>')
 
 
