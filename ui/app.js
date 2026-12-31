@@ -36734,7 +36734,7 @@
     ['Import a shared car', [W_EDIT, W_GA, 'Share & import'], 'share code paste sgv sgv2 sgv1 car vehicle friend import file sgvehicle', {tab: 'garage', ga: 'share', find: 'Import a shared car'}],
     ['Duplicate a car', [W_EDIT, W_GA, 'Your garages'], 'duplicate dupe copy clone second same car twice another one like it two of the same vehicle', {tab: 'garage', ga: 'mine', find: 'Share'}, 'Press Share on the car, then Duplicate, and pick a free spot.'],
     ['Fire truck', [W_EDIT, W_GA, 'Share & import'], 'fire truck firetruck tanker benson fire department ready made car', {tab: 'garage', ga: 'share', find: 'Ready-made cars'}],
-    ['Police & emergency', [W_EDIT, W_GA], 'police cop vcpd sheriff fire ems ambulance lights light bar lightbar siren unmarked police spec montagne riot', {tab: 'garage', ga: 'police'}],
+    ['Police & emergency', [W_EDIT, W_GA], 'police cop vcpd sheriff fire ems ambulance lights light bar lightbar siren unmarked police spec montagne riot highway patrol state trooper lhp livery liveries department car cars vehicle wildlife conservation coast guard ghost slicktop', {tab: 'garage', ga: 'police'}],
     ['Edition & Special', [W_EDIT, W_GA], 'edition standout special planes helicopters tank rhino lazer turret armed gun truck caracara pulsebike rocket bike jet fuel refuel', {tab: 'garage', ga: 'special'}],
     ['Standout vehicles', [W_EDIT, W_GA, 'Edition & Special'], 'standout unique', {tab: 'garage', ga: 'special', find: 'Standout vehicles'}],
     ['Game configuration looks', [W_EDIT, W_GA, 'Edition & Special'], 'widebody comet config hardtop elegy dubsta impaler pig police anime akane wrap itasha purple coquette d10', {tab: 'garage', ga: 'special', find: 'Game configuration looks'}],

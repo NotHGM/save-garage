@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
 WANT = {
     'cant delete car': 'Change a car: plate, upgrades, remove or replace', 'apc turret': 'Guns on this car', 'where do i get the 3d models': 'Import 3D models',   # monkeypico, jokubes33, shootsawful3, Discord, 31 Dec 2026
+    'highway patrol': 'Police & emergency', 'wildlife conservation': 'Police & emergency', 'police livery': 'Police & emergency',   # battlebald, emo_tion_less, Discord, 31 Dec 2026
     'ice cream truck': 'Add a car', 'drift tune': 'Car Editor Studio',   # .sevy_, zenkitwerkin, Discord, 31 Dec 2026
     'carbon fibre': 'Full carbon', 'bob ru': 'Change a car: plate, upgrades, remove or replace',
     'police uniform': 'Police outfit', 'cop outfit': 'Police outfit', '3d wardrobe': 'Open the Wardrobe', 'tights': 'Open the Wardrobe',   # ironjd29400, Discord, 31 Dec 2026
