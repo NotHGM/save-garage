@@ -299,6 +299,8 @@ internal sealed class Engine : IDisposable
             message = "Windows couldn't load a part the engine needs (a missing DLL). Install the latest Windows updates, then try again.";
         else if ((uint)code == 0xC0000005)
             message = "Its engine crashed while starting. Try again; your antivirus may be blocking Save Garage's files.";
+        else if ((uint)code == 0xC0000006)            // STATUS_IN_PAGE_ERROR: a file of the program couldn't be read
+            message = "Windows couldn't read Save Garage's files from the drive they are on. If that is a USB, network or cloud drive, install Save Garage on the PC's own drive. Otherwise restart the PC and install Save Garage again.";
         return new EngineProblem("Save Garage couldn't start", message, log);
     }
 
