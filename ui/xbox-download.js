@@ -439,7 +439,7 @@
     xbox_backup_other_account:'That backup is of another Xbox account. Sign in with that account to put its saves back.',
     xbox_readback_failed:'Cloud readback verification failed.',
     xbox_no_changes:'Nothing to send yet: you haven’t changed anything in this download. Open the editor, make your edits, choose Save edits to this save, then Send to Xbox.',
-    xbox_sent_already:'Nothing new to send: your Xbox has these edits already. Start GTA VI on the Xbox to load them, or make more edits first.',
+    xbox_sent_already:'Nothing new to send: your Xbox has these edits already. Start GTA VI on the Xbox to load them, or make more edits first. If a new look doesn’t show in the game, load the save there twice.',
     xbox_confirm_needed:'Confirm the send first.',
     xbox_cloud_failed:'The Xbox cloud step failed. Check that the Xbox app is signed in, close and reopen Save Garage, then try again. If it fails again, restart the PC. Show details says what went wrong.',
     xbox_folder_failed:'The backup directory could not be selected.',

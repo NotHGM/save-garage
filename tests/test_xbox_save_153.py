@@ -326,6 +326,7 @@ class Page(unittest.TestCase):
         errors = cut(self.XB, '  const errors={', '\n  };')
         self.assertIn("xbox_no_changes:'Nothing to send yet:", errors)
         self.assertIn("xbox_sent_already:'Nothing new to send:", errors)
+        self.assertIn('load the save there twice.', errors)          # 1.71.0 (renzexe on Discord read it as edits lost)
         self.assertNotIn('No local changes to upload.', self.XB)
 
     def test_save_edits_refusals_show_next_to_the_button(self):
