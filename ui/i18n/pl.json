@@ -12617,5 +12617,13 @@
 "This isn’t tested on PS5 and Xbox yet.": "Na PS5 i Xboksie jeszcze tego nie sprawdzono.",
 "There are ramps at these places already.": "W tych miejscach już stoją rampy.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, tylko jeśli klikniesz „Utwórz kopię w GarlicSaves”:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "oryginalne, zablokowane zapisy z tego pobrania. Ta kopia zostaje na twoim koncie GarlicSaves jako kopia zapasowa."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "oryginalne, zablokowane zapisy z tego pobrania. Ta kopia zostaje na twoim koncie GarlicSaves jako kopia zapasowa.",
+"This is the last car the game has in use, so it can’t be removed or replaced.": "To ostatni samochód, którego gra używa, więc nie można go usunąć ani zastąpić.",
+"Get into another car in the game, save, then download the save again.": "Wsiądź w grze do innego samochodu, zapisz i pobierz zapis ponownie.",
+"The game keeps a list of the cars in use, and it can’t be left empty.": "Gra prowadzi listę używanych samochodów i nie może ona być pusta.",
+"The car in use can’t be removed": "Używanego samochodu nie można usunąć",
+"Picked to be removed or replaced: {0}.": "Wybrane do usunięcia lub zastąpienia: {0}.",
+"Your edits take out every one of these cars. Keep at least one:": "Twoje zmiany usuwają wszystkie te samochody. Zostaw co najmniej jeden:",
+"It stays in the save.": "Zostaje w zapisie.",
+"A car in use stays now, so this can be saved.": "Używany samochód teraz zostaje, więc możesz zapisać."
 }

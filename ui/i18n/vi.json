@@ -12617,5 +12617,13 @@
 "This isn’t tested on PS5 and Xbox yet.": "Điều này chưa được thử trên PS5 và Xbox.",
 "There are ramps at these places already.": "Những chỗ này đã có dốc rồi.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, chỉ khi bạn nhấn “Sao lưu lên GarlicSaves”:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "các bản lưu gốc, còn khóa, của lần tải đó. Bản sao này ở lại trong tài khoản GarlicSaves của bạn để dự phòng."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "các bản lưu gốc, còn khóa, của lần tải đó. Bản sao này ở lại trong tài khoản GarlicSaves của bạn để dự phòng.",
+"This is the last car the game has in use, so it can’t be removed or replaced.": "Đây là chiếc xe cuối cùng trò chơi đang dùng nên không thể xóa hay thay thế.",
+"Get into another car in the game, save, then download the save again.": "Lên một xe khác trong trò chơi, lưu lại rồi tải bản lưu về lần nữa.",
+"The game keeps a list of the cars in use, and it can’t be left empty.": "Trò chơi giữ danh sách các xe đang dùng và danh sách đó không thể trống.",
+"The car in use can’t be removed": "Không thể xóa xe đang dùng",
+"Picked to be removed or replaced: {0}.": "Đã chọn để xóa hoặc thay thế: {0}.",
+"Your edits take out every one of these cars. Keep at least one:": "Chỉnh sửa của bạn bỏ tất cả các xe này. Hãy giữ ít nhất một xe:",
+"It stays in the save.": "Xe vẫn ở trong bản lưu.",
+"A car in use stays now, so this can be saved.": "Giờ một xe đang dùng được giữ lại nên có thể lưu."
 }

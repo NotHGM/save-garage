@@ -12617,5 +12617,13 @@
 "This isn’t tested on PS5 and Xbox yet.": "Op PS5 en Xbox is dit nog niet getest.",
 "There are ramps at these places already.": "Op deze plekken staan al hellingen.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, alleen als je op ‘Back-up maken op GarlicSaves’ klikt:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "de originele, vergrendelde savegames van die download. Deze kopie blijft als back-up in je GarlicSaves-account staan."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "de originele, vergrendelde savegames van die download. Deze kopie blijft als back-up in je GarlicSaves-account staan.",
+"This is the last car the game has in use, so it can’t be removed or replaced.": "Dit is de laatste auto die de game in gebruik heeft, dus hij kan niet worden verwijderd of vervangen.",
+"Get into another car in the game, save, then download the save again.": "Stap in de game in een andere auto, sla op en download de save opnieuw.",
+"The game keeps a list of the cars in use, and it can’t be left empty.": "De game houdt een lijst bij van auto’s in gebruik, en die mag niet leeg zijn.",
+"The car in use can’t be removed": "De auto in gebruik kan niet worden verwijderd",
+"Picked to be removed or replaced: {0}.": "Gekozen om te verwijderen of vervangen: {0}.",
+"Your edits take out every one of these cars. Keep at least one:": "Je wijzigingen halen al deze auto’s weg. Houd er minstens één:",
+"It stays in the save.": "Hij blijft in de save.",
+"A car in use stays now, so this can be saved.": "Er blijft nu een auto in gebruik, dus je kunt opslaan."
 }

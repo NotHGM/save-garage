@@ -12617,5 +12617,13 @@
 "This isn’t tested on PS5 and Xbox yet.": "PS5とXboxではまだ試していません。",
 "There are ramps at these places already.": "これらの場所にはもうランプがあります。",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves（「GarlicSavesにバックアップ」を押した場合のみ）：",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "そのダウンロードの、ロックされた元のセーブデータ。このコピーはバックアップとしてあなたのGarlicSavesアカウントに残ります。"
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "そのダウンロードの、ロックされた元のセーブデータ。このコピーはバックアップとしてあなたのGarlicSavesアカウントに残ります。",
+"This is the last car the game has in use, so it can’t be removed or replaced.": "ゲームが使用中の最後の車なので、外したり置き換えたりできません。",
+"Get into another car in the game, save, then download the save again.": "ゲームで別の車に乗ってセーブし、もう一度ダウンロードしてください。",
+"The game keeps a list of the cars in use, and it can’t be left empty.": "ゲームは使用中の車のリストを持っており、空にはできません。",
+"The car in use can’t be removed": "使用中の車は外せません",
+"Picked to be removed or replaced: {0}.": "外すか置き換えるために選択：{0}。",
+"Your edits take out every one of these cars. Keep at least one:": "編集によりこれらの車がすべてなくなります。少なくとも1台を残してください：",
+"It stays in the save.": "セーブデータに残ります。",
+"A car in use stays now, so this can be saved.": "使用中の車が1台残るため、保存できます。"
 }

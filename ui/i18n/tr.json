@@ -12617,5 +12617,13 @@
 "This isn’t tested on PS5 and Xbox yet.": "Bu henüz PS5 ve Xbox’ta test edilmedi.",
 "There are ramps at these places already.": "Bu yerlerde zaten rampa var.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, yalnızca “GarlicSaves’e yedekle” düğmesine basarsanız:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "o indirmenin özgün, kilitli kayıtları. Bu kopya, yedek olarak GarlicSaves hesabınızda kalır."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "o indirmenin özgün, kilitli kayıtları. Bu kopya, yedek olarak GarlicSaves hesabınızda kalır.",
+"This is the last car the game has in use, so it can’t be removed or replaced.": "Bu, oyunun kullandığı son araba; bu yüzden kaldırılamaz veya değiştirilemez.",
+"Get into another car in the game, save, then download the save again.": "Oyunda başka bir arabaya bin, kaydet ve kaydı yeniden indir.",
+"The game keeps a list of the cars in use, and it can’t be left empty.": "Oyun kullanılan arabaların listesini tutar ve bu liste boş kalamaz.",
+"The car in use can’t be removed": "Kullanılan araba kaldırılamaz",
+"Picked to be removed or replaced: {0}.": "Kaldırılmak veya değiştirilmek üzere seçilenler: {0}.",
+"Your edits take out every one of these cars. Keep at least one:": "Düzenlemelerin bu arabaların hepsini çıkarıyor. En az birini tut:",
+"It stays in the save.": "Kayıtta kalır.",
+"A car in use stays now, so this can be saved.": "Artık kullanılan bir araba kalıyor, kaydedebilirsin."
 }

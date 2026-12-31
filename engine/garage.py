@@ -353,6 +353,7 @@ CHECKED BEFORE AND AFTER (refused with FeatureError, nothing written)
     remove_unsupported: a car whose parts reach outside the main and vehicle lists (a part in the weapon, wardrobe or
     character list), which no game-written save has -- removed rather than risk touching those, nothing is written.
     bad_spot (replace): the named car isn't standing in a garage spot, so there is no freed spot to fill.
+    inUse: read()'s lists of cars (row GUIDs) of which at least one has to stay; the page doesn't let the last one go.
     vehicle_active: a car named for removal is a character's only personal vehicle in ScriptVehicleTracking, or the
     only car with a world position there (no game-written save has either list empty): switch cars in the game first.
 
@@ -2012,6 +2013,26 @@ def _tracked_serials(doc):
                 walk(val)
 
     walk(doc)
+    return out
+
+
+def _in_use(doc, by_serial):
+    """The lists of the cars in use that a removal can't leave empty (_clean_tracking refuses it: vehicle_active), each as
+    the row GUIDs of the cars it names. A list with an entry that names no car of the save can't be emptied, so it is
+    left out, as is a one-car impound list, which the game itself writes empty."""
+    try:
+        wrap = doc[SCRIPT][fl.key(SEC_TRACK)][K_TRACK_WRAP]
+    except (KeyError, TypeError):
+        return []
+    out = []
+    for lk in (K_TRACK_PERSONAL, K_TRACK_IMPOUND, K_TRACK_WORLD):
+        arr = wrap.get(lk) if isinstance(wrap, dict) else None
+        if not isinstance(arr, list) or not arr or (lk == K_TRACK_IMPOUND and len(arr) == 1):
+            continue
+        sv = [x.get(K_TRACK_SERIAL) if isinstance(x, dict) else None for x in arr]
+        guids = [by_serial.get(x & M32) if isinstance(x, int) and not isinstance(x, bool) and x & M32 else None for x in sv]
+        if None not in guids and sorted(set(guids)) not in out:
+            out.append(sorted(set(guids)))
     return out
 
 
@@ -6993,7 +7014,14 @@ def _apply_removes(b, req):
         except money.SaveError:
             tt = None
         if tt is not None:
-            tt2, changed = _clean_tracking(tt, drop_serials)
+            try:
+                tt2, changed = _clean_tracking(tt, drop_serials)
+            except fl.FeatureError as e:
+                if str(e) == 'vehicle_active':              # which cars: the ones removed that the game has in use
+                    used = _tracked_serials(json.loads(tt))
+                    e.detail = '; '.join(x['label'].replace('Vehicle removed: ', '') for x, (row, _s, _w) in zip(log, chosen)
+                                         if row['cols'][V_SERIAL] & M32 in used)
+                raise
             if changed:
                 s.set_text(SEC_TRACK, tt2)
     return s.build(), log, freed, rm_keys, rm_guids
@@ -8478,6 +8506,14 @@ def read(b):
                             'plate': plate_text(p[2]) if p else None, 'kind': m['kind'], 'renumber': m['renumber'],
                             'guid': '%016x' % (r['guid'] & M64) if r else None})
             groups.append({'number': c['number'], 'members': mem})
+        by_serial = {}
+        for x in v['vehicles']:
+            if x['cols'][V_SERIAL] & M32:
+                by_serial.setdefault(x['cols'][V_SERIAL] & M32, '%016x' % (x['guid'] & M64))
+        try:
+            out['inUse'] = _in_use(json.loads(s.text(SEC_TRACK)), by_serial)
+        except (money.SaveError, ValueError):
+            out['inUse'] = []
         out['numberClashes'] = {'groups': groups, 'count': sum(1 for c in clashes for m in c['members'] if m['renumber']),
                                 'experimental': True, 'tested': False}
         spots = []
