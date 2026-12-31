@@ -12,8 +12,9 @@ JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
 LANGS = {f.stem: json.loads(f.read_text('utf-8')) for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json'))}
 TEXTS = ['Close GTA VI first.',
          'Close the game on the PS5 before you delete its save and send. A game left open or in rest mode still has the old save, and can save it again over your edits.',
-         'The game makes each one when you first open that race series or range.',
-         'Open them in the game, save, download again and use Apply again.']
+         'This still counts on the checklist.',                          # 1.71.0 (mqdeepblue asked what "open them in the game" means)
+         'It makes each one the first time you play that race, drone trial or shooting range.',
+         'To see your medals there too, start each of them once in the game, save, download the save again and press Apply again.']
 
 
 class Guidance(unittest.TestCase):
@@ -32,7 +33,7 @@ class Guidance(unittest.TestCase):
     def test_translated(self):
         self.assertEqual(len(LANGS), 16)
         for code, d in LANGS.items():
-            for t in TEXTS + ['{0} of {1} of its record lists isn’t in this save yet.', '{0} of {1} of its record lists aren’t in this save yet.']:
+            for t in TEXTS + ['Score lists the game hasn’t made yet: {0} of {1}.']:
                 self.assertTrue(d.get(t), (code, t))
                 self.assertNotIn('—', d[t])
 
