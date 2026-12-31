@@ -1785,8 +1785,8 @@
       ${steps.length ? `<div class="pb-fix"><span class="pb-label">How to fix it</span><ol class="pb-steps">${steps.map(li).join('')}</ol></div>` : ''}
       ${['key_rate_limited', 'key_timeout', 'key_queue_cap', 'send_keys_late', 'key_gate_cap'].includes(p.code) ? poolOffer(p.code) : ''}
       ${acts ? `<div class="pb-acts">${acts}</div>` : ''}
-      ${raw ? `<details class="log pb-details"><summary>${ic('chevron-down')}<span>Show details</span></summary><div class="pb-raw"><pre tabindex="0" data-no-i18n>${esc(raw)}</pre>
-        <button type="button" class="btn small" data-act="pb-copy">${ic('copy')}Copy details</button></div></details>` : ''}
+      ${raw ? `<div class="log-box"><details class="log pb-details"><summary>${ic('chevron-down')}<span>Show details</span></summary><div class="pb-raw"><pre tabindex="0" data-no-i18n>${esc(raw)}</pre></div></details>
+        <button type="button" class="btn small log-copy" data-act="pb-copy">${ic('copy')}Copy details</button></div>` : ''}
     </section>`;
   }
   // a card that just appeared: in view and focused, once (a redraw of the same problem leaves the page where it is).
@@ -32576,6 +32576,7 @@
         <div class="stack st3-body">
           ${loadGuide(st)}
           <div class="row"><button class="btn" data-act="go" data-view="edit">Edit more</button></div>
+          ${logBlock(job)}
           <p class="note no-sound-hint">No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio. ${helpLink('send', 'no-sound')}</p>
           <details class="other-save adv st3-fold" data-keep="sendWontLoad" ${S.keep.sendWontLoad || running() ? 'open' : ''}><summary>${ic('chevron-down')}If the save won’t load</summary>
             <div class="adv-body stack"><div class="st3-steps"><ol class="how"><li><strong>Delete the GTA VI save on the PS5 again.</strong>${st3Screen(st3Menu(PS5_MENU_DELETE))}</li>
@@ -34701,7 +34702,7 @@
           // log has the "because" line), which a finished job didn't show at all
           const skipNote = job.kind === 'patch' ? clSkipNote((st.slots || []).find(x => x.file === job.slotFile)?.changes) : '';
           html = `<div class="job ok pl-job">${pipeHead(job, stage)}${stageList(job)}${backupNote(job)}${workerNote(job)}</div>`
-            + skipNote + (skipNote.includes('cl-skip') ? logBlock(job) : '');
+            + skipNote + (skipNote.includes('cl-skip') || ['pair', 'download', 'send-prep'].includes(job.kind) ? logBlock(job) : '');   // a transfer that went well can be reported, too
         }
       }
       if (box.dataset.html !== html) {           // only real changes: the page translates what it shows, and keeps focus
@@ -35026,7 +35027,8 @@
   // Show details: what a job wrote, behind a summary drawn as a small button (styles.css details.log), so it is found
   // under an error without hunting for it (Discord, 1.51.0)
   // a send-back's Show details says first where its transfer keys came from (keySourceLine, GitHub #295)
-  const logBlock = job => (job.log || []).length ? `<details class="log"><summary>${ic('chevron-down')}<span>Show details</span></summary>${keySourceLine(job)}<pre tabindex="0" data-no-i18n>${esc(logLines(job.log).join('\n'))}</pre><button type="button" class="btn small log-copy" data-act="log-copy">${ic('copy')}Copy details</button></details>` : '';
+  // Copy details stands beside it, so the log can be copied without opening it
+  const logBlock = job => (job.log || []).length ? `<div class="log-box"><details class="log"><summary>${ic('chevron-down')}<span>Show details</span></summary>${keySourceLine(job)}<pre tabindex="0" data-no-i18n>${esc(logLines(job.log).join('\n'))}</pre></details><button type="button" class="btn small log-copy" data-act="log-copy">${ic('copy')}Copy details</button></div>` : '';
 
   // ------------------------------------------------------------ pending bar
   // ---- copying one save's edits to others (issue #27): the server matches each edit to the same thing in each save
@@ -35572,11 +35574,12 @@
       return;
     }
     if (a === 'pb-copy') {                      // Show details: the details, with the version and system, for a report
-      const pre = b.closest('.pb-raw')?.querySelector('pre'), card = b.closest('.pb-card');
+      const pre = (b.closest('.log-box') || b.closest('.pb-raw'))?.querySelector('pre'), card = b.closest('.pb-card');
       const text = [`Save Garage ${S.state?.version || PAGE_VERSION || ''}`.trim(), navigator.userAgentData?.platform || navigator.platform || '',
         card ? 'Problem: ' + card.dataset.pb : '', pre?.textContent || ''].filter(Boolean).join('\n');
       const done = () => { b.innerHTML = `${ic('check')}${esc(T('Copied.'))}`; };
-      const select = () => { const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      const select = () => { const d = pre.closest('details'); if (d) d.open = true;     // a closed one can't be selected
+        const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
         try { if (document.execCommand('copy')) done(); } catch { /* left selected */ } };
       if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, select); else select();
       return;
@@ -35783,13 +35786,13 @@
     }
     if (a === 'log-copy') {                     // a job's Show details: where its keys came from and its whole log, as shown
       // said in a toast: the job box is drawn new every second or so, and a word on the button would go with it
-      const box = b.closest('details.log'), pre = box?.querySelector('pre');
+      const box = b.closest('.log-box'), pre = box?.querySelector('pre');
       if (!pre) return;
       const text = [box.querySelector('.log-keys')?.textContent.trim(), pre.textContent].filter(Boolean).join('\n');
       const done = () => toast(T('Copied.'), 'ok');
       const fail = () => {                      // no clipboard here: the log is selected, on the page now, for Ctrl+C
-        const now = pre.isConnected ? pre : document.querySelector('details.log[open] pre');
-        if (now) { const r = document.createRange(); r.selectNodeContents(now); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+        const now = pre.isConnected ? pre : document.querySelector('.log-box pre');
+        if (now) { const d = now.closest('details'); if (d) d.open = true; const r = document.createRange(); r.selectNodeContents(now); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
         let ok = false; try { ok = !!now && document.execCommand('copy'); } catch { /* left selected */ }
         if (ok) done(); else toast(T('Couldn’t copy it. Allow this page to use the clipboard and try again.'), 'error');
       };
