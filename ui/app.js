@@ -32089,14 +32089,22 @@
   document.addEventListener('input', e => {
     if (e.target.matches?.('[data-ms-q]')) { MS.q = e.target.value; msRefresh(true); }
   });
+  // the hero's bio, as the switch and the page's language have it
+  function msHeroBio() {
+    const s = slotOf(S.slot), d = s && msOf(s.file), h = main.querySelector('.ms-hero-b'), next = d?.missions?.find(m => m.id === d.upNext);
+    if (!h || !next || !msBio(next)) return;
+    h.querySelector('.ms-hero-bio')?.remove();
+    if (MS.spoil) h.insertAdjacentHTML('beforeend', `<p class="ms-hero-bio" data-no-i18n>${esc(msBio(next))}</p>`);
+  }
+  // the texts on the page follow the language picked (they aren't in ui/i18n, so its translator leaves them as they were drawn)
+  if (typeof MutationObserver === 'function' && typeof document !== 'undefined' && document.documentElement) {
+    new MutationObserver(() => { if (S.tab === 'missions') { msHeroBio(); msRefresh(true); } })
+      .observe(document.documentElement, {attributes: true, attributeFilter: ['lang']});
+  }
   document.addEventListener('change', e => {
     if (!e.target.matches?.('[data-ms-spoil]')) return;
     MS.spoil = e.target.checked;
-    const s = slotOf(S.slot), d = s && msOf(s.file), h = main.querySelector('.ms-hero-b'), next = d?.missions.find(m => m.id === d.upNext);
-    if (h && next && msBio(next)) {                                // the hero's bio follows the switch too
-      h.querySelector('.ms-hero-bio')?.remove();
-      if (MS.spoil) h.insertAdjacentHTML('beforeend', `<p class="ms-hero-bio" data-no-i18n>${esc(msBio(next))}</p>`);
-    }
+    msHeroBio();
     msRefresh(true);
   });
   document.addEventListener('error', e => {           // a picture that doesn't load: the drawn sky or band under it stays
