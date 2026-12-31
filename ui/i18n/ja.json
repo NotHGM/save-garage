@@ -6741,7 +6741,6 @@
 "Send it over IPv4 instead:": "代わりに IPv4 で送信してください:",
 "A recent GTA VI update, the one that fixed invisible character models, can stop a bare or no-clothing look from showing in the game, or drop it from the wardrobe. A few players have reported this since the update. Keep a backup, and avoid relying on bare or invisible pieces until it is confirmed.": "最近のGTA VIのアップデート、キャラクターモデルが透明になる不具合を修正したものによって、裸や服なしの見た目がゲーム内で表示されなくなったり、ワードローブから消えたりすることがあります。アップデート以降、何人かのプレイヤーからこの報告が寄せられています。バックアップを取り、確認が取れるまでは裸や透明のパーツに頼らないようにしてください。",
 "Barber & salon": "理髪店とサロン",
-"Hairstyles, colours, beards and nails": "髪型、髪色、ひげ、ネイル",
 "Applied now:": "現在適用中:",
 "Natural (no polish)": "ナチュラル（マニキュアなし）",
 "Remove (natural nails, no polish)": "取り除く（ナチュラルな爪、マニキュアなし）",
@@ -14300,5 +14299,8 @@
 "This car’s own list has all of these too. Pick them there, without a merge.": "この車自身のリストにも全部あります。マージせずに、そちらから選んでください。",
 "To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "後で元に戻すには、この編集より前のセーブを使います。そのダウンロードを残しておいてください。「住居を元に戻す」という方法もありますが、本体で試した人はまだいません。",
 "Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "PS5はホーム画面のままにし、GTA VIは終了しておいてください。PS5でデータ転送が開いていますか？先にその画面から戻ってください。データ転送を使うのは、ペアリングとセーブを送り返すときだけです。",
-"All {0} beards the barber sells are here.": "理髪店で売っているひげ{0}種類がすべてここにあります。"
+"All {0} beards the barber sells are here.": "理髪店で売っているひげ{0}種類がすべてここにあります。",
+"Make-up (Lucia)": "メイク（ルシア）",
+"Hairstyles, colours, make-up, beards and nails": "髪型、髪色、メイク、ひげ、ネイル",
+"The salon’s make-ups, put on the way the game writes one bought there. Like one you buy, it can come off again after a while. Not tried in the game yet.": "サロンのメイクです。ゲームがサロンで買ったメイクを記録するのと同じ形で付けます。買ったメイクと同じく、しばらくすると落ちることがあります。ゲーム内ではまだ試していません。"
 }

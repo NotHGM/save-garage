@@ -6741,7 +6741,6 @@
 "Send it over IPv4 instead:": "Bunun yerine IPv4 üzerinden gönderin:",
 "A recent GTA VI update, the one that fixed invisible character models, can stop a bare or no-clothing look from showing in the game, or drop it from the wardrobe. A few players have reported this since the update. Keep a backup, and avoid relying on bare or invisible pieces until it is confirmed.": "Görünmez karakter modellerini düzelten yakın tarihli bir GTA VI güncellemesi, çıplak veya giysisiz bir görünümün oyunda görünmesini engelleyebilir ya da onu gardıroptan düşürebilir. Birkaç oyuncu güncellemeden beri bunu bildirdi. Bir yedek saklayın ve doğrulanana kadar çıplak veya görünmez parçalara güvenmeyin.",
 "Barber & salon": "Berber ve kuaför",
-"Hairstyles, colours, beards and nails": "Saç stilleri, renkler, sakallar ve tırnaklar",
 "Applied now:": "Şu an uygulanan:",
 "Natural (no polish)": "Doğal (ojesiz)",
 "Remove (natural nails, no polish)": "Kaldır (doğal tırnaklar, ojesiz)",
@@ -14300,5 +14299,8 @@
 "This car’s own list has all of these too. Pick them there, without a merge.": "Bu arabanın kendi listesinde de hepsi var. Onları oradan seç, birleştirmeye gerek yok.",
 "To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "Sonra geri dönmek için bu düzenlemeden önceki kaydı kullan, bu yüzden o indirmeyi sakla. “Evleri yeniden çıkar” ikinci bir yol, ama henüz kimse bunu konsolda denemedi.",
 "Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "PS5’i ana ekranında bırakın, GTA VI kapalı olsun. PS5’te Veri Aktarımı açık mı? Önce oradan çıkın: orası yalnızca eşleştirme ve kaydı geri göndermek içindir.",
-"All {0} beards the barber sells are here.": "Berberin sattığı {0} sakalın hepsi burada."
+"All {0} beards the barber sells are here.": "Berberin sattığı {0} sakalın hepsi burada.",
+"Make-up (Lucia)": "Makyaj (Lucia)",
+"Hairstyles, colours, make-up, beards and nails": "Saç stilleri, renkler, makyaj, sakallar ve tırnaklar",
+"The salon’s make-ups, put on the way the game writes one bought there. Like one you buy, it can come off again after a while. Not tried in the game yet.": "Salonun makyajları, oyunun orada satın alınan makyajı yazdığı şekilde uygulanır. Satın alınan gibi bir süre sonra çıkabilir. Oyunda henüz denenmedi."
 }

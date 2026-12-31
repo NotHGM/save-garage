@@ -6,8 +6,9 @@ peak, I wanna know what it looks like before applying it"). The 3D Wardrobe's Ma
 
 A make-up is one kit in the wardrobe category d45cc3ce ("Makeup"): base, blush, eyes and lips in one decoration drawn on
 the face. Two of them are the salon's (8d8ecee5, 9f50f269), the others are worn by people in the city. The game draws one
-kit of that category, so a make-up takes the place of another (charlookshash._put). Not here: what the salon paints
-itself (its other 67 items hold no kit of their own), and dirt, scars and bruises.
+kit of that category, so a make-up takes the place of another (charlookshash._put). Not here: the
+salon's other make-ups, which are several kits each (shopkits.MAKEUP; engine barber.py THE SALON'S MAKE-UPS), and dirt,
+scars and bruises.
 
 Players who wrote a make-up by its hash saw it in the game and lost it after sleeping (Discord); not tested by us."""
 CATEGORY = 'd45cc3ce'

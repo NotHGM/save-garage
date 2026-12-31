@@ -10199,7 +10199,7 @@
       ['outfits', 'Saved outfits', 'hanger', 'Ready-made and story outfits', nf.format(outfitAvail), outfitStaged],
       ['editor', 'Outfit editor', 'sliders', 'Make your own outfit in 3D', edCount, edStaged],
       ['fursuit', 'Fursuit', 'palette', 'Jason’s fursuit in your own colours', '', fsStaged(s.file)],
-      ['barber', 'Barber & salon', 'scissors', 'Hairstyles, colours, beards and nails', '', bbStaged(s.file, who) + nlStaged(s.file, who) + eyeStaged(s.file, who) + clStaged(s.file, who)],
+      ['barber', 'Barber & salon', 'scissors', 'Hairstyles, colours, make-up, beards and nails', '', bbStaged(s.file, who) + nlStaged(s.file, who) + eyeStaged(s.file, who) + clStaged(s.file, who)],
       ['tools', 'Tools & hair', 'wrench', 'Remove items, item codes and repairs', tools.avail ? nf.format(tools.avail) : '', tools.staged],
     ];
     return `<nav class="ga-tabs wd-tabs wd3-tabs" role="tablist" aria-label="Wardrobe sections">${tabs.map(([id, label, icon, line, count, staged]) => `
@@ -11556,9 +11556,9 @@
   // {who: {kind: id}}, no key while none is picked. A barber item is written the way a game-written save holds one bought
   // at a barber (one inventory row at its slot, and the kit in each look with hair); a story one as the kit only, as
   // Story hairstyles writes it. None of it is tested on a PS5, so picking needs the Experimental options switch.
-  const BB_KINDS = {lucia: ['style', 'colour', 'brows', 'lashes'], jason: ['style', 'colour', 'beard', 'beardColour']};
-  const BB_HEAD = {style: 'Hairstyle', colour: 'Hair colour', beard: 'Beard', beardColour: 'Beard colour', brows: 'Brows', lashes: 'Lashes'};
-  const BB_LINE = {lucia: {style: 'Hairstyle (Lucia)', colour: 'Hair colour (Lucia)', brows: 'Brows (Lucia)', lashes: 'Lashes (Lucia)'},
+  const BB_KINDS = {lucia: ['style', 'colour', 'makeup', 'brows', 'lashes'], jason: ['style', 'colour', 'beard', 'beardColour']};
+  const BB_HEAD = {style: 'Hairstyle', colour: 'Hair colour', beard: 'Beard', beardColour: 'Beard colour', makeup: 'Make-up', brows: 'Brows', lashes: 'Lashes'};
+  const BB_LINE = {lucia: {makeup: 'Make-up (Lucia)', style: 'Hairstyle (Lucia)', colour: 'Hair colour (Lucia)', brows: 'Brows (Lucia)', lashes: 'Lashes (Lucia)'},
                    jason: {style: 'Hairstyle (Jason)', colour: 'Hair colour (Jason)', beard: 'Beard (Jason)', beardColour: 'Beard colour (Jason)'}};
   const BB_PAGE = 36;
   // 1.58.0: {jason: {beardReset: true}} too (engine barber.py BEARD RESET: one beard kit per look, one row per facial hair slot)
@@ -11757,11 +11757,11 @@
     const srcTag = x => x.source === 'barber' ? `<span class="bb-src is-barber">${esc('Barber')}</span>`
       : x.source === 'npc' ? `<span class="bb-src is-npc">${esc('Other characters')}</span>` : `<span class="bb-src is-story">${esc('Story')}</span>`;
     const isNow = x => cur && (cur.id === x.wears || cur.id === x.id);
-    if (kind === 'colour' || kind === 'beardColour') {
-      const opts = list.filter(x => x.source !== 'npc').map(x => `<li><label class="bb-col${pick === x.id ? ' on' : ''}">${radio(x.id, pick === x.id)}${bbSwatch(R, x.id)}<span class="bb-col-nm"${x.source === 'barber' ? ' data-no-i18n' : ''}>${esc(x.name)}</span>${isNow(x) ? `<span class="sub">${esc('Has it now')}</span>` : x.source === 'story' ? srcTag(x) : ''}</label></li>`).join('');
+    if (kind === 'colour' || kind === 'beardColour' || kind === 'makeup') {
+      const opts = list.filter(x => x.source !== 'npc').map(x => `<li><label class="bb-col${pick === x.id ? ' on' : ''}">${radio(x.id, pick === x.id)}${kind === 'makeup' ? '' : bbSwatch(R, x.id)}<span class="bb-col-nm"${x.source === 'barber' ? ' data-no-i18n' : ''}>${esc(x.name)}</span>${isNow(x) ? `<span class="sub">${esc('Has it now')}</span>` : x.source === 'story' ? srcTag(x) : ''}</label></li>`).join('');
       return `<section class="group bb-sec" aria-labelledby="bb-h-${kind}"><div class="section-head"><h3 id="bb-h-${kind}">${esc(BB_HEAD[kind])}</h3></div>${now}${code}
         <ul class="bb-cols" aria-labelledby="bb-h-${kind}"><li><label class="bb-col is-keep${pick ? '' : ' on'}">${radio('', !pick)}<span class="bb-sw is-keep" aria-hidden="true">${ic('restore')}</span><span class="bb-col-nm">${esc(keepLbl)}</span></label></li>${opts}</ul>
-        <p class="note">The swatches are close to the game’s colours, not exact.</p>
+        ${kind === 'makeup' ? `<p class="note">${esc('The salon’s make-ups, put on the way the game writes one bought there. Like one you buy, it can come off again after a while. Not tried in the game yet.')}</p>` : '<p class="note">The swatches are close to the game’s colours, not exact.</p>'}
         ${kind === 'colour' ? bbNpcColours(R, who, list.filter(x => x.source === 'npc'), pick, radio, isNow) : ''}
         ${kind === 'beardColour' ? '<p class="note">These are the five beard colours the barber sells. The game writes each as its own beard colour and four matching shades, copied here from game saves.</p>' : ''}</section>`;
     }

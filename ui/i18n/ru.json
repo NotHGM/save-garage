@@ -6741,7 +6741,6 @@
 "Send it over IPv4 instead:": "Отправьте его вместо этого по IPv4:",
 "A recent GTA VI update, the one that fixed invisible character models, can stop a bare or no-clothing look from showing in the game, or drop it from the wardrobe. A few players have reported this since the update. Keep a backup, and avoid relying on bare or invisible pieces until it is confirmed.": "Недавнее обновление GTA VI, то самое, что исправило невидимые модели персонажей, может привести к тому, что обнажённый или лишённый одежды образ перестанет отображаться в игре или пропадёт из гардероба. Несколько игроков сообщили об этом после обновления. Сохраните резервную копию и не полагайтесь на обнажённые или невидимые элементы, пока это не подтвердится.",
 "Barber & salon": "Парикмахерская и салон",
-"Hairstyles, colours, beards and nails": "Причёски, цвета, бороды и ногти",
 "Applied now:": "Нанесено сейчас:",
 "Natural (no polish)": "Натуральные (без лака)",
 "Remove (natural nails, no polish)": "Убрать (натуральные ногти, без лака)",
@@ -14300,5 +14299,8 @@
 "This car’s own list has all of these too. Pick them there, without a merge.": "В списке самой этой машины они тоже есть все. Выбери их там, без слияния.",
 "To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "Чтобы потом вернуться, возьми сохранение, сделанное до этой правки, поэтому не удаляй ту загрузку. «Снова убрать дома» это второй способ, но на консоли его ещё никто не проверял.",
 "Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "Оставь PS5 на главном экране, а GTA VI закрой. На PS5 открыт Перенос данных? Сначала выйди из него: он нужен только для сопряжения и для отправки сохранения обратно.",
-"All {0} beards the barber sells are here.": "Здесь все бороды, которые продаёт барбершоп ({0})."
+"All {0} beards the barber sells are here.": "Здесь все бороды, которые продаёт барбершоп ({0}).",
+"Make-up (Lucia)": "Макияж (Лусия)",
+"Hairstyles, colours, make-up, beards and nails": "Причёски, цвета, макияж, бороды и ногти",
+"The salon’s make-ups, put on the way the game writes one bought there. Like one you buy, it can come off again after a while. Not tried in the game yet.": "Макияж из салона, нанесённый так, как игра записывает купленный там. Как и купленный, он может со временем сойти. В игре ещё не проверено."
 }

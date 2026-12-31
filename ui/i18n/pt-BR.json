@@ -6741,7 +6741,6 @@
 "Send it over IPv4 instead:": "Envie-o por IPv4 em vez disso:",
 "A recent GTA VI update, the one that fixed invisible character models, can stop a bare or no-clothing look from showing in the game, or drop it from the wardrobe. A few players have reported this since the update. Keep a backup, and avoid relying on bare or invisible pieces until it is confirmed.": "Uma atualização recente de GTA VI, a que corrigiu os modelos de personagem invisíveis, pode impedir que um visual nu ou sem roupa apareça no jogo, ou tirá-lo do guarda-roupa. Alguns jogadores relataram isso desde a atualização. Mantenha um backup e não conte com peças nuas ou invisíveis até que seja confirmado.",
 "Barber & salon": "Barbearia e salão",
-"Hairstyles, colours, beards and nails": "Penteados, cores, barbas e unhas",
 "Applied now:": "Aplicado agora:",
 "Natural (no polish)": "Natural (sem esmalte)",
 "Remove (natural nails, no polish)": "Remover (unhas naturais, sem esmalte)",
@@ -14300,5 +14299,8 @@
 "This car’s own list has all of these too. Pick them there, without a merge.": "A lista deste carro também tem todas estas. Escolha por lá, sem mesclar.",
 "To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "Para voltar depois, use o save de antes desta edição, então guarde esse download. “Tirar as casas de novo” é um segundo caminho, mas ninguém testou em um console ainda.",
 "Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "Deixe o PS5 na tela inicial, com o GTA VI fechado. A Transferência de dados está aberta no PS5? Saia dela primeiro: ela só serve para parear e para enviar um save de volta.",
-"All {0} beards the barber sells are here.": "Todas as {0} barbas que o barbeiro vende estão aqui."
+"All {0} beards the barber sells are here.": "Todas as {0} barbas que o barbeiro vende estão aqui.",
+"Make-up (Lucia)": "Maquiagem (Lucia)",
+"Hairstyles, colours, make-up, beards and nails": "Penteados, cores, maquiagem, barbas e unhas",
+"The salon’s make-ups, put on the way the game writes one bought there. Like one you buy, it can come off again after a while. Not tried in the game yet.": "As maquiagens do salão, aplicadas do jeito que o jogo grava uma comprada lá. Como uma comprada, ela pode sair depois de um tempo. Ainda não testado no jogo."
 }

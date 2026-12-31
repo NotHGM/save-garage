@@ -6741,7 +6741,6 @@
 "Send it over IPv4 instead:": "Wyślij go zamiast tego przez IPv4:",
 "A recent GTA VI update, the one that fixed invisible character models, can stop a bare or no-clothing look from showing in the game, or drop it from the wardrobe. A few players have reported this since the update. Keep a backup, and avoid relying on bare or invisible pieces until it is confirmed.": "Niedawna aktualizacja GTA VI, ta która naprawiła niewidzialne modele postaci, może sprawić, że nagi lub pozbawiony ubrań wygląd przestanie pojawiać się w grze albo zniknie z garderoby. Kilku graczy zgłosiło to od czasu aktualizacji. Zachowaj kopię zapasową i nie polegaj na nagich ani niewidzialnych elementach, dopóki nie zostanie to potwierdzone.",
 "Barber & salon": "Fryzjer i salon",
-"Hairstyles, colours, beards and nails": "Fryzury, kolory, brody i paznokcie",
 "Applied now:": "Teraz nałożony:",
 "Natural (no polish)": "Naturalne (bez lakieru)",
 "Remove (natural nails, no polish)": "Usuń (naturalne paznokcie, bez lakieru)",
@@ -14300,5 +14299,8 @@
 "This car’s own list has all of these too. Pick them there, without a merge.": "Własna lista tego auta też ma je wszystkie. Wybierz je tam, bez łączenia.",
 "To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "Aby później wrócić, użyj zapisu sprzed tej zmiany, więc zachowaj to pobranie. „Usuń domy” to drugi sposób, ale nikt jeszcze nie sprawdził go na konsoli.",
 "Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "Zostaw PS5 na ekranie głównym, z zamkniętym GTA VI. Na PS5 jest otwarte Przenoszenie danych? Najpierw z niego wyjdź: służy tylko do parowania i do odsyłania zapisu.",
-"All {0} beards the barber sells are here.": "Są tu wszystkie brody sprzedawane przez fryzjera ({0})."
+"All {0} beards the barber sells are here.": "Są tu wszystkie brody sprzedawane przez fryzjera ({0}).",
+"Make-up (Lucia)": "Makijaż (Lucia)",
+"Hairstyles, colours, make-up, beards and nails": "Fryzury, kolory, makijaż, brody i paznokcie",
+"The salon’s make-ups, put on the way the game writes one bought there. Like one you buy, it can come off again after a while. Not tried in the game yet.": "Makijaże z salonu, nałożone tak, jak gra zapisuje kupiony tam makijaż. Tak jak kupiony, po pewnym czasie może zniknąć. Jeszcze nie sprawdzone w grze."
 }

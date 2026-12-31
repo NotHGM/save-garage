@@ -58,6 +58,15 @@ class RealSave(unittest.TestCase):
             self.assertEqual([i for i, _ in rows(b, 'lucia')[B.SLOT['style']]], [int(shop, 16)])
         self.assertEqual(B.apply(b, {'lucia': {'style': LEOPARD}}), (b, []))
 
+    def test_a_look_of_another_character_takes_them_out(self):
+        import charlooks as L
+        for shop in (FLORAL, LEOPARD):                    # her own hair (and the headband) stayed under the look's before
+            b, _ = B.apply(load(LATE), {'lucia': {'style': shop}})
+            out, _ = L.apply(b, {'experimental': True, 'lucia': {'preset': 'vicki', 'parts': ['face', 'hair']}})
+            kits = {int(k, 16) for k in shopkits.STYLES[shop]}
+            left = {'%08x' % sl for sl, ks in looks(out, 'lucia').items() if sl not in B.OUTFIT_SLOTS and kits & {k for k, _ in ks}}
+            self.assertEqual(left, set(), shop)
+
     def test_floral_bun_brings_its_colour_as_in_a_game_save(self):
         b, log = B.apply(load(LATE), {'lucia': {'style': FLORAL}})
         self.assertEqual(worn(b), {(('b6d181af',), (), ('afa8b4c2',))})

@@ -111,6 +111,15 @@ LUCIA'S 23 OTHER HAIRSTYLES (1.71.0)
   their own id, for which the game has no hair. Now the kits go in; the headband (kind 'band') comes out with the next
   hairstyle picked here; the page names the 15 after their hairstyle. Not tried in the game.
 
+THE SALON'S MAKE-UPS (1.71.0; players on Discord: a make-up put on by its hash is gone after sleeping)
+  The same list has the kits of 65 of the salon's 69 make-ups (one to five: lips, eyes, blush and the like), all of them
+  with a name. Eight game-written saves show how the game keeps one: a main-list row of the make-up's item at the slot
+  d1845892 under the wardrobe, and its kits as the last ones of the base look 3db5f65a, in the list's order (84529dc9 '90s
+  Neutral', c016435b 'Sultry Grunge', 6f7e211c 'Subtle Natural'; the look 2750d0b2 may still hold an older one). In
+  other saves the row is there and the kits are gone: the game takes a make-up off after a while and keeps the row. A
+  make-up picked here is written that way: the row (replaced in place, or added), the kits last in the base look, and
+  every other make-up's kit there out (MAKEUP_KITS). The other looks are left. Not tried in the game.
+
 STORY STYLES AND THE HAIRSTYLE ROW (1.60.0, hairfix; charlooks.py THE BARBER'S HAIRSTYLE ROW has the evidence)
   A player: Chapter 2 waves picked in Save Garage, then a save in the game, and Lucia's hair is back to a ponytail with
   her face full of piercings. Until 1.60.0 a story style left her hairstyle row as it was, so the save held a bought
@@ -190,6 +199,8 @@ import guns
 import hairdata
 import hairkits
 import items
+import gamenames
+import makeups
 import money
 import npchaircolours as NHC
 import outfitdata as D
@@ -203,10 +214,10 @@ BASE = P.KIT_BASE
 BASE_RECORD = 0x3db5f65a
 OUTFIT_SLOTS = frozenset(int(x, 16) for x in D.OUTFIT_SLOTS)
 WHO = ('lucia', 'jason')
-KINDS = {'lucia': ('style', 'colour', 'brows', 'lashes'), 'jason': ('style', 'colour', 'beard', 'beardColour')}
-SLOT = {'style': 0x68146fbf, 'colour': 0xc428c925, 'beard': 0x1eeeb258, 'beardColour': 0x104ddb0a}
+KINDS = {'lucia': ('style', 'colour', 'makeup', 'brows', 'lashes'), 'jason': ('style', 'colour', 'beard', 'beardColour')}
+SLOT = {'style': 0x68146fbf, 'colour': 0xc428c925, 'makeup': 0xd1845892, 'beard': 0x1eeeb258, 'beardColour': 0x104ddb0a}
 LABEL = {'style': 'Hairstyle', 'colour': 'Hair colour', 'beard': 'Beard', 'beardColour': 'Beard colour',
-         'brows': 'Brows', 'lashes': 'Lashes'}
+         'brows': 'Brows', 'lashes': 'Lashes', 'makeup': 'Make-up'}
 PLURAL = {'style': 'hairstyles', 'colour': 'hair colours', 'beard': 'beards'}
 CHEST_SLOT = 0xda736954                                         # Jason's chest hair row (no look kit, never changed here)
 RESET_SLOTS = (('beard', SLOT['beard']), ('beardColour', SLOT['beardColour']), ('chest', CHEST_SLOT))
@@ -247,6 +258,11 @@ BEARD_KITS = (EXPLORER_BEARDS | {_i(i) for i, _, _, _ in SH.BEARDS} | {_i(k) for
               | {_i(i) for i in BD.ALL_BEARDS} | hairkits.BEARDS)   # 1.70.0: and the beards of the game's own characters
 # {the kits of a beard in the game's order: its shop id}: a look holding exactly these wears one beard, not several
 BEARD_SETS = {tuple(_i(k) for k in ks): i for i, ks in BEARD_WORN.items()}
+# 1.71.0 (THE SALON'S MAKE-UPS in the docstring): (item, the game's name) by name, and every kit of a make-up: the salon's
+# pieces and the whole ones of makeups.py, which a new one takes the place of
+MAKEUPS = tuple(sorted(((i, gamenames.ITEMS[i][0]) for i in shopkits.MAKEUP if (gamenames.ITEMS.get(i) or [None])[0]),
+                       key=lambda x: x[1].lower()))
+MAKEUP_KITS = frozenset(_i(k) for ks in shopkits.MAKEUP.values() for k in ks) | frozenset(_i(k) for k in makeups.KITS)
 STYLE_KITS = frozenset(_i(k) for k in STYLE_WORN.values())
 BANDS = frozenset(_i(k) for k in STYLE_BAND.values())
 BC_ITEMS = {_i(w): tuple(_i(x) for x in subs) for w, subs in BEARD_COLOUR_WORN.values()}
@@ -342,6 +358,8 @@ def _offer():
         if who == 'lucia':
             o['colour'].append({'id': '%08x' % STORY_COLOUR, 'name': 'Story dark', 'source': 'story', 'row': False, 'model': None,
                                 'wears': '%08x' % STORY_COLOUR, 'tested': True})
+            o['makeup'] = [{'id': i, 'name': n, 'source': 'barber', 'row': True, 'model': None, 'wears': i,
+                            'kits': list(shopkits.MAKEUP[i])} for i, n in MAKEUPS]
             for kind, rows in (('brows', SH.BROWS), ('lashes', SH.LASHES)):
                 o[kind] = [{'id': i, 'name': n, 'source': 'story', 'row': False, 'model': i, 'wears': i} for i, n, _, _ in rows]
         else:
@@ -613,6 +631,8 @@ def read(b):
         c['doubled'] = [{'record': '%08x' % r['slot'], 'kind': k, 'kits': ['%08x' % r['kits'][i][0] for i in r['by'][k]]}
                         for r in hair for k in DOUBLED if _doubled(r, k)]
         for kind in KINDS[who]:
+            if kind == 'makeup':
+                continue                               # below, with the rows
             if kind == 'beard':
                 now = _beard_now(hair)
                 if now:
@@ -638,6 +658,10 @@ def read(b):
                 for kind in KINDS[who]:
                     if kind in SLOT:
                         c['rows'][kind] = ['%08x' % r['item'] for r in _rows(st, SLOT[kind])]
+                if len(c['rows'].get('makeup') or []) == 1 and c['rows']['makeup'][0] in shopkits.MAKEUP:
+                    i = c['rows']['makeup'][0]         # bought and still on: the row stays when the game takes it off
+                    if any(r['slot'] == BASE_RECORD and set(shopkits.MAKEUP[i]) <= {'%08x' % k[0] for k in r['kits'] if k} for r in recs):
+                        c['current']['makeup'] = {'id': i, 'name': (gamenames.ITEMS.get(i) or [None])[0]}
                 if who == 'jason':
                     c['rows']['chest'] = ['%08x' % r['item'] for r in _rows(st, CHEST_SLOT)]
                 n = piercing_rows(st)                  # 1.60.0 (piercings): the page warns past PIERCINGS_MAX
@@ -704,6 +728,17 @@ def _kit_token(h, state=BASE):
     return b'{"%s":{"$data":"0x%08x"},"%s":{"$data":"0x%08x"}}' % (K_KIT.encode(), h, K_STATE.encode(), state)
 
 
+def _plan_makeup(r, o, kits, inserts, drops):
+    """A salon make-up in the base look (_plan_record's lists): the kits of the one there come out, the new ones go in as
+    the look's last kits, in the game's order. Nothing when it is worn already."""
+    new = [_i(k) for k in o['kits']]
+    old = [i for i, (h, _) in enumerate(kits) if h in MAKEUP_KITS]
+    if [kits[i][0] for i in old] == new:
+        return
+    drops += old
+    inserts.append((len(kits) - 1, new))
+
+
 def _plan_band(r, band, kits, exp, swaps, inserts, drops):
     """The headband of a look with a hairstyle picked (_plan_record's lists): the old hairstyle's makes place for the new
     one's, or comes out; a look without one gets it after the hairstyle. A look without hair isn't touched."""
@@ -737,6 +772,9 @@ def _plan_record(who, r, picks):
     exp = list(kits)
     after_hair = max((by.get(k) or [-1])[-1] for k in ('style', 'colour'))
     for kind, o in picks:
+        if kind == 'makeup':
+            _plan_makeup(r, o, kits, inserts, drops)
+            continue
         new = _i(o['wears'])                               # (a beard is written by its 'kits')
         if kind == 'beardColour':
             if by.get('otherColour'):
@@ -822,7 +860,8 @@ def _plan_looks(t, who, picks):
             continue
         if not _has_hair(r):
             continue
-        mine = [(k, o) for k, o in picks if k in ('style', 'colour', 'beard', 'beardColour') or r['by'].get(k)]
+        mine = [(k, o) for k, o in picks if k in ('style', 'colour', 'beard', 'beardColour') or r['by'].get(k)
+                or (k == 'makeup' and r['slot'] == BASE_RECORD)]
         try:
             for kind in ('style', 'colour', 'beard', 'brows', 'lashes'):
                 if len(r['by'].get(kind) or []) > 1 and any(k == kind for k, _ in mine) and kind not in DOUBLED:
@@ -1216,6 +1255,13 @@ def _apply_picks(b, picks):
             if any([r['kits'][i][0] for i in r['by'].get('beard') or []] != want for r in _records(lt2, who)
                    if r['slot'] in plans[who]['changed']):
                 raise fl.FeatureError('verify_failed')
+        if kind == 'makeup':                           # the base look: this make-up's kits and no other's
+            if any([k[0] for k in r['kits'] if k and k[0] in MAKEUP_KITS] != [_i(k) for k in o['kits']]
+                   for r in _records(lt2, who) if r['slot'] == BASE_RECORD and r['slot'] in plans[who]['changed']):
+                raise fl.FeatureError('verify_failed')
+            if c['rows'].get(kind) != [o['id']]:
+                raise fl.FeatureError('verify_failed')
+            continue
         want = _i(o['kits'][0] if kind in ('beard', 'style') and o.get('kits') else o['wears'])
         worn = {r['kits'][i][0] for r in _records(lt2, who) if r['slot'] in plans[who]['changed'] or not plans[who]['changed']
                 for i in r['by'].get(kind, []) if r['kits'][i]}

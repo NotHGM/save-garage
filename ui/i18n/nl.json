@@ -6741,7 +6741,6 @@
 "Send it over IPv4 instead:": "Verstuur hem in plaats daarvan via IPv4:",
 "A recent GTA VI update, the one that fixed invisible character models, can stop a bare or no-clothing look from showing in the game, or drop it from the wardrobe. A few players have reported this since the update. Keep a backup, and avoid relying on bare or invisible pieces until it is confirmed.": "Een recente GTA VI-update, die de onzichtbare personagemodellen heeft opgelost, kan ervoor zorgen dat een blote of kledingloze look niet meer in de game verschijnt, of uit de garderobe wordt verwijderd. Een paar spelers hebben dit sinds de update gemeld. Bewaar een back-up en vertrouw niet op blote of onzichtbare stukken totdat het bevestigd is.",
 "Barber & salon": "Kapper & salon",
-"Hairstyles, colours, beards and nails": "Kapsels, kleuren, baarden en nagels",
 "Applied now:": "Nu aangebracht:",
 "Natural (no polish)": "Natuurlijk (zonder lak)",
 "Remove (natural nails, no polish)": "Verwijderen (natuurlijke nagels, zonder lak)",
@@ -14300,5 +14299,8 @@
 "This car’s own list has all of these too. Pick them there, without a merge.": "De eigen lijst van deze auto heeft ze ook allemaal. Kies ze daar, zonder samenvoegen.",
 "To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "Wil je later terug, gebruik dan de save van vóór deze wijziging, dus bewaar die download. ‘Huizen weer weghalen’ is een tweede manier, maar niemand heeft die al op een console getest.",
 "Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "Laat de PS5 op het startscherm staan, met GTA VI afgesloten. Staat Dataoverdracht open op de PS5? Ga daar eerst uit: dat is alleen voor het koppelen en het terugsturen van een save.",
-"All {0} beards the barber sells are here.": "Alle {0} baarden die de kapper verkoopt, staan hier."
+"All {0} beards the barber sells are here.": "Alle {0} baarden die de kapper verkoopt, staan hier.",
+"Make-up (Lucia)": "Make-up (Lucia)",
+"Hairstyles, colours, make-up, beards and nails": "Kapsels, kleuren, make-up, baarden en nagels",
+"The salon’s make-ups, put on the way the game writes one bought there. Like one you buy, it can come off again after a while. Not tried in the game yet.": "De make-ups van de salon, aangebracht zoals het spel een daar gekochte schrijft. Net als een gekochte kan die er na een tijdje weer af gaan. Nog niet in het spel geprobeerd."
 }

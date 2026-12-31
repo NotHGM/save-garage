@@ -6767,7 +6767,6 @@
 "Send it over IPv4 instead:": "Thay vào đó hãy gửi nó qua IPv4:",
 "A recent GTA VI update, the one that fixed invisible character models, can stop a bare or no-clothing look from showing in the game, or drop it from the wardrobe. A few players have reported this since the update. Keep a backup, and avoid relying on bare or invisible pieces until it is confirmed.": "Bản cập nhật GTA VI gần đây, bản cập nhật sửa lỗi mô hình nhân vật vô hình, có thể ngăn hình ảnh khỏa thân hoặc không mặc quần áo hiển thị trong trò chơi hoặc thả nó khỏi tủ quần áo. Một số người chơi đã báo cáo điều này kể từ khi cập nhật. Giữ một bản sao lưu và tránh dựa vào những phần trần trụi hoặc vô hình cho đến khi nó được xác nhận.",
 "Barber & salon": "Thợ cắt tóc & thẩm mỹ viện",
-"Hairstyles, colours, beards and nails": "Kiểu tóc, màu sắc, râu và móng tay",
 "Applied now:": "Áp dụng ngay bây giờ:",
 "Natural (no polish)": "Tự nhiên (không đánh bóng)",
 "Remove (natural nails, no polish)": "Loại bỏ (móng tay tự nhiên, không sơn bóng)",
@@ -14300,5 +14299,8 @@
 "This car’s own list has all of these too. Pick them there, without a merge.": "Danh sách của chính xe này cũng có đủ các bộ phận này. Hãy chọn ở đó, không cần ghép.",
 "To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "Để quay lại sau này, hãy dùng bản lưu trước chỉnh sửa này, vì vậy hãy giữ bản tải xuống đó. “Gỡ lại các căn nhà” là cách thứ hai, nhưng chưa ai thử trên máy chơi game.",
 "Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "Để PS5 ở màn hình chính, với GTA VI đã đóng. Truyền dữ liệu đang mở trên PS5? Hãy thoát ra trước: mục đó chỉ dùng để ghép nối và để gửi lại bản lưu.",
-"All {0} beards the barber sells are here.": "Tất cả {0} kiểu râu mà tiệm cắt tóc bán đều có ở đây."
+"All {0} beards the barber sells are here.": "Tất cả {0} kiểu râu mà tiệm cắt tóc bán đều có ở đây.",
+"Make-up (Lucia)": "Trang điểm (Lucia)",
+"Hairstyles, colours, make-up, beards and nails": "Kiểu tóc, màu sắc, trang điểm, râu và móng tay",
+"The salon’s make-ups, put on the way the game writes one bought there. Like one you buy, it can come off again after a while. Not tried in the game yet.": "Các kiểu trang điểm của salon, áp dụng đúng cách trò chơi ghi kiểu mua ở đó. Giống như kiểu bạn mua, nó có thể phai đi sau một thời gian. Chưa thử trong trò chơi."
 }

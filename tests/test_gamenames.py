@@ -28,6 +28,7 @@ TEXT = GAME / 'out' / 'text' / 'data.rpf' / 'data' / 'lang' / 'american_final.rp
 VEHICLES = GAME / 'out' / 'vehicles' / 'vehicles' / 'vehicles.json'
 # the only modules that read the table, all for what the page shows (guns.py doesn't: it offers to copy only named guns)
 READERS = {'items.py', 'compendium.py', 'hashnames.py', 'garage.py', 'storyhair.py', 'mmchar.py',   # storyhair, mmchar: name() only (1.52.0, 1.57.0)
+           'barber.py',     # 1.71.0: the salon's make-ups by their names, in the list a player picks from
            'itemcode.py'}   # 1.57.0: Add by item code says what a code is, for the page; it writes nothing
 
 

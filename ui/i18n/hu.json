@@ -6741,7 +6741,6 @@
 "Send it over IPv4 instead:": "Küldés IPv4-en keresztül:",
 "A recent GTA VI update, the one that fixed invisible character models, can stop a bare or no-clothing look from showing in the game, or drop it from the wardrobe. A few players have reported this since the update. Keep a backup, and avoid relying on bare or invisible pieces until it is confirmed.": "Egy közelmúltbeli GTA VI-frissítés, amely a láthatatlan karaktermodellek hibáját javította, megakadályozhatja, hogy a meztelen vagy ruha nélküli megjelenés látható legyen a játékban, illetve eltávolíthatja azt a ruhatárból. A frissítés óta néhány játékos jelezte ezt. Készíts biztonsági másolatot, és amíg nem erősítik meg a működését, ne hagyatkozz a meztelen vagy láthatatlan ruhadarabokra.",
 "Barber & salon": "Fodrászat és szalon",
-"Hairstyles, colours, beards and nails": "Frizurák, hajszínek, szakállak és körmök",
 "Applied now:": "Jelenleg alkalmazva:",
 "Natural (no polish)": "Természetes (nincs körömlakk)",
 "Remove (natural nails, no polish)": "Eltávolítás (természetes körmök, körömlakk nélkül)",
@@ -14300,5 +14299,8 @@
 "This car’s own list has all of these too. Pick them there, without a merge.": "Ennek az autónak a saját listájában is mind benne van. Válaszd őket onnan, összevonás nélkül.",
 "To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "Ha később vissza akarsz térni, használd a szerkesztés előtti mentést, ezért őrizd meg azt a letöltést. Az „Otthonok ismételt kivétele” a második lehetőség, de konzolon még senki sem próbálta.",
 "Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "Hagyd a PS5-öt a kezdőképernyőn, bezárt GTA VI-tal. Nyitva van az Adatátvitel a PS5-ön? Előbb lépj ki belőle: az csak a párosításhoz és a mentés visszaküldéséhez kell.",
-"All {0} beards the barber sells are here.": "Itt van mind a {0} szakáll, amit a borbély árul."
+"All {0} beards the barber sells are here.": "Itt van mind a {0} szakáll, amit a borbély árul.",
+"Make-up (Lucia)": "Smink (Lucia)",
+"Hairstyles, colours, make-up, beards and nails": "Frizurák, hajszínek, smink, szakállak és körmök",
+"The salon’s make-ups, put on the way the game writes one bought there. Like one you buy, it can come off again after a while. Not tried in the game yet.": "A szalon sminkjei, úgy felvíve, ahogy a játék az ott vásároltat írja. Mint a megvásárolt smink, ez is lekophat egy idő után. A játékban még nem próbáltuk."
 }

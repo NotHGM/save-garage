@@ -6741,7 +6741,6 @@
 "Send it over IPv4 instead:": "改用 IPv4 傳送：",
 "A recent GTA VI update, the one that fixed invisible character models, can stop a bare or no-clothing look from showing in the game, or drop it from the wardrobe. A few players have reported this since the update. Keep a backup, and avoid relying on bare or invisible pieces until it is confirmed.": "最近一次 GTA VI 更新（修正角色模型隱形問題的那一次）可能會導致裸體或沒穿衣服的造型在遊戲中不顯示，或從衣櫥中消失。更新之後已有幾位玩家回報這種情況。請保留備份，在確認之前不要依賴裸體或隱形的單品。",
 "Barber & salon": "理髮店和美甲沙龍",
-"Hairstyles, colours, beards and nails": "髮型、髮色、鬍子和指甲",
 "Applied now:": "目前已塗上：",
 "Natural (no polish)": "自然（不塗指甲油）",
 "Remove (natural nails, no polish)": "移除（自然指甲，不塗指甲油）",
@@ -14300,5 +14299,8 @@
 "This car’s own list has all of these too. Pick them there, without a merge.": "這輛車自己的清單裡也有全部這些部件。請在那裡選擇，無需合併。",
 "To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "以後想恢復，請用這次編輯之前的存檔，所以請保留那次下載。「重新移除住所」是第二種辦法，但還沒有人在主機上測試過。",
 "Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "讓 PS5 停留在主畫面，並關閉 GTA VI。PS5 上正開著資料傳輸嗎？請先退出：它只用於配對和傳回存檔。",
-"All {0} beards the barber sells are here.": "理髮店販售的 {0} 種鬍子都在這裡。"
+"All {0} beards the barber sells are here.": "理髮店販售的 {0} 種鬍子都在這裡。",
+"Make-up (Lucia)": "妝容（Lucia）",
+"Hairstyles, colours, make-up, beards and nails": "髮型、髮色、妝容、鬍子和指甲",
+"The salon’s make-ups, put on the way the game writes one bought there. Like one you buy, it can come off again after a while. Not tried in the game yet.": "沙龍的妝容，按遊戲記錄在那裡購買的妝容的方式畫上。和買來的一樣，過一段時間可能會掉。尚未在遊戲中試過。"
 }

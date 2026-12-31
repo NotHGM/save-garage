@@ -236,6 +236,10 @@ def _never_hair(h, slot):
 # 1.71.0: the hairstyles the game wears for barber items that aren't kits themselves (barber.py, LUCIA'S 23 OTHER HAIRSTYLES)
 SHOP_STYLE_KITS = frozenset(int(ks[0], 16) for ks in shopkits.STYLES.values())
 
+# five of the salon's make-ups colour the brows with a kit that looks like a hair colour ('Bleached Brows', 'Gothic
+# Garnet'): beside the real hair colour it read as a second one, and the Barber refused to change Lucia's
+MAKEUP_KITS = frozenset(int(k, 16) for ks in shopkits.MAKEUP.values() for k in ks)
+
 
 def is_style(h):
     """Whether a KitName is a hair style: a catalogue hair item at the style slot, one of the story styles (1.57.0: and
@@ -246,9 +250,9 @@ def is_style(h):
 
 def is_colour(h):
     """Whether a KitName is a hair colour: a catalogue hair item at the colour slot, the story colour, or one of the
-    game's hair colours (hairdata.COLOURS; 1.70.0: the ones only the game's own characters wear too, npchaircolours)."""
+    game's hair colours (hairdata.COLOURS; 1.70.0: the ones only the game's own characters wear too, npchaircolours); never a make-up's."""
     return (h == STORY_COLOUR or h in hairdata.COLOURS or '%08x' % h in npchaircolours.HEAD
-            or _catalogue_slot(h) == COLOUR_SLOT) and not _never_hair(h, COLOUR_SLOT)
+            or _catalogue_slot(h) == COLOUR_SLOT) and h not in MAKEUP_KITS and not _never_hair(h, COLOUR_SLOT)
 
 
 def name(h):

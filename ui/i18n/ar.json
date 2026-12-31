@@ -6741,7 +6741,6 @@
 "Send it over IPv4 instead:": "أرسلها عبر IPv4 بدلًا من ذلك:",
 "A recent GTA VI update, the one that fixed invisible character models, can stop a bare or no-clothing look from showing in the game, or drop it from the wardrobe. A few players have reported this since the update. Keep a backup, and avoid relying on bare or invisible pieces until it is confirmed.": "قد يؤدي تحديث حديث للعبة GTA VI، وهو التحديث الذي أصلح نماذج الشخصيات غير المرئية، إلى منع ظهور مظهر عارٍ أو بلا ملابس داخل اللعبة، أو إزالته من خزانة الملابس. أبلغ عدد قليل من اللاعبين عن ذلك منذ التحديث. احتفظ بنسخة احتياطية، ولا تعتمد على القطع العارية أو غير المرئية حتى يتم تأكيد الأمر.",
 "Barber & salon": "الحلاق والصالون",
-"Hairstyles, colours, beards and nails": "تسريحات الشعر وألوانه واللحى والأظافر",
 "Applied now:": "المطبَّق الآن:",
 "Natural (no polish)": "طبيعي (بدون طلاء)",
 "Remove (natural nails, no polish)": "إزالة (أظافر طبيعية، بدون طلاء)",
@@ -14300,5 +14299,8 @@
 "This car’s own list has all of these too. Pick them there, without a merge.": "كل هذه القطع موجودة أيضًا في قائمة هذه السيارة نفسها. اخترها من هناك دون دمج.",
 "To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "للرجوع لاحقًا استخدم الحفظ السابق لهذا التعديل، فاحتفظ بذلك التنزيل. «إزالة المنازل مجددًا» طريقة ثانية، لكن لم يجربها أحد على جهاز بعد.",
 "Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "اترك جهاز PS5 على شاشته الرئيسية، مع إغلاق GTA VI. هل نقل البيانات مفتوح على جهاز PS5؟ اخرج منه أولًا: فهو فقط للاقتران ولإرجاع حفظ.",
-"All {0} beards the barber sells are here.": "جميع اللحى التي يبيعها الحلاق وعددها {0} موجودة هنا."
+"All {0} beards the barber sells are here.": "جميع اللحى التي يبيعها الحلاق وعددها {0} موجودة هنا.",
+"Make-up (Lucia)": "مكياج (لوسيا)",
+"Hairstyles, colours, make-up, beards and nails": "تسريحات الشعر وألوانه والمكياج واللحى والأظافر",
+"The salon’s make-ups, put on the way the game writes one bought there. Like one you buy, it can come off again after a while. Not tried in the game yet.": "مكياج الصالون، يوضع كما تكتبه اللعبة عند شرائه هناك. ومثل المكياج الذي تشتريه، قد يزول بعد فترة. لم يُجرَّب في اللعبة بعد."
 }

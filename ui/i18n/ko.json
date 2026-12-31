@@ -6741,7 +6741,6 @@
 "Send it over IPv4 instead:": "대신 IPv4로 보내세요:",
 "A recent GTA VI update, the one that fixed invisible character models, can stop a bare or no-clothing look from showing in the game, or drop it from the wardrobe. A few players have reported this since the update. Keep a backup, and avoid relying on bare or invisible pieces until it is confirmed.": "캐릭터 모델이 투명해지는 문제를 고친 최근 GTA VI 업데이트로 인해, 알몸이나 옷을 벗은 모습이 게임에서 표시되지 않거나 옷장에서 사라질 수 있습니다. 업데이트 이후 몇몇 플레이어가 이를 보고했습니다. 백업을 보관하고, 확인될 때까지는 알몸이나 투명한 부위에 의존하지 마세요.",
 "Barber & salon": "이발소 및 살롱",
-"Hairstyles, colours, beards and nails": "헤어스타일, 색상, 수염, 손발톱",
 "Applied now:": "현재 적용됨:",
 "Natural (no polish)": "자연 그대로 (매니큐어 없음)",
 "Remove (natural nails, no polish)": "제거 (자연 손발톱, 매니큐어 없음)",
@@ -14300,5 +14299,8 @@
 "This car’s own list has all of these too. Pick them there, without a merge.": "이 차의 목록에도 모두 있습니다. 합치지 말고 거기서 고르세요.",
 "To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "나중에 되돌리려면 이 편집 이전의 세이브를 쓰세요. 그 다운로드를 보관하세요. “집 다시 빼기”도 방법이지만 아직 콘솔에서 시험한 사람은 없습니다.",
 "Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "PS5는 홈 화면에 두고 GTA VI는 종료해 두세요. PS5에서 데이터 전송이 열려 있나요? 먼저 거기서 나오세요. 데이터 전송은 페어링할 때와 세이브를 다시 보낼 때만 씁니다.",
-"All {0} beards the barber sells are here.": "이발소에서 파는 수염 {0}개가 모두 여기에 있습니다."
+"All {0} beards the barber sells are here.": "이발소에서 파는 수염 {0}개가 모두 여기에 있습니다.",
+"Make-up (Lucia)": "메이크업 (루시아)",
+"Hairstyles, colours, make-up, beards and nails": "헤어스타일, 색상, 메이크업, 수염, 손발톱",
+"The salon’s make-ups, put on the way the game writes one bought there. Like one you buy, it can come off again after a while. Not tried in the game yet.": "살롱 메이크업을 게임이 그곳에서 산 메이크업을 기록하는 방식 그대로 적용합니다. 직접 산 것처럼 시간이 지나면 지워질 수 있습니다. 게임에서는 아직 시험하지 않았습니다."
 }

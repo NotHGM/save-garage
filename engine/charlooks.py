@@ -559,6 +559,7 @@ import money
 import nikolookdata as NK
 import outfitdata as D
 import player as P
+import shopkits
 import skintones
 import storyhair as SH
 
@@ -1551,7 +1552,10 @@ for _d in CW.LOOKS.values():
     for _i, _k in enumerate(_d['after']):
         _ARANK.setdefault(_k, _i)
 _HAIR = (SH.STORY_STYLE_IDS | hairdata.STYLES | hairkits.STYLES | hairdata.COLOURS | {SH.STORY_COLOUR}
-         | {int(x, 16) for x in BD.ALL_STYLES} | {int(x, 16) for x in BD.ALL_COLOURS})
+         | {int(x, 16) for x in BD.ALL_STYLES} | {int(x, 16) for x in BD.ALL_COLOURS}
+         # 1.71.0: the 23 barber hairstyles worn as another kit, headbands with them (barber.py): Floral Bun or Leopard Print
+         # stayed under the hair of a look before
+         | {int(k, 16) for ks in shopkits.STYLES.values() for k in ks}) - SH.MAKEUP_KITS
 _FACE = BB.BROW_IDS | BB.LASH_IDS
 _BEARD = BB.BEARD_KITS | set(BB.BC_ITEMS) | set(BB.BC_SUBS) | {int(x, 16) for x in BD.ALL_BEARD_COLOURS}
 
