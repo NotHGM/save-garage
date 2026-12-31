@@ -9806,7 +9806,7 @@ def public_state(polling=False):
             if JOB.get('kind') == 'upload' and JOB.get('status') == 'running' and STATE['console'].get('host'):
                 net = computer_ipv6(STATE['console']['host'])
                 s['console']['globalIpv6'] = net['global'] if net else None
-        s['job'] = json.loads(json.dumps(JOB)); s['job']['log'] = s['job']['log'][-40:]
+        s['job'] = json.loads(json.dumps(JOB)); s['job']['log'] = s['job']['log'][-200:]      # the whole log the job keeps (log()): the page adds to it, so its first lines stay
         now = time.time()
         for c in (s['job'].get('crypto') or {}).values():      # seconds since the save job started, for the page
             c['elapsed'] = max(0, int(now - c.pop('since', now)))
