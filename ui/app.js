@@ -36858,6 +36858,8 @@
     ['The wardrobe or a weapon finish looks broken', 'The wardrobe shows a repair here when it finds a problem it can fix.', {tab: 'wardrobe', wd: 'clothing'}],
     ['Money I added can’t be spent', 'Make the bank money spendable, or fix the BuckMe limit.', {tab: 'money', find: 'Bank account'}],
     ['A gang hideout won’t complete', 'Remove the hideout watches it still waits for.', {tab: 'completion', find: 'Gang hideout watches'}],
+    // leakyvape, .itachi_uchiha., yanq177, phheruhl on Discord (up to 31 Dec 2026)
+    ['Luxury watches are stuck below 34', 'Open Completion, then Collectibles, and press Mark found next to Luxury watches. The watch of a gang hideout only counts once you have taken it there, so clear that hideout first.', {tab: 'completion', find: 'Collectibles'}, 'luxury watch stuck 30/34 32/34 33 of 34 remove watches from inventory take watch out collect watch cant pick up watch already own discovered styles'],
     ['WAiNK places I marked found don’t show on the map', 'Completion offers to put them on the map when some are missing.', {tab: 'completion', find: 'Scanned places missing from the map'}, 'waink locations underwater discoveries landmarks sculptures curiosities markers icons discover all scan'],
     ['I missed a side event', 'Missed events offers some of them again.', {tab: 'completion', find: 'Missed events'}],
     ['A finished race or range still shows on the map', 'Apply the line again to write the map medals too.', {tab: 'completion', find: 'Activities'}],

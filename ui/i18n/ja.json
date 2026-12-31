@@ -14868,5 +14868,7 @@
 "If you picked one then, pick it again and tell us what you see.": "そのとき選んだ場合は、もう一度選んで、どう見えるか教えてください。",
 "Proven on a PS5: xPiwi found it and played the mission to its end with it.": "PS5で確認済み: xPiwi が見つけ、これでミッションを最後までプレイしました。",
 "Lucia’s or Jason’s own face comes back after a cutscene or mission": "カットシーンやミッションの後、LuciaやJasonの本来の顔に戻ってしまう",
-"Some story missions dress Lucia or Jason themselves, and that brings the own look back. The game does this, so Save Garage can’t prevent it. Finish the mission, save in the game and put the look on again in NPC swap.": "一部のストーリーミッションはLuciaやJasonの服装を自動で変え、そのときに本来の外観に戻ります。ゲーム側の動作なので、Save Garageでは防げません。ミッションを終えてゲーム内でセーブし、NPCスワップでもう一度外観を適用してください。"
+"Some story missions dress Lucia or Jason themselves, and that brings the own look back. The game does this, so Save Garage can’t prevent it. Finish the mission, save in the game and put the look on again in NPC swap.": "一部のストーリーミッションはLuciaやJasonの服装を自動で変え、そのときに本来の外観に戻ります。ゲーム側の動作なので、Save Garageでは防げません。ミッションを終えてゲーム内でセーブし、NPCスワップでもう一度外観を適用してください。",
+"Luxury watches are stuck below 34": "高級腕時計が34に届かない",
+"Open Completion, then Collectibles, and press Mark found next to Luxury watches. The watch of a gang hideout only counts once you have taken it there, so clear that hideout first.": "「達成率」から「コレクタブル」を開き、「高級腕時計」の横にある「発見済みにする」を押してください。ギャングのアジトの腕時計は、その場所で手に入れて初めて数えられるので、先にそのアジトを制圧してください。"
 }
