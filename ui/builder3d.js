@@ -290,6 +290,7 @@ export async function createView(host, o) {
   }
   // the numbers over the checkpoints, and the line through them
   const course = new THREE.Group(); world.add(course);
+  let ribbon = null;                                       // the line: about a metre wide close up, wider from far away so a whole race can be seen
   function label(text, colour) {
     const c = document.createElement('canvas'), x = c.getContext('2d');
     c.width = c.height = 96;
@@ -308,17 +309,19 @@ export async function createView(host, o) {
   function setCourse(points, line, closed) {               // points: [[x, y, z]], line: [[x, y, z]] or null
     for (const c of [...course.children]) { course.remove(c); c.geometry?.dispose(); c.material.map?.dispose(); c.material.dispose(); }
     points.forEach((p, i) => { const s = label(String(i + 1), i ? '#46ded6' : '#fbd26b'); s.position.set(p[0], p[1], p[2] + 6.2); course.add(s); });
+    ribbon = null;
     if (line?.length > 1) {
-      const w = 0.55, L = closed ? [...line, line[0]] : line, pos = [], idx = [];
+      const L = closed ? [...line, line[0]] : line, pos = [], side = [], idx = [];
       L.forEach((p, i) => {
-        const a = L[Math.max(0, i - 1)], b = L[Math.min(L.length - 1, i + 1)], n = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, x = (b[1] - a[1]) / n * w, y = -(b[0] - a[0]) / n * w;
-        pos.push(p[0] - x, p[1] - y, p[2] + 0.12, p[0] + x, p[1] + y, p[2] + 0.12);
+        const a = L[Math.max(0, i - 1)], b = L[Math.min(L.length - 1, i + 1)], n = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, x = (b[1] - a[1]) / n, y = -(b[0] - a[0]) / n;
+        pos.push(p[0], p[1], p[2] + 0.12, p[0], p[1], p[2] + 0.12); side.push(-x, -y, 0, x, y, 0);
         if (i) idx.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2, i * 2 - 1, i * 2 + 1);
       });
-      const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+      const g = new THREE.BufferGeometry(), wide = {value: 0.55};
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('side', new THREE.Float32BufferAttribute(side, 3)); g.setIndex(idx);
       const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({color: START, transparent: true, opacity: 0.75, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6}));
-      m.renderOrder = 6; course.add(m);
+      m.material.onBeforeCompile = s => { s.uniforms.wide = wide; s.vertexShader = `attribute vec3 side;\nuniform float wide;\n${s.vertexShader}`.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += side * wide;'); };
+      m.frustumCulled = false; m.renderOrder = 6; course.add(m); ribbon = {m, wide};
     }
     request();
   }
@@ -568,6 +571,7 @@ export async function createView(host, o) {
     sun.target.position.copy(t); sun.position.set(t.x - 190, t.y + 330, t.z + 200);
     sun.target.updateMatrixWorld(); sun.updateMatrixWorld();
     sizeGizmo();
+    if (ribbon) { const d = distance(); ribbon.wide.value = Math.max(0.55, d * 0.0022); ribbon.m.material.depthTest = d < 200; }
   };
 
   const api = {
