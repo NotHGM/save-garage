@@ -23972,7 +23972,7 @@
     'gun+missiles+rockets': 'Big launcher: machine gun, rockets and missiles', '': 'Doesn’t shoot'};
   // the owner on the PC version, 31 Dec 2026 (the Buzzard's gun set on a Kit Car); nkhowell93's Pulse bike on a PS5
   const GA_GUN_SIDES_PC = 'On a PC we put the Buzzard’s machine guns on a Kit Car: only their mounts and a black ammo box showed, and nothing fired. One player’s guns only worked after switching characters and back. A roof turret is the safer pick.';
-  const GA_GUN_HOW = [['How do I use it?', 'Get in and hold L1 (LB on an Xbox): players say a crosshair shows. Or open the weapon wheel in the car: players say the car’s guns are in it.'],
+  const GA_GUN_HOW = [['How do I use it?', 'Get in and hold L1 (LB on an Xbox): players say a crosshair shows. Then shoot with R1 (RB). Or open the weapon wheel in the car: players say the car’s guns are in it.'],
     ['Has it been tried?', 'Roof turrets work: ours fired on a ’92 Patriot on a PC, and players use one on other cars on a PS5. The guns for the sides didn’t show or fire in our own test.'],
     ['How do I take it off?', 'Pick None here and save again. The rest of the car stays as it is.'],
     ['How do I switch to rockets or missiles?', 'Hold the weapon wheel button right as you get in, before the engine starts. Players say the other weapons are only in the wheel for that moment. If you miss it, get out and in again.'],
