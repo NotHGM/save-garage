@@ -232,7 +232,13 @@
     ['wanted', 'Wanted levels', 'How often and how long the police were after you. Times are in hours.'],
     ['records', 'Records', 'Combat, vehicle and other counters.'],
     ['trophies', 'Trophy counters', 'Counters behind some of the trophies. A PS5 keeps edited values, even above the game\u2019s own totals. Raising one may make the game award the trophy the next time the counter goes up, and trophy sites such as PSNProfiles may flag that. The things a counter counts are not changed, so the numbers can stop matching.'],
-    ['gadgets', 'Gadgets', 'Flags for gadgets you picked up.']];
+    ['gadgets', 'Gadgets', 'Flags for gadgets you picked up.'],
+    // more of the game's own stats screens (savedit.py EXTRA_STATS)
+    ['combat', 'Combat', 'Who you fought, and how it ended.'],
+    ['crime', 'Robberies', 'Stores, registers and safes you robbed.'],
+    ['vehicles', 'Vehicles', 'Vehicles you stole, destroyed, repaired and registered.'],
+    ['activities', 'Food, trips and races', 'What you ate, drank and smoked, and how you got around.'],
+    ['spending', 'Money spent', 'Records of money you spent or lost. Changing these does not add or take money.']];
   const TYPE_MAX = {int32: 2147483647, u32: 4294967295, int64: 9007199254740991, int16: 32767, u8: 255, float: 1e12};
   const STAGE = {
     garlic_backup_preparing: 'Preparing the original PS5 download',
@@ -28493,7 +28499,7 @@
       const limit = maxText(f);
       const hay = fold(`${f.label} ${T(f.label)} ${catName} ${T(catName)} ${f.id}`);
       const keys = f.entries.map(e => `${OWNER[e.owner]}: ${e.group}:${e.row} (#${e.base}${e.qual ? ' / #' + e.qual : ''})`).join('<br>');
-      return `<li class="pp3-stat" data-pp3-hay="${esc(hay)}" ${pp3Match(hay, q) ? '' : 'hidden'}><div class="pp3-stat-main"><div class="pp3-field-head"><span class="name">${esc(f.label)}</span>${own}</div>
+      return `<li class="pp3-stat" data-pp3-hay="${esc(hay)}" ${pp3Match(hay, q) ? '' : 'hidden'}><div class="pp3-stat-main"><div class="pp3-field-head"><span class="name">${esc(f.label)}</span>${own}${f.extra && !['combat', 'crime', 'vehicles', 'activities', 'spending'].includes(f.category) ? riskTag('caution') : ''}</div>
         <div class="pp3-sub">${limit ? `<span class="pp3-range-note">${esc(limit)}</span>` : ''}${pp3More(`<p>${esc(f.help)}</p><p class="pp3-raw" data-no-i18n>${esc(keys).replace(/&lt;br&gt;/g, '<br>')}</p>`)}</div></div>
         <div class="inputs pp3-stat-vals" data-spec="${esc(f.id)}">${f.entries.filter(e => !(f.autoTotal && e.owner === 0)).map(e => {
           const type = forced || e.type;
@@ -28529,7 +28535,7 @@
   function boostPlan(file) {
     const out = [];
     for (const f of S.detail[file]?.featured || []) {
-      if (f.category === 'progress' || f.max == null) continue;
+      if (f.category === 'progress' || f.extra || f.max == null) continue;
       for (const e of f.entries) {
         if (e.type === 'bool' || (e.owner === 0 && f.entries.some(x => x.owner !== 0)) || typeof e.value !== 'number') continue;
         out.push({f, e});
