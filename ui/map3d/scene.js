@@ -840,7 +840,7 @@ export async function createScene(stage, B, opts = {}) {
       before.call(mat, s);
       s.uniforms.realTiles = REAL; s.uniforms.realAt = groundU.origin;
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vReal; uniform vec2 realAt;').replace('#include <project_vertex>', '#include <project_vertex>\nvec4 realP = modelMatrix * vec4(transformed, 1.0); vReal = vec2(realP.x + realAt.x, realAt.y - realP.z);');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vReal; ${CUT_TILE}`).replace('void main() {', 'void main() {\ncutTile(vReal, ${from});');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vReal; ${CUT_TILE}`).replace('void main() {', `void main() {\ncutTile(vReal, ${from});`);
     };
     mat.customProgramCacheKey = () => key + 'real' + from;
     return mat;

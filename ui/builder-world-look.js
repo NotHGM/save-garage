@@ -35,6 +35,7 @@ export function bedMaterial(U) {                            // the ground seen f
 
 // ---- what all the shaders share
 export const AIR = `
+  vec3 leafy(vec3 c) { return mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 0.8) * vec3(0.9, 1.0, 0.95); }      // leaves less loud than their pictures
   uniform vec3 eye, sunDir, sunCol, skyCol, bounce, zenith, horizon; uniform float haze, time;
   vec3 skyAt(vec3 d) {
     float h = clamp(d.y, 0.0, 1.0), s = max(dot(d, sunDir), 0.0);
@@ -48,7 +49,7 @@ export const AIR = `
     return mix(c, a, f * f * 0.35 + f * 0.65);
   }
   // to the screen: bright things roll off softly instead of clipping
-  vec3 film(vec3 c) { c *= 0.6; return clamp((c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14), 0.0, 1.0); }`;
+  vec3 film(vec3 c) { c *= 0.54; return clamp((c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14), 0.0, 1.0); }`;
 const POOLS = `
   precision highp sampler2DArray;
   uniform sampler2DArray p0, p1, p2, p3, p4, p5, p6;
@@ -138,6 +139,7 @@ const frag = kind => `
     vec3 col = lit(c.rgb * 0.35, n, 0.0, 1.0) + skyAt(vec3(h.x, abs(h.y), h.z)) * (0.25 + 0.75 * f) * 0.7 + sunCol * pow(max(dot(h, sunDir), 0.0), 400.0) * 2.0;
     c.a = clamp(max(c.a * 0.5, 0.35) + f, 0.0, 0.95);` : kind === 'cut' ? `
     float soft = c.g > c.b * 1.12 && c.g > c.r * 0.8 ? 1.0 : 0.0;     // leaves let light through
+    if (soft > 0.5) c.rgb = leafy(c.rgb);
     if (soft > 0.5) n = normalize(mix(n, vec3(0.0, 1.0, 0.0), 0.35));
     vec3 col = lit(c.rgb, n, soft * 0.55, 1.0);` : kind === 'laid' ? `
     c.a *= vC.a * mix(0.42, 1.0, smoothstep(0.01, 0.09, max(c.r, max(c.g, c.b)))); if (c.a < 0.02) discard;       // rubber and dirt is a film, paint covers
@@ -197,7 +199,7 @@ export function plantMaterial(U) {
     void main() {
       vec2 dx = dFdx(vUv), dy = dFdy(vUv); vec4 c = pic(vPic.x, vec3(vUv, vPic.y), dx, dy);
       if (c.a * (1.0 + 0.2 * max(0.0, 0.5 * log2(max(dot(dx, dx), dot(dy, dy)) * 262144.0))) < 0.45) discard;
-      gl_FragColor = vec4(film(airy(lit(pow(c.rgb, vec3(2.2)) * vTone, normalize(vN), 0.55, 0.85), vP)), 1.0);
+      gl_FragColor = vec4(film(airy(lit(leafy(pow(c.rgb, vec3(2.2))) * vTone, normalize(vN), 0.55, 0.85), vP)), 1.0);
       #include <colorspace_fragment>
     }`});
 }

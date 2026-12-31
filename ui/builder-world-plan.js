@@ -14,9 +14,9 @@ export const tileKey = (ix, iy) => ix + '_' + iy;
 
 // what the page can afford: metres for the tiers, triangles for plants in their real shape, memory in bytes, requests at a time
 export const LEVELS = {
-  high: {near: 175, keep: 1.18, mid: 1000, far: 5200, objects: 1, plants: 95, leaves: 2.6e6, shade: true, memory: 560e6, jobs: 8, ground: [[190, 1024], [460, 512], [1e9, 256]]},
-  medium: {near: 95, keep: 1.18, mid: 750, far: 3600, objects: 0.75, plants: 55, leaves: 0.9e6, shade: true, memory: 360e6, jobs: 6, ground: [[130, 1024], [330, 512], [1e9, 256]]},
-  low: {near: 0, keep: 1.18, mid: 560, far: 2200, objects: 0, plants: 0, leaves: 0, shade: false, memory: 160e6, jobs: 4, ground: [[90, 512], [1e9, 256]]},
+  high: {near: 175, keep: 1.18, mid: 850, far: 5200, objects: 1, plants: 95, leaves: 2.6e6, shade: true, memory: 560e6, jobs: 8, ground: [[190, 1024], [460, 512], [1e9, 256]]},
+  medium: {near: 95, keep: 1.18, mid: 650, far: 3600, objects: 0.75, plants: 55, leaves: 0.9e6, shade: true, memory: 360e6, jobs: 6, ground: [[130, 1024], [330, 512], [1e9, 256]]},
+  low: {near: 0, keep: 1.18, mid: 480, far: 2200, objects: 0, plants: 0, leaves: 0, shade: false, memory: 160e6, jobs: 4, ground: [[90, 512], [1e9, 256]]},
 };
 
 export function readManifest(j) {
