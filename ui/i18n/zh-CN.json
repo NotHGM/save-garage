@@ -12620,5 +12620,6 @@
 "This isn’t tested on PS5 and Xbox yet.": "PS5 和 Xbox 上尚未测试。",
 "There are ramps at these places already.": "这些位置上已经有坡道了。",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves，仅在你点击“备份到 GarlicSaves”时：",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "那次下载的原始锁定存档。这份副本会作为备份保留在你的 GarlicSaves 账户中。"
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "那次下载的原始锁定存档。这份副本会作为备份保留在你的 GarlicSaves 账户中。",
+"Couldn’t copy it. Allow this page to use the clipboard and try again.": "无法复制。请允许此页面使用剪贴板，然后重试。"
 }

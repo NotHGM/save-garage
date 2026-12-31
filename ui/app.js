@@ -35026,7 +35026,7 @@
   // Show details: what a job wrote, behind a summary drawn as a small button (styles.css details.log), so it is found
   // under an error without hunting for it (Discord, 1.51.0)
   // a send-back's Show details says first where its transfer keys came from (keySourceLine, GitHub #295)
-  const logBlock = job => (job.log || []).length ? `<details class="log"><summary>${ic('chevron-down')}<span>Show details</span></summary>${keySourceLine(job)}<pre tabindex="0" data-no-i18n>${esc(logLines(job.log).join('\n'))}</pre></details>` : '';
+  const logBlock = job => (job.log || []).length ? `<details class="log"><summary>${ic('chevron-down')}<span>Show details</span></summary>${keySourceLine(job)}<pre tabindex="0" data-no-i18n>${esc(logLines(job.log).join('\n'))}</pre><button type="button" class="btn small log-copy" data-act="log-copy">${ic('copy')}Copy details</button></details>` : '';
 
   // ------------------------------------------------------------ pending bar
   // ---- copying one save's edits to others (issue #27): the server matches each edit to the same thing in each save
@@ -35780,6 +35780,21 @@
       if (v === 'help' && b.dataset.help) { helpGo(b.dataset.help, b.dataset.entry); return; }   // a Help link: its answer, open
       const top = !!b.closest('.foot') || v === 'back';   // Credits, Help and back from the footer: from the bottom of the page to the top
       if (top) window.scrollTo({top: 0}); main.focus({preventScroll: !top}); return;
+    }
+    if (a === 'log-copy') {                     // a job's Show details: where its keys came from and its whole log, as shown
+      // said in a toast: the job box is drawn new every second or so, and a word on the button would go with it
+      const box = b.closest('details.log'), pre = box?.querySelector('pre');
+      if (!pre) return;
+      const text = [box.querySelector('.log-keys')?.textContent.trim(), pre.textContent].filter(Boolean).join('\n');
+      const done = () => toast(T('Copied.'), 'ok');
+      const fail = () => {                      // no clipboard here: the log is selected, on the page now, for Ctrl+C
+        const now = pre.isConnected ? pre : document.querySelector('details.log[open] pre');
+        if (now) { const r = document.createRange(); r.selectNodeContents(now); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+        let ok = false; try { ok = !!now && document.execCommand('copy'); } catch { /* left selected */ }
+        if (ok) done(); else toast(T('Couldn’t copy it. Allow this page to use the clipboard and try again.'), 'error');
+      };
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, fail); else fail();
+      return;
     }
     if (a === 'copy-code') {                    // a command in Help: to the clipboard, else selected for Ctrl+C
       const pre = document.getElementById(b.dataset.code), text = pre?.textContent || '';
