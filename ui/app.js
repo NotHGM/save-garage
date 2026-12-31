@@ -18256,7 +18256,7 @@
     const one = (c, n) => gaWorthText(gaLootWorth(new Map([[c.id, c]]), [{item: c.id, qty: n}])) || T('Not known yet');
     const pct = p => p == null ? T('Not known yet') : p === 100 ? '100%' : `~${p}%`;
     return `<details class="gtr-worth" data-keep="lootWorth" ${S.keep.lootWorth ? 'open' : ''}><summary>What the loot is worth</summary>
-      <p class="note">${esc(T('* From players and guides, who don’t all agree, so the amount can vary. Without a star, players were paid exactly that.'))}</p>
+      <p class="note">${esc(T('* From players and guides, who don’t all agree, so the amount can vary. Without a star, players were paid exactly that.'))} ${esc(T('Marked Bills T1 to T4 were seen on a PS5 in chapter 4. Another chapter may pay differently.'))}</p>
       <div class="gtr-tables"><table><thead><tr><th>Loot</th><th>One</th><th>A bag of 99</th></tr></thead><tbody>${(cat.commodities || []).map(c => `
         <tr><th scope="row">${esc(c.label)}</th><td>${esc(one(c, 1))}</td><td>${esc(one(c, 99))}</td></tr>`).join('')}</tbody></table>
       ${(cat.buyers || []).length ? `<div><p class="note">${esc(T('The best buyer pays these amounts: Tyrone for narcotics, Yasmani for jewelry and marked bills. The others pay a part of them.'))}</p>

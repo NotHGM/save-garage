@@ -29,9 +29,14 @@ def line(start):
 
 class Values(unittest.TestCase):
     def test_only_what_was_seen_paid_is_sure(self):
-        self.assertEqual([k for k, c in C.items() if c.get('sure')], ['Marked Bills T5'])
+        self.assertEqual([k for k, c in C.items() if c.get('sure')], ['Marked Bills T%d' % n for n in (5, 4, 3, 2, 1)])
         for paid in (89100, 14940, 10800, 1440):                    # marked bills sold at Yasmani's: whole bills every time
             self.assertEqual(paid % C['Marked Bills T5']['unitValue'], 0)
+
+    def test_the_marked_bills_are_whole_multiples_of_the_smallest(self):
+        # T1 to T4: a player's own on a PS5 in chapter 4
+        self.assertEqual([C['Marked Bills T%d' % n]['unitValue'] for n in (1, 2, 3, 4)], [1800, 3600, 900, 360])
+        self.assertEqual([C['Marked Bills T%d' % n]['unitValue'] / 180 for n in (5, 4, 3, 1, 2)], [1, 2, 5, 10, 20])
 
     def test_ranges_run_upwards(self):
         for c in C.values():
@@ -40,7 +45,7 @@ class Values(unittest.TestCase):
 
     def test_what_nobody_reported_has_no_value(self):
         self.assertEqual([k for k, c in C.items() if c['unitValue'] is None],
-                         ['Marked Bills T4', 'Marked Bills T3', 'Marked Bills T2', 'Marked Bills T1', 'Jewelry', 'Imitation Jewelry'])
+                         ['Jewelry', 'Imitation Jewelry'])
 
     def test_the_same_bags_at_several_buyers(self):
         b = {x['name']: x for x in garage.TRUNK_CATALOG['buyers']}
@@ -59,9 +64,9 @@ class Page(unittest.TestCase):
                + 'const cat = %s;\n' % json.dumps(garage.TRUNK_CATALOG)
                + """const id = l => cat.commodities.find(c => c.label === l).id, by = new Map(cat.commodities.map(c => [c.id, c]));
 const w = (...x) => gaLootWorth(by, x.map(([l, qty]) => ({item: id(l), qty}))), t = (...x) => gaWorthText(w(...x));
-const slots = [{contents: [{item: id('Marked Bills T5'), qty: 99}]}, {contents: [{item: id('Weed'), qty: 10}, {item: id('Marked Bills T1'), qty: 5}]}, {}];
-console.log(JSON.stringify({t5: t(['Marked Bills T5', 99]), weed: t(['Weed', 99]), one: t(['Jewelry High', 1]), none: t(['Marked Bills T1', 5]),
-  unknown: [w(['Marked Bills T5', 1]).unknown, w(['Marked Bills T1', 5]).unknown, w(['Marked Bills T1', 0]).unknown], stranger: gaLootWorth(by, [{item: '12345678', qty: 1}]).unknown,
+const slots = [{contents: [{item: id('Marked Bills T5'), qty: 99}]}, {contents: [{item: id('Weed'), qty: 10}, {item: id('Imitation Jewelry'), qty: 5}]}, {}];
+console.log(JSON.stringify({t5: t(['Marked Bills T5', 99]), weed: t(['Weed', 99]), one: t(['Jewelry High', 1]), none: t(['Imitation Jewelry', 5]), t2: t(['Marked Bills T2', 99]),
+  unknown: [w(['Marked Bills T5', 1]).unknown, w(['Imitation Jewelry', 5]).unknown, w(['Imitation Jewelry', 0]).unknown], stranger: gaLootWorth(by, [{item: '12345678', qty: 1}]).unknown,
   trunk: gaWorthText(gaTrunkWorth({trunkCatalog: cat}, slots)), empty: gaWorthText(gaTrunkWorth({}, [])), tables: gaLootTables(cat)}));""")
         r = nodescript.run(['node', '-e', src], capture_output=True, text=True, timeout=60)
         if r.returncode:
@@ -70,7 +75,7 @@ console.log(JSON.stringify({t5: t(['Marked Bills T5', 99]), weed: t(['Weed', 99]
 
     def test_a_bags_worth(self):
         o = self.out
-        self.assertEqual(o['t5'], '$17,820')
+        self.assertEqual((o['t5'], o['t2']), ('$17,820', '$356,400'))
         self.assertEqual(o['weed'], '$44,550 to $59,400\u00a0*')
         self.assertEqual(o['one'], '$210\u00a0*')
         self.assertEqual((o['none'], o['empty']), ('', ''))
@@ -78,7 +83,7 @@ console.log(JSON.stringify({t5: t(['Marked Bills T5', 99]), weed: t(['Weed', 99]
         self.assertTrue(o['stranger'])
 
     def test_a_trunks_worth_leaves_out_what_isnt_known(self):
-        self.assertEqual(self.out['trunk'], '$22,320 to $23,820\u00a0*')          # 17,820 and ten weed; the T1 bills aren't counted
+        self.assertEqual(self.out['trunk'], '$22,320 to $23,820\u00a0*')          # 17,820 and ten weed; the imitation jewelry isn't counted
 
     def test_the_tables_have_every_loot_and_buyer(self):
         for c in C:
@@ -89,7 +94,7 @@ console.log(JSON.stringify({t5: t(['Marked Bills T5', 99]), weed: t(['Weed', 99]
     def test_every_language(self):
         words = re.findall(r"T\('((?:[^'\\\\])+)'\)", func('gaLootTables')) + ['{0} to {1}', 'What the loot is worth', 'A bag of 99',
             'Some of the loot here has no known value, so it isn’t counted.']
-        self.assertEqual(len(words), 8)
+        self.assertEqual(len(words), 9)
         for p in (HERE.parent / 'ui' / 'i18n').glob('*.json'):
             d = json.loads(p.read_text('utf-8'))
             self.assertEqual([k for k in words if not d.get(k)], [], p.name)

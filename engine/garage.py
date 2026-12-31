@@ -1334,7 +1334,7 @@ TRUNK_BAGS = (
 # "Fill all to $" planning only; nothing about it is written into a save (a row holds the item and its quantity). Only
 # what testers were paid in the game (1.57.0): Marked Bills T5 $180 a unit (99 sold for $17,820) and Cocaine $1,200 a
 # brick (at Tyrone's). Pull request #227 had T5 at $3,600 and Cocaine at $1,600, and Marked Bills T1 to T4 at $1,650 to
-# $2,500, which no tester confirmed, so T1 to T4 show no value (None) until someone sells some. Crystal and the two
+# $2,500, which no tester confirmed; T1 to T4 have a player's own figures now (LOOT VALUES). Crystal and the two
 # Jewelry tiers keep #227's values (not confirmed either way). Names are the game's text (its item database's name
 # label, gen_gamenames' THE LINK): every Marked Bills tier is "Marked Bills" there (T1 to T5 are #227's), 2344ad8c is
 # "Purple Drank" (#227: Lean), f0c21b48 "Precious Jewelry" and 961ede90 "Jewelry" (#227: High and Low). The last five
@@ -1345,6 +1345,8 @@ TRUNK_BAGS = (
 # and plans with; unitHigh the most anybody reported; sure False puts a star on the page: players' and guides' figures,
 # which don't all agree. How they were checked, 30 Dec 2026:
 #   T5        $180    paid: $89,100 is 495 bills, $14,940 is 83 and $10,800 is 60, all whole (gta6heists.com, guides)
+#   T1 to T4  $1,800, $3,600, $900 and $360: a player's own on a PS5 in chapter 4 (game 1.003.001, 31 Dec 2026). With T5
+#             they are 10, 20, 5, 2 and 1 times $180. Another chapter hasn't been looked at
 #   Cocaine   $1,200  paid: $118,800 is 99 (gta6-japan.com); three bricks were $1,200 at Donnie's, who pays a third.
 #                     Guides also give $1,600 (lootandmoneymap.com), as #227 did
 #   Half      $600    three for $600 where a third is paid (gta6heists.com); $800 at Tyrone's in lootandmoneymap.com
@@ -1353,13 +1355,13 @@ TRUNK_BAGS = (
 #   Lean      $150 to $200 (a player; gta6.house). Acid $100 to $560: 3 to 4 for $300 to $450 on a stash map, $560 from a
 #             player's pickup. Shrooms $80 to $600: $80 at Tyrone's in lootandmoneymap.com, $600 from a player
 #   Jewelry   $90     five pieces for $450 (gta6.house); the $210 tier is still #227's
-# Nobody has reported T1 to T4, the c7e59bac jewelry or the imitation one, so they have no value and aren't counted.
+# Nobody has reported the c7e59bac jewelry or the imitation one, so they have no value and aren't counted.
 TRUNK_COMMODITIES = (
     {'id': 'faef2a6a', 'label': 'Marked Bills T5', 'unitValue': 180, 'sure': True, 'bag': '0f8b3aa4'},
-    {'id': '4d394efd', 'label': 'Marked Bills T4', 'unitValue': None, 'bag': '0f8b3aa4'},
-    {'id': '0e75d177', 'label': 'Marked Bills T3', 'unitValue': None, 'bag': '0f8b3aa4'},
-    {'id': '20b875fc', 'label': 'Marked Bills T2', 'unitValue': None, 'bag': '970d49ae'},
-    {'id': '38aa25df', 'label': 'Marked Bills T1', 'unitValue': None, 'bag': '8c703474'},
+    {'id': '4d394efd', 'label': 'Marked Bills T4', 'unitValue': 360, 'sure': True, 'bag': '0f8b3aa4'},
+    {'id': '0e75d177', 'label': 'Marked Bills T3', 'unitValue': 900, 'sure': True, 'bag': '0f8b3aa4'},
+    {'id': '20b875fc', 'label': 'Marked Bills T2', 'unitValue': 3600, 'sure': True, 'bag': '970d49ae'},
+    {'id': '38aa25df', 'label': 'Marked Bills T1', 'unitValue': 1800, 'sure': True, 'bag': '8c703474'},
     {'id': 'e60d02f5', 'label': 'Cocaine', 'unitValue': 1200, 'unitHigh': 1600, 'bag': '8c703474'},
     {'id': 'c4068de5', 'label': 'Half Brick Cocaine', 'unitValue': 600, 'unitHigh': 800, 'bag': '970d49ae'},
     {'id': '446b2ffd', 'label': 'Crystal (Meth)', 'unitValue': 830, 'unitHigh': 1100, 'bag': '8c703474'},

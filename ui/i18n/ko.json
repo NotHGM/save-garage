@@ -12629,5 +12629,6 @@
 "Narcotics": "마약",
 "Jewelry": "보석",
 "Marked bills": "표시된 지폐",
-"Some of the loot here has no known value, so it isn’t counted.": "이곳의 전리품 일부는 가치를 알 수 없어 계산에 넣지 않았습니다."
+"Some of the loot here has no known value, so it isn’t counted.": "이곳의 전리품 일부는 가치를 알 수 없어 계산에 넣지 않았습니다.",
+"Marked Bills T1 to T4 were seen on a PS5 in chapter 4. Another chapter may pay differently.": "표시된 지폐 T1~T4는 PS5의 챕터 4에서 확인한 금액입니다. 다른 챕터에서는 금액이 다를 수 있습니다."
 }
