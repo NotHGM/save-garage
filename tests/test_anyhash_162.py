@@ -219,7 +219,8 @@ class Parts(unittest.TestCase):
             out, log = custom(self.b, 'lucia', None, {'part': part, 'hash': kit})
             self.written(out, log)
             self.assertEqual(kits(out, WORN), kits(self.b, WORN), part)
-            self.assertEqual(cache(out), cache(self.b), part)
+            # 1.71.0 (test_toneownface_171): a skin tone alone gets its drawing entry too, for players saw no change without
+            self.assertEqual(cache(out), {**cache(self.b), **({kit: L.CUSTOM_CACHE[kit]} if part == 'skin' else {})}, part)
             a, z = kits(self.b, LOOK), kits(out, LOOK)
             if was:
                 self.assertEqual(z, [kit if k == was else k for k in a], part)

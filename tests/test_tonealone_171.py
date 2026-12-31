@@ -59,7 +59,8 @@ class ToneAlone(unittest.TestCase):
     def test_without_a_look_the_drawing_data_stays(self):
         b = TC.save()
         o = tone(b)
-        self.assertEqual(V.entries(o), V.entries(b))
+        # its own entry in an empty place and nothing else (test_toneownface_171: without one players saw no change)
+        self.assertEqual([y for x, y in zip(V.entries(b), V.entries(o)) if x != y], [L.CUSTOM_CACHE[TONE]])
         self.assertEqual(held(o)[1], {TONE})
 
     def test_the_tone_of_an_unproven_look_goes(self):

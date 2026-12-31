@@ -13894,6 +13894,8 @@
     jason: 'The colour of Jason’s skin, in the game’s own tones. The light in the game changes how it looks.'};
   const TONE_FACE = 'It colours the body. Players say a face can keep its own shade, so pick a tone close to the face, or you may see a line at the neck.';
   const TONE_ORDER = 'If it doesn’t show with another character’s look: pick only the skin tone first, send the save back and load it twice. Then change the face and hair. That order worked for players.';
+  // three players picked a tone on Lucia as she is and saw no change (Discord, 30 and 31 December 2026); 1.71.0 writes its drawing data too
+  const TONE_ALONE = 'On Lucia’s and Jason’s own face it didn’t show up to 1.70.0. If you picked one then, pick it again and tell us what you see.';
   function nsToneHtml(s, who, R, pick, on) {
     const tones = (Array.isArray(R?.tones) ? R.tones : []).filter(t => Array.isArray(t) && ahHex(t[0]) && ahHex(t[1] + '00'));
     if (!tones.length) return '';
@@ -13908,7 +13910,7 @@
         ${tones.some(t => t[0] === own) ? `<p class="note ns-tone-own"><span class="ns-tone-dot" aria-hidden="true"></span><span>${esc(TONE_OWN_SAY[who])}</span></p>` : ''}
         ${now ? `<div class="row ns-tone-now" role="status">${bg(now.hash) ? `<span class="ns-tone-chip" style="--tone:#${bg(now.hash)}" aria-hidden="true"></span>` : ''}<span>${esc(mine ? 'Picked, written when you save' : 'In the save')}</span>
           ${mine ? `<button type="button" class="btn small quiet" data-act="ns-ah-x" data-who="${who}" data-i="${i}" ${on ? '' : 'disabled'}>${esc('Remove')}</button>` : ''}</div>` : ''}
-        <p class="note">${esc('No change in the game?')} ${esc('Load the changed save twice without closing the game.')}</p>
+        <p class="note">${esc('No change in the game?')} ${esc('Load the changed save twice without closing the game.')} ${esc(TONE_ALONE)}</p>
         <p class="note">${esc(TONE_FACE)}</p><p class="note">${esc(TONE_ORDER)}</p></div></details>`;
   }
   const TONE_OWN = {lucia: '6e06857a', jason: '55a08b23'};

@@ -3514,7 +3514,10 @@ def _tone_swapped(t, who, ents, st, choice, out, info):
     """The drawing data after a skin tone alone was picked (1.71.0; Discord, 29 December 2026: "any sort of change in SG can
     remove stuff from your character"). The write sorted all of the drawing data anew, as for a whole look, and on 34 of
     366 characters in players' saves worn clothes or brows went past the 23 entries the game keeps. Now every entry stays
-    where it is. Only an entry Save Garage gave the tone before becomes the new tone's."""
+    where it is. Only an entry Save Garage gave the tone before becomes the new tone's. On a
+    character with a face of the player's own the tone was in the look records only, and three players saw no change at
+    all (Discord, 30 and 31 December 2026): there it gets an empty place now, if there is one. Another character's face
+    without such an entry stays as it is: players saw the tone on one."""
     if st['cache'] is None:
         return
     cspan, entries = st['cache']
@@ -3526,6 +3529,11 @@ def _tone_swapped(t, who, ents, st, choice, out, info):
     if tone in ids or tone not in CUSTOM_CACHE:
         return
     got = [CUSTOM_CACHE[tone] if _is_tone(who, k) and e == ALL_CACHE.get(k) else e for k, e in zip(ids, entries)]
+    if got == entries and tone != OWN_TONE[who] and len(got) >= CACHE_N and not any(ROLES.get(k) == 'head' for k in ids):
+        # the end of the first zone, where _fit places a look's and _fit_clear finds them again, else the second zone
+        free = next((i for i in (CACHE_A - 1, *range(CACHE_A, CACHE_A + CACHE_B)) if got[i] == EMPTY_ENTRY), None)
+        if free is not None:
+            got[free] = CUSTOM_CACHE[tone]
     if got != entries:
         out.append((cspan[0], cspan[1], b'[' + b','.join(got) + b']'))
         info['cache'] = got
