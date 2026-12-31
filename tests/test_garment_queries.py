@@ -69,7 +69,7 @@ QUERIES = [
     ['gas mask', {'first_name': r'(?i)gas mask|respirator', 'full': True}],    # 1.54.0: the game's gas mask (try-on)
     ['covid mask', {'first_name': r'(?i)surgical mask', 'full': True}],
     ['goggles', {'first_name': r'(?i)goggles', 'full': True}],
-    ['ratman mask', {'full': False}],                                           # no rat mask in the game data
+    ['ratman mask', {'first_name': r'(?i)ratman', 'full': True}],               # named in 1.71.0
     ['nudist', {'first_name': r'(?i)nudist', 'full': True}],
     ['balaclva', {'first_name': r'(?i)ski mask|balaclava', 'full': True}],      # a typo
     ['sneekers white', {'first_type': 'shoessneakers', 'full': True}],                # a typo, and the type's words
