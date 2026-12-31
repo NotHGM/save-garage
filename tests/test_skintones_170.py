@@ -1,5 +1,6 @@
 """1.70.0: the skin tone palette in NPC swap (asked for on Discord again and again). Every complexion kit of the game with
 its colour (engine/skintones.py), written as Custom hash's part 'skin'. Synthetic saves (test_mandysave_157's)."""
+import json
 import pathlib
 import re
 import sys
@@ -64,6 +65,15 @@ class Tones(unittest.TestCase):
 
     def test_the_page_gets_them(self):
         self.assertEqual(L.read(MS.save())['tones'], T.rows())
+
+    def test_the_page_says_to_load_twice(self):
+        """1.71.0: a player picked a tone on a PS5 and saw no change (Discord, 31 December 2026)."""
+        body = APP[APP.index('  function nsToneHtml('):APP.index("  const TONE_OWN = {")]
+        root = pathlib.Path(__file__).resolve().parents[1]
+        for text in ('No change in the game?', 'Load the changed save twice without closing the game.'):
+            self.assertIn("esc('%s')" % text, body)
+            for f in sorted((root / 'ui' / 'i18n').glob('*.json')):
+                self.assertTrue(json.loads(f.read_text(encoding='utf-8')).get(text), (f.name, text))
 
 
 if __name__ == '__main__':

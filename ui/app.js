@@ -13908,6 +13908,7 @@
         ${tones.some(t => t[0] === own) ? `<p class="note ns-tone-own"><span class="ns-tone-dot" aria-hidden="true"></span><span>${esc(TONE_OWN_SAY[who])}</span></p>` : ''}
         ${now ? `<div class="row ns-tone-now" role="status">${bg(now.hash) ? `<span class="ns-tone-chip" style="--tone:#${bg(now.hash)}" aria-hidden="true"></span>` : ''}<span>${esc(mine ? 'Picked, written when you save' : 'In the save')}</span>
           ${mine ? `<button type="button" class="btn small quiet" data-act="ns-ah-x" data-who="${who}" data-i="${i}" ${on ? '' : 'disabled'}>${esc('Remove')}</button>` : ''}</div>` : ''}
+        <p class="note">${esc('No change in the game?')} ${esc('Load the changed save twice without closing the game.')}</p>
         <p class="note">${esc(TONE_FACE)}</p><p class="note">${esc(TONE_ORDER)}</p></div></details>`;
   }
   const TONE_OWN = {lucia: '6e06857a', jason: '55a08b23'};
