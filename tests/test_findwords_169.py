@@ -27,6 +27,7 @@ WANT = {
     'remove body hair': 'Body hair', 'chest hair': 'Body hair',   # bigemc30504, Discord, 31 Dec 2026
     'neck tattoo': 'Tattoos', 'tattoo hashes': 'Tattoos',   # wlsig., Discord, 31 Dec 2026
     'remove front plate': 'Take the front plate off a car', 'only rear plate': 'Take the front plate off a car',   # ant1226, z14nn_, .bashz and others, Discord
+    'own face comes back after a cutscene': 'Lucia’s or Jason’s own face comes back after a cutscene or mission', 'npc swap reverts': 'Lucia’s or Jason’s own face comes back after a cutscene or mission',   # sweet_yamzz91 and others, Discord, 31 Dec 2026
     'drag parachute': 'Drag parachute', 'drag chute': 'Drag parachute', 'car parachute': 'Drag parachute',   # holahlava, Discord, 31 Dec 2026
     'is it safe': 'Is Save Garage safe?', 'will i get banned': 'Is Save Garage safe?', 'does it steal my data': 'Is Save Garage safe?', 'virus': 'Is Save Garage safe?',   # the owner, 28 Dec 2026
     'stunt maps': 'Map builder', 'custom race with ai drivers': 'Map builder', 'make my own race track': 'Map builder',   # the owner, 28 Dec 2026

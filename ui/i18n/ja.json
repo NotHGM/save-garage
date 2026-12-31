@@ -14866,5 +14866,7 @@
 "No change in the game?": "ゲームで変わりませんか？",
 "On Lucia’s and Jason’s own face it didn’t show up to 1.70.0.": "LuciaとJasonの元の顔では、1.70.0まで表示されませんでした。",
 "If you picked one then, pick it again and tell us what you see.": "そのとき選んだ場合は、もう一度選んで、どう見えるか教えてください。",
-"Proven on a PS5: xPiwi found it and played the mission to its end with it.": "PS5で確認済み: xPiwi が見つけ、これでミッションを最後までプレイしました。"
+"Proven on a PS5: xPiwi found it and played the mission to its end with it.": "PS5で確認済み: xPiwi が見つけ、これでミッションを最後までプレイしました。",
+"Lucia’s or Jason’s own face comes back after a cutscene or mission": "カットシーンやミッションの後、LuciaやJasonの本来の顔に戻ってしまう",
+"Some story missions dress Lucia or Jason themselves, and that brings the own look back. The game does this, so Save Garage can’t prevent it. Finish the mission, save in the game and put the look on again in NPC swap.": "一部のストーリーミッションはLuciaやJasonの服装を自動で変え、そのときに本来の外観に戻ります。ゲーム側の動作なので、Save Garageでは防げません。ミッションを終えてゲーム内でセーブし、NPCスワップでもう一度外観を適用してください。"
 }
