@@ -30350,16 +30350,28 @@
   }
 
   // ---- all stats browser
+  // a stat's name on the game's stats screens (gamelabels.py GAME_LABELS, in capitals): in small letters with its proper names
+  // as they are written, then in the page's language. The owner some end with (Lucia, Jason) stays
+  const STAT_PROPER = ['WAiNK', 'BuckMe', 'Bret Vogel', 'Bret', 'Kingfishers', 'RydeMe', 'ZOMBIX', 'Rodgers Ranch & Shooting Range', 'K9', 'CCTV', 'ATVs', 'NOOSE', 'Ammu-Nation',
+    'Airgator Airboat 09', 'Bottcher 015A', 'Rugger Rhode', "Hit 'N' Run VC", "Pay 'n' Sprays", 'Slim Jim', 'Atlantic Spanish Mackerel', 'Kenton', 'Jason', 'Lucia']
+    .map(n => [n, new RegExp(`(^|[^a-z])${n.toLowerCase()}(?![a-z])`, 'g')]);
+  function gameStat(label) {
+    if (!label) return {game: '', gameEn: ''};
+    const [, base, who] = /^(.*?)( \((?:Lucia|Jason)\))?$/.exec(label), low = base.charAt(0) + base.slice(1).toLowerCase();
+    const en = STAT_PROPER.reduce((t, [n, re]) => t.replace(re, (_, before) => before + n), low.charAt(0).toLowerCase() + low.slice(1));
+    const name = STAT_PROPER.some(([n]) => en.startsWith(n)) ? en : en.charAt(0).toUpperCase() + en.slice(1);
+    return {game: T(name) + (who || ''), gameEn: name + (who || '')};
+  }
   function statIndex(file) {
     const t = S.stats[file];
-    if (t.index) return t.index;
+    const lang = document.documentElement.lang;
+    if (t.index && t.indexLang === lang) return t.index;          // the names are in the page's language
     const n = t.names;
     const ql = n.qual_labels || {}, ol = n.owner_labels || {};
     const bn = i => n.base[i] || `#${i}`, qn = i => (i === 0 ? '' : (n.qual[i] || (ql[i] ? (ql[i] === ql[i].toUpperCase() ? ql[i].toLowerCase() : ql[i]) : `#${i}`))), on = i => ol[i] || n.owner[i] || `#${i}`;
     // keys whose real name is unknown but whose meaning was worked out from the saves: shown as a description, marked
     const bm = n.base_meanings || {}, mq = new Set((n.meaning || {}).qual || []), mo = new Set((n.meaning || {}).owner || []);
     const labels = t.labels || {}, means = t.means || {};
-    const pretty = l => l ? (l.charAt(0) + l.slice(1).toLowerCase()).replace(/\b(lucia|jason)\b/g, w => w[0].toUpperCase() + w.slice(1)) : '';
     const prot = new Set((t.protected[MONEY_GROUP] || []).map(String));
     const rows = [];
     for (const g of t.groups) {
@@ -30368,13 +30380,14 @@
         const b = g.base[r], q = g.qual[r], desc = !n.base[b] && bm[b];
         const name = desc ? bm[b] + (qn(q) ? ` (${qn(q)})` : '') : bn(b) + (qn(q) ? '.' + qn(q) : '');
         const meaning = !!desc || (!n.qual[q] && mq.has(q)) || mo.has(g.owner[r]);
-        const game = pretty(labels[`${g.key}:${r}`]);
+        const {game, gameEn} = gameStat(labels[`${g.key}:${r}`]);
         rows.push({g: g.key, type: g.type, r, b: g.base[r], q: g.qual[r], o: g.owner[r], v: g.value[r], vary: vary.has(r),
-          named: !!(n.base[b] || n.qual[q] || game || desc), meaning, game, name, means: means[`${g.key}:${r}`], owner: on(g.owner[r]), qlab: n.qual[g.qual[r]] ? ql[g.qual[r]] || '' : '',
-          locked: g.key === MONEY_GROUP && prot.has(String(g.base[r])), text: (game + ' ' + name + ' ' + (ql[g.qual[r]] || '') + ' ' + on(g.owner[r]) + ' ' + (n.owner[g.owner[r]] || '') + ' ' + (means[`${g.key}:${r}`]?.text || '') + ` #${g.base[r]} #${g.qual[r]}`).toLowerCase()});
+          named: !!(n.base[b] || n.qual[q] || game || desc), meaning, game, gameEn, name, means: means[`${g.key}:${r}`], owner: on(g.owner[r]), qlab: n.qual[g.qual[r]] ? ql[g.qual[r]] || '' : '',
+          locked: g.key === MONEY_GROUP && prot.has(String(g.base[r])), text: (game + ' ' + (gameEn === game ? '' : gameEn + ' ') + name + ' ' + (ql[g.qual[r]] || '') + ' ' + on(g.owner[r]) + ' ' + (n.owner[g.owner[r]] || '') + ' ' + (means[`${g.key}:${r}`]?.text || '') + ` #${g.base[r]} #${g.qual[r]}`).toLowerCase()});
       }
     }
     rows.sort((a, b) => (!!b.game - !!a.game) || (b.named - a.named) || (a.game || a.name).localeCompare(b.game || b.name) || a.b - b.b || a.q - b.q || a.o - b.o);
+    t.indexLang = lang;
     return (t.index = rows);
   }
 
@@ -30389,9 +30402,10 @@
   // was, and the raw name, keys, type and limit under Show details. The rows hold game names, which the page doesn't
   // translate (#allrows), so their few words of the page's own are translated here (T).
   const ALL_NOTE = 'Stats the game shows on its stats screens use the game’s own wording; other names were matched by their hash and are very likely right. Where the real name is still unknown but the saves show what a stat holds, it gets a plain description in italics. The rest are shown as numbers. Stats the game uses usually change between your saves, so that filter is on by default. Change one thing at a time.';
+  const ALL_NAMES = 'In other languages, the names of the stats the game shows are Save Garage’s translation. The game’s English name is under Show details, and the search finds both.';
   function panelAll(s) {
     const f = S.find;
-    return `<div class="pp3 pp3-all">${pp3Adv('All stats', `Every stat in this save, ${nf.format(statIndex(s.file).length)} in all. Search for the one you want and change one thing at a time.`, `<p>${esc(ALL_NOTE)}</p>`, 'danger')}
+    return `<div class="pp3 pp3-all">${pp3Adv('All stats', `Every stat in this save, ${nf.format(statIndex(s.file).length)} in all. Search for the one you want and change one thing at a time.`, `<p>${esc(ALL_NOTE)}</p><p>${esc(ALL_NAMES)}</p>`, 'danger')}
       <div class="finder pp3-tools"><span class="search">${ic('search')}<input type="search" placeholder="Search, for example kills, time running, or #103" value="${esc(f.q)}" data-find="q" aria-label="Search stats"><kbd class="kbd" data-no-i18n aria-hidden="true">/</kbd></span>
         <span class="pp3-edits"><span>Edits waiting</span> <span class="tag" data-count="all"></span></span>
         <div class="pp3-filters" role="group" aria-label="Show only">
@@ -30422,12 +30436,18 @@
       else if (x.type === 'bool') input = `<label class="toggle"><input type="checkbox" ${attrs} data-type="bool" data-unit="flag" data-orig="${x.v ? 1 : 0}" ${(dr ? dr.newValue : x.v) ? 'checked' : ''} aria-labelledby="${lid}"><span class="track" aria-hidden="true"></span> ${(dr ? dr.newValue : x.v) ? 'true' : 'false'}</label>`;
       else input = `<input type="number" ${attrs} data-type="${x.type === 'float' ? 'float' : 'int'}" data-unit="${x.type === 'float' ? 'raw-float' : 'count'}" min="0" max="${capOf(x)}" step="${x.type === 'float' ? 'any' : 1}"
         data-init="${esc(String(x.v))}" data-orig="${esc(JSON.stringify(x.v))}" value="${esc(String(dr ? dr.newValue : x.v))}" aria-labelledby="${lid}">`;
-      const raw = `${x.game ? esc(x.name) + ', ' : x.qlab ? esc(x.qlab) + ', ' : ''}#${x.b}${x.q ? ' / #' + x.q : ''}`;
+      const raw = `${x.game && x.gameEn !== x.game ? esc(x.gameEn) + ', ' : ''}${x.game ? esc(x.name) + ', ' : x.qlab ? esc(x.qlab) + ', ' : ''}#${x.b}${x.q ? ' / #' + x.q : ''}`;
       const facts = `<p class="pp3-raw">${raw}</p><p>${esc(T('Type'))}: <span data-no-i18n>${esc(x.type)}</span>${x.type === 'bool' ? '' : `. ${esc(T('Up to'))} ${esc(compact.format(capOf(x)))}`}</p>${x.meaning && !x.game ? `<p>${esc(T('The real name is unknown: this is described from how it behaves in saves.'))}</p>` : ''}`;
       return `<li class="pp3-item${dr ? ' changed' : ''}"><div class="pp3-item-main"><span class="pp3-item-name${x.meaning && !x.game ? ' described' : ''}" id="${lid}">${esc(x.game || x.name)}</span><span class="pp3-who">${esc(x.owner)}</span>
         ${pp3More(facts, T('Show details'))}</div>
         <div class="pp3-val">${input}<span class="was">${dr ? esc(T('was ' + (x.type === 'bool' ? String(!!x.v) : String(x.v)))) : ''}</span>${x.means ? meansTag(x.means) : ''}</div></li>`;
     }).join('')}</ul>${list.length > shown.length ? `<div class="more"><button class="btn small" data-act="more">${esc(T(`Show more (${nf.format(list.length - shown.length)} left)`))}</button></div>` : ''}`;
+  }
+
+  // the rows follow the language picked: the page's translator leaves them alone (#allrows)
+  if (typeof MutationObserver === 'function' && typeof document !== 'undefined' && document.documentElement) {
+    new MutationObserver(() => { const box = $('#allrows'), s = box && slotOf(S.slot); if (s && S.stats[s.file]?.groups) box.innerHTML = allRows(s); })
+      .observe(document.documentElement, {attributes: true, attributeFilter: ['lang']});
   }
 
   const fmtRaw = (v, t) => t === 'float' ? nf2.format(v) : nf.format(v);
