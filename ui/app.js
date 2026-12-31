@@ -30556,7 +30556,7 @@
     };
     return `<div class="ga-routine"><p class="note">${esc(T('After the story, the one you aren’t playing spends the day around the penthouse.'))} ${esc(T('You can pick one of these instead.'))}</p>
         ${live('yhotel', 'Lucia and Jason live at the Y Hotel', ['With this on, they have their days from Chapter 4 back, so after a switch you often find them at or near the Y Hotel.', 'One player has it on a PS5 and saw nothing wrong outside.', 'In a test on a PC, a switch still ended at the penthouse.', 'It only works with the Y Hotel open.'])}
-        ${live('bayside', 'Lucia and Jason live at the Bayside Apartment', ['With this on, they have their days from Chapter 3 back.', 'One player has it on an Xbox and says it works fine.', 'It only works with the Bayside Apartment open.'])}</div>`;
+        ${live('bayside', 'Lucia and Jason live at the Bayside Apartment', ['With this on, they have their days from Chapter 3 back.', 'A player on an Xbox had it working, but later Jason’s house was gone from the game’s list of homes. Keep your save from before.', 'It only works with the Bayside Apartment open.'])}</div>`;
   }
   function gaHomesHTML(s) {
     const h = S.garage[s.file].house, exp = gaExpOn(s.file), r = draftOf(s.file).restoreSafehouse, offer = gaHomesOffer(s.file);

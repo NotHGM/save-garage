@@ -104,8 +104,9 @@ WHERE THEY LIVE (1.71.0; abdelrahimouhoud, GitHub #499, PS5, 30 Dec 2026)
   with the Y Hotel open (in the save already or in the same edit), never with a chapter tag in the save (part 3 takes
   them out), and only from the story's own pair. Taking the homes out again puts the story's pair back.
   'bayside' is the same with the Chapter 3 pair and the Bayside Apartment open (dedsec_009, sovbhq and twingo____ on
-  Discord, 30 Dec 2026, asked for it): the pair the 17 Chapter 3 saves hold. AbslouteCINEMA (#499,
-  30 Dec 2026) put that pair into an Xbox save by hand and says it works fine.
+  Discord, 30 Dec 2026, asked for it): the pair the 17 Chapter 3 saves hold. twingofan212 (#499, 30 Dec 2026) had that
+  pair put into an Xbox save by hand and said it works fine; the day after (#1008) Jason's house was gone from the game's
+  list of homes, while everything read() looks at was still in his save. Not explained yet.
 
 TAKING THEM OUT AGAIN (1.70.0; dundu98, twingo____ and GitHub #624, 28 December 2026: "how do I remove Jason's house and
   the hotel again")
