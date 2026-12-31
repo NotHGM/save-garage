@@ -345,7 +345,7 @@ export function create(ctx = {}) {
         hair: () => false, onTick: tick, onChange: drawn});
     } catch (e) {
       note(e?.code === 'webgl' ? t('This browser can’t show 3D models (WebGL is off or not supported). If it worked before, close Save Garage completely and start it again. If that doesn’t help, update the driver of your graphics card.')
-        : t('The 3D viewer couldn’t start in this browser.'));
+        : t('The 3D viewer couldn’t start in this browser. Update the browser, or open Save Garage in Chrome, Firefox or Edge.'));
       emit('error', {module: NAME, code: 'webgl', detail: String(e?.message || e)});
       return null;
     }
@@ -730,7 +730,7 @@ export function create(ctx = {}) {
       done();
       if (isAbort(e)) return;
       ghost(false);
-      note(t(e?.code === 'offline' || e?.code === 'none' ? 'Couldn’t get the model. Check your internet connection and try again.' : 'The 3D viewer couldn’t start in this browser.'), true);
+      note(t(e?.code === 'offline' || e?.code === 'none' ? 'Couldn’t get the model. Check your internet connection and try again.' : 'The 3D viewer couldn’t start in this browser. Update the browser, or open Save Garage in Chrome, Firefox or Edge.'), true);
       emit('error', {module: NAME, code: e?.code || 'base', detail: String(e?.message || e)});
     }
   }

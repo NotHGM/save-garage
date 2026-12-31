@@ -168,6 +168,19 @@ def check_glb(data, meshopt=True):
     return True
 
 
+# 1.71.0 (big_warbz on Discord, 31 Dec 2026, a Mac: "the 3D viewer couldn't start in this browser"): Safari before 16.4, and
+# so the Mac app's window on macOS 11 and 12, knows no import map, and every 3D view names three.js by one. Such a browser
+# says so in a cookie (ui/boot-check.js) and gets the page's scripts with the path in place of the name.
+NO_MAP_COOKIE = 'sg_nomap=1'
+BARE_THREE = re.compile(rb'''((?:\bfrom|\bimport\(|\bimportAgain\()\s*)(['"])three(?:/addons(/[\w./-]+))?\2''')
+
+
+def without_map(js):
+    def path(m):
+        return m[1] + m[2] + (b'/vendor/three/examples/jsm' + m[3] if m[3] else b'/vendor/three/build/three.module.min.js') + m[2]
+    return BARE_THREE.sub(path, js)
+
+
 IMPORTMAP = re.compile(rb'<script type="importmap">(.*?)</script>', re.S)
 
 

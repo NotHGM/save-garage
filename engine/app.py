@@ -12047,6 +12047,8 @@ class H(BaseHTTPRequestHandler):
         if f.name == 'index.html':
             data = re.sub(rb'(src|href)="([^"?]+\.(?:js|css))"',
                           rb'\1="\2?v=' + VERSION.encode() + rb'"', data)
+        if f.suffix == '.js' and models3d.NO_MAP_COOKIE in (self.headers.get('Cookie') or ''):
+            data = models3d.without_map(data)
         headers = {'X-Content-Type-Options': 'nosniff'}
         if f.suffix == '.html':                          # engine/models3d.py: the page's one policy (Teleport map, View in 3D)
             headers.update({'Content-Security-Policy': models3d.page_csp(data, CFG), 'Referrer-Policy': 'no-referrer'})

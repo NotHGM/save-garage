@@ -74,6 +74,14 @@
   }
   if (typeof W.structuredClone !== 'function') W.structuredClone = function (v) { return clone(v, new Map()); };
 
+  // no import maps (Safari before 16.4, macOS 11 and 12): the 3D views' scripts name three.js by one, so Save Garage
+  // sends them with its path instead (engine/models3d.py without_map). A browser that can't say either way gets them too
+  try {
+    if (!(W.HTMLScriptElement && W.HTMLScriptElement.supports && W.HTMLScriptElement.supports('importmap'))) {
+      document.cookie = 'sg_nomap=1; path=/; SameSite=Strict';
+    }
+  } catch (e) { /* no cookies: as before */ }
+
   // ------------------------------------------------------------ 2. the watchdog
   var START_GRACE = 1500, ERROR_WAIT = 5000, SLOW_WAIT = 20000;     // ms after the page's scripts have run
   var boot = W.SGBoot = {started: false, errors: [], shown: '', readyAt: 0, check: check, card: card, oldWebKit: oldWebKit,

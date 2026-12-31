@@ -575,7 +575,7 @@ class Words(unittest.TestCase):
                  'This browser can’t show 3D models (WebGL is off or not supported). '
                  'If it worked before, close Save Garage completely and start it again. '      # awaitingdemise
                  'If that doesn’t help, update the driver of your graphics card.',
-                 'The 3D viewer couldn’t start in this browser.',
+                 'The 3D viewer couldn’t start in this browser.', 'Update the browser, or open Save Garage in Chrome, Firefox or Edge.',
                  'Couldn’t get the model. Check your internet connection and try again.',
                  'The 3D view ran out of memory. Close other programs or browser tabs, then load it again.']
         for w in words:
