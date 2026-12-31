@@ -14874,5 +14874,11 @@
 "Some story missions dress Lucia or Jason themselves, and that brings the own look back. The game does this, so Save Garage can’t prevent it. Finish the mission, save in the game and put the look on again in NPC swap.": "有些剧情任务会自动给 Lucia 或 Jason 换装，这会让原本的外观恢复。这是游戏本身的行为，Save Garage 无法阻止。完成任务，在游戏里存档，然后在“NPC 换装”中重新套用外观。",
 "Luxury watches are stuck below 34": "豪华手表卡在 34 以下",
 "Open Completion, then Collectibles, and press Mark found next to Luxury watches. The watch of a gang hideout only counts once you have taken it there, so clear that hideout first.": "打开“完成度”，再打开“收集品”，点击“豪华手表”旁边的“标为已找到”。帮派据点里的手表只有在那里拿到后才算数，所以请先清理那个据点。",
-"Don’t make a second account to get around it: GarlicSaves says that can get you banned there.": "不要为了绕过限制而注册第二个账号：GarlicSaves 表示这可能导致你的账号在那里被封。"
+"Don’t make a second account to get around it: GarlicSaves says that can get you banned there.": "不要为了绕过限制而注册第二个账号：GarlicSaves 表示这可能导致你的账号在那里被封。",
+"Keep the save on your PS5 for now: there aren’t enough transfer keys left for a send.": "请先把存档留在 PS5 上：剩余的传输密钥不够一次发送。",
+"The keys come from GarlicSaves, an outside service. It gives a free account about {0} in 12 hours. Save Garage has asked for {1} from this computer, and one send needs about {2}.": "密钥来自外部服务 GarlicSaves。免费账号每 12 小时约有 {0} 个。Save Garage 已从这台电脑请求了 {1} 个，而一次发送约需 {2} 个。",
+"If you delete the save now, the send can stop before it is done, and you can’t play on from it until the limit resets.": "如果现在删除存档，发送可能中途停止，在限额重置之前你无法继续玩。",
+"By this count, a send has room again in {0}.": "按此计数，{0}后可以再次发送。",
+"Keep playing until then. Your edits stay on this computer. Each new try uses more keys.": "在那之前可以继续玩。你的编辑保留在这台电脑上。每次重试都会用掉更多密钥。",
+"I deleted it already: show the steps": "我已经删除了：显示步骤"
 }

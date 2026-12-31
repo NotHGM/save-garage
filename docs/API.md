@@ -3312,6 +3312,9 @@ built-in key. `state.garlic` says where things are:
   was said), `unknown` (nothing said and nothing remembered: the cards then say "GarlicSaves is very busy right now",
   not that the free queue is closed, and don't claim Priority either), or `null` without a stored sign-in, with a
   development key or a refused key.
+- `keysRoom`: whether a free account has keys left for a whole send-back, by `keysAsked`: `{limit, need, left, seconds}`,
+  `seconds` until there are `need` again (0: there are). An estimate from this computer's own count; null as `keysAsked`, and
+  when the keys can come from elsewhere.
 - `keysAsked` (1.70.0): how many transfer keys this computer asked GarlicSaves for in the last 12 hours, or null without a
   sign-in. The Send back step warns from 5 on when the account has no Priority. Only the times are kept, in
   `garlic-keys.json` in the data folder; signing out clears them.

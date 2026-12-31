@@ -14871,5 +14871,11 @@
 "Some story missions dress Lucia or Jason themselves, and that brings the own look back. The game does this, so Save Garage can’t prevent it. Finish the mission, save in the game and put the look on again in NPC swap.": "一部のストーリーミッションはLuciaやJasonの服装を自動で変え、そのときに本来の外観に戻ります。ゲーム側の動作なので、Save Garageでは防げません。ミッションを終えてゲーム内でセーブし、NPCスワップでもう一度外観を適用してください。",
 "Luxury watches are stuck below 34": "高級腕時計が34に届かない",
 "Open Completion, then Collectibles, and press Mark found next to Luxury watches. The watch of a gang hideout only counts once you have taken it there, so clear that hideout first.": "「達成率」から「コレクタブル」を開き、「高級腕時計」の横にある「発見済みにする」を押してください。ギャングのアジトの腕時計は、その場所で手に入れて初めて数えられるので、先にそのアジトを制圧してください。",
-"Don’t make a second account to get around it: GarlicSaves says that can get you banned there.": "上限を避けるために2つ目のアカウントを作らないでください。GarlicSavesによると、アカウントが停止されることがあります。"
+"Don’t make a second account to get around it: GarlicSaves says that can get you banned there.": "上限を避けるために2つ目のアカウントを作らないでください。GarlicSavesによると、アカウントが停止されることがあります。",
+"Keep the save on your PS5 for now: there aren’t enough transfer keys left for a send.": "今はPS5のセーブを残しておいてください：1回の送信に足りる転送キーがありません。",
+"The keys come from GarlicSaves, an outside service. It gives a free account about {0} in 12 hours. Save Garage has asked for {1} from this computer, and one send needs about {2}.": "キーは外部サービスのGarlicSavesから届きます。無料アカウントには12時間で約{0}個です。Save Garageはこのコンピューターから{1}個を要求しており、1回の送信には約{2}個必要です。",
+"If you delete the save now, the send can stop before it is done, and you can’t play on from it until the limit resets.": "今セーブを削除すると、送信が途中で止まることがあり、上限がリセットされるまで続きを遊べません。",
+"By this count, a send has room again in {0}.": "この計算では、{0}後に送信できる見込みです。",
+"Keep playing until then. Your edits stay on this computer. Each new try uses more keys.": "それまでは遊び続けられます。編集内容はこのコンピューターに残ります。再試行するたびにキーが減ります。",
+"I deleted it already: show the steps": "もう削除しました：手順を表示"
 }

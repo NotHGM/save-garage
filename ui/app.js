@@ -172,8 +172,23 @@
   // 1.70.0: the folder of the last download made, for players who use a save in another program
   const newestButton = () => `<button class="btn small" type="button" data-act="open-folder" data-id="newest">${ic('folder')}Open the newest download</button>`;
   const folderButton = (id, primary) => WEB ? '' : `<button class="btn small${primary ? ' primary' : ''}" type="button" data-act="open-folder" data-id="${esc(id || '')}">${ic('folder')}Open the folder</button>`;
+  // KEYS BEFORE THE DELETE STEP. The keys of a transfer belong to one connection, so none can be had in advance. What can be
+  // known in advance is whether enough of a free account's keys are left for a whole send (state.garlic.keysRoom): while
+  // they aren't, the step keeps the save on the PS5, where it can still be played, and says when a send has room again.
+  // Not with Priority, nor when nothing is deleted (S.overwrite), nor for a player who deleted it already
+  const keyRoom = st => { const r = st?.garlic?.keysRoom; return !r || r.left >= r.need || gsPrio() || S.overwrite || S.deleted || (S.roomAnyway && S.roomAnyway === st.selectionId) ? null : r; };
+  function keyRoomCard(r) {
+    const fill = (t, ...x) => esc(T(t).replace(/\{(\d)\}/g, (_, i) => x[i]));
+    return `<div class="callout warn key-room" role="status" data-key-room><strong>${esc(T('Keep the save on your PS5 for now: there aren’t enough transfer keys left for a send.'))}</strong>
+      <p>${fill('The keys come from GarlicSaves, an outside service. It gives a free account about {0} in 12 hours. Save Garage has asked for {1} from this computer, and one send needs about {2}.', r.limit, S.state.garlic.keysAsked, r.need)}</p>
+      <p>${fill('If you delete the save now, the send can stop before it is done, and you can’t play on from it until the limit resets.')}</p>
+      <p><strong>${fill('By this count, a send has room again in {0}.', roomIn(r.seconds))}</strong> ${fill('Keep playing until then. Your edits stay on this computer. Each new try uses more keys.')}</p>
+      ${gsReset()}<div class="row"><button class="btn small" type="button" data-act="key-room-anyway">${esc(T('I deleted it already: show the steps'))}</button></div></div>`;
+  }
+  const roomIn = s => { const m = Math.max(1, Math.ceil(s / 60)), h = Math.floor(m / 60); return (h ? T('{0} h {1} min').replace('{0}', h).replace('{1}', m % 60) : T('{0} min').replace('{0}', m)); };
   function sendSafeNotice() {
-    const over = S.overwrite;
+    const over = S.overwrite, room = keyRoom(S.state);
+    if (room) return keyRoomCard(room);
     return `<div class="callout danger send-safe" role="note" data-send-safe>
       <strong>${over ? 'Don’t delete the save on your PS5.' : 'Don’t delete the save on your PS5 until the step below.'}</strong>
       <p>${over ? 'Save Garage writes your edited save over it. Your original and a backup stay on this computer.'
@@ -3079,7 +3094,7 @@
       ['connect', 'download'].includes(view) ? [st.savesHere, st.savesFolder].join(',') : '',
       view === 'connect' ? !!st.garlic?.signedIn && !st.garlic.devKey : '',
       view === 'send' ? [Math.round((st.keyService?.refusedAgo ?? -60) / 60), st.backupReady, sentBack(job), (st.slots || []).map(x => x.modified).join(''), keyBlock(st)?.why || '',
-        Math.ceil((keyBlock(st)?.seconds || 0) / 5), S.keyCheck?.done ? 1 : 0, S.keyCheck?.busy ? 1 : 0,
+        Math.ceil((keyBlock(st)?.seconds || 0) / 5), S.keyCheck?.done ? 1 : 0, S.keyCheck?.busy ? 1 : 0, keyRoom(st) ? `${keyRoom(st).left}/${Math.ceil(keyRoom(st).seconds / 60)}` : '',
         (st.users || []).map(u => u.id).join(' '), S.sendTo || '', prepState(st, job, sendTarget(st)), JSON.stringify(st.sendPrep || null)].join(',') : '',
       ['signin', 'pair', 'download'].includes(view) ? signinKey(st) : '',
       ['pair', 'download', 'send'].includes(view) ? job.status === 'running' && job.kind !== 'garlic-backup' : '',
@@ -35892,7 +35907,7 @@
         ${uploading ? '' : prepCard(st, job, target)}
         ${uploading ? '' : keyBlock(st) ? keyBusyCard(keyBlock(st)) : !S.keyCheck?.done ? '<p class="note" role="status">Checking GarlicSaves…</p>' : ''}
         ${uploading || keyBlock(st) || !S.keyCheck?.done || st.backupReady !== true || !prepReady(st) ? '' : sendSafeNotice()}
-        ${!uploading && (keyBlock(st) || !S.keyCheck?.done || st.backupReady !== true || !prepReady(st) || !S.sendSafe) ? '' : `${gsDeleteWarn()}<div class="st3-steps"><ol class="how">
+        ${!uploading && keyRoom(st) ? '' : !uploading && (keyBlock(st) || !S.keyCheck?.done || st.backupReady !== true || !prepReady(st) || !S.sendSafe) ? '' : `${gsDeleteWarn()}<div class="st3-steps"><ol class="how">
           ${S.overwrite ? '<li><strong>Leave the GTA VI save on the PS5.</strong></li>' : `<li><strong>${target ? 'Switch the PS5 to that account and delete its GTA VI save.' : 'Delete the GTA VI save on the PS5.'}</strong>
             <span class="path">Do it now, right before you send. Your backup is checked and kept on this computer.</span>${st3Screen(st3Menu([...PS5_MENU_DELETE, 'Grand Theft Auto VI']))}<span class="path">Stay in this menu. Deleting GTA VI from the home screen removes the game, not the save.</span>
             <span class="path">This only deletes the saves of the user you’re signed in as. Other users on this PS5 keep theirs.</span>
@@ -35905,7 +35920,7 @@
         <div class="row st3-go"><button class="btn primary" data-act="upload" ${sendReady(st) ? '' : 'disabled'}>${ic('send', 1)}Send save to PS5</button>
           ${st.slots.some(x => x.modified) && !st.localEdit ? `<button class="btn" data-act="stash-originals" ${running() ? 'disabled' : ''}>${ic('restore')}Send the originals, keep my edits</button>` : ''}
           <button class="btn danger" data-act="restore" ${running() ? 'disabled' : ''}>${ic('restore')}Undo all edits</button></div>
-        ${running() || keyBlock(st) || !S.keyCheck?.done || st.backupReady !== true || !prepReady(st) ? '' : !S.sendSafe ? '<p class="note st3-why">Tick “I understand” in the box above first.</p>'
+        ${running() || keyBlock(st) || !S.keyCheck?.done || st.backupReady !== true || !prepReady(st) || keyRoom(st) ? '' : !S.sendSafe ? '<p class="note st3-why">Tick “I understand” in the box above first.</p>'
           : S.deleted || S.overwrite ? '' : '<p class="note st3-why">Tick “I deleted the GTA VI save on my PS5” above first.</p>'}
         ${running() ? '' : st3Time(JOB_TIME.upload)}
         ${jobBox('upload restore')}${stallSlot}
@@ -39152,6 +39167,7 @@
       return;
     }
     if (a === 'deleted') { S.deleted = b.checked; const up = $('.st3-go [data-act="upload"]'); if (up) up.disabled = !sendReady(S.state); return; }
+    if (a === 'key-room-anyway') { S.roomAnyway = S.state.selectionId; S.mainKey = ''; renderMain(); $('[data-act="send-safe"], [data-act="deleted"]')?.focus({preventScroll: true}); return; }
     if (a === 'send-safe') { S.sendSafe = b.checked; try { localStorage.setItem(SEND_SAFE_KEY, b.checked ? '1' : '0'); } catch {} S.mainKey = ''; renderMain(); return; }
     if (a === 'open-folder') { openFolder(b); return; }
     if (a === 'pick-exp') {                     // Completion's Experimental switch, the bar at the top of the tab (1.53.1)
