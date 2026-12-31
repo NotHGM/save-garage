@@ -25,7 +25,7 @@ NOT_3D: the slots with no 3D part of their own (the page shows no model for them
 NAMES: {name: words}: the game's own name of an option (its item's English text; for the tail light tints, which
 the game names nowhere, the whip lights and four bed lights, a plain name), for the page only.
 GROUPS: {wheel type: words}: each offered rim's type (rim_<type>_<NNN>), for the page only.
-315 models, 5709 slots (3808 new), 201967 options (187157 with an item, 14810 without)."""
+315 models, 5738 slots (3837 new), 202199 options (187157 with an item, 15042 without)."""
 import functools
 
 SLOTS = (
@@ -101,6 +101,7 @@ SLOTS = (
     ('sprocket', 'Sprocket'),
     ('lights_truckbed', 'Truck bed lights'),
     ('lights_truckbed2', 'Whip lights'),
+    ('respray_ext_arch_covers', 'Arch cover finish'),
 )
 MODS = {
     0x00abb0c0: {
@@ -367,6 +368,7 @@ MODS = {
         'transmission': ('|transmission', '', True),
         'boost': ('|boost', '', True),
         'fuel_tank': ('084ac47d3683a0ee69c48743', '', True),
+        'respray_ext_arch_covers': ('|respray_ext_arch_covers', '2e06ffd7649cde87', False),
     },
     0x0aaa8b43: {
         'intakes': ('3f711d9f9639caf7', '3f711d9f9639caf7', True),
@@ -463,6 +465,7 @@ MODS = {
         'steering': ('|steering', '02dd392f61b1f6dbbf54334ade557020e8660441', True),
         'interior_shifter_head': ('|interior_shifter_head', '515a05c7d2e108cf', True),
         'tyres_sidewall_sticker': ('|tyres_sidewall_sticker', '3691749e449153f456302ff556f8e46eed91edf6', True),
+        'respray_ext_arch_covers': ('|respray_ext_arch_covers', '', True),
     },
     0x0bee388d: {
         'towing': ('67a7f38d', '67a7f38d', True),
@@ -578,6 +581,7 @@ MODS = {
         'steering': ('|steering', '5e59b4ac', True),
         'tyres_sidewall_sticker': ('|tyres_sidewall_sticker', '0f92f4daf206a938', True),
         'lights_front': ('55a654b0', '55a654b0', True),
+        'respray_ext_arch_covers': ('|respray_ext_arch_covers', '78013cf5', True),
     },
     0x11598105: {
         'rims': ('|rims:car', 'e29faaef', False),
@@ -874,6 +878,7 @@ MODS = {
         'lights_front': ('31a28274b6d21608', '31a28274b6d21608', True),
         'lights_truckbed': ('|lights_truckbed', '0f25024dd27fcfda', True),
         'lights_truckbed2': ('|lights_truckbed2', '', True),
+        'respray_ext_arch_covers': ('|respray_ext_arch_covers', '2e06ffd778013cf5', False),
     },
     0x17df5ec2: {
         'roof_attachments': ('63bdd7d1', '63bdd7d1', False),
@@ -1054,6 +1059,7 @@ MODS = {
         'transmission': ('|transmission', '', True),
         'boost': ('|boost', '', True),
         'sidesteps': ('b1218cc2c1f82e6fdf1b68b5', 'b1218cc2c1f82e6fdf1b68b5', True),
+        'respray_ext_arch_covers': ('|respray_ext_arch_covers', '2e06ffd7', False),
     },
     0x220b7718: {
         'grill': ('acf3f038fb0fbde1', 'acf3f038fb0fbde1', True),
@@ -1093,6 +1099,7 @@ MODS = {
         'interior_shifter_head': ('|interior_shifter_head', '0a5ce72e', True),
         'tyres_sidewall_sticker': ('|tyres_sidewall_sticker', '6db07a6f8fa598f1a1543c4eabf2518ab7276713', True),
         'lights_front': ('3049b6c13df6521a4b236c74a2491ab6b07a3718b8f44818c7e365f6c9a8caf4e71a2457f568c0f4', '4b236c74b07a3718c9a8caf4e71a2457', False),
+        'respray_ext_arch_covers': ('|respray_ext_arch_covers', '78013cf5', False),
     },
     0x255fc509: {
         'roof_attachments': ('54a748ed', '54a748ed', False),
@@ -1208,6 +1215,7 @@ MODS = {
         'bonnet_catches': ('|bonnet_catches', '94836042', True),
         'lights_truckbed': ('679fe001|lights_truckbed', '679fe001', True),
         'lights_truckbed2': ('|lights_truckbed2', '', True),
+        'respray_ext_arch_covers': ('|respray_ext_arch_covers', '2e06ffd778013cf5', False),
     },
     0x28eab80f: {
         'bumper_f': ('6da6fdf8e5babbc9', '', True),
@@ -1326,6 +1334,7 @@ MODS = {
         'steering': ('|steering', '35e945cf', True),
         'interior_shifter_head': ('|interior_shifter_head', '5b4388f2', True),
         'tyres_sidewall_sticker': ('|tyres_sidewall_sticker', '42467d4f56f8e46e6db07a6fb7276713', True),
+        'respray_ext_arch_covers': ('|respray_ext_arch_covers', '', True),
     },
     0x2bd3b846: {
         'bumper_f': ('3d7704dd4b29a04279d8fda07a88c0e9a93c4776bcecc0ee', '', True),
@@ -1601,6 +1610,7 @@ MODS = {
         'bonnet_catches': ('|bonnet_catches', '95cfe2df', True),
         'steering': ('|steering', '64c4921b', True),
         'tyres_sidewall_sticker': ('|tyres_sidewall_sticker', 'd4e371d8e4c9a189', True),
+        'respray_ext_arch_covers': ('|respray_ext_arch_covers', '2e06ffd7', False),
     },
     0x36e13b7a: {
         'rims': ('|rims:car', '4f1a00a6', False),
@@ -1766,6 +1776,7 @@ MODS = {
         'sidesteps': ('2016434853d1aabe6f2765017506ed28884593a5', '53d1aabe884593a5', True),
         'tyres_sidewall_sticker': ('|tyres_sidewall_sticker', '9fff9709', True),
         'lights_truckbed2': ('|lights_truckbed2', '', True),
+        'respray_ext_arch_covers': ('|respray_ext_arch_covers', '2e06ffd7649cde8778013cf5', False),
     },
     0x3a196cea: {
         'bumper_f': ('8c1d874bfd45639e', '', True),
@@ -2244,6 +2255,7 @@ MODS = {
         'bonnet_catches': ('|bonnet_catches', '4e64d406', True),
         'steering': ('|steering', '7f41ac85', True),
         'tyres_sidewall_sticker': ('|tyres_sidewall_sticker', '0dbe16e6efb9a0c9', True),
+        'respray_ext_arch_covers': ('|respray_ext_arch_covers', '0e0c741f2e06ffd7649cde8778013cf5b9c2c0a1', False),
     },
     0x47bbcf2e: {
         'bumper_f': ('3a7f8e6bc02080c7', '', True),
@@ -2440,6 +2452,7 @@ MODS = {
         'sidesteps': ('40289e2e526fc2bc82b3a30bca5732b1f27702f0', '40289e2e', True),
         'bonnet_catches': ('|bonnet_catches', '94836042', True),
         'lights_truckbed': ('b8abdc64|lights_truckbed', 'b8abdc64', True),
+        'respray_ext_arch_covers': ('|respray_ext_arch_covers', '2e06ffd7', False),
     },
     0x4e4efe36: {
         'exhaust': ('2296cd1c34c6f17cc3930f16', '', True),
@@ -2534,6 +2547,7 @@ MODS = {
         'lights_front': ('b6d21608', 'b6d21608', True),
         'lights_truckbed': ('4ae4b2cd|lights_truckbed', '0f25024d4ae4b2cd', True),
         'lights_truckbed2': ('|lights_truckbed2', '', True),
+        'respray_ext_arch_covers': ('|respray_ext_arch_covers', '2e06ffd7', False),
     },
     0x50f2d941: {
         'roof_attachments': ('1ae77e441b63bac2', '1b63bac2', False),
@@ -2800,6 +2814,7 @@ MODS = {
         'transmission': ('|transmission', '', True),
         'boost': ('|boost', '', True),
         'fuel_tank': ('080ab86b19d35bfcaf21868e', '080ab86b', True),
+        'respray_ext_arch_covers': ('|respray_ext_arch_covers', '2e06ffd7547575de', False),
     },
     0x5a9ec131: {
         'bumper_f': ('b4e72601', '', True),
@@ -2999,6 +3014,7 @@ MODS = {
         'respray_int_stitching': ('63d800c8c4a006fcf5457224|respray_int_stitching', '415e831963d800c8c4a006fcf5457224', True),
         'transmission': ('|transmission', '', True),
         'boost': ('|boost', '', True),
+        'respray_ext_arch_covers': ('|respray_ext_arch_covers', '2e06ffd778013cf5', False),
     },
     0x6882fa73: {
         'exhaust': ('0dfca94bb4a1a35afeeeb7f3', 'b4a1a35afeeeb7f3', True),
@@ -3827,6 +3843,7 @@ MODS = {
         'bonnet_catches': ('|bonnet_catches', '94836042', True),
         'tyres_sidewall_sticker': ('|tyres_sidewall_sticker', 'e4c9a189', True),
         'lights_truckbed': ('3fab452a|lights_truckbed', '3fab452a', True),
+        'respray_ext_arch_covers': ('|respray_ext_arch_covers', '2e06ffd778013cf5', False),
     },
     0x91ca96ee: {
         'bumper_f': ('38997675a1980ef8', '', True),
@@ -3961,6 +3978,7 @@ MODS = {
         'boost': ('|boost', '', True),
         'tyres_sidewall_sticker': ('|tyres_sidewall_sticker', '104ca351', True),
         'fuel_tank': ('1424bdc37f5c1434fda190bd', '1424bdc3', True),
+        'respray_ext_arch_covers': ('|respray_ext_arch_covers', '2e06ffd7', False),
     },
     0x9c46d824: {
         'bumper_f': ('8e4d30fbc3119a87f4d87e14', '', True),
@@ -4690,6 +4708,7 @@ MODS = {
         'bumper_f_canards': ('26b4ac9b9945ea7cb17c9af5', '', True),
         'roof_scoops': ('32588ddf9202cd2ae7c77a72', '', True),
         'tyres_sidewall_sticker': ('|tyres_sidewall_sticker', 'af77cc50', True),
+        'respray_ext_arch_covers': ('|respray_ext_arch_covers', '2e06ffd778013cf5', False),
     },
     0xbb6b404f: {
         'bumper_f': ('4ecfc4dd7147438eaf4f3f8c', '4ecfc4dd7147438e', True),
@@ -4778,6 +4797,7 @@ MODS = {
         'respray_wheel_brake_caliper': ('add060f5|respray_wheel_brake_caliper', 'add060f5', True),
         'transmission': ('|transmission', '', True),
         'boost': ('|boost', '', True),
+        'respray_ext_arch_covers': ('|respray_ext_arch_covers', '2e06ffd778013cf5', False),
     },
     0xc05db7e1: {
         'rims': ('|rims:car', '080175b25d55a055fc375e1e', True),
@@ -5107,6 +5127,7 @@ MODS = {
         'sidesteps': ('0122302525ccf97a89ad4141ba78a2d3df35ec4d', '0122302525ccf97a89ad4141ba78a2d3df35ec4d', True),
         'interior_shifter_head': ('|interior_shifter_head', '7ee7d03a', True),
         'tyres_sidewall_sticker': ('|tyres_sidewall_sticker', '051f6f322ef83c29d0474337e4c9a189', True),
+        'respray_ext_arch_covers': ('|respray_ext_arch_covers', '2e06ffd759bc006b78013cf5', False),
     },
     0xcfb3870c: {
         'roof_accessories': ('79f58f8c86eb2977', '79f58f8c86eb2977', True),
@@ -5225,6 +5246,7 @@ MODS = {
         'sidesteps': ('288b74d370a6050b9b655a89dcafdd1dead47966', '70a6050b9b655a89dcafdd1d', True),
         'bonnet_catches': ('|bonnet_catches', '78dca8f5', True),
         'tyres_sidewall_sticker': ('|tyres_sidewall_sticker', '42467d4f98cbe315e4c9a189f703bab0', True),
+        'respray_ext_arch_covers': ('|respray_ext_arch_covers', '2e06ffd778013cf5', False),
     },
     0xd3be5f0c: {
         'bumper_f': ('5b5fa4f56e235ab8', '', True),
@@ -5427,6 +5449,7 @@ MODS = {
         'boost': ('|boost', '', True),
         'bumper_f_canards': ('42e726ac4571a9c9d07b41d6', '', True),
         'tyres_sidewall_sticker': ('|tyres_sidewall_sticker', '0f92f4da9fff9709', True),
+        'respray_ext_arch_covers': ('|respray_ext_arch_covers', '2e06ffd7649cde87', False),
     },
     0xd7855a4d: {
         'wheel_rim_size': ('|wheel_rim_size', '1dc5eed7', False),
@@ -5456,6 +5479,7 @@ MODS = {
         'respray_wheel_brake_caliper': ('041746ac|respray_wheel_brake_caliper', '041746ac', True),
         'transmission': ('|transmission', '', True),
         'boost': ('|boost', '', True),
+        'respray_ext_arch_covers': ('|respray_ext_arch_covers', '2e06ffd7649cde87', False),
     },
     0xd80f4a44: {
         'roof': ('35873526', '35873526', True),
@@ -5541,6 +5565,7 @@ MODS = {
         'bonnet_catches': ('|bonnet_catches', '422abb92', True),
         'tyres_sidewall_sticker': ('|tyres_sidewall_sticker', '104ca3519271d6ca', True),
         'lights_truckbed2': ('|lights_truckbed2', '56a93d06', True),
+        'respray_ext_arch_covers': ('|respray_ext_arch_covers', '2e06ffd778013cf5', False),
     },
     0xde05fb87: {
         'intakes': ('3f711d9f9639caf7', '3f711d9f9639caf7', True),
@@ -5838,6 +5863,7 @@ MODS = {
         'respray_wheel_brake_caliper': ('|respray_wheel_brake_caliper', '', True),
         'transmission': ('|transmission', '', True),
         'boost': ('|boost', '', True),
+        'respray_ext_arch_covers': ('|respray_ext_arch_covers', '2e06ffd7', False),
     },
     0xe9805550: {
         'bumper_f': ('9ca39a28a6b21186', '', True),
@@ -5902,6 +5928,7 @@ MODS = {
         'interior_shifter_head': ('|interior_shifter_head', 'b659bf29', True),
         'tyres_sidewall_sticker': ('|tyres_sidewall_sticker', '104ca3512ef83c29d0474337e4c9a189', True),
         'lights_front': ('31a28274', '31a28274', True),
+        'respray_ext_arch_covers': ('|respray_ext_arch_covers', '2e06ffd778013cf5', False),
     },
     0xea794ba2: {
         'wheel_rim_size': ('|wheel_rim_size', '1dc5eed7', True),
@@ -6094,6 +6121,7 @@ MODS = {
         'interior_rollcage': ('eba9133f', 'eba9133f', True),
         'steering': ('|steering', '2983cb05', True),
         'tyres_sidewall_sticker': ('|tyres_sidewall_sticker', '0f92f4da53f0c214', True),
+        'respray_ext_arch_covers': ('|respray_ext_arch_covers', '', True),
     },
     0xf3a5f200: {
         'bumper_f': ('259e23713ae2cce24848e8c691fbfc03a751a5bab513413dfe38fa83', '259e23713ae2cce24848e8c691fbfc03a751a5ba', True),
@@ -6131,6 +6159,7 @@ MODS = {
         'lights_front': ('34d3613a', '34d3613a', True),
         'lights_truckbed': ('|lights_truckbed', '0f25024d', True),
         'lights_truckbed2': ('|lights_truckbed2', '56a93d06b55c9762', True),
+        'respray_ext_arch_covers': ('|respray_ext_arch_covers', '2e06ffd778013cf5', False),
     },
     0xf4ad296a: {
         'wheel_rim_size': ('|wheel_rim_size', '1dc5eed7', False),
@@ -6217,6 +6246,7 @@ MODS = {
         'interior_shifter_head': ('|interior_shifter_head', 'f6644fd5', True),
         'tyres_sidewall_sticker': ('|tyres_sidewall_sticker', 'ed91edf6', True),
         'lights_truckbed': ('48b1fcd6|lights_truckbed', '48b1fcd6', True),
+        'respray_ext_arch_covers': ('|respray_ext_arch_covers', '2e06ffd7649cde8778013cf5', False),
     },
     0xf8d48e7a: {
         'rims': ('|rims:car', '3cb8dbe44f1a00a65d55a0558569ed45b0bbc720e29faaef', False),
@@ -6528,6 +6558,9 @@ LISTS = {
     'respray_eng_exh_tips': (
         '071f01dd130bec32175ff6371942e8b021452f552ccd5aea32b5cfc836fc15ee3c3ba9dc45b6242b5cb94071620d6c506353a24d64110997'
         '700b8786704c82bc81c0c69b8d9577838e4ca1bea3e131ecac7034aab5ec618bbc02fb93bd25f5fde1ed9241e745e0f7e7cc9124e81415e4'
+    ),
+    'respray_ext_arch_covers': (
+        '0e0c741f2e06ffd7547575de59bc006b649cde8778013cf59210fbbbb9c2c0a1'
     ),
     'respray_ext_bedliner': (
         '41ccd5c2cf5fdafc'
@@ -8105,6 +8138,12 @@ LOOSE = {
         '071f01dd130bec32175ff6371942e8b021452f552ccd5aea32b5cfc836fc15ee3c3ba9dc45b6242b5cb94071620d6c506353a24d64110997'
         '700b8786704c82bc81c0c69b8d9577838e4ca1bea3e131ecac7034aab5ec618bbc02fb93bd25f5fde1ed9241e745e0f7e7cc9124e81415e4'
     ),
+    'respray_ext_arch_covers': (
+        '0016c8350c08a1ef0c64ac650e0c741f107432981733beb21cdf40c82e06ffd7346b57913aa272dc4b9420d0547575de548ec6c35537343b'
+        '5906550559bc006b614633f6649cde877142ca2974609d8678013cf57b2c8feb8267a27485229bef896a598a8acb51b38ccb1ba69210fbbb'
+        '95ef0ccb965b3e60a4a6d469a4d1d4bbb2050696b2767004b8963f8bb9c2c0a1bc2dc630bc47963bc01c9f1ccb2e4216d1558737d7a0d4ef'
+        'd86a4484d8924069f9888217fccfeae0'
+    ),
     'respray_ext_bedliner': (
         '41ccd5c2665e9ee9789fc36bcf5fdafc'
     ),
@@ -8282,12 +8321,12 @@ LOOSE = {
         '92514aa7bcbd9f97eab1ea41'
     ),
 }
-NEW = ('wheel_rim_size', 'plate_front_rear', 'plate_base', 'plate_position', 'respray_ext_bumper_f', 'respray_ext_bumper_r', 'respray_ext_bonnet', 'respray_ext_mirrors', 'respray_ext_trim1', 'respray_ext_roof', 'respray_ext_spoiler_body', 'respray_ext_bedliner', 'respray_eng_exh_tips', 'respray_int_stitching', 'respray_wheel_brake_caliper', 'light_tint_front', 'exhaust_vfx', 'engine', 'transmission', 'boost', 'bumper_f_canards', 'roof_scoops', 'sidesteps', 'induction', 'bonnet_catches', 'interior_rollcage', 'steering', 'seats', 'interior_shifter_head', 'plaques', 'tyres_sidewall_sticker', 'light_tint_rear', 'lights_front', 'bike_windshield', 'bike_fairing_front', 'bike_fairing_rear', 'bike_mudguard_f', 'bike_mudguard_r', 'bike_handlebars', 'bike_handguards', 'bike_forks', 'fuel_tank', 'sprocket', 'lights_truckbed', 'lights_truckbed2')
+NEW = ('wheel_rim_size', 'plate_front_rear', 'plate_base', 'plate_position', 'respray_ext_bumper_f', 'respray_ext_bumper_r', 'respray_ext_bonnet', 'respray_ext_mirrors', 'respray_ext_trim1', 'respray_ext_roof', 'respray_ext_spoiler_body', 'respray_ext_bedliner', 'respray_eng_exh_tips', 'respray_int_stitching', 'respray_wheel_brake_caliper', 'light_tint_front', 'exhaust_vfx', 'engine', 'transmission', 'boost', 'bumper_f_canards', 'roof_scoops', 'sidesteps', 'induction', 'bonnet_catches', 'interior_rollcage', 'steering', 'seats', 'interior_shifter_head', 'plaques', 'tyres_sidewall_sticker', 'light_tint_rear', 'lights_front', 'bike_windshield', 'bike_fairing_front', 'bike_fairing_rear', 'bike_mudguard_f', 'bike_mudguard_r', 'bike_handlebars', 'bike_handguards', 'bike_forks', 'fuel_tank', 'sprocket', 'lights_truckbed', 'lights_truckbed2', 'respray_ext_arch_covers')
 SHARED = ('wheel_rim_size', 'plate_front_rear', 'plate_base', 'respray_ext_bumper_f', 'respray_ext_bumper_r', 'respray_ext_bonnet', 'respray_ext_mirrors', 'respray_ext_trim1', 'respray_ext_roof', 'respray_ext_spoiler_body', 'respray_ext_bedliner', 'respray_eng_exh_tips', 'respray_int_stitching', 'respray_wheel_brake_caliper', 'light_tint_front', 'exhaust_vfx', 'transmission', 'boost', 'bonnet_catches', 'steering', 'interior_shifter_head', 'plaques', 'tyres_sidewall_sticker', 'lights_truckbed', 'engine', 'light_tint_rear')
 NEW_157 = ('bumper_f_canards', 'roof_scoops', 'sidesteps', 'induction', 'bonnet_catches', 'interior_rollcage', 'steering', 'seats', 'interior_shifter_head', 'plaques', 'tyres_sidewall_sticker')
 NEW_160 = ('light_tint_rear', 'lights_front', 'bike_windshield', 'bike_fairing_front', 'bike_fairing_rear', 'bike_mudguard_f', 'bike_mudguard_r', 'bike_handlebars', 'bike_handguards', 'bike_forks', 'fuel_tank', 'sprocket')
-NEW_171 = ('lights_truckbed', 'lights_truckbed2')
-NOT_3D = ('wheel_rim_size', 'respray_ext_bumper_f', 'respray_ext_bumper_r', 'respray_ext_bonnet', 'respray_ext_mirrors', 'respray_ext_trim1', 'respray_ext_roof', 'respray_ext_spoiler_body', 'respray_ext_bedliner', 'respray_eng_exh_tips', 'respray_int_stitching', 'respray_wheel_brake_caliper', 'light_tint_front', 'exhaust_vfx', 'engine', 'transmission', 'boost', 'tyres_sidewall_sticker', 'light_tint_rear')
+NEW_171 = ('lights_truckbed', 'lights_truckbed2', 'respray_ext_arch_covers')
+NOT_3D = ('wheel_rim_size', 'respray_ext_bumper_f', 'respray_ext_bumper_r', 'respray_ext_bonnet', 'respray_ext_mirrors', 'respray_ext_trim1', 'respray_ext_roof', 'respray_ext_spoiler_body', 'respray_ext_bedliner', 'respray_eng_exh_tips', 'respray_int_stitching', 'respray_wheel_brake_caliper', 'light_tint_front', 'exhaust_vfx', 'engine', 'transmission', 'boost', 'tyres_sidewall_sticker', 'light_tint_rear', 'respray_ext_arch_covers')
 NAMES = {
     '00s Classic Six Rims': '4c414588',
     '00s Crawler Rims': '57fc5d06',
@@ -8526,7 +8565,7 @@ NAMES = {
     'Black Coated': 'cf5fdafc',
     'Black Dragon': '75943423',
     'Black Metal': '857eb2e8c0e8e684',
-    'Black Plastic': '07df38dc21e48fe946b3bc125f8be1fc8c8bc67fc07bec57fa0719b3',
+    'Black Plastic': '07df38dc21e48fe92e06ffd746b3bc125f8be1fc8c8bc67fc07bec57fa0719b3',
     'Black Steel': '21452f55',
     'Blade 10s Sport Rims': '1833f928',
     'Blue': '33003d0a586ce3b696706733e9187c1d',
@@ -8632,7 +8671,7 @@ NAMES = {
     'Chopped Rear Mudguard': '3a8f6270',
     'Chopper Handlebars': '680b1dd69ad89657',
     'Chopper Strut Rear Mudguard': '184f4d20',
-    'Chrome': '74cae11c81c0c69badcbf604cd31f242dc67eca1e2e698c7',
+    'Chrome': '74cae11c81c0c69b9210fbbbadcbf604cd31f242dc67eca1e2e698c7',
     'Chrome Center Piece Uni Spoke': 'aac87f5e',
     'Chrome Hot Rod Headlights': 'c7e365f6',
     'Chrome Lowrider 3 Spoke': '718d911d',
@@ -9574,7 +9613,7 @@ NAMES = {
     'Piston Shifter Head': '49926590',
     'Pixel Overdose': '859fbd0b',
     'Plain Dry Carbon': '1b27301759446c1691f83a9995568385b0c777b7cc2f0c16ce09a50b',
-    'Plain Gloss Carbon': '1e8c406364f7ca7c6b9ab421b0d4cb2ecc72ccace769b16bf5df1418',
+    'Plain Gloss Carbon': '0e0c741f1e8c406364f7ca7c6b9ab421b0d4cb2ecc72ccace769b16bf5df1418',
     'Plain Steel': '306b70c93418f78836fc15ee',
     'Pointed Forks': '109fbcb6',
     'Pointed Front Mudguard': '57c8ba4f',
@@ -9589,6 +9628,7 @@ NAMES = {
     'Popovič Rally': 'b9702e68',
     'Port Gellhorn Police': '5ea3a9cd87d11b5498d69c59b2dae042',
     'Premium Exhaust': '0bff9fa11509042918ae793f5e9eee0f',
+    'Primary body paint': '78013cf5',
     "Protect Leonida's Waters": '1c4f25a04fc63242',
     'Protect Marine Life': '515ec512eea5b9a6',
     'Pull Pin Catches': '94836042',
@@ -9934,6 +9974,7 @@ NAMES = {
     'Satin Black': 'e81415e4',
     'Satin Chrome': '26f620f5b58df36f',
     'Scooped Hood': '8969f92ebde1a0c7c6345ad7',
+    'Secondary body paint': '59bc006b',
     'Security van signs': '37634aea',
     'Sensei 10s Alloy Rims': 'c1e92ec0',
     'Sensei Cut Dished Multispokes': '6acc0904',
@@ -9945,7 +9986,7 @@ NAMES = {
     'Sharp Snowflakes': '8f4d6593',
     'Sheriff': 'bfa3a35e',
     'Sheriff, blue stripe': '6f00ac4c',
-    'Shiny Black Plastic': '09c09a650d11951a3c5c931c',
+    'Shiny Black Plastic': '09c09a650d11951a3c5c931c649cde87',
     'Short Aerial': '0a682baf207ebd0b',
     'Short Aggressive Skirts': '4ac484b0',
     'Short Circle Cut Skid Plate': '19cd42af366ceb513c28f1c342ea21016481d2dbc7c31c79dce6c5f6',
@@ -10286,6 +10327,7 @@ NAMES = {
     'Telephone Muscle Rims': 'bc9f8ec0',
     'Telephone Steelies': 'b0bbc720',
     'Terada Spray': 'ae850e87',
+    'Tertiary body paint': '547575de',
     'The Wash Haus': '7428ba8b',
     'Thick Alloy Spoke Rims': '79e4159b',
     'Thick Muscle Fives': 'ac967246',
@@ -10341,7 +10383,7 @@ NAMES = {
     'Tuner Exhaust': '0d28e32411b6197827474f6e5778f91c88b0d6e8a96bc468b26fa5b5dd534707e6eb834cf8b1ae65',
     'Turbine Classics': '12da88c9',
     'Turbo Upgrade': '03b0dbd7',
-    'Twill Weave Gloss Carbon': '044a5c6d6e9ee3b3bc02fb93c0a4ed87d8a46821ec94531ef10e9612f73ed528',
+    'Twill Weave Gloss Carbon': '044a5c6d6e9ee3b3b9c2c0a1bc02fb93c0a4ed87d8a46821ec94531ef10e9612f73ed528',
     'Twill Weave Matte Carbon': '04183e570717c071134b5e27815cc313a5e66d59a920931ab5ec618bcc2c3e41',
     'Twin Ball-Tipped Aerials': '35b3bd27dc6db76e',
     'Twin Chopper Exhausts': '7ddaddc1cafb37bb',

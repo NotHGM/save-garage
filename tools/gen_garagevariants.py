@@ -117,12 +117,16 @@ LOOKS = (
      'player\'s car, whose letters show on his PS5 (1.71.0; GitHub #840)'),
     ('patriot3', 9, None, "Military Police '92 Patriot",
      'the tan army Patriot with the Military Police livery (part cd68d39e), without the roof gun (1.71.0; GitHub #840)'),
+    ('coquette4', 9, None, 'Purple Coquette D10',
+     'purple with carbon badges, door handles and spoiler, its own split five spoke rims, a supercharger and red exhaust '
+     'flames: the only purple one of the 16 that has wheels of its own (1.71.0; psykokwak1313 on Discord asked for the one '
+     'from a street event he missed. That this is the event\'s car isn\'t proven)'),
 )
 # looks that are not a body kit (no body_kit part to check): the Comet S2 hardtop's roof, the pig Impaler's roof and
 # plow, the Anime Akane's livery
-NOT_KIT = ('comet7', 'impaler5', 'akane', 'patriot3')
-# a look's own part that only its configuration of the model has: the Anime Akane's anime livery
-FEATURE = {('akane', 5): 0x31c04842}
+NOT_KIT = ('comet7', 'impaler5', 'akane', 'patriot3', 'coquette4')
+# a look's own part that only its configuration of the model has: the Anime Akane's anime livery, the purple Coquette's rims
+FEATURE = {('akane', 5): 0x31c04842, ('coquette4', 9): J('rim_highend_022')}
 # looks first found through a player's own save: (model, configuration) -> where from
 FROM_SAVE = {('akane', 5): "a car share code dangar._. (Discord) took from their own save, 10 Dec 2026",
              ('patriot3', 14): "the car file ColdRamenTPM took from his own save, 28 Dec 2026",

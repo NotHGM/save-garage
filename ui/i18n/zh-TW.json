@@ -14018,5 +14018,9 @@
 "Make your outfit in another slot.": "請在另一個欄位裡搭配服裝。",
 "Go to Outfit {0}": "前往服裝 {0}",
 "The picture only shows the standard car.": "圖片只顯示標準版的車。",
-"The parts, paint and wheels of the shared one are in the code: you see them in the game.": "分享的那輛車的零件、車漆和車輪都在代碼裡：進遊戲就能看到。"
+"The parts, paint and wheels of the shared one are in the code: you see them in the game.": "分享的那輛車的零件、車漆和車輪都在代碼裡：進遊戲就能看到。",
+"Paint the wheel arches in the car’s colour": "把輪拱塗成和車身一樣的顏色",
+"Under Your garages, press Change this car and look for Arch cover finish.": "在「你的車庫」裡按「更改這輛車」，然後找到「輪拱罩飾面」。",
+"Primary body paint gives the arch covers the colour of the car.": "選「車身主漆」，輪拱罩就會變成車身的顏色。",
+"Only cars with arch covers have this list.": "只有帶輪拱罩的車才有這個清單。"
 }

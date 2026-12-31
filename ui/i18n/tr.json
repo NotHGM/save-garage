@@ -14018,5 +14018,9 @@
 "Make your outfit in another slot.": "Kıyafetinizi başka bir yuvada hazırlayın.",
 "Go to Outfit {0}": "Kıyafet {0} yuvasına git",
 "The picture only shows the standard car.": "Resim yalnızca standart arabayı gösterir.",
-"The parts, paint and wheels of the shared one are in the code: you see them in the game.": "Paylaşılan arabanın parçaları, boyası ve jantları kodun içindedir: onları oyunda görürsünüz."
+"The parts, paint and wheels of the shared one are in the code: you see them in the game.": "Paylaşılan arabanın parçaları, boyası ve jantları kodun içindedir: onları oyunda görürsünüz.",
+"Paint the wheel arches in the car’s colour": "Çamurlukları arabanın rengine boyama",
+"Under Your garages, press Change this car and look for Arch cover finish.": "Garajlarınız altında Bu arabayı değiştir’e basın ve “Çamurluk dodiği kaplaması” listesini bulun.",
+"Primary body paint gives the arch covers the colour of the car.": "“Birincil gövde boyası” çamurluk kaplamalarına arabanın rengini verir.",
+"Only cars with arch covers have this list.": "Bu liste yalnızca çamurluk kaplaması olan arabalarda bulunur."
 }

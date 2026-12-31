@@ -23,6 +23,8 @@ WANT = {
         'insufficient funds': 'Bank account', 'hair codes': 'Custom hash', 'bigger wheels': 'Car Editor Studio',
         'white letters on my tires': 'White letters or patterns all over the tyres', 'big letters all over the tyres': 'White letters or patterns all over the tyres',   # low_life_josh20, Discord, 31 Dec 2026
         'rims bigger than 27': 'I want rims bigger than size 27', 'donk rims': 'I want rims bigger than size 27',   # user_wl2024, Discord, 31 Dec 2026
+        'arch covers': 'Paint the wheel arches in the car’s colour', 'paint fenders same color': 'Paint the wheel arches in the car’s colour',   # 99rpdt47 and four others, Discord, 31 Dec 2026
+        'purple coquette': 'Game configuration looks', 'coquette d10': 'Game configuration looks',   # psykokwak1313, Discord, 31 Dec 2026
         'police car fuel': 'My police car can’t be filled up at a gas station', 'cant refill police car': 'My police car can’t be filled up at a gas station',   # ghostxpilot, Discord, 31 Dec 2026
         'invisible legs': 'Legs are invisible with high boots', 'legs disappear with boots': 'Legs are invisible with high boots',   # sippin0nduty, Discord, 30 Dec 2026
         'monster truck wheels': 'Car Editor Studio', 'huge tires': 'Car Editor Studio', 'put monster truck tyres on a car': 'Car Editor Studio',   # noskiii0400, nmhusker

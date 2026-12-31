@@ -14018,5 +14018,9 @@
 "Make your outfit in another slot.": "Hãy tạo trang phục ở ô khác.",
 "Go to Outfit {0}": "Đến trang phục {0}",
 "The picture only shows the standard car.": "Hình chỉ hiện chiếc xe tiêu chuẩn.",
-"The parts, paint and wheels of the shared one are in the code: you see them in the game.": "Phụ tùng, màu sơn và bánh xe của chiếc được chia sẻ nằm trong mã: bạn sẽ thấy chúng trong trò chơi."
+"The parts, paint and wheels of the shared one are in the code: you see them in the game.": "Phụ tùng, màu sơn và bánh xe của chiếc được chia sẻ nằm trong mã: bạn sẽ thấy chúng trong trò chơi.",
+"Paint the wheel arches in the car’s colour": "Sơn vòm bánh xe cùng màu với xe",
+"Under Your garages, press Change this car and look for Arch cover finish.": "Trong Nhà để xe của bạn, nhấn Đổi chiếc xe này rồi tìm “Hoàn thiện nắp vòm”.",
+"Primary body paint gives the arch covers the colour of the car.": "“Sơn thân xe chính” cho ốp vòm bánh cùng màu với xe.",
+"Only cars with arch covers have this list.": "Chỉ những xe có ốp vòm bánh mới có danh sách này."
 }

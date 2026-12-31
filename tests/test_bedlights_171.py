@@ -28,10 +28,10 @@ class Tables(unittest.TestCase):
     def test_the_slots(self):
         self.assertEqual((J('lights_truckbed'), J('lights_truckbed2')), (0x4149e54f, 0xa90bda68))
         labels = dict(gm.SLOTS)
-        self.assertEqual([labels[s] for s in gm.NEW_171], ['Truck bed lights', 'Whip lights'])
+        self.assertEqual([labels[s] for s in gm.NEW_171[:2]], ['Truck bed lights', 'Whip lights'])
         self.assertTrue(set(gm.NEW_171) <= set(gm.NEW) and set(gm.NEW_171) <= set(invrepair.VMOD_SUFFIXES))
         studio = json.loads((ROOT / 'ui' / 'studio' / 'studio-cars.json').read_text(encoding='utf-8'))['slots']
-        self.assertEqual([studio['4149e54f'], studio['a90bda68']], list(gm.NEW_171))
+        self.assertEqual([studio['4149e54f'], studio['a90bda68']], list(gm.NEW_171[:2]))
 
     def test_whip_lights(self):
         have = {garage.MODELS[m]['name'] for m in gm.MODS if 'lights_truckbed2' in gm.slots(m)}

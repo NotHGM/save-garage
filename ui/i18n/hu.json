@@ -14018,5 +14018,9 @@
 "Make your outfit in another slot.": "Állítsd össze az öltözéket egy másik helyen.",
 "Go to Outfit {0}": "Ugrás ide: {0}. öltözék",
 "The picture only shows the standard car.": "A kép csak az alapautót mutatja.",
-"The parts, paint and wheels of the shared one are in the code: you see them in the game.": "A megosztott autó alkatrészei, fényezése és kerekei a kódban vannak: a játékban látod őket."
+"The parts, paint and wheels of the shared one are in the code: you see them in the game.": "A megosztott autó alkatrészei, fényezése és kerekei a kódban vannak: a játékban látod őket.",
+"Paint the wheel arches in the car’s colour": "A kerékívek fényezése az autó színére",
+"Under Your garages, press Change this car and look for Arch cover finish.": "A Garázsaid alatt nyomd meg az Autó módosítása gombot, és keresd meg ezt: „Sárvédőív-burkolat felülete”.",
+"Primary body paint gives the arch covers the colour of the car.": "Az „Elsődleges karosszériafestés” az autó színét adja a kerékívek burkolatának.",
+"Only cars with arch covers have this list.": "Csak a kerékívborítással rendelkező autóknál van meg ez a lista."
 }

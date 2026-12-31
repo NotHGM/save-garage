@@ -14018,5 +14018,9 @@
 "Make your outfit in another slot.": "اصنع زيّك في خانة أخرى.",
 "Go to Outfit {0}": "الانتقال إلى الزي {0}",
 "The picture only shows the standard car.": "الصورة تعرض السيارة القياسية فقط.",
-"The parts, paint and wheels of the shared one are in the code: you see them in the game.": "قطع السيارة المشارَكة وطلاؤها وعجلاتها موجودة في الرمز: ستراها داخل اللعبة."
+"The parts, paint and wheels of the shared one are in the code: you see them in the game.": "قطع السيارة المشارَكة وطلاؤها وعجلاتها موجودة في الرمز: ستراها داخل اللعبة.",
+"Paint the wheel arches in the car’s colour": "طلاء أقواس العجلات بلون السيارة",
+"Under Your garages, press Change this car and look for Arch cover finish.": "في «مرائبك» اضغط «غيّر هذه السيارة» وابحث عن «تشطيب أغطية الأقواس».",
+"Primary body paint gives the arch covers the colour of the car.": "يمنح «طلاء الهيكل الأساسي» أغطية الأقواس لون السيارة.",
+"Only cars with arch covers have this list.": "هذه القائمة موجودة فقط في السيارات التي لها أغطية أقواس."
 }

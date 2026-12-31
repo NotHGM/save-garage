@@ -14018,5 +14018,9 @@
 "Make your outfit in another slot.": "Собери наряд в другом слоте.",
 "Go to Outfit {0}": "Перейти к наряду {0}",
 "The picture only shows the standard car.": "На картинке только стандартная машина.",
-"The parts, paint and wheels of the shared one are in the code: you see them in the game.": "Детали, краска и колёса той машины записаны в коде: ты увидишь их в игре."
+"The parts, paint and wheels of the shared one are in the code: you see them in the game.": "Детали, краска и колёса той машины записаны в коде: ты увидишь их в игре.",
+"Paint the wheel arches in the car’s colour": "Покрасить колёсные арки в цвет машины",
+"Under Your garages, press Change this car and look for Arch cover finish.": "В разделе «Твои гаражи» нажми «Изменить эту машину» и найди «Отделка накладок арок».",
+"Primary body paint gives the arch covers the colour of the car.": "«Основная окраска кузова» красит накладки арок в цвет машины.",
+"Only cars with arch covers have this list.": "Этот список есть только у машин с накладками на арки."
 }

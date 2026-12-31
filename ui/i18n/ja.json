@@ -14018,5 +14018,9 @@
 "Make your outfit in another slot.": "別の枠で衣装を作ってください。",
 "Go to Outfit {0}": "衣装{0}へ移動",
 "The picture only shows the standard car.": "画像に出るのは標準の車だけです。",
-"The parts, paint and wheels of the shared one are in the code: you see them in the game.": "共有された車のパーツ、塗装、ホイールはコードに入っていて、ゲーム内で見られます。"
+"The parts, paint and wheels of the shared one are in the code: you see them in the game.": "共有された車のパーツ、塗装、ホイールはコードに入っていて、ゲーム内で見られます。",
+"Paint the wheel arches in the car’s colour": "ホイールアーチを車と同じ色に塗る",
+"Under Your garages, press Change this car and look for Arch cover finish.": "「あなたのガレージ」で「この車を変更」を押し、「アーチカバーの仕上げ」を探してください。",
+"Primary body paint gives the arch covers the colour of the car.": "「プライマリのボディ塗装」を選ぶと、アーチカバーが車と同じ色になります。",
+"Only cars with arch covers have this list.": "このリストがあるのは、アーチカバーの付いた車だけです。"
 }

@@ -197,6 +197,37 @@ class PigPoliceImpaler(unittest.TestCase):
         self.assertEqual(g.apply(out, choice), (out, []))
 
 
+class PurpleCoquette(unittest.TestCase):
+    """1.71.0 (psykokwak1313 on Discord, 31 Dec 2026): he stole the purple Coquette D10 in chapter 3 and can't get it again."""
+    MODEL, KEY = J('coquette4'), J('coquette4_config_9')
+
+    def test_the_look(self):
+        r = gvar.LOOKS[self.MODEL, self.KEY]
+        self.assertEqual((r['name'], r['item'], r['saved_preset']), ('Purple Coquette D10', g.MODELS[self.MODEL]['item'], 0))
+        self.assertEqual((gvar.CONFIG[self.MODEL, self.KEY], standout.kind(self.MODEL, self.KEY)), (9, 'look'))
+        self.assertIn(J('rim_highend_022'), r['parts'])
+        self.assertFalse(g.OMITTED_PARTS.intersection(r['parts']) or standout.TRACKER_PARTS.intersection(r['parts']))
+        self.assertEqual(r['checksum'], standout.checksum(self.MODEL, self.KEY, r))
+
+    @unittest.skipUnless(os.path.isfile(VEHICLES), "the game's vehicle data")
+    def test_it_is_purple(self):
+        v = next(x for x in json.load(open(VEHICLES, encoding='utf-8'))['vehicles'] if x.get('model') == 'coquette4')
+        c = v['configurations'][9]
+        self.assertEqual((c['colour']['rgb'], c['rim']), ('#4d084e', 'rim_highend_022'))
+
+    @unittest.skipUnless(os.path.exists(tr.REAL), 'the real decrypted save is not on this machine')
+    def test_added_to_a_real_save(self):
+        base = open(tr.REAL, 'rb').read()
+        r0 = g.read(base)
+        kinds = {p['id']: p['kind'] for p in r0['properties']}
+        spot = next(o['id'] for o in r0['spots'] if o['free'] and not o['experimental'] and kinds[o['property']] == 'garage')
+        out, _ = g.apply(base, {'experimental': True, 'add': [{'model': fl.hexid(self.MODEL), 'standout': fl.hexid(self.KEY), 'spot': spot}]})
+        car, = [v for v in g.read(out)['vehicles'] if v.get('spotId') == spot]
+        recs = fl.payload(fl.Save(out).text(g.SEC_VEH), g.SEC_VEH)[g.K_RECORDS]
+        raw, = [g._record_raw(x) for x in recs if x[g.K_REC_ID] & M32 == int(car['key'], 16)]
+        self.assertEqual(g.record_words(raw), gvar.LOOKS[self.MODEL, self.KEY]['parts'])
+
+
 class AnimeAkane(unittest.TestCase):
     """requests-157.md found no anime Akane in liveries.json; a player's share code later showed it is configuration 5
     (offered since: tests/test_anime_akane_157.py). Its Mystery Paint Job stays in the Mod shop."""

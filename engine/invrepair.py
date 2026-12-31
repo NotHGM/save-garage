@@ -94,7 +94,7 @@ VMOD_SUFFIXES = (
     'light_tint_front', 'light_tint_rear', 'lights_front', 'lights_roof', 'lights_truckbed', 'lights_truckbed2',
     'livery', 'manufacturer_paint',
     'manufacturer_paint_type', 'manufacturer_window_tints', 'paynspray_paint', 'plaques', 'plate_base',
-    'plate_front_rear', 'plate_position', 'respray_chs_frame', 'respray_eng_exh_tips', 'respray_ext_bedliner',
+    'plate_front_rear', 'plate_position', 'respray_chs_frame', 'respray_eng_exh_tips', 'respray_ext_arch_covers', 'respray_ext_bedliner',
     'respray_ext_bonnet', 'respray_ext_bumper_f', 'respray_ext_bumper_r', 'respray_ext_mirrors', 'respray_ext_roof',
     'respray_ext_roof_colour', 'respray_ext_spoiler_body', 'respray_ext_trim1', 'respray_int_stitching',
     'respray_wheel_brake_caliper', 'restoration_bumper_f', 'restoration_bumper_r', 'restoration_chassis',

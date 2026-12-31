@@ -64,6 +64,12 @@ a Contender at the Thrillbilly Mud Club):
     they are written as a configuration's part is, the word alone, which is how a game-written record holds 56a93d06
     (record 0f260074 of the owner's saves). Offered on the models with a mount for them in the game's files (WHIP_MODELS):
     three of them (the '86 Rancher, the Sandking XL and the Caracara 4x4) have a kit in their own configurations.
+  ARCH COVER FINISH (respray_ext_arch_covers; 99rpdt47, v8mar, lordphimosis, glxnn057 and glizzyyfromwwm on Discord wanted
+    the wheel arches of a wide body in the car's colour): what the covers over the wheel arches are made of. Eight finishes
+    (ARCH): the car's primary, secondary or tertiary paint, black plastic, chrome or carbon. The shop has no item for one, so
+    it is written as a configuration's part is, the word alone. Offered on the models whose own configurations or part groups
+    hold one, trailers aside (the game paints them so itself: 21 of the 25 Yosemite 1500s have the body's colour, 27 of the 31 Caracaras
+    black plastic), and on ARCH_MODELS, whose arch covers only come with a body kit.
 1.60.0 ADDITIONS (EXPERIMENTAL, not tested on a PS5; dev_scratch/research/modfinds-160/README.md):
   TAIL LIGHT TINT (light_tint_rear): the rear lamps' tint, the headlight tint's twin. Its 14 words (REAR_TINT, the names
     found by the community: light_tint_rear_none, _black_10/30/50/70/90, _blue/_cyan/_green/_orange/_pink/_red/_yellow/
@@ -236,6 +242,7 @@ SLOTS = (
     # 1.71.0 (module notes, 1.71.0 ADDITIONS): a pickup's lights in the bed
     ('lights_truckbed', 'Truck bed lights'),
     ('lights_truckbed2', 'Whip lights'),
+    ('respray_ext_arch_covers', 'Arch cover finish'),
 )
 LIVERY_NAMES = {   # 1.71.0 (module notes, LIVERY NAMES)
     'Vice City Police': '24157728 92b1ce13 c3541d9e 7d06b144 888559ca 87e79dd1 b692b4df',
@@ -354,7 +361,7 @@ NEW_157 = ('bumper_f_canards', 'roof_scoops', 'sidesteps', 'induction', 'bonnet_
 NEW_160 = ('light_tint_rear', 'lights_front', 'bike_windshield', 'bike_fairing_front', 'bike_fairing_rear',
            'bike_mudguard_f', 'bike_mudguard_r', 'bike_handlebars', 'bike_handguards', 'bike_forks', 'fuel_tank',
            'sprocket')                                                                 # 1.60.0 (module notes)
-NEW_171 = ('lights_truckbed', 'lights_truckbed2')                                      # 1.71.0 (module notes)
+NEW_171 = ('lights_truckbed', 'lights_truckbed2', 'respray_ext_arch_covers')                                      # 1.71.0 (module notes)
 NEW_SLOTS = NEW_155 + NEW_157 + NEW_160 + NEW_171
 # 1.71.0 WHIP LIGHTS (module notes): the two kits of the slot, and the models the game's files have a mount for them for
 # (<model>_whiplight_offr_mnt_01_x1 and _x2 in vehicles_cars_pickup.rpf)
@@ -384,9 +391,21 @@ CONFIG_LIVERIES = (
 WHIP = ((0xb55c9762, 'One whip light'), (0x56a93d06, 'Two whip lights'))
 WHIP_MODELS = ('bison', 'bison900', 'bison1800', 'bison3800', 'bison4', 'caracara4x4', 'contender', 'dominatorbuggy',
                'marshall', 'outlaw', 'rancher', 'reclaimer', 'reclaimerclassic', 'sandking_4dr', 'sandkingxt')
+# 1.71.0 ARCH COVER FINISH (module notes): the finishes offered, then the other words of the slot (read, never offered)
+ARCH = ((0x78013cf5, 'Primary body paint'), (0x59bc006b, 'Secondary body paint'), (0x547575de, 'Tertiary body paint'),
+        (0x2e06ffd7, 'Black Plastic'), (0x649cde87, 'Shiny Black Plastic'), (0x9210fbbb, 'Chrome'),
+        (0xb9c2c0a1, 'Twill Weave Gloss Carbon'), (0x0e0c741f, 'Plain Gloss Carbon'))
+ARCH_OTHER = (0x0016c835, 0x0c08a1ef, 0x0c64ac65, 0x10743298, 0x1733beb2, 0x1cdf40c8, 0x346b5791,
+              0x3aa272dc, 0x4b9420d0, 0x548ec6c3, 0x5537343b, 0x59065505, 0x614633f6, 0x7142ca29,
+              0x74609d86, 0x7b2c8feb, 0x8267a274, 0x85229bef, 0x896a598a, 0x8acb51b3, 0x8ccb1ba6,
+              0x95ef0ccb, 0x965b3e60, 0xa4a6d469, 0xa4d1d4bb, 0xb2050696, 0xb2767004, 0xb8963f8b,
+              0xbc2dc630, 0xbc47963b, 0xc01c9f1c, 0xcb2e4216, 0xd1558737, 0xd7a0d4ef, 0xd86a4484,
+              0xd8924069, 0xf9888217, 0xfccfeae0)
+ARCH_SLOT = J('respray_ext_arch_covers')
+ARCH_MODELS = ('elegy', 'jugular')
 # the slots with no 3D part of their own: a finish, a size, a tint, flames, a stage, a level, a boost, tyre lettering
 NOT_3D = tuple(s for s in NEW_155 if s not in ('plate_front_rear', 'plate_base', 'plate_position')) + \
-    ('tyres_sidewall_sticker', 'light_tint_rear')
+    ('tyres_sidewall_sticker', 'light_tint_rear', 'respray_ext_arch_covers')
 # 1.60.0 TAIL LIGHT TINT (module notes): the 14 words of the game's rear light tint (vehicles.json part_groups slot
 # joaat('light_tint_rear') = 95786aeb; the names found by the community, each word joaat(name)), with the page's plain
 # name of each (the game names none: the shop has no item for them)
@@ -614,6 +633,11 @@ def build(vehicles_path, liveries_path, catalogue_path, text_dir):
     if set(whip_words) & set().union(*loose.values()) or set(whip_words) & set(by_word):
         raise SystemExit('a whip light is already a shop item or another slot\'s word')
     loose['lights_truckbed2'] = set(whip_words)
+    arch_words = {w: n for w, n in ARCH}                  # 1.71.0 ARCH COVER FINISH: every word of the slot is read
+    arch_all = set(arch_words) | set(ARCH_OTHER)
+    if arch_all & set().union(*loose.values()) or arch_all & set(by_word):
+        raise SystemExit('an arch cover finish is already a shop item or another slot\'s word')
+    loose['respray_ext_arch_covers'] = arch_all
     loose_all = {w: s for s, ws in loose.items() for w in ws}
     for m in models:
         name, v = m['name'], V[m['name']]
@@ -648,6 +672,11 @@ def build(vehicles_path, liveries_path, catalogue_path, text_dir):
             stats['rear_tint_' + ('seen' if name in SEEN_REAR else 'own')] += 1
         if name in WHIP_MODELS:                             # 1.71.0
             opts['lights_truckbed2'] |= set(whip_words)
+        pg_arch = {_h(ch['part']) for grp in v.get('part_groups') or () for pg in grp
+                   if int(pg['slot'], 16) == ARCH_SLOT for ch in pg.get('choices') or ()}
+        if any(opts.values()) and 'trailer' not in name and ((own_words | pg_arch) & arch_all or name in ARCH_MODELS):    # 1.71.0
+            opts['respray_ext_arch_covers'] |= set(arch_words)
+            stats['arch_covers'] += 1
         # 1.57.0 PLATES: every plate design the game has (garageplatedesigns), in the model's own plate kind (a car's
         # plate words for a car, a bike's for a bike), and the model's own configurations' plate words whatever they are
         if opts.get('plate_front_rear'):
@@ -748,6 +777,8 @@ def build(vehicles_path, liveries_path, catalogue_path, text_dir):
     names.update({w: lab for w, lab in rear_words.items() if w in offered})
     lists['lights_truckbed2'] = set(whip_words)           # 1.71.0
     names.update(whip_words)
+    lists['respray_ext_arch_covers'] = set(arch_words)
+    names.update({w: n for w, n in arch_words.items() if w in offered})
     # the game calls four of its bed lights after wheel rims ("Capped Cutout Classics", the '84 Rebel's own): a plain name
     for k, w in enumerate(sorted(w for w in loose['lights_truckbed'] if 'Cutout' in names.get(w, '')), 1):
         names[w] = 'Bed lights %d' % k

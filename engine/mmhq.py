@@ -466,6 +466,20 @@ def _fix(text):
     return str(text or '').replace('Â·', '·').replace('Â', '')
 
 
+# 1.71.0: a finish that takes the car's own paint. The car files name many of them after another finish ("Chrome finish"
+# on the arch covers); which layer it copies is in its effect. The page names them the same way (app.js mmPaintRelabel)
+LAYER_NAME = {'7ed76b9f': 'Primary body paint', '4c440679': 'Secondary body paint', 'a16130b6': 'Tertiary body paint'}
+
+
+def _layer_name(e):
+    """The name of an option that only copies one of the body's paint layers, or None."""
+    p = (e.get('effects') or {}).get('cabinPaint')
+    if not isinstance(p, dict) or p.get('colours') or not isinstance(p.get('regions'), dict):
+        return None
+    to = {str(x) for x in p['regions'].values()}
+    return LAYER_NAME.get(to.pop()) if len(to) == 1 else None
+
+
 def _search_new():
     return {'cars': [], 'cats': {}, 'words': {}, 'lists': {}, 'has': [], 'liv': {}, 'livz': {}}
 
@@ -520,6 +534,7 @@ def _search_car(sx, model, O, P, names):
             if t.startswith(clab + ' · '):
                 t = t[len(clab) + 3:]
             e = geo.get(str(w)) or {}
+            t = _layer_name(e) or t
             # a kit (Suspension Kits: Dropped Stance) draws nothing itself but sets other lists: tyres, rim size, camber
             look = bool(e.get('pieces') or e.get('hide') or e.get('parts') or any((e.get('effects') or {}).values())
                         or (cid == RIM_CAT and 'rim_%s.glb' % w in names)

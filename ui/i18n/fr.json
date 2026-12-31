@@ -14018,5 +14018,9 @@
 "Make your outfit in another slot.": "Compose ta tenue dans un autre emplacement.",
 "Go to Outfit {0}": "Aller à la tenue {0}",
 "The picture only shows the standard car.": "L’image montre seulement la voiture de série.",
-"The parts, paint and wheels of the shared one are in the code: you see them in the game.": "Les pièces, la peinture et les roues de la voiture partagée sont dans le code : tu les verras dans le jeu."
+"The parts, paint and wheels of the shared one are in the code: you see them in the game.": "Les pièces, la peinture et les roues de la voiture partagée sont dans le code : tu les verras dans le jeu.",
+"Paint the wheel arches in the car’s colour": "Peindre les passages de roue de la couleur de la voiture",
+"Under Your garages, press Change this car and look for Arch cover finish.": "Dans Tes garages, appuie sur Modifier cette voiture et cherche « Finition des couvre-passages de roue ».",
+"Primary body paint gives the arch covers the colour of the car.": "« Peinture de carrosserie primaire » donne aux couvre-passages de roue la couleur de la voiture.",
+"Only cars with arch covers have this list.": "Seules les voitures avec des élargisseurs d’aile ont cette liste."
 }

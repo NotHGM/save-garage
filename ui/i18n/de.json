@@ -14018,5 +14018,9 @@
 "Make your outfit in another slot.": "Stell dein Outfit auf einem anderen Platz zusammen.",
 "Go to Outfit {0}": "Zu Outfit Nr. {0}",
 "The picture only shows the standard car.": "Das Bild zeigt nur das Standardauto.",
-"The parts, paint and wheels of the shared one are in the code: you see them in the game.": "Teile, Lack und Räder des geteilten Autos stecken im Code: Du siehst sie im Spiel."
+"The parts, paint and wheels of the shared one are in the code: you see them in the game.": "Teile, Lack und Räder des geteilten Autos stecken im Code: Du siehst sie im Spiel.",
+"Paint the wheel arches in the car’s colour": "Radläufe in der Farbe des Autos lackieren",
+"Under Your garages, press Change this car and look for Arch cover finish.": "Drück unter Deine Garagen auf Dieses Auto ändern und such „Radlaufblenden: Oberfläche“.",
+"Primary body paint gives the arch covers the colour of the car.": "„Primärer Karosserielack“ gibt den Radlaufblenden die Farbe des Autos.",
+"Only cars with arch covers have this list.": "Nur Autos mit Radlaufabdeckungen haben diese Liste."
 }

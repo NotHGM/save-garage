@@ -14018,5 +14018,9 @@
 "Make your outfit in another slot.": "Stwórz strój w innym miejscu.",
 "Go to Outfit {0}": "Przejdź do stroju {0}",
 "The picture only shows the standard car.": "Obrazek pokazuje tylko standardowe auto.",
-"The parts, paint and wheels of the shared one are in the code: you see them in the game.": "Części, lakier i koła udostępnionego auta są w kodzie: zobaczysz je w grze."
+"The parts, paint and wheels of the shared one are in the code: you see them in the game.": "Części, lakier i koła udostępnionego auta są w kodzie: zobaczysz je w grze.",
+"Paint the wheel arches in the car’s colour": "Pomaluj nadkola w kolorze auta",
+"Under Your garages, press Change this car and look for Arch cover finish.": "W Twoje garaże naciśnij Zmień ten samochód i znajdź „Wykończenie nakładek nadkoli”.",
+"Primary body paint gives the arch covers the colour of the car.": "„Główny lakier nadwozia” nadaje nakładkom nadkoli kolor auta.",
+"Only cars with arch covers have this list.": "Tę listę mają tylko auta z nakładkami na nadkola."
 }

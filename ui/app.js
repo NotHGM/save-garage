@@ -2211,9 +2211,10 @@
     if (e.key === 'Escape' && SN.edit && e.target.closest?.('[data-sn-form]')) { e.preventDefault(); snClose(); }
   });
   // the steps: a Save Garage from before 1.30.0 has no GarlicSaves sign-in (no state.garlic), so no Sign in step either
-  // 1.71.0: a save opened from a file never went through Sign in, Pair and Download: three steps, not six with four skipped
+  // 1.71.0: a save opened from a file never went through Sign in, Pair and Download: three steps, not six with four skipped.
+  // The demo on savegarage.dev is an open file too, but shows all six: it's there to show how the app works (the owner, 31 Dec)
   const FILE_STEPS = [['connect', 'Open a save'], ['edit', 'Edit'], ['send', 'Send back']];
-  const stepsOf = st => xboxUI() ? window.SGXboxFlow.steps : (st?.localEdit || pcPage()) && FILE_STEPS.some(([id]) => id === flowView(st)) ? FILE_STEPS : st?.garlic ? STEPS : STEPS.filter(([id]) => id !== 'signin');
+  const stepsOf = st => xboxUI() ? window.SGXboxFlow.steps : (st?.localEdit && !window.SG_DEMO || pcPage()) && FILE_STEPS.some(([id]) => id === flowView(st)) ? FILE_STEPS : st?.garlic ? STEPS : STEPS.filter(([id]) => id !== 'signin');
   // a step's chip: where you are, out of how many, and what comes next (the steps on the masthead show only numbers on a phone)
   // 1.53.0 (st3): "You are here: Step 2 of 6", Next, and a row of dots, one a step, the done ones lit
   function stepChip(id, st) {
@@ -22452,7 +22453,7 @@
   }
   // 1.55.0: an option's name as the game gives it (garagemods NAMES, display only, never translated), and a rim's wheel
   // type (GROUPS); from the save's catalogue, else from what /api/garage/mods gave
-  const geName = (file, p) => S.garage[file]?.mods?.names?.[p] ?? GE.names[p] ?? null;
+  const geName = (file, p) => { const n = S.garage[file]?.mods?.names?.[p] ?? GE.names[p] ?? null; return n && / body paint$/.test(n) ? T(n) : n; };   // 1.71.0: a finish that takes the car's own paint, in the page's language
   const geGroup = (file, p) => S.garage[file]?.mods?.groups?.[p] ?? GE.groups[p] ?? null;
   // 1.57.0 PLATES (garage.py MODS 1.57.0 PLATES; experimental): every plate design the game has, each with its name,
   // group and picture (ui/art/plates/<design>.webp), from the save's catalogue, else from what /api/garage/mods gave
@@ -22709,7 +22710,7 @@
       'bike_handlebars', 'bike_handguards', 'bike_forks', 'fuel_tank', 'sprocket'], 'wrench'],
     // 1.55.0 (garage.py MODS 1.55.0 SLOTS; experimental, not tested on a PS5)
     ['finish', 'Part finishes', ['respray_ext_bumper_f', 'respray_ext_bumper_r', 'respray_ext_bonnet', 'respray_ext_mirrors', 'respray_ext_trim1',
-      'respray_ext_roof', 'respray_ext_spoiler_body', 'respray_eng_exh_tips', 'respray_int_stitching'], 'palette'],
+      'respray_ext_roof', 'respray_ext_spoiler_body', 'respray_ext_arch_covers', 'respray_eng_exh_tips', 'respray_int_stitching'], 'palette'],
     // 1.60.0: the tail light tint beside the headlight tint (its words written without a row: the game has no shop item
     // for them), and the front lights
     ['lights', 'Lights and flames', ['light_tint_front', 'light_tint_rear', 'lights_front', 'lights_truckbed', 'lights_truckbed2', 'exhaust_vfx'], 'sparkles'],
@@ -25086,6 +25087,7 @@
           const catGroup = new Map();
           for (const c of opts.categories || []) { catGroup.set(c.id >>> 0, c.group || ''); for (const o of c.options || []) if (!optCat.has(o >>> 0)) optCat.set(o >>> 0, c.id >>> 0); }
           mmFitRelabel(parts.labels);
+          mmPaintRelabel(parts);
           MMHQ.data[asset] = {opts, parts, optCat, catGroup};
           geRefresh();
         }).catch(() => { MMHQ.data[asset] = {failed: true}; });
@@ -25180,6 +25182,22 @@
     if (/^Sizing: \d+$/.test(t)) { const n = mmFitName(w); return n ? `${t} · ${n[0].toLowerCase()}${n.slice(1)}` : null; }
     return MM_FIT_OLD.test(t) ? mmFitName(w) : null;
   };
+  // 1.71.0 (Discord, 99rpdt47 and others: "make the entire car the same color, how can i do that on the arch covers?"):
+  // THE CAR'S OWN PAINT ON A PART. The car files name many finishes that take the primary, secondary or tertiary paint
+  // after some other finish: the arch covers list "Chrome finish" three times, engine parts "Black Metal", the wings
+  // "Rocket Slamvan". Which layer an option copies is in its own effect (its parts of the paint map point at the layer),
+  // so the name is written from that. An option that brings a colour of its own keeps its name
+  const MM_LAYER_NAME = {'7ed76b9f': 'Primary body paint', '4c440679': 'Secondary body paint', a16130b6: 'Tertiary body paint'};
+  const MM_LAYER_SAY = new Set(Object.values(MM_LAYER_NAME));      // said in the page's language
+  function mmPaintRelabel(parts) {
+    if (!parts?.labels) return;
+    for (const cat of Object.values(parts.partGeometry || {})) for (const [w, e] of Object.entries(cat || {})) {
+      const p = e?.effects?.cabinPaint, to = new Set(Object.values(p?.regions || {}));
+      if (to.size !== 1 || Object.keys(p.colours || {}).length) continue;
+      const n = MM_LAYER_NAME[[...to][0]];
+      if (n && parts.labels[w] != null) parts.labels[w] = n;
+    }
+  }
   function mmFitRelabel(labels) {
     if (!MMHQ.game?.fit || !labels) return;
     for (const w of Object.keys(labels)) if (MMHQ.game.fit[w]) { const n = mmFitLabel(Number(w), labels[w]); if (n) labels[w] = n; }
@@ -25721,7 +25739,7 @@
       let t = stChTxt(labels[String(w)] || '');
       const pre = stChTxt(c.label) + ' · ';
       if (t.startsWith(pre)) t = t.slice(pre.length);
-      return t || `#${(w >>> 0).toString(16).padStart(8, '0')}`;
+      return MM_LAYER_SAY.has(t) ? T(t) : t || `#${(w >>> 0).toString(16).padStart(8, '0')}`;
     };
     const cats = [];
     for (const c of d.opts.categories || []) {
@@ -29186,6 +29204,7 @@
     [['hood', 'bonnet'], ['bonnet', 'bonnet_catches']],
     [['bumper'], ['bumper_f', 'bumper_r']], [['grille', 'grill'], ['grill']], [['mirror'], ['wing_mirrors']],
     [['skirt'], ['skirts', 'skirt_splitter']], [['step'], ['sidesteps', 'sidestep_l', 'sidestep_r']],
+    [['arch', 'fender', 'wide body'], ['arch_covers', 'respray_ext_arch_covers', 'fenders', 'wings']],
     [['mud'], ['mudflaps_f', 'mudflaps_r']], [['spare'], ['spare_wheels']], [['gun', 'turret', 'weapon', 'rocket', 'missile'], ['turret', '9a9019bc', 'ae14c0c5', 'c057654a']],
     [['flag'], ['flag']], [['sign'], ['sign_mesh']], [['snorkel'], ['snorkel', 'snorkel_body']],
     [['exhaust', 'pipe'], ['exhaust']], [['antenna', 'aerial'], ['aerials', 'aerial_mounts']],
@@ -35603,7 +35622,7 @@
     ['Police & emergency', [W_EDIT, W_GA], 'police cop vcpd sheriff fire ems ambulance lights light bar lightbar siren unmarked police spec montagne riot', {tab: 'garage', ga: 'police'}],
     ['Edition & Special', [W_EDIT, W_GA], 'edition standout special planes helicopters tank rhino lazer turret armed gun truck caracara pulsebike rocket bike jet fuel refuel', {tab: 'garage', ga: 'special'}],
     ['Standout vehicles', [W_EDIT, W_GA, 'Edition & Special'], 'standout unique', {tab: 'garage', ga: 'special', find: 'Standout vehicles'}],
-    ['Game configuration looks', [W_EDIT, W_GA, 'Edition & Special'], 'widebody comet config hardtop elegy dubsta impaler pig police anime akane wrap itasha', {tab: 'garage', ga: 'special', find: 'Game configuration looks'}],
+    ['Game configuration looks', [W_EDIT, W_GA, 'Edition & Special'], 'widebody comet config hardtop elegy dubsta impaler pig police anime akane wrap itasha purple coquette d10', {tab: 'garage', ga: 'special', find: 'Game configuration looks'}],
     ['More standouts from the game’s data', [W_EDIT, W_GA, 'Edition & Special'], 'standout game data bret rebel', {tab: 'garage', ga: 'special', find: 'More standouts from the game’s data'}],
     ['Aircraft standouts', [W_EDIT, W_GA, 'Edition & Special'], 'standout aircraft plane helicopter shamal maverick mallard scooterbrothers', {tab: 'garage', ga: 'special', find: 'Aircraft standouts'}],
     ['Mission versions', [W_EDIT, W_GA, 'Edition & Special'], 'mission version rally sugoi bison reclaimer tow boomazoom', {tab: 'garage', ga: 'special', find: 'Mission versions'}],
@@ -35687,6 +35706,8 @@
     // user_wl2024, bossman_96336, yung_bratz420, satx_skyline_210 on Discord: donk rims. The library's sizes are the rim's share of the wheel, 0.64 to 0.90
     ['I want rims bigger than size 27', 'Size 27 is the biggest the game has: the rim fills 90% of the wheel. For bigger rims, make the whole wheel bigger: in the Car Editor Studio open Wheels, scroll down and pick a larger Whole wheel size.', {tab: 'garage', ga: 'studio', stcat: 'wheels'}, 'bigger rims larger rims huge rims donk rims 28 29 30 32 inch rims sizing 27 max limit rim size skinny tires low profile'],
     // ghostxpilot on Discord (31 Dec 2026), who had to call his police cars again and again; reddiablo1111 turned the spec off
+    ['Paint the wheel arches in the car’s colour', 'Under Your garages, press Change this car and look for Arch cover finish. Primary body paint gives the arch covers the colour of the car. Only cars with arch covers have this list.', {tab: 'garage', ga: 'mine', find: 'Change this car'},
+      'arch cover covers arches wheel arch fender fenders flares wide body widebody kit same color colour black plastic paint primary'],
     ['My police car can’t be filled up at a gas station', 'The game gives no fuel to a car on the police spec. Under Your garages, press Change this car and turn off Police spec. Gas stations and mod shops take the car again then, but it loses its siren sound.', {tab: 'garage', ga: 'mine', find: 'Change this car'}, 'police car fuel refuel empty tank out of gas petrol station greyed out cop car cannot refill police vehicle runs out of fuel'],
     ['Legs are invisible with high boots', 'The game hides the skin under high boots. When the boots themselves are not drawn yet, the legs are missing too. Load the changed save twice without closing the game. If it stays, wear fewer special pieces at once.', {tab: 'wardrobe'}, 'invisible legs no legs missing legs thigh high boots tall boots knee high boots legs gone legs dont render legs disappear'],
     ['A look from NPC swap is sunburnt in the game', 'Put the look on again with Update this look and keep the box Leave out the skin marks ticked: these marks turned the skin red. If it is still red, tick Keep Jason’s own skin (or Lucia’s).', {tab: 'npcswap'}, 'sunburn sunburned burnt burned red skin darker tanned wrong skin tone raul vicki mandy drequan cal kat too dark skin way darker black shiny raymond'],

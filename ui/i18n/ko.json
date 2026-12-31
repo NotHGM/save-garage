@@ -14018,5 +14018,9 @@
 "Make your outfit in another slot.": "다른 칸에 의상을 만드세요.",
 "Go to Outfit {0}": "의상 {0}(으)로 이동",
 "The picture only shows the standard car.": "사진에는 기본 상태의 차만 나와요.",
-"The parts, paint and wheels of the shared one are in the code: you see them in the game.": "공유된 차의 부품, 도색, 휠은 코드에 들어 있고, 게임에서 볼 수 있어요."
+"The parts, paint and wheels of the shared one are in the code: you see them in the game.": "공유된 차의 부품, 도색, 휠은 코드에 들어 있고, 게임에서 볼 수 있어요.",
+"Paint the wheel arches in the car’s colour": "휠 아치를 차와 같은 색으로 칠하기",
+"Under Your garages, press Change this car and look for Arch cover finish.": "내 차고에서 이 차 바꾸기를 누르고 ‘아치 커버 마감’ 목록을 찾으세요.",
+"Primary body paint gives the arch covers the colour of the car.": "‘기본 차체 도색’을 고르면 아치 커버가 차와 같은 색이 돼요.",
+"Only cars with arch covers have this list.": "이 목록은 아치 커버가 있는 차에만 있어요."
 }

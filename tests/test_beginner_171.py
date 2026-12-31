@@ -94,13 +94,16 @@ class TickAdds(unittest.TestCase):
 
 @unittest.skipUnless(NODE, 'Node.js is not installed')
 class Steps(unittest.TestCase):
-    def steps(self, st, view, pc=False):
+    def steps(self, st, view, pc=False, demo=False):
         code = cut("  const STEPS = [['connect', 'Connect']", '  // the masthead') + cut('  const FILE_STEPS = ', '  // a step’s chip' if '  // a step’s chip' in APP else "  // a step's chip")
-        return run('const pc = ' + json.dumps(pc) + '; const window = {}; const xboxUI = () => false, pcPage = () => pc; const flowView = () => ' + json.dumps(view) + ';\n' + code
+        return run('const pc = ' + json.dumps(pc) + '; const window = {SG_DEMO: ' + json.dumps(demo) + '}; const xboxUI = () => false, pcPage = () => pc; const flowView = () => ' + json.dumps(view) + ';\n' + code
                    + '\nconsole.log(JSON.stringify(stepsOf(' + json.dumps(st) + ').map(x => x[1])));')
 
     def test_a_file_has_three(self):
         self.assertEqual(self.steps({'localEdit': True, 'garlic': {}}, 'edit'), ['Open a save', 'Edit', 'Send back'])
+
+    def test_the_demo_shows_them_all(self):
+        self.assertEqual(self.steps({'localEdit': True, 'garlic': {}}, 'edit', demo=True), ['Connect', 'Sign in', 'Pair', 'Download', 'Edit', 'Send back'])
 
     def test_a_ps5_save_keeps_its_own(self):
         self.assertEqual(len(self.steps({'garlic': {}}, 'edit')), 6)
