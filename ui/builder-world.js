@@ -10,7 +10,7 @@
 // Positions are the page's scene: x east, y up, z south, round the map's own middle.
 
 import * as THREE from 'three';
-import {CELL, LEVELS, tileKey, readManifest, wantedTiles, wantedBlocks, evict, groundSize, pictureSide, readBin, rayTriangles} from './builder-world-plan.js';
+import {CELL, LEVELS, tileKey, readManifest, tighter, wantedTiles, wantedBlocks, evict, groundSize, pictureSide, spareOf, matters, readBin, rayTriangles} from './builder-world-plan.js';
 import {createPools} from './builder-world-gpu.js';
 import {TAB, uniforms, materials, plantMaterial, grassMaterial, sky, water, bedMaterial} from './builder-world-look.js';
 
@@ -38,12 +38,19 @@ export async function createWorld(o) {
   let gone = false, on = true, cam = {x: 0, y: 0, h: 0, tx: 0, ty: 0}, clock = 0;
 
   // ---- pictures and materials
-  const pools = createPools(renderer, L.memory * 0.5, {spare: P => {          // when a pool is full: the longest unused picture nobody shows, or a ground picture too sharp for its distance
-    let old = null;
-    for (const e of P.held) if (!e.pinned && e.uses <= 0 && (!old || e.used < old.used)) old = e;
-    if (!old) for (const e of P.held) if (e.want && e.want < P.side && P.side > 128 && (!old || e.used < old.used)) old = e;
-    return old;
-  }});
+  const pools = createPools(renderer, L.memory * 0.5, {spare: (P, e) => spareOf(P.held, P.side, e.order)});
+  // is there a place for a picture of this size? Asked before it is fetched, looked up once a round
+  let roomAt = -1, rooms = [];
+  function fits(size, alpha, order, exact) {                // exact: a sharper one of a picture that is there already
+    if (roomAt !== pass) { roomAt = pass; rooms = pools.pools.map(P => { let worst = 0, loose = 0; for (const e of P.held) if (!e.pinned) { if (e.uses <= 0 || e.want && e.want < P.side && P.side > 128) loose++; else if (e.order > worst) worst = e.order; } return {P, loose, worst}; }); }
+    return rooms.some(({P, loose, worst}) => P.alpha === (alpha ? 1 : 0) && (exact ? P.side === size : P.side <= Math.max(128, size)) && (P.free.length || loose || worst > matters(order)));
+  }
+  // the size to fetch: the one wanted, or a bigger one where only the pool of bigger ones has places left; 0: no room now
+  function sizeFor(e) {
+    if (e.pinned || fits(e.want, e.alpha, e.order)) return e.want;
+    const P = !e.ground && pools.pools.filter(p => p.alpha === (e.alpha ? 1 : 0) && p.side > e.want && p.side <= e.side && p.free.length > 40).sort((a, b) => a.side - b.side)[0];
+    return P ? P.side : 0;
+  }
   const texTab = pools.table(TAB, 128), matTab = pools.table(TAB, 256), freeIds = Array.from({length: TAB * 64}, (_, i) => TAB * 64 - 1 - i);
   const U = uniforms(pools, matTab, texTab);
   U.grid.value.set(((ox % 2048) + 2048) % 2048, ((-oy % 2048) + 2048) % 2048);
@@ -95,9 +102,9 @@ export async function createWorld(o) {
   const tileMats = materials(U, false), thingMats = materials(U, true), plantMat = plantMaterial(U);
   const group = new THREE.Group(); group.matrixAutoUpdate = false; scene.add(group);
   const free = function () { this.array = null; };          // after it went to the card
-  function geometry(g, h, r, keep) {
+  function geometry(g, h, r, keep, plain) {                 // plain: no pictures on it, so nothing about where they lie
     const pos = new THREE.BufferAttribute(r.pos, 4), uv = new THREE.BufferAttribute(r.uv, 2), nrm = new THREE.BufferAttribute(r.nrm, 4, true), col = new THREE.BufferAttribute(r.col, 4, true), idx = new THREE.BufferAttribute(r.idx, 1);
-    g.setAttribute('aPos', pos); g.setAttribute('aUv', uv); g.setAttribute('aNrm', nrm); g.setAttribute('aCol', col); g.setIndex(idx);
+    g.setAttribute('aPos', pos); if (!plain) g.setAttribute('aUv', uv); g.setAttribute('aNrm', nrm); g.setAttribute('aCol', col); g.setIndex(idx);
     if (!keep) pos.onUpload(free);
     for (const a of [uv, nrm, col]) a.onUpload(free);
     for (const [cls, first, count] of h.g) g.addGroup(first, count, cls);
@@ -176,9 +183,9 @@ export async function createWorld(o) {
           b.base = take(h.t.length); if (b.base < 0) throw new Error('world: too many materials');
           b.n = h.t.length; b.of = h.k; rebase(r, b.base);
           h.g = [[FAR, 0, h.ni]];
-          const m = b.mesh = new THREE.Mesh(geometry(new THREE.BufferGeometry(), h, r, false), tileMats.list);
+          const m = b.mesh = new THREE.Mesh(geometry(new THREE.BufferGeometry(), h, r, false, true), tileMats.list);
           m.matrixAutoUpdate = false; m.matrixWorldAutoUpdate = false; m.matrix.makeScale(h.s, h.s, h.s).setPosition(b.bx * CELL * 8 - ox + h.o[0], h.o[1], oy - b.by * CELL * 8 + h.o[2]); m.matrixWorld.copy(m.matrix); m.renderOrder = 3;
-          b.bytes = bytesOf(h); b.st = 2; group.add(m); blockTable(b); shownChanged();
+          b.bytes = bytesOf(h) - h.nv * 4; b.st = 2; group.add(m); blockTable(b); shownChanged();
         })());
       } catch (e) { if (e?.name === 'AbortError') b.st = 0; throw e; }
     });
@@ -214,7 +221,8 @@ export async function createWorld(o) {
   }
   function loadPicture(e) {
     // a big picture comes small first and sharp when the rest is there
-    const size = e.st === 0 && !e.ground && !e.pinned && e.side >= 256 ? Math.min(e.want, Math.max(128, e.side / 4)) : e.want, back = e.st;
+    const first = e.st === 0 && !e.ground && !e.pinned && e.side >= 256 ? Math.min(e.want, Math.max(128, e.side / 4)) : e.want, back = e.st, size = back === 2 ? (fits(first, e.alpha, e.order, !e.ground) ? first : 0) : fits(first, e.alpha, e.order) ? first : sizeFor(e);
+    if (!size) { if (back === 0) e.st = 4; e.retry = clock + 4000; return; }
     e.st = 1; e.stop = new AbortController();
     start({fail: x => { e.st = 3; e.retry = x?.gone ? Infinity : clock + 15000; }}, async () => {
       try {
@@ -224,7 +232,7 @@ export async function createWorld(o) {
         await soon(once(() => {
           if (gone) return;
           const ok = pools.put(img, side, e.alpha, e);
-          img.close(); e.st = ok ? 2 : 4; e.retry = clock + 8000; e.has = ok ? size : 0; e.used = clock; slot(e);
+          img.close(); e.st = ok || e.pool >= 0 ? 2 : 4; e.retry = ok ? 0 : clock + 8000; if (ok) e.has = size; e.used = clock; slot(e);
         }));
       } catch (x) { if (x?.name === 'AbortError') e.st = back === 2 ? 2 : 0; throw x; }
     });
@@ -272,7 +280,14 @@ export async function createWorld(o) {
   }
   function unloadThing(t) { t.stop?.abort(); if (t.mesh) { group.remove(t.mesh); t.mesh.geometry.dispose(); } dropMaterials(t.mat); Object.assign(t, {st: 0, mesh: null, mat: null, pos: null, idx: null, buf: null, room: 0, n: 0, bytes: 0}); }
   function dropThing(t) { unloadThing(t); things.delete(t.hash); }
-  const geometryBytes = () => { let s = 0; for (const T of tiles.values()) for (const k of TIERS) s += T[k]?.bytes || 0; for (const t of things.values()) s += t.bytes; for (const b of blocks.values()) s += b.bytes || 0; return s; };
+  function shapeBytes() {                                  // on the card: near, middle, low tier, things, far blocks
+    const s = {near: 0, mid: 0, low: 0, things: 0, far: 0};
+    for (const T of tiles.values()) for (const k of TIERS) s[k] += T[k]?.bytes || 0;
+    for (const t of things.values()) s.things += t.bytes;
+    for (const b of blocks.values()) s.far += b.bytes || 0;
+    return s;
+  }
+  const geometryBytes = () => Object.values(shapeBytes()).reduce((a, b) => a + b, 0);
 
   // ---- choosing: every so often, when the camera moved or something came
   const ready = p => p && p.st === 2;
@@ -306,7 +321,7 @@ export async function createWorld(o) {
   let tight = 1, pass = 0;                                 // tight: less reach while the shapes in use don't fit
   function choose() {
     stale = false; pass++;
-    const Q = tight < 1 ? {...L, near: L.near * tight, mid: L.mid * tight} : L;
+    const Q = tighter(L, tight);
     wanted = on ? wantedTiles(cam, Q, M, k => tiles.has(k)) : [];
     measure();
     for (const T of tiles.values()) { T.wants = {}; }
@@ -336,7 +351,7 @@ export async function createWorld(o) {
         else if (t.st === 2) for (const e of t.mat.pics) pic(e, 100 + t.d, t.d, SHARP.thing);
       }
     }
-    for (const e of pics) if (e.st === 0 || e.st > 2 && clock > e.retry && (e.st = 0, true)) queue.push({order: e.order, e}); else if (e.st === 2 && (e.has < e.want || e.ground && e.has > e.want * 2)) queue.push({order: e.order + 320, e});
+    for (const e of pics) if (e.st === 0 || e.st > 2 && clock > e.retry && (e.st = 0, true)) { if (sizeFor(e)) queue.push({order: e.order, e}); else { e.st = 4; e.retry = clock + 4000; } } else if (e.st === 2 && clock > (e.retry || 0) && (e.has < e.want || e.ground && e.has > e.want * 2)) queue.push({order: e.order + 320, e});
     const far = on ? wantedBlocks(cam, L, M) : [], keep = new Set(far.map(b => b.key)); let lost = false;
     for (const b of [...blocks.values()]) if (!keep.has(b.key)) { lost ||= !!b.mesh; dropBlock(b); }
     for (const w of far) { let b = blocks.get(w.key); if (!b) blocks.set(w.key, b = {...w, st: 0}); if (b.st === 0 || b.st === 3 && clock > b.retry) queue.push({order: 520 + w.d * 0.2, b}); }
@@ -355,8 +370,8 @@ export async function createWorld(o) {
     const held = [];
     for (const T of tiles.values()) for (const tier of TIERS) if (T[tier]?.st === 2) held.push({id: [T, tier], bytes: T[tier].bytes, used: T[tier].used, wanted: !!T.wants[tier] || T.shown === tier});
     for (const t of things.values()) { if (t.gap < 40) t.used = clock; if (t.st === 2) held.push({id: t, bytes: t.bytes, used: t.used, wanted: t.uses > 0 && t.gap < 60}); }
-    const room = L.memory * 0.5;
-    for (const id of evict(held, room)) { if (Array.isArray(id)) dropPart(...id); else if (id.uses > 0) unloadThing(id); else dropThing(id); }
+    const room = L.memory * 0.66;    // the rest is for the pictures, see builder-world-gpu.js
+    for (const id of evict(held, room - shapeBytes().far)) { if (Array.isArray(id)) dropPart(...id); else if (id.uses > 0) unloadThing(id); else dropThing(id); }
     const now = geometryBytes(); if (now > room * 1.02 && tight > 0.55) { tight *= 0.92; stale = true; } else if (now < room * 0.7 && tight < 1) tight = Math.min(1, tight * 1.03);
     for (const [k, T] of tiles) if (!Object.keys(T.wants).length && !T.low && !T.mid && !T.near) tiles.delete(k);
     forget();
@@ -564,7 +579,7 @@ export async function createWorld(o) {
     stats() {
       let mid = 0, near = 0, low = 0; for (const T of tiles.values()) { if (T.shown === 'low') low++; if (T.shown === 'mid') mid++; if (T.shown === 'near') near++; }
       let far = 0; for (const b of blocks.values()) if (b.mesh) far++;
-      return {far, low, tight: +tight.toFixed(2), done: !stale && !active && !work.length && !queue.length, mid, near, wanted: wanted.length, queue: queue.length, active, work: work.length, placed, pictures: pools.used(), pictureMB: Math.round(pools.bytes() / 1e6), shapeMB: Math.round(geometryBytes() / 1e6), packed: pools.packed};
+      return {far, low, tight: +tight.toFixed(2), done: !stale && !active && !work.length && !queue.length, mid, near, wanted: wanted.length, queue: queue.length, active, work: work.length, placed, pictures: pools.used(), pictureMB: Math.round(pools.bytes() / 1e6), shapeMB: Math.round(geometryBytes() / 1e6), shapes: Object.values(shapeBytes()).map(b => Math.round(b / 1e6)), packed: pools.packed};
     },
     dispose() {
       gone = true;

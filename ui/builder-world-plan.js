@@ -20,6 +20,9 @@ export const LEVELS = {
   low: {near: 0, keep: 1.18, mid: 220, low: 600, far: 2200, objects: 0, plants: 0, leaves: 0, shade: false, memory: 160e6, jobs: 4, ground: [[90, 512], [1e9, 256]]},
 };
 
+// less reach while the shapes don't fit (k below 1): what is far off gives way first, what is close by only after that
+export const tighter = (L, k) => k < 1 ? {...L, low: L.low * Math.max(0.6, k), mid: L.mid * Math.min(1, k / 0.75), near: L.near * Math.min(1, k / 0.75)} : L;
+
 export function readManifest(j) {
   if (j?.format !== 'sg-world/1' || j.cell !== CELL || !j.mid || typeof j.mid !== 'object') throw new Error('world: format');
   const ok = /^-?\d{1,3}_-?\d{1,3}$/, take = o => { const m = new Map(); for (const [k, v] of Object.entries(o || {}).slice(0, 20000)) if (ok.test(k) && v > 0) m.set(k, +v); return m; };
@@ -70,6 +73,20 @@ export function evict(held, limit) {                       // held: [{id, bytes,
   if (sum <= limit) return go;
   for (const h of held.filter(x => !x.wanted).sort((a, b) => a.used - b.used)) { if (sum <= limit) break; go.push(h.id); sum -= h.bytes; }
   return go;
+}
+
+// which picture of a full pool goes for one of this order: the longest unused that nobody shows, then one sharper than its distance
+// needs, then the least important one if it matters far less (far, or the two would push each other out for ever)
+export const matters = order => order * 1.6 + 60;
+export function spareOf(held, side, order) {
+  let old = null, last = null;
+  for (const e of held) {
+    if (e.pinned) continue;
+    const kind = e.uses <= 0 ? 0 : e.want && e.want < side && side > 128 ? 1 : 2;
+    if (kind === 2) { if (e.order > matters(order) && (!last || e.order > last.order)) last = e; }
+    else if (!old || kind < old.kind || kind === old.kind && e.used < old.e.used) old = {kind, e};
+  }
+  return old ? old.e : last;
 }
 
 // how many pixels of a picture's side are worth having: all of them close by, then half, then a quarter

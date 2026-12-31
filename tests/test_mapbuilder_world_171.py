@@ -44,6 +44,9 @@ out.sky = W.wantedTiles({...cam, h: 4000}, L, M).length;
 const edge = {x: -129 - L.near, y: 64, h: 2, tx: -900, ty: 64}, wants = has => W.wantedTiles(edge, L, M, has).some(t => t.key === '-1_0' && t.tier === 'near');
 out.keep = [wants(() => false), wants(k => k === '-1_0')];
 out.level = Object.values(W.LEVELS).map(l => [l.memory, l.mid, l.jobs, l.low, l.far]);
+const P = (id, uses, used, want, order, pinned) => ({id, uses, used, want, order, pinned}), pic = (l, o) => W.spareOf(l, 256, o)?.id || null;
+out.spare = [pic([P('a', 1, 1, 256, 900), P('b', 1, 2, 128, 5), P('c', 0, 9, 256, 1), P('d', 0, 1, 256, 1, true)], 10), pic([P('a', 1, 1, 256, 900), P('b', 1, 2, 128, 5)], 10), pic([P('a', 1, 1, 256, 900), P('b', 1, 2, 256, 950)], 10), pic([P('a', 1, 1, 256, 120), P('b', 1, 2, 256, 100)], 60)];
+out.tight = [1, 0.8, 0.6].map(k => { const q = W.tighter(L, k); return [q.near / L.near, q.mid / L.mid, q.low / L.low].map(x => Math.round(x * 100)); });
 // room
 const held = [{id: 'a', bytes: 50, used: 5, wanted: false}, {id: 'b', bytes: 50, used: 1, wanted: false}, {id: 'c', bytes: 50, used: 0, wanted: true}, {id: 'd', bytes: 10, used: 9, wanted: false}];
 out.evict = [W.evict(held, 200), W.evict(held, 120), W.evict(held, 70), W.evict(held, 10)];
@@ -109,6 +112,13 @@ class Plan(unittest.TestCase):
             self.assertEqual(v, sorted(v, reverse=True))
             self.assertEqual(len(set(v)), 3)
         self.assertLessEqual(self.out['level'][0][0], 600e6)
+
+    def test_what_is_far_off_gives_way_first(self):
+        self.assertEqual(self.out['tight'], [[100, 100, 100], [100, 100, 80], [80, 80, 60]])
+
+    def test_a_full_pool_gives_up_the_least_important_picture(self):
+        # unused first, then too sharp for its distance, then much less important; never two that push each other out
+        self.assertEqual(self.out['spare'], ['c', 'b', 'b', None])
 
     def test_room_is_made_by_what_nobody_wants(self):
         self.assertEqual(self.out['evict'], [[], ['b'], ['b', 'a'], ['b', 'a', 'd']])

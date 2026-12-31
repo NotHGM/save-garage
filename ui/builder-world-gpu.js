@@ -4,7 +4,7 @@
 // BC3: an eighth and a quarter of the size); a card without it keeps them unpacked, in fewer and smaller layers.
 //
 // createPools(renderer, budget) returns {textures (for the shaders: p0.. p6), put(bitmap, alpha, ground, entry), drop(entry), table(w, h),
-// flush(), dirty(), bytes, packed, dispose()}. An entry gets {pool, layer}; when a pool is full, `spare(entry)` says who may go.
+// flush(), dirty(), bytes, packed, dispose()}. An entry gets {pool, layer}; when a pool is full, `spare(pool, entry)` says who may go for it.
 
 import * as THREE from 'three';
 
@@ -182,7 +182,7 @@ export function createPools(renderer, budget, {spare = () => null} = {}) {
       for (const i of list) {
         const P = pools[i];
         let layer = P.free.pop();
-        if (layer === undefined) { const old = spare(P); if (old) { api.drop(old); layer = P.free.pop(); } }
+        if (layer === undefined) { const old = spare(P, entry); if (old) { api.drop(old); layer = P.free.pop(); } }
         if (layer === undefined) continue;
         if (entry.pool !== undefined && entry.pool >= 0) api.drop(entry);
         store(upload(img, side), side, P, layer);
