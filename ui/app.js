@@ -34337,6 +34337,21 @@
     'Level 1: first breaking point (Nearing Irredeemable)',
     'Level 2: second breaking point (Almost Irredeemable)',
     'Level 3: Irredeemable (the game makes this permanent)'];
+  // each profile's card: its name and what it means, in a few words
+  const PROFILE_CARD = {
+    professional: ['Professional', 'Clean crimes, nobody hurt'], hardened: ['Hardened', 'Force when it is needed'],
+    violent: ['Violent', 'Aggressive, many hurt'], psycho: ['Psycho', 'Extreme violence'],
+    psycho_breaking: ['Psycho, breaking point', 'Close to no way back'], irredeemable: ['Irredeemable', 'The game keeps it for good']};
+  // the faces are Save Garage's own drawings: one mask, angrier with each profile, cracked at the last two
+  function profFace(key) {
+    const n = ['professional', 'hardened', 'violent', 'psycho', 'psycho_breaking', 'irredeemable'].indexOf(key), h = 3 + n * 1.3;
+    const mouth = ['M23 42q9 6 18 0', 'M24 43h16', 'M23 45q9-6 18 0', 'M21 41q11 11 22 0q-11 3-22 0z', 'M21 41q11 11 22 0q-11 3-22 0z', 'M21 46l4-4 4 4 3-4 3 4 4-4 4 4'][n];
+    const tilt = [0, 2, 4, 5, 5.5, 6.5][n];
+    return `<svg class="prof-face" viewBox="0 0 64 64" aria-hidden="true"><path class="pf-skin" d="M16 20C12 ${18 - h} 9 ${16 - h} 8 ${14 - h / 2}C7 ${22 - h / 2} 10 26 13 28zM48 20C52 ${18 - h} 55 ${16 - h} 56 ${14 - h / 2}C57 ${22 - h / 2} 54 26 51 28z"/>
+      <path class="pf-skin" d="M32 12c13 0 20 8 20 20 0 14-9 25-20 25S12 46 12 32c0-12 7-20 20-20z"/>
+      <path class="pf-ink" d="M19 ${29 - tilt / 2}l10 ${tilt}v3q-6 3-10-1zM45 ${29 - tilt / 2}l-10 ${tilt}v3q6 3 10-1z"/><path class="pf-line" d="${mouth}"/>
+      ${n >= 4 ? '<path class="pf-crack" d="M38 12l-4 8 5 5-4 7"/>' : ''}${n === 5 ? '<path class="pf-crack" d="M13 36l7 2 2 6 5 3M51 38l-6 1-3 6"/>' : ''}</svg>`;
+  }
   function profileField(P, c, dc) {
     const was = nf2.format(c.profile), sign = v => (v > 0 ? '+' : '') + nf.format(v);
     const tier = (P.profiles || []).find(x => x.key === c.profileTier);
@@ -34373,8 +34388,19 @@
     const scoreCtl = worldCell({what: 'profile', who: c.key, label: 'Custom score', min: P.profileMin, max: P.profileMax, step: 0.5,
       value: scoreNow, init: c.profile, was: was, changed: dc.profile != null || Math.fround(scoreNow) !== Math.fround(c.profile)});
     const line = 'How the game rates your crimes, from Professional (best) to Irredeemable (worst).' + (tier ? ` The game shows this as ${tier.name}.` : '');
-    return worldField('Criminal profile', dc.profile > 4 ? 'experimental' : P.risk?.profile?.[c.key] || 'experimental', help, `<div class="cell ${edited ? 'changed' : ''}"><label class="ga-sel"><span>Profile</span>
-      <select data-world-profile data-who="${c.key}">${opts.join('')}</select></label><span class="was">${wasTxt}</span></div>${levelCtl}${scoreCtl}${force ? `<div class="world-acts">${force} ${riskTag('ps5Player')}</div>` : ''}`, line);
+    // the six profiles as cards, each with its face, colour and the score it writes: one click sets the score and the level
+    const now = edited ? preset?.key : c.profileTier;
+    const at = v => Math.max(0, Math.min(100, (v - P.profileMin) / (P.profileMax - P.profileMin) * 100)).toFixed(1);
+    const cards = `<div class="prof-row" role="group" aria-label="Criminal profile">${(P.profiles || []).map(x => `<button type="button" class="prof prof-${x.key}${now === x.key ? ' is-on' : ''}" data-act="prof-pick" data-who="${c.key}" data-key="${esc(x.key)}" aria-pressed="${now === x.key}">
+        ${profFace(x.key)}<span class="prof-n">${PROFILE_CARD[x.key]?.[0] || esc(x.name)}</span><span class="prof-v" data-no-i18n>${sign(x.value)}</span><span class="prof-d">${PROFILE_CARD[x.key]?.[1] || ''}</span>
+        <span class="prof-now">${now !== x.key ? '' : edited ? 'Picked' : 'Now'}</span></button>`).join('')}</div>
+      <div class="prof-scale" aria-hidden="true"><span class="prof-bar"></span><span class="prof-pin" style="left:${at(scoreNow)}%"><b data-no-i18n>${nf2.format(scoreNow)}</b></span></div>
+      <p class="prof-ends"><span data-no-i18n>${nf.format(P.profileMin)}</span> <span>Worst</span><span class="prof-gap"></span><span>Best</span> <span data-no-i18n>${sign(P.profileMax)}</span></p>
+      <p class="note">Each card writes a score that belongs to its profile. The exact score where one profile turns into the next isn’t known yet.</p>
+      ${edited ? `<p class="world-acts"><span class="note">Save edits to apply it.</span> <button type="button" class="btn small quiet" data-act="prof-pick" data-who="${c.key}" data-key="">Undo</button></p>` : ''}`;
+    const own = body => `<details class="pp3-more prof-own" ${edited && !preset ? 'open' : ''}><summary><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg><span>Choose the score and level yourself</span></summary><div class="pp3-more-body pp3-ctl">${body}</div></details>`;
+    return worldField('Criminal profile', dc.profile > 4 ? 'experimental' : P.risk?.profile?.[c.key] || 'experimental', help, `${cards}${force ? `<div class="world-acts">${force} ${riskTag('ps5Player')}</div>` : ''}${own(`<div class="cell ${edited ? 'changed' : ''}"><label class="ga-sel"><span>Profile</span>
+      <select data-world-profile data-who="${c.key}">${opts.join('')}</select></label><span class="was">${wasTxt}</span></div>${levelCtl}${scoreCtl}`)}`, line);
   }
   // picking a preset sets both the score and the breaking-point level; "Keep it as it is" clears the whole profile draft
   function onProfilePick(el) {
@@ -40150,6 +40176,7 @@
       S.mainKey = ''; renderMain(); renderPending(); renderCounts();
       return;
     }
+    if (a === 'prof-pick') { onProfilePick({dataset: b.dataset, value: b.dataset.key}); $(`[data-act="prof-pick"][data-who="${b.dataset.who}"][data-key="${b.dataset.key}"]`)?.focus({preventScroll: true}); return; }
     if (a === 'world-fill' || a === 'world-undo') {
       const s = slotOf(S.slot), w = S.world[s.file], d = draftOf(s.file).world, what = b.dataset.what, who = b.dataset.who;
       if (what === 'everything') {                // Max both, Max Lucia, Max Jason: every pick maxPlan names, and Undo

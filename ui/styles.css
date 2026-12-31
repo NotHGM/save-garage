@@ -6827,3 +6827,28 @@ details.cp3-details pre { max-width: 100%; overflow-x: auto; }
 .fz-i.is-on .icon, .fz-i.is-on .fz-s { color: #3ddc97; opacity: 1; }
 
 @media (max-width: 40rem) { .fz { grid-template-columns: minmax(0, 1fr); } }
+
+/* the criminal profile as cards (app.js profileField) */
+.prof-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; flex: 1 1 100%; }
+.prof { --pc: #aaa; position: relative; display: grid; justify-items: center; align-content: start; gap: .15rem; padding: .7rem .4rem .6rem; text-align: center; border-radius: var(--sg-radius-md); cursor: pointer;
+  color: var(--sg-text-1); border: 2px solid color-mix(in srgb, var(--pc) 40%, transparent); background: color-mix(in srgb, var(--pc) 13%, var(--sg-surface-1)); }
+.prof-professional { --pc: #f6c945; } .prof-hardened { --pc: #f28b36; } .prof-violent { --pc: #a566ff; } .prof-psycho { --pc: #c3c0d4; } .prof-psycho_breaking { --pc: #8f8ba6; } .prof-irredeemable { --pc: #66637a; }
+.prof.is-on { border-color: var(--pc); box-shadow: 0 0 0 2px color-mix(in srgb, var(--pc) 45%, transparent); background: color-mix(in srgb, var(--pc) 28%, var(--sg-surface-1)); }
+.prof-face { width: 3.4rem; height: 3.4rem; overflow: visible; }
+.pf-skin { fill: var(--pc); } .pf-ink { fill: #17142a; } .pf-line { fill: none; stroke: #17142a; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; } .pf-crack { fill: none; stroke: #17142a; stroke-width: 2; stroke-linejoin: round; }
+.prof-n { font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.prof-v { font-variant-numeric: tabular-nums; font-weight: 700; }
+.prof-d { font-size: var(--sg-text-small); color: var(--sg-text-2); line-height: 1.3; }
+.prof-now { font-size: var(--sg-text-small); font-weight: 700; }
+.prof-now:empty { display: none; }
+.prof-scale { position: relative; flex: 1 1 100%; height: 2.6rem; margin: .3rem .5rem 0; }
+.prof-bar { position: absolute; inset: auto 0 0; height: .6rem; border-radius: 1rem; background: linear-gradient(90deg, #66637a, #c3c0d4 12%, #a566ff 40%, #f28b36 70%, #f6c945 96%); }
+.prof-pin { position: absolute; bottom: -.2rem; width: 3px; height: 1rem; background: #fff; border-radius: 2px; transform: translateX(-50%); }
+.prof-pin b { position: absolute; bottom: 1.1rem; left: 50%; transform: translateX(-50%); font-size: var(--sg-text-small); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.prof-ends { display: flex; gap: .35rem; flex: 1 1 100%; margin: 0; font-size: var(--sg-text-small); color: var(--sg-text-2); }
+.prof-gap { flex: 1; }
+.prof-own { flex: 1 1 100%; }
+
+.prof:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .prof:hover { filter: brightness(1.15); } }
+@media (max-width: 40rem) { .prof-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
