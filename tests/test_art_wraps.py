@@ -41,6 +41,17 @@ class ArtWraps(unittest.TestCase):
             for t in re.findall(r"T\('([^']+)'\)", block):
                 self.assertTrue(d.get(t), (f.stem, t))
 
+    def test_the_sheet_lists_them_with_the_versions(self):
+        sheet = JS[JS.index('  function gaSheetVersions('):JS.index('  function gaSheetText(')]
+        self.assertIn('all.length + art.length', sheet)
+        self.assertEqual(sheet.count('${add(`cat:'), 2)                        # Add to my garage on every version, the wraps too
+        rows = JS[JS.index('  function gaSheetAll('):JS.index('  function gaSheetCar(')]
+        self.assertIn('cat:art:', rows)                                    # and in the list of vehicles, with a sheet of its own
+        for f in (ROOT / 'ui' / 'i18n').glob('*.json'):
+            d = json.loads(f.read_text('utf-8'))
+            for t in ('With a wrap', 'The picture doesn’t show the wrap'):
+                self.assertTrue(t in sheet and d.get(t), (f.stem, t))
+
 
 if __name__ == '__main__':
     unittest.main()

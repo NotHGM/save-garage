@@ -112,15 +112,18 @@ class PicturesAndPicks(unittest.TestCase):
           var G = {vehicles: [{guid: 'g1', model: 'aa', label: 'Alpha', where: 'garage', plate: 'X 1'}, {guid: 'g2', model: 'aa', label: 'Alpha', where: 'impound', variant: {id: '01', name: 'Pop Alpha'}}],
             editionCars: [], special: [{model: 'bb'}], policeLooks: [{id: 'p1', model: 'aa', label: 'Police Alpha', modelLabel: 'Alpha', config: 3}], perfWords: {'00000002': ['engine', 4]}};
           var S = {garage: {f: G}, ga: {}, models3d: {manifest: {carpics: {models: {aa: 'aa/5'}}, garage: {aa: {configs: {0: {parts: ['0a']}, 3: {parts: ['0b']}, 5: {parts: ['0c']}}}}}}};
-          var gaIndex = () => ({models, byId, standouts: new Map([['aa:01', so]])}), gpLooks = g => g.policeLooks, gpRowOf = () => ({policeRow: true});
-          eval(line('  const gaHexes =') + line('  const gaSheetCars =') + line('  const gaSheetSet =') + fn('gaSheetAll') + fn('gaSheetCar') + fn('gaSheetList'));
+          var art = [], gaArt16 = () => art, gaIndex = () => ({models, byId, standouts: new Map([['aa:01', so]])}), gpLooks = g => g.policeLooks, gpRowOf = () => ({policeRow: true});
+          eval(line('  const gaArtName =') + line('  const gaHexes =') + line('  const gaSheetCars =') + line('  const gaSheetSet =') + fn('gaSheetAll') + fn('gaSheetCar') + fn('gaSheetList'));
           const s = {file: 'f'}, ids = set => { S.ga.sheetSet = set; return gaSheetList(s).map(x => x.id); }, out = {first: gaSheetSet(s)};
           for (const k of ['', 'mine', 'garage', 'add', 'police', 'special']) out[k || 'all'] = ids(k);
           S.ga.sheetQ = 'pop alpha'; out.found = ids(''); S.ga.sheetQ = '';
           const car = id => { const v = gaSheetCar(s, gaSheetAll(s).find(x => x.id === id)); return [v.cfg, v.mods.words, v.variant?.name ?? null, v.perf?.engine ?? null, !!v.key, !!v.modEdit]; };
           out.cars = [car('cat:add:aa'), car('cat:police:p1'), car('cat:special:aa:01'), car('cat:add:bb')];
           S.ga.sheetCfg = {'cat:add:aa': '0'}; out.picked = car('cat:add:aa')[1];
+          art = [{model: 'aa', preset: 'art-07', name: 'Artist Some One', wrap: ['00000007']}]; delete G._sheets; S.ga.sheetCfg = {}; out.special2 = ids('special'); out.art = car('cat:art:aa:art-07');
           console.log(JSON.stringify(out));""")
+        self.assertEqual(out['special2'], ['cat:add:bb', 'cat:special:aa:01', 'cat:art:aa:art-07'])       # an artist's wrap is a version too
+        self.assertEqual(out['art'], ['5', ['0c', '00000007'], 'Some One Alpha', 0, False, False])        # its model as it comes, and the wrap
         self.assertEqual(out['first'], 'mine')
         self.assertEqual((out['mine'], out['garage'], out['add']), (['g1', 'g2'], ['g1'], ['cat:add:aa', 'cat:add:bb']))
         self.assertEqual((out['police'], out['special']), (['cat:police:p1'], ['cat:add:bb', 'cat:special:aa:01']))
@@ -129,6 +132,23 @@ class PicturesAndPicks(unittest.TestCase):
         self.assertEqual(out['cars'], [['5', ['0c'], None, 0, False, False], [3, ['0b'], None, 0, False, False],
                                        [None, ['00000001', '00000002'], 'Pop Alpha', 4, False, False], [None, [], None, None, False, False]])
         self.assertEqual(out['picked'], ['0a'])
+
+    def test_add_to_my_garage_takes_the_first_spot_the_vehicle_may_have(self):
+        out = self.run_js("""
+          var spot = (id, index, car) => ({id, index, car: car ? {} : null, open: !car}), exp = true, max = 9;
+          var garages = [{kind: 'safehouse', cap: 1, prop: {}, spots: [spot('s0', 0)]}, {kind: 'garage', cap: 2, prop: {inGame: false}, spots: [spot('n0', 0), spot('n1', 1)]}, {kind: 'garage', cap: 3, prop: {}, spots: [spot('g0', 0, true), spot('g1', 1), spot('g2', 2)]}];
+          for (const q of garages) for (const o of q.spots) o.garage = q;
+          var byId = new Map([['aa', {model: 'aa'}], ['sp', {model: 'sp', special: true}]]), g = {add: {}, seq: 0}, S = {ga: {}, garage: {f: {}}}, gaIndex = () => ({byId}), gaExpOn = () => exp, gaDraft = () => g, gaTidy = () => {};
+          var gaPlan = () => ({garages}), gaVehicles = () => 0, gaStandoutGarage = q => q.kind === 'garage', gaSpotOrder = q => [...Array(q.cap).keys()], gaSpotFor = () => garages[0].spots[0], gaClassSpecial = () => false, gaPickable = () => true;
+          var gaPut = (g, a) => { a.uid = ++g.seq; g.add['s:' + a.spot] = a; return a; }, gaAdd = (f, model) => !!gaPut(g, {model, spot: 's0'});
+          eval(fn('gaSheetPut'));
+          const s = {file: 'f'}, so = {model: 'aa', so: {model: 'aa', preset: '01'}}, art = {model: 'aa', art: {preset: 'art-07', wrap: ['07']}}, put = x => { g = {add: {}, seq: 5}; const p = gaSheetPut(s, x); return p && [p.spot, p.standout || p.mods?.livery || '']; };
+          const out = {so: put(so), art: put(art), plain: put({model: 'aa'}), special: put({model: 'sp'}), look: put({model: 'aa', look: {}}), called: put({...so, so: {...so.so, called: true}})};
+          S.ga.replaceFor = {}; out.replacing = put(so); S.ga.replaceFor = null; exp = false; out.noExp = [put(so), put(art), put({model: 'aa'})]; exp = true;
+          for (const o of garages[2].spots) { o.car = {}; o.open = false; } out.full = put(so); console.log(JSON.stringify(out));""")
+        self.assertEqual((out['so'], out['art'], out['plain']), (['g1', '01'], ['s0', '07'], ['s0', '']))   # a standout only in a standard garage the game has
+        self.assertEqual([out[k] for k in ('special', 'look', 'called', 'replacing', 'full')], [None] * 5)    # its own section says what to choose or do
+        self.assertEqual(out['noExp'], [None, None, ['s0', '']])
 
     def test_a_pick_goes_through_the_mod_shops_own_functions(self):
         out = self.run_js("""

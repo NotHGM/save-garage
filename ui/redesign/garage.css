@@ -236,6 +236,7 @@
 .gsh-ver { display: grid; gap: .3rem; align-content: start; padding: .5rem; border: 1px solid var(--sg-line-1); border-radius: var(--sg-radius-md); font-size: var(--sg-text-small); }
 .gsh-ver.is-on { border-color: var(--sg-accent-solid); }
 .gsh-ver small { color: var(--sg-text-3); }
+.gsh-wrap { color: var(--sg-text-2); font-weight: 600; }
 .gsh-v { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; width: 100%; padding: .1rem .35rem; margin: -.1rem -.35rem; color: inherit; font: inherit; text-align: start; background: none; border: 1px solid transparent; border-radius: var(--sg-radius-sm); cursor: pointer; }
 .gsh-v:hover, .gsh-v[aria-expanded="true"] { background: var(--sg-surface-2); border-color: var(--sg-line-2); }
 .gsh-v:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 1px; }
