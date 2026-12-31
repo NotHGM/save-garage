@@ -3357,7 +3357,7 @@ def _build_words(d):
     return list(record_words(bytes.fromhex(d['hex'])) or ())
 
 
-def added_build(model, police=False, variant=None):
+def added_build(model, police=False, variant=None, preset=None):
     """The part words of the record a car of this model is added with, for the page to show and pick from (the car studio):
     {'model', 'words': [hex] or None (the car is added without a record), 'slots': {slot: [its words of that slot]}}. It is one of the game's own builds, which isn't
     always the factory one: the '74 Youga's has a livery. With police: the police look's, or a police variant's.
@@ -3365,7 +3365,14 @@ def added_build(model, police=False, variant=None):
     mh = _hexid(model, 'bad_request')
     if mh not in MODELS:
         raise fl.FeatureError('bad_request')
-    d = _police_build(mh, variant) if police else _donor(mh, False)
+    if preset:                                          # a Standout Vehicle or a game configuration look: its own build
+        ph = _hexid(preset, 'bad_request')
+        recipe = standout.recipe(mh, ph)
+        if recipe is None:
+            raise fl.FeatureError('unknown_standout')
+        d = _standout_build(mh, ph, recipe)
+    else:
+        d = _police_build(mh, variant) if police else _donor(mh, False)
     words = [w for w in _build_words(d) if w not in TRACKER_WORDS] if d else []
     return {'model': fl.hexid(mh), 'words': [fl.hexid(w) for w in words] if d else None,
             'slots': {sl: [fl.hexid(w) for w in ws] for sl, ws in _slot_words(mh, words).items() if ws}}
@@ -3390,6 +3397,7 @@ def _mods_for_build(mh, d, pairs):
     if d.get('kind') == 'stock':
         d2 = dict(d, parts_hex=struct.pack('<%dI' % len(new), *new).hex(), words=len(new),
                   bytes=d['bytes'] + 4 * (len(new) - len(words)))
+        d2.pop('parts', None)                           # a standout's build holds its words here, and they win (_build_words)
     else:
         raw, crc = record_set_words(bytes.fromhex(d['hex']), new)
         d2 = dict(d, hex=raw.hex(), crc=crc, words=len(new), bytes=len(raw))
@@ -4915,13 +4923,13 @@ def _choice(choice):
             # the mods of an added car (MODS): EXPERIMENTAL, and only on a car that gets a record (the words go in it)
             if not exp:
                 raise fl.FeatureError('experimental_only')
-            if edition or record == 'none' or 'standout' in a:
-                raise fl.FeatureError('bad_request')
+            if edition or record == 'none' or ('standout' in a and a.get('slotModel') is not None):
+                raise fl.FeatureError('bad_request')    # a standout's own build takes them as any other; not one that is called
             _check_mods(mh, amods)
         # EXPCODES' FORK: THE STUDIO'S EDITS ON AN ADDED CAR. The car studio's picks and parts of other cars, as one put/drop swap
         # (as mmSwaps for a parked car), written into the record the car is added with: only on a car that gets one
         amm = _swap_spec(a['mmswap'], cap=SWAP_MAX_ADD) if a.get('mmswap') is not None else None
-        if amm and (edition or record == 'none' or 'standout' in a or a.get('armed')):
+        if amm and (edition or record == 'none' or ('standout' in a and a.get('slotModel') is not None) or a.get('armed')):
             raise fl.FeatureError('bad_request')
         asiren = _siren_spec(a['siren']) if a.get('siren') is not None else None
         if asiren:
@@ -6288,7 +6296,12 @@ def _build(v, ctx, gives, adds, upgrades=()):
         if a.get('mods'):                               # MODS on an added car (EXPERIMENTAL): its build's words and rows
             if rec_src is None:
                 raise fl.FeatureError('mod_no_record')
+            was = _slot_words(mh, _build_words(rec_src)) if so else {}
             rec_src, mod_rows = _mods_for_build(mh, rec_src, a['mods'])
+            if so:                                      # a standout brings rows of its own: the one of a part changed here goes
+                now = _slot_words(mh, _build_words(rec_src))
+                gone = {J('slotid_vmod_%s_base_%s' % (MODELS[mh]['name'], sl)) for sl, _w in a['mods'] if was.get(sl) != now.get(sl)}
+                child_specs = [c for c in child_specs if c[1] not in gone]
         mm_check = None
         if a.get('mmswap'):                             # EXPCODES' FORK: the studio's edits on an added car
             if rec_src is None:
@@ -8254,6 +8267,7 @@ def read(b):
            'perfWords': vst.perf_words(),
            'condition': {'experimental': True, 'tested': False}}
     # PAINT FINISH (1.57.0; EXPERIMENTAL, not tested on a PS5): the finishes the page offers
+    out['standoutMods'] = True                          # an added standout takes parts, paint and wheels in the same edit
     out['paintFinishes'] = {'experimental': True, 'tested': False, 'items': paint_finishes()}
     out['artWraps'] = art_wraps()
     out['standouts'] = []
