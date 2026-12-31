@@ -45,6 +45,12 @@ export async function createWorld(o) {
     if (roomAt !== pass) { roomAt = pass; rooms = pools.pools.map(P => { let worst = 0, loose = 0; for (const e of P.held) if (!e.pinned) { if (e.uses <= 0 || e.want && e.want < P.side && P.side > 128) loose++; else if (e.order > worst) worst = e.order; } return {P, loose, worst}; }); }
     return rooms.some(({P, loose, worst}) => P.alpha === (alpha ? 1 : 0) && (exact ? P.side === size : P.side <= Math.max(128, size)) && (P.free.length || loose || worst > matters(order)));
   }
+  // the same for a picture that is there already in another size: as sharp as there is a place for
+  function sharper(e) {
+    if (e.has > e.want) return fits(e.want, e.alpha, e.order, true) ? e.want : 0;
+    for (let s = e.want; s > Math.max(128, e.has); s /= 2) if (fits(s, e.alpha, e.order, true)) return s;
+    return 0;
+  }
   // the size to fetch: the one wanted, or a bigger one where only the pool of bigger ones has places left; 0: no room now
   function sizeFor(e) {
     if (e.pinned || fits(e.want, e.alpha, e.order)) return e.want;
@@ -221,7 +227,7 @@ export async function createWorld(o) {
   }
   function loadPicture(e) {
     // a big picture comes small first and sharp when the rest is there
-    const first = e.st === 0 && !e.ground && !e.pinned && e.side >= 256 ? Math.min(e.want, Math.max(128, e.side / 4)) : e.want, back = e.st, size = back === 2 ? (fits(first, e.alpha, e.order, !e.ground) ? first : 0) : fits(first, e.alpha, e.order) ? first : sizeFor(e);
+    const first = e.st === 0 && !e.ground && !e.pinned && e.side >= 256 ? Math.min(e.want, Math.max(128, e.side / 4)) : e.want, back = e.st, size = back === 2 ? sharper(e) : fits(first, e.alpha, e.order) ? first : sizeFor(e);
     if (!size) { if (back === 0) e.st = 4; e.retry = clock + 4000; return; }
     e.st = 1; e.stop = new AbortController();
     start({fail: x => { e.st = 3; e.retry = x?.gone ? Infinity : clock + 15000; }}, async () => {
@@ -343,7 +349,7 @@ export async function createWorld(o) {
       p.used = clock;
       if (T.ground) pic(T.ground, w.order + 20, T.d);
       for (const e of p.mat?.pics || []) if (!e.ground) pic(e, w.order + (w.tier === 'near' ? 70 : 160), w.d, SHARP[w.tier]);
-      for (const e of p.plants?.pics || []) pic(e, w.order + 160, w.d, SHARP.plants);
+      for (const e of p.plants?.pics || []) pic(e, w.order + 40, w.d, SHARP.plants);          // whole trees: they fill much of the view
       for (const t of p.things || []) {
         if (t.gap > 30) continue;
         if (t.st === 3 && clock > t.retry) t.st = 0;
@@ -351,7 +357,7 @@ export async function createWorld(o) {
         else if (t.st === 2) for (const e of t.mat.pics) pic(e, 100 + t.d, t.d, SHARP.thing);
       }
     }
-    for (const e of pics) if (e.st === 0 || e.st > 2 && clock > e.retry && (e.st = 0, true)) { if (sizeFor(e)) queue.push({order: e.order, e}); else { e.st = 4; e.retry = clock + 4000; } } else if (e.st === 2 && clock > (e.retry || 0) && (e.has < e.want || e.ground && e.has > e.want * 2)) queue.push({order: e.order + 320, e});
+    for (const e of pics) if (e.st === 0 || e.st > 2 && clock > e.retry && (e.st = 0, true)) { if (sizeFor(e)) queue.push({order: e.order, e}); else { e.st = 4; e.retry = clock + 4000; } } else if (e.st === 2 && clock > (e.retry || 0) && (e.has < e.want || e.ground && e.has > e.want * 2) && sharper(e)) queue.push({order: e.order + 320, e});
     const far = on ? wantedBlocks(cam, L, M) : [], keep = new Set(far.map(b => b.key)); let lost = false;
     for (const b of [...blocks.values()]) if (!keep.has(b.key)) { lost ||= !!b.mesh; dropBlock(b); }
     for (const w of far) { let b = blocks.get(w.key); if (!b) blocks.set(w.key, b = {...w, st: 0}); if (b.st === 0 || b.st === 3 && clock > b.retry) queue.push({order: 520 + w.d * 0.2, b}); }
@@ -428,6 +434,7 @@ export async function createWorld(o) {
       if (!t.room || t.room < n) {
         t.room = Math.max(4, Math.ceil(n * 1.4));
         t.buf = new THREE.InstancedInterleavedBuffer(new Float32Array(t.room * 10), 10); t.buf.setUsage(THREE.DynamicDrawUsage);
+        g._maxInstanceCount = undefined;                     // three keeps the count of the first buffer, and would leave out what is new in a longer one
         g.setAttribute('iPos', new THREE.InterleavedBufferAttribute(t.buf, 3, 0)); g.setAttribute('iQuat', new THREE.InterleavedBufferAttribute(t.buf, 4, 3)); g.setAttribute('iScale', new THREE.InterleavedBufferAttribute(t.buf, 3, 7));
       }
       t.buf.array.set(a); t.buf.clearUpdateRanges(); t.buf.addUpdateRange(0, a.length); t.buf.needsUpdate = true; t.list = null; t.n = n;

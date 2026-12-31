@@ -45,7 +45,7 @@ const edge = {x: -129 - L.near, y: 64, h: 2, tx: -900, ty: 64}, wants = has => W
 out.keep = [wants(() => false), wants(k => k === '-1_0')];
 out.level = Object.values(W.LEVELS).map(l => [l.memory, l.mid, l.jobs, l.low, l.far]);
 const P = (id, uses, used, want, order, pinned) => ({id, uses, used, want, order, pinned}), pic = (l, o) => W.spareOf(l, 256, o)?.id || null;
-out.spare = [pic([P('a', 1, 1, 256, 900), P('b', 1, 2, 128, 5), P('c', 0, 9, 256, 1), P('d', 0, 1, 256, 1, true)], 10), pic([P('a', 1, 1, 256, 900), P('b', 1, 2, 128, 5)], 10), pic([P('a', 1, 1, 256, 900), P('b', 1, 2, 256, 950)], 10), pic([P('a', 1, 1, 256, 120), P('b', 1, 2, 256, 100)], 60)];
+out.spare = [pic([P('a', 1, 1, 256, 900), P('b', 1, 2, 128, 5), P('c', 0, 9, 256, 1), P('d', 0, 1, 256, 1, true)], 10), pic([P('a', 1, 1, 256, 900), P('b', 1, 2, 128, 5)], 10), pic([P('a', 1, 1, 256, 900), P('b', 1, 2, 256, 950)], 10), pic([P('a', 1, 1, 256, 115), P('b', 1, 2, 256, 100)], 60)];
 out.tight = [1, 0.8, 0.6].map(k => { const q = W.tighter(L, k); return [q.near / L.near, q.mid / L.mid, q.low / L.low].map(x => Math.round(x * 100)); });
 // room
 const held = [{id: 'a', bytes: 50, used: 5, wanted: false}, {id: 'b', bytes: 50, used: 1, wanted: false}, {id: 'c', bytes: 50, used: 0, wanted: true}, {id: 'd', bytes: 10, used: 9, wanted: false}];

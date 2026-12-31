@@ -77,7 +77,7 @@ export function evict(held, limit) {                       // held: [{id, bytes,
 
 // which picture of a full pool goes for one of this order: the longest unused that nobody shows, then one sharper than its distance
 // needs, then the least important one if it matters far less (far, or the two would push each other out for ever)
-export const matters = order => order * 1.6 + 60;
+export const matters = order => order * 1.3 + 40;
 export function spareOf(held, side, order) {
   let old = null, last = null;
   for (const e of held) {
