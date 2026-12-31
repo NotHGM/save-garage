@@ -34455,13 +34455,15 @@
       + (c.weight ? ' Strength also sets the body’s muscle; the weight below is kept.'
         + (c.weight.lockedAtTop ? ' At the top strength level the weight is set to the lowest, as in the game’s own saves.' : '') : '');   // TOP OF THE SCALE (levels.py)
     // a level past that top (or a copy of it): the fix sets the top in both places, as choosing it does
+    // winrar7000, agedfartcheese and ram00n_x on Discord (Dec 2026): Focus at the top, and Focus mode hardly worked in the game
+    const focusNote = dl.focus != null && dl.focus > c.levels.focus.value && !c.levels.focus.stuck ? `<p class="note warn" data-focus-note>${esc(T('Some players could hardly use Focus mode after they raised Focus early in the story. On a save from late in the story it worked. Keep a copy of your save.'))}</p>` : '';
     const stuck = LEVELS.filter(a => c.levels[a].stuck);
     const fixed = stuck.length && stuck.every(a => dl[a] === c.levels[a].max);
     const fix = !stuck.length ? '' : fixed ? '<span class="note">Will be fixed. Save edits to apply it.</span>'
       : pp3Problem('This level is above what Save Garage writes, which can leave it stuck in the game.', 'Fix the level sets it to the highest level the game allows.')
         + `<button class="btn small primary" data-act="world-fill" data-what="levelsFix" data-who="${key}">Fix the level</button>`;
     return worldField(name, 'experimental', help,
-      `<div class="levels">${cells}</div><div class="world-acts"><button class="btn small" data-act="world-fill" data-what="levels" data-who="${key}" ${atMax ? 'disabled' : ''}>Max all</button>${fix}</div>`, line);
+      `<div class="levels">${cells}</div><div class="world-acts"><button class="btn small" data-act="world-fill" data-what="levels" data-who="${key}" ${atMax ? 'disabled' : ''}>Max all</button>${fix}</div>${focusNote}`, line);
   }
 
   // the weight level (levels.py WEIGHT, THE BODY): 0 to 3 in the save (Body Fat low to max), 1 to 4 on the page; the
