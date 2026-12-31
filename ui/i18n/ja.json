@@ -12617,5 +12617,8 @@
 "This isn’t tested on PS5 and Xbox yet.": "PS5とXboxではまだ試していません。",
 "There are ramps at these places already.": "これらの場所にはもうランプがあります。",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves（「GarlicSavesにバックアップ」を押した場合のみ）：",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "そのダウンロードの、ロックされた元のセーブデータ。このコピーはバックアップとしてあなたのGarlicSavesアカウントに残ります。"
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "そのダウンロードの、ロックされた元のセーブデータ。このコピーはバックアップとしてあなたのGarlicSavesアカウントに残ります。",
+"Weight 2 to 4 is off while strength is at the top.": "筋力が最大の間は、体重2から4を選べません。",
+"With Lucia’s strength at level 5 the game always keeps the lowest weight, so another one would leave the body stuck.": "Luciaの筋力がレベル5のとき、ゲームは常に最低の体重を保ちます。ほかの体重にすると体型が固まってしまいます。",
+"Lower strength to 4 and choose the weight": "筋力を4に下げて体重を選ぶ"
 }

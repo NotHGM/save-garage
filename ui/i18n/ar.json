@@ -12617,5 +12617,8 @@
 "This isn’t tested on PS5 and Xbox yet.": "لم يُختبر هذا على PS5 وXbox بعد.",
 "There are ramps at these places already.": "توجد منحدرات في هذه الأماكن بالفعل.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves، فقط إذا ضغطت على «نسخ احتياطي إلى GarlicSaves»:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "ملفات الحفظ الأصلية المقفلة لذلك التنزيل. تبقى هذه النسخة في حسابك على GarlicSaves كنسخة احتياطية."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "ملفات الحفظ الأصلية المقفلة لذلك التنزيل. تبقى هذه النسخة في حسابك على GarlicSaves كنسخة احتياطية.",
+"Weight 2 to 4 is off while strength is at the top.": "الوزن من 2 إلى 4 غير متاح ما دامت القوة عند الأقصى.",
+"With Lucia’s strength at level 5 the game always keeps the lowest weight, so another one would leave the body stuck.": "عندما تكون قوة Lucia في المستوى 5 تُبقي اللعبة دائمًا أقل وزن، وأي وزن آخر يجعل الجسم عالقًا.",
+"Lower strength to 4 and choose the weight": "خفض القوة إلى 4 واختيار الوزن"
 }

@@ -31244,7 +31244,10 @@
       + (atTop ? ' At the top strength level the game’s own saves always hold the lowest weight, so a higher one isn’t offered there. Lower the strength first to choose a higher weight.' : '')
       + ' Not tested on a PS5 yet.';
     const note = pick != null ? ` <span class="note">Will be set to ${pick + 1}. Save edits to apply it.</span> <button class="btn small" data-act="world-undo" data-what="weight" data-who="${key}">Undo</button>` : '';
-    return worldField('Weight', 'experimental', help, `<div class="world-acts">${opts}${note}</div>`);
+    // why the higher weights are off, beside them, and the way out in one click
+    const why = !atTop ? '' : `<div class="pp3-why">${sign('caution')}<div><p><strong>Weight 2 to 4 is off while strength is at the top.</strong> <span>With Lucia’s strength at level 5 the game always keeps the lowest weight, so another one would leave the body stuck.</span></p>
+        <button type="button" class="btn small" data-act="world-fill" data-what="weightFree" data-who="${key}">Lower strength to 4 and choose the weight</button></div></div>`;
+    return worldField('Weight', 'experimental', help, `<div class="world-acts">${opts}${note}</div>${why}`, `Weight level ${x.value + 1} of ${top + 1}.`);
   }
 
   // 1.70.0 (#817): the hunger, sleep, strength and cardio timers far ahead (levels.py HUNGER, SLEEP AND FITNESS LOSS);
@@ -36917,6 +36920,12 @@
         if (ch.muscle != null) delete ch.body;      // the strength write repairs the body too (levels.py BODY STUCK)
         if (Object.keys(ch).length) all[who] = ch;
         if (Object.keys(all).length) d.levels = all;
+      } else if (what === 'weightFree') {         // one strength level below the top, where the game keeps any weight
+        const c = w.levels?.characters?.find(x => x.key === who), all = d.levels || {}, ch = all[who] || {}, to = c.levels.muscle.max - 1;
+        if (c.levels.muscle.value === to && !c.levels.muscle.stuck) delete ch.muscle; else ch.muscle = to;
+        delete ch.body;
+        if (Object.keys(ch).length) all[who] = ch; else delete all[who];
+        if (Object.keys(all).length) d.levels = all; else delete d.levels;
       } else if (what === 'weight') {             // one character's weight level, written with the body (levels.py BODY STUCK)
         const c = w.levels?.characters?.find(c => c.key === who), x = c?.weight, all = d.levels || {}, ch = all[who] || {};
         const to = Number(b.dataset.to);
