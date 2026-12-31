@@ -36856,6 +36856,8 @@
     ['A finished race or range still shows on the map', 'Apply the line again to write the map medals too.', {tab: 'completion', find: 'Activities'}],
     ['A car has a tracker or a red tag', 'Unlock tracker removal, or take a car’s tag off.', {tab: 'garage', ga: 'mine', find: 'Tracker removal'}],
     ['The PS Plus cloud copy won’t download (CE-100028-1)', 'Check my saves for cloud problems finds and re-packs those saves.', {view: 'send', find: 'Check my saves for cloud problems'}],
+    // mfyikes on Discord (31 Dec 2026): locked after using Save Garage, he doesn't know why; the first report of it
+    ['Microsoft locked my account', 'Only Microsoft can unlock it. Sign in at account.microsoft.com and follow the steps there. Never pay anyone who offers to unlock it. We don’t know why it happens: Save Garage uses the sign-in of the Xbox app on your PC and never asks for your password.', {view: 'safety'}, 'microsoft xbox account locked blocked suspended unusual activity security code unlock banned'],
     ['Sending back fails or stops', 'What the PS5’s messages mean, and what to change.', {help: ['send', 'nw']}],
     ['The PS5 doesn’t list Save Garage Pairing', 'Firewall, network and the Windows sharing setting.', {help: ['connect', 'not-listed']}]];
   const fold = t => String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, '');
@@ -37136,7 +37138,7 @@
   // Fix a problem: the problems players report, each opening its tool or answer
   // 1.53.0 (st3): one big list in two groups (in the game; connecting and sending), each problem in the players' words
   // with one line and one labelled button: the fix itself, or the Help answer for it
-  const fixGroup = go => go.view === 'send' || (go.help && go.help[0] !== 'edit') ? 'net' : 'game';
+  const fixGroup = go => go.view === 'send' || go.view === 'safety' || (go.help && go.help[0] !== 'edit') ? 'net' : 'game';
   function panelFix() {
     const row = ([t, line, go], i) => `<li class="st3-fix"><div class="st3-fix-text"><span class="fix-t" id="fix-t-${i}">${t}</span><span class="fix-d">${line}</span></div>
         <button type="button" class="btn st3-fix-btn" data-act="fix-go" aria-describedby="fix-t-${i}" data-i="${i}">${go.help ? `${ic('help', 1)}<span>Read how to fix it</span>` : `<span>Open the fix</span>${ic('chevron-right', 1)}`}</button></li>`;
