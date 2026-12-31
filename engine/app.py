@@ -11631,7 +11631,7 @@ class H(BaseHTTPRequestHandler):
             try:
                 import garage
                 q = parse_qs(url.query)
-                return self._send(200, garage.added_build((q.get('model') or [''])[0], (q.get('police') or [''])[0] == '1', (q.get('variant') or [None])[0]))
+                return self._send(200, garage.added_build((q.get('model') or [''])[0], (q.get('police') or [''])[0] == '1', (q.get('variant') or [None])[0], (q.get('standout') or [None])[0]))
             except Exception as e:
                 code = str(e) if type(e).__name__ == 'FeatureError' else 'internal'
                 return self._send(400 if code != 'internal' else 500, {'error': code, 'detail': self._why(e) if code == 'internal' else scrub(repr(e))[:300]})
