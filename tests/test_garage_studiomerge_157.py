@@ -79,6 +79,7 @@ const pmGarage = () => ({aabbccdd: {name: 'Banshee'}});
 const MM_CATS = [], PM_PRESETS = [], MM_CAT_OF = {}, pmPresetOn = () => false, MMT = {tab: 'quick'};
 const mmGlPresets = () => [], pmGlPresets = () => [], pmPresetById = () => null, mmX = () => EXP, MM_X_OFF = 'Turn on Experimental.', mmSaved = () => [], pmOwnWords = () => new Set();
 const mmKeep = () => {}, pmDropEmpty = () => {}, pmWrites = (f, c) => c.kind === 'car' && !!c.v.modEdit, pmPreset = () => {}, pmList = () => [];
+const stCarbonPaint = () => '', stLightM = () => null;      // 1.71.0: tests/test_carbonbody_171.py
 const GE_GROUPS = [['wheels', 'Wheels', ['rims']], ['front', 'Front and back', ['bumper_f', 'spoiler', 'grille']]];
 const GE_WHEEL_TYPES = [['street', 'Street'], ['race', 'Race']];
 const ga3Problem = (w, f = '') => `<div class="ga3-problem"><p>${w}</p>${f ? `<p>How to fix it: ${f}</p>` : ''}</div>`, sign = k => `<svg data-sign="${k}"></svg>`;

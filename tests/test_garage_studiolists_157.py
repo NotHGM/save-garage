@@ -100,6 +100,7 @@ const mmXAsk = () => mmX();
 const mmX = () => EXP, MM_X_OFF = 'Turn on Experimental at the top of the Garage tab to put these on.', pmGlPresets = () => [], mmGlPresets = () => [], pmPresetById = () => null;
 const pmOwnWords = () => new Set(), mmSaved = () => [];
 const mmKeep = () => {}, pmPreset = () => {};
+const stCarbonPaint = () => '<i data-carbon-paint></i>', stLightM = () => null;      // 1.71.0: carbon for the body paint (tests/test_carbonbody_171.py)
 const pmWrites = (f, c) => c.kind === 'car' && !!c.v?.modEdit;      // as the page's own
 const pmDropEmpty = (f, c) => { if (c.kind === 'car' && draft.mm[c.v.key] && !Object.keys(draft.mm[c.v.key]).length) delete draft.mm[c.v.key]; };
 const GE_GROUPS = [['wheels', 'Wheels', ['rims', 'wheel_rim_size']], ['front', 'Front and back', ['bumper_f']],
@@ -214,6 +215,7 @@ eval(take("  // ---- EXPCODES' FORK: CAR EDITOR STUDIO", '  function geEditor(s,
   assert.deepEqual(draft.mods['00000001'], {bumper_f: '0000000b', respray_ext_mirrors: '000000b1'});
   // FULL CARBON: three finishes, each to its nearest carbon; Back to saved puts the save's own back
   ST.cat = 'paint'; h = stEditor(s, {});
+  assert.match(h, /data-carbon-paint/);
   assert.match(h, /Full carbon/); assert.match(h, /data-act="st-carbon" data-v="Twill Weave Gloss Carbon"\\s+data-no-i18n>Carbon 1 Gloss</);
   stAct({dataset: {act: 'st-carbon', v: 'Twill Weave Gloss Carbon'}});
   assert.deepEqual(draft.mods['00000001'], {bumper_f: '0000000b', respray_ext_bonnet: '000000a1', respray_ext_mirrors: '000000b1', respray_ext_trim1: '000000c2'});

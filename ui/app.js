@@ -23605,7 +23605,7 @@
         more: `${stStatsUi(s, car)}<h4 class="st-gh">${PM_BADGE} ${esc(T('More tools'))}</h4><button type="button" class="st-row" data-act="st-exit" data-to="merge"><span class="st-row-n">${esc(T('Workbench: parts from other cars'))}</span><span class="st-row-v"></span>${ic('chevron-right')}</button>${stDetails(s, car)}`,
       }[k] || '');
       const empty = !groups && !extra ? `<p class="st-note">${esc(T(info.slots.length || geSlots(s.file, car.model) ? 'Nothing to change here on this car.' : 'Looking up this car’s parts…'))}</p>` : '';
-      const tail = k === 'paint' ? stCarbonUi(s, car, live) : k === 'wheels' ? stFitMove(s, car, X) : '';     // EXPCODES' FORK: FULL CARBON, after the part finishes; 1.57.0 FITMENT FROM OTHER CARS after the wheels
+      const tail = k === 'paint' ? stCarbonUi(s, car, live) + stCarbonPaint(s, car, stLightM(s, car)) : k === 'wheels' ? stFitMove(s, car, X) : '';     // EXPCODES' FORK: FULL CARBON, after the part finishes; 1.57.0 FITMENT FROM OTHER CARS after the wheels
       panel = `<div class="st-list">${k === 'paint' || k === 'lights' || k === 'plate' ? extra + groups : groups + (k === 'more' ? stLooseUi(s, car) + stCodeUi(s, car) : '') + extra}${tail}${empty}</div>`;
     }
     const strip = cars.map(c => { const n = c.kind === 'model' ? 0 : stCount(s, c);
@@ -26884,7 +26884,8 @@
         plate: car.kind === 'car' && car.v.plateEdit && car.v.key ? `<h4 class="st-gh">${esc(T('Plate text'))}</h4><div class="st-plate">${gaPlateCtl(s.file, car.v, 'st-car')}</div>` : '',
         more: `<h4 class="st-gh">${PM_BADGE} ${esc(T('More tools'))}</h4><button type="button" class="st-row" data-act="st-exit" data-to="merge"><span class="st-row-n">${esc(T('Workbench: parts from other cars'))}</span><span class="st-row-v"></span>${ic('chevron-right')}</button>`,
       }[k] || '') + (k === 'car' && CH ? stHandUiHq(s, car, CH, X) : '');
-      panel = `<div class="st-list">${k === 'paint' || k === 'lights' || k === 'plate' || k === 'wheels' ? extra + groups : groups + (k === 'more' ? stLooseUi(s, car) + stCodeUi(s, car) : '') + extra}${!groups && !extra ? `<p class="st-note">${esc(T(info.slots.length ? 'Nothing to change here on this car.' : 'Looking up this car’s parts…'))}</p>` : ''}</div>`;
+      const carbon = k === 'paint' && CH && canWrite ? stCarbonUiHq(CH) : '';   // 1.71.0: Full carbon was only in the studio without imported models
+      panel = `<div class="st-list">${k === 'paint' || k === 'lights' || k === 'plate' || k === 'wheels' ? extra + groups : groups + (k === 'more' ? stLooseUi(s, car) + stCodeUi(s, car) : '') + extra}${carbon}${!groups && !extra ? `<p class="st-note">${esc(T(info.slots.length ? 'Nothing to change here on this car.' : 'Looking up this car’s parts…'))}</p>` : ''}</div>`;
     }
     const strip = cars.map(c => { const n = c.kind === 'model' ? 0 : stCountHq(s, c);
       return `<button type="button" class="st-car${c.id === car.id ? ' is-on' : ''}" data-act="st-car" data-car="${esc(c.id)}" title="${esc(`${c.label} · ${c.where}`)}">
@@ -28556,7 +28557,16 @@
     return `<h4 class="st-gh">${PM_BADGE} ${esc(T('Full carbon'))} <span class="st-only">${nf.format(cats.length)} ${esc(T('parts'))} · ${esc(T('Experimental, not yet tested'))}</span></h4>
       <p class="st-note">${esc(T('Sets every part the game offers in carbon to one weave. The fixed shell panels (rear quarters, pillars) and the rims have no carbon in the game, and carbon has no colour option: the weave is always black.'))}</p>
       <div class="st-chips">${where}</div>
-      <div class="st-chips">${have.map(v => `<button type="button" class="st-chip${onAll(v) ? ' is-on' : ''}" data-act="st-carbon" data-v="${esc(v)}">${esc(stCarbonNameHq(v))}</button>`).join('')}${any ? `<button type="button" class="st-chip" data-act="st-carbon" data-v="">${ic('restore')}${esc(T('Back to saved'))}</button>` : ''}</div>`;
+      <div class="st-chips">${have.map(v => `<button type="button" class="st-chip${onAll(v) ? ' is-on' : ''}" data-act="st-carbon" data-v="${esc(v)}">${esc(stCarbonNameHq(v))}</button>`).join('')}${any ? `<button type="button" class="st-chip" data-act="st-carbon" data-v="">${ic('restore')}${esc(T('Back to saved'))}</button>` : ''}</div>${stCarbonPaint(slotOf(S.slot), geCar(), M)}`;
+  }
+  // 1.71.0 (99rpdt47 on Discord, 31 Dec 2026: "it only does the hood, doors and trunk"): the shell wears the first paint
+  // layer, and the game has carbon among that layer's finishes: its list, searched for carbon
+  function stCarbonPaint(s, car, M) {
+    const opts = M && stLightFor(M, 'pPf').length ? stLightOpts('pPf').filter(o => /carbon/i.test(o[1])) : [];
+    if (!opts.length) return '';
+    const now = stLightNow(s, car, M, 'pPf')?.w ?? null;
+    return `<p class="st-note">${esc(T('The rest of the body wears the car’s paint. This puts carbon there too, as the finish of the primary paint. One player built a car that way and another says it did not work, so try it on one car first. Press it again to take it back.'))}</p>
+      <div class="st-chips">${opts.map(o => `<button type="button" class="st-chip${now === o[0] ? ' is-on' : ''}" data-act="st-light-pick" data-k="pPf" data-w="${o[0]}" aria-label="${esc(o[1])}" aria-pressed="${now === o[0]}" data-no-i18n>${esc(o[1])}</button>`).join('')}</div>`;
   }
   function stCarbonHq(s, car, v) {
     let n = 0;
@@ -36637,15 +36647,16 @@
     ['Your garages', [W_EDIT, W_GA], 'my cars remove replace plates move car to another garage move between garages', {tab: 'garage', ga: 'mine'}],
     ['Fix up every car', [W_EDIT, W_GA, 'Your garages'], 'repair clean wash refuel fuel gas petrol tank full damage damaged dirty dirt scratches broken all cars condition fix my car experimental', {tab: 'garage', ga: 'mine', find: 'Fix up every car'}],
     ['Tracker removal', [W_EDIT, W_GA, 'Your garages'], 'tracker red tag mamba randy', {tab: 'garage', ga: 'mine', find: 'Tracker removal'}],
-    ['Restore Jason’s house', [W_EDIT, W_GA, 'Garages and properties'], 'key lento keys house burnt burned fire safehouse rebuild whole after chapter 1 motel starlet bayside apartment y hotel all safehouses experimental', {tab: 'garage', ga: 'props', find: 'Restore Jason’s house'}],
+    ['Restore Jason’s house', [W_EDIT, W_GA, 'Garages and properties'], 'key lento keys house burnt burned fire safehouse rebuild whole after chapter 1 chapter 3 schedule routine motel starlet bayside apartment y hotel all safehouses experimental', {tab: 'garage', ga: 'props', find: 'Restore Jason’s house'}],
     ['Take the restored homes out again', [W_EDIT, W_GA, 'Garages and properties'], 'remove undo reverse delete get rid of jasons house key lento motel bayside y hotel hotel apartment restored safehouse permanently burnt again experimental', {tab: 'garage', ga: 'props', find: 'Restore Jason’s house'}],
     ['Make Bulletproof', [W_EDIT, W_GA, 'Your garages'], 'bulletproof windows glass run flat tires tyres body armor armour protection experimental invincible car indestructible damage', {tab: 'garage', ga: 'mine', find: 'Experimental'}],
     ['Guns on this car', [W_EDIT, W_GA, 'Your garages'], 'gun guns turret machine gun rockets missiles rocket launcher weapon weapons armed mounted roof buzzard patriot helicopter valkyrie sea sparrow door gun nose experimental', {tab: 'garage', ga: 'mine', find: 'Change this car'}],
     ['Drive: front, all or rear', [W_EDIT, W_GA, 'Your garages'], 'awd fwd rwd 4wd drivetrain drive bias front rear all wheel handling experimental', {tab: 'garage', ga: 'mine', find: 'Change this car'}],
-    ['Change a car: plate, upgrades, remove or replace', [W_EDIT, W_GA, 'Your garages'], 'customize customise plate licence license turbo nitrous transmission upgrade remove replace delete car sell get rid of dominator buggy paradise garage stanier ultimate edition car', {tab: 'garage', ga: 'mine', find: 'Change this car'}],
+    ['Change a car: plate, upgrades, remove or replace', [W_EDIT, W_GA, 'Your garages'], 'customize customise plate licence license bob ru blank plate empty plate custom plate turbo nitrous transmission upgrade remove replace delete car sell get rid of dominator buggy paradise garage stanier ultimate edition car', {tab: 'garage', ga: 'mine', find: 'Change this car'}],
     ['Add a car to a free spot', [W_EDIT, W_GA, 'Your garages'], 'empty spot free spot park add car here', {tab: 'garage', ga: 'mine', find: 'Add a car here'}],
     ['Underglow and window tint', [W_EDIT, W_GA], 'neon under glow lights limo dark windows blacked out glass pure black windscreen windshield tints indicator tint', {tab: 'garage', ga: 'studio'}, 'In the Car Editor Studio, under Lights: a colour for each side, a tint for each window.'],
     ['Car Editor Studio', [W_EDIT, W_GA], 'mod shop mods car colour color body paint two tone rim colour rim color gold rims chrome rims underglow neon wheels rims spoiler bumper tint paint plate tuning bigger big huge monster truck offroad off road wheel size sizing tires tyres camber stance wheel spacing wider rear axle wheels stick out wide stance track width spacers decal decals livery liveries unique livery standout livery charred toros livery wrap fitment stanced suspension lift kit lowered drift drag donk windscreen', {tab: 'garage', ga: 'studio'}],
+    ['Full carbon', [W_EDIT, W_GA, 'Car Editor Studio'], 'carbon fibre carbon fiber carbon body whole car in carbon forged carbon twill weave hood doors', {tab: 'garage', ga: 'studio', stcat: 'paint'}],
     ['Paint finish', [W_EDIT, W_GA, 'Car Editor Studio'], 'paint finish type holographic hologram rainbow chameleon colour color shift flip flop pearlescent iridescent glitter giorgio zorrusso', {tab: 'garage', ga: 'studio', stcat: 'paint', find: 'Paint finish'}],
     ['Add a car', [W_EDIT, W_GA], 'add car cars vehicle new spawn bike pulsebike rocket bike fast car supercar sports car get a car new car motorbike', {tab: 'garage', ga: 'add'}],
     ['Trunks', [W_EDIT, W_GA], 'trunk boot stash bag bags loot put money drugs cocaine marked bills jewelry in a car trunk size bigger slots storage narcotics', {tab: 'garage', ga: 'trunks'}],
@@ -36688,7 +36699,7 @@
     ['Record optional tasks as done', [W_EDIT, W_COMP], 'optional tasks side missions', {tab: 'completion', find: 'Record optional tasks as done'}],
     ['Story fixes', [W_EDIT, W_COMP], 'story stuck raul moses car list yosemite impound marker mission fix', {tab: 'completion', find: 'Story fixes'}],
     ['BuckMe won’t take Wyman’s $1,500', [W_EDIT, W_COMP], 'wyman wayman pay payment paid 1500 1,500 labor labour stuck buckme transgressor riata mamba gt kit car deviant classic car collection', {tab: 'completion', find: 'Story fixes'}],
-    ['Wyman’s cars back in the scrapyard', [W_EDIT, W_COMP], 'wyman wayman scrapyard scrap yard kit car transgressor riata mamba gt deviant restore sold registered quest cars', {tab: 'completion', find: 'Story fixes'}],
+    ['Wyman’s cars back in the scrapyard', [W_EDIT, W_COMP], 'wyman wayman scrapyard scrap yard junkyard junk yard kit car transgressor riata mamba gt deviant restore sold registered quest cars', {tab: 'completion', find: 'Story fixes'}],
     ['Gang operations', [W_EDIT, W_COMP], 'gang hideouts robberies robbery show on map locations where all gangs reveal operations left find missing', {tab: 'completion', find: 'What’s left to play in the game'}],
     ['Gang hideout watches', [W_EDIT, W_COMP], 'hideout watches gang not counted', {tab: 'completion', find: 'Gang hideout watches'}],
     ['Mod shop intros', [W_EDIT, W_COMP], 'mod shop intro tutorial first visit customs seen', {tab: 'completion', find: 'Mod shop intros'}],
@@ -36791,7 +36802,7 @@
     'not-found': 'cant find ps5 console not showing searching ip address same network router vpn',
     'not-listed': 'list empty device name not showing up data transfer pairing',
     'listed-twice': 'two entries double duplicate',
-    mac: 'macbook macos local network permission',
+    mac: 'macbook macos local network permission no route to host errno 65 download failed',
     permission: 'access denied blocked admin firewall',
     'vip-priority': 'refund money back paid still slow subscription priority',
     power: 'encrypting decrypting stuck waiting button timeout hold press beep rest mode loading forever',
@@ -36813,14 +36824,14 @@
     'no-power': 'power button hold beep second ps5',
     'user-data': 'choose saved data what to pick select apps users',
     'wont-load': 'crash crashes infinite loading black screen corrupt corrupted broken game wont start stuck loading',
-    'is-safe': 'virus malware trojan steal hacked trust legit ban banned',
+    'is-safe': 'virus malware trojan steal hacked trust legit ban banned gta online multiplayer',
     'safe-download': 'virus malware trojan antivirus defender smartscreen warning blocked',
     where: 'folder location path files find old save restore backup',
     update: 'new version newest latest upgrade install',
     'update-failed': 'update error cant update stuck',
     models3d: '3d models source where from',
     tips: 'donate donation money creator thank kofi',
-    limited: 'waiting for garlicsaves limit to pass reached 15 transfer keys 12 hours'};
+    limited: 'waiting for garlicsaves limit to pass reached 15 transfer keys 12 hours says 0 of 15 used new account'};
   // in the browser: nothing that leads to a step, an answer or a button that isn't there
   const WEB_HELP = ['edit'];
   const WEB_GO = {'Open a save on this computer': {web: 'open'}, 'Open a save someone sent you': {web: 'open'}, 'Play on a PC (Tequila or VODKA)': {web: 'pc'}, 'Tequila saves on this PC': {web: 'pc'}};
