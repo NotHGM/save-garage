@@ -2101,7 +2101,7 @@ def _choice(who, c):
         raise fl.FeatureError('bad_request', who)
     if 'restore' in c:
         r = c['restore']
-        if not isinstance(r, dict) or set(r) - {'records', 'size', 'worn', 'barber', 'whole', 'anyway', 'hashes'} or not isinstance(r.get('records'), dict) or not r['records']:
+        if not isinstance(r, dict) or set(r) - {'records', 'size', 'worn', 'barber', 'barberColour', 'whole', 'anyway', 'hashes'} or not isinstance(r.get('records'), dict) or not r['records']:
             raise fl.FeatureError('bad_request', who)
         rh = AH()._hashes(who, r['hashes']) if 'hashes' in r else {}     # 1.62.0 (anyhash-162): custom hashes written
         if 'anyway' in r and r['anyway'] is not True:                  # 1.61.0 (lookback): PUT IT BACK ANYWAY
@@ -2109,6 +2109,9 @@ def _choice(who, c):
         whole = _whole_copy(who, r['whole']) if r.get('whole') is not None else None     # 1.60.0 (nikolook)
         row = r.get('barber')
         if row is not None and not _row_copy_ok(who, row):
+            raise fl.FeatureError('bad_request', who)
+        crow = r.get('barberColour')                                   # 1.71.0: her hair colour row
+        if crow is not None and not _row_copy_ok(who, crow):
             raise fl.FeatureError('bad_request', who)
         ptr = None
         if r.get('worn') is not None:
@@ -2127,9 +2130,9 @@ def _choice(who, c):
                 raise fl.FeatureError('bad_request', who)
             recs[int(slot, 16)] = [tuple(x) for x in kits]
         if r.get('anyway'):
-            p = kept_look(who, recs, row)
+            p = {**kept_look(who, recs, row), **({'keptColour': crow} if crow else {})}
             return ('preset', ({**p, 'hashes': rh} if rh else p, list(GROUPS)), None, None, None)
-        return ('restore', recs, size, ptr, row, whole, rh)
+        return ('restore', recs, size, ptr, row, whole, rh, crow)
     pid = c['preset']
     p = _preset(who, pid) if isinstance(pid, str) else None
     parts = c.get('parts', list(PARTS if p and p.get('cw') else GROUPS))
@@ -3129,6 +3132,39 @@ def wears_row(who, recs, item):
     return not styles or item in styles
 
 
+def _own_colour_row(b, who):
+    """(1.71.0; barber.py THE HAIR COLOUR ROW) The copy of Lucia's hair colour row as it is once a look has taken her
+    hairstyle row out before it, or None."""
+    if who not in BB.COLOUR_CUT:
+        return None
+    try:
+        t = cut_style(fl.Save(b).text(money.SEC_INV), who)[0]
+        return style_row(t, who, BB.COLOUR_SLOT)[0]
+    except (fl.FeatureError, money.SaveError, KeyError, ValueError, IndexError, TypeError):
+        return None
+
+
+def _no_colour_row(inv, who):
+    return who in BB.COLOUR_CUT and style_row(inv, who, BB.COLOUR_SLOT)[1] == 'none'
+
+
+def _colour_back(inv, who, copy, recs):
+    """(1.71.0) (the inventory text, 'back' or None): the kept hair colour row again, before the hairstyle row, for a copy
+    whose hair wears a colour the salon sells. Left out when the inventory has changed since: the hair keeps its colour,
+    and the salon sells it again."""
+    if BB.unsold_colours({k for kits in recs.values() for k, _ in kits}):
+        return inv, None
+    try:
+        new = put_style(inv, who, copy, BB.COLOUR_SLOT)
+        if put_style(new, who, copy, BB.COLOUR_SLOT) != new:
+            raise fl.FeatureError('verify_failed')
+    except fl.FeatureError as e:
+        if str(e) != 'restore_mismatch':
+            raise
+        return inv, None
+    return new, 'back' if new != inv else None
+
+
 ROW_LEFT = ('%s: the barber hairstyle row (%s) was left out, because the hair in the kept copy of %s\'s look is one the '
             'barber doesn\'t sell, and the game keeps no row beside it (players saw a ponytail and piercings come back '
             'with one there).')
@@ -3977,6 +4013,9 @@ def read(b, lazy=False):
                         row = None
                     if row:
                         c['own']['barber'] = row
+                    crow = _own_colour_row(b, who)       # 1.71.0: and her hair colour's
+                    if crow:
+                        c['own']['barberColour'] = crow
                     # 1.60.0 (nikolook): what a recipe look changes that the rest of the copy doesn't hold
                     whole = recipe_copy(t, who, b, recs)
                     if whole:
@@ -4132,6 +4171,19 @@ def apply(b, choice):
         found = plan(t2, who, ch)
         more, info = extras(t2, who, ch)
         row_kept = row_why = row_done = None
+        # 1.71.0 (barber.py THE HAIR COLOUR ROW): her hair colour row goes back before the hairstyle row, as the last out
+        col_done = col_item = None
+        ccopy = (ch[7] if len(ch) > 7 else None) if ch[0] == 'restore' else ch[1][0].get('keptColour') if ch[0] == 'preset' else None
+        if ccopy:
+            try:
+                inv0 = s.text(money.SEC_INV) if inv0 is None else inv0
+                inv2 = inv0 if inv2 is None else inv2
+            except Exception:
+                ccopy = None
+            else:
+                inv2, col_done = _colour_back(inv2, who, ccopy, ch[1] if ch[0] == 'restore'
+                                              else {0: [tuple(x) for x in ch[1][0]['hair']]})
+                col_item = ccopy['item']
         # PUT IT BACK ANYWAY (1.61.0, lookback): the kept barber row goes back where put_style takes it, else stays out
         krow = ch[1][0].get('keptRow') if ch[0] == 'preset' else None
         if krow:
@@ -4170,13 +4222,23 @@ def apply(b, choice):
             elif not wears_row(who, ch[1], ch[4]['item']):
                 new_inv, row_why = inv2, 'mismatch'     # 1.60.0 (piercings): not beside hair the barber doesn't sell
             else:
-                new_inv = put_style(inv2, who, ch[4])
+                try:
+                    new_inv = put_style(inv2, who, ch[4])
+                except fl.FeatureError as e:            # 1.71.0: a copy kept before her colour row went out doesn't fit now
+                    if str(e) != 'restore_mismatch' or not _no_colour_row(inv2, who):
+                        raise
+                    new_inv, row_why = inv2, 'changed'
                 if new_inv != inv2:
                     row_done = 'back'
                     if put_style(new_inv, who, ch[4]) != new_inv:
                         raise fl.FeatureError('verify_failed')
             if inv0 is not None:
                 inv2 = new_inv
+        if (ch[0] == 'preset' and who in BB.COLOUR_CUT and inv2 is not None and 'hair' in ch[1][1]
+                and BB.unsold_colours({k for k, _ in ch[1][0].get('hair') or []})):
+            inv2, ckept, _ = cut_style(inv2, who, slot=BB.COLOUR_SLOT)
+            if ckept is not None:
+                col_done, col_item = 'out', ckept['item']
         # 1.60.0 (nikolook): the director rows of a recipe look, in (its rows) or back (the kept copy's)
         dir_done = dir_why = None
         whole = ch[5] if ch[0] == 'restore' and len(ch) > 5 else None
@@ -4202,7 +4264,7 @@ def apply(b, choice):
                     if not director_check(dir2, new_dir, owner, rows) or (nk and director_put(new_dir, owner, NK_ROWS) != new_dir):
                         raise fl.FeatureError('verify_failed')
                     dir_done, dir2 = ('written' if nk else 'back'), new_dir
-        if not found and not more and not row_done and not dir_done:
+        if not found and not more and not row_done and not col_done and not dir_done:
             continue
         cuts = [(x, y, _text(new)) for _slot, (x, y), _old, new in found] + more
         for x, y, new in sorted(cuts, key=lambda c: -c[0]):
@@ -4295,6 +4357,8 @@ def apply(b, choice):
             log[-1]['ownSkin'] = True
         if kind == 'preset' and look_pieces(arg[0], arg[1]):   # 1.60.0 (kodakchain): a look's own pieces worn too
             log[-1]['pieces'] = [k for k, _ in look_pieces(arg[0], arg[1])]
+        if col_done:                                  # 1.71.0: her hair colour row
+            log[-1]['colourRow'], log[-1]['colourItem'] = col_done, col_item
         if row_done:                                  # the barber hairstyle row (Jason 1.59.0, Lucia 1.60.0)
             log[-1]['styleRow'] = row_done
             log[-1]['styleItem'] = (row_kept or krow or ch[4])['item']
@@ -4306,6 +4370,7 @@ def apply(b, choice):
             log[-1]['styleRow'], log[-1]['styleItem'] = 'left', it
             log[-1]['note'] = ROW_LEFT % (label, BB.name(it) or it, P.NAME[who])
         elif row_why == 'changed':                     # 1.61.0 (lookback): the inventory changed since the copy
+            krow = krow or ch[4]
             log[-1]['styleRow'], log[-1]['styleItem'] = 'left', krow['item']
             log[-1]['note'] = ('%s: the barber hairstyle row (%s) was left as it is, because the inventory changed since '
                                'the copy was kept. Pick the hairstyle again at the Barber if it is missing.'
