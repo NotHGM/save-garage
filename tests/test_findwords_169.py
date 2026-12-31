@@ -29,6 +29,7 @@ WANT = {
     'remove front plate': 'Take the front plate off a car', 'only rear plate': 'Take the front plate off a car',   # ant1226, z14nn_, .bashz and others, Discord
     'own face comes back after a cutscene': 'Lucia’s or Jason’s own face comes back after a cutscene or mission', 'npc swap reverts': 'Lucia’s or Jason’s own face comes back after a cutscene or mission',   # sweet_yamzz91 and others, Discord, 31 Dec 2026
     'luxury watch stuck': 'Luxury watches are stuck below 34', 'remove watches from inventory': 'Luxury watches are stuck below 34',   # leakyvape and others, Discord, 31 Dec 2026
+    'save file name': 'Where my saves and data folder are', 'police charger': 'Police & emergency', 'vice city pd': 'Police & emergency',   # helloguys09198, emo_tion_less, Discord, 31 Dec 2026
     'drag parachute': 'Drag parachute', 'drag chute': 'Drag parachute', 'car parachute': 'Drag parachute',   # holahlava, Discord, 31 Dec 2026
     'is it safe': 'Is Save Garage safe?', 'will i get banned': 'Is Save Garage safe?', 'does it steal my data': 'Is Save Garage safe?', 'virus': 'Is Save Garage safe?',   # the owner, 28 Dec 2026
     'stunt maps': 'Map builder', 'custom race with ai drivers': 'Map builder', 'make my own race track': 'Map builder',   # the owner, 28 Dec 2026
