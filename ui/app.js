@@ -49,7 +49,7 @@
     edit: ['texture-night-city-1600.webp', '50% 62%'], send: ['place-port-gellhorn-1600.webp', '30% 40%']};
   // the Edit step's sections, as round buttons: [tab, name, icon]; Overview shows Lucia, Jason and the bank
   const SECTIONS = [['overview', 'Overview', 'gauge'], ['money', 'Money', 'cash'], ['ammo', 'Guns and ammo', 'gun'], ['consumables', 'Consumables', 'health'], ['wardrobe', 'Wardrobe and gear', 'shirt'], ['npcswap', 'NPC swap', 'user'], ['body', 'Body sliders', 'sliders'], ['garage', 'Garage', 'car'], ['stats', 'Stats', 'stats'],
-    ['completion', 'Completion', 'checklist'], ['missions', 'Missions', 'flag'], ['world', 'World', 'world'], ['teleport', 'Teleport', 'pin'], ['builder', 'Map builder', 'cube'], ['all', 'All stats', 'search'], ['data', 'Save data', 'data'], ['trophies', 'Trophies', 'trophy'],
+    ['completion', 'Completion', 'checklist'], ['missions', 'Missions', 'flag'], ['world', 'Lucia and Jason', 'pair'], ['teleport', 'Teleport', 'pin'], ['builder', 'Map builder', 'cube'], ['all', 'All stats', 'search'], ['data', 'Save data', 'data'], ['trophies', 'Trophies', 'trophy'],
     ['fix', 'Fix a problem', 'wrench']];
   // 1.53.0: the Edit step opens on what people come to do, not on the save's parts (players asked where things live:
   // "where can I change the relationship?", "where are the guns?"). Each task opens a section, with a line on what it
@@ -4388,7 +4388,7 @@
     ['Ammo', 'Refill or set the ammo for every weapon Lucia and Jason carry, and add guns they don’t have yet.', 'tested', 'ammo'],
     ['Stats', 'Fitness, overpowers and buffs, time played, distances, earnings, wanted levels and trophy counters, with the game’s own labels.', 'tested', 'stats'],
     ['Completion', 'Complete lines of the 100% checklist: robberies, fencing, collectibles, races and activities, stunts, challenges, hoops and the compendium. The new percentage shows before you save.', 'tested', 'checklist'],
-    ['World', 'Time of day, health, armour and the map, plus Lucia’s and Jason’s skills, special meter, criminal profile and relationship. Partly tested on PS5.', 'caution', 'world'],
+    ['Lucia and Jason', 'Time of day, health, armour and the map, plus Lucia’s and Jason’s skills, special meter, criminal profile and relationship. Partly tested on PS5.', 'caution', 'world'],
     ['Teleport', 'Place a marker on a 3D map of Leonida, and the save loads in there. Experimental: it doesn’t fully work yet.', 'caution', 'pin'],
     ['All stats and Save data', 'Every one of the save’s values, with names or descriptions for almost all of them. For experts.', 'danger', 'data']];
 
@@ -31434,7 +31434,7 @@
         + (d.relationshipForce ? pp3Waiting('The relationship level will be repaired.', 'data-act="world-undo" data-what="relationshipForce"')
           : '<button class="btn small" data-act="world-fill" data-what="relationshipForce">Repair the relationship level</button>' + ctl);   // the repair sets the score too, so no score beside it
     }
-    return `<section class="group pp3-group" aria-labelledby="pp3-rel-h"><div class="section-head"><h3 id="pp3-rel-h">Jason and Lucia</h3></div><div class="pp3-cards">${worldField('Relationship', canForce || tooHigh ? 'experimental' : 'tested', help, ctl,
+    return `<section class="group pp3-group" aria-labelledby="pp3-rel-h"><div class="section-head"><h3 id="pp3-rel-h">Relationship</h3></div><div class="pp3-cards">${worldField('Relationship', canForce || tooHigh ? 'experimental' : 'tested', help, ctl,
       `How close Jason and Lucia are. A higher score is closer.${R.value != null ? ` Now ${R.value}.` : ''}`)}</div></section>`;
   }
   // at the cap, or a finished save: the top level, 90 or more and the story's lock (player.py leaves both alone)
@@ -31763,7 +31763,7 @@
     waink: 'The save doesn’t record which spots are scanned, so this can’t be set here.',
     gangs: 'A gang clear is written in several places and hands out its own rewards, so it isn’t safe to set here.',
     mirror: 'This tracks your Criminal Profile, which looks like the trophy mirror Save Garage never edits.',
-    gym: 'The World tab takes Lucia’s strength to level 5 and Jason’s to level 4. Jason’s last level has to come from the gym in the game, because a level 5 written into the save gets stuck.',
+    gym: 'The Lucia and Jason tab takes Lucia’s strength to level 5 and Jason’s to level 4. Jason’s last level has to come from the gym in the game, because a level 5 written into the save gets stuck.',
     cards: 'The game counts a card set when a card you pick up completes it. Cards marked found in the Completion tab don’t count, so on a PS5 this trophy stayed at 0 of 3. Collect the cards in the game. If an older edit marked every card found, Put one card per set back on the map (Completion tab, Experimental) first.'};
   const TROPHY_REASON_ORDER = ['story', 'oneoff', 'gym', 'cards', 'money', 'hundred', 'waink', 'gangs', 'mirror', 'platinum'];
   const gradeBadge = g => { const [label, color] = TGRADE[g] || TGRADE.bronze;
@@ -33179,7 +33179,7 @@
     'world.levels': 'Strength, cardio and focus', 'world.growth': 'Health, stamina, melee and focus bars'};
   function badRequestMessage(part, field) {
     const p = String(part);
-    const name = BAD_PART[p] || (p.startsWith('completion.') ? 'Completion' : p.startsWith('world.') ? 'World' : 'Save data');
+    const name = BAD_PART[p] || (p.startsWith('completion.') ? 'Completion' : p.startsWith('world.') ? 'Lucia and Jason' : 'Save data');
     return field ? `The edit for ${name} didn’t match this save (${field}). Reload the page and try again.`
       : `The edit for ${name} didn’t match this save. Reload the page and try again.`;
   }
@@ -33244,7 +33244,7 @@
   // the place highlighted. Each entry: [title, where (the names of the places on the way), English search words, target].
   // A target is {view} for a step, {tab, wd, ga} for an Edit section (and sub-tab), {help: [group, answer]}, plus
   // find: the heading or label to bring into view there, open: a fold (its data-keep) to open first.
-  const W_EDIT = 'Edit', W_WD = 'Wardrobe and gear', W_GA = 'Garage', W_COMP = 'Completion', W_WORLD = 'World';
+  const W_EDIT = 'Edit', W_WD = 'Wardrobe and gear', W_GA = 'Garage', W_COMP = 'Completion', W_WORLD = 'Lucia and Jason';
   // Join Discord's search words (1.62.0, discordtab-162), for both of its entries below; translated, so found in each language
   const SAFE_WORDS = 'will i get banned can i get banned get banned for using this does it steal my data is it a virus is it safe safety secure security virus malware hack hacker steal steals stolen data leak leaked privacy private password login account psn ban banned bans suspended risk trust scam legit user data transfer garlicsaves velocity who sees my save what do you keep';
   const DC_WORDS = 'discord community server chat help chat live help support forum ask a question talk to people join invite link feature requests idea ideas suggest status down outage not working share outfits cars saves updates news';
@@ -33409,7 +33409,7 @@
     ['Cheat unlocks', [W_EDIT, W_COMP], 'cheats super jump codes', {tab: 'completion', find: 'Cheat unlocks'}],
     ['Export progress', [W_EDIT, W_COMP], 'export progress download json csv map tracker checklist collectibles stunts missions', {tab: 'completion', find: 'Export progress'}],
     ['Experimental', [W_EDIT, W_COMP], 'experimental switch experiments include untested bret decks book swaps magazine styles cocaine flamingos optional tasks gang operations', {tab: 'completion', find: 'Experimental'}],
-    ['World', [W_EDIT], 'world lucia jason characters people', {tab: 'world'}],
+    ['Lucia and Jason', [W_EDIT], 'world lucia jason characters people', {tab: 'world'}],
     ['Health and armour', [W_EDIT, W_WORLD], 'health armour armor overpowered vest fill', {tab: 'world', find: 'Health and armour'}],
     ['Time of day', [W_EDIT, W_WORLD], 'time clock hour', {tab: 'world', find: 'Time of day'}],
     ['Map', [W_EDIT, W_WORLD], 'fog of war reveal map regions unlock whole map', {tab: 'world', find: 'Reveal the map'}],

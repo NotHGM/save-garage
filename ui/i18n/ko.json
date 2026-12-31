@@ -12617,5 +12617,6 @@
 "This isn’t tested on PS5 and Xbox yet.": "PS5와 Xbox에서는 아직 테스트하지 않았습니다.",
 "There are ramps at these places already.": "이 자리에는 이미 램프가 있습니다.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, “GarlicSaves에 백업”을 눌렀을 때만:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "그 다운로드의 잠긴 원래 세이브. 이 사본은 백업으로 당신의 GarlicSaves 계정에 남아요."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "그 다운로드의 잠긴 원래 세이브. 이 사본은 백업으로 당신의 GarlicSaves 계정에 남아요.",
+"The Lucia and Jason tab takes Lucia’s strength to level {0} and Jason’s to level {1}. Jason’s last level has to come from the gym in the game, because a level {2} written into the save gets stuck.": "Lucia와 Jason 탭은 Lucia의 근력을 레벨 {0}까지, Jason의 근력을 레벨 {1}까지 올려요. Jason의 마지막 레벨은 게임 속 헬스장에서 올려야 해요. 세이브에 써 넣은 레벨 {2}는 멈춘 채로 남기 때문이에요."
 }

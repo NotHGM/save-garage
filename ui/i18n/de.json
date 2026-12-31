@@ -12617,5 +12617,6 @@
 "This isn’t tested on PS5 and Xbox yet.": "Auf PS5 und Xbox ist das noch nicht getestet.",
 "There are ramps at these places already.": "An diesen Stellen stehen schon Rampen.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, nur wenn du auf „Auf GarlicSaves sichern“ klickst:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "die originalen, gesperrten Spielstände dieses Downloads. Diese Kopie bleibt als Sicherung in deinem GarlicSaves-Konto."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "die originalen, gesperrten Spielstände dieses Downloads. Diese Kopie bleibt als Sicherung in deinem GarlicSaves-Konto.",
+"The Lucia and Jason tab takes Lucia’s strength to level {0} and Jason’s to level {1}. Jason’s last level has to come from the gym in the game, because a level {2} written into the save gets stuck.": "Der Tab „Lucia und Jason“ bringt Lucias Stärke auf Stufe {0} und Jasons auf Stufe {1}. Jasons letzte Stufe muss im Spiel aus dem Fitnessstudio kommen, weil eine in den Spielstand geschriebene Stufe {2} hängen bleibt."
 }

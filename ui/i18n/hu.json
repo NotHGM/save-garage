@@ -12617,5 +12617,6 @@
 "This isn’t tested on PS5 and Xbox yet.": "Ezt PS5-ön és Xboxon még nem tesztelték.",
 "There are ramps at these places already.": "Ezeken a helyeken már vannak rámpák.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, csak ha a „Biztonsági mentés a GarlicSavesre” gombra kattintasz:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "az adott letöltés eredeti, zárolt mentései. Ez a másolat biztonsági másolatként a GarlicSaves-fiókodban marad."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "az adott letöltés eredeti, zárolt mentései. Ez a másolat biztonsági másolatként a GarlicSaves-fiókodban marad.",
+"The Lucia and Jason tab takes Lucia’s strength to level {0} and Jason’s to level {1}. Jason’s last level has to come from the gym in the game, because a level {2} written into the save gets stuck.": "A Lucia és Jason lap Lucia erejét {0}. szintre, Jasonét {1}. szintre állítja. Jason utolsó szintjét a játék edzőtermében kell megszerezni, mert a mentésbe írt {2}. szint elakadhat."
 }

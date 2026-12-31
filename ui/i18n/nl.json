@@ -12617,5 +12617,6 @@
 "This isn’t tested on PS5 and Xbox yet.": "Op PS5 en Xbox is dit nog niet getest.",
 "There are ramps at these places already.": "Op deze plekken staan al hellingen.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, alleen als je op ‘Back-up maken op GarlicSaves’ klikt:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "de originele, vergrendelde savegames van die download. Deze kopie blijft als back-up in je GarlicSaves-account staan."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "de originele, vergrendelde savegames van die download. Deze kopie blijft als back-up in je GarlicSaves-account staan.",
+"The Lucia and Jason tab takes Lucia’s strength to level {0} and Jason’s to level {1}. Jason’s last level has to come from the gym in the game, because a level {2} written into the save gets stuck.": "Het tabblad Lucia en Jason brengt Lucia’s kracht naar niveau {0} en die van Jason naar niveau {1}. Jasons laatste niveau moet uit de sportschool in de game komen, omdat een niveau {2} dat in de savegame is geschreven vastloopt."
 }

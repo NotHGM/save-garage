@@ -12617,5 +12617,6 @@
 "This isn’t tested on PS5 and Xbox yet.": "Bu henüz PS5 ve Xbox’ta test edilmedi.",
 "There are ramps at these places already.": "Bu yerlerde zaten rampa var.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, yalnızca “GarlicSaves’e yedekle” düğmesine basarsanız:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "o indirmenin özgün, kilitli kayıtları. Bu kopya, yedek olarak GarlicSaves hesabınızda kalır."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "o indirmenin özgün, kilitli kayıtları. Bu kopya, yedek olarak GarlicSaves hesabınızda kalır.",
+"The Lucia and Jason tab takes Lucia’s strength to level {0} and Jason’s to level {1}. Jason’s last level has to come from the gym in the game, because a level {2} written into the save gets stuck.": "Lucia ve Jason sekmesi Lucia’nın gücünü {0}. seviyeye, Jason’ınkini {1}. seviyeye çıkarır. Jason’ın son seviyesi oyundaki spor salonundan gelmelidir, çünkü kayda yazılan {2}. seviye takılıp kalır."
 }
