@@ -36762,7 +36762,7 @@
     ['Magazine and poster scans', [W_EDIT, W_COMP], 'magazines tattoo magazine playlist poster scan hairstyles beards make-up vault sniper la perle', {tab: 'completion', find: 'Magazine and poster scans'}],
     ['Basketball hoops', [W_EDIT, W_COMP], 'hoops basketball', {tab: 'completion', find: 'Basketball hoops'}],
     ['Fishing guide', [W_EDIT, W_COMP], 'fish species caught 35 angler compendium', {tab: 'completion', find: 'Fishing guide'}],
-    ['Vehicle compendium', [W_EDIT, W_COMP], 'vehicles discovered', {tab: 'completion', find: 'Vehicle compendium'}],
+    ['Vehicle compendium', [W_EDIT, W_COMP], 'vehicles discovered missing vehicles missing cars standouts complete 100%', {tab: 'completion', find: 'Vehicle compendium'}],
     ['Collectibles', [W_EDIT, W_COMP], 'cards deck doubloons meteorites signal jammers ahol street art graffiti artwork collectables', {tab: 'completion', find: 'Collectibles'}],
     ['Missed events', [W_EDIT, W_COMP], '1010 grotti collab re-offer side event missed missables vanessa growler del rio boulevard garage keypad laptop code', {tab: 'completion', find: 'Missed events'}],
     ['Record optional tasks as done', [W_EDIT, W_COMP], 'optional tasks side missions', {tab: 'completion', find: 'Record optional tasks as done'}],
