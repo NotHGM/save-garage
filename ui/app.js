@@ -11742,7 +11742,8 @@
   }
   function bbSection(s, who, kind, R, c, on) {
     const W = S.wd, d = draftOf(s.file), pick = d.barber?.[who]?.[kind] || '', cur = c.current?.[kind];
-    const list = R.offer?.[who]?.[kind] || [];
+    // 1.71.0: a story beard the barber sells too is one card, the barber's (engine 'same')
+    const list = (R.offer?.[who]?.[kind] || []).filter(x => !x.same || x.id === pick);
     // 1.61.0 (#400): a hairstyle that came with an NPC swap look (engine barber.py HAIR FROM A CHARACTER LOOK) has no name of its own
     const curName = cur ? (cur.name || (cur.look ? 'Hair from another character’s look' : '0x' + cur.id.toUpperCase())) : '';
     // a story kit's name is Save Garage's own words (translated); a barber item's is the game's (kept as the game writes it)
@@ -11792,7 +11793,7 @@
     // 1.70.0: the pill with every hairstyle an NPC wears; it has its own list, in this section's place
     if (kind === 'style' && src === 'look') return `<section class="group bb-sec" aria-labelledby="bb-h-${kind}"><div class="section-head"><h3 id="bb-h-${kind}">${esc(BB_HEAD[kind])}</h3></div>${now}${bbStreakHtml(s.file, who)}${code}
       ${tools}${nhGallery(s, who, wdExp())}</section>`;
-    const extra = (kind === 'beard' ? `<p class="note">${esc(`The barber sells ${nf.format(R.beardsSold || 0)} beards. ${nf.format(R.beardsOffered || 0)} are here: for the others, the piece the game wears in his looks isn’t known yet.`)}</p>` : '')
+    const extra = (kind === 'beard' ? `<p class="note">${esc(`All ${nf.format(R.beardsOffered || 0)} beards the barber sells are here.`)}</p>` : '')
       // 1.57.0: other characters' long straight hair for Lucia (engine storyhair.NPC_STYLES), and the way in for a code
       + (kind === 'style' && nN && (src === 'all' || src === 'npc') ? `<p class="note">${riskTag('experimental')} ${esc('Other characters: long straight hair other characters wear in the game. No player’s save has held one, so the game may swap it for her own hair after a load. Keep a backup of your save.')}</p>` : '')
       // 1.70.0 (Discord, dimmeys three times in one hour and others: "where are the npc hairstyles, I only see the barber's")

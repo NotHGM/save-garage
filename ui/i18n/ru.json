@@ -6070,7 +6070,6 @@
 "Story": "Сюжет",
 "Where it comes from": "Откуда",
 "Search hairstyles": "Поиск причёсок",
-"The barber sells {0} beards. {1} are here: for the others, the piece the game wears in his looks isn’t known yet.": "Барбершоп продаёт {0} бород. Здесь {1}: для остальных ещё неизвестно, какую деталь игра надевает в его образах.",
 "Nothing matches that search.": "Ничего не найдено.",
 "The swatches are close to the game’s colours, not exact.": "Образцы близки к цветам игры, но не точны.",
 "These are the five beard colours the barber sells. The game writes each as its own beard colour and four matching shades, copied here from game saves.": "Это пять цветов бороды, которые продаёт барбершоп. Игра записывает каждый как отдельный цвет бороды и четыре подходящих оттенка, взятые здесь из сохранений игры.",
@@ -14300,5 +14299,6 @@
 "Two addresses there? Take the IPv4 one: four numbers with dots between them.": "Там два адреса? Возьми IPv4: четыре числа, разделённые точками.",
 "This car’s own list has all of these too. Pick them there, without a merge.": "В списке самой этой машины они тоже есть все. Выбери их там, без слияния.",
 "To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "Чтобы потом вернуться, возьми сохранение, сделанное до этой правки, поэтому не удаляй ту загрузку. «Снова убрать дома» это второй способ, но на консоли его ещё никто не проверял.",
-"Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "Оставь PS5 на главном экране, а GTA VI закрой. На PS5 открыт Перенос данных? Сначала выйди из него: он нужен только для сопряжения и для отправки сохранения обратно."
+"Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "Оставь PS5 на главном экране, а GTA VI закрой. На PS5 открыт Перенос данных? Сначала выйди из него: он нужен только для сопряжения и для отправки сохранения обратно.",
+"All {0} beards the barber sells are here.": "Здесь все бороды, которые продаёт барбершоп ({0})."
 }

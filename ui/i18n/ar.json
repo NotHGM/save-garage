@@ -6070,7 +6070,6 @@
 "Story": "القصة",
 "Where it comes from": "مصدره",
 "Search hairstyles": "ابحث في التسريحات",
-"The barber sells {0} beards. {1} are here: for the others, the piece the game wears in his looks isn’t known yet.": "يبيع الحلاق {0} لحية. هنا {1} منها: أما البقية فالقطعة التي تلبسها اللعبة في مظاهره غير معروفة بعد.",
 "Nothing matches that search.": "لا شيء يطابق هذا البحث.",
 "The swatches are close to the game’s colours, not exact.": "العينات قريبة من ألوان اللعبة لكنها ليست مطابقة.",
 "These are the five beard colours the barber sells. The game writes each as its own beard colour and four matching shades, copied here from game saves.": "هذه ألوان اللحية الخمسة التي يبيعها الحلاق. تكتب اللعبة كلاً منها كلون لحية خاص وأربع درجات مطابقة، منسوخة هنا من حفظات اللعبة.",
@@ -14300,5 +14299,6 @@
 "Two addresses there? Take the IPv4 one: four numbers with dots between them.": "هل يظهر عنوانان؟ خذ عنوان IPv4: أربعة أرقام بينها نقاط.",
 "This car’s own list has all of these too. Pick them there, without a merge.": "كل هذه القطع موجودة أيضًا في قائمة هذه السيارة نفسها. اخترها من هناك دون دمج.",
 "To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "للرجوع لاحقًا استخدم الحفظ السابق لهذا التعديل، فاحتفظ بذلك التنزيل. «إزالة المنازل مجددًا» طريقة ثانية، لكن لم يجربها أحد على جهاز بعد.",
-"Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "اترك جهاز PS5 على شاشته الرئيسية، مع إغلاق GTA VI. هل نقل البيانات مفتوح على جهاز PS5؟ اخرج منه أولًا: فهو فقط للاقتران ولإرجاع حفظ."
+"Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "اترك جهاز PS5 على شاشته الرئيسية، مع إغلاق GTA VI. هل نقل البيانات مفتوح على جهاز PS5؟ اخرج منه أولًا: فهو فقط للاقتران ولإرجاع حفظ.",
+"All {0} beards the barber sells are here.": "جميع اللحى التي يبيعها الحلاق وعددها {0} موجودة هنا."
 }

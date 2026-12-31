@@ -6070,7 +6070,6 @@
 "Story": "스토리",
 "Where it comes from": "출처",
 "Search hairstyles": "헤어스타일 검색",
-"The barber sells {0} beards. {1} are here: for the others, the piece the game wears in his looks isn’t known yet.": "이발소는 수염 {0}가지를 판매합니다. 여기에는 {1}가지가 있습니다. 나머지는 게임이 그의 모습에 쓰는 부분을 아직 모릅니다.",
 "Nothing matches that search.": "검색과 일치하는 항목이 없습니다.",
 "The swatches are close to the game’s colours, not exact.": "색상 견본은 게임 색상과 비슷하지만 정확하지는 않습니다.",
 "These are the five beard colours the barber sells. The game writes each as its own beard colour and four matching shades, copied here from game saves.": "이발소가 판매하는 수염 색상 5가지입니다. 게임은 각각을 고유한 수염 색상과 어울리는 색조 4개로 기록하며, 여기서는 게임 세이브에서 복사했습니다.",
@@ -14300,5 +14299,6 @@
 "Two addresses there? Take the IPv4 one: four numbers with dots between them.": "주소가 두 개 보이면 IPv4 주소를 쓰세요. 숫자 네 개가 점으로 나뉘어 있습니다.",
 "This car’s own list has all of these too. Pick them there, without a merge.": "이 차의 목록에도 모두 있습니다. 합치지 말고 거기서 고르세요.",
 "To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "나중에 되돌리려면 이 편집 이전의 세이브를 쓰세요. 그 다운로드를 보관하세요. “집 다시 빼기”도 방법이지만 아직 콘솔에서 시험한 사람은 없습니다.",
-"Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "PS5는 홈 화면에 두고 GTA VI는 종료해 두세요. PS5에서 데이터 전송이 열려 있나요? 먼저 거기서 나오세요. 데이터 전송은 페어링할 때와 세이브를 다시 보낼 때만 씁니다."
+"Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "PS5는 홈 화면에 두고 GTA VI는 종료해 두세요. PS5에서 데이터 전송이 열려 있나요? 먼저 거기서 나오세요. 데이터 전송은 페어링할 때와 세이브를 다시 보낼 때만 씁니다.",
+"All {0} beards the barber sells are here.": "이발소에서 파는 수염 {0}개가 모두 여기에 있습니다."
 }

@@ -6070,7 +6070,6 @@
 "Story": "Fabuła",
 "Where it comes from": "Skąd pochodzi",
 "Search hairstyles": "Szukaj fryzur",
-"The barber sells {0} beards. {1} are here: for the others, the piece the game wears in his looks isn’t known yet.": "Fryzjer sprzedaje {0} bród. Jest tu {1}: dla pozostałych element, który gra zakłada w jego wyglądach, nie jest jeszcze znany.",
 "Nothing matches that search.": "Nic nie pasuje do tego wyszukiwania.",
 "The swatches are close to the game’s colours, not exact.": "Próbki są zbliżone do kolorów gry, ale nie dokładne.",
 "These are the five beard colours the barber sells. The game writes each as its own beard colour and four matching shades, copied here from game saves.": "To pięć kolorów brody, które sprzedaje fryzjer. Gra zapisuje każdy jako osobny kolor brody i cztery pasujące odcienie, skopiowane tu z zapisów gry.",
@@ -14300,5 +14299,6 @@
 "Two addresses there? Take the IPv4 one: four numbers with dots between them.": "Widzisz dwa adresy? Wybierz IPv4: cztery liczby rozdzielone kropkami.",
 "This car’s own list has all of these too. Pick them there, without a merge.": "Własna lista tego auta też ma je wszystkie. Wybierz je tam, bez łączenia.",
 "To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "Aby później wrócić, użyj zapisu sprzed tej zmiany, więc zachowaj to pobranie. „Usuń domy” to drugi sposób, ale nikt jeszcze nie sprawdził go na konsoli.",
-"Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "Zostaw PS5 na ekranie głównym, z zamkniętym GTA VI. Na PS5 jest otwarte Przenoszenie danych? Najpierw z niego wyjdź: służy tylko do parowania i do odsyłania zapisu."
+"Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "Zostaw PS5 na ekranie głównym, z zamkniętym GTA VI. Na PS5 jest otwarte Przenoszenie danych? Najpierw z niego wyjdź: służy tylko do parowania i do odsyłania zapisu.",
+"All {0} beards the barber sells are here.": "Są tu wszystkie brody sprzedawane przez fryzjera ({0})."
 }

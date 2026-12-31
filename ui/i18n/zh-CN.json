@@ -6073,7 +6073,6 @@
 "Story": "剧情",
 "Where it comes from": "来源",
 "Search hairstyles": "搜索发型",
-"The barber sells {0} beards. {1} are here: for the others, the piece the game wears in his looks isn’t known yet.": "理发店出售 {0} 种胡须。这里有 {1} 种：其余的，游戏在他的造型中使用的部件尚不清楚。",
 "Nothing matches that search.": "没有符合该搜索的结果。",
 "The swatches are close to the game’s colours, not exact.": "色块接近游戏中的颜色，但并不精确。",
 "These are the five beard colours the barber sells. The game writes each as its own beard colour and four matching shades, copied here from game saves.": "这是理发店出售的五种胡须颜色。游戏把每种写成独立的胡须颜色和四个相配的色调，这里从游戏存档中复制而来。",
@@ -14303,5 +14302,6 @@
 "Two addresses there? Take the IPv4 one: four numbers with dots between them.": "那里有两个地址？请用 IPv4 地址：四个数字，中间用点隔开。",
 "This car’s own list has all of these too. Pick them there, without a merge.": "这辆车自己的列表里也有全部这些部件。请在那里选择，无需合并。",
 "To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "以后想恢复，请用这次编辑之前的存档，所以请保留那次下载。“重新移除住所”是第二种办法，但还没有人在主机上测试过。",
-"Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "让 PS5 停留在主画面，并关闭 GTA VI。PS5 上正开着数据传输吗？请先退出：它只用于配对和传回存档。"
+"Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "让 PS5 停留在主画面，并关闭 GTA VI。PS5 上正开着数据传输吗？请先退出：它只用于配对和传回存档。",
+"All {0} beards the barber sells are here.": "理发店出售的 {0} 种胡子都在这里。"
 }

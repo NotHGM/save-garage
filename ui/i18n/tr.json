@@ -6070,7 +6070,6 @@
 "Story": "Hikâye",
 "Where it comes from": "Nereden geliyor",
 "Search hairstyles": "Saç stillerinde ara",
-"The barber sells {0} beards. {1} are here: for the others, the piece the game wears in his looks isn’t known yet.": "Berber {0} sakal satıyor. {1} tanesi burada: diğerleri için oyunun onun görünümlerinde giydiği parça henüz bilinmiyor.",
 "Nothing matches that search.": "Bu aramayla hiçbir şey eşleşmiyor.",
 "The swatches are close to the game’s colours, not exact.": "Renk örnekleri oyunun renklerine yakındır, tam olarak aynı değildir.",
 "These are the five beard colours the barber sells. The game writes each as its own beard colour and four matching shades, copied here from game saves.": "Bunlar berberin sattığı beş sakal rengi. Oyun her birini kendi sakal rengi ve dört eşleşen ton olarak yazar; buraya oyun kayıtlarından kopyalandı.",
@@ -14300,5 +14299,6 @@
 "Two addresses there? Take the IPv4 one: four numbers with dots between them.": "Orada iki adres mi var? IPv4 olanı kullan: aralarında nokta olan dört sayı.",
 "This car’s own list has all of these too. Pick them there, without a merge.": "Bu arabanın kendi listesinde de hepsi var. Onları oradan seç, birleştirmeye gerek yok.",
 "To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "Sonra geri dönmek için bu düzenlemeden önceki kaydı kullan, bu yüzden o indirmeyi sakla. “Evleri yeniden çıkar” ikinci bir yol, ama henüz kimse bunu konsolda denemedi.",
-"Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "PS5’i ana ekranında bırakın, GTA VI kapalı olsun. PS5’te Veri Aktarımı açık mı? Önce oradan çıkın: orası yalnızca eşleştirme ve kaydı geri göndermek içindir."
+"Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "PS5’i ana ekranında bırakın, GTA VI kapalı olsun. PS5’te Veri Aktarımı açık mı? Önce oradan çıkın: orası yalnızca eşleştirme ve kaydı geri göndermek içindir.",
+"All {0} beards the barber sells are here.": "Berberin sattığı {0} sakalın hepsi burada."
 }

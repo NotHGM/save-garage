@@ -16,9 +16,8 @@ and colour and Jason his style)
      kit out, the new one in after her colour kit) and her other look records (2750d0b2, 13cbed55, a714bf1a) the next
      time it writes them: SARC0004 and SARC0005 hold the new style in every record.
   Jason's beard and beard colour aren't worn as their item ids:
-   * a beard row (e.g. 'Patchy Chevron & Goatee' b5a160bd) is worn as another kit (a2793f3a, beardgoatee_mr1_018 in GTA
-     VI Explorer's ped outfit data, six.mics.dev). Known from game saves for six of the 42 beards the barber sells
-     (BEARD_WORN); the other 36 aren't offered (their worn kit isn't known).
+   * a beard row (e.g. 'Patchy Chevron & Goatee' b5a160bd) is worn as one to four other kits (a2793f3a,
+     beardgoatee_mr1_018 in GTA VI Explorer's ped outfit data, six.mics.dev): BEARD_WORN, THE BARBER'S 42 BEARDS below.
    * the barber sells 5 beard colours (the item ids in its pool, BEARD_COLOURS); a bought one is written as another item
      (the row and one kit, e.g. 'Intense Light Blonde' 30808f68 -> 458f434e) plus four colour kits of the same shade
      (BEARD_COLOUR_WORN, all five known from game saves). Some saves hold only the four.
@@ -91,6 +90,26 @@ BEARD RESET ({'jason': {'beardReset': true}}, with or without picks; experimenta
   first in the inventory (the game's own: added rows are appended), and the others come out through items.remove (the
   Remove button's write, tested on a PS5 by players). Then a beard picked in the same edit goes on as above. Nothing
   else changes; a save with neither problem is left as it is.
+
+THE BARBER'S 42 BEARDS (1.71.0; shiyunetsuken and others on Discord asked for the Door Knocker)
+  The game has a list of what each shop item of the hair and face puts on (1,425 items; the beard colours' five kits are
+  in it exactly as BEARD_COLOUR_WORN has them from saves). It names the kits of all 42 beards, all with the state BASE:
+  22 are one kit, the others two to four, which the game draws together (Door Knocker ba1e795f: e8e55d0e and 223f669e).
+  Checked against the 414 saves read on 31 Dec 2026: the six pairs known until then are the same, and eleven of
+  the beards are worn by a save that has their row, each exactly so, among them one of two kits (Chevron Beardstache
+  52459a07 worn as bd527351 then b7b070c5, five saves), which shows the order. (Other saves wear a story beard beside
+  the row, as above.) So several beard kits in one look can be one bought beard: read()
+  no longer calls it two beards, BEARD RESET keeps it whole, and a new beard takes all of the old one's kits out (until
+  1.71.0 b7b070c5 stayed behind). The 31 beards no save wears are written the same way and not tried in the game.
+
+LUCIA'S 23 OTHER HAIRSTYLES (1.71.0)
+  The same list says that 23 of her 96 hairstyles aren't worn as the item's own id, as all others are. Seven are one
+  other kit (High Bun & MyMy Clip 254bc70b: 0060fe0e), one is a kit and a hair colour (Floral Bun & Wavy Framing
+  27cb6724: b6d181af and Intense Dark Brown afa8b4c2; the game-written save of GitHub #832 has this row, both kits and
+  that colour's row), and 15 are one of four hairstyles in a headband of another colour (c03607ff 'Leopard Print': High
+  Twin Buns 0ed3b80b and the headband 1a77f8c2), which is how the shop shows them. Until 1.71.0 all 23 were written as
+  their own id, for which the game has no hair. Now the kits go in; the headband (kind 'band') comes out with the next
+  hairstyle picked here; the page names the 15 after their hairstyle. Not tried in the game.
 
 STORY STYLES AND THE HAIRSTYLE ROW (1.60.0, hairfix; charlooks.py THE BARBER'S HAIRSTYLE ROW has the evidence)
   A player: Chapter 2 waves picked in Save Garage, then a save in the game, and Lucia's hair is back to a ponytail with
@@ -175,6 +194,7 @@ import money
 import npchaircolours as NHC
 import outfitdata as D
 import player as P
+import shopkits
 import storyhair as SH
 
 FEATURE = 'barber'
@@ -192,12 +212,14 @@ CHEST_SLOT = 0xda736954                                         # Jason's chest 
 RESET_SLOTS = (('beard', SLOT['beard']), ('beardColour', SLOT['beardColour']), ('chest', CHEST_SLOT))
 STORY_COLOUR = SH.STORY_COLOUR
 
-# A bought beard -> the kit the game wears for it (game-written saves: b5a160bd in saves/SARC0000 and robinguy-fixed;
-# df1c327e in DECRYPTED.zip and saves/SARC0001; 8b570c29 in the PPSA29660 zip SARC0014 and 20261206-175125 SARC0001;
-# d1259691 in 20261206-175125 SARC0000/2/3; 96d6a1f0 in the two dec saves of the 1.48.0 hair test; 43987b75 in
-# "test vicos"). The worn kits are beard models in GTA VI Explorer's ped outfit data (six.mics.dev).
-BEARD_WORN = {'b5a160bd': 'a2793f3a', 'df1c327e': '7b5b5658', '8b570c29': 'd4d4a60c', 'd1259691': 'bd527351',
-              '96d6a1f0': '6527af78', '43987b75': '6ce0ddaa'}
+# A bought beard -> the kits the game wears for it, in the order it writes them (1.71.0: all 42, from the game's own list of
+# what each shop item puts on; THE BARBER'S 42 BEARDS in the docstring). Until 1.71.0 six were known, from game saves.
+BEARD_WORN = shopkits.BEARDS
+# 1.71.0 (LUCIA'S 23 OTHER HAIRSTYLES in the docstring): {a bought hairstyle: the hairstyle kit the game wears for it}, the
+# headband that goes with it, and the hair colour that does
+STYLE_WORN = {i: ks[0] for i, ks in shopkits.STYLES.items()}
+STYLE_COLOUR = {i: ks[1] for i, ks in shopkits.STYLES.items() if len(ks) > 1 and ks[1] in BD.ALL_COLOURS}
+STYLE_BAND = {i: ks[1] for i, ks in shopkits.STYLES.items() if len(ks) > 1 and i not in STYLE_COLOUR}
 # A bought beard colour (the barber pool's id) -> (the item the game writes as the row and the kit, its four shade kits
 # in the order the game writes them). Each set is the one game-written saves hold with that row.
 BEARD_COLOUR_WORN = {
@@ -221,8 +243,12 @@ def _i(x):
     return int(x, 16)
 
 
-BEARD_KITS = (EXPLORER_BEARDS | {_i(i) for i, _, _, _ in SH.BEARDS} | {_i(k) for k in BEARD_WORN.values()}
+BEARD_KITS = (EXPLORER_BEARDS | {_i(i) for i, _, _, _ in SH.BEARDS} | {_i(k) for ks in BEARD_WORN.values() for k in ks}
               | {_i(i) for i in BD.ALL_BEARDS} | hairkits.BEARDS)   # 1.70.0: and the beards of the game's own characters
+# {the kits of a beard in the game's order: its shop id}: a look holding exactly these wears one beard, not several
+BEARD_SETS = {tuple(_i(k) for k in ks): i for i, ks in BEARD_WORN.items()}
+STYLE_KITS = frozenset(_i(k) for k in STYLE_WORN.values())
+BANDS = frozenset(_i(k) for k in STYLE_BAND.values())
 BC_ITEMS = {_i(w): tuple(_i(x) for x in subs) for w, subs in BEARD_COLOUR_WORN.values()}
 BC_SUBS = {_i(s): _i(w) for w, subs in BEARD_COLOUR_WORN.values() for s in subs}
 BROW_IDS = {_i(i) for i, _, _, _ in SH.BROWS}
@@ -256,8 +282,19 @@ NAMES = {**BD.NAMES, **{i: n for i, n, _, _ in SH.STYLES + SH.JASON_STYLES + SH.
          '%08x' % STORY_COLOUR: 'Story dark'}
 for _shop, (_worn, _) in BEARD_COLOUR_WORN.items():                # the worn beard colour reads as the barber's name
     NAMES[_worn] = BD.NAMES.get(_shop, NAMES.get(_worn))
-for _shop, _worn in BEARD_WORN.items():
-    NAMES[_worn] = BD.NAMES.get(_shop, NAMES.get(_worn))
+for _shop, _worn in BEARD_WORN.items():                           # a beard of one kit; a kit of several is only a part
+    if len(_worn) == 1:
+        NAMES[_worn[0]] = BD.NAMES.get(_shop, NAMES.get(_worn[0]))
+
+
+# her hairstyles sold in several headbands, whose own name is the headband's only ('Leopard Print')
+for _shop, _worn in STYLE_WORN.items():
+    if _shop in STYLE_BAND:
+        NAMES[_shop] = '%s: %s' % (NAMES.get(_worn, 'Top Knot'), BD.NAMES[_shop])     # (7605d5ae is sold in a headband only)
+        if any(NAMES[_shop] == NAMES[x] for x in STYLE_BAND if x < _shop):        # two of one name (Cream Paisley)
+            NAMES[_shop] += ' 2'
+    else:
+        NAMES[_worn] = BD.NAMES[_shop]
 
 
 def name(h):
@@ -286,6 +323,9 @@ def _offer():
         o = {k: [] for k in KINDS[who]}
         for i, n in BD.STYLES[who]:
             o['style'].append({'id': i, 'name': n, 'source': 'barber', 'row': True, 'model': i, 'wears': i})
+            if i in STYLE_WORN:                           # 1.71.0: worn as another kit; one with a headband reads as its id
+                o['style'][-1].update(name=NAMES[i], wears=i if i in STYLE_BAND else STYLE_WORN[i], kits=[STYLE_WORN[i]],
+                                      band=STYLE_BAND.get(i), model=i if i not in STYLE_BAND else STYLE_WORN[i])
         story = SH.STYLES if who == 'lucia' else SH.JASON_STYLES
         have = {x['id'] for x in o['style']}
         for i, n, _, tested in story:
@@ -306,10 +346,13 @@ def _offer():
                 o[kind] = [{'id': i, 'name': n, 'source': 'story', 'row': False, 'model': i, 'wears': i} for i, n, _, _ in rows]
         else:
             for i, n in BD.BEARDS:
-                if i in BEARD_WORN:
-                    o['beard'].append({'id': i, 'name': n, 'source': 'barber', 'row': True, 'model': i, 'wears': BEARD_WORN[i]})
+                ks = BEARD_WORN[i]                 # 1.71.0: several kits read as the shop id, one as the kit
+                o['beard'].append({'id': i, 'name': n, 'source': 'barber', 'row': True, 'model': i,
+                                   'wears': ks[0] if len(ks) == 1 else i, 'kits': list(ks)})
             for i, n, _, _ in SH.BEARDS:
-                o['beard'].append({'id': i, 'name': n, 'source': 'story', 'row': False, 'model': i, 'wears': i})
+                o['beard'].append({'id': i, 'name': n, 'source': 'story', 'row': False, 'model': i, 'wears': i, 'kits': [i]})
+                if (_i(i),) in BEARD_SETS:         # the barber sells this one too: the page shows that card only
+                    o['beard'][-1]['same'] = BEARD_SETS[(_i(i),)]
             for i, n in BD.BEARD_COLOURS:
                 w, subs = BEARD_COLOUR_WORN[i]
                 o['beardColour'].append({'id': i, 'name': n, 'source': 'barber', 'row': True, 'model': None, 'wears': w,
@@ -420,6 +463,8 @@ def _kind(who, h):
             return 'brows'
         if h in LASH_IDS:
             return 'lashes'
+    if h in BANDS:
+        return 'band'
     if SH.is_style(h) or h in ALL_STYLES or h in LOOK_HAIR:      # 1.61.0: a Character looks hair kit too
         return 'style'
     # 1.70.0 (npchair): every colour of the hair on the head, for Jason too, whose NPC looks bring some no barber sells
@@ -475,10 +520,35 @@ def _has_hair(r):
     return bool(r['by'].get('style'))
 
 
+def _beards_worn(r):
+    """How many of a look's beard kits, from the first, are one beard: the longest run the barber sells as one, else 1
+    (0 without a beard)."""
+    hs = [r['kits'][i][0] for i in r['by'].get('beard') or []]
+    return next((n for n in range(len(hs), 0, -1) if tuple(hs[:n]) in BEARD_SETS), min(len(hs), 1))
+
+
+def _doubled(r, kind):
+    """Whether a look holds two of a kind. Several beard kits the barber sells as one beard are one (1.71.0)."""
+    n = len(r['by'].get(kind) or [])
+    return n > (_beards_worn(r) if kind == 'beard' else 1)
+
+
 def _look_hair_error(who, recs, code='barber_look_face'):
     sl = next((r['slot'] for r in recs if r['slot'] is not None and (_has_hair(r) or r['by'].get('lookHead'))), None)
     return fl.FeatureError(code, "%s's hair comes with another character's look (record %s)"
                            % (P.NAME[who], '%08x' % sl if sl is not None else '?'))
+
+
+def _beard_now(recs):
+    """(id, name) of the beard the base look wears, else the first look's with one: a barber beard of several kits by its
+    shop id, any other by its (first) kit."""
+    for r in sorted(recs, key=lambda r: r['slot'] != BASE_RECORD):
+        ix = r['by'].get('beard') or []
+        if ix:
+            hs = tuple(r['kits'][i][0] for i in ix[:_beards_worn(r)])
+            shop = BEARD_SETS.get(hs) if len(hs) > 1 else None
+            return (shop, BD.NAMES[shop]) if shop else ('%08x' % hs[0], name(hs[0]))
+    return None
 
 
 def _current(recs, kind):
@@ -514,7 +584,7 @@ def read(b):
     out = {'feature': FEATURE, 'characters': [], 'offer': OFFER, 'risk': 'experimental',
            'streaks': {w: {c: {'look': look, 'styles': list(st)} for c, (look, st) in x.items()} for w, x in STREAKS.items()},
            'swatches': {x['id']: swatch(x['id']) for o in OFFER.values() for k in ('colour', 'beardColour') for x in o.get(k, [])},
-           'beardsSold': len(BD.BEARDS), 'beardsOffered': sum(1 for i, _ in BD.BEARDS if i in BEARD_WORN)}
+           'beardsSold': len(BD.BEARDS), 'beardsOffered': len(BEARD_WORN)}
     try:
         lt = s.text(LOOKS)
     except (KeyError, ValueError, money.SaveError) as e:
@@ -541,9 +611,14 @@ def read(b):
         c['skipped'] = [{'record': '%08x' % r['slot'] if r['slot'] is not None else None, 'reason': r['odd']} for r in recs if r['odd']]
         # 1.58.0: looks holding two hairstyles or two hair colours (DOUBLED): a pick of that kind leaves one
         c['doubled'] = [{'record': '%08x' % r['slot'], 'kind': k, 'kits': ['%08x' % r['kits'][i][0] for i in r['by'][k]]}
-                        for r in hair for k in DOUBLED if len(r['by'].get(k) or []) > 1]
+                        for r in hair for k in DOUBLED if _doubled(r, k)]
         for kind in KINDS[who]:
-            h = _current(hair, 'beardColour' if kind == 'beardColour' else kind)
+            if kind == 'beard':
+                now = _beard_now(hair)
+                if now:
+                    c['current'][kind] = {'id': now[0], 'name': now[1]}
+                continue
+            h = _current(hair, kind)
             if kind == 'beardColour' and h is None:
                 sub = _current(hair, 'shade')
                 h = BC_SUBS.get(sub) if sub is not None else None
@@ -619,8 +694,6 @@ def _norm(edit):
                 if other:
                     raise fl.FeatureError('not_offered', "That %s is %s's: the barber sells it to %s, not %s"
                                           % (LABEL[kind].lower(), P.NAME[other], P.NAME[other], P.NAME[who]))
-                if kind == 'beard' and h in dict(BD.BEARDS):
-                    raise fl.FeatureError('not_offered', "The look piece the game wears for this beard isn't known yet, so it isn't offered")
                 raise fl.FeatureError('not_offered', "%s %s isn't one this version offers for %s" % (LABEL[kind], h, P.NAME[who]))
             out.append((who, kind, o))
     return out
@@ -629,6 +702,28 @@ def _norm(edit):
 # ---------------------------------------------------------------- planning the looks
 def _kit_token(h, state=BASE):
     return b'{"%s":{"$data":"0x%08x"},"%s":{"$data":"0x%08x"}}' % (K_KIT.encode(), h, K_STATE.encode(), state)
+
+
+def _plan_band(r, band, kits, exp, swaps, inserts, drops):
+    """The headband of a look with a hairstyle picked (_plan_record's lists): the old hairstyle's makes place for the new
+    one's, or comes out; a look without one gets it after the hairstyle. A look without hair isn't touched."""
+    hair, old = r['by'].get('style') or [], r['by'].get('band') or []
+    if not hair:
+        return
+    if band and old:
+        i, h = old[0], _i(band)
+        if kits[i][0] != h:
+            swaps.append((r['kits'][i][3], kits[i][0], h))
+            exp[i] = (h, kits[i][1])
+        old = old[1:]
+    elif band:
+        inserts.append((hair[0], [_i(band)]))
+    drops += old
+
+
+def _drop_span(r, i):
+    """(start, end) of a kit taken out with the comma before it, or for a look's first kit with the one after it."""
+    return (r['kits'][i - 1][2][1], r['kits'][i][2][1]) if i else (r['kits'][0][2][0], r['kits'][1][2][0])
 
 
 def _plan_record(who, r, picks):
@@ -642,7 +737,7 @@ def _plan_record(who, r, picks):
     exp = list(kits)
     after_hair = max((by.get(k) or [-1])[-1] for k in ('style', 'colour'))
     for kind, o in picks:
-        new = _i(o['wears'])
+        new = _i(o['wears'])                               # (a beard is written by its 'kits')
         if kind == 'beardColour':
             if by.get('otherColour'):
                 raise ValueError('beard_colour_unknown')
@@ -670,6 +765,19 @@ def _plan_record(who, r, picks):
         ix = by.get(kind) or []
         if len(ix) > 1 and kind not in DOUBLED:
             raise ValueError('two_' + kind)
+        if kind == 'style':
+            new = _i(o.get('kits', [o['wears']])[0])
+            _plan_band(r, o.get('band'), kits, exp, swaps, inserts, drops)
+        if kind == 'beard' and ix:                         # 1.71.0: a beard of one to four kits, in place of the old one's
+            news = [_i(k) for k in o['kits']]
+            for i, h in zip(ix, news):
+                if kits[i][0] != h:
+                    swaps.append((r['kits'][i][3], kits[i][0], h))
+                    exp[i] = (h, kits[i][1])
+            drops += ix[len(news):]
+            if len(news) > len(ix):
+                inserts.append((ix[-1], news[len(ix):]))
+            continue
         if ix:
             i = ix[0]
             if kits[i][0] != new:
@@ -678,12 +786,16 @@ def _plan_record(who, r, picks):
             drops += ix[1:]                                # 1.58.0: two colours (or styles) in one look: one is left
         elif kind in ('colour', 'beard'):
             anchor = (by.get('style') or [-1])[-1] if kind == 'colour' else after_hair
-            inserts.append((anchor, [new]))
+            inserts.append((anchor, [_i(k) for k in o['kits']] if kind == 'beard' else [new]))
         # a record without brows or lashes, or (for a style) without hair, is left as it is
-    # the expected list: each kit, the kits inserted after it, less the kits dropped
-    after = {}
+    # the expected list: each kit, the kits inserted after it (one insert for each place), less the kits dropped
+    after, at = {}, {}
     for anchor, new in inserts:
+        at.setdefault(anchor, []).extend(new)
         after.setdefault(anchor, []).extend((h, BASE) for h in new)
+    inserts = list(at.items())
+    if {0, 1} <= set(drops):
+        raise ValueError('record_layout')
     out = list(after.get(-1, []))
     for i, k in enumerate(exp):
         if i not in drops:
@@ -725,11 +837,10 @@ def _plan_looks(t, who, picks):
                 continue
             plan['swaps'] += swaps
             plan['inserts'] += [(r['kits'][a][2][1], new) for a, new in inserts]
-            # a kit taken out goes with the comma before it (never the first kit: the first of a kind stays)
-            plan['drops'] += [(r['kits'][i - 1][2][1], r['kits'][i][2][1]) for i in drops]
+            plan['drops'] += [_drop_span(r, i) for i in drops]
             for kind in DOUBLED:
                 ix = r['by'].get(kind) or []
-                if len(ix) > 1 and any(i in drops for i in ix):
+                if _doubled(r, kind) and any(i in drops for i in ix):
                     plan['merged'].append((r['slot'], kind, [r['kits'][i][0] for i in ix]))
             plan['expected'][r['slot']] = exp
             plan['changed'].append(r['slot'])
@@ -941,10 +1052,11 @@ def _reset(b):
     plan = {'swaps': [], 'inserts': [], 'drops': [], 'expected': {}, 'changed': [], 'skipped': []}
     for r in recs:
         ix = r['by'].get('beard') or []
-        if r['odd'] or len(ix) < 2:
+        if r['odd'] or not _doubled(r, 'beard'):
             continue
-        plan['drops'] += [(r['kits'][i - 1][2][1], r['kits'][i][2][1]) for i in ix[1:]]
-        plan['expected'][r['slot']] = [(k[0], k[1]) for j, k in enumerate(r['kits']) if j not in ix[1:]]
+        out = ix[_beards_worn(r):]                     # 1.71.0: a barber beard of several kits stays whole
+        plan['drops'] += [(r['kits'][i - 1][2][1], r['kits'][i][2][1]) for i in out]
+        plan['expected'][r['slot']] = [(k[0], k[1]) for j, k in enumerate(r['kits']) if j not in out]
         plan['changed'].append(r['slot'])
     lt = lt0
     if plan['changed']:
@@ -956,8 +1068,8 @@ def _reset(b):
         b1 = b
     # the rows: one per slot, the one the base look wears where a row says it (a bought beard, a beard colour)
     hair = [r for r in _records(lt, who) if _has_hair(r) and not r['odd']]
-    worn_beard = _current(hair, 'beard')
-    wears = {'beard': {_i(i) for i, k in BEARD_WORN.items() if worn_beard is not None and _i(k) == worn_beard},
+    worn_beard = (_beard_now(hair) or [None])[0]
+    wears = {'beard': {_i(i) for i, ks in BEARD_WORN.items() if worn_beard in ((ks[0] if len(ks) == 1 else i),)},
              'beardColour': {h for h in (_current(hair, 'beardColour'),) if h is not None}, 'chest': set()}
     _, invs = guns._inventories(fl.Save(b1).text(money.SEC_INV))
     st = _state(invs, who)
@@ -1032,6 +1144,10 @@ def _apply_picks(b, picks):
     s = fl.Save(b)
     lt0 = s.text(LOOKS)
     it0 = s.text(money.SEC_INV)
+    for who, kind, o in list(picks):                  # 1.71.0: a hairstyle with a colour of its own, unless one is picked
+        c = STYLE_COLOUR.get(o['id']) if kind == 'style' else None
+        if c and not any(w == who and k == 'colour' for w, k, _ in picks):
+            picks = picks + [(who, 'colour', BY_ID[who]['colour'][c])]
     by_who = {}
     for who, kind, o in picks:
         by_who.setdefault(who, []).append((kind, o))
@@ -1095,7 +1211,12 @@ def _apply_picks(b, picks):
     lt2 = fl.Save(out).text(LOOKS)
     for who, kind, o in picks:
         c = next(x for x in after['characters'] if x['key'] == who)
-        want = _i(o['wears'])
+        if kind == 'beard':                            # each look: the new beard's kits and no other's
+            want = [_i(k) for k in o['kits']]
+            if any([r['kits'][i][0] for i in r['by'].get('beard') or []] != want for r in _records(lt2, who)
+                   if r['slot'] in plans[who]['changed']):
+                raise fl.FeatureError('verify_failed')
+        want = _i(o['kits'][0] if kind in ('beard', 'style') and o.get('kits') else o['wears'])
         worn = {r['kits'][i][0] for r in _records(lt2, who) if r['slot'] in plans[who]['changed'] or not plans[who]['changed']
                 for i in r['by'].get(kind, []) if r['kits'][i]}
         if plans[who]['changed'] and want not in worn and not (kind == 'beardColour' and _shades_worn(lt2, who, want)):

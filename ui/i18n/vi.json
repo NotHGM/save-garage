@@ -6096,7 +6096,6 @@
 "Story": "Cốt truyện",
 "Where it comes from": "Nó đến từ đâu",
 "Search hairstyles": "Tìm kiếm kiểu tóc",
-"The barber sells {0} beards. {1} are here: for the others, the piece the game wears in his looks isn’t known yet.": "Thợ cắt tóc bán bộ râu {0}. {1} ở đây: đối với những người khác, phần mà trò chơi mang trên mình vẻ ngoài của anh ấy vẫn chưa được biết đến.",
 "Nothing matches that search.": "Không có gì phù hợp với tìm kiếm đó.",
 "The swatches are close to the game’s colours, not exact.": "Các mẫu màu gần sát với màu sắc của game, không chính xác.",
 "These are the five beard colours the barber sells. The game writes each as its own beard colour and four matching shades, copied here from game saves.": "Đây là năm màu râu mà thợ cắt tóc bán. Trò chơi ghi mỗi màu dưới dạng màu râu riêng và bốn sắc thái phù hợp, được sao chép ở đây từ bản lưu trò chơi.",
@@ -14300,5 +14299,6 @@
 "Two addresses there? Take the IPv4 one: four numbers with dots between them.": "Có hai địa chỉ? Hãy dùng địa chỉ IPv4: bốn số cách nhau bằng dấu chấm.",
 "This car’s own list has all of these too. Pick them there, without a merge.": "Danh sách của chính xe này cũng có đủ các bộ phận này. Hãy chọn ở đó, không cần ghép.",
 "To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "Để quay lại sau này, hãy dùng bản lưu trước chỉnh sửa này, vì vậy hãy giữ bản tải xuống đó. “Gỡ lại các căn nhà” là cách thứ hai, nhưng chưa ai thử trên máy chơi game.",
-"Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "Để PS5 ở màn hình chính, với GTA VI đã đóng. Truyền dữ liệu đang mở trên PS5? Hãy thoát ra trước: mục đó chỉ dùng để ghép nối và để gửi lại bản lưu."
+"Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "Để PS5 ở màn hình chính, với GTA VI đã đóng. Truyền dữ liệu đang mở trên PS5? Hãy thoát ra trước: mục đó chỉ dùng để ghép nối và để gửi lại bản lưu.",
+"All {0} beards the barber sells are here.": "Tất cả {0} kiểu râu mà tiệm cắt tóc bán đều có ở đây."
 }

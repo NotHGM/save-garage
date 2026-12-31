@@ -116,6 +116,7 @@ import money
 import npchaircolours
 import outfitdata as D
 import player as P
+import shopkits
 
 FEATURE = 'storyhair'
 LOOKS, K_OUTFITS, K_SAVED, K_KITS = P.LOOKS, P.K_OUTFITS, P.K_SAVED, P.K_KITS
@@ -232,11 +233,15 @@ def _never_hair(h, slot):
     return '%08x' % h in garmentdata.FOUND
 
 
+# 1.71.0: the hairstyles the game wears for barber items that aren't kits themselves (barber.py, LUCIA'S 23 OTHER HAIRSTYLES)
+SHOP_STYLE_KITS = frozenset(int(ks[0], 16) for ks in shopkits.STYLES.values())
+
+
 def is_style(h):
     """Whether a KitName is a hair style: a catalogue hair item at the style slot, one of the story styles (1.57.0: and
     the other characters' hair, NPC_STYLES), or one of the game's hair styles (hairdata.STYLES, 1.70.0: and
     hairkits.STYLES, what its own characters wear); never a kit _never_hair rules out."""
-    return (h in STORY_STYLE_IDS or h in hairdata.STYLES or h in hairkits.STYLES or _catalogue_slot(h) == STYLE_SLOT) and not _never_hair(h, STYLE_SLOT)
+    return (h in STORY_STYLE_IDS or h in SHOP_STYLE_KITS or h in hairdata.STYLES or h in hairkits.STYLES or _catalogue_slot(h) == STYLE_SLOT) and not _never_hair(h, STYLE_SLOT)
 
 
 def is_colour(h):

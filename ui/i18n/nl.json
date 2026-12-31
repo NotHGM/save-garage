@@ -6070,7 +6070,6 @@
 "Story": "Verhaal",
 "Where it comes from": "Waar het vandaan komt",
 "Search hairstyles": "Kapsels zoeken",
-"The barber sells {0} beards. {1} are here: for the others, the piece the game wears in his looks isn’t known yet.": "De kapper verkoopt {0} baarden. {1} staan hier: voor de andere is het stuk dat de game in zijn looks draagt nog niet bekend.",
 "Nothing matches that search.": "Niets komt overeen met die zoekopdracht.",
 "The swatches are close to the game’s colours, not exact.": "De kleurstalen liggen dicht bij de kleuren van de game, maar zijn niet exact.",
 "These are the five beard colours the barber sells. The game writes each as its own beard colour and four matching shades, copied here from game saves.": "Dit zijn de vijf baardkleuren die de kapper verkoopt. De game schrijft elk als een eigen baardkleur met vier bijpassende tinten, hier overgenomen uit savegames van de game.",
@@ -14300,5 +14299,6 @@
 "Two addresses there? Take the IPv4 one: four numbers with dots between them.": "Staan er twee adressen? Neem het IPv4-adres: vier getallen met punten ertussen.",
 "This car’s own list has all of these too. Pick them there, without a merge.": "De eigen lijst van deze auto heeft ze ook allemaal. Kies ze daar, zonder samenvoegen.",
 "To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "Wil je later terug, gebruik dan de save van vóór deze wijziging, dus bewaar die download. ‘Huizen weer weghalen’ is een tweede manier, maar niemand heeft die al op een console getest.",
-"Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "Laat de PS5 op het startscherm staan, met GTA VI afgesloten. Staat Dataoverdracht open op de PS5? Ga daar eerst uit: dat is alleen voor het koppelen en het terugsturen van een save."
+"Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "Laat de PS5 op het startscherm staan, met GTA VI afgesloten. Staat Dataoverdracht open op de PS5? Ga daar eerst uit: dat is alleen voor het koppelen en het terugsturen van een save.",
+"All {0} beards the barber sells are here.": "Alle {0} baarden die de kapper verkoopt, staan hier."
 }

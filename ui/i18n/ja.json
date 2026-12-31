@@ -6070,7 +6070,6 @@
 "Story": "ストーリー",
 "Where it comes from": "入手元",
 "Search hairstyles": "髪型を検索",
-"The barber sells {0} beards. {1} are here: for the others, the piece the game wears in his looks isn’t known yet.": "理髪店では{0}種類のひげを販売しています。ここには{1}種類あります。残りは、ゲームが彼の見た目で使うパーツがまだわかっていません。",
 "Nothing matches that search.": "検索に一致するものはありません。",
 "The swatches are close to the game’s colours, not exact.": "色見本はゲームの色に近いものの、正確ではありません。",
 "These are the five beard colours the barber sells. The game writes each as its own beard colour and four matching shades, copied here from game saves.": "理髪店が販売する5色のひげの色です。ゲームはそれぞれを独自のひげの色と4つの対応する色合いとして書き込みます。ここではゲームのセーブからコピーしています。",
@@ -14300,5 +14299,6 @@
 "Two addresses there? Take the IPv4 one: four numbers with dots between them.": "アドレスが2つある場合は、IPv4のほうを使ってください。4つの数字が点で区切られています。",
 "This car’s own list has all of these too. Pick them there, without a merge.": "この車自身のリストにも全部あります。マージせずに、そちらから選んでください。",
 "To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "後で元に戻すには、この編集より前のセーブを使います。そのダウンロードを残しておいてください。「住居を元に戻す」という方法もありますが、本体で試した人はまだいません。",
-"Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "PS5はホーム画面のままにし、GTA VIは終了しておいてください。PS5でデータ転送が開いていますか？先にその画面から戻ってください。データ転送を使うのは、ペアリングとセーブを送り返すときだけです。"
+"Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "PS5はホーム画面のままにし、GTA VIは終了しておいてください。PS5でデータ転送が開いていますか？先にその画面から戻ってください。データ転送を使うのは、ペアリングとセーブを送り返すときだけです。",
+"All {0} beards the barber sells are here.": "理髪店で売っているひげ{0}種類がすべてここにあります。"
 }

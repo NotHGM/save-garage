@@ -6070,7 +6070,6 @@
 "Story": "Történet",
 "Where it comes from": "Eredete",
 "Search hairstyles": "Frizurák keresése",
-"The barber sells {0} beards. {1} are here: for the others, the piece the game wears in his looks isn’t known yet.": "A fodrász {0} szakállat árul. Ezek közül {1} szerepel itt; a többinél még nem ismert, melyik elemet használja a játék a karakter megjelenéseiben.",
 "Nothing matches that search.": "Nincs találat erre a keresésre.",
 "The swatches are close to the game’s colours, not exact.": "A színminták közel állnak a játék színeihez, de nem teljesen pontosak.",
 "These are the five beard colours the barber sells. The game writes each as its own beard colour and four matching shades, copied here from game saves.": "Ezt az öt szakállszínt árulja a fodrász. A játék mindegyiket külön szakállszínként és négy hozzá illő árnyalatként tárolja; ezeket a játékmentésekből másoltuk át.",
@@ -14300,5 +14299,6 @@
 "Two addresses there? Take the IPv4 one: four numbers with dots between them.": "Két cím látszik? Az IPv4-címet használd: négy szám, pontokkal elválasztva.",
 "This car’s own list has all of these too. Pick them there, without a merge.": "Ennek az autónak a saját listájában is mind benne van. Válaszd őket onnan, összevonás nélkül.",
 "To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "Ha később vissza akarsz térni, használd a szerkesztés előtti mentést, ezért őrizd meg azt a letöltést. Az „Otthonok ismételt kivétele” a második lehetőség, de konzolon még senki sem próbálta.",
-"Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "Hagyd a PS5-öt a kezdőképernyőn, bezárt GTA VI-tal. Nyitva van az Adatátvitel a PS5-ön? Előbb lépj ki belőle: az csak a párosításhoz és a mentés visszaküldéséhez kell."
+"Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "Hagyd a PS5-öt a kezdőképernyőn, bezárt GTA VI-tal. Nyitva van az Adatátvitel a PS5-ön? Előbb lépj ki belőle: az csak a párosításhoz és a mentés visszaküldéséhez kell.",
+"All {0} beards the barber sells are here.": "Itt van mind a {0} szakáll, amit a borbély árul."
 }

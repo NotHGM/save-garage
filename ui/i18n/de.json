@@ -6070,7 +6070,6 @@
 "Story": "Story",
 "Where it comes from": "Woher es kommt",
 "Search hairstyles": "Frisuren suchen",
-"The barber sells {0} beards. {1} are here: for the others, the piece the game wears in his looks isn’t known yet.": "Der Friseur verkauft {0} Bärte. {1} sind hier: Für die anderen ist das Teil, das das Spiel in seinen Looks trägt, noch nicht bekannt.",
 "Nothing matches that search.": "Nichts passt zu dieser Suche.",
 "The swatches are close to the game’s colours, not exact.": "Die Farbfelder kommen den Farben des Spiels nahe, sind aber nicht exakt.",
 "These are the five beard colours the barber sells. The game writes each as its own beard colour and four matching shades, copied here from game saves.": "Das sind die fünf Bartfarben, die der Friseur verkauft. Das Spiel schreibt jede als eigene Bartfarbe mit vier passenden Tönen, hier aus Spielständen des Spiels übernommen.",
@@ -14300,5 +14299,6 @@
 "Two addresses there? Take the IPv4 one: four numbers with dots between them.": "Stehen dort zwei Adressen? Nimm die IPv4-Adresse: vier Zahlen mit Punkten dazwischen.",
 "This car’s own list has all of these too. Pick them there, without a merge.": "Die eigene Liste dieses Autos hat alle davon auch. Wähle sie dort, ganz ohne Mischen.",
 "To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "Um später zurückzugehen, nimm den Spielstand von vor dieser Änderung und behalte also diesen Download. „Wohnungen wieder entfernen“ ist ein zweiter Weg, den aber noch niemand auf einer Konsole getestet hat.",
-"Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "Lass die PS5 auf dem Startbildschirm, mit geschlossenem GTA VI. Ist auf der PS5 Datenübertragung offen? Geh zuerst dort heraus: Das ist nur zum Koppeln und zum Zurücksenden eines Spielstands da."
+"Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "Lass die PS5 auf dem Startbildschirm, mit geschlossenem GTA VI. Ist auf der PS5 Datenübertragung offen? Geh zuerst dort heraus: Das ist nur zum Koppeln und zum Zurücksenden eines Spielstands da.",
+"All {0} beards the barber sells are here.": "Alle {0} Bärte, die der Friseur verkauft, sind hier."
 }

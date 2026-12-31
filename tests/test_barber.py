@@ -122,7 +122,7 @@ class Choice(unittest.TestCase):
             self.assertEqual(str(e), 'not_offered')
             self.assertIn("Jason's", e.detail)
         self.assertEqual(code(lambda: B._norm({'lucia': {'beard': '1f9f4954'}})), 'not_offered')
-        unknown = next(i for i, _ in BD.BEARDS if i not in B.BEARD_WORN)
+        unknown = next(i for i in sorted(BD.ALL_BEARDS) if i not in B.BEARD_WORN)     # one no barber sells
         self.assertEqual(code(lambda: B._norm({'jason': {'beard': unknown}})), 'not_offered')
         self.assertEqual(code(lambda: B._norm({'jason': {'style': 'zz'}})), 'bad_request')
         self.assertEqual(code(lambda: B._norm({'bob': {'style': '0099fbbc'}})), 'bad_request')
