@@ -2730,7 +2730,7 @@ export class Showroom extends Viewer {
           m.blending = THREE.NormalBlending; m.userData.mmTinted = false; m.needsUpdate = true;
           continue;
         }
-        const b = b0 || (m.userData.mmTint0 = {color: m.color.clone(), opacity: g ? g.opacity : m.opacity, emissive: m.emissive ? (m.userData.mmBulb0?.e || m.emissive).clone() : null});
+        const b = b0 || (m.userData.mmTint0 = {color: m.color.clone(), opacity: m.opacity, emissive: m.emissive ? (m.userData.mmBulb0?.e || m.emissive).clone() : null});
         if (g) {
           const clear = 1 - b.opacity;             // what the untinted glass lets through
           Object.assign(m, {blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.ConstantColorFactor,
