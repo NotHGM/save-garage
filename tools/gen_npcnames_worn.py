@@ -43,7 +43,8 @@ def main():
         names = json.load(f)
     had = len(names)
     for h, p in npcweardata.WEAR_PIECES.items():
-        if h not in names and '(worn by ' in p['label']:
+        # ... and a name that only said Accessory or Item takes the better one the piece has since (1.71.0)
+        if (h not in names or re.match(r'(?:Accessory|Item) \(worn by ', names[h]['name'])) and '(worn by ' in p['label']:
             names[h] = {'cat': p['cat'], 'name': p['label']}
     coded = 0
     for h, v in names.items():

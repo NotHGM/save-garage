@@ -36657,7 +36657,7 @@
     ['Saved outfits', [W_EDIT, W_WD], 'outfits saved ready-made share code multiple several outfits at once more than one', {tab: 'wardrobe', wd: 'outfits'}],
     ['Story outfits', [W_EDIT, W_WD, 'Saved outfits'], 'mission outfits chapter story looks', {tab: 'wardrobe', wd: 'outfits', ofv: 'story', find: 'Story outfits'}],
     // 1.71.0: the Wardrobe itself had no entry; ironjd29400 on Discord looked for the police uniform (31 Dec 2026)
-    ['Open the Wardrobe', [W_EDIT, W_WD], '3d wardrobe new wardrobe studio dress up my character see clothes in 3d npc clothes tights stockings fishnets lingerie costume dress try on', {tab: 'wardrobe', wd: 'editor', nw: 'wardrobe'}],
+    ['Open the Wardrobe', [W_EDIT, W_WD], '3d wardrobe new wardrobe studio dress up my character see clothes in 3d npc clothes tights stockings fishnets lingerie costume dress try on shoulder chest gun holster', {tab: 'wardrobe', wd: 'editor', nw: 'wardrobe'}],
     ['Police outfit', [W_EDIT, W_WD, 'Wardrobe'], 'police uniform cop uniform cop outfit cop clothes police clothes officer sheriff swat fib fbi military soldier army noose vest badge duty belt', {tab: 'wardrobe', wd: 'editor', nw: 'police'}],
     ['Ready-made outfits', [W_EDIT, W_WD, 'Saved outfits'], 'ready made outfits share codes import', {tab: 'wardrobe', wd: 'outfits', ofv: 'ready', find: 'Ready-made outfits'}],
     ['Outfits in the car trunk', [W_EDIT, W_WD, 'Saved outfits'], 'trunk outfits full 5/5 empty clear invisible stuck add to trunk', {tab: 'wardrobe', wd: 'outfits', ofv: 'slots', find: 'Outfits in the car trunk'}],

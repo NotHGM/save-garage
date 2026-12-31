@@ -65,6 +65,16 @@ STEM_NOUN = {
     'armortorsomotorcross': 'Motocross body armor', 'armorarmmotorcross': 'Motocross arm armor',
     'gogglesnovelty': 'Novelty goggles', 'gilettactical': 'Tactical gilet', 'towelshower': 'Shower towel',
     'toenailsnatural': 'Toenails', 'fingernailsbeauty': 'Nails',
+    # 1.71.0 (kummelmonster_52420 on Discord looked for the chest holster: it was one of 121 called Accessory or Item)
+    'holstersshoulderpolice': 'Shoulder holster', 'holstersshouldertactical': 'Tactical shoulder holster',
+    'holsterslegtactical': 'Tactical leg holster', 'holsterslegutility': 'Leg pouch', 'fingernailsnatural': 'Nails',
+    'teethaccsgrills': 'Grills', 'tagname': 'Name tag', 'gogglessports': 'Sports goggles', 'gogglessafety': 'Safety goggles',
+    'ankletschain': 'Chain anklet', 'ankletscuff': 'Anklet cuff', 'ankletsdiamond': 'Diamond anklet', 'ankletsweights': 'Ankle weights',
+    'towelneck': 'Neck towel', 'medicaldressing': 'Medical dressing', 'slingsmedical': 'Medical sling',
+    'badgepolicegeneric': 'Police badge', 'badgehighwaypatrolsheriff': 'Sheriff badge', 'pinsbadge': 'Badge pin', 'pinsmilitary': 'Military pins',
+    'wrapbalaclava': 'Balaclava', 'vestnolapel': 'Vest', 'hairaccsband': 'Hair band', 'hairaccessoriescuff': 'Hair cuff',
+    'fittedheadlamp': 'Headlamp', 'earrings': 'Earrings', 'bodychainsjeweled': 'Jeweled body chain', 'bodyhairfull': 'Body hair',
+    'leghairfull': 'Leg hair', 'armpithairfull': 'Armpit hair', 'bodyhairarmpits': 'Armpit hair', 'beardfull': 'Full beard', 'beardbox': 'Box beard',
 }
 _BODY = _re.compile(r'_(mr1|fr1|mo1|mb1|fo1|mi1|fb1)(_.*)?$')
 _PFX = _re.compile(r'^garment_s\d+_|^garment_')       # the store-garment model prefix (garment_s01_...)
@@ -128,10 +138,33 @@ WEAR_PIECES: {hash: {'who', 'label', 'cat'}}. %d pieces (jason %d, lucia %d).
 '''
 
 
+def relabel():
+    """--relabel: a new STEM_NOUN for the pieces the file still calls Accessory or Item, from the model codes in
+    engine/npcpiecedata.py. Everything else in the file stays: other passes named characters and pieces after the first run."""
+    import sys
+    sys.path.insert(0, str(ROOT / 'engine'))
+    import npcpiecedata
+    codes = next(v for v in vars(npcpiecedata).values() if isinstance(v, dict) and '18a57c1f' in v)
+    text, n = OUT.read_text(encoding='utf-8'), 0
+
+    def one(m):
+        nonlocal n
+        stem = _PFX.sub('', _BODY.sub('', (codes.get(m[2]) or ('',))[0]))
+        noun = STEM_NOUN.get(stem) or _from_component(stem)
+        n += bool(noun)
+        return m[1] + noun + m[4] if noun else m[0]
+    text = _re.sub(r"(    '([0-9a-f]{8})': \{'who': '\w+', 'label': ')(Accessory|Item)((?: \(worn by |'))", one, text)
+    OUT.write_text(text, encoding='utf-8')
+    print('%d labels' % n)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--in', dest='src', default=str(DEFAULT_IN))
+    ap.add_argument('--relabel', action='store_true')
     args = ap.parse_args()
+    if args.relabel:
+        return relabel()
     data = json.loads(Path(args.src).read_text())
     pieces = {}
     for e in data:
