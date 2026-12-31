@@ -36064,7 +36064,7 @@
     ['Trophies', [W_EDIT], 'trophy trophies platinum awards', {tab: 'trophies'}],
     ['Profile awards', [W_EDIT, 'Trophies'], 'awards profile', {tab: 'trophies', find: 'Profile awards'}],
     ['Fix a problem', [W_EDIT], 'repair broken stuck fix problem help not working doesnt work glitch bug', {tab: 'fix'}],
-    ['Take your changes back', [W_EDIT], 'undo revert reset original start over remove my changes discard mistake go back', {tab: 'overview'}, 'Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.']];
+    ['Take your changes back', [W_EDIT], 'undo revert reset original start over remove my changes discard mistake go back button last change step redo ctrl z', {tab: 'overview'}, 'Undo at the bottom takes back your last change. Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.']];
   // the problems players bring to Discord, in their words, each opening the tool or answer that fixes it (Fix a problem):
   // [problem, what to do, target]
   const FIXES = [
@@ -38040,9 +38040,48 @@
       ({label: `Outfit slot ${sl} ${t ? 'set' : 'emptied'} (${k === 'lucia' ? 'Lucia' : 'Jason'})`, value: '', newValue: t ? t.kits.length + ' garments' : 'empty'})));
     return [...Object.values(d.money), ...Object.values(d.ammo), ...mammoList, ...gunList, ...consList, ...itemList, ...outfitList, ...eqList, ...oeList, ...(gaCount(d.garage) ? gaReview(s.file) : []), ...(d.restoreSafehouse ? gaHouseReview(s.file) : []), ...sameLines(Object.values(d.stats)), ...worldList, ...Object.values(d.raw || {}), ...compList];
   }
+  // UNDO IN THE BAR (1.71.0; 8_t_2 on Discord, 31 Dec 2026: an error said to undo something, there was no way back but
+  // Discard, and about 5,000 picks were gone). Every change to a save's draft leaves a copy of the draft before it, for as
+  // long as something is unsaved. Undo puts the last one back; its toast has Redo.
+  const UN = {}, UN_STEPS = 100, UN_CHARS = 3e7;
+  const unSnap = f => ({json: JSON.stringify(S.drafts[f]), picks: ['stuntKeys', 'stuntSel', 'stuntTick', 'stuntPick'].map(k => S[k][f] === undefined ? undefined : structuredClone(S[k][f]))});
+  const unKey = s => norm(draftList(S.drafts[s.file])) + '|' + [...(S.stuntKeys[s.file] || [])].sort().join(',');
+  const unCan = s => !!UN[s.file]?.past.length;
+  // what is typed into one box or moved on one slider is one step, not one for every key; so is what one press changes, as
+  // Fill all ammo draws the bar once for each gun (350 ms)
+  function unTyping() {
+    const el = document.activeElement;
+    return el?.matches?.('textarea,input:not([type=checkbox],[type=radio],[type=button],[type=search],[type=file])') ? el.id || el.name || JSON.stringify({...el.dataset}) : '';
+  }
+  function unTrack() {
+    const s = slotOf(S.slot), f = s?.file;
+    if (!S.state || !s || !S.drafts[f] || typeof ST !== 'undefined' && ST.pv) return;      // ST.pv: a part of the studio only looked at
+    const id = S.state.selectionId + '|' + (s.draftKey || ''), u = UN[f];
+    if (!u || u.id !== id || !dirty(s)) { UN[f] = {id, cur: unSnap(f), key: unKey(s), past: [], typing: '', at: 0}; return; }
+    const now = unSnap(f), key = now.json === u.cur.json ? u.key : unKey(s), typing = unTyping();
+    if (key !== u.key && !u.hold && Date.now() - u.at > (typing && typing === u.typing ? 5000 : 350)) {
+      u.past.push(u.cur);
+      while (u.past.length > UN_STEPS || u.past.length > 1 && u.past.reduce((n, x) => n + x.json.length, 0) > UN_CHARS) u.past.shift();
+    }
+    if (key !== u.key) { u.typing = typing; u.at = Date.now(); }
+    u.cur = now; u.key = key;
+  }
+  function unPut(s, o) {
+    const f = s.file, u = UN[f], G = S.garage[f];
+    S.drafts[f] = JSON.parse(o.json);
+    ['stuntKeys', 'stuntSel', 'stuntTick', 'stuntPick'].forEach((k, i) => { if (o.picks[i] === undefined) delete S[k][f]; else S[k][f] = structuredClone(o.picks[i]); });
+    if (S.drafts[f].garage && G && !G.failed && !G.problem) safely('garage', () => gaTidy(f));
+    delete S.preview[f];
+    S.saveAsk = null; S.localError = null; S.staleDone = S.state.job?.id || null; S.mainKey = '';     // the message about the refused save goes too
+    u.hold = true;
+    try { safely('main', renderMain); renderPending(); safely('counts', renderCounts); } finally { u.hold = false; }
+    dkSchedule();
+  }
+
   // the bar, drawn; if drawing it fails, a plain bar that still saves and says what went wrong (1.52.0: an exception
   // here left the bar as it was, so a save's progress or its error never showed)
   function renderPending() {
+    safely('undo', unTrack);
     try { renderPendingBar(); } catch (e) { pendingFallback(e); }
   }
   function pendingFallback(e) {
@@ -38101,7 +38140,7 @@
       : isDirty
       ? `<div class="sum">${title}${st.localEdit ? slotLine(s) : saveToLine(s)}<small>${st.localEdit ? 'Your original save is kept. The edits go into a copy on this computer.' : 'Saving encrypts the save through GarlicSaves and gets it ready to send.'}</small></div>
          <div class="row"><button class="btn quiet" data-act="review" aria-expanded="${S.reviewOpen}">${S.reviewOpen ? 'Hide list' : 'Review'}</button>
-           <button class="btn quiet" data-act="discard">Discard</button>${copyButton(st)}${saveAllButton(st, busy)}
+           ${unCan(s) ? `<button class="btn quiet" data-act="pb-undo" title="Takes your last change back">Undo</button>` : ''}<button class="btn quiet" data-act="discard">Discard</button>${copyButton(st)}${saveAllButton(st, busy)}
            <button class="btn primary" data-act="save" ${busy ? 'disabled' : ''}${saving ? ' aria-busy="true"' : ''}>${ic(saving ? 'spinner' : 'save')}${saving ? 'Saving…' : 'Save edits to this save'}</button></div>`
       : `<div class="sum"><span id="pending-title">Edits saved</span>${slotLine(s)}<small>${n === 1 ? '1 change.' : `${n} changes.`} ${xboxUI() ? 'Not in your game yet. Send them back to Xbox, or edit another save first.' : 'Not in your game yet. Send them to the PS5, or edit another save first.'}</small></div>
          <div class="row"><button class="btn quiet" data-act="review" aria-expanded="${S.reviewOpen}">${S.reviewOpen ? 'Hide list' : 'Review'}</button>${undoSavedBtn(s)}${copyButton(st)}${saveAllButton(st, busy)}
@@ -39918,6 +39957,24 @@
       S.saveAsk = canUndoSaved(s) ? {file: s.file, kind: 'undo'} : null;
       S.mainKey = ''; renderMain(); renderPending();
       if (S.discarded) toast('Your unsaved changes are discarded.', 'info', {act: 'discard-undo', label: T('Undo'), ms: 15000});
+      return;
+    }
+    if (a === 'pb-undo') {                     // the bar's Undo: the draft as it was before the last change
+      const s = slotOf(S.slot), u = s && UN[s.file], o = u?.past.pop();
+      if (!o) return;
+      S.redo = {file: s.file, id: u.id, o: u.cur};
+      unPut(s, o);
+      pendingEl.querySelector('[data-act="pb-undo"]')?.focus({preventScroll: true});
+      toast('Your last change is undone.', 'info', {act: 'pb-redo', label: T('Redo'), ms: 15000});
+      return;
+    }
+    if (a === 'pb-redo') {                     // its toast's Redo
+      const o = S.redo, s = o && slotOf(o.file), u = s && UN[o.file];
+      S.redo = null; toastEl.classList.remove('show');
+      if (!u || u.id !== o.id) return;
+      const before = u.cur, past = u.past;
+      S.slot = s.file; unPut(s, o.o);
+      if (dirty(s)) { UN[s.file].past = [...past, before]; renderPending(); }
       return;
     }
     if (a === 'stale-drop') {                  // save_stale_item's card: that change out, the save's values read again

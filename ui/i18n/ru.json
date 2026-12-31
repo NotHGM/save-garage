@@ -12999,7 +12999,7 @@
 "Experimental: Saintrickyy worked it out, and Raul called after it on one PS5.": "Экспериментально: это выяснил Saintrickyy, и на одной PS5 после этого Raul позвонил.",
 "Raul won’t call Lucia (Chapter 4)": "Raul не звонит Lucia (глава 4)",
 "Undo every edit saved to this save? It goes back to how it was when you opened it.": "Отменить все изменения, сохранённые в этом сохранении? Оно станет таким, каким было при открытии.",
-"Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "Кнопка «Сбросить» внизу отменяет то, что ещё не сохранено. Чтобы отменить сохранённые изменения, нажмите внизу «Отменить эти изменения».",
+"Undo at the bottom takes back your last change. Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "Кнопка «Отменить» внизу отменяет твоё последнее изменение. Кнопка «Сбросить» внизу отменяет то, что ещё не сохранено. Чтобы отменить сохранённые изменения, нажми внизу «Отменить эти изменения».",
 "Added. When you save, it is in this garage:": "Добавлено. После сохранения машина будет в этом гараже:",
 "Save Garage doesn’t know what is in that outfit. Pick another one.": "Save Garage не знает, что в этом наряде. Выберите другой.",
 "There was no room for {0} of these clothes.": "Для {0} из этих вещей не хватило места.",
@@ -14336,5 +14336,7 @@
 "The 3D view stays empty or doesn’t work": "3D-вид остаётся пустым или не работает",
 "The 3D models load from savegarage.dev by themselves, so a firewall, a VPN or an ad blocker can stop them.": "3D-модели сами загружаются с savegarage.dev, поэтому их может остановить брандмауэр, VPN или блокировщик рекламы.",
 "You don’t need to import any files for this.": "Импортировать файлы для этого не нужно.",
-"Nobody from the story is around at the Starlet Motel, and the things in its breakfast room can’t be used.": "В Starlet Motel нет никого из сюжета, а вещами в комнате для завтраков нельзя пользоваться."
+"Nobody from the story is around at the Starlet Motel, and the things in its breakfast room can’t be used.": "В Starlet Motel нет никого из сюжета, а вещами в комнате для завтраков нельзя пользоваться.",
+"Your last change is undone.": "Последнее изменение отменено.",
+"Takes your last change back": "Отменяет твоё последнее изменение"
 }

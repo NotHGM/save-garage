@@ -12999,7 +12999,7 @@
 "Experimental: Saintrickyy worked it out, and Raul called after it on one PS5.": "Deneysel: Saintrickyy çözdü ve sonrasında bir PS5’te Raul aradı.",
 "Raul won’t call Lucia (Chapter 4)": "Raul, Lucia’yı aramıyor (4. Bölüm)",
 "Undo every edit saved to this save? It goes back to how it was when you opened it.": "Bu kayda kaydedilen tüm düzenlemeler geri alınsın mı? Açtığın andaki haline döner.",
-"Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "Alttaki “At” düğmesi, henüz kaydedilmemiş olanları geri alır. Kaydedilmiş düzenlemeleri geri almak için alttaki “Bu düzenlemeleri geri al” düğmesine bas.",
+"Undo at the bottom takes back your last change. Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "Alttaki “Geri al” düğmesi son değişikliğini geri alır. Alttaki “At” düğmesi, henüz kaydedilmemiş olanları geri alır. Kaydedilmiş düzenlemeleri geri almak için alttaki “Bu düzenlemeleri geri al” düğmesine bas.",
 "Added. When you save, it is in this garage:": "Eklendi. Kaydettiğinde bu garajda olacak:",
 "Save Garage doesn’t know what is in that outfit. Pick another one.": "Save Garage bu kıyafetin içinde ne olduğunu bilmiyor. Başka birini seç.",
 "There was no room for {0} of these clothes.": "Bu kıyafetlerden {0} tanesine yer yoktu.",
@@ -14336,5 +14336,7 @@
 "The 3D view stays empty or doesn’t work": "3B görünüm boş kalıyor veya çalışmıyor",
 "The 3D models load from savegarage.dev by themselves, so a firewall, a VPN or an ad blocker can stop them.": "3B modeller savegarage.dev adresinden kendiliğinden yüklenir, bu yüzden bir güvenlik duvarı, VPN veya reklam engelleyici onları durdurabilir.",
 "You don’t need to import any files for this.": "Bunun için hiçbir dosyayı içe aktarman gerekmez.",
-"Nobody from the story is around at the Starlet Motel, and the things in its breakfast room can’t be used.": "Starlet Motel’de hikâyeden kimse yok ve kahvaltı odasındaki eşyalar kullanılamıyor."
+"Nobody from the story is around at the Starlet Motel, and the things in its breakfast room can’t be used.": "Starlet Motel’de hikâyeden kimse yok ve kahvaltı odasındaki eşyalar kullanılamıyor.",
+"Your last change is undone.": "Son değişikliğin geri alındı.",
+"Takes your last change back": "Son değişikliğini geri alır"
 }

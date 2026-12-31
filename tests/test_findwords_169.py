@@ -48,6 +48,7 @@ WANT = {
         'raymond too dark': 'A look from NPC swap is sunburnt in the game', 'skin too dark': 'A look from NPC swap is sunburnt in the game',   # yvngxsid
         'makeup washes off': 'My make-up washes off in the game', 'keep makeup on': 'My make-up washes off in the game',   # ung0dly, xx909xx
         '3d viewer not working': 'The 3D view stays empty or doesn’t work', '3d models imported': 'The 3D view stays empty or doesn’t work',   # big_warbz
+        'back button': 'Take your changes back', 'undo last change': 'Take your changes back',   # 8_t_2
         'buy one of the outfits': 'A shop has nothing left to buy in a mission', 'nola outfit': 'A shop has nothing left to buy in a mission'}
 
 

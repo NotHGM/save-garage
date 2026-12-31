@@ -12999,7 +12999,7 @@
 "Experimental: Saintrickyy worked it out, and Raul called after it on one PS5.": "實驗性：由 Saintrickyy 研究出來，之後在一台 PS5 上 Raul 打來了電話。",
 "Raul won’t call Lucia (Chapter 4)": "Raul 不打電話給 Lucia（第 4 章）",
 "Undo every edit saved to this save? It goes back to how it was when you opened it.": "要撤銷儲存到此存檔的所有修改嗎？它會恢復到你開啟時的樣子。",
-"Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "底部的「放棄」會收回還沒儲存的修改。要撤銷已儲存的修改，請按底部的「撤銷這些修改」。",
+"Undo at the bottom takes back your last change. Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "底部的「撤銷」會收回你的上一次修改。底部的「放棄」會收回還沒儲存的修改。要撤銷已儲存的修改，請按底部的「撤銷這些修改」。",
 "Added. When you save, it is in this garage:": "已新增。儲存後，它會在這個車庫裡：",
 "Save Garage doesn’t know what is in that outfit. Pick another one.": "Save Garage 不清楚那套服裝裡有什麼。請選另一套。",
 "There was no room for {0} of these clothes.": "這些衣服中有 {0} 件放不下了。",
@@ -14336,5 +14336,7 @@
 "The 3D view stays empty or doesn’t work": "3D 檢視一直空白或無法使用",
 "The 3D models load from savegarage.dev by themselves, so a firewall, a VPN or an ad blocker can stop them.": "3D 模型會自動從 savegarage.dev 載入，因此防火牆、VPN 或廣告攔截器可能會擋住它們。",
 "You don’t need to import any files for this.": "這不需要匯入任何檔案。",
-"Nobody from the story is around at the Starlet Motel, and the things in its breakfast room can’t be used.": "Starlet Motel 裡沒有劇情人物，早餐室裡的東西也無法使用。"
+"Nobody from the story is around at the Starlet Motel, and the things in its breakfast room can’t be used.": "Starlet Motel 裡沒有劇情人物，早餐室裡的東西也無法使用。",
+"Your last change is undone.": "已復原你的上一次變更。",
+"Takes your last change back": "復原你的上一次變更"
 }

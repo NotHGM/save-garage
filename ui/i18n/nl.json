@@ -12999,7 +12999,7 @@
 "Experimental: Saintrickyy worked it out, and Raul called after it on one PS5.": "Experimenteel: Saintrickyy heeft het uitgezocht, en Raul belde daarna op één PS5.",
 "Raul won’t call Lucia (Chapter 4)": "Raul belt Lucia niet (hoofdstuk 4)",
 "Undo every edit saved to this save? It goes back to how it was when you opened it.": "Alle wijzigingen die in deze save zijn opgeslagen ongedaan maken? Hij wordt weer zoals toen je hem opende.",
-"Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "Met Weggooien onderaan haal je weg wat nog niet is opgeslagen. Druk onderaan op “Deze wijzigingen ongedaan maken” om opgeslagen wijzigingen terug te draaien.",
+"Undo at the bottom takes back your last change. Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "Met Ongedaan maken onderaan haal je je laatste wijziging weg. Met Weggooien onderaan haal je weg wat nog niet is opgeslagen. Druk onderaan op “Deze wijzigingen ongedaan maken” om opgeslagen wijzigingen terug te draaien.",
 "Added. When you save, it is in this garage:": "Toegevoegd. Na het opslaan staat hij in deze garage:",
 "Save Garage doesn’t know what is in that outfit. Pick another one.": "Save Garage weet niet wat er in die outfit zit. Kies een andere.",
 "There was no room for {0} of these clothes.": "Er was geen plek voor {0} van deze kledingstukken.",
@@ -14336,5 +14336,7 @@
 "The 3D view stays empty or doesn’t work": "De 3D-weergave blijft leeg of werkt niet",
 "The 3D models load from savegarage.dev by themselves, so a firewall, a VPN or an ad blocker can stop them.": "De 3D-modellen laden vanzelf van savegarage.dev, dus een firewall, VPN of adblocker kan ze tegenhouden.",
 "You don’t need to import any files for this.": "Je hoeft hiervoor geen bestanden te importeren.",
-"Nobody from the story is around at the Starlet Motel, and the things in its breakfast room can’t be used.": "In het Starlet Motel is niemand uit het verhaal meer aanwezig, en de spullen in de ontbijtzaal kun je niet gebruiken."
+"Nobody from the story is around at the Starlet Motel, and the things in its breakfast room can’t be used.": "In het Starlet Motel is niemand uit het verhaal meer aanwezig, en de spullen in de ontbijtzaal kun je niet gebruiken.",
+"Your last change is undone.": "Je laatste wijziging is ongedaan gemaakt.",
+"Takes your last change back": "Maakt je laatste wijziging ongedaan"
 }

@@ -12999,7 +12999,7 @@
 "Experimental: Saintrickyy worked it out, and Raul called after it on one PS5.": "تجريبي: توصّل إليه Saintrickyy، وبعده اتصل Raul على جهاز PS5 واحد.",
 "Raul won’t call Lucia (Chapter 4)": "Raul لا يتصل بـ Lucia (الفصل 4)",
 "Undo every edit saved to this save? It goes back to how it was when you opened it.": "هل تريد التراجع عن كل التعديلات المحفوظة في هذا الحفظ؟ سيعود كما كان عندما فتحته.",
-"Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "زر «تجاهل» في الأسفل يلغي ما لم يُحفظ بعد. للتراجع عن التعديلات المحفوظة، اضغط على «التراجع عن هذه التعديلات» في الأسفل.",
+"Undo at the bottom takes back your last change. Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "زر «تراجع» في الأسفل يلغي آخر تغيير لك. زر «تجاهل» في الأسفل يلغي ما لم يُحفظ بعد. للتراجع عن التعديلات المحفوظة، اضغط على «التراجع عن هذه التعديلات» في الأسفل.",
 "Added. When you save, it is in this garage:": "تمت الإضافة. عند الحفظ ستكون في هذا المرآب:",
 "Save Garage doesn’t know what is in that outfit. Pick another one.": "لا يعرف Save Garage ما بداخل هذا الزي. اختر زيًا آخر.",
 "There was no room for {0} of these clothes.": "لم يكن هناك مكان لعدد {0} من هذه الملابس.",
@@ -14336,5 +14336,7 @@
 "The 3D view stays empty or doesn’t work": "العرض ثلاثي الأبعاد يبقى فارغًا أو لا يعمل",
 "The 3D models load from savegarage.dev by themselves, so a firewall, a VPN or an ad blocker can stop them.": "تُحمَّل النماذج ثلاثية الأبعاد من savegarage.dev تلقائيًا، لذلك قد يمنعها جدار حماية أو VPN أو مانع إعلانات.",
 "You don’t need to import any files for this.": "لا تحتاج إلى استيراد أي ملفات لهذا.",
-"Nobody from the story is around at the Starlet Motel, and the things in its breakfast room can’t be used.": "لا يوجد أحد من شخصيات القصة في Starlet Motel، ولا يمكن استخدام الأشياء في غرفة الإفطار."
+"Nobody from the story is around at the Starlet Motel, and the things in its breakfast room can’t be used.": "لا يوجد أحد من شخصيات القصة في Starlet Motel، ولا يمكن استخدام الأشياء في غرفة الإفطار.",
+"Your last change is undone.": "تم التراجع عن آخر تغيير.",
+"Takes your last change back": "يتراجع عن آخر تغيير لك"
 }

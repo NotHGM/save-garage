@@ -12999,7 +12999,7 @@
 "Experimental: Saintrickyy worked it out, and Raul called after it on one PS5.": "Kísérleti: Saintrickyy jött rá, és utána Raul telefonált egy PS5-ön.",
 "Raul won’t call Lucia (Chapter 4)": "Raul nem hívja fel Luciát (4. fejezet)",
 "Undo every edit saved to this save? It goes back to how it was when you opened it.": "Visszavonod az ebbe a mentésbe elmentett összes módosítást? Olyan lesz, mint amikor megnyitottad.",
-"Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "A lenti Elvetés gomb visszavonja azt, ami még nincs elmentve. A már elmentett módosításokhoz nyomd meg lent ezt: „Ezeknek a módosításoknak a visszavonása”.",
+"Undo at the bottom takes back your last change. Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "A lenti Visszavonás gomb visszavonja az utolsó módosításodat. A lenti Elvetés gomb visszavonja azt, ami még nincs elmentve. A már elmentett módosításokhoz nyomd meg lent ezt: „Ezeknek a módosításoknak a visszavonása”.",
 "Added. When you save, it is in this garage:": "Hozzáadva. Mentés után ebben a garázsban lesz:",
 "Save Garage doesn’t know what is in that outfit. Pick another one.": "A Save Garage nem tudja, mi van ebben az öltözékben. Válassz másikat.",
 "There was no room for {0} of these clothes.": "{0} ruhának már nem volt hely.",
@@ -14336,5 +14336,7 @@
 "The 3D view stays empty or doesn’t work": "A 3D-nézet üres marad vagy nem működik",
 "The 3D models load from savegarage.dev by themselves, so a firewall, a VPN or an ad blocker can stop them.": "A 3D-modellek maguktól töltődnek be a savegarage.dev oldalról, ezért egy tűzfal, VPN vagy reklámblokkoló megállíthatja őket.",
 "You don’t need to import any files for this.": "Ehhez semmilyen fájlt nem kell importálnod.",
-"Nobody from the story is around at the Starlet Motel, and the things in its breakfast room can’t be used.": "A Starlet Motelben nincs ott senki a történetből, és a reggelizőben lévő dolgok nem használhatók."
+"Nobody from the story is around at the Starlet Motel, and the things in its breakfast room can’t be used.": "A Starlet Motelben nincs ott senki a történetből, és a reggelizőben lévő dolgok nem használhatók.",
+"Your last change is undone.": "Az utolsó módosításod vissza lett vonva.",
+"Takes your last change back": "Visszavonja az utolsó módosításodat"
 }

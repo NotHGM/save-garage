@@ -12999,7 +12999,7 @@
 "Experimental: Saintrickyy worked it out, and Raul called after it on one PS5.": "Sperimentale: l’ha scoperto Saintrickyy, e dopo Raul ha chiamato su una PS5.",
 "Raul won’t call Lucia (Chapter 4)": "Raul non chiama Lucia (capitolo 4)",
 "Undo every edit saved to this save? It goes back to how it was when you opened it.": "Annullare tutte le modifiche salvate in questo salvataggio? Torna com’era quando l’hai aperto.",
-"Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "Scarta, in basso, annulla quello che non è ancora salvato. Per annullare le modifiche già salvate, premi “Annulla queste modifiche” in basso.",
+"Undo at the bottom takes back your last change. Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "Annulla, in basso, toglie la tua ultima modifica. Scarta, in basso, annulla quello che non è ancora salvato. Per annullare le modifiche già salvate, premi “Annulla queste modifiche” in basso.",
 "Added. When you save, it is in this garage:": "Aggiunto. Quando salvi, sarà in questo garage:",
 "Save Garage doesn’t know what is in that outfit. Pick another one.": "Save Garage non sa cosa c’è in quell’outfit. Scegline un altro.",
 "There was no room for {0} of these clothes.": "Non c’era posto per {0} di questi vestiti.",
@@ -14336,5 +14336,7 @@
 "The 3D view stays empty or doesn’t work": "La vista 3D resta vuota o non funziona",
 "The 3D models load from savegarage.dev by themselves, so a firewall, a VPN or an ad blocker can stop them.": "I modelli 3D si caricano da soli da savegarage.dev, quindi un firewall, una VPN o un blocco pubblicità può fermarli.",
 "You don’t need to import any files for this.": "Per questo non devi importare nessun file.",
-"Nobody from the story is around at the Starlet Motel, and the things in its breakfast room can’t be used.": "Allo Starlet Motel non c’è più nessuno della storia, e le cose nella sala colazione non si possono usare."
+"Nobody from the story is around at the Starlet Motel, and the things in its breakfast room can’t be used.": "Allo Starlet Motel non c’è più nessuno della storia, e le cose nella sala colazione non si possono usare.",
+"Your last change is undone.": "La tua ultima modifica è stata annullata.",
+"Takes your last change back": "Annulla la tua ultima modifica"
 }

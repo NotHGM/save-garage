@@ -12999,7 +12999,7 @@
 "Experimental: Saintrickyy worked it out, and Raul called after it on one PS5.": "Expérimental : trouvé par Saintrickyy, et Raul a appelé ensuite sur une PS5.",
 "Raul won’t call Lucia (Chapter 4)": "Raul n’appelle pas Lucia (chapitre 4)",
 "Undo every edit saved to this save? It goes back to how it was when you opened it.": "Annuler toutes les modifications enregistrées dans cette sauvegarde ? Elle redevient comme au moment où vous l’avez ouverte.",
-"Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "« Abandonner », en bas, annule ce qui n’est pas encore enregistré. Pour annuler des modifications déjà enregistrées, appuie sur « Annuler ces modifications » en bas.",
+"Undo at the bottom takes back your last change. Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "« Annuler », en bas, annule ta dernière modification. « Abandonner », en bas, annule ce qui n’est pas encore enregistré. Pour annuler des modifications déjà enregistrées, appuie sur « Annuler ces modifications » en bas.",
 "Added. When you save, it is in this garage:": "Ajouté. Quand vous enregistrez, il est dans ce garage :",
 "Save Garage doesn’t know what is in that outfit. Pick another one.": "Save Garage ne sait pas ce que contient cette tenue. Choisissez-en une autre.",
 "There was no room for {0} of these clothes.": "Il n’y avait pas de place pour {0} de ces vêtements.",
@@ -14336,5 +14336,7 @@
 "The 3D view stays empty or doesn’t work": "La vue 3D reste vide ou ne marche pas",
 "The 3D models load from savegarage.dev by themselves, so a firewall, a VPN or an ad blocker can stop them.": "Les modèles 3D se chargent tout seuls depuis savegarage.dev, donc un pare-feu, un VPN ou un bloqueur de pub peut les arrêter.",
 "You don’t need to import any files for this.": "Tu n’as besoin d’importer aucun fichier pour ça.",
-"Nobody from the story is around at the Starlet Motel, and the things in its breakfast room can’t be used.": "Au Starlet Motel, plus personne de l’histoire n’est là, et les objets de la salle du petit-déjeuner ne peuvent pas être utilisés."
+"Nobody from the story is around at the Starlet Motel, and the things in its breakfast room can’t be used.": "Au Starlet Motel, plus personne de l’histoire n’est là, et les objets de la salle du petit-déjeuner ne peuvent pas être utilisés.",
+"Your last change is undone.": "Ta dernière modification est annulée.",
+"Takes your last change back": "Annule ta dernière modification"
 }
