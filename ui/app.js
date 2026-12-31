@@ -38429,6 +38429,27 @@
     pool: 'Keys came from a community console in the Save Garage pool, so GarlicSaves being busy doesn’t hold up this send.'};
   const KEY_SOURCE_LINE = {garlic: 'Transfer keys came from GarlicSaves in {0} s.', backup: 'Transfer keys came from Save Garage’s backup service in {0} s.',
     pool: 'Transfer keys came from a community console in the Save Garage pool in {0} s.', own: 'Transfer keys came from your own PS5 in {0} s.'};
+  // a send-back's transfer keys as they come (state.job.sendKeys, issue #1016): a bar for each, with how long it took or has
+  // waited, and what to do meanwhile. The first can take minutes; people took that for a stuck send, cancelled and
+  // began again, and every new try needs new keys. (No live region: the time changes every second)
+  const keyWaits = job => (job?.sendKeys?.keys || []).some(k => k.state === 'waiting');
+  function keyTrack(job) {
+    const s = job.sendKeys;
+    if (!s) return '';
+    const fill = (t, ...x) => T(t).replace(/\{(\d)\}/g, (_, i) => x[i]);
+    const clock = n => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
+    const came = s.keys.filter(k => k.state === 'came').length, waits = keyWaits(job), lost = s.keys[s.keys.length - (waits ? 2 : 1)]?.state === 'lost';
+    const of = Math.max(s.need, came + (waits ? 1 : 0)), all = [...s.keys, ...Array(Math.max(0, of - came - (waits ? 1 : 0))).fill({state: 'next'})];
+    const say = {came: 'Key {0}: came in {1}', waiting: 'Key {0}: waiting for {1}', lost: 'Key {0}: didn’t come in time', next: 'Key {0}: not asked for yet'};
+    const bars = all.map((k, i) => `<li class="is-${k.state}" title="${esc(fill(say[k.state], i + 1, ago(k.seconds || 0)))}"><span class="kt-bar"${k.state === 'waiting' ? ` style="--kt-at:-${k.seconds % 4}s"` : ''}></span>
+        <span class="vh">${esc(fill(say[k.state], i + 1, ago(k.seconds || 0)))}</span><span class="kt-t" aria-hidden="true">${k.state === 'came' ? ic('check') : ''}${['came', 'waiting'].includes(k.state) ? clock(k.seconds) : k.state === 'lost' ? '×' : '·'}</span></li>`).join('');
+    return `<section class="key-track" data-key-track aria-label="${esc(T('Transfer keys'))}">
+      <div class="kt-head"><strong>${esc(T('Transfer keys'))}</strong><span>${esc(fill('{0} of at least {1}', came, of))}</span></div>
+      <ol class="kt-bars">${bars}</ol>
+      ${lost ? `<p>${esc(T('A key didn’t come in time. The PS5 asks again by itself.'))}</p>` : ''}
+      ${waits && !came ? `<p>${esc(T('The first key can take some minutes, even when everything is fine. The next ones are often faster.'))}</p>` : ''}
+      ${waits ? `<p><strong>${esc(T('Leave the PS5 and this page as they are.'))}</strong> ${esc(T('If you cancel and start again, the send needs new keys, and the ones it got are used up.'))}</p>` : ''}</section>`;
+  }
   function sendKeyNotes(job, refusal) {
     const sources = job.keyNote === 'sources' ? '<div class="callout">GarlicSaves’ transfer keys are slow right now, so Save Garage asks its other key sources first.</div>' : '';
     if (job.kind !== 'upload') return sources;            // a download's, as before
@@ -38436,7 +38457,7 @@
     const k = sendKeys(job);
     if (k?.by) return KEY_SOURCE_NOTE[k.by] ? `<p class="note key-from" role="status">${ic('check-circle')}<span>${esc(KEY_SOURCE_NOTE[k.by])}</span></p>` : '';
     return `${sources}
-      ${job.keyBusy && sendLimited(job) ? `<div class="callout key-slow"><div>${esc(RATE_LIMITED)}</div><div>${esc(RATE_LIMITED_AGAIN)}</div>${gsReset()}</div>` : job.keyBusy ? `<div class="callout key-slow"><div>GarlicSaves’ key service is slow or busy right now, so the PS5 may give up and show NW-102254-4. Nothing is wrong with your PS5 or Save Garage.</div>
+      ${job.keyBusy && sendLimited(job) ? `<div class="callout key-slow"><div>${esc(RATE_LIMITED)}</div><div>${esc(RATE_LIMITED_AGAIN)}</div>${gsReset()}</div>` : job.keyBusy && !keyWaits(job) ? `<div class="callout key-slow"><div>GarlicSaves’ key service is slow or busy right now, so the PS5 may give up and show NW-102254-4. Nothing is wrong with your PS5 or Save Garage.</div>
         <div>Keep this page open, wait a few minutes, then pick Save Garage on the PS5 again. Show details lists each try.</div></div>` : ''}`;
   }
   function keySourceLine(job) {
@@ -38637,6 +38658,7 @@
             ${job.stage === 'key_rate_wait' && job.wait != null ? `<div class="detail">Trying again in ${esc(job.wait)} s</div>` : ''}
             ${lineBox(job)}
             ${keyGateBox(job)}
+            ${noFiles ? '' : keyTrack(job)}
             ${queueBox(job)}
             ${cryptoLines(job)}
             ${closeOk(job)}

@@ -14966,5 +14966,15 @@
 "A new vehicle with the paint, wheels and parts of this configuration. Pick its spot.": "帶有此配置的噴漆、車輪和零件的新載具。請選擇車位。",
 "On its own model everything goes on. On another, only the colours do.": "在相同車型上會全部套用，在其他車型上只套用顏色。",
 "Cars as the game makes them for its streets and missions, each with its own paint, wheels and parts.": "遊戲為街道和任務製作的汽車，各有自己的噴漆、車輪和零件。",
-"Add or use it": "新增或使用"
+"Add or use it": "新增或使用",
+"Transfer keys": "傳輸金鑰",
+"{0} of at least {1}": "{0} 個，至少需要 {1} 個",
+"Key {0}: came in {1}": "金鑰 {0}：{1}後到達",
+"Key {0}: waiting for {1}": "金鑰 {0}：已等待 {1}",
+"Key {0}: didn’t come in time": "金鑰 {0}：未及時到達",
+"Key {0}: not asked for yet": "金鑰 {0}：尚未請求",
+"A key didn’t come in time. The PS5 asks again by itself.": "有一個金鑰未及時到達。PS5 會自動再次請求。",
+"The first key can take some minutes, even when everything is fine. The next ones are often faster.": "即使一切正常，第一個金鑰也可能需要幾分鐘。之後的通常較快。",
+"Leave the PS5 and this page as they are.": "請讓 PS5 和此頁面保持原樣。",
+"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "如果取消並重新開始，傳送需要新的金鑰，已收到的就作廢了。"
 }

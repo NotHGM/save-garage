@@ -14966,5 +14966,15 @@
 "A new vehicle with the paint, wheels and parts of this configuration. Pick its spot.": "Új jármű ennek a konfigurációnak a festésével, kerekeivel és alkatrészeivel. Válaszd ki a helyét.",
 "On its own model everything goes on. On another, only the colours do.": "A saját modelljére minden felkerül. Másikra csak a színek.",
 "Cars as the game makes them for its streets and missions, each with its own paint, wheels and parts.": "Autók, ahogy a játék az utcáira és küldetéseihez készíti őket, mindegyik saját festéssel, kerekekkel és alkatrészekkel.",
-"Add or use it": "Hozzáadás vagy használat"
+"Add or use it": "Hozzáadás vagy használat",
+"Transfer keys": "Átviteli kulcsok",
+"{0} of at least {1}": "{0} a legalább {1} kulcsból",
+"Key {0}: came in {1}": "{0}. kulcs: megjött, idő: {1}",
+"Key {0}: waiting for {1}": "{0}. kulcs: vár, eddig {1}",
+"Key {0}: didn’t come in time": "{0}. kulcs: nem jött meg időben",
+"Key {0}: not asked for yet": "{0}. kulcs: még nincs kérve",
+"A key didn’t come in time. The PS5 asks again by itself.": "Egy kulcs nem jött meg időben. A PS5 magától újra kéri.",
+"The first key can take some minutes, even when everything is fine. The next ones are often faster.": "Az első kulcs néhány percig is eltarthat, akkor is, ha minden rendben van. A következők gyakran gyorsabbak.",
+"Leave the PS5 and this page as they are.": "Hagyd a PS5-öt és ezt az oldalt úgy, ahogy van.",
+"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "Ha megszakítod és újrakezded, a küldéshez új kulcsok kellenek, és a már megérkezettek elvesznek."
 }

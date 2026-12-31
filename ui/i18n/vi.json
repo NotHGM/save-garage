@@ -14966,5 +14966,15 @@
 "A new vehicle with the paint, wheels and parts of this configuration. Pick its spot.": "Xe mới với sơn, bánh và phụ tùng của cấu hình này. Chọn chỗ đỗ.",
 "On its own model everything goes on. On another, only the colours do.": "Trên đúng dòng xe thì áp dụng tất cả. Trên dòng khác thì chỉ có màu.",
 "Cars as the game makes them for its streets and missions, each with its own paint, wheels and parts.": "Những chiếc xe đúng như trò chơi tạo ra cho đường phố và nhiệm vụ, mỗi xe có sơn, bánh và phụ tùng riêng.",
-"Add or use it": "Thêm hoặc dùng"
+"Add or use it": "Thêm hoặc dùng",
+"Transfer keys": "Khóa truyền",
+"{0} of at least {1}": "{0} trong ít nhất {1}",
+"Key {0}: came in {1}": "Khóa {0}: đã đến sau {1}",
+"Key {0}: waiting for {1}": "Khóa {0}: đang chờ được {1}",
+"Key {0}: didn’t come in time": "Khóa {0}: không đến kịp",
+"Key {0}: not asked for yet": "Khóa {0}: chưa xin",
+"A key didn’t come in time. The PS5 asks again by itself.": "Một khóa không đến kịp. PS5 sẽ tự xin lại.",
+"The first key can take some minutes, even when everything is fine. The next ones are often faster.": "Khóa đầu tiên có thể mất vài phút, ngay cả khi mọi thứ đều ổn. Các khóa sau thường nhanh hơn.",
+"Leave the PS5 and this page as they are.": "Hãy để nguyên PS5 và trang này.",
+"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "Nếu bạn hủy và bắt đầu lại, việc gửi cần khóa mới, còn các khóa đã đến coi như đã dùng."
 }

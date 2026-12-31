@@ -1154,6 +1154,13 @@ class Derivation:
                 return None
             return {'status': status, 'started': self.started, 'position': self.position, 'eta': self.eta}
 
+    def view(self):
+        """How it stands, for the page: {'state': 'came', 'lost' (it ended without keys) or 'waiting', 'seconds': how long
+        it took, or has waited so far}."""
+        with self._lock:
+            state = 'waiting' if self.answered is None else 'came' if self.answered else 'lost'
+            return {'state': state, 'seconds': int(time.monotonic() - self.started if self.seconds is None else round(self.seconds))}
+
     def sent(self):
         with self._lock:
             self.requests += 1

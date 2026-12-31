@@ -14966,5 +14966,15 @@
 "A new vehicle with the paint, wheels and parts of this configuration. Pick its spot.": "مركبة جديدة بطلاء هذه التهيئة وعجلاتها وقطعها. اختر مكانها.",
 "On its own model everything goes on. On another, only the colours do.": "على طرازها نفسه يُطبَّق كل شيء. وعلى طراز آخر تُطبَّق الألوان فقط.",
 "Cars as the game makes them for its streets and missions, each with its own paint, wheels and parts.": "سيارات كما تصنعها اللعبة لشوارعها ومهامها، لكل منها طلاؤها وعجلاتها وقطعها.",
-"Add or use it": "إضافة أو استخدام"
+"Add or use it": "إضافة أو استخدام",
+"Transfer keys": "مفاتيح النقل",
+"{0} of at least {1}": "{0} من {1} على الأقل",
+"Key {0}: came in {1}": "المفتاح {0}: وصل خلال {1}",
+"Key {0}: waiting for {1}": "المفتاح {0}: في الانتظار منذ {1}",
+"Key {0}: didn’t come in time": "المفتاح {0}: لم يصل في الوقت المناسب",
+"Key {0}: not asked for yet": "المفتاح {0}: لم يُطلب بعد",
+"A key didn’t come in time. The PS5 asks again by itself.": "لم يصل أحد المفاتيح في الوقت المناسب. يطلبه PS5 مجددًا من تلقاء نفسه.",
+"The first key can take some minutes, even when everything is fine. The next ones are often faster.": "قد يستغرق المفتاح الأول بضع دقائق حتى عندما يكون كل شيء سليمًا. وغالبًا ما تكون المفاتيح التالية أسرع.",
+"Leave the PS5 and this page as they are.": "اترك جهاز PS5 وهذه الصفحة كما هما.",
+"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "إذا ألغيت وبدأت من جديد فسيحتاج الإرسال إلى مفاتيح جديدة، وتُستهلك المفاتيح التي وصلت."
 }

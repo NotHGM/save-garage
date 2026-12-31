@@ -14966,5 +14966,15 @@
 "A new vehicle with the paint, wheels and parts of this configuration. Pick its spot.": "Een nieuw voertuig met de lak, wielen en onderdelen van deze configuratie. Kies de plek.",
 "On its own model everything goes on. On another, only the colours do.": "Op het eigen model gaat alles erop. Op een ander alleen de kleuren.",
 "Cars as the game makes them for its streets and missions, each with its own paint, wheels and parts.": "Auto’s zoals het spel ze maakt voor zijn straten en missies, elk met eigen lak, wielen en onderdelen.",
-"Add or use it": "Toevoegen of gebruiken"
+"Add or use it": "Toevoegen of gebruiken",
+"Transfer keys": "Overdrachtssleutels",
+"{0} of at least {1}": "{0} van minstens {1}",
+"Key {0}: came in {1}": "Sleutel {0}: kwam in {1}",
+"Key {0}: waiting for {1}": "Sleutel {0}: wacht al {1}",
+"Key {0}: didn’t come in time": "Sleutel {0}: kwam niet op tijd",
+"Key {0}: not asked for yet": "Sleutel {0}: nog niet gevraagd",
+"A key didn’t come in time. The PS5 asks again by itself.": "Een sleutel kwam niet op tijd. De PS5 vraagt er vanzelf opnieuw om.",
+"The first key can take some minutes, even when everything is fine. The next ones are often faster.": "De eerste sleutel kan een paar minuten duren, ook als alles goed gaat. De volgende komen vaak sneller.",
+"Leave the PS5 and this page as they are.": "Laat de PS5 en deze pagina zoals ze zijn.",
+"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "Als je annuleert en opnieuw begint, zijn er nieuwe sleutels nodig en zijn de sleutels die er al waren verbruikt."
 }

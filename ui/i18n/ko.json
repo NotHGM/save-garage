@@ -14966,5 +14966,15 @@
 "A new vehicle with the paint, wheels and parts of this configuration. Pick its spot.": "이 구성의 도색, 휠, 부품을 갖춘 새 차량입니다. 자리를 고르세요.",
 "On its own model everything goes on. On another, only the colours do.": "같은 모델에는 모두 적용되고, 다른 모델에는 색상만 적용됩니다.",
 "Cars as the game makes them for its streets and missions, each with its own paint, wheels and parts.": "게임이 거리와 미션용으로 만든 차량으로, 저마다 고유한 도색, 휠, 부품이 있습니다.",
-"Add or use it": "추가 또는 사용"
+"Add or use it": "추가 또는 사용",
+"Transfer keys": "전송 키",
+"{0} of at least {1}": "최소 {1}개 중 {0}개",
+"Key {0}: came in {1}": "키 {0}: {1} 만에 도착",
+"Key {0}: waiting for {1}": "키 {0}: {1}째 대기 중",
+"Key {0}: didn’t come in time": "키 {0}: 제시간에 오지 않음",
+"Key {0}: not asked for yet": "키 {0}: 아직 요청하지 않음",
+"A key didn’t come in time. The PS5 asks again by itself.": "키가 제시간에 오지 않았습니다. PS5가 자동으로 다시 요청합니다.",
+"The first key can take some minutes, even when everything is fine. The next ones are often faster.": "첫 번째 키는 문제가 없어도 몇 분 걸릴 수 있습니다. 다음 키는 더 빨리 오는 경우가 많습니다.",
+"Leave the PS5 and this page as they are.": "PS5와 이 페이지를 그대로 두세요.",
+"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "취소하고 다시 시작하면 새 키가 필요하고, 이미 받은 키는 소모됩니다."
 }

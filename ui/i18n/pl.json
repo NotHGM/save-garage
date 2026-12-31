@@ -14966,5 +14966,15 @@
 "A new vehicle with the paint, wheels and parts of this configuration. Pick its spot.": "Nowy pojazd z lakierem, kołami i częściami tej konfiguracji. Wybierz miejsce.",
 "On its own model everything goes on. On another, only the colours do.": "Na własnym modelu nakładane jest wszystko. Na innym tylko kolory.",
 "Cars as the game makes them for its streets and missions, each with its own paint, wheels and parts.": "Samochody takie, jakie gra tworzy na ulice i do misji, każdy z własnym lakierem, kołami i częściami.",
-"Add or use it": "Dodaj lub użyj"
+"Add or use it": "Dodaj lub użyj",
+"Transfer keys": "Klucze transferu",
+"{0} of at least {1}": "{0} z co najmniej {1}",
+"Key {0}: came in {1}": "Klucz {0}: dotarł w {1}",
+"Key {0}: waiting for {1}": "Klucz {0}: czeka od {1}",
+"Key {0}: didn’t come in time": "Klucz {0}: nie dotarł na czas",
+"Key {0}: not asked for yet": "Klucz {0}: jeszcze niezamówiony",
+"A key didn’t come in time. The PS5 asks again by itself.": "Klucz nie dotarł na czas. PS5 samo poprosi o niego ponownie.",
+"The first key can take some minutes, even when everything is fine. The next ones are often faster.": "Pierwszy klucz może zająć kilka minut, nawet gdy wszystko jest w porządku. Następne często przychodzą szybciej.",
+"Leave the PS5 and this page as they are.": "Zostaw PS5 i tę stronę tak, jak są.",
+"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "Jeśli anulujesz i zaczniesz od nowa, wysyłanie będzie wymagać nowych kluczy, a te, które już dotarły, przepadną."
 }

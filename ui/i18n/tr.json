@@ -14966,5 +14966,15 @@
 "A new vehicle with the paint, wheels and parts of this configuration. Pick its spot.": "Bu yapılandırmanın boyası, tekerlekleri ve parçalarıyla yeni bir araç. Yerini seçin.",
 "On its own model everything goes on. On another, only the colours do.": "Kendi modelinde her şey uygulanır. Başka bir modelde yalnızca renkler.",
 "Cars as the game makes them for its streets and missions, each with its own paint, wheels and parts.": "Oyunun sokakları ve görevleri için ürettiği arabalar, her biri kendi boyası, tekerlekleri ve parçalarıyla.",
-"Add or use it": "Ekle ya da kullan"
+"Add or use it": "Ekle ya da kullan",
+"Transfer keys": "Aktarım anahtarları",
+"{0} of at least {1}": "En az {1} anahtardan {0} tanesi",
+"Key {0}: came in {1}": "Anahtar {0}: {1} içinde geldi",
+"Key {0}: waiting for {1}": "Anahtar {0}: {1} süredir bekleniyor",
+"Key {0}: didn’t come in time": "Anahtar {0}: zamanında gelmedi",
+"Key {0}: not asked for yet": "Anahtar {0}: henüz istenmedi",
+"A key didn’t come in time. The PS5 asks again by itself.": "Bir anahtar zamanında gelmedi. PS5 kendiliğinden yeniden ister.",
+"The first key can take some minutes, even when everything is fine. The next ones are often faster.": "İlk anahtar, her şey yolunda olsa bile birkaç dakika sürebilir. Sonrakiler çoğu zaman daha hızlıdır.",
+"Leave the PS5 and this page as they are.": "PS5’i ve bu sayfayı olduğu gibi bırakın.",
+"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "İptal edip yeniden başlarsanız gönderim yeni anahtarlar ister ve gelenler harcanmış olur."
 }

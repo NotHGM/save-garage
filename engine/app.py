@@ -9967,6 +9967,7 @@ def public_state(polling=False):
         job['elapsed'] = int(max(0, now - started)) if running and started else None
         job['stageElapsed'] = int(max(0, now - since)) if running and since else None
         job.pop('timings', None)
+        job['sendKeys'] = job_send_keys(job)
         job['queue'] = job_queue(job)                           # GitHub #253: waiting in GarlicSaves' queue
         job['line'] = line_view(job)                            # the Save Garage line, while this job waits in it
         job.pop('startedMono', None); job.pop('queueWait', None); job.pop('activeMono', None)
@@ -10077,6 +10078,23 @@ def job_queue(job):
             'position': live['position'] if live else None, 'eta': live['eta'] if live else None,
             'retryIn': job.get('wait') if job.get('stage') == 'key_queue_wait' else None,
             'tries': q.get('tries', 0), 'limit': queue_wait_minutes()}
+
+
+SEND_KEYS = 4              # the fewest keys a send-back takes: one for each of its two control and two data connections (dt_source.py)
+
+
+def job_send_keys(job):
+    """state.job.sendKeys (issue #1016): the transfer keys of this send-back so far, while the PS5 is connecting: {'need':
+    SEND_KEYS, 'keys': [garlic.Derivation.view, oldest first, the latest 12]}, or None. The first one can take minutes,
+    and the page said nothing about it. Only while Save Garage waits in GarlicSaves' queue for them (as job_queue), and
+    not when they can come from elsewhere. job: as job_queue's."""
+    if job.get('status') != 'running' or job.get('kind') != 'upload' or job.get('stage') not in ('waiting_console', 'console_connected'):
+        return None
+    r, t0 = RELAY['r'], job.get('startedMono')
+    if r is None or t0 is None or not G.holds() or _keys_elsewhere():
+        return None
+    keys = [d.view() for d in r.derivations.since(t0)[-12:]]
+    return {'need': SEND_KEYS, 'keys': keys} if keys else None
 
 
 def line_view(job):
