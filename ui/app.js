@@ -36544,7 +36544,7 @@
     ['Include story items', [W_EDIT, W_WD, 'Clothing & style'], 'story clothes mission items', {tab: 'wardrobe', wd: 'clothing', find: 'Include story items'}],
     ['Include luxury watches', [W_EDIT, W_WD, 'Clothing & style'], 'watches hideout luxury', {tab: 'wardrobe', wd: 'clothing', find: 'Include luxury watches'}],
     ['Weapons & gear', [W_EDIT, W_WD], 'weapons gear knives melee parts unlock guns', {tab: 'wardrobe', wd: 'weapons'}],
-    ['Saved outfits', [W_EDIT, W_WD], 'outfits saved ready-made share code', {tab: 'wardrobe', wd: 'outfits'}],
+    ['Saved outfits', [W_EDIT, W_WD], 'outfits saved ready-made share code multiple several outfits at once more than one', {tab: 'wardrobe', wd: 'outfits'}],
     ['Story outfits', [W_EDIT, W_WD, 'Saved outfits'], 'mission outfits chapter story looks', {tab: 'wardrobe', wd: 'outfits', ofv: 'story', find: 'Story outfits'}],
     ['Ready-made outfits', [W_EDIT, W_WD, 'Saved outfits'], 'ready made outfits share codes import', {tab: 'wardrobe', wd: 'outfits', ofv: 'ready', find: 'Ready-made outfits'}],
     ['Outfits in the car trunk', [W_EDIT, W_WD, 'Saved outfits'], 'trunk outfits full 5/5 empty clear invisible stuck add to trunk', {tab: 'wardrobe', wd: 'outfits', ofv: 'slots', find: 'Outfits in the car trunk'}],
@@ -36553,7 +36553,7 @@
     ['Make-up and freckles in 3D', [W_EDIT, W_WD, 'Outfit editor'], 'freckles freckle moles mole beauty spots skin marks makeup lips lip gloss eye liner face tattoo forehead tattoo neck tattoo make-up blush lipstick eyeliner eyeshadow face paint see preview makeup on lucia cheek blemish', {tab: 'wardrobe', wd: 'editor', find: 'The new Wardrobe'}, 'Open the Wardrobe, then press Make-up.'],
     ['My outfits', [W_EDIT, W_WD, 'Outfit editor'], 'my outfits save outfit fit keep library favourite reuse remember own list wardrobe collection', {tab: 'wardrobe', wd: 'editor', find: 'My outfits'}],
     ['Import a shared outfit', [W_EDIT, W_WD, 'Outfit editor'], 'share code SG2 SG1 outfit file import paste put insert outfit code', {tab: 'wardrobe', wd: 'editor', find: 'Import a shared outfit'}],
-    ['Outfit editor', [W_EDIT, W_WD], 'outfit editor remove all clothing naked nude undress bare build custom outfit hash pieces 3d costume bondage suit gimp latex bodysuit furry mascot animal onesie fursuit tail mermaid antlers werewolf rabbit bunny mask try on other characters advanced options put insert piece code chains rings glasses jewelry vest holster swap order reorder move outfit slot number', {tab: 'wardrobe', wd: 'editor'}],
+    ['Outfit editor', [W_EDIT, W_WD], 'outfit editor remove all clothing naked nude nudist undress bare build custom outfit hash pieces 3d costume bondage suit gimp latex bodysuit furry mascot animal onesie fursuit tail mermaid antlers werewolf rabbit bunny mask try on other characters advanced options put insert piece code chains rings glasses jewelry vest holster swap order reorder move outfit slot number', {tab: 'wardrobe', wd: 'editor'}],
     // 1.54.0: the costume looks under Ready-made outfits (moddedlooks.py, group 'costume')
     ['Costume looks', [W_EDIT, W_WD, 'Saved outfits'], 'costume costumes furry fursuit mascot animal onesie bunny rabbit werewolf cat eagle reindeer merman mermaid firefighter pilot doctor maid devil demon halloween dress up', {tab: 'wardrobe', wd: 'outfits', ofv: 'ready', find: 'Costume looks'}],
     ['Tattoos', [W_EDIT, W_WD, 'Clothing & style'], 'tattoo tattoos tattoo parlour ink wreath significant other owned worn', {tab: 'wardrobe', wd: 'clothing', cat: 'tattoos'}],
@@ -36562,7 +36562,7 @@
     ['Character looks', [W_EDIT, W_WD, 'Barber & salon'], 'character look looks face head skin body npc vicki mandy replace lucia jason play as other character reskin', {tab: 'wardrobe', wd: 'barber', find: 'Character looks'}],
     // 1.61.x (qolfind-161: 13 players couldn't find the body sliders); 1.62.0 (sliders-162, Vix (The Chud)'s idea): a
     // section of their own, with Paste a body code at its top
-    ['Body sliders', [W_EDIT], 'body sliders slider shape muscles muscle abs six pack stomach belly thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody', {tab: 'body'}],
+    ['Body sliders', [W_EDIT], 'body sliders slider shape muscles muscle abs six pack stomach belly thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody muscular build buff', {tab: 'body'}],
     ['Paste a body code', [W_EDIT, 'Body sliders'], 'body code sgbody sgbody1 paste share import copy friend sliders', {tab: 'body', find: 'Paste a body code'}],
     // 1.57.0 (playas): the sheet on the Edit step's main view, under the words players use for it
     ['Play as another character', [W_EDIT], 'play as mandy vicki viki sexyy sexy red valentina npc character swap change character model swap change model become look like another character skin reskin lucia jason', {tab: 'npcswap'}],
@@ -36666,7 +36666,7 @@
     ['Map', [W_EDIT, W_WORLD], 'fog of war reveal map regions unlock whole map', {tab: 'world', find: 'Reveal the map'}],
     ['Radio tracks', [W_EDIT, W_WORLD], 'radio songs tracks stations unlock vcrr music', {tab: 'world', find: 'Radio tracks'}],
     ['The Vault Radio', [W_EDIT, W_WORLD], 'vault radio station unlock playlist poster', {tab: 'world', find: 'The Vault Radio'}],
-    ['Season and colours', [W_EDIT, W_WORLD], 'season weather filter mexico yellow filter green yellow tint colour color grading light winter spring summer autumn fall chapter 4', {tab: 'world', find: 'Season and colours'}],
+    ['Season and colours', [W_EDIT, W_WORLD], 'season weather rain raining rainy bugged storm filter mexico yellow filter green yellow tint colour color grading light winter spring summer autumn fall chapter 4', {tab: 'world', find: 'Season and colours'}],
     ['Reset the world', [W_EDIT, W_WORLD], 'reset respawn again robbed shops stores robbery closed alert restock cooldown wait street random events encounters new marks badge clothes', {tab: 'world', find: 'Reset the world'}],
     ['News articles', [W_EDIT, W_WORLD], 'news app articles unread read phone notifications', {tab: 'world', find: 'News articles'}],
     ['Phone wallpaper, ringtone and case', [W_EDIT, W_WORLD], 'phone mods phone case cover skin ringtone ring sound wallpaper background theme cellphone smartphone mobile customise customize', {tab: 'world', find: 'Phone'}],
