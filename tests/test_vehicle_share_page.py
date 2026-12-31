@@ -125,6 +125,18 @@ class Wiring(unittest.TestCase):
         self.assertLess(card.index("T('Free garage spots')"), card.index("T('Replace a car')"))
         self.assertLess(card.index("T('Replace a car')"), card.index("T('Parking spots (not in the phone app)')"))
 
+    def test_the_picture_is_not_the_shared_build(self):
+        # gxjnn: "when I import someone's car it just shows the default version". Said before and after it is added, but
+        # not for a code that really holds the stock build
+        card = self.body('vshCard')
+        self.assertIn('The picture only shows the standard car.', card)
+        self.assertIn("n.kind === 'stock') ? ''", card)
+        self.assertEqual(card.count('${look}'), 2)
+        for f in (UI.parent / 'i18n').glob('*.json'):
+            d = json.loads(f.read_text(encoding='utf-8'))
+            self.assertIn('The picture only shows the standard car.', d, f.name)
+            self.assertIn('The parts, paint and wheels of the shared one are in the code: you see them in the game.', d, f.name)
+
     def test_the_engine_s_log_line_is_not_shown(self):
         # garage.py's log label is English: the page shows its own translated verdict instead
         self.assertNotIn('step.label', self.body('vshCard'))

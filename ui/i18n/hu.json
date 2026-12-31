@@ -14016,5 +14016,7 @@
 "The wardrobe in the game always leaves this one out.": "A játék gardróbja ezt mindig kihagyja.",
 "Your save is fine, but an outfit in here can’t be picked in the game.": "A mentésed rendben van, de az ide tett öltözék nem választható ki a játékban.",
 "Make your outfit in another slot.": "Állítsd össze az öltözéket egy másik helyen.",
-"Go to Outfit {0}": "Ugrás ide: {0}. öltözék"
+"Go to Outfit {0}": "Ugrás ide: {0}. öltözék",
+"The picture only shows the standard car.": "A kép csak az alapautót mutatja.",
+"The parts, paint and wheels of the shared one are in the code: you see them in the game.": "A megosztott autó alkatrészei, fényezése és kerekei a kódban vannak: a játékban látod őket."
 }

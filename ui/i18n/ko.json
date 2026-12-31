@@ -14016,5 +14016,7 @@
 "The wardrobe in the game always leaves this one out.": "게임 속 옷장은 이 칸을 항상 건너뛰어요.",
 "Your save is fine, but an outfit in here can’t be picked in the game.": "세이브는 멀쩡하지만, 여기에 넣은 의상은 게임에서 고를 수 없어요.",
 "Make your outfit in another slot.": "다른 칸에 의상을 만드세요.",
-"Go to Outfit {0}": "의상 {0}(으)로 이동"
+"Go to Outfit {0}": "의상 {0}(으)로 이동",
+"The picture only shows the standard car.": "사진에는 기본 상태의 차만 나와요.",
+"The parts, paint and wheels of the shared one are in the code: you see them in the game.": "공유된 차의 부품, 도색, 휠은 코드에 들어 있고, 게임에서 볼 수 있어요."
 }

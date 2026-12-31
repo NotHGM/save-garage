@@ -18874,9 +18874,12 @@
         <div class="ga-vcard-title"><span class="nm" data-no-i18n>${esc(title)}</span>${chk.class ? `<span class="ga-vcard-sub">${esc(gaClass(chk.class))}</span>` : ''}${gaM3d(m)}</div>
         ${chk.variant ? `<p class="w3e-fine"><span>Configuration:</span> <span data-no-i18n>${esc(chk.variant)}</span></p>` : ''}
         <div class="ga-car-meta">${plate}${app}</div>${facts}${chips ? `<div class="ga-car-meta vsh-parts">${chips}</div>` : ''}</div></div>`;
+    // 1.71.0 (Discord, gxjnn: "it just shows the default version"): the picture is the model's, never the shared build. Not
+    // said for a code that holds the stock build (vshNotes says that)
+    const look = (x.notes || []).some(n => n.kind === 'stock') ? '' : `<div class="w3e-note vsh-look">${ic('info')}<div><p>${esc(T('The picture only shows the standard car.'))} ${esc(T('The parts, paint and wheels of the shared one are in the code: you see them in the game.'))}</p></div></div>`;
     if (x.refused) return `<div class="vsh-card is-bad">${head}<div class="w3e-note is-bad" role="alert">${ic('sign-caution')}<div><p>${esc(vshSays(x.refused))}</p>
         ${x.detail ? `<details class="w3e-why"><summary><span class="w3e-why-q">Details</span></summary><p data-no-i18n>${esc(`${x.refused} ${x.detail}`)}</p></details>` : ''}</div></div></div>`;
-    if (VSH.added[VSH.pick]) return `<div class="vsh-card is-done">${head}<p class="vsh-ok">${ic('check-circle')}<span>Added to your changes. Save writes it with the rest.</span></p></div>`;
+    if (VSH.added[VSH.pick]) return `<div class="vsh-card is-done">${head}${look}<p class="vsh-ok">${ic('check-circle')}<span>Added to your changes. Save writes it with the rest.</span></p></div>`;
     const kept = vshKeepTarget(VSH.target, t, VSH.chosen);
     if (kept !== VSH.target) { VSH.target = kept; VSH.trial = null; vshTrial(s.file); }
     const opt = o => `<option value="${esc(o.id)}" ${VSH.target === o.id ? 'selected' : ''}>${esc(o.text)}</option>`;
@@ -18908,7 +18911,7 @@
     const park = vshParking(VSH.target) ? `<div class="w3e-note is-warn vsh-park">${ic('sign-caution')}<p><span>${esc(T(GA_PARK_CRASH))}</span> ${esc(T('On a PS5, cars put in a parking spot never showed in the phone’s vehicle app, so you may not be able to call this one. A garage spot, or a car to replace, avoids that.'))}</p></div>` : '';
     return `<div class="vsh-card">${head}
       <div class="vsh-opts">${target}${plateIn}<div class="ga-sel vsh-name" role="group" aria-label="${esc(T('Name in the phone app'))}"><span>Name in the phone app</span><span class="vsh-name-row">${nameSel(0)}${nameSel(1)}</span></div></div>
-      ${mismatch}${notes}${park}<div class="w3e-save${tr?.refused || pl?.error ? ' is-bad' : ''}"><div class="w3e-save-txt" role="status" aria-live="polite">${verdict}</div></div>
+      ${look}${mismatch}${notes}${park}<div class="w3e-save${tr?.refused || pl?.error ? ' is-bad' : ''}"><div class="w3e-save-txt" role="status" aria-live="polite">${verdict}</div></div>
       <div class="row"><button type="button" class="btn primary" data-act="vsh-add" ${ok ? '' : 'disabled'}>${ic('plus')}<span>Add to my changes</span></button></div>
       <p class="w3e-fine">Nothing is saved yet: it joins your other changes, and Save writes it with them. Experimental: two shared cars have loaded on a PS5 so far. Back up your save first.</p></div>`;
   }

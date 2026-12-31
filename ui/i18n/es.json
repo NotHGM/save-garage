@@ -14016,5 +14016,7 @@
 "The wardrobe in the game always leaves this one out.": "El armario del juego siempre se lo salta.",
 "Your save is fine, but an outfit in here can’t be picked in the game.": "Tu partida está bien, pero un atuendo puesto aquí no se puede elegir en el juego.",
 "Make your outfit in another slot.": "Haz tu atuendo en otro espacio.",
-"Go to Outfit {0}": "Ir al atuendo {0}"
+"Go to Outfit {0}": "Ir al atuendo {0}",
+"The picture only shows the standard car.": "La imagen solo muestra el coche de serie.",
+"The parts, paint and wheels of the shared one are in the code: you see them in the game.": "Las piezas, la pintura y las ruedas del coche compartido van en el código: las verás en el juego."
 }

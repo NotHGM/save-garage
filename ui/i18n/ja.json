@@ -14016,5 +14016,7 @@
 "The wardrobe in the game always leaves this one out.": "ゲーム内のワードローブは、いつもこの枠を飛ばします。",
 "Your save is fine, but an outfit in here can’t be picked in the game.": "セーブに問題はありませんが、ここに入れた衣装はゲームで選べません。",
 "Make your outfit in another slot.": "別の枠で衣装を作ってください。",
-"Go to Outfit {0}": "衣装{0}へ移動"
+"Go to Outfit {0}": "衣装{0}へ移動",
+"The picture only shows the standard car.": "画像に出るのは標準の車だけです。",
+"The parts, paint and wheels of the shared one are in the code: you see them in the game.": "共有された車のパーツ、塗装、ホイールはコードに入っていて、ゲーム内で見られます。"
 }

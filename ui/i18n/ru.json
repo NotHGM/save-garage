@@ -14016,5 +14016,7 @@
 "The wardrobe in the game always leaves this one out.": "Гардероб в игре всегда его пропускает.",
 "Your save is fine, but an outfit in here can’t be picked in the game.": "С сохранением всё в порядке, но наряд из этого слота в игре не выбрать.",
 "Make your outfit in another slot.": "Собери наряд в другом слоте.",
-"Go to Outfit {0}": "Перейти к наряду {0}"
+"Go to Outfit {0}": "Перейти к наряду {0}",
+"The picture only shows the standard car.": "На картинке только стандартная машина.",
+"The parts, paint and wheels of the shared one are in the code: you see them in the game.": "Детали, краска и колёса той машины записаны в коде: ты увидишь их в игре."
 }
