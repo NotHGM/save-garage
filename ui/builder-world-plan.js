@@ -43,10 +43,10 @@ export function wantedTiles(cam, L, M, has = () => false) {
     const d = tileDistance(ix, iy, cam), t = tileDistance(ix, iy, look), near = Math.min(d, reach < L.near * 2.2 ? t + reach * 0.45 : 1e9);
     const lim = q => q * (has(key) ? L.keep : 1);
     if (d > lim(Math.max(L.mid, L.low))) continue;
-    // straight ahead before the sides and what is behind
+    // straight ahead before the sides and what is behind; the whole place in its middle tier before every small thing close by
     const cx = (ix + 0.5) * CELL - cam.x, cy = (iy + 0.5) * CELL - cam.y, vx = cam.tx - cam.x, vy = cam.ty - cam.y, n = Math.hypot(cx, cy) * Math.hypot(vx, vy), ahead = n > 1 ? (cx * vx + cy * vy) / n : 1;
-    if (M.low.has(key) && (d > L.mid * 0.92 || !M.mid.has(key))) out.push({key, ix, iy, tier: 'low', d, order: d * (1.25 - 0.25 * ahead) + 60});
-    if (M.mid.has(key) && d <= lim(L.mid)) out.push({key, ix, iy, tier: 'mid', d, order: d * (1.25 - 0.25 * ahead) + 40});
+    if (M.low.has(key) && (d > L.mid * 0.92 || !M.mid.has(key))) out.push({key, ix, iy, tier: 'low', d, order: d * (0.5 - 0.15 * ahead) + 90});
+    if (M.mid.has(key) && d <= lim(L.mid)) out.push({key, ix, iy, tier: 'mid', d, order: d * (0.55 - 0.15 * ahead) + 40});
     if (L.near && M.near.has(key) && near <= lim(L.near)) out.push({key, ix, iy, tier: 'near', d: near, order: near * (1.4 - 0.4 * ahead) + 60});
   }
   return out.sort((a, b) => a.order - b.order);
