@@ -13778,6 +13778,26 @@
           <button type="submit" class="btn small primary" ${on && !A.busy ? '' : 'disabled'}>${ic('plus')}<span>${esc('Add this character')}</span></button></form>
         ${result}${list}</div></details>`;
   }
+  // ---- A character as one code (1.71.0; ghost066238, 1kvellz, horizon.7 on Discord; engine charcode.py): the look with
+  // its hair, body sliders and tattoos as the save holds them, to put on Lucia or Jason in any other save. Copy asks
+  // the engine for the code of the save as last written; a code pasted here becomes the picks it was made of
+  // (d.charLooks, d.tattoos), so they show in the changes bar and nothing is written before Save edits. The requests are
+  // made next to addcAdd (chcCopy, chcUse). Its clothes aren't in it: outfits have their own code.
+  const CHC_NOTE = {lucia: 'Lucia as she is in this save: face, hair, make-up, body sliders and tattoos in one code. Use it in your other saves or send it to a friend.',
+    jason: 'Jason as he is in this save: face, hair, beard, body sliders and tattoos in one code. Use it in your other saves or send it to a friend.'};
+  const CHC_CLOTHES = 'Clothes aren’t in the code: an outfit has its own code in Clothes and outfits. Tattoos the character already has stay on.';
+  const CHC_BAD = {code_bad: 'That isn’t a character code. A code starts with SGCHAR1.', code_cut: 'Part of this code is missing or was changed. Copy the whole code again.',
+    code_newer: 'This code comes from a newer Save Garage. Update Save Garage, then use it again.', char_mixed: 'Save Garage doesn’t know this character’s face, so it can’t make a code of it.',
+    no_look: 'Save Garage doesn’t know this character’s face, so it can’t make a code of it.'};
+  function nsCharCodeHtml(s, who, on) {
+    const A = S.wd.chc ||= {}, waits = clEdit(draftOf(s.file).charLooks)[who];
+    return `<details class="group ns-addc ns-fold" id="ns-chc" data-keep="nsChcFold" ${S.keep.nsChcFold ? 'open' : ''}><summary class="ns-fold-h"><span class="icon" aria-hidden="true">${ic('chevron-down')}</span><div class="ns-addc-t"><h3>${esc('Your character as one code')}</h3><p class="note">${esc(CHC_NOTE[who])}</p></div>${riskTag('experimental')}</summary>
+        <div class="ns-fold-body"><p class="note">${esc(CHC_CLOTHES)}</p>
+        ${waits ? `<p class="note warn">${esc('What you picked here isn’t saved yet, so it isn’t in the code. Press Save edits first, then copy.')}</p>` : ''}
+        ${on ? '' : wdExpLine()}
+        <label class="addc-f"><span>${esc('Character code')}</span><textarea class="ip addc-text" id="ns-chc-code" data-chc-text rows="3" spellcheck="false" autocomplete="off" placeholder="SGCHAR1-...">${esc(A.text || '')}</textarea></label>
+        <div class="row"><button type="button" class="btn small primary" data-act="ns-chc-copy" data-who="${who}" ${A.busy ? 'disabled' : ''}>${ic('copy')}<span>${esc(who === 'jason' ? 'Copy Jason as a code' : 'Copy Lucia as a code')}</span></button><button type="button" class="btn small" data-act="ns-chc-use" data-who="${who}" ${on && !A.busy ? '' : 'disabled'}>${esc('Use this code')}</button></div></div></details>`;
+  }
   // Check this hash: GET /api/charlooks/hash (nothing read or written); Add this hash: into the pick (onCharLooks)
   async function ahCheck(who) {
     const A = S.wd.ah ||= {}, box = $(`#ah-hash-${CSS.escape(who)}`);
@@ -14196,10 +14216,59 @@
   // JSON dump into a look (no save read or write); the panel (nsAddCharHtml) and its listeners live with
   // NPC swap, but the request itself is made here, next to the other Character looks requests, so the NPC swap section
   // asks no /api route of its own (test_npcswap_159).
+  // 1.71.0: a character as one code (nsCharCodeHtml): the save's character as a code, and a code as picks
+  async function chcCopy(s, who) {
+    const A = S.wd.chc ||= {};
+    S.keep.nsChcFold = true;
+    A.busy = true; wdRender(true);
+    let r = null;
+    try { r = await api('/api/charlooks/custom', {copy: true, file: s.file, who}); } catch { /* said below */ }
+    A.busy = false;
+    if (r?.ok) A.text = r.code;
+    wdRender(true);
+    if (!r?.ok) { toast(T(CHC_BAD[r?.refused] || 'Save Garage couldn’t make the code. Try again.'), 'error'); return; }
+    const box = $('#ns-chc-code');
+    box?.focus({preventScroll: true}); box?.select();
+    const left = r.left ? ' ' + T(r.left === 1 ? '1 part of this character can’t go into a code.' : `${r.left} parts of this character can’t go into a code.`) : '';
+    const ok = () => toast(T('Character code copied.') + left, 'ok'), no = () => toast(T('The code is in the box: copy it from there.') + left);
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(r.code).then(ok, no); else no();
+  }
+  async function chcUse(s, text) {
+    const A = S.wd.chc ||= {};
+    S.keep.nsChcFold = true;
+    A.text = String(text || '').trim();
+    if (!A.text) { toast(T('Paste a character code first.')); $('#ns-chc-code')?.focus(); return; }
+    A.busy = true; wdRender(true);
+    let r = null;
+    try { r = await api('/api/charlooks/custom', {code: A.text}); } catch { /* said below */ }
+    A.busy = false;
+    const R = S.items[s.file]?.charLooks, who = r?.who, c = R?.characters?.[who];
+    if (!r?.ok || !c || c.problem) {
+      wdRender(true);
+      toast(T(r?.refused === 'too_many' ? 'That is as many added characters as you can keep at once.' : r?.refused ? CHC_BAD[r.refused] || CHC_BAD.code_bad
+        : r?.ok ? 'Save Garage can’t change this character’s look in this save.' : 'Save Garage couldn’t read the code. Try again.'), 'error');
+      return;
+    }
+    CL_ADDED.lucia = (r.looks?.lucia || []); CL_ADDED.jason = (r.looks?.jason || []);
+    for (const f in S.items) if (S.items[f]?.charLooks) clMergeCustom(S.items[f].charLooks);
+    S.wd.who = who;
+    if (c.now === 'own' && c.own && !Object.keys(c.shape || {}).length) clKeep(s.file, who, c.own);   // the own look, kept before the first write
+    for (const e of r.look.custom || []) ahRemember(s.file, who, e);
+    const d = draftOf(s.file), hs = ahHashes(s.file, who), W = S.wd;
+    for (const k of ['clParts', 'clHad']) if (W[k]) delete W[k][who];
+    d.charLooks = {...clEdit(d.charLooks), [who]: {...r.look, ...(hs.length ? {hashes: hs} : {})}};
+    const tt = S.items[s.file]?.tattoos?.characters?.[who];
+    for (const id of r.tattoos || []) { const {h, p} = ttState(tt, d.tattoos || {}, who, id); if (!(h.owned && h.worn) && p?.op !== 'add') (d.tattoos ||= {})[`${who}:${id}`] = {owner: who, item: id, op: 'add'}; }
+    A.text = '';
+    wdRender(true);
+    toast(T(who === 'jason' ? 'Jason gets this character. It is written when you save.' : 'Lucia gets this character. It is written when you save.'), 'ok');
+    $('#ns-pick-h')?.scrollIntoView({block: 'start'});
+  }
   async function addcAdd(who) {
     const A = S.wd.addc ||= {}, box = $(`[data-addc-text][data-who="${CSS.escape(who)}"]`);
     if (box) A.text = box.value;
     if (!String(A.text || '').trim()) { toast(T('Paste a Kerosene line or a character dump first.')); box?.focus(); return; }
+    if (NS_CHAR.test(A.text)) { const t = A.text; A.text = ''; S.keep.nsChcFold = true; await chcUse(slotOf(S.slot), t); return; }   // 1.71.0: SGCHAR1
     A.busy = true; wdRender(true);
     try {
       const r = await api('/api/charlooks/custom', {who, dump: String(A.text || ''), name: String(A.name || '')});
@@ -14350,7 +14419,8 @@
         <span class="ns-card-act">${act}${kin ? `<button type="button" class="btn small quiet" data-act="ns-kin" data-who="${who}" data-id="${esc(p.id)}" aria-expanded="${out}">${ic('chevron-down')}<span>${esc(T(out ? 'Hide the other looks' : kin === 1 ? '1 more look' : `${nf.format(kin)} more looks`))}</span></button>` : ''}</span></li>`;
   }
   // 1.70.0: a character's code (npc.1=...|look:2,=KIT:CAT,...) pasted into the search: it belongs in Add a character
-  const nsIsCode = q => /\bnpc\.\d+\s*=/i.test(q) || /=[0-9a-f]{8}:[0-9a-f]{8}/i.test(q);
+  const NS_CHAR = /SGCHAR1\s*-/i;                    // 1.71.0: a character as one code of ours (nsCharCodeHtml)
+  const nsIsCode = q => NS_CHAR.test(q) || /\bnpc\.\d+\s*=/i.test(q) || /=[0-9a-f]{8}:[0-9a-f]{8}/i.test(q);
   const NS_CODE = 'That’s a character’s code, not a name. It goes in the Add a character box further down this page.';
   // the search, the filters (with their counts) and the cards, a page at a time; a picked look always shows, at the top
   // 1.71.0: "Vicki (look 11)", "Strip Club Dancers PG (F) #2": numbered looks of one person sit behind that person's card
@@ -14456,7 +14526,8 @@
   // 1.65.0 (kerosene-165): Add a character (Kerosene)'s textarea, name and Add button (nsAddCharHtml)
   document.addEventListener('input', e => {
     const el = e.target;
-    if (el.matches?.('[data-addc-text]')) (S.wd.addc ||= {}).text = el.value;
+    if (el.matches?.('[data-chc-text]')) (S.wd.chc ||= {}).text = el.value;
+    else if (el.matches?.('[data-addc-text]')) (S.wd.addc ||= {}).text = el.value;
     else if (el.matches?.('[data-addc-name]')) (S.wd.addc ||= {}).name = el.value;
   });
   document.addEventListener('submit', e => {
@@ -14600,7 +14671,7 @@
     const pickHtml = `<section class="group ns-pick" aria-labelledby="ns-pick-h"><div class="ns-pick-head"><h3 id="ns-pick-h">${esc(who === 'jason' ? 'Who should Jason look like?' : 'Who should Lucia look like?')}</h3></div>
         ${back}${pierce}${nsPartsFold(who, pick, clPartsHtml(who, list, pick, on || !!pick, c))}${nsWearHtml(who, list, pick, cw?.now, on)}
         ${list.length ? nsList(s, who, list, pick, cw?.now, on) : `<p class="note">${esc('No character looks for this body yet.')}</p>`}
-        <div class="note cl-after">${clSteps(clAuto(s))}<p>${esc(CL_STEP_WRONG)}</p><p class="cl-revert">${esc(CL_REVERT_NOTE)}</p><p>${esc(CL_REVERT_FIX)}</p></div></section>${nsToneHtml(s, who, R, pick, on)}${nsPierceHtml(s, who, pick, on)}${nsNailsHtml(s, who, R, pick, on)}${nsHashHtml(s, who, c, pick, on)}${nsAddCharHtml(s, who, on)}`;
+        <div class="note cl-after">${clSteps(clAuto(s))}<p>${esc(CL_STEP_WRONG)}</p><p class="cl-revert">${esc(CL_REVERT_NOTE)}</p><p>${esc(CL_REVERT_FIX)}</p></div></section>${nsToneHtml(s, who, R, pick, on)}${nsPierceHtml(s, who, pick, on)}${nsNailsHtml(s, who, R, pick, on)}${nsHashHtml(s, who, c, pick, on)}${nsCharCodeHtml(s, who, on)}${nsAddCharHtml(s, who, on)}`;
     // 1.59.1: the body sliders (Character looks' own block and actions) in the play-as hub too; 1.62.0: in Body sliders,
     // their own section, with a link here where they were (bsLink)
     return wrap(top + whoHtml + pickHtml + bsLink(who, c, on || !!pick) + gate + nsAdvanced(s, who));
@@ -14698,6 +14769,13 @@
     // 1.60.0 (kodakoutfit): from the clothes part's note to Wear it now with this look (the Outfit editor's card)
     if (a === 'ns-dress') { if (who) W.who = who; findGo({tab: 'wardrobe', wd: 'editor'}); return; }
     if (!who) return;
+    if (a === 'ns-chc-copy' || a === 'ns-chc-use') {   // 1.71.0: a character as one code
+      const s = slotOf(S.slot);
+      if (!s || S.wd.chc?.busy) return;
+      if (a === 'ns-chc-copy') await chcCopy(s, who);
+      else if (wdExp()) await chcUse(s, $('#ns-chc-code')?.value);
+      return;
+    }
     if (a === 'ns-who') { W.who = who; W.nsLimit = NS_PAGE; wdRender(true); $(`[data-act="ns-who"][data-who="${CSS.escape(who)}"]`)?.focus({preventScroll: true}); return; }
     if (a === 'ns-code' || a === 'ns-paste') {       // 1.70.0: the code in the search moves to Add a character's box
       if (a === 'ns-code') { (S.wd.addc ||= {}).text = S.wd.nsQ || ''; S.wd.addc.r = null; S.wd.nsQ = ''; }
@@ -35417,6 +35495,7 @@
     ['Skin tone', [W_EDIT, 'NPC swap'], 'skin tone skin colour skin color complexion lighter darker pale tan fair white black brown light dark body colour neck line lucia jason', {tab: 'npcswap', open: 'nsToneFold', find: 'Skin tone'}],
     ['Body piercings', [W_EDIT, 'NPC swap'], 'piercing piercings nipple ring bar stud belly navel lucia', {tab: 'npcswap', find: 'Body piercings'}],
     ['Custom hash', [W_EDIT, 'NPC swap'], 'hash custom hash any hash code on character model hash put a hash on lucia jason raw hash kit id 0x head face hair hairstyle hair colour brows beard make-up makeup overlay skin tone tattoo piece npc value underneath', {tab: 'npcswap', find: 'Custom hash'}],
+    ['Your character as one code', [W_EDIT, 'NPC swap'], 'turn character into a code share npc code copy whole character look face hair sliders tattoos other save send friend export import sgchar1', {tab: 'npcswap', open: 'nsChcFold', find: 'Your character as one code'}, 'Copy Lucia or Jason as one code, or put a code on them.'],
     ['Add a character (Kerosene)', [W_EDIT, 'NPC swap'], 'add a character import npc paste shared npc look code kerosene saved npcs line json dump', {tab: 'npcswap', open: 'nsAddcFold', find: 'Add a character (Kerosene)'}],
     ['Eye colour', [W_EDIT, W_WD, 'Barber & salon'], 'eye eyes color colour blue green brown iris', {tab: 'wardrobe', wd: 'barber', find: 'Eye colour'}],
     ['Story hairstyles', [W_EDIT, W_WD, 'Tools & hair'], 'hair hairstyle chapter 2 braid ponytail lucia', {tab: 'wardrobe', wd: 'tools', find: 'Story hairstyles'}],
@@ -35578,6 +35657,7 @@
   function findCode(q) {
     const t = String(q || '').trim();
     if (!t || t.length > 20000) return null;
+    if (/SGCHAR1\s*-/i.test(t)) return {kind: 'char', code: t.slice(t.search(/SGCHAR1/i))};   // 1.71.0: a character as one code (charcode.py)
     if (/\bnpc\.\d+\s*=/i.test(t)) return {kind: 'npc', code: t};      // 1.71.0: a whole character's code (nsIsCode)
     const bodyAt = /SGBODY1\s*-\s*[0-9A-F]/i.exec(t);
     if (bodyAt && bodyAt.index) return {kind: 'body', code: t.slice(bodyAt.index)};   // 1.70.0: a name or a quote before it
@@ -35594,6 +35674,8 @@
     const r = (t, w, go, line) => ({t, w, k: '', go, line, code: c.kind});
     if (c.kind === 'npc') return [r('Add this character', [W_EDIT, 'NPC swap'], {tab: 'npcswap', find: 'Add a character (Kerosene)', paste: {npc: c.code}},
       'Opens Add a character with the code in the box. Nothing changes until you add it, pick it and save your edits.')];
+    if (c.kind === 'char') return [r('Use this character code', [W_EDIT, 'NPC swap'], {tab: 'npcswap', find: 'Your character as one code', paste: {chc: c.code}},
+      'Opens Your character as one code with the code in the box. Nothing changes until you use it and save your edits.')];
     if (c.kind === 'body') return [r('Use this body code', [W_EDIT, 'Body sliders'], {tab: 'body', find: 'Paste a body code', paste: {body: c.code}},
       'Opens Body sliders with the code in the box. Nothing changes until you use it and save your edits.')];
     if (c.kind === 'car') return [r('Import this car code', [W_EDIT, W_GA, 'Share & import'], {tab: 'garage', ga: 'share', find: 'Import a shared car', paste: {vsh: c.code}},
@@ -35743,6 +35825,7 @@
     if (p.ga) Object.assign(S.ga, {q: p.ga, cls: '', limit: GA_PAGE});
     if (p.mc) MC.typed = p.mc;
     if (p.body) S.wd.bsTyped = p.body;
+    if (p.chc) { (S.wd.chc ||= {}).text = p.chc; S.keep.nsChcFold = true; }
     if (p.npc) { Object.assign(S.wd.addc ||= {}, {text: p.npc, r: null}); S.keep.nsAddcFold = true; }   // 1.71.0: Add a character's box
     if (p.ah) Object.assign(S.wd.ah ||= {}, {text: p.ah, r: null});   // 1.62.0 (anyhash-162): Custom hash's box
   }

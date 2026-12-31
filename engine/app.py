@@ -12583,6 +12583,28 @@ class H(BaseHTTPRequestHandler):
                         store.pop(k, None)
                     kept.save(store)
                     return self._send(200, {'ok': True, 'looks': _charlooks_custom_list(store)})
+                if body.get('copy') is True or isinstance(body.get('code'), str):   # 1.71.0: a whole character as one code (charcode.py)
+                    import charcode
+                    try:
+                        if body.get('copy') is True:        # the character as last written, as the Copy body code button's
+                            slot = slot_by_file(body.get('file') or '') if STATE['session'] else None
+                            if not slot:
+                                raise Fail('bad_slot')
+                            import charlooks
+                            with charlooks.session_scope(charlooks_customs()):
+                                got = charcode.read(written_path(slot)[0].read_bytes(), body.get('who'))
+                            return self._send(200, {'ok': True, 'code': charcode.encode(got), 'name': got['name'], 'own': got['look']['preset'] == 'own',
+                                                    'sliders': len(got['sliders']), 'tattoos': len(got['tattoos']), 'left': len(got['left'])})
+                        got = charcode.decode(body['code'], charlooks_customs())
+                        new = got.pop('preset')
+                        if new and f"{got['who']}:{new['id']}" not in store:
+                            if len(store) >= charlooksadd.MAX:
+                                raise _fl.FeatureError('too_many', str(charlooksadd.MAX))
+                            store[f"{got['who']}:{new['id']}"] = new
+                            kept.save(store)
+                        return self._send(200, {'ok': True, **got, 'looks': _charlooks_custom_list(store)})
+                    except _fl.FeatureError as e:
+                        return self._send(200, {'refused': str(e), 'detail': getattr(e, 'detail', None)})
                 who = body.get('who')
                 dump = body.get('dump') if isinstance(body.get('dump'), str) else body.get('text')
                 try:

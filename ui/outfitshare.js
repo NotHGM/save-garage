@@ -135,7 +135,7 @@
   const clean = text => candidates(text)[0];
   function decode(text) {
     // 1.71.0 (Discord, marocino48 and others: "Where do I have to enter the code?"): a character's code from another tool
-    if (/\bnpc\.\d+\s*=/i.test(text)) throw fail('share_npc_code');
+    if (/\bnpc\.\d+\s*=|SGCHAR1\s*-/i.test(text)) throw fail('share_npc_code');
     let err = null;
     for (const t of candidates(text)) {
       try { return decodeOne(t); } catch (e) { if (e.code !== 'share_checksum') throw e; err = e; }
