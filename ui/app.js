@@ -1866,7 +1866,8 @@
     slot: null, tab: 'overview', detail: {}, stats: {}, comp: {}, trophies: {}, missions: {}, world: {}, sd: {}, stuntSel: {}, stuntTick: {}, stuntKeys: {}, stuntPick: {}, drafts: {}, sig: '', deleted: false, reviewOpen: false,
     preview: {}, compExp: {}, keep: (() => { try { return JSON.parse(localStorage.getItem(KEEP_KEY)) || {}; } catch { return {}; } })(), items: {}, catalog: null, garments: null, outfitArt: null,
     gunsExp: null, consExp: null,
-    wd: {who: 'lucia', sub: 'clothing', cat: 'tops', gearCat: 'weapons', q: '', gun: null, partKind: '', game: false, story: false, watch: false, view: 'grid', ofQ: '', ofFilter: 'all', ofOpen: {}, limit: 120},
+    wd: {who: 'lucia', sub: 'clothing', cat: 'tops', gearCat: 'weapons', q: '', gun: null, partKind: '', game: false, story: false, watch: false, view: 'grid', ofQ: '', ofFilter: 'all', ofOpen: {}, limit: 120,
+      body3d: true},                             // Body sliders' 3D preview: open from the start, until it is closed
     garage: {}, ga: {q: '', cls: '', seen: false, view: 'grid', limit: 60, exp: null, target: null, replaceFor: null, moveFor: '', open: {}, trunkAddc: {}, trunkItem: {}, trunkQty: {},
                      sub: 'mine', mineQ: '', garageKey: '', looseFilter: '', propFilter: 'all',
                      pol: {group: '', sel: null, want: false, tier: null, lights: false, cfg: {}, paint: {}, garage: '', spot: '', owner: ''},
@@ -10257,11 +10258,15 @@
     const choice = B3.choice, model = choice.model || active;
     const presets = (R.presets?.[who] || []).filter(p => p.id !== 'own');
     const label = id => id === 'own' ? whoName(who) : presets.find(p => p.id === id)?.name || id;
+    // the first is the one it opens with: swimwear or underwear, so every part a slider changes can be seen
     const fits = who === 'lucia' ? [
+      ['swim', T('Bikini'), ['77d5865b', 'afead15f']],
+      ['gym', T('Workout clothes') + ' · Cellerica', ['8a534493', '29c7452c']],
       ['fit', 'Slim Fit Tank + Training Leggings + Sneakers', ['62d2e13b', '7d8094c9', '0383bb78']],
       ['dress', 'Scoop Neck Side Slit Dress (Black)', ['0e758813']],
       ['sports', 'Sports Bodysuit', ['f6b9ab99']]
     ] : [
+      ['swim', T('Boxer briefs'), ['8b5c736e']],
       ['fit', 'Fitted Tank + Sports Shorts', ['dea658c2', '711ebc42']],
       ['casual', 'Muscle Tank + Classic Joggers', ['088192ed', '239be3cc']],
       ['sport', 'Eris Sports Tank + Sports Shorts', ['b5eedcd7', '711ebc42']]
@@ -10276,7 +10281,7 @@
       });
     }
     const worn = model === 'own' && b3dLook(who);
-    if (worn) fits.unshift(['baked', T('Wearing now') + ' · HD', []]);
+    if (worn) fits.splice(1, 0, ['baked', T('Wearing now') + ' · HD', []]);
     const fit = fits.find(x => x[0] === choice.fit) || fits[0];
     if (choice.fit && choice.fit !== fit[0]) choice.fit = fit[0];
     const menu = (key, list, value) => {
@@ -10287,7 +10292,7 @@
     };
     menu('model', [['', T('NPC swap') + ' · ' + label(active)], ['own', whoName(who)], ...presets.map(p => [p.id, p.name])], choice.model);
     menu('fit', fits, fit[0]);
-    B3.selection = {model, label: label(model), ids: fit[2], look: fit[0] === 'baked' ? worn : ''};
+    B3.selection = {model, label: label(model), ids: fit[2], look: fit[0] === 'baked' ? worn : '', bare: who === 'jason' && fit[0] === 'swim'};   // bare: no plain top is added
     B3.saved = {};
     for (const x of R.sliders) {
       const opt = x.opts.find(o => o[1] === now.shape?.[x.id]);
@@ -10409,7 +10414,7 @@
       b3dMarks();
       return;
     }
-    const {model, ids, look, label} = B3.selection;
+    const {model, ids, look, label, bare} = B3.selection;
     const plus = q === 'hd' && !!S.models3d?.manifest?.hdplus && (B3.choice.plus ?? m3dHdPlus());
     const detail = B3.host.closest('[data-b3d-host]').querySelector('[data-act="bs-detail"]');
     detail.hidden = !S.models3d?.manifest?.hdplus;
@@ -10445,9 +10450,9 @@
         const v = B3.viewer;
         const pieces = ids.map(id => w3dItem(who, id)).filter(g => g && !g.body && !g.hair &&
           ['top', 'bottom', 'full', 'outer', 'feet', 'gloves', 'neck', 'bracelet', 'watch', 'accessory'].includes(g.slot));
-        const plain = look ? [] : b3dPlain(pieces, B3D_PLAIN[who].map(id => w3dItem(who, id)));
+        const plain = look ? [] : b3dPlain(pieces, B3D_PLAIN[who].map(id => w3dItem(who, id))).filter(g => !bare || g.slot !== 'top');
         pieces.push(...plain);
-        const fitted = await preview.dress(v, C, {who, model, pieces, assets: S.models3d.assets, baked: w3dLook(who, look),
+        const fitted = await preview.dress(v, C, {who, model, pieces, bare, assets: S.models3d.assets, baked: w3dLook(who, look),
           tier: t => (plus && (t?.hdp || t?.hd)) || m3dTier(t), signal, disposeTree: mod.disposeTree});
         signal.throwIfAborted();
         B3.who = who; B3.key = key; B3.plain = plain.length > 0;
@@ -13865,8 +13870,8 @@
       <p class="note" id="bs-code-d">${esc('A body code starts with SGBODY1. It sets the sliders to the code’s amounts, for Lucia or Jason. Nothing changes in your save until you save your edits.')}</p></div>`;
   // the approximate 3D preview's entry and host (GitHub #465; the real body is loaded and shaped by b3dSync through
   // viewer3d.js and ui/body3d.js, mounted by b3dMount). Kept next to panelBodySliders so the section's own render path
-  // has them. The button opens or closes the preview; the host is only drawn once opened (S.wd.body3d), so nothing of
-  // the viewer or the model loads until a player asks for it
+  // has them. It is open from the start; the button closes and opens it. The host is only drawn while it is open
+  // (S.wd.body3d), and only in this section, so nothing of the viewer or the model loads anywhere else
   const b3dButton = who => `<button type="button" class="btn small${S.wd.body3d ? '' : ' quiet'} b3d-btn" data-act="bs-3d" data-who="${who}" aria-pressed="${!!S.wd.body3d}"${S.wd.body3d ? ' aria-controls="b3d-box"' : ''}>${ic(S.wd.body3d ? 'x' : 'eye')}${S.wd.body3d ? 'Close the 3D preview' : 'View in 3D (approximate)'}</button>`;
   const b3dPlace = who => !S.wd.body3d ? '' : `<div class="b3d" id="b3d-box" data-b3d-host data-who="${who}">
       <div class="callout caution b3d-banner" role="note"><span class="risk caution">${sign('caution')}${esc('Experimental')}</span>
