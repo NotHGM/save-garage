@@ -21,7 +21,7 @@ class VodkaBack(unittest.TestCase):
     def test_a_vodka_save_never_takes_the_xbox_cloud_way(self):
         code = '\n'.join(re.search(r'  const %s = .*\n' % n, APP).group(0) for n in ('vodkaSave', 'fileOpen', 'xboxUI'))
         out = json.loads(node("""
-let platform = 'xbox'; const window = {SGPlatformChoice: {getPlatform: () => platform}}; const S = {state: null};
+let platform = 'xbox'; const window = {SGPlatformChoice: {getPlatform: () => platform}}; const S = {state: null}, WEB = false;
 %s
 const r = [xboxUI()];
 for (const st of [{localEdit: true, platform: {source: 'vodka'}}, {localEdit: true, platform: {source: 'xbox'}},

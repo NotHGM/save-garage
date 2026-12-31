@@ -1518,7 +1518,7 @@
     if (now - GS.seen > 5000) GS.since = now;          // nothing wanted it for 5 s: a new wait or a new card
     GS.seen = now;
     // never in the savegarage.dev demo (window.SG_DEMO): its fixtures have no GarlicSaves to ask
-    if (window.SG_DEMO || WEB || GS.busy || now - GS.at < GS_EVERY || (error && GS.at && now - GS.since > GS_ERROR_FOR) || typeof api !== 'function') return;
+    if (window.SG_DEMO || GS.busy || window.SG_WEB || now - GS.at < GS_EVERY || (error && GS.at && now - GS.since > GS_ERROR_FOR) || typeof api !== 'function') return;
     GS.busy = true; GS.at = now;
     api('/api/garlic/stats').then(d => { GS.data = d && d.ok === true ? {...d, got: Date.now()} : null; }, () => { GS.data = null; })
       .finally(() => { GS.busy = false; });
@@ -2953,7 +2953,7 @@
   //   then the first one), and each other one folds into a line with its first sentence that opens it again. Errors
   //   (role="alert"), information callouts and callouts in job boxes are left alone.
   const CLAMP = '.title-card > p, .section-head > p, p.help, span.help, p.note, p.detail, .lp-head > p, .clamp';
-  const CLAMP_SKIP = '.w3e, .wdx-root, .callout, .job, [data-job], [data-stall], .send-musts, .signin-code, .copy-panel, .help-groups, .credits, dialog, .caps dd, .review, .local-recent';
+  const CLAMP_SKIP = '.w3e, [data-keep="webXbox"], .wdx-root, .callout, .job, [data-job], [data-stall], .send-musts, .signin-code, .copy-panel, .help-groups, .credits, dialog, .caps dd, .review, .local-recent';
   const moreOpen = new Set(), foldOpen = new Set();
   const textKey = el => el.textContent.replace(/\s+/g, ' ').trim().slice(0, 80);
   function clampLong() {
@@ -36381,6 +36381,7 @@
   // A target is {view} for a step, {tab, wd, ga} for an Edit section (and sub-tab), {help: [group, answer]}, plus
   // find: the heading or label to bring into view there, open: a fold (its data-keep) to open first.
   const W_EDIT = 'Edit', W_WD = 'Clothes and outfits', W_GA = 'Garage', W_COMP = 'Completion', W_WORLD = 'Lucia and Jason';
+  const FIND_WEB = typeof WEB !== 'undefined' && WEB;   // this part also runs on its own (the search's tests)
   // Join Discord's search words (1.62.0, discordtab-162), for both of its entries below; translated, so found in each language
   const SAFE_WORDS = 'will i get banned can i get banned get banned for using this does it steal my data is it a virus is it safe safety secure security virus malware hack hacker steal steals stolen data leak leaked privacy private password login account psn ban banned bans suspended risk trust scam legit user data transfer garlicsaves velocity who sees my save what do you keep';
   const DC_WORDS = 'discord community server chat help chat live help support forum ask a question talk to people join invite link feature requests idea ideas suggest status down outage not working share outfits cars saves updates news';
@@ -36645,17 +36646,17 @@
     'saves-gone': 'lost all progress missing deleted disappeared wiped erased reset started a new game starting start over again first mission save gone',
     'other-account': 'cant find my account change user psn wrong profile',
     limited: 'waiting for garlicsaves limit to pass reached 15 transfer keys 12 hours'};
-  // in the browser: nothing that leads to a step, an answer or a button that isn't there (WEB)
+  // in the browser: nothing that leads to a step, an answer or a button that isn't there
   const WEB_HELP = ['edit'];
   const WEB_GO = {'Open a save on this computer': {web: 'open'}, 'Open a save someone sent you': {web: 'open'}, 'Play on a PC (Tequila or VODKA)': {web: 'pc'}, 'Tequila saves on this PC': {web: 'pc'}};
-  const helpGroups = () => WEB ? HELP.filter(([g]) => WEB_HELP.includes(g)) : HELP;
+  const helpGroups = () => FIND_WEB ? HELP.filter(([g]) => WEB_HELP.includes(g)) : HELP;
   const webHas = go => go.web || go.view ? !!go.web || ['help', 'credits', 'discord'].includes(go.view) : go.help ? WEB_HELP.includes(go.help[0]) : go.foot ? !/update/.test(go.foot) : go.open !== 'platOut';
   function findIndex() {
     const list = FIND.map(([t, w, k, go, line]) => ({t, w, k, go, ...(line ? {line} : {})}));
     for (const [g, name, , , answers] of HELP)
       for (const [id, q] of answers) list.push({t: stripTags(q), w: ['Help', name], k: HELP_KW[id] || '', go: {help: [g, id]}, help: true});
     for (const [t, line, go, k = ''] of FIXES) list.push({t, w: [W_EDIT, 'Fix a problem'], k: fold(`${line} ${k}`), go, line});
-    if (WEB) return list.map(e => WEB_GO[e.t] ? {...e, w: [], go: WEB_GO[e.t]} : e).filter(e => webHas(e.go));
+    if (FIND_WEB) return list.map(e => WEB_GO[e.t] ? {...e, w: [], go: WEB_GO[e.t]} : e).filter(e => webHas(e.go));
     return list;
   }
   const FIND_START = ['Open a save on this computer', 'Which save should I edit?', 'Bank account', 'Unlock all clothing for both', 'Add a car', 'Import a shared car', 'Import a shared outfit', 'My outfits', 'Play as another character', 'Body sliders', 'Allow Save Garage through Windows Firewall', 'What does Experimental mean?', 'My edits don’t show in the game'];
