@@ -39,7 +39,7 @@ export function createModels({assets, maxAnisotropy = 1}) {
     if (!r.ok) throw new Error('props: HTTP ' + r.status);
     const j = await r.json(), out = {};
     if (j?.format !== 'sg-props/1') throw new Error('props: format');
-    for (const [k, x] of Object.entries(j.props || {}).slice(0, 2000)) { const s = /^[a-z0-9_]{1,40}$/.test(k) && srcOf(x, A.base); if (s) out[k] = s; }
+    for (const [k, x] of Object.entries(j.props || {}).slice(0, 6000)) { const s = /^[a-z0-9_]{1,40}$/.test(k) && srcOf(x, A.base); if (s) out[k] = s; }
     return out;
   })().catch(e => { props = null; throw e; }));
 
