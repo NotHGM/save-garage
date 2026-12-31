@@ -14,6 +14,7 @@ WANT = {
     'cant delete car': 'Change a car: plate, upgrades, remove or replace', 'apc turret': 'Guns on this car', 'where do i get the 3d models': 'Import 3D models',   # monkeypico, jokubes33, shootsawful3, Discord, 31 Dec 2026
     'microsoft account locked': 'Microsoft locked my account', 'xbox account blocked': 'Microsoft locked my account',   # mfyikes, Discord, 31 Dec 2026
     'demolition derby': 'Demolition derby', 'derby car': 'Demolition derby',   # n1tro_fof, Discord, 31 Dec 2026
+    'pc save to ps5': 'Open a save on this computer', 'vodka save ps5': 'Open a save on this computer',   # dharmacode, Discord, 31 Dec 2026
     'old safehouses': 'Restore Jason’s house', 'leg holster': 'Open the Wardrobe',   # blurstxr, sebasneids, Discord, 31 Dec 2026
     'racing livery': 'Wraps, liveries and special paint', 'flames': 'Wraps, liveries and special paint', 'mystery paint': 'Wraps, liveries and special paint', 'stickers': 'Wraps, liveries and special paint',
     'highway patrol': 'Police & emergency', 'wildlife conservation': 'Police & emergency', 'police livery': 'Police & emergency',   # battlebald, emo_tion_less, Discord, 31 Dec 2026
