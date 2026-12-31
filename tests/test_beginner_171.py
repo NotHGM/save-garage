@@ -135,10 +135,8 @@ class WaysIn(unittest.TestCase):
         self.assertRegex(APP, r'const wdStart = who => `[^`]*Open the Wardrobe|wdStart = who =>')
 
     def test_max_both(self):
-        self.assertIn('data-act="world-fill" data-what="both">Max both characters</button>', APP)
-        f = cut("      if (b.dataset.what === 'both') {", "      const s = slotOf(S.slot), w = S.world[s.file]")
-        self.assertIn("for (const k of ['lucia', 'jason'])", f)
-        self.assertIn('[data-what="everything"]', f)                     # each one's own button, nothing of its own
+        self.assertIn("btn('both', 'Max both', ", APP)                   # quickGroup (#993), first on the Lucia and Jason tab
+        self.assertLess(APP.index('      ${quickGroup(s)}\n'), APP.index('      ${characterGroups(s)}\n'))
 
     def test_guns_missions_and_stats_lead_on(self):
         for act, go in (('mg3-more-guns', "{tab: 'ammo', find: 'Add guns'}"), ('ms-stuck', "{tab: 'completion', find: 'Story fixes'}"),
@@ -217,7 +215,7 @@ class Words(unittest.TestCase):
         self.assertIn('<p class="wds-save">${slotName(s)}</p>', APP)          # it said sdimg_SAVEDATASARC0002
 
     def test_no_dashes_and_no_jargon_in_the_new_lines(self):
-        for s in ('Add only one here at a time.', 'Tick the outfits you want. Each one goes into', 'Want strong characters?',
+        for s in ('Add only one here at a time.', 'Tick the outfits you want. Each one goes into', 'One click for strength, cardio and focus',
                   'Change the cars you have, add new ones'):
             i = APP.index(s)
             self.assertFalse(re.search('[\u2013\u2014]', APP[i:i + 260]), s)

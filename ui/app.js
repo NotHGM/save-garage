@@ -33319,9 +33319,7 @@
         : `<button class="btn small" data-act="world-fill" data-what="armour" ${w.armour >= w.armourMax ? 'disabled' : ''}>${w.armour >= w.armourMax ? 'Already full' : 'Fill armour'}</button>`);
     return `<div class="pp3 pp3-world mx-page"><header class="mx-head"><p class="mx-eyebrow">${testedBadge('world')}</p><h2 class="mx-title">Lucia and Jason</h2>
         <p class="mx-lead">Their skills, body, armour and criminal profile, how close they are, and the world: the time of day and the map.</p></header>
-      ${w.growth && !w.growth.problem && w.growth.characters?.length ? `<section class="wd-start is-both" aria-labelledby="w-both-h"><div class="wd-start-t"><h3 id="w-both-h">Want strong characters?</h3>
-        <p>One button for both: strength, stamina, health, melee and focus go as high as the game allows.</p></div>
-        <button type="button" class="btn primary" data-act="world-fill" data-what="both">Max both characters</button></section>` : ''}
+      ${quickGroup(s)}
       ${characterGroups(s)}
       <section class="group pp3-group" aria-labelledby="pp3-hp-h"><div class="section-head"><h3 id="pp3-hp-h">Health and armour</h3></div><div class="pp3-cards">${health}${armour}</div></section>
       ${relationshipGroup(w.player, d)}
@@ -33976,6 +33974,70 @@
     if (st.problem) return {ok: false, text: T(tpProblem(st.problem, P, st))};
     return {ok: true, text: moved ? T(`No walkable ground right there, so the marker is on the nearest walkable ground, ${nf.format(moved)} m away.`) + ' ' + T('Will load in here. Save edits to apply it.')
       : T('Will load in here. Save edits to apply it.')};
+  }
+
+  // the quick actions at the top of Lucia and Jason: everything to the top for both, or for one of them, and their
+  // relationship. Each button makes the same picks as the fields below it, so every rule there holds here too.
+  const MAX_SKILLS = 60;                                     // the highest the game's own saves hold (player.py SKILL_CHOICES)
+  // what a character still has below the top, as draft picks: {levels, growth, own}, on what is picked already
+  function maxPlan(w, d, who) {
+    const L = w.levels && !w.levels.problem ? w.levels.characters.find(x => x.key === who) : null, G = w.growth?.characters?.find(x => x.key === who);
+    const c = w.player?.characters?.find(x => x.key === who), out = {levels: {}, growth: {}, own: {}};
+    for (const a of LEVELS) { const x = L?.levels?.[a]; if (x && (x.value !== x.max || x.stuck) && d.levels?.[who]?.[a] !== x.max) out.levels[a] = x.max; }
+    for (const q of CAPACITIES) { const x = G?.capacities?.[q]; if (x && !x.outOfStep && (x.value !== x.max || x.consistent === false) && d.growth?.[who]?.[q] !== x.max) out.growth[q] = x.max; }
+    const own = d[who] || {};
+    if (c && !c.attributesProblem) {
+      if (c.meter != null && c.meter < (w.player.meterFull ?? 100) && !own.meter) out.own.meter = 'full';
+      if (c.skills && Math.min(...c.skills) < MAX_SKILLS && !(own.skills >= MAX_SKILLS)) out.own.skills = MAX_SKILLS;
+    }
+    if (c?.vest?.state === 'can_add' && !own.vest && !own.wearVest && !own.removeVest) out.own.vest = true;
+    return out;
+  }
+  // the picks before a quick action, for its Undo: offered only while nothing else has changed since (so a later edit, a
+  // save or Discard never comes back with it)
+  function quickRun(file, fn) {
+    const has = quickLast(file), was = has ? has.was : JSON.stringify(draftOf(file).world);
+    fn();
+    (S.quickUndo ||= {})[file] = {was, now: JSON.stringify(draftOf(file).world)};
+  }
+  const quickLast = file => { const q = S.quickUndo?.[file]; return q && q.now !== q.was && q.now === JSON.stringify(draftOf(file).world) ? q : null; };
+  // the four bars of one character to the top: one out of step is left out, and a line-up picked for it stays
+  function maxBars(w, d, who) {
+    const c = w.growth?.characters?.find(x => x.key === who), all = d.growth || {}, ch = {};
+    if (all[who]) for (const q of CAPACITIES) if (c?.capacities?.[q]?.outOfStep && all[who][q] != null) ch[q] = all[who][q];   // a line-up stays
+    for (const q of CAPACITIES) { const x = c?.capacities?.[q]; if (x && !x.outOfStep && (x.value !== x.max || x.consistent === false)) ch[q] = x.max; }
+    if (Object.keys(ch).length) all[who] = ch; else delete all[who];
+    if (Object.keys(all).length) d.growth = all; else delete d.growth;
+  }
+  const maxCount = p => Object.values(p).reduce((n, x) => n + Object.keys(x).length, 0);
+  // the health and the armour are kept once in the save, for both of them
+  const maxShared = (w, d) => ({...(w.health < w.healthMax && d.health !== w.healthMax ? {health: w.healthMax} : {}), ...(w.armour < w.armourMax && d.armour !== 'full' ? {armour: 'full'} : {})});
+  // the pick the Max button of the relationship makes: a score, 'force' (the override or the repair), or null (nothing to do)
+  function relMaxPick(P) {
+    const R = P?.relationship, top = P?.relationshipForceLevel ?? 3;
+    if (!R || R.value == null) return null;
+    if (R.problem) return ['relationship_locked', 'relationship_disabled'].includes(R.problem) && !relMaxed(R, top) ? 'force' : null;
+    return R.level != null && R.level > top ? 'force' : R.value < R.cap ? R.cap : null;
+  }
+  function quickGroup(s) {
+    const w = S.world[s.file], d = draftOf(s.file).world, P = w.player;
+    if (!P) return '';
+    const shared = Object.keys(maxShared(w, d)).length, left = who => maxCount(maxPlan(w, d, who)) + shared, have = P.characters.map(c => c.key);
+    const face = k => `<img src="art/${k}-avatar-256.webp" alt="" width="256" height="256" decoding="async">`;
+    const btn = (who, title, n) => `<button type="button" class="qk-btn qk-${who}" data-act="world-fill" data-what="everything" data-who="${who}" ${n ? '' : 'disabled'}>
+        <span class="qk-faces" aria-hidden="true">${who === 'both' ? have.map(face).join('') : face(who)}</span><span class="qk-t">${title}</span>
+        <span class="qk-s">${n ? esc(n === 1 ? '1 change to make' : `${nf.format(n)} changes to make`) : 'All at the top'}</span></button>`;
+    const R = P.relationship || {}, pick = relMaxPick(P), staged = d.relationshipForce || (d.relationship != null && d.relationship === R.cap), cap = pick === 'force' ? 100 : R.cap;
+    const rel = R.value == null ? '' : `<button type="button" class="qk-btn qk-rel" data-act="rel-max" ${pick == null || staged ? 'disabled' : ''}>
+        <span class="qk-faces" aria-hidden="true">${ic('heart')}</span><span class="qk-t">Max the relationship</span>
+        <span class="qk-s">${staged ? 'Picked' : pick == null ? (R.problem && !relMaxed(R, P.relationshipForceLevel ?? 3) ? 'Can’t be changed in this save' : 'All at the top') : `<span data-no-i18n>${nf2.format(R.value)} → ${nf.format(cap)}</span>`}</span></button>`;
+    const note = pick === 'force' && !staged && R.problem ? '<p class="note">The story has locked the relationship. Max it out overrides that, and it can go down again until you replay the finale.</p>'
+      : pick != null && pick !== 'force' && R.cap < 100 ? `<p class="note">${esc(`At this point in the story the relationship goes up to ${nf.format(R.cap)}.`)}</p>` : '';
+    const any = quickLast(s.file);
+    return `<section class="group qk" aria-labelledby="qk-h"><div class="section-head"><h3 id="qk-h">Max everything</h3>${riskTag('experimental')}
+        <p>One click for strength, cardio and focus, the health, stamina, melee and focus bars, the special meter, skills to 60, health and armour. Health and armour are shared by both.</p></div>
+      <div class="qk-row">${have.length > 1 ? btn('both', 'Max both', have.reduce((n, k) => n + maxCount(maxPlan(w, d, k)), 0) + shared) : ''}${have.map(k => btn(k, k === 'jason' ? 'Max Jason' : 'Max Lucia', left(k))).join('')}${rel}</div>
+      ${note}${any ? `<p class="qk-done"><span class="note">Picked. Save edits to apply it.</span> <button type="button" class="btn small quiet" data-act="quick-undo">${ic('undo')}Undo</button></p>` : ''}</section>`;
   }
 
   // Lucia and Jason: special meter, skills, levels, capacity bars, criminal profile and a vest each, then their
@@ -36301,7 +36363,7 @@
     ['Export progress', [W_EDIT, W_COMP], 'export progress download json csv map tracker checklist collectibles stunts missions', {tab: 'completion', find: 'Export progress'}],
     ['Experimental', [W_EDIT, W_COMP], 'experimental switch experiments include untested bret decks book swaps magazine styles cocaine flamingos optional tasks gang operations', {tab: 'completion', find: 'Experimental'}],
     ['Lucia and Jason', [W_EDIT], 'world lucia jason characters people', {tab: 'world'}],
-    ['Max both characters', [W_EDIT, W_WORLD], 'strong stronger strength muscle muscles stamina health skills max strength level up full power gym melee focus cardio', {tab: 'world', find: 'Max both characters'}],
+    ['Max both characters', [W_EDIT, W_WORLD], 'strong stronger strength muscle muscles stamina health skills max strength level up full power gym melee focus cardio', {tab: 'world', find: 'Max both'}],
     ['Health and armour', [W_EDIT, W_WORLD], 'health armour armor overpowered vest fill', {tab: 'world', find: 'Health and armour'}],
     ['Time of day', [W_EDIT, W_WORLD], 'time clock hour', {tab: 'world', find: 'Time of day'}],
     ['Map', [W_EDIT, W_WORLD], 'fog of war reveal map regions unlock whole map', {tab: 'world', find: 'Reveal the map'}],
@@ -40068,15 +40130,34 @@
       onTeleport(box.querySelector('[data-tp="x"]'));
       return;
     }
+    if (a === 'quick-undo') {                   // back to the picks there were before the quick actions
+      const q = quickLast(S.slot);
+      if (q) { draftOf(S.slot).world = JSON.parse(q.was); delete S.quickUndo[S.slot]; }
+      S.mainKey = ''; renderMain(); renderPending(); renderCounts();
+      return;
+    }
+    if (a === 'rel-max') {
+      const w = S.world[S.slot], d = draftOf(S.slot).world, pick = relMaxPick(w?.player);
+      if (pick == null) return;
+      quickRun(S.slot, () => { if (pick === 'force') { d.relationshipForce = true; delete d.relationship; } else { d.relationship = pick; delete d.relationshipForce; } });
+      S.mainKey = ''; renderMain(); renderPending(); renderCounts();
+      return;
+    }
     if (a === 'world-fill' || a === 'world-undo') {
-      if (b.dataset.what === 'both') {                  // Max both characters (1.71.0): each one's own Max everything, pressed
-        for (const k of ['lucia', 'jason']) $(`[data-act="world-fill"][data-what="everything"][data-who="${k}"]`)?.click();
-        toast('Lucia and Jason are set to the most the game allows. Press Save edits to keep it.', 'ok');
-        $('[data-act="world-fill"][data-what="both"]')?.focus({preventScroll: true});
-        return;
-      }
       const s = slotOf(S.slot), w = S.world[s.file], d = draftOf(s.file).world, what = b.dataset.what, who = b.dataset.who;
-      if (what === 'levels' || what === 'everything') {   // one character's strength, cardio and focus, to the highest
+      if (what === 'everything') {                // Max both, Max Lucia, Max Jason: every pick maxPlan names, and Undo
+        quickRun(s.file, () => { for (const k of who === 'both' ? w.player.characters.map(c => c.key) : [who]) {
+          const p = maxPlan(w, d, k), c = w.levels?.characters?.find(x => x.key === k);
+          if (Object.keys(p.levels).length) {
+            const ch = {...(d.levels?.[k] || {}), ...p.levels};
+            if (p.levels.muscle != null) { delete ch.body; if (c?.weight?.lockedAtTop && ch.weight > 0) delete ch.weight; }   // as Max all: Lucia's top is written with the lowest weight
+            d.levels = {...(d.levels || {}), [k]: ch};
+          }
+          maxBars(w, d, k);
+          if (Object.keys(p.own).length) d[k] = {...(d[k] || {}), ...p.own};
+        }
+        Object.assign(d, maxShared(w, d)); });
+      } else if (what === 'levels') {   // one character's strength, cardio and focus, to the highest
         const c = w.levels?.characters?.find(x => x.key === who), all = d.levels || {}, ch = {};
         for (const a of LEVELS) { const x = c?.levels?.[a]; if (x && (x.value !== x.max || x.stuck)) ch[a] = x.max; }
         if (all[who]?.body != null && ch.muscle == null) ch.body = all[who].body;   // a body repair stays unless strength moves
@@ -40157,17 +40238,6 @@
       else if (what === 'health') d.health = w.healthMax;
       else if (a === 'world-fill') d.armour = 'full';
       else delete d.armour;
-      if (what === 'everything') {                // also fill the four bars and the special meter for that character
-        const c = w.growth?.characters?.find(x => x.key === who), all = d.growth || {}, ch = {};
-        if (all[who]) for (const q of CAPACITIES) if (c?.capacities?.[q]?.outOfStep && all[who][q] != null) ch[q] = all[who][q];   // a line-up stays
-        for (const q of CAPACITIES) { const x = c?.capacities?.[q]; if (x && !x.outOfStep && (x.value !== x.max || x.consistent === false)) ch[q] = x.max; }
-        if (Object.keys(ch).length) all[who] = ch; else delete all[who];
-        if (Object.keys(all).length) d.growth = all; else delete d.growth;
-        const cur = w.player?.characters?.find(x => x.key === who);
-        if (cur && cur.meter < (w.player.meterFull ?? 100)) {
-          const pc = d[who] || {}; pc.meter = 'full'; d[who] = pc;
-        }
-      }
       S.mainKey = ''; renderMain(); renderPending(); renderCounts();
       return;
     }

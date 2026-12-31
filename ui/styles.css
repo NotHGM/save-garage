@@ -6666,7 +6666,6 @@ details.sp-fold > summary .cp3-picked { margin-inline-start: auto; }
 .wd-start { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--sg-space-4) var(--sg-space-5); padding: var(--sg-space-4) var(--sg-space-5);
   border-radius: var(--sg-radius-lg); background: var(--sg-surface-1); border: 1px solid var(--sg-line-2); }
 .wd-start > img { width: 4.5rem; height: 4.5rem; border-radius: 50%; object-fit: cover; }
-.wd-start.is-both { grid-template-columns: minmax(0, 1fr) auto; margin-bottom: var(--sg-space-5); }
 .wd-start h3 { margin: 0; }
 .wd-start p { margin: .25rem 0 0; color: var(--sg-text-2); }
 @media (max-width: 640px) { .wd-start { grid-template-columns: auto minmax(0, 1fr); } .wd-start > .btn { grid-column: 1 / -1; justify-content: center; } }
@@ -6796,3 +6795,19 @@ details.cp3-details pre { max-width: 100%; overflow-x: auto; }
 .gsh-kind.is-standout { color: #ffd166; border-color: rgb(255 209 102 / .6); background: rgb(255 209 102 / .12); }
 .gsh-kind.is-look { color: #c9a7ff; border-color: rgb(201 167 255 / .55); background: rgb(201 167 255 / .12); }
 .gsh-why { margin-block: .6rem; }
+
+/* ---- Lucia and Jason: the quick actions */
+.qk { margin-bottom: var(--sg-space-5); }
+.qk-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--sg-space-3); }
+.qk-btn { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: .8rem; padding: .8rem 1rem; text-align: start; border-radius: var(--sg-radius-md);
+  border: 1px solid color-mix(in srgb, var(--qk) 55%, transparent); background: color-mix(in srgb, var(--qk) 16%, var(--sg-surface-1)); color: var(--sg-text-1); cursor: pointer; }
+.qk-both { --qk: #ffb23e; } .qk-lucia { --qk: var(--sg-tube-lucia); } .qk-jason { --qk: var(--sg-tube-jason); } .qk-rel { --qk: #ff6b8b; }
+.qk-faces { grid-row: 1 / span 2; display: flex; }
+.qk-faces img { width: 2.6rem; height: 2.6rem; border-radius: 50%; object-fit: cover; border: 2px solid var(--qk); }
+.qk-faces img + img { margin-inline-start: -.9rem; }
+.qk-faces .icon { width: 2.1rem; height: 2.1rem; color: var(--qk); }
+.qk-t { font-weight: 700; }
+.qk-s { font-size: var(--sg-text-small); color: var(--sg-text-2); }
+.qk-btn:disabled { cursor: default; filter: saturate(.35); opacity: .75; }
+.qk-done { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: var(--sg-space-3) 0 0; }
+.qk-btn:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 2px; }
