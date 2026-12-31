@@ -14332,5 +14332,8 @@
 "{0} lights on top": "{0} Lichter oben",
 "My make-up washes off in the game": "Mein Make-up geht im Spiel ab",
 "A whole make-up comes off when she showers or sleeps.": "Ein ganzes Make-up geht ab, wenn sie duscht oder schläft.",
-"Players say single pieces stay on, like blush, lips, eyeliner and eyeshadow.": "Spieler sagen, dass einzelne Teile halten, etwa Rouge, Lippen, Eyeliner und Lidschatten."
+"Players say single pieces stay on, like blush, lips, eyeliner and eyeshadow.": "Spieler sagen, dass einzelne Teile halten, etwa Rouge, Lippen, Eyeliner und Lidschatten.",
+"The 3D view stays empty or doesn’t work": "Die 3D-Ansicht bleibt leer oder geht nicht",
+"The 3D models load from savegarage.dev by themselves, so a firewall, a VPN or an ad blocker can stop them.": "Die 3D-Modelle laden von selbst von savegarage.dev, deshalb kann eine Firewall, ein VPN oder ein Werbeblocker sie aufhalten.",
+"You don’t need to import any files for this.": "Du musst dafür keine Dateien importieren."
 }

@@ -11389,7 +11389,7 @@
 "If you used this switch in an older version and Chase didn’t come back, use it again: older versions left the lock in the save.": "Если ты уже включал этот переключатель в старой версии и Chase не вернулся, включи его ещё раз: старые версии оставляли блокировку в сохранении.",
 "The game hasn’t written yet that Chase is dead, so it’s too early to bring this one back.": "Игра ещё не записала, что Chase погиб, поэтому возвращать эту встречу слишком рано.",
 "Play on until the news in the game’s phone reports it, save, and open that save here.": "Играйте дальше, пока об этом не сообщат новости в телефоне в игре, сохранитесь и откройте это сохранение здесь.",
-"You don’t need this to see the cars in 3D: Save Garage loads its own 3D models from the internet. Use it only if you have your own 3D files.": "Чтобы видеть машины в 3D, это не нужно: Save Garage сам загружает свои 3D-модели из интернета. Используйте это, только если у вас есть свои 3D-файлы.",
+"You don’t need this to see the cars in 3D: Save Garage loads its own 3D models from the internet. Use it only if you have your own 3D files.": "Чтобы видеть машины в 3D, это не нужно: Save Garage сам загружает свои 3D-модели из интернета. Используй это, только если у тебя есть свои 3D-файлы.",
 "Code to share:": "Код, которым можно поделиться:",
 "Others paste it under NPC swap, Custom hash.": "Другие вставляют его в разделе «Замена на NPC», «Пользовательский хеш».",
 "0 takes an ammo type away from the character, as the game does when it runs out.": "0 забирает у персонажа этот вид боеприпасов, как делает игра, когда они кончаются.",
@@ -14332,5 +14332,8 @@
 "{0} lights on top": "Фары сверху: {0}",
 "My make-up washes off in the game": "Мой макияж смывается в игре",
 "A whole make-up comes off when she showers or sleeps.": "Полный макияж смывается, когда она принимает душ или спит.",
-"Players say single pieces stay on, like blush, lips, eyeliner and eyeshadow.": "Игроки говорят, что отдельные части остаются, например румяна, губы, подводка и тени для век."
+"Players say single pieces stay on, like blush, lips, eyeliner and eyeshadow.": "Игроки говорят, что отдельные части остаются, например румяна, губы, подводка и тени для век.",
+"The 3D view stays empty or doesn’t work": "3D-вид остаётся пустым или не работает",
+"The 3D models load from savegarage.dev by themselves, so a firewall, a VPN or an ad blocker can stop them.": "3D-модели сами загружаются с savegarage.dev, поэтому их может остановить брандмауэр, VPN или блокировщик рекламы.",
+"You don’t need to import any files for this.": "Импортировать файлы для этого не нужно."
 }

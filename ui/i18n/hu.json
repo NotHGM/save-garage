@@ -14332,5 +14332,8 @@
 "{0} lights on top": "{0} lámpa felül",
 "My make-up washes off in the game": "A sminkem lejön a játékban",
 "A whole make-up comes off when she showers or sleeps.": "A teljes smink lejön, ha zuhanyozik vagy alszik.",
-"Players say single pieces stay on, like blush, lips, eyeliner and eyeshadow.": "A játékosok szerint az egyes elemek megmaradnak, például a pirosító, az ajkak, a szemhéjtus és a szemhéjfesték."
+"Players say single pieces stay on, like blush, lips, eyeliner and eyeshadow.": "A játékosok szerint az egyes elemek megmaradnak, például a pirosító, az ajkak, a szemhéjtus és a szemhéjfesték.",
+"The 3D view stays empty or doesn’t work": "A 3D-nézet üres marad vagy nem működik",
+"The 3D models load from savegarage.dev by themselves, so a firewall, a VPN or an ad blocker can stop them.": "A 3D-modellek maguktól töltődnek be a savegarage.dev oldalról, ezért egy tűzfal, VPN vagy reklámblokkoló megállíthatja őket.",
+"You don’t need to import any files for this.": "Ehhez semmilyen fájlt nem kell importálnod."
 }

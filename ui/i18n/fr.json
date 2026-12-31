@@ -11389,7 +11389,7 @@
 "If you used this switch in an older version and Chase didn’t come back, use it again: older versions left the lock in the save.": "Si tu as utilisé ce bouton dans une version plus ancienne et que Chase n’est pas revenu, utilise-le de nouveau : les anciennes versions laissaient le verrou dans la sauvegarde.",
 "The game hasn’t written yet that Chase is dead, so it’s too early to bring this one back.": "Le jeu n’a pas encore noté la mort de Chase : il est trop tôt pour faire revenir cette rencontre.",
 "Play on until the news in the game’s phone reports it, save, and open that save here.": "Continuez à jouer jusqu’à ce que les actualités du téléphone du jeu en parlent, sauvegardez, puis ouvrez cette sauvegarde ici.",
-"You don’t need this to see the cars in 3D: Save Garage loads its own 3D models from the internet. Use it only if you have your own 3D files.": "Vous n’en avez pas besoin pour voir les voitures en 3D : Save Garage charge ses propres modèles 3D depuis Internet. Ne l’utilisez que si vous avez vos propres fichiers 3D.",
+"You don’t need this to see the cars in 3D: Save Garage loads its own 3D models from the internet. Use it only if you have your own 3D files.": "Tu n’en as pas besoin pour voir les voitures en 3D : Save Garage charge ses propres modèles 3D depuis Internet. Ne l’utilise que si tu as tes propres fichiers 3D.",
 "Code to share:": "Code à partager :",
 "Others paste it under NPC swap, Custom hash.": "Les autres le collent dans Échange de PNJ, Hash personnalisé.",
 "0 takes an ammo type away from the character, as the game does when it runs out.": "0 retire un type de munitions au personnage, comme le jeu le fait quand il n’y en a plus.",
@@ -14332,5 +14332,8 @@
 "{0} lights on top": "{0} feux sur le dessus",
 "My make-up washes off in the game": "Mon maquillage s’en va dans le jeu",
 "A whole make-up comes off when she showers or sleeps.": "Un maquillage complet s’en va quand elle se douche ou dort.",
-"Players say single pieces stay on, like blush, lips, eyeliner and eyeshadow.": "Des joueurs disent que les éléments seuls restent, comme le blush, les lèvres, l’eye-liner et le fard à paupières."
+"Players say single pieces stay on, like blush, lips, eyeliner and eyeshadow.": "Des joueurs disent que les éléments seuls restent, comme le blush, les lèvres, l’eye-liner et le fard à paupières.",
+"The 3D view stays empty or doesn’t work": "La vue 3D reste vide ou ne marche pas",
+"The 3D models load from savegarage.dev by themselves, so a firewall, a VPN or an ad blocker can stop them.": "Les modèles 3D se chargent tout seuls depuis savegarage.dev, donc un pare-feu, un VPN ou un bloqueur de pub peut les arrêter.",
+"You don’t need to import any files for this.": "Tu n’as besoin d’importer aucun fichier pour ça."
 }

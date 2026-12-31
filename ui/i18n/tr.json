@@ -14332,5 +14332,8 @@
 "{0} lights on top": "Üstte {0} ışık",
 "My make-up washes off in the game": "Makyajım oyunda çıkıyor",
 "A whole make-up comes off when she showers or sleeps.": "Tam makyaj, duş aldığında veya uyuduğunda çıkar.",
-"Players say single pieces stay on, like blush, lips, eyeliner and eyeshadow.": "Oyuncular, allık, dudaklar, eyeliner ve göz farı gibi tek tek parçaların kaldığını söylüyor."
+"Players say single pieces stay on, like blush, lips, eyeliner and eyeshadow.": "Oyuncular, allık, dudaklar, eyeliner ve göz farı gibi tek tek parçaların kaldığını söylüyor.",
+"The 3D view stays empty or doesn’t work": "3B görünüm boş kalıyor veya çalışmıyor",
+"The 3D models load from savegarage.dev by themselves, so a firewall, a VPN or an ad blocker can stop them.": "3B modeller savegarage.dev adresinden kendiliğinden yüklenir, bu yüzden bir güvenlik duvarı, VPN veya reklam engelleyici onları durdurabilir.",
+"You don’t need to import any files for this.": "Bunun için hiçbir dosyayı içe aktarman gerekmez."
 }

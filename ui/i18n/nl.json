@@ -14332,5 +14332,8 @@
 "{0} lights on top": "{0} lichten bovenop",
 "My make-up washes off in the game": "Mijn make-up gaat er in de game af",
 "A whole make-up comes off when she showers or sleeps.": "Een complete make-up gaat eraf als ze doucht of slaapt.",
-"Players say single pieces stay on, like blush, lips, eyeliner and eyeshadow.": "Spelers zeggen dat losse delen blijven zitten, zoals blush, lippen, eyeliner en oogschaduw."
+"Players say single pieces stay on, like blush, lips, eyeliner and eyeshadow.": "Spelers zeggen dat losse delen blijven zitten, zoals blush, lippen, eyeliner en oogschaduw.",
+"The 3D view stays empty or doesn’t work": "De 3D-weergave blijft leeg of werkt niet",
+"The 3D models load from savegarage.dev by themselves, so a firewall, a VPN or an ad blocker can stop them.": "De 3D-modellen laden vanzelf van savegarage.dev, dus een firewall, VPN of adblocker kan ze tegenhouden.",
+"You don’t need to import any files for this.": "Je hoeft hiervoor geen bestanden te importeren."
 }
