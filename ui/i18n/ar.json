@@ -12748,5 +12748,17 @@
 "Picked to be removed or replaced: {0}.": "المختارة للإزالة أو الاستبدال: {0}.",
 "Your edits take out every one of these cars. Keep at least one:": "تعديلاتك تزيل كل هذه السيارات. أبقِ واحدة على الأقل:",
 "It stays in the save.": "تبقى في الحفظ.",
-"A car in use stays now, so this can be saved.": "تبقى الآن سيارة مستخدمة، لذلك يمكن الحفظ."
+"A car in use stays now, so this can be saved.": "تبقى الآن سيارة مستخدمة، لذلك يمكن الحفظ.",
+"New in this edit": "جديدة في هذا التعديل",
+"Leaves in this edit": "تغادر في هذا التعديل",
+"{0}. It is written when you save your edits.": "{0}. يُكتب عند حفظ تعديلاتك.",
+"{0} takes its place in this edit.": "{0} تأخذ مكانها في هذا التعديل.",
+"This vehicle leaves your garage in this edit.": "تغادر هذه المركبة مرآبك في هذا التعديل.",
+"Changes to it would be lost, so its values can only be read here.": "ستضيع أي تغييرات عليها، لذا يمكن هنا قراءة قيمها فقط.",
+"Open the new vehicle": "فتح المركبة الجديدة",
+"It goes to {0} when you save.": "تذهب إلى {0} عند الحفظ.",
+"Open it for changes to pick its parts, paint, plate and protection before it is saved.": "افتحها للتغيير لاختيار قطعها وطلائها ولوحتها وحمايتها قبل حفظها.",
+"It is added when you save.": "تُضاف عند الحفظ.",
+"Its parts, paint, plate and protection can be changed now.": "يمكن الآن تغيير قطعها وطلائها ولوحتها وحمايتها.",
+"{0} stays in your garage.": "تبقى {0} في مرآبك."
 }

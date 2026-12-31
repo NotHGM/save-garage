@@ -12748,5 +12748,17 @@
 "Picked to be removed or replaced: {0}.": "Выбраны для удаления или замены: {0}.",
 "Your edits take out every one of these cars. Keep at least one:": "Твои изменения убирают все эти машины. Оставь хотя бы одну:",
 "It stays in the save.": "Она остаётся в сохранении.",
-"A car in use stays now, so this can be saved.": "Теперь одна используемая машина остаётся, можно сохранять."
+"A car in use stays now, so this can be saved.": "Теперь одна используемая машина остаётся, можно сохранять.",
+"New in this edit": "Новый в этой правке",
+"Leaves in this edit": "Уходит в этой правке",
+"{0}. It is written when you save your edits.": "{0}. Запишется, когда ты сохранишь правки.",
+"{0} takes its place in this edit.": "В этой правке его место займёт {0}.",
+"This vehicle leaves your garage in this edit.": "В этой правке этот транспорт покидает твой гараж.",
+"Changes to it would be lost, so its values can only be read here.": "Изменения в нём пропали бы, поэтому здесь его значения можно только читать.",
+"Open the new vehicle": "Открыть новый транспорт",
+"It goes to {0} when you save.": "После сохранения встанет сюда: {0}.",
+"Open it for changes to pick its parts, paint, plate and protection before it is saved.": "Открой его для правок, чтобы выбрать детали, покраску, номер и защиту до сохранения.",
+"It is added when you save.": "Добавится, когда ты сохранишь.",
+"Its parts, paint, plate and protection can be changed now.": "Его детали, покраску, номер и защиту уже можно менять.",
+"{0} stays in your garage.": "{0} остаётся в твоём гараже."
 }

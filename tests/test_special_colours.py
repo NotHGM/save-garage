@@ -88,7 +88,7 @@ class SpecialColours(unittest.TestCase):
 
     def test_it_is_wired_where_colours_are_picked(self):
         self.assertIn("if (a.startsWith('ga-col-')) { gcAct(a, b); return; }", JS)
-        self.assertEqual(len(re.findall(r'gcBtn\(k?\)', JS)), 2)                            # the studio's groups and lists
+        self.assertEqual(len(re.findall(r'gcBtn\((?:k|id)?\)', JS)), 4)                      # the studio's groups and lists, the sheet's
         act = JS[JS.index('  function gcAct('):JS.index('  // the studio: a parked car as in the Garage, a car being added')]
         self.assertIn('!mmX() || !pmWrites(s.file, car)', act)                               # Experimental, and a car it can write
 

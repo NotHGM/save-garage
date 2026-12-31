@@ -109,8 +109,9 @@ class PicturesAndPicks(unittest.TestCase):
           var G = {vehicles: [{guid: 'g1', model: 'aa', label: 'Alpha', where: 'garage', plate: 'X 1'}, {guid: 'g2', model: 'aa', label: 'Alpha', where: 'impound', variant: {id: '01', name: 'Pop Alpha'}}],
             editionCars: [], special: [{model: 'bb'}], policeLooks: [{id: 'p1', model: 'aa', label: 'Police Alpha', modelLabel: 'Alpha', config: 3}], perfWords: {'00000002': ['engine', 4]}};
           var S = {garage: {f: G}, ga: {}, models3d: {manifest: {carpics: {models: {aa: 'aa/5'}}, garage: {aa: {configs: {0: {parts: ['0a']}, 3: {parts: ['0b']}, 5: {parts: ['0c']}}}}}}};
-          var art = [], gaArt16 = () => art, gaIndex = () => ({models, byId, standouts: new Map([['aa:01', so]])}), gpLooks = g => g.policeLooks, gpRowOf = () => ({policeRow: true});
-          eval(line('  const gaArtName =') + line('  const gaHexes =') + line('  const gaSheetCars =') + line('  const gaSheetSet =') + fn('gaSheetAll') + fn('gaSheetCar') + fn('gaSheetList'));
+          var art = [], gaArt16 = () => art, gaIndex = () => ({models, byId, standouts: new Map([['aa:01', so]])}), gpLooks = g => g.policeLooks, gpRowOf = () => ({policeRow: true}),
+            D0 = {add: {}, replace: {}, remove: {}}, gaDraft = () => D0, gaStandout = () => null, gaLooseId = v => 'guid:' + v.guid, gaGoing = () => new Set();
+          eval(line('  const gaArtName =') + line('  const gaHexes =') + line('  const gaSheetCars =') + line('  const gaSheetSet =') + fn('gaSheetAll') + fn('gaSheetPicks') + fn('gaSheetOut') + line('  const gaSheetEvery =') + fn('gaSheetCar') + fn('gaSheetList'));
           const s = {file: 'f'}, ids = set => { S.ga.sheetSet = set; return gaSheetList(s).map(x => x.id); }, out = {first: gaSheetSet(s)};
           for (const k of ['', 'mine', 'garage', 'add', 'police', 'special']) out[k || 'all'] = ids(k);
           S.ga.sheetQ = 'pop alpha'; out.found = ids(''); S.ga.sheetQ = '';
@@ -118,7 +119,12 @@ class PicturesAndPicks(unittest.TestCase):
           out.cars = [car('cat:add:aa'), car('cat:police:p1'), car('cat:special:aa:01'), car('cat:add:bb')];
           S.ga.sheetCfg = {'cat:add:aa': '0'}; out.picked = car('cat:add:aa')[1];
           art = [{model: 'aa', preset: 'art-07', name: 'Artist Some One', wrap: ['00000007']}]; delete G._sheets; S.ga.sheetCfg = {}; out.special2 = ids('special'); out.art = car('cat:art:aa:art-07');
+          G.vehicles[0].spotId = 'a:0'; D0.remove = {'a:0': {}}; D0.add = {'s:a:0': {uid: 3, model: 'bb', spot: 'a:0'}}; out.edit = ids('mine'); out.takes = gaSheetOut(s, G.vehicles[0]).by.id; out.stays = gaSheetOut(s, G.vehicles[1]);
+          D0.remove = {}; D0.add = {}; D0.replace = {'a:0': {spot: 'a:0', model: 'bb'}}; out.repl = [ids('garage'), gaSheetOut(s, G.vehicles[0]).by.id];
           console.log(JSON.stringify(out));""")
+        # the vehicle that takes a spot in this edit is in the list, and the one it takes it from is last
+        self.assertEqual((out['edit'], out['takes'], out['stays']), (['pick:3', 'g2', 'g1'], 'pick:3', None))
+        self.assertEqual(out['repl'], [['rep:a:0', 'g1'], 'rep:a:0'])
         self.assertEqual(out['special2'], ['cat:add:bb', 'cat:special:aa:01', 'cat:art:aa:art-07'])       # an artist's wrap is a version too
         self.assertEqual(out['art'], ['5', ['0c', '00000007'], 'Some One Alpha', 0, False, False])        # its model as it comes, and the wrap
         self.assertEqual(out['first'], 'mine')
@@ -162,6 +168,19 @@ class PicturesAndPicks(unittest.TestCase):
           gaSheetPick(s, v, 's:spoiler', 'ab'); gaSheetPick(s, v, 'k:pPc', '7'); gaSheetPick(s, v, 'k:nf', '');
           console.log(JSON.stringify(calls));""")
         self.assertEqual(out, [['slot', 'spoiler', 'ab'], ['kind', 'v:k1', 'pPc', 7], ['kind', 'v:k1', 'nf', None]])   # nothing without Experimental
+
+
+class ActiveVehicles(unittest.TestCase):
+    def test_a_vehicle_that_leaves_is_read_only(self):
+        act = JS[JS.index('  async function gaSheetAct('):JS.index('  // ---- COLOURS OF SPECIAL VEHICLES')]
+        self.assertRegex(act, r"gaSheetOut\(s, v\) && \['ga-sheet-ed', 'ga-sheet-pick', 'ga-sheet-ver'\]")
+        self.assertIn('gaSheetHtml(s, v, !v.cat && !out && !v.rep)', JS)
+
+    def test_a_pick_closes_its_list_and_can_be_undone(self):
+        act = JS[JS.index("if (a === 'ga-sheet-pick') {"):]
+        act = act[:act.index('\n    }\n')]
+        self.assertIn("S.ga.sheetEd = '';", act)
+        self.assertIn("act: 'ga-sheet-undo'", act)
 
 
 if __name__ == '__main__':

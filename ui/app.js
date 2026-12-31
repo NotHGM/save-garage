@@ -22492,7 +22492,7 @@
   // edit: for the page, not the text: the parts still at the factory one are rows too, and a row that can be changed has
   // ed: 's:<Mod shop slot>', 'k:<paint, tint or light kind>' or 'x:<another control of the Garage>'
   function gaSheetData(s, v, edit = false) {
-    const can = edit && !!(v.modEdit && v.key), car = {id: 'v:' + v.key, kind: 'car', v, model: v.model}, LM = can ? stLightM(s, car) : null;
+    const can = edit && (v.a ? stAddWrites(v.a) : !!(v.modEdit && v.key)), car = gaSheetEd(v), LM = can ? stLightM(s, car) : null;
     const file = s.file, G = S.garage[file], X = gaIndex(G), m = X.byId.get(v.model), out = [], words = (v.mods?.words || []).map(w => String(w).toLowerCase());
     const sec = (h, rows, note = '') => { const R = rows.filter(Boolean); if (R.length) out.push({h, rows: R, note}); };
     const row = (label, value, o = {}) => (value == null || value === '' ? null : [label, String(value), o]);
@@ -22502,9 +22502,9 @@
       row('Version', v.policeVariantLabel || var_?.name || T(v.variant === undefined ? 'Not known' : var_ ? 'A game version with no known name' : 'Regular, no special version'),
         {game: !!(v.policeVariantLabel || var_?.name), strong: true, sub: v.cat ? '' : var_?.name ? gaFill('{0}% of the parts of this version are still on it', nf.format(var_.same)) : var_ ? var_.id : ''}),
       row('Configuration', v.cat && v.cfg != null ? String(v.cfg) : '', {game: true}),
-      row('Plate', v.plate || (edit && v.plateEdit ? T('Not set') : ''), {game: true, ed: edit && v.plateEdit && v.key ? 'x:plate' : ''}), row('Name in the phone app', v.appName, {game: true}),
+      row('Plate', v.plate || (edit && (v.plateEdit || v.a) ? T('Not set') : ''), {game: true, ed: edit && (v.a ? v.a.record === 'donor' : v.plateEdit && v.key) ? 'x:plate' : ''}), row('Name in the phone app', v.appName, {game: true}),
       row('Owner', v.owner === 'jason' ? 'Jason' : v.owner === 'lucia' ? 'Lucia' : '', {game: true}),
-      row('Trunk', v.trunk?.size ? gaFill('{0} of {1} slots used', nf.format(v.trunk.slots.length), nf.format(v.trunk.size)) : T('None'), {ed: edit ? 'x:trunk' : ''})]);
+      row('Trunk', v.trunk?.size ? gaFill('{0} of {1} slots used', nf.format(v.trunk.slots.length), nf.format(v.trunk.size)) : T('None'), {ed: edit && !v.a ? 'x:trunk' : ''})]);
 
     const slots = geSlots(file, v.model) || [], open = sl => can && !v.mods?.slots?.[sl.slot]?.locked && (sl.options || []).length > 0;
     const shop = slot => { const sl = slots.find(x => x.slot === slot); return sl && open(sl) ? 's:' + slot : ''; };
@@ -22526,7 +22526,7 @@
     const grade = k => (!P.includes(k) ? T('None') : k !== 'glass' && v.protectionStacked ? T('Both grades') : k === 'body' && v.protectionWeak ? T('Weak grade: bullets go through') : T('Fitted'));
     const dmg = k => (typeof h?.[k] === 'number' ? `×${nf2.format(h[k])}` : '');
     sec('Protection and resistance', [
-      ...(P ? [row('Bulletproof', lvl, {strong: true, ed: edit && v.protectionEdit && v.key ? 'x:armour' : ''}), ...Object.keys(GA_PROTECTION).map(k => row(GA_PROTECTION[k], grade(k)))] : []),
+      ...(P ? [row('Bulletproof', lvl, {strong: true, ed: edit && (v.a ? v.a.record === 'donor' : v.protectionEdit && v.key) ? 'x:armour' : ''}), ...Object.keys(GA_PROTECTION).map(k => row(GA_PROTECTION[k], grade(k)))] : []),
       row('Gunfire damage taken', dmg('dmgWeapon'), {game: true}), row('Crash damage taken', dmg('dmgCollision'), {game: true}),
       row('Dents taken', dmg('dmgDeform'), {game: true}), row('Engine damage taken', dmg('dmgEngine'), {game: true})], h ? 'Damage taken: a lower number is a tougher vehicle.' : '');
 
@@ -22547,11 +22547,12 @@
     const by = {}, list = stCarData(v.model)?.o || {}, at = new Map();
     for (const [sl, ws] of Object.entries(list)) for (const w of ws) if (!at.has(w)) at.set(w, sl);
     let unnamed = 0;
+    const shown = new Set(), gaSheetGroup = slot => (ST_EXTRA_GROUP.find(([re]) => re.test(slot)) || [null, 'sides'])[1];
     const part = (slot, label, w, opts, ed = '') => {
       seen.add(w);
       if (GA_SHEET_SKIP.test(slot)) return;
-      const i = opts.indexOf(w), n = slot === 'plate_front_rear' ? gePlate(file, w)?.name || stName(file, w) : stName(file, w);
-      const g = (ST_EXTRA_GROUP.find(([re]) => re.test(slot)) || [null, 'sides'])[1];
+      const i = opts.indexOf(w), n = slot === 'plate_front_rear' ? gePlate(file, w)?.name || stName(file, w) : stName(file, w) || (slot === 'livery' ? gcWrapName(file, w) : '');
+      const g = gaSheetGroup(slot);
       const type = slot === 'rims' ? GE_WHEEL_TYPES.find(x => x[0] === geWheelType(geGroup(file, w)))?.[1] || '' : '';
       (by[g] ||= []).push(row(label, n || gaFill('Option {0}', nf.format(i + 1)), {game: true, ed,
         sub: [type ? T(type) : '', opts.length > 1 && i >= 0 ? gaFill('option {0} of {1}', nf.format(i + 1), nf.format(opts.length)) : ''].filter(Boolean).join(' · ')}));
@@ -22561,9 +22562,12 @@
     for (const w of words) {
       if (seen.has(w)) continue;
       const sl = at.get(w), label = sl && !/^[0-9a-f]{8}$/.test(sl) ? ST_SLOT_NAMES[sl] || GE_SLOT[sl] : '';
-      if (label || (sl && GA_SHEET_SKIP.test(sl))) part(sl, label, w, list[sl]); else unnamed++;
+      if (label || (sl && GA_SHEET_SKIP.test(sl))) { part(sl, label, w, list[sl], can && (list[sl].length > 1 || stCanOff({slot: sl, extra: true})) ? 'c:' + sl : ''); shown.add(sl); } else unnamed++;
     }
-    sec('Paint', [...paint, ...(by.livery || []).map(([, val, o]) => ['Livery design', val, o])], paintNote);
+    // the lists the Mod shop doesn't sell for this model, empty on this vehicle: picked here as the studio does (stChPut)
+    if (can) for (const sl of stExtraSlots(s, car)) if (!sl.hash && sl.label && !shown.has(sl.slot) && !GA_SHEET_SKIP.test(sl.slot) && (sl.options.length > 1 || stCanOff(sl)))
+      (by[gaSheetGroup(sl.slot)] ||= []).push(row(sl.label, T(stCanOff(sl) ? 'None' : 'Factory'), {ed: 'c:' + sl.slot, stock: true}));
+    sec('Paint', [...paint, ...(by.livery || []).map(([l, val, o]) => [l === 'Roof livery' ? l : 'Livery design', val, o])], paintNote);
     const lamps = [...ST_LIGHT, ST_DOOR_GRP].flatMap(g => g[2]).map(([k, label]) => kindRow(k, label));
     for (const [g, title] of GA_SHEET_GROUPS) sec(title, [...(by[g] || []), ...(g === 'wheels' ? layers(ST_RIM_LAY, 'r') : g === 'lights' ? lamps : [])]);
     if (words.length) out.push({h: '', rows: [], note: gaFill('{0} more codes in this vehicle’s record have no known name.', nf.format(unnamed)), own: true});
@@ -22572,38 +22576,48 @@
   const gaSheetRowT = ([label, value, o]) => [o.own ? label : T(label), value, o];
   // the pick waiting on a row, as text, or null: gaSheetPick stages it as the Mod shop and the studio do
   function gaSheetWaits(s, v, ed) {
-    const g = gaDraft(s.file), [t, id] = [ed.slice(0, 1), ed.slice(2)], set = g.mods[v.key];
+    const g = gaDraft(s.file), [t, id] = [ed.slice(0, 1), ed.slice(2)], set = v.a ? v.a.mods : g.mods[v.key], mm = v.a ? v.a.mm : g.mm?.[v.key], car = gaSheetEd(v);
+    if (t === 's' && id === 'livery') { const w = gcWrapOn(s.file, mm); if (w) return gcWrapName(s.file, w); }     // a wrap of another model (gcWrap)
+    if (t === 'c') { const e = mm?.['ch:' + id]; return !e || e.saved ? null : e.put?.[0] ? stName(s.file, e.put[0]) || gaFill('Option {0}', nf.format((stExtraSlots(s, car).find(x => x.slot === id)?.options || []).indexOf(e.put[0]) + 1)) : T('None'); }
     if (t === 's') return set && Object.prototype.hasOwnProperty.call(set, id) ? (set[id] ? gePlate(s.file, set[id])?.name || stName(s.file, set[id]) || '#' + set[id] : T('Factory')) : null;
     if (t === 'k') {
-      const car = {id: 'v:' + v.key, kind: 'car', v, model: v.model}, now = stLightNow(s, car, stLightM(s, car), id);
+      const now = stLightNow(s, car, stLightM(s, car), id);
       return now?.pending ? (now.w == null ? T(stLightNone(id)) : stOptT(stLightOpts(id).find(o => (o[0] >>> 0) === now.w)?.[1] || '')) : null;
     }
+    if (v.a) return id === 'plate' ? v.a.plate || null : id === 'armour' && v.a.bulletproof != null ? gaProtectionSummary(null, v.a.bulletproof) : null;
     return id === 'plate' ? g.plates[v.key]?.to ?? null : id === 'armour' ? (g.bulletproof?.[v.key] != null ? gaProtectionSummary(v, g.bulletproof[v.key]) : null)
       : id === 'finish' ? (g.finish?.[v.key] ? geFinishName(s.file, g.finish[v.key]) : null) : id === 'drive' ? (g.drives?.[v.key] ? T('Changed') : null) : null;
   }
   // what a row opens: the options as a list to filter, or the Garage's own control for it
   function gaSheetEditor(s, v, ed) {
-    const file = s.file, [t, id] = [ed.slice(0, 1), ed.slice(2)], car = {id: 'v:' + v.key, kind: 'car', v, model: v.model};
-    if (id === 'plate') return gaPlateCtl(file, v, 'gsh');
+    const file = s.file, [t, id] = [ed.slice(0, 1), ed.slice(2)], car = gaSheetEd(v);
+    if (id === 'plate') return v.a ? gaPickPlate(v.addKey, v.a, v.plate || GA_DONOR) + gaPlateErr('ga-pplate-err-' + v.a.uid) : gaPlateCtl(file, v, 'gsh');
     if (!gaExpOn(file)) return `<p class="note">${esc(T('Turn on Experimental to change parts here.'))}</p><label class="toggle exp-switch"><input type="checkbox" role="switch" data-ga-exp><span class="track" aria-hidden="true"></span> ${sign('caution')}<strong>Experimental</strong></label>`;
     if (id === 'drive') return gaDriveCtl(file, v);
-    if (id === 'armour') return gaBulletproofCtl(file, v);
+    if (id === 'armour') return v.a ? gaBulletproofCtl(file, null, v.a) : gaBulletproofCtl(file, v);
     if (id === 'finish') return geFinishUi(file, car, true);
     let opts, cur;
     if (t === 's') {
-      const sl = (geSlots(file, v.model) || []).find(x => x.slot === id), set = gaDraft(file).mods[v.key];
+      const sl = (geSlots(file, v.model) || []).find(x => x.slot === id), set = v.a ? v.a.mods : gaDraft(file).mods[v.key];
       if (!sl) return '';
       cur = set && id in set ? set[id] || '' : v.mods?.slots?.[id]?.part || '';
       const type = k => T(GE_WHEEL_TYPES.find(x => x[0] === k)?.[1] || '');
       opts = [...(sl.nullable || !cur ? [['', T('Factory'), '', '']] : []), ...geOptions(file, sl, cur).map(o => { const pl = gePlate(file, o.p);
         return [o.p, pl?.name || (o.name ? stCarbonName(o.name) : stName(file, o.p) || gaFill('Option {0}', nf.format(o.i + 1))), '', o.type ? type(o.type) : '', pl?.img || '']; })];
+    } else if (t === 'c') {
+      const sl = stExtraSlots(s, car).find(x => x.slot === id);
+      if (!sl) return '';
+      const e = stCh(s, car, id), rec = stRecWords(car);
+      cur = e ? e.put?.[0] || '' : sl.options.find(w => rec.includes(w)) || '';
+      const own = stNumSort(sl.options, p => stName(file, p) || '');
+      opts = [...(stCanOff(sl) || !cur ? [['', T('None'), '', '']] : []), ...own.map(w => [w, stName(file, w) || gaFill('Option {0}', nf.format(sl.options.indexOf(w) + 1)), '', ''])];
     } else {
-      const M = stLightM(s, car), now = stLightNow(s, car, M, id);
-      cur = now?.w == null ? '' : String(now.w >>> 0);
+      const M = stLightM(s, car), now = stLightNow(s, car, M, id), has = now?.pending ? null : stRecWords(car).map(w => parseInt(w, 16) >>> 0).find(w => stLightKind(w) === id);
+      cur = now?.w != null ? String(now.w >>> 0) : has != null ? String(has) : '';
       opts = [['', T(stLightNone(id)), '', ''], ...stLightFor(M, id).map(o => [String(o[0] >>> 0), stOptT(o[1]), o[2] || '', ''])];
       if (/^[pr]/.test(id)) opts.shift();                    // a paint layer is never without its words, only another colour
     }
-    return `${opts.length > 12 ? `<input type="search" class="gsh-q" data-gsh-q placeholder="${esc(T('Filter these options'))}" aria-label="${esc(T('Filter these options'))}" autocomplete="off" spellcheck="false">` : ''}
+    return `${t === 'k' && /^[pr].[cfs]$/.test(id) ? gcBtn(id) : ''}${opts.length > 12 ? `<input type="search" class="gsh-q" data-gsh-q placeholder="${esc(T('Filter these options'))}" aria-label="${esc(T('Filter these options'))}" autocomplete="off" spellcheck="false">` : ''}
       <div class="gsh-opts" role="listbox">${opts.map(([w, n, sw, sub, img]) => `<button type="button" class="gsh-opt${w === cur ? ' is-on' : ''}" role="option" aria-selected="${w === cur}" data-act="ga-sheet-pick" data-ed="${esc(ed)}" data-w="${esc(w)}" data-n="${esc(`${n} ${sub}`.toLowerCase())}">${img ? `<img src="${esc(img)}" alt="" width="64" height="32" loading="lazy" decoding="async">` : sw ? `<i class="gsh-sw" style="background:#${esc(mmHex(sw))}" aria-hidden="true"></i>` : ''}<span data-no-i18n>${esc(n)}${sub ? ` <small>${esc(sub)}</small>` : ''}</span></button>`).join('')}</div>`;
   }
   function gaSheetHtml(s, v, edit = false) {
@@ -22614,7 +22628,7 @@
       return `<div class="gsh-r${o.strong ? ' is-strong' : ''}${o.stock && wait == null ? ' is-stock' : ''}${wait != null ? ' is-waiting' : ''}"><dt data-no-i18n>${esc(l)}</dt>
         <dd data-no-i18n>${o.ed ? `<button type="button" class="gsh-v" data-act="ga-sheet-ed" data-ed="${esc(o.ed)}" aria-expanded="${!!on}" aria-label="${esc(`${l}: ${wait ?? val}`)}"><span class="gsh-vt">${body}</span>${ic(on ? 'chevron-down' : 'pencil')}</button>` : body}</dd>${on ? `<div class="gsh-ed">${gaSheetEditor(s, v, o.ed)}</div>` : ''}</div>`;
     };
-    return gaSheetData(s, v, edit).map(x => `<section class="gsh-sec">${x.h ? `<h4>${esc(T(x.h))}</h4>` : ''}${x.rows.length ? `<dl>${x.rows.map(draw).join('')}</dl>` : ''}${x.note ? `<p class="note"${x.own ? ' data-no-i18n' : ''}>${esc(x.own ? x.note : T(x.note))}</p>` : ''}</section>`).join('');
+    return gaSheetData(s, v, edit).map(x => `<section class="gsh-sec">${x.h ? `<h4>${esc(T(x.h))}</h4>` : ''}${edit && x.h === 'Paint' && (v.a ? stAddWrites(v.a) : v.key && v.modEdit) ? gcBtn() : ''}${x.rows.length ? `<dl>${x.rows.map(draw).join('')}</dl>` : ''}${x.note ? `<p class="note"${x.own ? ' data-no-i18n' : ''}>${esc(x.own ? x.note : T(x.note))}</p>` : ''}</section>`).join('');
   }
   // ---- the pictures of a vehicle's versions. A version (a Standout Vehicle) is shown by the player's own photo of it, else
   // the photo from a PS5, else the render of its 3D model. Few wraps exist as 3D models (3 of the 127 versions with one), so a
@@ -22667,11 +22681,11 @@
   const gaPhotoBtns = (id, pic, name) => `<label class="btn small quiet gsh-file">${ic('image')}<span>${esc(T('Use my photo'))}</span><input type="file" accept="image/png,image/jpeg,image/webp" data-gsh-photo="${esc(id)}"></label><button type="button" class="btn small quiet" data-act="ga-sheet-paste" data-id="${esc(id)}">${ic('copy')}${esc(T('Paste a picture'))}</button>${pic?.how === 'own' ? `<button type="button" class="btn small quiet" data-act="ga-sheet-nophoto" data-id="${esc(id)}">${esc(T('Remove my photo'))}</button>` : ''}${!pic || pic.how === 'render' ? `<a class="btn small quiet" href="https://www.google.com/search?udm=2&amp;q=${encodeURIComponent('GTA VI ' + name)}" target="_blank" rel="noopener noreferrer">${ic('search')}${esc(T('Find photos on the web'))}</a>` : ''}`;
   function gaSheetHero(s, v) {
     const m = gaIndex(S.garage[s.file]).byId.get(v.model), so = v.variant ? gaVersions(s.file, v.model).find(x => x.preset === v.variant.id) : null;
-    const pic = gaVerPic(v.model, so, v), name = so?.name || v.variant?.name || v.label, car = {id: 'v:' + v.key, kind: 'car', v, model: v.model};
+    const pic = gaVerPic(v.model, so, v), name = so?.name || v.variant?.name || v.label, car = gaSheetEd(v);
     const paint = !v.mods?.words?.length ? '' : v.cat ? gaVerColours(v.mods.words)[0]?.hex || '' : stBodyHex(s, car);
     return `<figure class="gsh-hero"${gaPhotoId(v) ? ` data-gsh-drop="${esc(gaPhotoKey(v.model, gaPhotoId(v)))}"` : ''}>${pic ? gaBigPic(pic, name, m?.class ? T(gaClass(m.class)) : '') : `<span class="gsh-shot is-none">${ic(gaIcon(m))}</span>`}
       <figcaption><span class="gsh-how">${esc(T(pic ? GA_PIC_HOW[pic.how] : 'No picture of this version yet'))}</span>${pic && pic.how !== 'render' ? '' : gaColourRow(v.mods?.words)}
-        <span class="row">${m3dBtn('vehicle', v.model, {compact: false, title: name, sub: m?.class ? T(gaClass(m.class)) : '', config: v.cfg != null ? Number(v.cfg) : gaVerConfig(v.model, so, v), paint: paint && paint[0] !== '#' ? '#' + paint : paint}) || ''}${v.key && v.modEdit ? geBtn('v:' + v.key, v.label) : ''}
+        <span class="row">${m3dBtn('vehicle', v.model, {compact: false, title: name, sub: m?.class ? T(gaClass(m.class)) : '', config: v.cfg != null ? Number(v.cfg) : gaVerConfig(v.model, so, v), paint: paint && paint[0] !== '#' ? '#' + paint : paint}) || ''}${v.a ? (stAddWrites(v.a) ? geBtn(car.id, v.label) : '') : v.key && v.modEdit ? geBtn('v:' + v.key, v.label) : ''}
         ${gaPhotoId(v) ? gaPhotoBtns(gaPhotoKey(v.model, gaPhotoId(v)), pic, name) : ''}</span></figcaption></figure>`;
   }
   // what a version is, said on its card and beside the vehicle's name: a standout, a game configuration, or an ordinary car
@@ -22738,9 +22752,36 @@
     for (const x of out.values()) x.text = [x.label, x.sub, x.plate, x.row?.text, X.byId.get(x.model)?.label].filter(Boolean).join(' ').toLowerCase();
     return (G._sheets = [...out.values()]);
   }
+  // THE ACTIVE VEHICLES: the cars of this edit (added, or put in another's place) are in the list as the ones they take the
+  // place of go to its end, greyed and read only: a pick on a car that leaves is thrown away by gaTidy
+  const gaSheetEd = v => (v.a ? {id: 'a:' + v.addKey, kind: 'add', a: v.a, key: v.addKey, model: v.model, parts: stAddWrites(v.a)} : {id: 'v:' + v.key, kind: 'car', v, model: v.model});
+  function gaSheetPicks(s) {
+    const g = gaDraft(s.file), X = gaIndex(S.garage[s.file]), rows = [...Object.entries(g.add).map(([key, a]) => ({key, a})), ...Object.values(g.replace).map(r => ({r, a: {...r, record: 'donor', uid: 'r' + r.spot}}))];
+    return rows.map(({key, a, r}) => { const m = X.byId.get(a.model), so = gaStandout(X, a), id = r ? `rep:${r.spot}` : `pick:${a.uid}`;
+      const x = {id, sets: ['mine', 'garage'], model: a.model, label: so?.name || (a.police ? 'Police ' : '') + (m?.label || a.model), sub: so ? m?.label || '' : '', plate: a.plate || '', row: m, so, a, addKey: key, rep: r, spot: a.spot};
+      x.text = [x.label, x.sub, x.plate, m?.text].filter(Boolean).join(' ').toLowerCase(); return x; });
+  }
+  // {spot, by} of a car of the save that leaves in this edit (by: the row of the one that takes its spot, or null), else null
+  function gaSheetOut(s, v) {
+    if (!v || v.a || v.cat) return null;
+    const g = gaDraft(s.file), id = v.where === 'garage' ? v.spotId : '';
+    if (!(id && (g.remove[id] || g.replace[id])) && !g.remove[gaLooseId(v)] && !gaGoing(s.file).has(v.guid)) return null;
+    return {spot: id, by: id ? gaSheetPicks(s).find(x => x.spot === id) || null : null};
+  }
+  // the car of a pick as the sheet reads one: its record is the one it gets when it is added (/api/garage/build)
+  function gaSheetPickCar(s, x) {
+    const G = S.garage[s.file], car = {id: 'a:' + x.addKey, kind: 'add', a: x.a, key: x.addKey, model: x.model}, rec = x.rep ? gaHexes(x.so?.mmParts) : stBuildOf(car) || gaHexes(x.so?.mmParts), perf = {engine: 0, transmission: 0, induction: null, boost: null}, slots = {};
+    for (const w of rec) { const hit = G.perfWords?.[w]; if (hit) perf[hit[0]] = hit[1]; }
+    for (const sl of geSlots(s.file, x.model) || []) { const w = stBuildPart(car, sl) || rec.find(h => (sl.options || []).includes(h)); if (w) slots[sl.slot] = {part: w}; }
+    const prot = gaBuildProtection(s.file, x.a), o = x.spot && gaPlan(s.file).spots.get(x.spot);
+    return {guid: x.id, a: x.rep ? null : x.a, addKey: x.addKey, rep: x.rep, model: x.model, label: gaIndex(G).byId.get(x.model)?.label || x.label, mods: {words: rec, slots}, perf: rec.length ? perf : null, plate: x.so?.plate || '',
+      row: x.row, where: 'pick', spotSay: o ? `${gaPropText(o.garage.prop)}, ${T(`Spot ${o.index + 1}`)}` : '', protection: x.a.edition ? null : prot, variant: x.so ? {id: x.so.preset, name: x.so.name, same: 100} : null, trunk: null, policeVariantLabel: ''};
+  }
+  const gaSheetEvery = s => { const all = gaSheetAll(s), out = all.filter(x => x.v && gaSheetOut(s, x.v)); return [...gaSheetPicks(s), ...all.filter(x => !out.includes(x)), ...out]; };
   // a catalogue row as a vehicle the sheet can read: the parts of its version, else of one of the model's configurations
   function gaSheetCar(s, x) {
     if (x.v) return x.v;
+    if (x.a) return gaSheetPickCar(s, x);
     const G = S.garage[s.file], m = gaIndex(G).byId.get(x.model), M = S.models3d?.manifest, gv = M?.garage?.[x.look?.model3d || x.model];
     const have = n => n != null && n !== '' && gv?.configs[String(n)], own = /\/(\d{1,3})$/.exec(M?.carpics?.models[x.model] || '')?.[1];
     const cfg = x.so || !gv ? null : [S.ga.sheetCfg?.[x.id], x.look?.config, own, Object.keys(gv.configs)[0]].find(have);
@@ -22752,15 +22793,15 @@
   const gaSheetSet = s => S.ga.sheetSet ?? (S.garage[s.file].vehicles?.length ? 'mine' : '');
   function gaSheetList(s) {
     const set = gaSheetSet(s), q = (S.ga.sheetQ || '').toLowerCase().trim().split(/\s+/).filter(Boolean);
-    return gaSheetAll(s).filter(x => (!set || x.sets.includes(set)) && q.every(w => x.text.includes(w)));
+    return gaSheetEvery(s).filter(x => (!set || x.sets.includes(set)) && q.every(w => x.text.includes(w)));
   }
-  const gaSheetOn = s => { const all = gaSheetAll(s); return all.find(x => x.id === S.ga.sheetGuid) || gaSheetList(s)[0] || all[0]; };
+  const gaSheetOn = s => { const all = gaSheetEvery(s); return all.find(x => x.id === S.ga.sheetGuid) || gaSheetList(s)[0] || all[0]; };
   function gaSheetRail(s, on) {
     const X = gaIndex(S.garage[s.file]), list = gaSheetList(s), n = S.ga.sheetMax || GA_SHEET_PAGE;
     const thumb = x => { const v = x.v, so = x.so || (v?.variant?.name ? X.standouts.get(`${x.model}:${v.variant.id}`) : null), pic = so ? gaVerPic(x.model, so) : x.art ? gaShownPhoto(x.model, x.art.preset) && gaVerPic(x.model, x.art) : v && gaShownPhoto(x.model, gaPhotoId(v)) ? gaVerPic(x.model, null, v) : null;
       return pic ? `<img class="ge-card-pic" src="${esc(pic.src)}" alt="" loading="lazy" decoding="async">` : gaPicImg(x.row || X.byId.get(x.model), v); };
-    return !list.length ? `<p class="note">${esc(T('No vehicles match. Clear the search.'))}</p>` : list.slice(0, n).map(x => `<button type="button" class="gsh-car${x === on ? ' is-on' : ''}" data-act="ga-sheet-sel" data-guid="${esc(x.id)}" aria-pressed="${x === on}">
-        <span class="gsh-pic">${thumb(x)}</span><span class="gsh-t"><b data-no-i18n>${esc(x.label)}</b>${x.sub ? `<small data-no-i18n>${esc(x.sub)}</small>` : ''}${x.plate ? `<small class="gsh-plate" data-no-i18n>${esc(x.plate)}</small>` : ''}</span></button>`).join('')
+    return !list.length ? `<p class="note">${esc(T('No vehicles match. Clear the search.'))}</p>` : list.slice(0, n).map(x => { const out = gaSheetOut(s, x.v); return `<button type="button" class="gsh-car${x.id === on.id ? ' is-on' : ''}${out ? ' is-out' : ''}" data-act="ga-sheet-sel" data-guid="${esc(x.id)}" aria-pressed="${x.id === on.id}">
+        <span class="gsh-pic">${thumb(x)}</span><span class="gsh-t"><b data-no-i18n>${esc(x.label)}</b>${gaSoTag(x.so || gaSoOf(s.file, x.v))}${x.sub ? `<small data-no-i18n>${esc(x.sub)}</small>` : ''}${x.plate ? `<small class="gsh-plate" data-no-i18n>${esc(x.plate)}</small>` : ''}${x.a ? `<small class="gsh-new">${ic('sparkles')}${esc(T('New in this edit'))}</small>` : out ? `<small class="gsh-gone">${esc(T('Leaves in this edit'))}</small>` : ''}</span></button>`; }).join('')
       + (list.length > n ? `<button type="button" class="btn small" data-act="ga-sheet-more"><span>${esc(T('Show more'))}</span> <span data-no-i18n>(${nf.format(list.length - n)})</span></button>` : '');
   }
   // drawn again with the page and the list where they were
@@ -22770,21 +22811,33 @@
     if ($('#gsh-list')) $('#gsh-list').scrollTop = top;
   }
   function gaSheets(s) {
-    const G = S.garage[s.file], all = gaSheetAll(s), on = gaSheetOn(s), set = gaSheetSet(s);
+    const G = S.garage[s.file], all = gaSheetEvery(s), on = gaSheetOn(s), set = gaSheetSet(s);
     if (!on) return '<p class="note">This save has no vehicles yet.</p>';
     if (!S.models3d) m3dLoad();
-    const v = gaSheetCar(s, on), can = !!(v.modEdit && v.key), sub = v.policeVariantLabel && v.policeVariantLabel !== v.label ? v.policeVariantLabel : v.variant?.name;
-    if (v.key) S.ga.ge.sel = 'v:' + v.key;                 // the car the Mod shop's own controls act on
+    const v = gaSheetCar(s, on), out = gaSheetOut(s, on.v), can = !out && (v.a ? stAddWrites(v.a) : !!(v.modEdit && v.key)), sub = v.policeVariantLabel && v.policeVariantLabel !== v.label ? v.policeVariantLabel : v.variant?.name;
+    if (v.a) S.ga.ge.sel = 'a:' + v.addKey; else if (v.key) S.ga.ge.sel = 'v:' + v.key;                 // the car the Mod shop's own controls act on
     const count = k => (k ? all.filter(x => x.sets.includes(k)).length : all.length);
     return `<div class="ga-prop-filters" role="group" aria-label="${esc(T('Vehicles'))}">${GA_SHEET_SETS.map(([k, l]) => `<button type="button" class="ga-pill small${set === k ? ' is-on' : ''}" data-act="ga-sheet-set" data-set="${k}" aria-pressed="${set === k}"><span>${esc(T(l))}</span><span class="n" data-no-i18n>${nf.format(count(k))}</span></button>`).join('')}</div>
       <div class="gsh"><aside class="gsh-side" aria-label="Vehicles"><span class="search">${ic('search')}<input type="search" id="gsh-find" data-gsh-find placeholder="${esc(T('Search vehicles'))}" aria-label="${esc(T('Search vehicles'))}" value="${esc(S.ga.sheetQ || '')}" autocomplete="off" spellcheck="false"></span>
         <div class="gsh-rail" id="gsh-list">${gaSheetRail(s, on)}</div></aside>
       <div class="gsh-main"><header class="gsh-head"><div><h3 data-no-i18n>${esc(v.label)}</h3>${gaKindTag(on.so || gaSoOf(s.file, v))}${sub ? `<p data-no-i18n>${esc(sub)}</p>` : ''}</div>
-        <div class="row">${v.cat && !((on.so || on.art) && gaSheetAddWhy(s, on)) ? `<button type="button" class="btn small primary" data-act="ga-sheet-add" data-guid="${esc(v.guid)}">${ic('plus')}<span>${esc(T('Add to my garage'))}</span></button>` : ''}<button type="button" class="btn small" data-act="ga-sheet-copy" data-guid="${esc(v.guid)}">${ic('copy')}<span>Copy as text</span></button>${v.cat ? '' : `<button type="button" class="btn small quiet" data-act="ga-sheet-copy">${ic('copy')}<span>Copy all vehicles</span></button>`}</div></header>
+        <div class="row">${v.cat || out || v.rep ? '' : v.a ? gaShield(s.file, null, v.a) : gaShield(s.file, v) + gaGoCar(v)}${v.cat && !((on.so || on.art) && gaSheetAddWhy(s, on)) ? `<button type="button" class="btn small primary" data-act="ga-sheet-add" data-guid="${esc(v.guid)}">${ic('plus')}<span>${esc(T('Add to my garage'))}</span></button>` : ''}<button type="button" class="btn small" data-act="ga-sheet-copy" data-guid="${esc(v.guid)}">${ic('copy')}<span>Copy as text</span></button>${v.cat ? '' : `<button type="button" class="btn small quiet" data-act="ga-sheet-copy">${ic('copy')}<span>Copy all vehicles</span></button>`}</div></header>
         ${G.specs ? '' : `<div class="callout warn">${esc(T('Save Garage is still running an older engine. Close it and start it again to see each version and its top speed.'))}</div>`}
-        ${gaSheetHero(s, v)}${gaSheetVersions(s, v)}
-        <p class="note">${esc(T(v.cat ? 'This vehicle as the game makes it. This sheet isn’t about one in your save.' : can ? 'Click a value to change it. Nothing is written until you save your edits.' : 'What your save holds now. Changes you haven’t saved aren’t shown here.'))}</p>
-        <div class="gsh-body">${gaSheetHtml(s, v, !v.cat)}</div></div></div>`;
+        ${gaSheetState(s, on, v, out)}${gaSheetHero(s, v)}${out ? '' : gaSheetVersions(s, v)}
+        <p class="note">${out || v.rep ? '' : esc(T(v.cat ? 'This vehicle as the game makes it. This sheet isn’t about one in your save.' : can ? 'Click a value to change it. Nothing is written until you save your edits.' : 'What your save holds now. Changes you haven’t saved aren’t shown here.'))}</p>
+        <div class="gsh-body">${gaSheetHtml(s, v, !v.cat && !out && !v.rep)}</div></div></div>`;
+  }
+  // what this edit does with the vehicle on show, or why its parts can't be changed, with the way on
+  function gaSheetState(s, x, v, out) {
+    const box = (what, sub, acts = '') => `<div class="gsh-state">${ic('info')}<div><b>${esc(what)}</b>${sub ? `<p>${esc(sub)}</p>` : ''}</div>${acts ? `<div class="row">${acts}</div>` : ''}</div>`;
+    if (out) return box(out.by ? gaFill('{0} takes its place in this edit.', out.by.label) : T('This vehicle leaves your garage in this edit.'), T('Changes to it would be lost, so its values can only be read here.'),
+      `${out.by ? `<button type="button" class="btn small primary" data-act="ga-sheet-sel" data-guid="${esc(out.by.id)}">${ic('arrow-right', true)}${esc(T('Open the new vehicle'))}</button>` : ''}<button type="button" class="btn small" data-act="ga-sheet-keep" data-guid="${esc(v.guid)}">${ic('restore')}${esc(T('Keep this car'))}</button>`);
+    if (v.rep) return gaReplOpen(s.file, v.rep) ? box(gaFill('It goes to {0} when you save.', v.spotSay), T('Open it for changes to pick its parts, paint, plate and protection before it is saved.'), `<button type="button" class="btn small primary" data-act="ga-sheet-repl" data-spot="${esc(v.rep.spot)}">${ic('pencil')}${esc(T('Change this car'))}</button>`)
+      : box(gaFill('It goes to {0} when you save.', v.spotSay), T(GA_REPL_LATER));
+    if (v.a) return box(v.spotSay ? gaFill('It goes to {0} when you save.', v.spotSay) : T('It is added when you save.'), stAddWrites(v.a) ? T('Its parts, paint, plate and protection can be changed now.') : stWhy(gaSheetEd(v), false)[0] && T(stWhy(gaSheetEd(v), false)[0]));
+    if (v.cat || (v.modEdit && v.key)) return '';
+    const [why, fix] = stWhy(gaSheetEd(v), false);
+    return why ? box(T(why), fix ? T(fix) : '') : '';
   }
   // an artist's wrap: its own card on Edition & Special, where it is added
   function gaSheetArt(s, id) {
@@ -22839,13 +22892,23 @@
   // the same sheet in the Car Editor Studio, folded, on a vehicle of the save
   const stSheetUi = (s, car) => { const on = !!S.ga.stSheet;        // built only while it is open: the studio draws often
     return car.kind !== 'car' ? '' : `<div class="st-card gsh-fold"><button type="button" class="st-row" data-act="ga-sheet-fold" aria-expanded="${on}"><span class="st-row-n">${esc(T('Vehicle sheet: every part, colour and number'))}</span>${ic(on ? 'chevron-up' : 'chevron-down')}</button>${on ? `<div class="gsh-body">${gaSheetHtml(s, car.v)}</div>` : ''}</div>`; };
+  // ONE UNDO: the garage draft as it was before a pick (gaSheetSnap), put back whole; nothing in the save has changed yet
+  const gaSheetSnap = s => JSON.stringify({g: gaDraft(s.file), f: s.file});
+  function gaSheetUndo(s) {
+    const u = S.ga.sheetWas && JSON.parse(S.ga.sheetWas);
+    S.ga.sheetWas = null;
+    if (!u || u.f !== s.file) return;
+    draftOf(s.file).garage = u.g; S.ga.replaceFor = null;
+    gaTidy(s.file); gaSheetDraw(); toast(T('Undone.'));
+  }
   // a pick on a row, staged by the same functions the Mod shop and the studio use, so the engine checks it the same way
   function gaSheetPick(s, v, ed, w) {
-    if (!v?.key || !v.modEdit || !gaExpOn(s.file)) return;
-    S.ga.ge.sel = 'v:' + v.key;
+    if (!(v?.a ? stAddWrites(v.a) : v?.key && v.modEdit) || !gaExpOn(s.file)) return;
+    S.ga.ge.sel = v.a ? 'a:' + v.addKey : 'v:' + v.key;
     const car = geCar(), id = ed.slice(2);
     if (!car) { toast(T('This car’s parts can’t be changed here.'), 'warn'); return; }
     if (ed[0] === 's') geSelect({dataset: {geSlot: id}, value: w});
+    else if (ed[0] === 'c') { const sl = stExtraSlots(s, car).find(x => x.slot === id); if (sl) { stChPut(s, car, sl, w || null); mmKeep(s.file, car); gaTidy(s.file); } }
     else if (ed[0] === 'k') stLightPick(s, car, id, w === '' ? null : Number(w) >>> 0);
   }
   async function gaSheetAct(a, b) {
@@ -22853,13 +22916,13 @@
     if (!s || !S.garage[s.file]?.vehicles) return;
     if (a === 'ga-sheet-fold') { S.ga.stSheet = !S.ga.stSheet; geRefresh(); $('[data-act="ga-sheet-fold"]')?.focus({preventScroll: true}); return; }
     if (a === 'ga-sheet-sel') {
-      const id = b.dataset.guid, x = gaSheetAll(s).find(c => c.id === id), rail = !!b.closest('.gsh-rail');
+      const id = b.dataset.guid, x = gaSheetEvery(s).find(c => c.id === id), rail = !!b.closest('.gsh-rail');
       if (!x) return;
       if (b.dataset.cfg) (S.ga.sheetCfg ||= {})[id] = b.dataset.cfg;
       S.ga.sheetGuid = id; S.ga.sheetEd = '';
       if (!rail) {                                 // from a version's card: the list goes to it
-        if (!gaSheetList(s).includes(x)) { S.ga.sheetQ = ''; S.ga.sheetSet = x.sets[0]; }
-        S.ga.sheetMax = Math.max(S.ga.sheetMax || GA_SHEET_PAGE, gaSheetList(s).indexOf(x) + 10);
+        if (!gaSheetList(s).some(c => c.id === id)) { S.ga.sheetQ = ''; S.ga.sheetSet = x.sets[0]; }
+        S.ga.sheetMax = Math.max(S.ga.sheetMax || GA_SHEET_PAGE, gaSheetList(s).findIndex(c => c.id === id) + 10);
       }
       gaSheetDraw();
       const row = $(`.gsh-car[data-guid="${CSS.escape(id)}"]`), list = $('#gsh-list');
@@ -22899,7 +22962,15 @@
       catch { toast(T('Couldn’t copy it. Allow this page to use the clipboard and try again.'), 'error'); }
       return;
     }
-    const v = S.garage[s.file].vehicles.find(x => x.guid === (b.dataset.guid || gaSheetOn(s)?.id));
+    if (a === 'ga-sheet-repl') {                // the car put in another's place, as a car being added: every part of it can be changed
+      const key = gaReplEdit(s.file, b.dataset.spot), p = key && gaDraft(s.file).add[key.slice(2)];
+      if (p) { S.ga.sheetGuid = 'pick:' + p.uid; gaSheetDraw(); $('.gsh-main')?.scrollIntoView({block: 'start'}); }
+      return;
+    }
+    if (a === 'ga-sheet-undo') { gaSheetUndo(s); return; }
+    const onNow = gaSheetOn(s), v = !b.dataset.guid && onNow?.a && !onNow.rep ? gaSheetCar(s, onNow) : S.garage[s.file].vehicles.find(x => x.guid === (b.dataset.guid || onNow?.id));
+    if (a === 'ga-sheet-keep') { if (v) { gaKeepCar(s.file, v); gaTidy(s.file); gaSheetDraw(); toast(gaFill('{0} stays in your garage.', v.label), 'ok'); } return; }
+    if (v && gaSheetOut(s, v) && ['ga-sheet-ed', 'ga-sheet-pick', 'ga-sheet-ver'].includes(a)) { gaSheetDraw(); return; }
     const again = sel => { gaSheetDraw(); if (sel) $(sel)?.focus({preventScroll: true}); }, ed = b.dataset.ed;
     if (['ga-sheet-ed', 'ga-sheet-pick', 'ga-sheet-ver'].includes(a) && !v) return;
     if (a === 'ga-sheet-ed') {
@@ -22907,9 +22978,18 @@
       const id = `${v.guid}|${ed}`;
       S.ga.sheetEd = S.ga.sheetEd === id ? '' : id;
       again(S.ga.sheetEd ? '.gsh-ed input, .gsh-ed button:not(:disabled)' : `[data-act="ga-sheet-ed"][data-ed="${CSS.escape(ed)}"]`);
+      { const on = $('.gsh-ed .gsh-opt.is-on'), list = on?.parentElement; if (on) list.scrollTop = on.offsetTop - list.offsetTop - list.clientHeight / 2 + on.offsetHeight / 2; }   // the one picked is in view
       return;
     }
-    if (a === 'ga-sheet-pick') { gaSheetPick(s, v, ed, b.dataset.w); again(`[data-act="ga-sheet-ed"][data-ed="${CSS.escape(ed)}"]`); return; }
+    if (a === 'ga-sheet-pick') {                 // the list closes on the pick, its row says old and new, and one Undo takes it back
+      const was = gaSheetSnap(s), name = b.innerText.trim().replace(/\s+/g, ' ');
+      gaSheetPick(s, v, ed, b.dataset.w);
+      const same = gaSheetSnap(s) === was;
+      S.ga.sheetEd = '';
+      again(`[data-act="ga-sheet-ed"][data-ed="${CSS.escape(ed)}"]`);
+      if (same) toast(T('That is on your vehicle already.')); else { S.ga.sheetWas = was; toast(gaFill('{0}. It is written when you save your edits.', name), 'ok', {act: 'ga-sheet-undo', label: T('Undo')}); }
+      return;
+    }
     if (a === 'ga-sheet-paste') { await gaPhotoPaste(b.dataset.id); return; }
     if (a === 'ga-sheet-nophoto') { await gaPhotoRemove(b.dataset.id); again(); return; }
     if (a === 'ga-sheet-ver') {                 // the Garage's own Replace, on Edition & Special with this version found
@@ -22933,6 +23013,7 @@
   const GC = {dlg: null, back: '', q: '', set: '', sel: '', to: '', msg: '', undo: null};
   const GC_SETS = [['', 'All'], ['wrap', 'With a wrap'], ['pearl', 'Pearl and flake paint'], ['art', 'Artist wraps'], ['model', 'This model']];
   // a version by its key, or an artist's wrap (gaArt16): a wrap with no paint of its own
+  const gcPicOf = so => (so.art && !gaShownPhoto(so.model, so.preset) ? gaVerPic(so.model, null, {row: {model: so.model}}) : gaVerPic(so.model, so));
   const gcGet = (file, id) => gaIndex(S.garage[file]).standouts.get(id) || gaArt16(file).find(x => gcKey(x) === id);
   const gcHexes = x => String(x || '').match(/.{8}/g) || [];
   // a version's picture, {src, big}: the photo from a PS5, else the render of its 3D model; or null
@@ -23049,7 +23130,11 @@
   function gcPut(s, car, x, from, to) {
     for (const k of 'cfs') { const w = x[k] ? gcWord(x[k], from + k, to + k) : null; if (w != null) stLightPick(s, car, to + k, w, true); }
   }
+  // a wrap's name: the versions that wear it
+  const gcWrapName = (file, w) => [...(S.garage[file]?.standouts || []), ...gaArt16(file)].filter(x => x.wrap?.includes(w)).map(x => x.name).join(' / ');
   const gcWraps = file => new Set([...(S.garage[file]?.standouts || []), ...gaArt16(file)].flatMap(x => x.wrap || []));
+  // the wrap a car's word edits put on, saved ones too, or ''
+  const gcWrapOn = (file, set) => { const W = gcWraps(file); return Object.values(set || {}).filter(m => m && !m.gone).flatMap(m => m.put || []).filter(w => W.has(w)).pop() || ''; };
   // the wrap: the Mod shop's own livery pick when the model has it, else a part of another car, with the car's own livery out
   function gcWrap(s, car, so) {
     const w = gcOf(so).wrap[0], store = pmStore(s.file, car, true), sl = (geSlots(s.file, car.model) || []).find(x => x.slot === 'livery'), own = sl?.options || [];
@@ -38601,7 +38686,7 @@
   document.addEventListener('input', e => { if (e.target.dataset?.gshFind === undefined) return;
     const s = slotOf(S.slot), box = $('#gsh-list');
     S.ga.sheetQ = e.target.value; S.ga.sheetMax = 0;
-    if (s && box && S.garage[s.file]) { box.innerHTML = gaSheetRail(s, gaSheetAll(s).find(x => x.id === S.ga.sheetGuid)); box.scrollTop = 0; } });
+    if (s && box && S.garage[s.file]) { box.innerHTML = gaSheetRail(s, gaSheetOn(s)); box.scrollTop = 0; } });
   document.addEventListener('input', e => { if (e.target.dataset?.gshQ === undefined) return;
     const q = e.target.value.trim().toLowerCase(); for (const o of e.target.parentElement.querySelectorAll('.gsh-opt')) o.hidden = !!q && !o.dataset.n.includes(q); });
   document.addEventListener('input', e => { if (e.target.id === 'vodka-path') vodkaTyped = e.target.value; });   // vodka-161, kept as for the IP

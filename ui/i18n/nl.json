@@ -12748,5 +12748,17 @@
 "Picked to be removed or replaced: {0}.": "Gekozen om te verwijderen of vervangen: {0}.",
 "Your edits take out every one of these cars. Keep at least one:": "Je wijzigingen halen al deze auto’s weg. Houd er minstens één:",
 "It stays in the save.": "Hij blijft in de save.",
-"A car in use stays now, so this can be saved.": "Er blijft nu een auto in gebruik, dus je kunt opslaan."
+"A car in use stays now, so this can be saved.": "Er blijft nu een auto in gebruik, dus je kunt opslaan.",
+"New in this edit": "Nieuw in deze bewerking",
+"Leaves in this edit": "Gaat weg in deze bewerking",
+"{0}. It is written when you save your edits.": "{0}. Wordt geschreven als je je wijzigingen opslaat.",
+"{0} takes its place in this edit.": "{0} neemt in deze bewerking zijn plek in.",
+"This vehicle leaves your garage in this edit.": "Dit voertuig verlaat je garage in deze bewerking.",
+"Changes to it would be lost, so its values can only be read here.": "Wijzigingen eraan zouden verloren gaan, dus de waarden kun je hier alleen lezen.",
+"Open the new vehicle": "Het nieuwe voertuig openen",
+"It goes to {0} when you save.": "Het gaat naar {0} als je opslaat.",
+"Open it for changes to pick its parts, paint, plate and protection before it is saved.": "Open het voor wijzigingen en kies onderdelen, lak, kenteken en bescherming voordat het wordt opgeslagen.",
+"It is added when you save.": "Het wordt toegevoegd als je opslaat.",
+"Its parts, paint, plate and protection can be changed now.": "Onderdelen, lak, kenteken en bescherming kun je nu al wijzigen.",
+"{0} stays in your garage.": "{0} blijft in je garage."
 }

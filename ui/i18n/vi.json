@@ -12748,5 +12748,17 @@
 "Picked to be removed or replaced: {0}.": "Đã chọn để xóa hoặc thay thế: {0}.",
 "Your edits take out every one of these cars. Keep at least one:": "Chỉnh sửa của bạn bỏ tất cả các xe này. Hãy giữ ít nhất một xe:",
 "It stays in the save.": "Xe vẫn ở trong bản lưu.",
-"A car in use stays now, so this can be saved.": "Giờ một xe đang dùng được giữ lại nên có thể lưu."
+"A car in use stays now, so this can be saved.": "Giờ một xe đang dùng được giữ lại nên có thể lưu.",
+"New in this edit": "Mới trong lần sửa này",
+"Leaves in this edit": "Rời đi trong lần sửa này",
+"{0}. It is written when you save your edits.": "{0}. Sẽ được ghi khi bạn lưu chỉnh sửa.",
+"{0} takes its place in this edit.": "{0} thay chỗ xe này trong lần sửa này.",
+"This vehicle leaves your garage in this edit.": "Xe này rời nhà để xe của bạn trong lần sửa này.",
+"Changes to it would be lost, so its values can only be read here.": "Mọi thay đổi trên xe sẽ mất, nên ở đây chỉ có thể xem các giá trị.",
+"Open the new vehicle": "Mở xe mới",
+"It goes to {0} when you save.": "Xe vào {0} khi bạn lưu.",
+"Open it for changes to pick its parts, paint, plate and protection before it is saved.": "Mở xe để chọn phụ tùng, sơn, biển số và lớp bảo vệ trước khi lưu.",
+"It is added when you save.": "Xe được thêm khi bạn lưu.",
+"Its parts, paint, plate and protection can be changed now.": "Đã có thể đổi phụ tùng, sơn, biển số và lớp bảo vệ của xe.",
+"{0} stays in your garage.": "{0} ở lại nhà để xe của bạn."
 }

@@ -12748,5 +12748,17 @@
 "Picked to be removed or replaced: {0}.": "Escolhidos para remover ou substituir: {0}.",
 "Your edits take out every one of these cars. Keep at least one:": "Suas alterações tiram todos estes carros. Mantenha pelo menos um:",
 "It stays in the save.": "Ele continua no save.",
-"A car in use stays now, so this can be saved.": "Agora um carro em uso permanece; por isso, já dá para salvar."
+"A car in use stays now, so this can be saved.": "Agora um carro em uso permanece; por isso, já dá para salvar.",
+"New in this edit": "Novo nesta edição",
+"Leaves in this edit": "Sai nesta edição",
+"{0}. It is written when you save your edits.": "{0}. Será gravado quando você salvar as edições.",
+"{0} takes its place in this edit.": "{0} entra no lugar dele nesta edição.",
+"This vehicle leaves your garage in this edit.": "Este veículo sai da sua garagem nesta edição.",
+"Changes to it would be lost, so its values can only be read here.": "Mudanças nele seriam perdidas, então os valores só podem ser lidos aqui.",
+"Open the new vehicle": "Abrir o veículo novo",
+"It goes to {0} when you save.": "Ele vai para {0} quando você salvar.",
+"Open it for changes to pick its parts, paint, plate and protection before it is saved.": "Abra-o para mudanças e escolha peças, pintura, placa e proteção antes de salvar.",
+"It is added when you save.": "Ele é adicionado quando você salvar.",
+"Its parts, paint, plate and protection can be changed now.": "As peças, a pintura, a placa e a proteção dele já podem ser mudadas.",
+"{0} stays in your garage.": "{0} continua na sua garagem."
 }

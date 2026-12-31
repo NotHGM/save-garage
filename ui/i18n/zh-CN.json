@@ -12751,5 +12751,17 @@
 "Picked to be removed or replaced: {0}.": "选择移除或替换的车：{0}。",
 "Your edits take out every one of these cars. Keep at least one:": "你的修改会移除所有这些车。请至少保留一辆：",
 "It stays in the save.": "它会留在存档中。",
-"A car in use stays now, so this can be saved.": "现在保留了一辆使用中的车，可以保存了。"
+"A car in use stays now, so this can be saved.": "现在保留了一辆使用中的车，可以保存了。",
+"New in this edit": "本次编辑新增",
+"Leaves in this edit": "本次编辑中移出",
+"{0}. It is written when you save your edits.": "{0}。保存编辑时写入。",
+"{0} takes its place in this edit.": "本次编辑中由 {0} 取代它的位置。",
+"This vehicle leaves your garage in this edit.": "此载具将在本次编辑中离开你的车库。",
+"Changes to it would be lost, so its values can only be read here.": "对它的更改会丢失，因此这里只能查看数值。",
+"Open the new vehicle": "打开新载具",
+"It goes to {0} when you save.": "保存后将停入 {0}。",
+"Open it for changes to pick its parts, paint, plate and protection before it is saved.": "打开以进行更改，可在保存前选择部件、喷漆、车牌和防护。",
+"It is added when you save.": "保存时添加。",
+"Its parts, paint, plate and protection can be changed now.": "现在就可以更改它的部件、喷漆、车牌和防护。",
+"{0} stays in your garage.": "{0} 留在你的车库中。"
 }

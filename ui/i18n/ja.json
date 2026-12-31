@@ -12748,5 +12748,17 @@
 "Picked to be removed or replaced: {0}.": "外すか置き換えるために選択：{0}。",
 "Your edits take out every one of these cars. Keep at least one:": "編集によりこれらの車がすべてなくなります。少なくとも1台を残してください：",
 "It stays in the save.": "セーブデータに残ります。",
-"A car in use stays now, so this can be saved.": "使用中の車が1台残るため、保存できます。"
+"A car in use stays now, so this can be saved.": "使用中の車が1台残るため、保存できます。",
+"New in this edit": "この編集で新規",
+"Leaves in this edit": "この編集で外れます",
+"{0}. It is written when you save your edits.": "{0}。編集を保存すると書き込まれます。",
+"{0} takes its place in this edit.": "この編集では{0}が代わりに入ります。",
+"This vehicle leaves your garage in this edit.": "この車両はこの編集でガレージから外れます。",
+"Changes to it would be lost, so its values can only be read here.": "変更しても失われるため、ここでは値を見るだけです。",
+"Open the new vehicle": "新しい車両を開く",
+"It goes to {0} when you save.": "保存すると{0}に入ります。",
+"Open it for changes to pick its parts, paint, plate and protection before it is saved.": "変更用に開くと、保存前にパーツ、塗装、プレート、防護を選べます。",
+"It is added when you save.": "保存すると追加されます。",
+"Its parts, paint, plate and protection can be changed now.": "パーツ、塗装、プレート、防護を今すぐ変更できます。",
+"{0} stays in your garage.": "{0}はガレージに残ります。"
 }

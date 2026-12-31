@@ -12748,5 +12748,17 @@
 "Picked to be removed or replaced: {0}.": "Eltávolításra vagy cserére kiválasztva: {0}.",
 "Your edits take out every one of these cars. Keep at least one:": "A módosításaid mindezeket az autókat elveszik. Tarts meg legalább egyet:",
 "It stays in the save.": "A mentésben marad.",
-"A car in use stays now, so this can be saved.": "Most marad egy használt autó, így menthetsz."
+"A car in use stays now, so this can be saved.": "Most marad egy használt autó, így menthetsz.",
+"New in this edit": "Új ebben a szerkesztésben",
+"Leaves in this edit": "Távozik ebben a szerkesztésben",
+"{0}. It is written when you save your edits.": "{0}. A módosítások mentésekor íródik be.",
+"{0} takes its place in this edit.": "{0} kerül a helyére ebben a szerkesztésben.",
+"This vehicle leaves your garage in this edit.": "Ez a jármű elhagyja a garázsodat ebben a szerkesztésben.",
+"Changes to it would be lost, so its values can only be read here.": "A módosításai elvesznének, ezért itt csak olvasni lehet az értékeit.",
+"Open the new vehicle": "Az új jármű megnyitása",
+"It goes to {0} when you save.": "Mentéskor ide kerül: {0}.",
+"Open it for changes to pick its parts, paint, plate and protection before it is saved.": "Nyisd meg szerkesztésre, és mentés előtt válaszd ki az alkatrészeit, festését, rendszámát és védelmét.",
+"It is added when you save.": "Mentéskor kerül be.",
+"Its parts, paint, plate and protection can be changed now.": "Az alkatrészei, festése, rendszáma és védelme már most módosítható.",
+"{0} stays in your garage.": "{0} a garázsodban marad."
 }
