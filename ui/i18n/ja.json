@@ -12692,5 +12692,7 @@
 "Artist wraps": "アーティストのラッピング",
 "Wraps artists made for the game, such as Felipe Pantone’s on the Emerus. Each is added on the vehicle its mod shop has it for, into the first free spot. The pictures don’t show the wrap.": "アーティストがゲームのために制作したラッピングです（EmerusのFelipe Pantoneなど）。それぞれ、ゲームの改造ショップで用意されている車両に付けて、最初の空きスペースに追加します。画像にラッピングは表示されません。",
 "With a wrap": "ラッピングあり",
-"The picture doesn’t show the wrap": "画像にラッピングは表示されません"
+"The picture doesn’t show the wrap": "画像にラッピングは表示されません",
+"Added to {0}, spot {1}. It is written when you save your edits.": "{0}のスポット{1}に追加しました。変更を保存すると書き込まれます。",
+"Undone.": "元に戻しました。"
 }

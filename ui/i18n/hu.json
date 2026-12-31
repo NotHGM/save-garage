@@ -12692,5 +12692,7 @@
 "Artist wraps": "Művészek fóliái",
 "Wraps artists made for the game, such as Felipe Pantone’s on the Emerus. Each is added on the vehicle its mod shop has it for, into the first free spot. The pictures don’t show the wrap.": "Fóliák, amelyeket művészek készítettek a játékhoz, például Felipe Pantone fóliája az Emeruson. Mindegyik azon a járművön kerül be, amelyhez a játék műhelye kínálja, az első szabad helyre. A képek nem mutatják a fóliát.",
 "With a wrap": "Fóliázott",
-"The picture doesn’t show the wrap": "A kép nem mutatja a fóliát"
+"The picture doesn’t show the wrap": "A kép nem mutatja a fóliát",
+"Added to {0}, spot {1}. It is written when you save your edits.": "Hozzáadva ide: {0}, {1}. hely. A módosítások mentésekor íródik be.",
+"Undone.": "Visszavonva."
 }

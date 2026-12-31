@@ -12692,5 +12692,7 @@
 "Artist wraps": "Estampas de artistas",
 "Wraps artists made for the game, such as Felipe Pantone’s on the Emerus. Each is added on the vehicle its mod shop has it for, into the first free spot. The pictures don’t show the wrap.": "Estampas que artistas fizeram para o jogo, como a de Felipe Pantone no Emerus. Cada uma é adicionada no veículo em que a oficina do jogo a oferece, na primeira vaga livre. As imagens não mostram a estampa.",
 "With a wrap": "Com estampa",
-"The picture doesn’t show the wrap": "A imagem não mostra a estampa"
+"The picture doesn’t show the wrap": "A imagem não mostra a estampa",
+"Added to {0}, spot {1}. It is written when you save your edits.": "Adicionado a {0}, vaga {1}. Só é gravado quando você salva as alterações.",
+"Undone.": "Desfeito."
 }

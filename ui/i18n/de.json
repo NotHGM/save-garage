@@ -12692,5 +12692,7 @@
 "Artist wraps": "Folierungen von Künstlern",
 "Wraps artists made for the game, such as Felipe Pantone’s on the Emerus. Each is added on the vehicle its mod shop has it for, into the first free spot. The pictures don’t show the wrap.": "Folierungen, die Künstler für das Spiel gemacht haben, etwa die von Felipe Pantone auf dem Emerus. Jede wird auf dem Fahrzeug hinzugefügt, für das die Werkstatt im Spiel sie hat, auf dem ersten freien Stellplatz. Die Bilder zeigen die Folierung nicht.",
 "With a wrap": "Mit Folierung",
-"The picture doesn’t show the wrap": "Das Bild zeigt die Folierung nicht"
+"The picture doesn’t show the wrap": "Das Bild zeigt die Folierung nicht",
+"Added to {0}, spot {1}. It is written when you save your edits.": "Zu {0} hinzugefügt, Stellplatz {1}. Es wird geschrieben, wenn du deine Änderungen speicherst.",
+"Undone.": "Rückgängig gemacht."
 }

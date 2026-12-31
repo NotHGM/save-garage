@@ -12692,5 +12692,7 @@
 "Artist wraps": "Wraps van kunstenaars",
 "Wraps artists made for the game, such as Felipe Pantone’s on the Emerus. Each is added on the vehicle its mod shop has it for, into the first free spot. The pictures don’t show the wrap.": "Wraps die kunstenaars voor het spel hebben gemaakt, zoals die van Felipe Pantone op de Emerus. Elke wrap wordt toegevoegd op het voertuig waarvoor de garage in het spel hem heeft, op de eerste vrije plek. De plaatjes tonen de wrap niet.",
 "With a wrap": "Met wrap",
-"The picture doesn’t show the wrap": "De afbeelding toont de wrap niet"
+"The picture doesn’t show the wrap": "De afbeelding toont de wrap niet",
+"Added to {0}, spot {1}. It is written when you save your edits.": "Toegevoegd aan {0}, plek {1}. Het wordt weggeschreven als je je wijzigingen opslaat.",
+"Undone.": "Ongedaan gemaakt."
 }

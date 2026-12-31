@@ -12692,5 +12692,7 @@
 "Artist wraps": "Pellicole d’artista",
 "Wraps artists made for the game, such as Felipe Pantone’s on the Emerus. Each is added on the vehicle its mod shop has it for, into the first free spot. The pictures don’t show the wrap.": "Pellicole create da artisti per il gioco, come quella di Felipe Pantone sull’Emerus. Ognuna viene aggiunta sul veicolo per cui l’officina del gioco la offre, nel primo posto libero. Le immagini non mostrano la pellicola.",
 "With a wrap": "Con pellicola",
-"The picture doesn’t show the wrap": "L’immagine non mostra la pellicola"
+"The picture doesn’t show the wrap": "L’immagine non mostra la pellicola",
+"Added to {0}, spot {1}. It is written when you save your edits.": "Aggiunto a {0}, posto {1}. Viene scritto quando salvi le modifiche.",
+"Undone.": "Annullato."
 }

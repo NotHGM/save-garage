@@ -12692,5 +12692,7 @@
 "Artist wraps": "Плёнки художников",
 "Wraps artists made for the game, such as Felipe Pantone’s on the Emerus. Each is added on the vehicle its mod shop has it for, into the first free spot. The pictures don’t show the wrap.": "Плёнки, созданные художниками для игры, например плёнка Фелипе Пантоне на Emerus. Каждая добавляется на тот транспорт, для которого она есть в тюнинг-мастерской игры, на первое свободное место. На картинках плёнка не показана.",
 "With a wrap": "С плёнкой",
-"The picture doesn’t show the wrap": "На картинке плёнка не показана"
+"The picture doesn’t show the wrap": "На картинке плёнка не показана",
+"Added to {0}, spot {1}. It is written when you save your edits.": "Добавлено: {0}, место {1}. Запись произойдёт, когда вы сохраните изменения.",
+"Undone.": "Отменено."
 }

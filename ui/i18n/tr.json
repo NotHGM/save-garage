@@ -12692,5 +12692,7 @@
 "Artist wraps": "Sanatçı kaplamaları",
 "Wraps artists made for the game, such as Felipe Pantone’s on the Emerus. Each is added on the vehicle its mod shop has it for, into the first free spot. The pictures don’t show the wrap.": "Sanatçıların oyun için yaptığı kaplamalar, örneğin Emerus’taki Felipe Pantone kaplaması. Her biri, oyundaki modifiye dükkânının onu sunduğu araçta, ilk boş yere eklenir. Resimler kaplamayı göstermez.",
 "With a wrap": "Kaplamalı",
-"The picture doesn’t show the wrap": "Resim kaplamayı göstermez"
+"The picture doesn’t show the wrap": "Resim kaplamayı göstermez",
+"Added to {0}, spot {1}. It is written when you save your edits.": "{0}, park yeri {1} konumuna eklendi. Değişikliklerini kaydettiğinde yazılır.",
+"Undone.": "Geri alındı."
 }

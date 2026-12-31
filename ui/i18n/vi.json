@@ -12692,5 +12692,7 @@
 "Artist wraps": "Decal bọc của nghệ sĩ",
 "Wraps artists made for the game, such as Felipe Pantone’s on the Emerus. Each is added on the vehicle its mod shop has it for, into the first free spot. The pictures don’t show the wrap.": "Các decal bọc do nghệ sĩ làm cho game, như của Felipe Pantone trên chiếc Emerus. Mỗi decal được thêm trên mẫu xe mà tiệm độ trong game có bán, vào chỗ trống đầu tiên. Hình ảnh không hiện decal.",
 "With a wrap": "Có decal bọc",
-"The picture doesn’t show the wrap": "Hình không hiện decal"
+"The picture doesn’t show the wrap": "Hình không hiện decal",
+"Added to {0}, spot {1}. It is written when you save your edits.": "Đã thêm vào {0}, chỗ {1}. Sẽ được ghi khi bạn lưu các thay đổi.",
+"Undone.": "Đã hoàn tác."
 }

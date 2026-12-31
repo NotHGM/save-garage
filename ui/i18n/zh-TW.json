@@ -12692,5 +12692,7 @@
 "Artist wraps": "藝術家貼膜",
 "Wraps artists made for the game, such as Felipe Pantone’s on the Emerus. Each is added on the vehicle its mod shop has it for, into the first free spot. The pictures don’t show the wrap.": "藝術家為遊戲製作的貼膜，例如 Emerus 上的 Felipe Pantone 貼膜。每款都會加在遊戲改裝店提供該貼膜的載具上，並放入第一個空位。圖片不會顯示貼膜。",
 "With a wrap": "有貼膜",
-"The picture doesn’t show the wrap": "圖片未顯示貼膜"
+"The picture doesn’t show the wrap": "圖片未顯示貼膜",
+"Added to {0}, spot {1}. It is written when you save your edits.": "已新增至 {0}，車位 {1}。儲存變更時才會寫入。",
+"Undone.": "已復原。"
 }

@@ -130,6 +130,23 @@ class PicturesAndPicks(unittest.TestCase):
                                        [None, ['00000001', '00000002'], 'Pop Alpha', 4, False, False], [None, [], None, None, False, False]])
         self.assertEqual(out['picked'], ['0a'])
 
+    def test_add_to_my_garage_takes_the_first_spot_the_vehicle_may_have(self):
+        out = self.run_js("""
+          var spot = (id, index, car) => ({id, index, car: car ? {} : null, open: !car}), exp = true, max = 9;
+          var garages = [{kind: 'safehouse', cap: 1, prop: {}, spots: [spot('s0', 0)]}, {kind: 'garage', cap: 2, prop: {inGame: false}, spots: [spot('n0', 0), spot('n1', 1)]}, {kind: 'garage', cap: 3, prop: {}, spots: [spot('g0', 0, true), spot('g1', 1), spot('g2', 2)]}];
+          for (const q of garages) for (const o of q.spots) o.garage = q;
+          var byId = new Map([['aa', {model: 'aa'}], ['sp', {model: 'sp', special: true}]]), g = {add: {}, seq: 0}, S = {ga: {}, garage: {f: {}}}, gaIndex = () => ({byId}), gaExpOn = () => exp, gaDraft = () => g, gaTidy = () => {};
+          var gaPlan = () => ({garages}), gaVehicles = () => 0, gaStandoutGarage = q => q.kind === 'garage', gaSpotOrder = q => [...Array(q.cap).keys()], gaSpotFor = () => garages[0].spots[0], gaClassSpecial = () => false, gaPickable = () => true;
+          var gaPut = (g, a) => { a.uid = ++g.seq; g.add['s:' + a.spot] = a; return a; }, gaAdd = (f, model) => !!gaPut(g, {model, spot: 's0'});
+          eval(fn('gaSheetPut'));
+          const s = {file: 'f'}, so = {model: 'aa', so: {model: 'aa', preset: '01'}}, art = {model: 'aa', art: {preset: 'art-07', wrap: ['07']}}, put = x => { g = {add: {}, seq: 5}; const p = gaSheetPut(s, x); return p && [p.spot, p.standout || p.mods?.livery || '']; };
+          const out = {so: put(so), art: put(art), plain: put({model: 'aa'}), special: put({model: 'sp'}), look: put({model: 'aa', look: {}}), called: put({...so, so: {...so.so, called: true}})};
+          S.ga.replaceFor = {}; out.replacing = put(so); S.ga.replaceFor = null; exp = false; out.noExp = [put(so), put(art), put({model: 'aa'})]; exp = true;
+          for (const o of garages[2].spots) { o.car = {}; o.open = false; } out.full = put(so); console.log(JSON.stringify(out));""")
+        self.assertEqual((out['so'], out['art'], out['plain']), (['g1', '01'], ['s0', '07'], ['s0', '']))   # a standout only in a standard garage the game has
+        self.assertEqual([out[k] for k in ('special', 'look', 'called', 'replacing', 'full')], [None] * 5)    # its own section says what to choose or do
+        self.assertEqual(out['noExp'], [None, None, ['s0', '']])
+
     def test_a_pick_goes_through_the_mod_shops_own_functions(self):
         out = self.run_js("""
           var S = {ga: {ge: {}}}, exp = false, calls = [], gaExpOn = () => exp, T = x => x, toast = m => calls.push(m), geCar = () => ({id: S.ga.ge.sel});

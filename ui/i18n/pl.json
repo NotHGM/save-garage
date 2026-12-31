@@ -12692,5 +12692,7 @@
 "Artist wraps": "Oklejenia artystów",
 "Wraps artists made for the game, such as Felipe Pantone’s on the Emerus. Each is added on the vehicle its mod shop has it for, into the first free spot. The pictures don’t show the wrap.": "Oklejenia stworzone przez artystów dla gry, na przykład Felipe Pantone na Emerusie. Każde jest dodawane na pojeździe, dla którego ma je warsztat w grze, na pierwszym wolnym miejscu. Obrazki nie pokazują oklejenia.",
 "With a wrap": "Z oklejeniem",
-"The picture doesn’t show the wrap": "Obraz nie pokazuje oklejenia"
+"The picture doesn’t show the wrap": "Obraz nie pokazuje oklejenia",
+"Added to {0}, spot {1}. It is written when you save your edits.": "Dodano do {0}, miejsce {1}. Zapis nastąpi, gdy zapiszesz zmiany.",
+"Undone.": "Cofnięto."
 }

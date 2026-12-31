@@ -12692,5 +12692,7 @@
 "Artist wraps": "تغليفات الفنانين",
 "Wraps artists made for the game, such as Felipe Pantone’s on the Emerus. Each is added on the vehicle its mod shop has it for, into the first free spot. The pictures don’t show the wrap.": "تغليفات صنعها فنانون للعبة، مثل تغليف Felipe Pantone على Emerus. يُضاف كل منها على المركبة التي يوفره لها متجر التعديل في اللعبة، في أول مكان شاغر. الصور لا تُظهر التغليف.",
 "With a wrap": "مع تغليف",
-"The picture doesn’t show the wrap": "الصورة لا تُظهر التغليف"
+"The picture doesn’t show the wrap": "الصورة لا تُظهر التغليف",
+"Added to {0}, spot {1}. It is written when you save your edits.": "أُضيفت إلى {0}، الموقف {1}. تُكتب عند حفظ تعديلاتك.",
+"Undone.": "تم التراجع."
 }
