@@ -1,6 +1,6 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """NPC faces (1.61.0, npcfaces; a player on Discord: "is there not a way to preview NPC model faces before selecting?").
-ui/npcfaces.js: the picture's path (thumbs/npc/<joaat of the model name>.webp on the assets origin, from
+ui/npcfaces.js: the picture's path (thumbs/npc2/<joaat of the model name>.webp on the assets origin, from
 thumbs/manifest.json's "npc" list), the portrait button (lazy pictures, the name as alt text, "Face preview: <name>"),
 the fallback (the row's own round initial, unchanged, when there is no list, no picture for the model, or the picture
 failed), and the listeners (a failed picture gives way to the initial; tap and Escape). Then the places a look is picked:
@@ -123,8 +123,8 @@ class Module(unittest.TestCase):
         self.assertEqual(self.r['none'], [0, 0, 0, 0, 0])
 
     def test_path(self):
-        self.assertEqual(self.r['url'], f'{BASE}thumbs/npc/{h("cs_andrea")}.webp')
-        self.assertEqual(self.r['urlHash'], f'{BASE}thumbs/npc/bbbbbbbb.webp')
+        self.assertEqual(self.r['url'], f'{BASE}thumbs/npc2/{h("cs_andrea")}.webp')
+        self.assertEqual(self.r['urlHash'], f'{BASE}thumbs/npc2/bbbbbbbb.webp')
         self.assertEqual(self.r['urlMissing'], ['', '', '', '', ''])
 
     def test_fallback_is_the_initial_unchanged(self):
@@ -272,7 +272,7 @@ class Page(unittest.TestCase):
         self.assertEqual(self.r['zeroCalls'], ['api:/api/models3d', f'fetch:{BASE}thumbs/manifest.json', f'fetch:{BASE}thumbs/npc/manifest.json'])
 
     def test_one_picture(self):
-        url = f'{BASE}thumbs/npc/{h("cs_andrea")}.webp'
+        url = f'{BASE}thumbs/npc2/{h("cs_andrea")}.webp'
         self.assertEqual(self.r['oneCalls'], ['api:/api/models3d', f'fetch:{BASE}thumbs/manifest.json', 'renderMain'])
         for html, pick in ((self.r['one'], cards), (self.r['oneCl'], rows)):
             got = pick(html)
@@ -285,7 +285,7 @@ class Page(unittest.TestCase):
             self.assertIn('<p class="note npcf-note"><b>Preview</b> <span>Point at a face, tap it or move to it with Tab to see it bigger.</span> <span>Some pictures show the head without its hair. Picking the look still brings the hair.</span></p>', html)
 
     def test_models_list_wins(self):
-        self.assertEqual(self.r['m3d'], [f'{BASE}m/thumbs/npc/{h("cs_mandy")}.webp', ''])
+        self.assertEqual(self.r['m3d'], [f'{BASE}m/thumbs/npc2/{h("cs_mandy")}.webp', ''])
 
     def test_a_list_that_did_not_come_is_said_and_asked_for_again(self):
         r, asked = self.r, ['api:/api/models3d', f'fetch:{BASE}thumbs/manifest.json']
@@ -299,7 +299,7 @@ class Page(unittest.TestCase):
         self.assertIn('class="npcf-img"', r['later'])
         self.assertNotIn('npcf-retry', r['later'])
         self.assertEqual(r['retry'], [['api:/api/models3d', 'renderMain', f'fetch:{BASE}thumbs/manifest.json', 'renderMain'],
-                                      f'{BASE}thumbs/npc/{h("cs_andrea")}.webp'])
+                                      f'{BASE}thumbs/npc2/{h("cs_andrea")}.webp'])
 
 
 SHEET_JS = r"""
@@ -326,7 +326,7 @@ console.log(JSON.stringify(out));
 
 @unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')
 class WardrobeSheet(unittest.TestCase):
-    URL = f'{BASE}thumbs/npc/{h("cs_andrea")}.webp'
+    URL = f'{BASE}thumbs/npc2/{h("cs_andrea")}.webp'
 
     @classmethod
     def setUpClass(cls):

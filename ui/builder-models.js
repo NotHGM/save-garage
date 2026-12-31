@@ -1,8 +1,9 @@
 // Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // The Map builder's 3D models (an ES module, loaded by builder3d.js): every object and vehicle that can be placed, as
 // it looks in the game. The files are Save Garage's own 3D assets (the address the Garage's cars come from), never in
-// the app: props/manifest.json ("sg-props/1": {props: {key: {file, bytes}}}, keys as engine/placeddata.py) for the
-// objects, the Garage's manifest for the vehicles. Without them the view keeps its plain shapes.
+// the app: props/manifest-2.json ("sg-props/1": {props: {key: {file, bytes}}}, keys as engine/placeddata.py) for the
+// objects (1.71.0's list; props/manifest.json stays for older versions), the Garage's manifest for the vehicles. Without
+// them the view keeps its plain shapes.
 //
 // createModels({assets, maxAnisotropy}): assets a promise of {base, cars} or null, cars a promise of
 // {garage, configs: {model: configuration}} (the Garage's list, which takes longer to come than the address).
@@ -35,7 +36,7 @@ export function createModels({assets, maxAnisotropy = 1}) {
   const propList = () => (props ||= (async () => {
     const A = await assets;
     if (!A?.base) return {};
-    const r = await fetch(A.base + 'props/manifest.json', {credentials: 'omit', referrerPolicy: 'no-referrer'});
+    const r = await fetch(A.base + 'props/manifest-2.json', {credentials: 'omit', referrerPolicy: 'no-referrer'});
     if (!r.ok) throw new Error('props: HTTP ' + r.status);
     const j = await r.json(), out = {};
     if (j?.format !== 'sg-props/1') throw new Error('props: format');

@@ -4,7 +4,7 @@
 // a round face portrait on each look a player can pick (NPC swap's cards, Character looks' rows, the new Wardrobe's
 // Play as another character sheet), with a bigger picture on hover, on keyboard focus and on tap.
 // The pictures are the 3D assets' face shots of the game's people (tools' NPC head export), one per model at
-//   thumbs/npc/<joaat of the model name, 8 lowercase hex digits>.webp
+//   thumbs/npc2/<joaat of the model name, 8 lowercase hex digits>.webp (1.71.0: drawn again, larger; thumbs/npc has the older ones)
 // listed in thumbs/manifest.json under "npc" (items.npc, or npc at the top), on the assets origin the page's CSP allows
 // for pictures. Without the list, or without a model in it, the row keeps the round initial it has always had (the
 // default: nothing here needs a single picture). A picture that fails to load is taken out for the initial (an
@@ -56,7 +56,7 @@
     const k = key(model);
     if (!k || !set?.has?.(k) || !base) return '';
     try {
-      const b = new URL(base), u = new URL(`thumbs/npc/${k}.webp`, b);
+      const b = new URL(base), u = new URL(`thumbs/npc2/${k}.webp`, b);
       if (u.origin !== b.origin || !/^https?:$/.test(u.protocol) || held(u.href)) return '';
       return u.href;
     } catch { return ''; }
