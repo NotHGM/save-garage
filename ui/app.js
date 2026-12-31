@@ -16359,7 +16359,7 @@
               <button class="btn small quiet" data-act="oe-bare" ${c.barePreset ? '' : 'disabled'}>${ic('shirt', 1)}<span>Remove all clothing</span></button>
               <button class="btn small quiet" data-act="oe-restore" ${edited ? '' : 'disabled'}>${ic('restore')}<span>Put back the original</span></button></div>
             ${c.barePreset ? `<p class="w3e-fine">${riskTag('experimental')} Sets this outfit to the game’s bare look (its Nudist costume), which undresses the character. The body stays covered and the game may put underwear back after a load or cutscene. Keep a backup. To dress again, pick clothes or press Undo.</p>` : ''}
-            ${c.barePreset ? `<p class="w3e-note">${ic('info')}<span>${esc(BARE_UPDATE_NOTE)}</span></p>` : ''}</div>
+            ${c.barePreset ? `<p class="w3e-note">${ic('info')}<span>${esc(BARE_OFF_NOTE)}</span></p><p class="w3e-note">${ic('info')}<span>${esc(BARE_UPDATE_NOTE)}</span></p>` : ''}</div>
           <div class="w3e-adv-sec"><h5>Share</h5><p class="w3e-fine">Share this outfit as a code to paste in a chat, or as a file. Codes and files from others go in with Import a shared outfit, above the outfits.</p>
             <div class="w3e-adv-row"><button class="btn small quiet" data-act="osh-copy" data-key="oe:${who}:${esc(sel)}" ${t?.kits?.length && t.label !== '00000000' ? '' : 'disabled'}>${ic('copy')}<span>Copy code</span></button>
               <button class="btn small quiet" data-act="osh-file" data-key="oe:${who}:${esc(sel)}" ${t?.kits?.length && t.label !== '00000000' ? '' : 'disabled'}>${ic('download')}<span>Download file</span></button>
@@ -17343,6 +17343,8 @@
   // a bare or no-clothing look (Remove all clothing, engine outfiteditor.BARE_PIECES, 'barePieces') may stop showing in
   // the game or drop from the wardrobe on the updated game. A calm warning, not a block: said on "Remove all clothing"
   // and on any outfit here that holds a bare piece. Not tested on a PS5 on the updated game.
+  // mattia39casti (GitHub #553), choccyxmilk on Discord: taking an accessory off in the game dresses the character again
+  const BARE_OFF_NOTE = 'Players say the game also dresses the character again when you take off a vest, glasses, a mask, a hat or a bag. Put the outfit on again at a wardrobe then.';
   const BARE_UPDATE_NOTE = 'A recent GTA VI update, the one that fixed invisible character models, can stop a bare or no-clothing look from showing in the game, or drop it from the wardrobe. A few players have reported this since the update. Keep a backup, and avoid relying on bare or invisible pieces until it is confirmed.';
   const oeBarePieces = file => new Set(OE.data[file]?.barePieces || []);
   // 1.57.0 (GitHub #263, larcoix on Xbox; engine tryonpieces.NOT_SHOWN, 'notShown'): Vicki's high-heeled combat boots left

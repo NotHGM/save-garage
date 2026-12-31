@@ -179,7 +179,9 @@ class Data(unittest.TestCase):
                 for n in notes:
                     self.assertTrue(tr.get(n), (code, oid, n))
         nudist = 'Undresses the character; the game may put underwear back after a load or cutscene.'
-        self.assertEqual(sorted(o['id'] for o in D.OUTFITS if o['name'] == 'Nudist' and o.get('notes') == [nudist] and o.get('tested')),
+        again = 'Players say the game also dresses the character again when you take off a vest, glasses, a mask, a hat or a bag. Put the outfit on again at a wardrobe then.'   # GitHub #553
+        self.assertIn(again, (pathlib.Path(__file__).resolve().parent.parent / 'ui' / 'app.js').read_text(encoding='utf-8'))
+        self.assertEqual(sorted(o['id'] for o in D.OUTFITS if o['name'] == 'Nudist' and o.get('notes') == [nudist, again] and o.get('tested')),
                          ['j-e251a9c6', 'l-e251a9c6', 'l-fd375f91'])
         # the three community 'modded' outfits: the generic "Outfit" label (no readable name), every garment a
         # catalogue item for that character, each in a slot a bundled outfit already fills
