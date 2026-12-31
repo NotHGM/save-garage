@@ -14298,5 +14298,6 @@
 "Invisible, without a head, or still the old look? That is normal the first time, above all for Jason. Load that same save once more, without closing the game in between.": "角色隱形、沒有頭，或者還是舊外觀？第一次出現這種情況很正常，尤其是 Jason。中途不要關閉遊戲，再載入一次同一個存檔。",
 "Own list": "自帶清單",
 "Parts marked “Own list” are in this car’s own list too. Pick them there, without a merge.": "標有「自帶清單」的部件也在這輛車自己的清單裡。請在那裡選擇，無需合併。",
-"Two addresses there? Take the IPv4 one: four numbers with dots between them.": "那裡有兩個位址？請用 IPv4 位址：四個數字，中間用點隔開。"
+"Two addresses there? Take the IPv4 one: four numbers with dots between them.": "那裡有兩個位址？請用 IPv4 位址：四個數字，中間用點隔開。",
+"This car’s own list has all of these too. Pick them there, without a merge.": "這輛車自己的清單裡也有全部這些部件。請在那裡選擇，無需合併。"
 }

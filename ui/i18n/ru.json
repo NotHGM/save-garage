@@ -14298,5 +14298,6 @@
 "Invisible, without a head, or still the old look? That is normal the first time, above all for Jason. Load that same save once more, without closing the game in between.": "Персонаж невидимый, без головы или всё ещё со старой внешностью? В первый раз это нормально, особенно у Jason. Загрузи то же сохранение ещё раз, не закрывая игру.",
 "Own list": "В своём списке",
 "Parts marked “Own list” are in this car’s own list too. Pick them there, without a merge.": "Детали с пометкой «В своём списке» есть и в списке самой этой машины. Выбери их там, без слияния.",
-"Two addresses there? Take the IPv4 one: four numbers with dots between them.": "Там два адреса? Возьми IPv4: четыре числа, разделённые точками."
+"Two addresses there? Take the IPv4 one: four numbers with dots between them.": "Там два адреса? Возьми IPv4: четыре числа, разделённые точками.",
+"This car’s own list has all of these too. Pick them there, without a merge.": "В списке самой этой машины они тоже есть все. Выбери их там, без слияния."
 }

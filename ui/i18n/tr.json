@@ -14298,5 +14298,6 @@
 "Invisible, without a head, or still the old look? That is normal the first time, above all for Jason. Load that same save once more, without closing the game in between.": "Görünmez mi, başı mı yok, yoksa hâlâ eski görünümde mi? İlk seferde bu normal, özellikle Jason’da. Arada oyunu kapatmadan aynı kaydı bir kez daha yükle.",
 "Own list": "Kendi listesi",
 "Parts marked “Own list” are in this car’s own list too. Pick them there, without a merge.": "“Kendi listesi” yazan parçalar bu arabanın kendi listesinde de var. Onları oradan seç, birleştirmeye gerek yok.",
-"Two addresses there? Take the IPv4 one: four numbers with dots between them.": "Orada iki adres mi var? IPv4 olanı kullan: aralarında nokta olan dört sayı."
+"Two addresses there? Take the IPv4 one: four numbers with dots between them.": "Orada iki adres mi var? IPv4 olanı kullan: aralarında nokta olan dört sayı.",
+"This car’s own list has all of these too. Pick them there, without a merge.": "Bu arabanın kendi listesinde de hepsi var. Onları oradan seç, birleştirmeye gerek yok."
 }

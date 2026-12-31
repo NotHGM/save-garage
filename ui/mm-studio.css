@@ -74,7 +74,7 @@ body.st-open { overflow: hidden; }
 .st-allb span { margin-inline-start: auto; color: var(--sg-text-3); font-weight: 500; font-size: var(--sg-text-label); font-variant-numeric: tabular-nums; }
 .st-allb:hover { background: rgb(255 255 255 / .06); }
 .st-allb.is-on { border-color: var(--sg-text-accent); background: var(--sg-surface-2); }
-.st-cars { flex: 1; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: .3rem; padding: 2px; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .14) transparent; }
+.st-cars { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-auto-rows: max-content; align-content: start; gap: .3rem; padding: 2px; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .14) transparent; }
 .st-car { position: relative; width: 100%; min-height: 3.25rem; display: grid; grid-template-columns: 3.6rem minmax(0, 1fr); align-items: center; gap: .55rem; padding: .35rem .5rem;
   border: 1px solid transparent; border-radius: var(--sg-radius-md); background: transparent; text-align: start; color: var(--sg-text-2);
   transition: background-color var(--sg-dur-fast) var(--sg-ease-out), border-color var(--sg-dur-fast) var(--sg-ease-out); }

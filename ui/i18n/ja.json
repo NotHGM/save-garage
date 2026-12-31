@@ -14298,5 +14298,6 @@
 "Invisible, without a head, or still the old look? That is normal the first time, above all for Jason. Load that same save once more, without closing the game in between.": "姿が見えない、頭がない、または前の見た目のままですか？最初は普通のことで、特にJasonでよく起こります。ゲームを閉じずに、同じセーブをもう一度ロードしてください。",
 "Own list": "この車のリストにも",
 "Parts marked “Own list” are in this car’s own list too. Pick them there, without a merge.": "「この車のリストにも」と付いたパーツは、この車自身のリストにもあります。マージせずに、そちらから選んでください。",
-"Two addresses there? Take the IPv4 one: four numbers with dots between them.": "アドレスが2つある場合は、IPv4のほうを使ってください。4つの数字が点で区切られています。"
+"Two addresses there? Take the IPv4 one: four numbers with dots between them.": "アドレスが2つある場合は、IPv4のほうを使ってください。4つの数字が点で区切られています。",
+"This car’s own list has all of these too. Pick them there, without a merge.": "この車自身のリストにも全部あります。マージせずに、そちらから選んでください。"
 }

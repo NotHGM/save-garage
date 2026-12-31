@@ -14298,5 +14298,6 @@
 "Invisible, without a head, or still the old look? That is normal the first time, above all for Jason. Load that same save once more, without closing the game in between.": "Postać jest niewidzialna, bez głowy albo wciąż ma stary wygląd? Za pierwszym razem to normalne, zwłaszcza u Jasona. Wczytaj ten sam zapis jeszcze raz, nie zamykając gry w międzyczasie.",
 "Own list": "Na własnej liście",
 "Parts marked “Own list” are in this car’s own list too. Pick them there, without a merge.": "Części z oznaczeniem „Na własnej liście” są też na liście tego auta. Wybierz je tam, bez łączenia.",
-"Two addresses there? Take the IPv4 one: four numbers with dots between them.": "Widzisz dwa adresy? Wybierz IPv4: cztery liczby rozdzielone kropkami."
+"Two addresses there? Take the IPv4 one: four numbers with dots between them.": "Widzisz dwa adresy? Wybierz IPv4: cztery liczby rozdzielone kropkami.",
+"This car’s own list has all of these too. Pick them there, without a merge.": "Własna lista tego auta też ma je wszystkie. Wybierz je tam, bez łączenia."
 }
