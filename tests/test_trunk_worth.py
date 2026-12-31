@@ -71,14 +71,14 @@ console.log(JSON.stringify({t5: t(['Marked Bills T5', 99]), weed: t(['Weed', 99]
     def test_a_bags_worth(self):
         o = self.out
         self.assertEqual(o['t5'], '$17,820')
-        self.assertEqual(o['weed'], '$44,550 to $59,400 *')
-        self.assertEqual(o['one'], '$210 *')
+        self.assertEqual(o['weed'], '$44,550 to $59,400\u00a0*')
+        self.assertEqual(o['one'], '$210\u00a0*')
         self.assertEqual((o['none'], o['empty']), ('', ''))
         self.assertEqual(o['unknown'], [False, True, False])
         self.assertTrue(o['stranger'])
 
     def test_a_trunks_worth_leaves_out_what_isnt_known(self):
-        self.assertEqual(self.out['trunk'], '$22,320 to $23,820 *')          # 17,820 and ten weed; the T1 bills aren't counted
+        self.assertEqual(self.out['trunk'], '$22,320 to $23,820\u00a0*')          # 17,820 and ten weed; the T1 bills aren't counted
 
     def test_the_tables_have_every_loot_and_buyer(self):
         for c in C:

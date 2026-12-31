@@ -18249,7 +18249,7 @@
     return w;
   }
   // "$17,820", "$44,550 to $59,400 *", or '' when there is nothing with a value
-  const gaWorthText = w => !w.lo ? '' : (w.hi > w.lo ? T('{0} to {1}').replace('{0}', '$' + nf.format(w.lo)).replace('{1}', '$' + nf.format(w.hi)) : '$' + nf.format(w.lo)) + (w.star ? ' *' : '');
+  const gaWorthText = w => !w.lo ? '' : (w.hi > w.lo ? T('{0} to {1}').replace('{0}', '$' + nf.format(w.lo)).replace('{1}', '$' + nf.format(w.hi)) : '$' + nf.format(w.lo)) + (w.star ? '\u00a0*' : '');
   const gaTrunkWorth = (G, slots) => gaLootWorth(new Map((G.trunkCatalog?.commodities || []).map(c => [c.id, c])), (slots || []).flatMap(sl => sl.contents || []));
   // the two tables behind the star: every loot, and what each buyer pays
   function gaLootTables(cat) {
