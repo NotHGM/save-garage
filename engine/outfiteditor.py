@@ -357,6 +357,12 @@ _parsed = fl.TextMemo(json.loads, size=3)
 NPC_STATES = frozenset(int(e['state'], 16) for e in npcclothes.ENTRIES)
 
 
+# 1.71.0: The Hunt Necklace's own state. Outfit codes from players carry it (20f0b828 on Lucia, 84f74878 on Jason) and
+# the game's kit list writes the word four times; most likely the bomb collar players ask for. No console picture yet, so
+# the pair needs the slot's experimental switch (allowUnwritten)
+REPORTED_STATES = {'lucia': {(0x20f0b828, 0x5dca5b2e)}, 'jason': {(0x84f74878, 0x5dca5b2e)}}
+
+
 def _drawn_state(g, s):
     """Boyley1996 (local change): a state the garment's own drawing data lists (charlookshash.states_of) is one the
     game draws it in, so it isn't bad_state (the body piercings' versions, 809a989f). Read only (CUSTOM_CACHE), it
@@ -464,7 +470,7 @@ class _Evidence:
         like any other try-on piece the game hasn't given, not hard-refused."""
         if g in equip.HIDES.get(self.who, {}):          # never written (equip.HIDES)
             return ['hides_outfit']
-        if s not in self.known_states and not _drawn_state(g, s):
+        if s not in self.known_states and not _drawn_state(g, s) and (g, s) not in REPORTED_STATES[self.who]:
             return ['bad_state']
         if (g, s) in PS5_SEEN[self.who]:
             return []
