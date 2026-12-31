@@ -12617,5 +12617,15 @@
 "This isn’t tested on PS5 and Xbox yet.": "PS5とXboxではまだ試していません。",
 "There are ramps at these places already.": "これらの場所にはもうランプがあります。",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves（「GarlicSavesにバックアップ」を押した場合のみ）：",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "そのダウンロードの、ロックされた元のセーブデータ。このコピーはバックアップとしてあなたのGarlicSavesアカウントに残ります。"
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "そのダウンロードの、ロックされた元のセーブデータ。このコピーはバックアップとしてあなたのGarlicSavesアカウントに残ります。",
+"Transfer keys": "転送キー",
+"{0} of at least {1}": "{0}個（最低{1}個必要）",
+"Key {0}: came in {1}": "キー{0}：{1}で到着",
+"Key {0}: waiting for {1}": "キー{0}：{1}待機中",
+"Key {0}: didn’t come in time": "キー{0}：時間内に届きませんでした",
+"Key {0}: not asked for yet": "キー{0}：まだ要求していません",
+"A key didn’t come in time. The PS5 asks again by itself.": "キーが時間内に届きませんでした。PS5が自動でもう一度要求します。",
+"The first key can take some minutes, even when everything is fine. The next ones are often faster.": "最初のキーは、問題がなくても数分かかることがあります。次からは早く届くことが多いです。",
+"Leave the PS5 and this page as they are.": "PS5とこのページはそのままにしてください。",
+"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "キャンセルしてやり直すと新しいキーが必要になり、届いたキーは無駄になります。"
 }

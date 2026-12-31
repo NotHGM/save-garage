@@ -12617,5 +12617,15 @@
 "This isn’t tested on PS5 and Xbox yet.": "لم يُختبر هذا على PS5 وXbox بعد.",
 "There are ramps at these places already.": "توجد منحدرات في هذه الأماكن بالفعل.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves، فقط إذا ضغطت على «نسخ احتياطي إلى GarlicSaves»:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "ملفات الحفظ الأصلية المقفلة لذلك التنزيل. تبقى هذه النسخة في حسابك على GarlicSaves كنسخة احتياطية."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "ملفات الحفظ الأصلية المقفلة لذلك التنزيل. تبقى هذه النسخة في حسابك على GarlicSaves كنسخة احتياطية.",
+"Transfer keys": "مفاتيح النقل",
+"{0} of at least {1}": "{0} من {1} على الأقل",
+"Key {0}: came in {1}": "المفتاح {0}: وصل خلال {1}",
+"Key {0}: waiting for {1}": "المفتاح {0}: في الانتظار منذ {1}",
+"Key {0}: didn’t come in time": "المفتاح {0}: لم يصل في الوقت المناسب",
+"Key {0}: not asked for yet": "المفتاح {0}: لم يُطلب بعد",
+"A key didn’t come in time. The PS5 asks again by itself.": "لم يصل أحد المفاتيح في الوقت المناسب. يطلبه PS5 مجددًا من تلقاء نفسه.",
+"The first key can take some minutes, even when everything is fine. The next ones are often faster.": "قد يستغرق المفتاح الأول بضع دقائق حتى عندما يكون كل شيء سليمًا. وغالبًا ما تكون المفاتيح التالية أسرع.",
+"Leave the PS5 and this page as they are.": "اترك جهاز PS5 وهذه الصفحة كما هما.",
+"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "إذا ألغيت وبدأت من جديد فسيحتاج الإرسال إلى مفاتيح جديدة، وتُستهلك المفاتيح التي وصلت."
 }

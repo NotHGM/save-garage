@@ -12617,5 +12617,15 @@
 "This isn’t tested on PS5 and Xbox yet.": "Isso ainda não foi testado no PS5 e no Xbox.",
 "There are ramps at these places already.": "Já existem rampas nesses lugares.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, só se você clicar em “Fazer backup no GarlicSaves”:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "os saves originais e bloqueados desse download. Essa cópia fica na sua conta do GarlicSaves como backup."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "os saves originais e bloqueados desse download. Essa cópia fica na sua conta do GarlicSaves como backup.",
+"Transfer keys": "Chaves de transferência",
+"{0} of at least {1}": "{0} de no mínimo {1}",
+"Key {0}: came in {1}": "Chave {0}: chegou em {1}",
+"Key {0}: waiting for {1}": "Chave {0}: aguardando há {1}",
+"Key {0}: didn’t come in time": "Chave {0}: não chegou a tempo",
+"Key {0}: not asked for yet": "Chave {0}: ainda não pedida",
+"A key didn’t come in time. The PS5 asks again by itself.": "Uma chave não chegou a tempo. O PS5 pede de novo sozinho.",
+"The first key can take some minutes, even when everything is fine. The next ones are often faster.": "A primeira chave pode demorar alguns minutos, mesmo quando está tudo certo. As seguintes costumam ser mais rápidas.",
+"Leave the PS5 and this page as they are.": "Deixe o PS5 e esta página como estão.",
+"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "Se você cancelar e começar de novo, o envio precisará de novas chaves, e as que já vieram estarão gastas."
 }

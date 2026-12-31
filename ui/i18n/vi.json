@@ -12617,5 +12617,15 @@
 "This isn’t tested on PS5 and Xbox yet.": "Điều này chưa được thử trên PS5 và Xbox.",
 "There are ramps at these places already.": "Những chỗ này đã có dốc rồi.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, chỉ khi bạn nhấn “Sao lưu lên GarlicSaves”:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "các bản lưu gốc, còn khóa, của lần tải đó. Bản sao này ở lại trong tài khoản GarlicSaves của bạn để dự phòng."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "các bản lưu gốc, còn khóa, của lần tải đó. Bản sao này ở lại trong tài khoản GarlicSaves của bạn để dự phòng.",
+"Transfer keys": "Khóa truyền",
+"{0} of at least {1}": "{0} trong ít nhất {1}",
+"Key {0}: came in {1}": "Khóa {0}: đã đến sau {1}",
+"Key {0}: waiting for {1}": "Khóa {0}: đang chờ được {1}",
+"Key {0}: didn’t come in time": "Khóa {0}: không đến kịp",
+"Key {0}: not asked for yet": "Khóa {0}: chưa xin",
+"A key didn’t come in time. The PS5 asks again by itself.": "Một khóa không đến kịp. PS5 sẽ tự xin lại.",
+"The first key can take some minutes, even when everything is fine. The next ones are often faster.": "Khóa đầu tiên có thể mất vài phút, ngay cả khi mọi thứ đều ổn. Các khóa sau thường nhanh hơn.",
+"Leave the PS5 and this page as they are.": "Hãy để nguyên PS5 và trang này.",
+"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "Nếu bạn hủy và bắt đầu lại, việc gửi cần khóa mới, còn các khóa đã đến coi như đã dùng."
 }

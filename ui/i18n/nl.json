@@ -12617,5 +12617,15 @@
 "This isn’t tested on PS5 and Xbox yet.": "Op PS5 en Xbox is dit nog niet getest.",
 "There are ramps at these places already.": "Op deze plekken staan al hellingen.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, alleen als je op ‘Back-up maken op GarlicSaves’ klikt:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "de originele, vergrendelde savegames van die download. Deze kopie blijft als back-up in je GarlicSaves-account staan."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "de originele, vergrendelde savegames van die download. Deze kopie blijft als back-up in je GarlicSaves-account staan.",
+"Transfer keys": "Overdrachtssleutels",
+"{0} of at least {1}": "{0} van minstens {1}",
+"Key {0}: came in {1}": "Sleutel {0}: kwam in {1}",
+"Key {0}: waiting for {1}": "Sleutel {0}: wacht al {1}",
+"Key {0}: didn’t come in time": "Sleutel {0}: kwam niet op tijd",
+"Key {0}: not asked for yet": "Sleutel {0}: nog niet gevraagd",
+"A key didn’t come in time. The PS5 asks again by itself.": "Een sleutel kwam niet op tijd. De PS5 vraagt er vanzelf opnieuw om.",
+"The first key can take some minutes, even when everything is fine. The next ones are often faster.": "De eerste sleutel kan een paar minuten duren, ook als alles goed gaat. De volgende komen vaak sneller.",
+"Leave the PS5 and this page as they are.": "Laat de PS5 en deze pagina zoals ze zijn.",
+"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "Als je annuleert en opnieuw begint, zijn er nieuwe sleutels nodig en zijn de sleutels die er al waren verbruikt."
 }

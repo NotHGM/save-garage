@@ -12617,5 +12617,15 @@
 "This isn’t tested on PS5 and Xbox yet.": "PS5 和 Xbox 上尚未測試。",
 "There are ramps at these places already.": "這些位置上已經有坡道了。",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves，只在你點擊「備份到 GarlicSaves」時：",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "那次下載的原始鎖定存檔。這份副本會作為備份保留在你的 GarlicSaves 帳號中。"
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "那次下載的原始鎖定存檔。這份副本會作為備份保留在你的 GarlicSaves 帳號中。",
+"Transfer keys": "傳輸金鑰",
+"{0} of at least {1}": "{0} 個，至少需要 {1} 個",
+"Key {0}: came in {1}": "金鑰 {0}：{1}後到達",
+"Key {0}: waiting for {1}": "金鑰 {0}：已等待 {1}",
+"Key {0}: didn’t come in time": "金鑰 {0}：未及時到達",
+"Key {0}: not asked for yet": "金鑰 {0}：尚未請求",
+"A key didn’t come in time. The PS5 asks again by itself.": "有一個金鑰未及時到達。PS5 會自動再次請求。",
+"The first key can take some minutes, even when everything is fine. The next ones are often faster.": "即使一切正常，第一個金鑰也可能需要幾分鐘。之後的通常較快。",
+"Leave the PS5 and this page as they are.": "請讓 PS5 和此頁面保持原樣。",
+"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "如果取消並重新開始，傳送需要新的金鑰，已收到的就作廢了。"
 }

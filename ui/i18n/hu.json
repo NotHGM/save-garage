@@ -12617,5 +12617,15 @@
 "This isn’t tested on PS5 and Xbox yet.": "Ezt PS5-ön és Xboxon még nem tesztelték.",
 "There are ramps at these places already.": "Ezeken a helyeken már vannak rámpák.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, csak ha a „Biztonsági mentés a GarlicSavesre” gombra kattintasz:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "az adott letöltés eredeti, zárolt mentései. Ez a másolat biztonsági másolatként a GarlicSaves-fiókodban marad."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "az adott letöltés eredeti, zárolt mentései. Ez a másolat biztonsági másolatként a GarlicSaves-fiókodban marad.",
+"Transfer keys": "Átviteli kulcsok",
+"{0} of at least {1}": "{0} a legalább {1} kulcsból",
+"Key {0}: came in {1}": "{0}. kulcs: megjött, idő: {1}",
+"Key {0}: waiting for {1}": "{0}. kulcs: vár, eddig {1}",
+"Key {0}: didn’t come in time": "{0}. kulcs: nem jött meg időben",
+"Key {0}: not asked for yet": "{0}. kulcs: még nincs kérve",
+"A key didn’t come in time. The PS5 asks again by itself.": "Egy kulcs nem jött meg időben. A PS5 magától újra kéri.",
+"The first key can take some minutes, even when everything is fine. The next ones are often faster.": "Az első kulcs néhány percig is eltarthat, akkor is, ha minden rendben van. A következők gyakran gyorsabbak.",
+"Leave the PS5 and this page as they are.": "Hagyd a PS5-öt és ezt az oldalt úgy, ahogy van.",
+"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "Ha megszakítod és újrakezded, a küldéshez új kulcsok kellenek, és a már megérkezettek elvesznek."
 }
