@@ -36621,7 +36621,7 @@
     ['No game sound after sending the save back', ['Help'], 'no sound audio missing sounds silent party chat headset headphones all audio after transfer console settings', {help: ['send', 'no-sound']}],
     ['How do I switch to another PS5 account?', ['Help'], 'change psn account switch account wrong account other user profile playstation account sign out of psn', {help: ['download', 'other-account']}],
     ['Save Garage is in the PS5’s list twice', ['Help'], 'two save garage listed twice ps4 icon ps5 icon logo which one to pick data transfer both', {help: ['connect', 'listed-twice']}],
-    ['My jet or helicopter isn’t in ScooterBrothers', ['Help'], 'jet lazer plane helicopter aircraft not in scooterbrothers cant call deliver unregistered not registered to me missing', {help: ['edit', 'jet-call']}],
+    ['My jet or helicopter isn’t in ScooterBrothers', ['Help'], 'jet lazer plane helicopter aircraft not in scooterbrothers cant call deliver unregistered not registered to me missing military fighter p996 p966 order buy', {help: ['edit', 'jet-call']}],
     ['3D quality', ['Help'], '3d quality simple normal high detail slow memory phone graphics model viewer reload crash', {help: ['edit', '3d-quality']}],
     ['Credits', [], 'contributors thanks image credits', {view: 'credits'}],
     // 1.62.0 (discordtab-162): the Discord page, by what people come to it for (its words are translated, DC_WORDS)
