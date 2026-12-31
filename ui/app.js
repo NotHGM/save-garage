@@ -19555,6 +19555,7 @@
               <div class="gtr-hero-meta">
                 ${gaM3d(X.byId.get(sel.model))}
                 ${(x => x ? gaGoCar(x) : '')((G.vehicles || []).find(x => x.guid === sel.guid && !gaDraft(s.file).remove[gaLooseId(x)] && !gaDraft(s.file).remove[x.spotId] && !gaDraft(s.file).replace[x.spotId]))}
+                ${(x => x ? gaShield(s.file, x) : '')((G.vehicles || []).find(x => x.guid === sel.guid && !gaDraft(s.file).remove[gaLooseId(x)] && !gaDraft(s.file).remove[x.spotId] && !gaDraft(s.file).replace[x.spotId]))}
                 <span class="gtr-pill">${esc(whereLbl(sel.where))}</span>
                 <span class="gtr-pill">${st.size ? `${st.slots.length} of ${st.size} slots used` : 'No trunk row'}</span>
                 ${gaWorthText(worth) ? `<span class="gtr-pill is-cash">${esc(gaWorthText(worth))}</span>` : ''}
@@ -20494,6 +20495,7 @@
         + (c?.v && !rm && !rep ? ga3TrackerFix(s.file, c.v) : '');
       const panel = !open ? '' : mine ? gaPickPanel(s.file, c.key, c.pick, sid) : gaCustomizePanel(s.file, c.v, o, sid);
       const change = mine ? gaCustBtn(`data-act="ga-customize" data-spot="${esc(o.id)}" aria-controls="${sid}-mod" aria-describedby="${sid}-n"`, open) : '';
+      const shield = rm || c?.pick?.shared || rep?.shared ? '' : c?.pick ? gaShield(s.file, null, c.pick) : rep ? (gaReplOpen(s.file, rep) ? gaShield(s.file, null, {...rep, record: 'donor', uid: ''}, o.id) : '') : gaShield(s.file, c.v);
       const cls = c.pick || rep || dirtyCar ? 'is-new' : rm ? 'is-removing' : 'is-taken';
       const subLine = `<span class="ga-vcard-sub">${m?.class ? `<span>${esc(gaClass(m.class))}</span> · ` : ''}${gaPropIn(x.prop)}${x.ambient ? ' · <span>Parking</span>' : ''}</span>`;
       return `<li id="${sid}" tabindex="-1" class="ga-vcard ga3-car ${cls}${on ? ' is-target' : ''}${open ? ' is-open' : ''}">
@@ -20502,7 +20504,7 @@
             <span class="ga-spot-badge" id="${sid}-n">${esc(`Spot ${o.index + 1}`)}</span>
             ${badge ? `<div class="ga-vcard-badges">${badge}</div>` : ''}</div>
           <div class="ga-vcard-body">
-            <div class="ga-vcard-title">${carName(so ? {label: so.name} : m)}${gaSoTag(so || gaSoOf(s.file, c?.v))}${subLine}${gaM3d(m, so?.config ?? null)}</div>
+            <div class="ga-vcard-title">${carName(so ? {label: so.name} : m)}${gaSoTag(so || gaSoOf(s.file, c?.v))}${shield}${subLine}${gaM3d(m, so?.config ?? null)}</div>
             ${rep ? `<div class="ga-repl-banner"><span class="vh">Will be replaced by</span>${ic('arrow-right', true)}${carName((rep.standout || rep.police || rep.policeSpec) ? {label: rep.label} : repM || {label: rep.label || rep.model})}${rep.standout ? gaSoTag(X.standouts.get(`${rep.model}:${rep.standout}`)) : ''}</div>` : ''}
             ${meta}
             ${c?.v ? gaCarActions(s.file, c.v, o, sid) : c?.pick?.shared ? `<div class="ga-car-acts"><button class="btn small quiet" data-act="vsh-undo" data-uid="${esc(c.pick.shared.uid)}">${ic('restore')}Undo</button></div>`
@@ -20603,7 +20605,7 @@
               <span class="ga-spot-badge">${gaLooseWhere(v)}</span>
               ${topRight ? `<div class="ga-vcard-badges">${topRight}</div>` : ''}</div>
             <div class="ga-vcard-body">
-              <div class="ga-vcard-title"><span class="nm" id="${lid}-n" data-no-i18n>${esc(m.label || m.name || m.model)}</span>${gaSoTag(gaSoOf(s.file, v))}${subLine}${gaM3d(m)}</div>
+              <div class="ga-vcard-title"><span class="nm" id="${lid}-n" data-no-i18n>${esc(m.label || m.name || m.model)}</span>${gaSoTag(gaSoOf(s.file, v))}${rm ? '' : gaShield(s.file, v)}${subLine}${gaM3d(m)}</div>
               ${metaChips ? `<div class="ga-car-meta">${metaChips}</div>` : ''}${rm ? '' : gaTrackerNote(s.file, v) + ga3TrackerFix(s.file, v)}
               ${warn}${act}
             </div>
@@ -23854,6 +23856,20 @@
   function gaBulletproofMount(root) {
     // HTML has no indeterminate attribute. Leave mixed boxes unchecked so Space completes the set.
     for (const box of root.querySelectorAll('[data-ga-bulletproof][data-partial]')) box.indeterminate = true;
+  }
+  // THE SHIELD: beside a car in the lists, both grades of protection (5 of 5) in one click, and back with another. It is the
+  // panel's own Make Bulletproof with Stack both grades, so it is written the same way. A car that has all five in the save
+  // only says so: taking them out stays in its panel. spot: a car put in another's place, not yet one of its own (gaReplEdit)
+  function gaShield(file, v, a = null, spot = '') {
+    const edit = a ? a.record === 'donor' && !a.shared : !!(v?.key && v.protectionEdit), exp = gaExpOn(file);
+    const on = a ? a.bulletproof : v?.key ? gaDraft(file).bulletproof?.[v.key] : null;
+    const n = on != null ? gaProtectionSize(on) : a ? (edit ? gaBuildProtection(file, a).length : 0) : v?.protectionStacked ? 5 : (v?.protection || []).length;
+    const picked = on === 'stack', have = n === 5 && !picked;
+    const why = !edit ? (a ? 'Choose a car record to edit protection.' : 'This record cannot be edited safely.')
+      : have ? 'This car has the full protection already (5 of 5).' : !exp ? 'Turn on Experimental at the top of the Garage tab to make this car bulletproof.' : '';
+    const say = why || (picked ? 'Full protection picked (5 of 5). Select again to undo.'
+      : 'Make this car bulletproof, with both grades (5 of 5). Players say the game drops the second grades after a ScooterBrothers call.');
+    return `<button type="button" class="ga-shield${n === 5 ? ' is-full' : n ? ' is-part' : ''}${picked ? ' is-picked' : ''}" data-act="ga-shield" ${spot ? `data-spot="${esc(spot)}"` : `data-key="${esc(a ? 'add-' + a.uid : 'car-' + (v?.guid || ''))}"`} aria-pressed="${n === 5}" title="${esc(T(say))}" aria-label="${esc(`${T('Bulletproof')} ${n}/5. ${T(say)}`)}"${why ? ' disabled' : ''}>${ic('armour')}<b data-no-i18n>${n}/5</b></button>`;
   }
   // a car being added, or put in another's place, changed on its card as a parked one is: the same controls Add a car has
   function gaPickPanel(file, key, a, sid) {
@@ -39905,6 +39921,14 @@
       if (a.startsWith('ga-pol-')) { gpAct(b); return; }
       if (a === 'ga-exp-goto') { const x = $('#ga-exp'); x?.scrollIntoView({block: 'center', behavior: motionOK() ? 'smooth' : 'auto'}); x?.focus({preventScroll: true}); return; }
       if (a === 'ga-siren-reset') { delete g.sirens[b.dataset.key]; gaTidy(s.file); gaRender(); return; }
+      if (a === 'ga-shield') {                  // THE SHIELD: all five parts, or the pick taken back
+        let key = b.dataset.key;
+        if (b.dataset.spot) { if (!gaReplEdit(s.file, b.dataset.spot)) return; key = 'add-' + g.add['s:' + b.dataset.spot].uid; }
+        gaBulletproofPick(s.file, key, b.classList.contains('is-picked') ? null : 'stack');
+        gaTidy(s.file); gaRender();
+        $(`[data-act="ga-shield"][data-key="${CSS.escape(key)}"]`)?.focus({preventScroll: true});
+        return;
+      }
       if (a === 'ga-bulletproof-reset' || a === 'ga-bulletproof-grades') {
         const reset = a === 'ga-bulletproof-reset';
         gaBulletproofPick(s.file, b.dataset.key, reset ? null : b.dataset.mode === 'stack' ? 'stack' : true);
