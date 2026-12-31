@@ -25,6 +25,7 @@
 //   opts.walls        the buildings' walls in a quiet colour of their own near the camera (wallShader)
 //   opts.grain        a fine texture on the ground close to the camera (0 to 1), its picture a little sharper there
 //   opts.beforeRender called before each frame
+//   opts.power        which graphics card, as WebGL's powerPreference ('low-power' unless said)
 //   opts.realTiles    the page may show real tiles of 128 m (ui/builder-world.js): three.realTiles([[ix, iy, 255, or 128 for the buildings only], ...] or null) leaves the
 //                     ground, the sea and the far buildings out on them, three.air({near, far, colour}) or null sets the haze
 //   three             {scene, camera, renderer, origin: [x, y]} and groundMaterial(vertexShader): the ground's own picture on
@@ -90,7 +91,7 @@ const CUT_TILE = 'uniform sampler2D realTiles; void cutTile(vec2 p, float from) 
 export async function createScene(stage, B, opts = {}) {
   const VEX = opts.vex || RELIEF, FREE = !!opts.freeCamera, TRUE = !!opts.trueGround, MAP_K = TRUE ? 1 : MAP_ZK;
   const small = Math.min(innerWidth, innerHeight) < 700 || matchMedia?.('(pointer: coarse)').matches;
-  const renderer = new THREE.WebGLRenderer({antialias: !small, powerPreference: 'low-power', preserveDrawingBuffer: !!opts.keepFrame, alpha: false});
+  const renderer = new THREE.WebGLRenderer({antialias: !small, powerPreference: opts.power || 'low-power', preserveDrawingBuffer: !!opts.keepFrame, alpha: false});
   const baseDpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2);
   let dpr = baseDpr;
   renderer.setPixelRatio(dpr);
@@ -998,7 +999,7 @@ export async function createScene(stage, B, opts = {}) {
     if (look.style === 'sat' && !look.night && art?.sat) { if (seaPx) farMat.color.setRGB(seaPx[0] / 255, seaPx[1] / 255, seaPx[2] / 255, THREE.SRGBColorSpace); else farMat.color.set(art.sat.sea); }
     else farMat.color.set(bd.sea);
     chooseTiles();
-    opts.beforeRender?.();
+    if (opts.beforeRender?.() === false) return;         // the page says there is nothing to draw on
     renderer.render(scene, camera);
     stats = {calls: renderer.info.render.calls, tris: renderer.info.render.triangles, art: artShown.size};
     listeners.frame?.();

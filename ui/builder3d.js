@@ -182,7 +182,7 @@ let worn = false;                                        // the card gave up whi
 export async function createView(host, o) {
   const {D} = o, A = await o.assets, B = await loadBase('map/', {ground: D.ground, places: {}});
   let frameHook = () => {}, style = 'sat';
-  const map = await createScene(host, B, {vex: 1, trueGround: true, freeCamera: true, grain: 0.55, walls: true, nearArt: true, keepFrame: !!o.keepFrame, look: {style: o.look === 'map' ? 'map' : 'sat'}, realTiles: true,
+  const map = await createScene(host, B, {vex: 1, trueGround: true, freeCamera: true, grain: 0.55, walls: true, nearArt: true, keepFrame: !!o.keepFrame, power: 'high-performance', look: {style: o.look === 'map' ? 'map' : 'sat'}, realTiles: true,
     tiles: createTiles(B, {remote: A?.base ? A.base + 'map/m3d/' : null, ground: true, loadGround: async () => D.ground, log: m => console.info(m)}),
     loadGameMap: () => loadGameMap(B), loadMinimap: () => loadMinimap(B), checkGlb, log: m => console.info(m), beforeRender: () => frameHook(), onLost: () => { if (style === 'real') worn = true; o.on.lost?.(); }});
   const {scene, camera, renderer, origin: [ox, oy]} = map.three, canvas = map.canvas;
@@ -603,6 +603,7 @@ export async function createView(host, o) {
   let shadowsOld = true, shadowR = 0;
   const sunAt = new THREE.Vector3(), sunOff = new THREE.Vector3();
   frameHook = () => {
+    if (renderer.getContext().isContextLost()) return false;
     if (real) realFrame();
     const t = controls.target, r = Math.min(170, Math.max(22, distance() * 0.9)), c = sun.shadow.camera;
     sun.castShadow = distance() < 700;

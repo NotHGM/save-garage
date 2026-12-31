@@ -488,11 +488,11 @@ export async function createWorld(o) {
 
   // ---- what is where, for the pointer and for putting things down
   const inv = [0, 0, 0], dir = [0, 0, 0], iq = new THREE.Quaternion(), io = new THREE.Vector3(), id = new THREE.Vector3();
-  function hit(rayO, rayD, far = 4000, only = null, ground = false) {       // along a ray of the scene: the distance to the nearest solid surface, or null; only: in tiles of this tier; ground: nothing but the ground
+  function hit(rayO, rayD, far = 4000) {                    // along a ray of the scene: the distance to the nearest solid surface, or null
     let best = null;
     for (const T of tiles.values()) {
       const p = T.shown && T[T.shown];
-      if (!p?.mesh || !p.pos || only && T.shown !== only) continue;
+      if (!p?.mesh || !p.pos) continue;
       const h = p.h, x0 = p.at[0] + h.o[0], y0 = h.o[1], z0 = p.at[2] + h.o[2], size = [h.b[3] - h.b[0], h.b[4] - h.b[1], h.b[5] - h.b[2]];
       let t0 = 0, t1 = best ?? far;
       const O = [rayO.x - x0, rayO.y - y0, rayO.z - z0], R = [rayD.x, rayD.y, rayD.z];
@@ -503,12 +503,15 @@ export async function createWorld(o) {
       if (t0 > t1 + 1e-6) continue;
       for (let c = 0; c < 3; c++) { inv[c] = O[c] / h.s; dir[c] = R[c] / h.s; }
       for (const [cls, first, count] of h.g) {
-        if (cls !== GROUND && (ground || cls !== SOLID)) continue;
+        if (cls !== GROUND && cls !== SOLID) continue;
         const q = rayTriangles(inv, dir, p.pos, p.idx, first, count, 4, best ?? far);
         if (q) best = q.t;
       }
     }
-    if (!ground) for (const t of things.values()) {         // the shared things: each copy in its own turn and size
+    return hitThings(rayO, rayD, far, best);
+  }
+  function hitThings(rayO, rayD, far, best) {              // the shared things: each copy in its own turn and size
+    for (const t of things.values()) {
       if (!t.pos || !t.n) continue;
       const h = t.h, c = [0, 1, 2].map(i => h.o[i] + (h.b[i + 3] - h.b[i]) / 2);
       for (let i = 0; i < t.n; i++) {
@@ -523,13 +526,38 @@ export async function createWorld(o) {
     }
     return best;
   }
+  // straight down is asked for often: each near tile sorts its triangles into squares of 4 m the first time
+  function squares(p) {
+    const n = 40, h = p.h, cell = 4 / h.s, off = 16 / h.s, x0 = (p.at[0] - (p.at[0] + h.o[0])) / h.s, z0 = (p.at[2] - 128 - (p.at[2] + h.o[2])) / h.s, G = p.squares = Array.from({length: n * n}, () => []), P = p.pos, I = p.idx;
+    const at = v => Math.max(0, Math.min(n - 1, Math.floor((v + off) / cell)));
+    for (const [cls, first, count] of h.g) {
+      if (cls !== GROUND && cls !== SOLID) continue;
+      for (let i = first; i < first + count; i += 3) {
+        const a = I[i] * 4, b = I[i + 1] * 4, c = I[i + 2] * 4, i0 = at(Math.min(P[a], P[b], P[c]) - x0), i1 = at(Math.max(P[a], P[b], P[c]) - x0), j0 = at(Math.min(P[a + 2], P[b + 2], P[c + 2]) - z0), j1 = at(Math.max(P[a + 2], P[b + 2], P[c + 2]) - z0);
+        for (let j = j0; j <= j1; j++) for (let k = i0; k <= i1; k++) G[j * n + k].push(cls === GROUND ? i : ~i);
+      }
+    }
+    G.find = (x, z) => G[at(z - z0) * n + at(x - x0)];
+    return G;
+  }
+  function under(o, ground) {
+    let best = null;
+    for (const T of tiles.values()) {
+      const p = T.shown === 'near' && T.near;
+      if (!p?.mesh || !p.pos || o.x < p.at[0] - 14 || o.x > p.at[0] + 142 || o.z > p.at[2] + 14 || o.z < p.at[2] - 142) continue;
+      const h = p.h, x = (o.x - p.at[0] - h.o[0]) / h.s, y = (o.y - h.o[1]) / h.s, z = (o.z - p.at[2] - h.o[2]) / h.s, G = p.squares || squares(p);
+      inv[0] = x; inv[1] = y; inv[2] = z; dir[0] = dir[2] = 0; dir[1] = -1 / h.s;
+      for (const i of G.find(x, z)) { if (i < 0 && ground) continue; const q = rayTriangles(inv, dir, p.pos, p.idx, i < 0 ? ~i : i, 3, 4, best ?? 3000); if (q) best = q.t; }
+    }
+    return ground ? best : hitThings(o, DOWN, 3000, best);
+  }
   const DOWN = new THREE.Vector3(0, -1, 0), from = new THREE.Vector3();
   const covers = (x, y) => !!tiles.get(tileKey(Math.floor(x / CELL), Math.floor(y / CELL)))?.shown;
 
   const api = {
     get on() { return on; }, level: o.level, U,
     update, frame, hit, covers,
-    down(x, y, top = 1000, ground = false) { const t = hit(from.set(x - ox, top, -(y - oy)), DOWN, 3000, 'near', ground); return t === null ? null : top - t; },       // the first surface under a point, in the game's metres; only where it is shown as from close by
+    down(x, y, top = 1000, ground = false) { const t = under(from.set(x - ox, top, -(y - oy)), ground); return t === null ? null : top - t; },       // the first surface under a point, in the game's metres; only where it is shown as from close by
     get shadowStale() { const s = shadowStale; shadowStale = false; return s; },
     setOn(v) { on = v; group.visible = v; dome.visible = v; if (sea) sea.visible = v; if (grass) grass.visible = v; if (!v) { for (const T of [...tiles.values()]) for (const k of TIERS) dropPart(T, k); tiles.clear(); for (const b of [...blocks.values()]) dropBlock(b); o.mask(null); } stale = true; o.request(); },
     stats() {
