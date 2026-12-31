@@ -19,12 +19,12 @@ import teleport
 import test_mapbuilder_170 as mb
 
 UI = pathlib.Path(__file__).resolve().parent.parent / 'ui'
-MODULES = ('builder.js', 'builder-pieces.js', 'builder-maps.js', 'builder-race.js', 'teleport-map.js')
+MODULES = ('builder.js', 'builder-pieces.js', 'builder-mapkit.js', 'builder-maps.js', 'builder-maps-more.js', 'builder-race.js', 'teleport-map.js')
 
 SCRIPT = r"""
 import fs from 'fs'; import zlib from 'zlib';
 const U = %s, cat = JSON.parse(fs.readFileSync(new URL('cat.json', U)));
-const {encode, decode, CODE} = await import(U + 'builder.js'), {MAPS, placeMap} = await import(U + 'builder-maps.js');
+const {encode, decode, CODE} = await import(U + 'builder.js'), {MAPS, MAP_GROUPS, placeMap} = await import(U + 'builder-maps.js');
 const {makeWorld, makeTrack, createRace, grid} = await import(U + 'builder-race.js'), {parseGround, groundAt} = await import(U + 'teleport-map.js');
 const G = parseGround(zlib.gunzipSync(fs.readFileSync(new URL('ground.bin.gz', U))).buffer.slice(0));
 const floor = (x, y) => { const g = groundAt(G, x, y, 'street'); return g.problem ? 0 : g.surface; };
@@ -37,7 +37,7 @@ const race = (world, track, laps, width, n, seconds, skill = 0.88) => {
   return {ends: R.cars.map(c => c.end), down, order: R.order().map(c => c.id)};
 };
 for (const [id, M] of Object.entries(MAPS)) {
-  const m = placeMap(id, floor), row = out.maps[id] = {name: M.name, note: M.note, kind: M.kind, items: m.items, start: m.start, gates: m.race?.gates || null, closed: m.race?.closed, laps: m.race?.laps, width: m.race?.width};
+  const m = placeMap(id, floor), row = out.maps[id] = {name: M.name, note: M.note, kind: M.kind, group: M.group, items: m.items, start: m.start, gates: m.race?.gates || null, closed: m.race?.closed, laps: m.race?.laps, width: m.race?.width};
   row.up = m.start[2] - floor(m.start[0], m.start[1]);
   if (m.items.some(i => !T.has(i.k)) || !m.race) continue;
   const world = makeWorld({floor, items: m.items.filter(i => !i.k.startsWith('v:') || i.f), boxOf});
@@ -46,12 +46,15 @@ for (const [id, M] of Object.entries(MAPS)) {
 // a flat square course of our own, two laps: harder drivers are faster, and the grid stands behind the line
 const flat = makeWorld({floor: () => 0, items: [], boxOf}), sq = makeTrack([[0, 0, 0], [0, 150, 0], [150, 150, 0], [150, 0, 0]], true);
 out.easy = race(flat, sq, 2, 12, 2, 300, 0.72); out.hard = race(flat, sq, 2, 12, 2, 300, 1.04);
+// a checkpoint far below the road: a driver goes over it, not through it
+out.missed = race(flat, makeTrack([[0, 0, 0], [0, 150, -20], [150, 150, 0], [150, 0, 0]], true), 1, 12, 2, 300).ends;
 out.grid = grid(sq, 6, 12).map(g => g.p);
 // your own car: gas drives it, and it isn't in the race before the count is over
 const own = createRace({world: flat, cars: [{id: 'me', player: true}], start: {p: [0, 0, 0], h: 0}});
 own.step(0.2, {gas: 1, steer: 0}); const held = own.player.p[1];
 for (let i = 0; i < 60 * 8; i++) own.step(1 / 60, {gas: 1, steer: 0});
 out.own = [held, own.player.p[1], own.player.p[0]];
+out.groups = MAP_GROUPS.map(g => g[0]);
 
 const lim = {maxItems: 60, maxVehicles: 16, bounds: {x: [-9999, 9999], y: [-9999, 9999], z: [-50, 1500]}}, known = new Map([['cone', 1]]);
 const item = {k: 'cone', p: [1.5, 2, 3], r: [0, 10, 90], f: true, g: 2}, track = {gates: [[1, 2, 3], [40.25, 50, 3]], closed: true, laps: 3, rivals: 5, level: 'hard', width: 14};
@@ -80,7 +83,7 @@ class Maps(unittest.TestCase):
             shutil.copy(UI / 'map' / 'ground.bin.gz', d / 'ground.bin.gz')
             (d / 'package.json').write_text('{"type": "module"}', encoding='utf-8')
             (d / 'cat.json').write_text(json.dumps(placed.catalogue()), encoding='utf-8')
-            r = nodescript.run(['node', '--input-type=module', '-e', SCRIPT % json.dumps(d.as_uri() + '/')], capture_output=True, text=True, timeout=400)
+            r = nodescript.run(['node', '--input-type=module', '-e', SCRIPT % json.dumps(d.as_uri() + '/')], capture_output=True, text=True, timeout=900)
         if r.returncode:
             raise AssertionError(r.stderr[-2000:])
         cls.out = json.loads(r.stdout)
@@ -88,7 +91,7 @@ class Maps(unittest.TestCase):
 
     def test_every_map_goes_into_a_save(self):
         """As it is: known objects, at most what a build holds, its start too, and it reads back the same."""
-        self.assertGreaterEqual(len(self.maps), 13)
+        self.assertGreaterEqual(len(self.maps), 74)
         for name, m in self.maps.items():
             items = m['items']
             self.assertLessEqual(len(items), placed.MAX_ITEMS, name)
@@ -110,7 +113,7 @@ class Maps(unittest.TestCase):
             self.assertTrue(near, name)
             if min(i['p'][2] for i in m['items'] if i['f']) > z + 50:
                 self.assertIn('heli', [placed.VEHICLES[i['k']][0] for i in near], name)
-        self.assertEqual({n for n, m in self.maps.items() if min(i['p'][2] for i in m['items'] if i['f']) > 50}, {'sky', 'halo', 'cloud'})
+        self.assertEqual({n for n, m in self.maps.items() if min(i['p'][2] for i in m['items'] if i['f']) > 50}, {'sky', 'halo', 'cloud', 'skyloop', 'stones', 'slalom', 'skyderby', 'strip', 'helix', 'skyoval'})
 
     def test_every_race_can_be_finished(self):
         raced = [n for n, m in self.maps.items() if m['gates']]
@@ -120,6 +123,10 @@ class Maps(unittest.TestCase):
                 self.assertIsNotNone(end, '%s: a driver never arrived' % name)
                 self.assertGreater(end, 5, name)
         self.assertEqual({n for n, m in self.maps.items() if m['kind'] == 'race'} - set(raced), set())
+
+    def test_a_missed_checkpoint_does_not_hang_the_race(self):
+        """A driver that jumps over a checkpoint goes back to it, and after a few tries on past it."""
+        self.assertNotIn(None, self.out['missed'])
 
     def test_a_loop_is_driven_upside_down(self):
         self.assertLess(self.maps['loops']['down'], -0.9)
@@ -148,6 +155,11 @@ class Maps(unittest.TestCase):
         self.assertEqual({p.stem for p in (UI / 'art' / 'maps').glob('*.webp')}, set(self.maps))
         self.assertEqual(len({m['name'] for m in self.maps.values()}), len(self.maps))
         self.assertTrue(all(m['note'] for m in self.maps.values()))
+
+    def test_every_stunt_map_is_in_a_group(self):
+        """The page lists them by group: one without would never be seen, and an empty group would be a bare heading."""
+        self.assertEqual({m['group'] for m in self.maps.values() if m['kind'] == 'stunt'}, set(self.out['groups']))
+        self.assertEqual({m.get('group') for m in self.maps.values() if m['kind'] == 'race'}, {None})
 
 
 class Races(unittest.TestCase):

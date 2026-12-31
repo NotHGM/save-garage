@@ -261,7 +261,9 @@ export function createRace({world, track = null, laps = 1, width = 12, cars, sta
       if (go && !c.player) {
         c.still = len(c.v) < 2.5 ? c.still + dt : 0;
         const low = c.p[2] < track.pts[c.i].p[2] - 12, lost = Math.hypot(c.p[0] - track.pts[c.i].p[0], c.p[1] - track.pts[c.i].p[1]) > width + 45;
-        if (c.still > 2.5 || low || lost) back(c);
+        // well past a checkpoint without going through it: it would drive on for ever, so it takes that part again
+        const N = track.pts.length, past = track.closed ? (c.i - track.gates[c.next] + N) % N : c.i - track.gates[c.next], missed = past > 12 && past < N / 2;
+        if (c.still > 2.5 || low || lost || missed) back(c);
       } else if (go && c.p[2] < track.pts[c.i].p[2] - 30) back(c);
     }
     for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {   // cars don't drive through each other

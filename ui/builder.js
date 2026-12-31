@@ -14,7 +14,7 @@
 // leaves the id out.
 
 import {RAD, r2, r3, wrap, matrix, moved, PIECES} from './builder-pieces.js';
-import {MAPS, placeMap} from './builder-maps.js';
+import {MAPS, MAP_GROUPS, placeMap} from './builder-maps.js';
 import {makeWorld, makeTrack, createRace, grid, LEVELS} from './builder-race.js';
 export {matrix, moved, PIECES};
 export const CODE = 'SGMB1-';
@@ -31,6 +31,7 @@ export async function encode(items, start, race) {
   if (race?.gates.length) j.t = [race.gates.map(p => p.map(r2)), race.closed ? 1 : 0, race.laps, race.rivals, Object.keys(LEVELS).indexOf(race.level), race.width];
   return CODE + b64.out(await through(new TextEncoder().encode(JSON.stringify(j)), new CompressionStream('deflate-raw')));
 }
+const TRIED = 160;            // up to this many placed things are proven in the game
 const MAX_JSON = 200000;
 export const RACE = {gates: 40, laps: [1, 20], rivals: [0, 7], width: [5, 20]};     // the most a track has, and its choices
 export async function decode(text, known, limits) {
@@ -133,6 +134,7 @@ export function createBuilder(o) {
       <div class="st-list mb-secs">
         <section class="mb-part" data-mb-sel data-sec="sel"></section>
         <section class="mb-part" data-mb-all data-sec="all" hidden></section>
+        <p class="st-note mb-many" data-mb-many hidden>Builds with more than ${TRIED} things haven’t been tried in the game yet. Keep your old save until you have seen it.</p>
         <section class="mb-part" data-mb-start data-sec="start" hidden></section>
         <section class="mb-part mb-code" data-sec="share" hidden>
           <h4 class="st-gh">Share this build</h4>
@@ -572,7 +574,9 @@ export function createBuilder(o) {
     for (const b of el.querySelectorAll('[data-mb-tab]')) { const on = b.dataset.mbTab === S.tab; b.setAttribute('aria-pressed', String(on)); b.classList.toggle('is-on', on); }
     const race = el.querySelector('[data-mb-tab="race"]'), maps = el.querySelector('[data-mb-tab="maps"]');
     race.hidden = S.mode !== 'race'; maps.hidden = S.mode === 'race';
-    if (S.tab === 'maps') box.innerHTML = `<p class="st-note mb-lead">One click puts a finished map in your save, with cars to drive and the game starting at it. For a map in the sky you start on the ground, next to a helicopter.</p><div class="mb-maps">${mapCards('stunt')}</div><h4 class="st-gh">Tracks for racing</h4><div class="mb-maps">${mapCards('race')}</div>`;
+    if (S.tab === 'maps') box.innerHTML = `<p class="st-note mb-lead">One click puts a finished map in your save, with cars to drive and the game starting at it. For a map in the sky you start on the ground, next to a helicopter.</p>
+      <label class="mb-kind"><span>Kind</span><select data-mb-mapkind><option value="">${tr('All')}</option>${mapKinds.map(([k, n]) => `<option value="${k}"${k === mapKind ? ' selected' : ''}>${tr(n)}</option>`).join('')}</select></label>
+      ${mapKinds.filter(([k]) => !mapKind || k === mapKind).map(([k, n]) => `<h4 class="st-gh">${n}</h4><div class="mb-maps">${mapCards(k)}</div>`).join('')}`;
     else if (S.tab === 'race') box.innerHTML = raceTab();
     else if (S.tab === 'pieces') {
       box.innerHTML = Object.entries(PIECES).map(([id, P]) => `<div class="mb-piece${S.piece === id ? ' is-open' : ''}">
@@ -588,7 +592,9 @@ export function createBuilder(o) {
     }
     box.scrollTop = at;
   }
-  const mapCards = kind => Object.entries(MAPS).filter(([, m]) => m.kind === kind).map(([id, m]) => `<button type="button" class="mb-map" data-mb="map" data-id="${id}"><span class="mb-map-pic"><img src="art/maps/${id}.webp" alt="" width="480" height="270" loading="lazy" decoding="async" draggable="false"></span><b>${m.name}</b><small>${m.note}</small></button>`).join('');
+  let mapKind = '';
+  const mapKinds = [...MAP_GROUPS, ['race', 'Tracks for racing']];
+  const mapCards = kind => Object.entries(MAPS).filter(([, m]) => (m.group || m.kind) === kind).map(([id, m]) => `<button type="button" class="mb-map" data-mb="map" data-id="${id}"><span class="mb-map-pic"><img src="art/maps/${id}.webp" alt="" width="480" height="270" loading="lazy" decoding="async" draggable="false"></span><b>${m.name}</b><small>${m.note}</small></button>`).join('');
   function raceTab() {
     const R = S.race, n = R.gates.length, num = (k, label, [lo, hi]) => `<label><span>${label}</span><input type="number" min="${lo}" max="${hi}" step="1" value="${R[k]}" data-mb-race="${k}"></label>`, g = S.game !== null ? RACES[S.game] : null;
     return `<section class="mb-own"><h4 class="st-gh">Your own track</h4>
@@ -646,6 +652,7 @@ export function createBuilder(o) {
     for (const b of el.querySelectorAll('[data-mb-sec]')) { const on = b.dataset.mbSec === S.sec; b.setAttribute('aria-pressed', String(on)); b.classList.toggle('is-on', on); }
     for (const x of el.querySelectorAll('[data-sec]')) x.hidden = x.dataset.sec !== S.sec;
     $('[data-mb-count]').innerHTML = `<span>Placed</span> <b>${S.items.length}</b> / ${LIM.maxItems} · <span>Vehicles</span> <b>${cars()}</b> / ${LIM.maxVehicles}`;
+    const many = $('[data-mb-many]'); many.hidden = S.items.length <= TRIED;
     $('[data-mb-start]').innerHTML = `<h4 class="st-gh">Start the game here</h4><p class="st-note">${S.start ? 'The save loads you in at the yellow figure.' : 'Load in on your build instead of where you saved. Select the piece you want to stand on first.'}</p>
       ${S.start && S.start[2] - floor(S.start[0], S.start[1]) > 5 ? '<p class="st-note">This is above the ground. In our tests the game put the player on the ground below instead, so start on the ground and build a ramp, or park a helicopter next to you.</p>' : ''}
       <div class="mb-row mb-duo is-one"><button type="button" class="st-chip" data-mb="start">${ic('flag')}<span>${S.start ? 'Move the start here' : 'Start here'}</span></button>${S.start ? `<button type="button" class="st-chip" data-mb="nostart">${ic('x')}<span>Load in where I saved</span></button>` : ''}</div>`;
@@ -684,6 +691,7 @@ export function createBuilder(o) {
     }
     else if (t.matches('[data-mb-ramps]')) S.ramps = Math.min(mostRamps(), Math.max(1, Math.round(Number(t.value)) || 1));
     else if (t.matches('[data-mb-goto]')) { if (t.value) go(t.value); t.value = ''; view?.canvas.focus({preventScroll: true}); }
+    else if (t.matches('[data-mb-mapkind]')) { mapKind = t.value; drawLib(); $('[data-mb-mapkind]')?.focus(); $('[data-mb-lib]')?.scrollTo?.(0, 0); }
     else if (t.matches('[data-mb-group]')) { S.group = t.value; drawFound(); $('[data-mb-lib]')?.scrollTo?.(0, 0); }
     else if (t.matches('[data-mb-step]')) S.step = Number(t.value);
     else if (t.matches('[data-mb-turn]')) S.turn = Number(t.value);

@@ -31,7 +31,7 @@ WHAT IS WRITTEN
 
 LIMITS
   MAX_ITEMS and MAX_VEHICLES are this app's own: 120 barriers and 40 cars in one save loaded with all of them there (the
-  owner's PC test, 28 Dec 2026; no console yet). How many more the game takes isn't known."""
+  owner's PC test, 28 Dec 2026; no console yet). How many more the game takes isn't known: the page says so above 160."""
 import math
 
 import featurelib as fl
@@ -46,7 +46,7 @@ CONFIG, POS0, ROT0, MODEL, FLAGS, RESET = '$0xb442a806', '$0x8fee59af', '$0x2717
 POS, ROT, ID = '$0x0c928991', '$0x8d559faf', '$0xe30a73b2'
 FROZEN, VEHICLE = 16, 64
 MARK = 0x53
-MAX_ITEMS, MAX_VEHICLES, MAX_PIECES = 160, 40, 255
+MAX_ITEMS, MAX_VEHICLES, MAX_PIECES = 400, 40, 255
 SPARE = 4
 Z_RANGE = (-50.0, 1500.0)
 

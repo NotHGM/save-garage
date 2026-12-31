@@ -49,7 +49,7 @@ class Page(unittest.TestCase):
     def setUpClass(cls):
         with tempfile.TemporaryDirectory() as d:
             m = pathlib.Path(d) / 'builder.js'
-            for f in ('builder.js', 'builder-pieces.js', 'builder-maps.js', 'builder-race.js'):
+            for f in ('builder.js', 'builder-pieces.js', 'builder-mapkit.js', 'builder-maps.js', 'builder-maps-more.js', 'builder-race.js'):
                 (pathlib.Path(d) / f).write_text((UI / f).read_text(encoding='utf-8'), encoding='utf-8')
             (pathlib.Path(d) / 'package.json').write_text('{"type": "module"}', encoding='utf-8')      # whatever node thinks of .js
             r = nodescript.run(['node', '--input-type=module', '-e', SCRIPT % json.dumps(m.as_uri())], capture_output=True, text=True, timeout=120)
