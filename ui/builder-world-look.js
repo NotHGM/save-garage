@@ -48,7 +48,7 @@ export const AIR = `
     return mix(c, a, f * f * 0.35 + f * 0.65);
   }
   // to the screen: bright things roll off softly instead of clipping
-  vec3 film(vec3 c) { c *= 0.78; return clamp((c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14), 0.0, 1.0); }`;
+  vec3 film(vec3 c) { c *= 0.6; return clamp((c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14), 0.0, 1.0); }`;
 const POOLS = `
   precision highp sampler2DArray;
   uniform sampler2DArray p0, p1, p2, p3, p4, p5, p6;
@@ -131,7 +131,7 @@ const frag = kind => `
       lod = max(0.0, 0.5 * log2(max(dot(dx, dx), dot(dy, dy)) * vPic.z * vPic.z));
     }
     ${kind === 'cut' ? 'c.a *= 1.0 + lod * 0.28; if (c.a < vPic.w) discard;' : ''}
-    c.rgb = pow(c.rgb, vec3(2.2)) * pow(vC.rgb, vec3(1.0));
+    c.rgb = pow(c.rgb, vec3(2.2)) * pow(vC.rgb, vec3(2.2));
     if (!gl_FrontFacing) n = -n;
     ${kind === 'glass' ? `
     vec3 h = reflect(-v, n); float f = 0.06 + 0.94 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
