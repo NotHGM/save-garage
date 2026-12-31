@@ -16,6 +16,7 @@ WANT = {
     'highway patrol': 'Police & emergency', 'wildlife conservation': 'Police & emergency', 'police livery': 'Police & emergency',   # battlebald, emo_tion_less, Discord, 31 Dec 2026
     'turret not shooting': 'Guns on this car',   # toxikskull, Discord, 31 Dec 2026
     'missing vehicles': 'Vehicle compendium', 'compendium missing cars': 'Vehicle compendium',   # apollodasungod, Discord, 31 Dec 2026
+    'ride height': 'Car Editor Studio', 'raise the car': 'Car Editor Studio',   # quicksil3ver, Discord, 31 Dec 2026
     'ice cream truck': 'Add a car', 'drift tune': 'Car Editor Studio',   # .sevy_, zenkitwerkin, Discord, 31 Dec 2026
     'carbon fibre': 'Full carbon', 'bob ru': 'Change a car: plate, upgrades, remove or replace',
     'police uniform': 'Police outfit', 'cop outfit': 'Police outfit', '3d wardrobe': 'Open the Wardrobe', 'tights': 'Open the Wardrobe',   # ironjd29400, Discord, 31 Dec 2026
