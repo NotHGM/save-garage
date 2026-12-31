@@ -14012,5 +14012,10 @@
 "My police car can’t be filled up at a gas station": "Мою полицейскую машину нельзя заправить на заправке",
 "The game gives no fuel to a car on the police spec.": "Игра не заправляет машину с полицейской спецификацией.",
 "Under Your garages, press Change this car and turn off Police spec.": "В разделе «Твои гаражи» нажми «Изменить эту машину» и выключи «Полицейская спецификация».",
-"Gas stations and mod shops take the car again then, but it loses its siren sound.": "Тогда заправки и автомастерские снова примут машину, но она лишится звука сирены."
+"Gas stations and mod shops take the car again then, but it loses its siren sound.": "Тогда заправки и автомастерские снова примут машину, но она лишится звука сирены.",
+"The game never shows this outfit slot": "Игра никогда не показывает этот слот наряда",
+"The wardrobe in the game always leaves this one out.": "Гардероб в игре всегда его пропускает.",
+"Your save is fine, but an outfit in here can’t be picked in the game.": "С сохранением всё в порядке, но наряд из этого слота в игре не выбрать.",
+"Make your outfit in another slot.": "Собери наряд в другом слоте.",
+"Go to Outfit {0}": "Перейти к наряду {0}"
 }

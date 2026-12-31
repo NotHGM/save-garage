@@ -14015,5 +14015,10 @@
 "My police car can’t be filled up at a gas station": "我的警车没法在加油站加油",
 "The game gives no fuel to a car on the police spec.": "游戏不给警用规格的车加油。",
 "Under Your garages, press Change this car and turn off Police spec.": "在“你的车库”里按“更改这辆车”，然后关闭“警用规格”。",
-"Gas stations and mod shops take the car again then, but it loses its siren sound.": "这样加油站和改装店就会重新接受这辆车，但它会失去警笛声。"
+"Gas stations and mod shops take the car again then, but it loses its siren sound.": "这样加油站和改装店就会重新接受这辆车，但它会失去警笛声。",
+"The game never shows this outfit slot": "游戏从不显示这个服装栏位",
+"The wardrobe in the game always leaves this one out.": "游戏里的衣柜总是跳过这一个。",
+"Your save is fine, but an outfit in here can’t be picked in the game.": "你的存档没有问题，但放在这里的服装在游戏里无法选择。",
+"Make your outfit in another slot.": "请在另一个栏位里搭配服装。",
+"Go to Outfit {0}": "前往服装 {0}"
 }

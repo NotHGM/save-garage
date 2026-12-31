@@ -14012,5 +14012,10 @@
 "My police car can’t be filled up at a gas station": "لا يمكن تعبئة سيارة الشرطة في محطة الوقود",
 "The game gives no fuel to a car on the police spec.": "لا تعطي اللعبة وقودًا لسيارة بمواصفات الشرطة.",
 "Under Your garages, press Change this car and turn off Police spec.": "في «مرائبك» اضغط «غيّر هذه السيارة» وأوقف مواصفات الشرطة.",
-"Gas stations and mod shops take the car again then, but it loses its siren sound.": "عندها تقبلها محطات الوقود وورش التعديل من جديد، لكنها تفقد صوت الصفارة."
+"Gas stations and mod shops take the car again then, but it loses its siren sound.": "عندها تقبلها محطات الوقود وورش التعديل من جديد، لكنها تفقد صوت الصفارة.",
+"The game never shows this outfit slot": "اللعبة لا تُظهر خانة الزي هذه أبدًا",
+"The wardrobe in the game always leaves this one out.": "خزانة الملابس في اللعبة تتخطى هذه الخانة دائمًا.",
+"Your save is fine, but an outfit in here can’t be picked in the game.": "ملف الحفظ سليم، لكن لا يمكن اختيار زي موجود هنا داخل اللعبة.",
+"Make your outfit in another slot.": "اصنع زيّك في خانة أخرى.",
+"Go to Outfit {0}": "الانتقال إلى الزي {0}"
 }

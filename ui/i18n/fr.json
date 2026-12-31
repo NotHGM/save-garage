@@ -14012,5 +14012,10 @@
 "My police car can’t be filled up at a gas station": "Ma voiture de police ne peut pas faire le plein à la station-service",
 "The game gives no fuel to a car on the police spec.": "Le jeu ne donne pas de carburant à une voiture en spec police.",
 "Under Your garages, press Change this car and turn off Police spec.": "Dans Tes garages, appuie sur Modifier cette voiture et désactive Spec police.",
-"Gas stations and mod shops take the car again then, but it loses its siren sound.": "Les stations-service et les garages l’acceptent alors de nouveau, mais elle perd le son de sa sirène."
+"Gas stations and mod shops take the car again then, but it loses its siren sound.": "Les stations-service et les garages l’acceptent alors de nouveau, mais elle perd le son de sa sirène.",
+"The game never shows this outfit slot": "Le jeu ne montre jamais cet emplacement de tenue",
+"The wardrobe in the game always leaves this one out.": "La garde-robe du jeu le saute toujours.",
+"Your save is fine, but an outfit in here can’t be picked in the game.": "Ta sauvegarde va bien, mais une tenue placée ici ne peut pas être choisie dans le jeu.",
+"Make your outfit in another slot.": "Compose ta tenue dans un autre emplacement.",
+"Go to Outfit {0}": "Aller à la tenue {0}"
 }

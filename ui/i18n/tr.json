@@ -14012,5 +14012,10 @@
 "My police car can’t be filled up at a gas station": "Polis arabama benzinlikte yakıt alamıyorum",
 "The game gives no fuel to a car on the police spec.": "Oyun, polis özelliğindeki bir arabaya yakıt vermez.",
 "Under Your garages, press Change this car and turn off Police spec.": "Garajlarınız altında Bu arabayı değiştir’e basın ve Polis özelliği’ni kapatın.",
-"Gas stations and mod shops take the car again then, but it loses its siren sound.": "O zaman benzinlikler ve modifiye atölyeleri arabayı yeniden kabul eder, ama siren sesi gider."
+"Gas stations and mod shops take the car again then, but it loses its siren sound.": "O zaman benzinlikler ve modifiye atölyeleri arabayı yeniden kabul eder, ama siren sesi gider.",
+"The game never shows this outfit slot": "Oyun bu kıyafet yuvasını hiç göstermez",
+"The wardrobe in the game always leaves this one out.": "Oyundaki gardırop bunu her zaman atlar.",
+"Your save is fine, but an outfit in here can’t be picked in the game.": "Kaydınızda sorun yok, ama buradaki bir kıyafet oyunda seçilemez.",
+"Make your outfit in another slot.": "Kıyafetinizi başka bir yuvada hazırlayın.",
+"Go to Outfit {0}": "Kıyafet {0} yuvasına git"
 }

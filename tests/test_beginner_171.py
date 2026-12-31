@@ -220,5 +220,37 @@ class Words(unittest.TestCase):
             self.assertFalse(re.search('[\u2013\u2014]', APP[i:i + 260]), s)
 
 
+@unittest.skipUnless(NODE, 'Node.js is not installed')
+class TheSlotTheGameHides(unittest.TestCase):
+    """manfredomoosbach asked how to fix "Hidden in the game": he was making an outfit in the slot the game never lists."""
+
+    def note(self, sel, free):
+        return run("""
+const esc = String, sign = () => '', T = String;
+const oeFree = (f, w, c, sl) => sl.listed !== false && """ + json.dumps(free) + """.includes(sl.slot);
+""" + cut('  const wd3Problem = (', '  // Lucia or Jason, as two big toggles') + cut('  function w3eHiddenSlot(', '  // Choose an outfit slot: "Wearing now"') + """
+const c = {slots: [{slot: 'a'}, {slot: 'x', listed: false}, {slot: 'u', unknown: true}, {slot: 'b'}]};
+console.log(JSON.stringify(w3eHiddenSlot({file: 'f'}, 'jason', c, """ + json.dumps(sel) + """)));
+""")
+
+    def test_it_says_why_and_leads_to_a_free_slot(self):
+        t = self.note('x', ['x', 'u', 'b'])
+        self.assertIn('The game never shows this outfit slot', t)
+        self.assertIn('data-act="oe-pick" data-slot="b"', t)
+        self.assertIn('Go to Outfit 4', t)                               # numbered as the cards are
+
+    def test_no_button_without_a_free_slot(self):
+        t = self.note('x', [])
+        self.assertIn('Make your outfit in another slot.', t)
+        self.assertNotIn('<button', t)
+
+    def test_other_slots_say_nothing(self):
+        for sel in ('a', 'b', 'current'):
+            self.assertEqual(self.note(sel, ['b']), '')
+
+    def test_the_picker_shows_it(self):
+        self.assertIn('${w3eHiddenSlot(s, who, c, sel)}', cut('  function w3eSlots(', '  // the 3D character, camera chips'))
+
+
 if __name__ == '__main__':
     unittest.main()

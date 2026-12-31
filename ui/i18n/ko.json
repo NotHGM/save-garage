@@ -14012,5 +14012,10 @@
 "My police car can’t be filled up at a gas station": "경찰차에 주유소에서 기름을 넣을 수 없어요",
 "The game gives no fuel to a car on the police spec.": "게임은 경찰 사양 차에 연료를 넣어 주지 않아요.",
 "Under Your garages, press Change this car and turn off Police spec.": "내 차고에서 이 차 바꾸기를 누르고 경찰 사양을 끄세요.",
-"Gas stations and mod shops take the car again then, but it loses its siren sound.": "그러면 주유소와 튜닝 숍에서 다시 받아 주지만, 사이렌 소리는 사라져요."
+"Gas stations and mod shops take the car again then, but it loses its siren sound.": "그러면 주유소와 튜닝 숍에서 다시 받아 주지만, 사이렌 소리는 사라져요.",
+"The game never shows this outfit slot": "게임에서는 이 의상 칸이 절대 보이지 않아요",
+"The wardrobe in the game always leaves this one out.": "게임 속 옷장은 이 칸을 항상 건너뛰어요.",
+"Your save is fine, but an outfit in here can’t be picked in the game.": "세이브는 멀쩡하지만, 여기에 넣은 의상은 게임에서 고를 수 없어요.",
+"Make your outfit in another slot.": "다른 칸에 의상을 만드세요.",
+"Go to Outfit {0}": "의상 {0}(으)로 이동"
 }

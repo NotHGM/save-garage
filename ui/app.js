@@ -9298,6 +9298,14 @@
       <div class="w3e-whos" role="group" aria-labelledby="w3e-who-h">${['lucia', 'jason'].map(k => `<button type="button" class="w3e-whob is-${k}" data-act="wd-who" data-who="${k}" aria-pressed="${who === k}">
         <img src="art/${k}-avatar-256.webp" alt="" width="48" height="48" decoding="async"><span data-no-i18n>${esc(whoName(k))}</span>${who === k ? ic('check') : ''}</button>`).join('')}</div></div>`;
   }
+  // the slot the game never lists (outfits.py HIDDEN) is picked: say so under the slots, with the next free one as a button
+  function w3eHiddenSlot(s, who, c, sel) {
+    if (!c.slots.some(sl => sl.slot === sel && sl.listed === false)) return '';
+    const i = c.slots.findIndex(sl => !sl.unknown && oeFree(s.file, who, c, sl));
+    return wd3Problem({title: 'The game never shows this outfit slot', what: esc('The wardrobe in the game always leaves this one out. Your save is fine, but an outfit in here can’t be picked in the game.'),
+      fix: esc('Make your outfit in another slot.'),
+      acts: i < 0 ? '' : `<button type="button" class="btn small quiet" data-act="oe-pick" data-slot="${esc(c.slots[i].slot)}">${esc(`Go to Outfit ${i + 1}`)}</button>`});
+  }
   // Choose an outfit slot: "Wearing now" and the outfit slots, as cards with their pieces' pictures
   function w3eSlots(s, who, c, sel) {
     const mosaic = ids => { const xs = ids.slice(0, 4); return `<span class="w3e-mos n${xs.length}" aria-hidden="true">${xs.length ? xs.map(id => w3ePic(who, id, 'w3e-mimg')).join('') : `<span class="w3e-mempty">${ic('hanger')}</span>`}</span>`; };
@@ -9317,7 +9325,7 @@
     }).join('');
     return `<div class="w3e-step"><h4 class="w3e-h wd3-h" id="w3e-slot-h"><span class="wd3-num" aria-hidden="true">2</span><span>Pick an outfit slot</span></h4>
       <p class="w3e-fine wd3-hint">${esc('Wearing now is what the game has on the character. To change clothes, pick one of the outfits.')}</p>
-      <ul class="w3e-slots" role="group" aria-labelledby="w3e-slot-h">${now}${rest}</ul></div>`;
+      <ul class="w3e-slots" role="group" aria-labelledby="w3e-slot-h">${now}${rest}</ul>${w3eHiddenSlot(s, who, c, sel)}</div>`;
   }
   // the 3D character, camera chips with icons, a once-only drag hint, and the view settings tucked away
   const W3E_HINT = 'sg-w3e-drag-hint';

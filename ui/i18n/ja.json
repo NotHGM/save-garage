@@ -14012,5 +14012,10 @@
 "My police car can’t be filled up at a gas station": "パトカーがガソリンスタンドで給油できない",
 "The game gives no fuel to a car on the police spec.": "警察スペックの車には、ゲームが給油させてくれません。",
 "Under Your garages, press Change this car and turn off Police spec.": "「あなたのガレージ」で「この車を変更」を押し、「警察スペック」をオフにしてください。",
-"Gas stations and mod shops take the car again then, but it loses its siren sound.": "するとガソリンスタンドと改造ショップで再び使えますが、サイレンの音はなくなります。"
+"Gas stations and mod shops take the car again then, but it loses its siren sound.": "するとガソリンスタンドと改造ショップで再び使えますが、サイレンの音はなくなります。",
+"The game never shows this outfit slot": "この衣装枠はゲームでは表示されません",
+"The wardrobe in the game always leaves this one out.": "ゲーム内のワードローブは、いつもこの枠を飛ばします。",
+"Your save is fine, but an outfit in here can’t be picked in the game.": "セーブに問題はありませんが、ここに入れた衣装はゲームで選べません。",
+"Make your outfit in another slot.": "別の枠で衣装を作ってください。",
+"Go to Outfit {0}": "衣装{0}へ移動"
 }
