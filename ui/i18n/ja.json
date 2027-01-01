@@ -15196,5 +15196,6 @@
 "Opens Guns and ammo with a search.": "検索した状態で「武器と弾薬」を開きます。",
 "You pick the gun for Lucia or Jason there.": "LuciaかJasonに渡す武器はそこで選びます。",
 "If that worries you, pick a few things on the page instead.": "心配なら、代わりにページでいくつかだけ選んでください。",
-"The game allows up to {0} for each of them.": "ゲームの上限は1人{0}です。"
+"The game allows up to {0} for each of them.": "ゲームの上限は1人{0}です。",
+"If the guns are hidden, turn on the switch above the search.": "武器が表示されないときは、検索欄の上のスイッチをオンにしてください。"
 }

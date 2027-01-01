@@ -321,7 +321,7 @@
   {"id": "garage_care", "title": "Repair, wash and refuel all cars", "does": "Repairs, washes and refuels every car that stands out in the city. Parked cars keep no damage in the save.", "args": {}, "risk": "safe", "needs": "save"},
   {"id": "trophies_all", "title": "Set the numbers for the trophies", "does": "Sets the numbers the trophies count, as far as that works. The PS5 gives the trophy later, in the game.", "args": {}, "risk": "safe", "needs": "save"},
   {"id": "car_find", "title": "Look for a car to add", "does": "Opens Add a car with a search. You pick the car and the garage space there.", "args": {"query": {"type": "text", "max": 40}}, "risk": "safe", "needs": "save"},
-  {"id": "gun_find", "title": "Look for a gun to add", "does": "Opens Guns and ammo with a search. You pick the gun for Lucia or Jason there.", "args": {"query": {"type": "text", "max": 40}}, "risk": "safe", "needs": "save"},
+  {"id": "gun_find", "title": "Look for a gun to add", "does": "Opens Guns and ammo with a search. You pick the gun for Lucia or Jason there. If the guns are hidden, turn on the switch above the search.", "args": {"query": {"type": "text", "max": 40}}, "risk": "experimental", "needs": "save"},
   {"id": "npc_find", "title": "Look for a character to play as", "does": "Opens NPC swap with a search for Lucia or Jason. You pick the look there.", "args": {"who": {"type": "enum", "values": ["lucia", "jason"]}, "query": {"type": "text", "max": 40}}, "risk": "experimental", "needs": "save"},
   {"id": "save_edits", "title": "Save edits", "does": "Writes your changes into the save on this computer. The original is kept.", "args": {}, "risk": "safe", "needs": "save"}
  ]

@@ -54,7 +54,7 @@ export const ACTIONS = [
   {id: 'trophies_all', title: 'Set the numbers for the trophies', does: 'Sets the numbers the trophies count, as far as that works. The PS5 gives the trophy later, in the game.', risk: 'safe', warn: MANY, go: () => ({tab: 'trophies'}), press: () => '[data-act="trophy-set-all"]'},
   {id: 'car_find', title: 'Look for a car to add', does: 'Opens Add a car with a search. You pick the car and the garage space there.', risk: 'safe', open: true,
     args: {query: {type: 'text', max: 40}}, go: a => ({tab: 'garage', ga: 'add', paste: {ga: a.query}})},
-  {id: 'gun_find', title: 'Look for a gun to add', does: 'Opens Guns and ammo with a search. You pick the gun for Lucia or Jason there.', risk: 'safe', open: true,
+  {id: 'gun_find', title: 'Look for a gun to add', does: 'Opens Guns and ammo with a search. You pick the gun for Lucia or Jason there. If the guns are hidden, turn on the switch above the search.', risk: 'experimental', open: true,
     args: {query: {type: 'text', max: 40}}, go: () => ({tab: 'ammo', find: 'Add guns'}), before: (a, S) => { S.gunQ = a.query; }},
   {id: 'npc_find', title: 'Look for a character to play as', does: 'Opens NPC swap with a search for Lucia or Jason. You pick the look there.', risk: 'experimental', open: true,
     args: {who: PERSON, query: {type: 'text', max: 40}}, go: () => ({tab: 'npcswap'}), before: (a, S) => { S.wd.who = a.who; S.wd.nsQ = a.query; }},
