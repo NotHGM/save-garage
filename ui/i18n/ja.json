@@ -15522,5 +15522,11 @@
 "No smoke in the game?": "ゲームで煙が出ませんか？",
 "Win gold in every racing challenge at the Mud Club: the game unlocks Coal Roll with that, and after it the smoke came for one player.": "マッドクラブのすべてのレースチャレンジでゴールドを獲得してください。これでCoal Rollが解放され、その後に煙が出るようになったプレイヤーがいます。",
 "Parts that are locked in the mod shop": "チューニングショップでロックされているパーツ",
-"Races unlock them. Neon colours: finish in the top three in every Hit ’n’ Run VC race. Red headlights: gold in every racing challenge except those at the Mud Club. Coal Roll: gold in every Mud Club racing challenge. Save Garage can fit them to a car in your garage before that, but Coal Roll may stay without smoke until then.": "レースで解放されます。ネオンの色：ヒット＆ランVCのすべてのレースで3位以内に入る。赤いヘッドライト：マッドクラブ以外のすべてのレースチャレンジでゴールドを獲得する。Coal Roll：マッドクラブのすべてのレースチャレンジでゴールドを獲得する。Save Garageならその前でもガレージの車に付けられますが、それまではCoal Rollの煙が出ないことがあります。"
+"Races unlock them. Neon colours: finish in the top three in every Hit ’n’ Run VC race. Red headlights: gold in every racing challenge except those at the Mud Club. Coal Roll: gold in every Mud Club racing challenge. Save Garage can fit them to a car in your garage before that, but Coal Roll may stay without smoke until then.": "レースで解放されます。ネオンの色：ヒット＆ランVCのすべてのレースで3位以内に入る。赤いヘッドライト：マッドクラブ以外のすべてのレースチャレンジでゴールドを獲得する。Coal Roll：マッドクラブのすべてのレースチャレンジでゴールドを獲得する。Save Garageならその前でもガレージの車に付けられますが、それまではCoal Rollの煙が出ないことがあります。",
+"Spare vests": "予備のベスト",
+"Spare vests (Lucia)": "予備のベスト (Lucia)",
+"Spare vests (Jason)": "予備のベスト (Jason)",
+"Fill the locker": "ロッカーを満たす",
+"{0} of {1} spare vests in the locker.": "ロッカーの予備ベスト：{1}着中{0}着。",
+"Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "ロッカーの空いている場所すべてにベストを入れます。ゲームがそこに保管するのは最大3着です。キャラクターが着ているベストと、その色やアーマーは変わりません。"
 }
