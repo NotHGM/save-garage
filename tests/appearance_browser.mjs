@@ -275,6 +275,28 @@ out.defaultIdentical = { start: await pixelsSame(false, 1280), edit: await pixel
   await ctx.close();
 }
 
+// Wardrobe handles / itself. The page shortcut must not open Find a feature over it.
+{
+  const { ctx, pg } = await newPage({ synthetic: true });
+  await open(pg);
+  await pg.locator('#ap-pill').press('/');
+  const globalFind = await pg.locator('#find-q:focus').count();
+  await pg.keyboard.press('Escape');
+  await pg.evaluate(async () => {
+    const root = document.createElement('div');
+    root.className = 'wds';
+    root.innerHTML = '<div class="wdx-root"></div>';
+    document.body.append(root);
+    localStorage.setItem('sg-wdx-prefs', JSON.stringify({ quick: true }));
+    const wardrobe = await import('./wardrobe/index.js');
+    await wardrobe.mount(root.firstElementChild, { studio: true, demo: true, who: () => 'lucia' });
+  });
+  await pg.locator('[data-wdx-view="grid"]').press('/');
+  out.wardrobeShortcut = { globalFind, clothes: await pg.locator('[data-wdx-q]:focus').count(),
+    dialog: await pg.locator('#find-dialog[open]').count() };
+  await ctx.close();
+}
+
 // ------------------------------------------------------------------ 5. kept across restarts, other tabs, Reset
 {
   const { ctx, pg } = await newPage();

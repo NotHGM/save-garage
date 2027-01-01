@@ -602,6 +602,12 @@ class InTheBrowser(unittest.TestCase):
         self.assertEqual(r['checked'], ['dark', '100'])
         self.assertEqual(k['resetAnnounced'], 'Reset to default')
 
+    def test_slash_searches_clothes_in_wardrobe(self):
+        shortcut = self.M['wardrobeShortcut']
+        self.assertEqual(shortcut['globalFind'], 1)
+        self.assertEqual(shortcut['clothes'], 1)
+        self.assertEqual(shortcut['dialog'], 0)
+
     def test_every_theme_and_size(self):
         self.assertEqual(len(self.M['matrix']), len(THEMES) * len(SIZES) * 2)
         for key, m in self.M['matrix'].items():
