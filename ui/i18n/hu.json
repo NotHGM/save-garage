@@ -12635,5 +12635,11 @@
 "Full protection picked (5 of 5).": "Teljes védelem kiválasztva (5/5).",
 "Select again to undo.": "A visszavonáshoz válaszd ki újra.",
 "Make this car bulletproof, with both grades (5 of 5).": "Tedd golyóállóvá ezt az autót, mindkét fokozattal (5/5).",
-"Players say the game drops the second grades after a ScooterBrothers call.": "Játékosok szerint a játék egy ScooterBrothers-hívás után eltávolítja a második fokozatokat."
+"Players say the game drops the second grades after a ScooterBrothers call.": "Játékosok szerint a játék egy ScooterBrothers-hívás után eltávolítja a második fokozatokat.",
+"Make every vehicle bulletproof": "Minden jármű golyóállóvá tétele",
+"{0} vehicle will be bulletproof, {1} of {2}. Save edits to apply it.": "{0} jármű golyóálló lesz, {1}/{2}. Az alkalmazáshoz mentsd a módosításokat.",
+"{0} vehicles will be bulletproof, {1} of {2}. Save edits to apply it.": "{0} jármű golyóálló lesz, {1}/{2}. Az alkalmazáshoz mentsd a módosításokat.",
+"Can’t be changed in this save:": "Ebben a mentésben nem módosítható:",
+"Left out, as nobody has seen it work on this kind of vehicle:": "Kimaradt, mert ennél a járműtípusnál még senki sem látta működni:",
+"Vehicles the button makes bulletproof:": "Ezeket a járműveket teszi golyóállóvá a gomb:"
 }

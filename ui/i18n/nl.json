@@ -12635,5 +12635,11 @@
 "Full protection picked (5 of 5).": "Volledige bescherming gekozen (5 van 5).",
 "Select again to undo.": "Selecteer opnieuw om het ongedaan te maken.",
 "Make this car bulletproof, with both grades (5 of 5).": "Maak deze auto kogelvrij, met beide niveaus (5 van 5).",
-"Players say the game drops the second grades after a ScooterBrothers call.": "Spelers zeggen dat het spel de tweede niveaus weghaalt na een ScooterBrothers-oproep."
+"Players say the game drops the second grades after a ScooterBrothers call.": "Spelers zeggen dat het spel de tweede niveaus weghaalt na een ScooterBrothers-oproep.",
+"Make every vehicle bulletproof": "Alle voertuigen kogelvrij maken",
+"{0} vehicle will be bulletproof, {1} of {2}. Save edits to apply it.": "{0} voertuig wordt kogelvrij, {1} van {2}. Sla de wijzigingen op om het toe te passen.",
+"{0} vehicles will be bulletproof, {1} of {2}. Save edits to apply it.": "{0} voertuigen worden kogelvrij, {1} van {2}. Sla de wijzigingen op om het toe te passen.",
+"Can’t be changed in this save:": "Kan in deze save niet worden gewijzigd:",
+"Left out, as nobody has seen it work on this kind of vehicle:": "Overgeslagen, omdat niemand het op dit soort voertuig heeft zien werken:",
+"Vehicles the button makes bulletproof:": "Voertuigen die de knop kogelvrij maakt:"
 }

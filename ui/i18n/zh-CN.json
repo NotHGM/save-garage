@@ -12638,5 +12638,11 @@
 "Full protection picked (5 of 5).": "已选择完整防护（5/5）。",
 "Select again to undo.": "再次选择即可撤销。",
 "Make this car bulletproof, with both grades (5 of 5).": "让这辆车防弹，并装上两个等级（5/5）。",
-"Players say the game drops the second grades after a ScooterBrothers call.": "玩家说，用 ScooterBrothers 叫车后，游戏会去掉第二个等级。"
+"Players say the game drops the second grades after a ScooterBrothers call.": "玩家说，用 ScooterBrothers 叫车后，游戏会去掉第二个等级。",
+"Make every vehicle bulletproof": "让所有车辆防弹",
+"{0} vehicle will be bulletproof, {1} of {2}. Save edits to apply it.": "{0} 辆车将变为防弹（{1}/{2}）。保存编辑以应用。",
+"{0} vehicles will be bulletproof, {1} of {2}. Save edits to apply it.": "{0} 辆车将变为防弹（{1}/{2}）。保存编辑以应用。",
+"Can’t be changed in this save:": "此存档中无法更改：",
+"Left out, as nobody has seen it work on this kind of vehicle:": "已排除，因为没有人见过它在这类车辆上生效：",
+"Vehicles the button makes bulletproof:": "此按钮会使其防弹的车辆："
 }

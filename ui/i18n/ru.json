@@ -12635,5 +12635,11 @@
 "Full protection picked (5 of 5).": "Выбрана полная защита (5 из 5).",
 "Select again to undo.": "Выбери ещё раз, чтобы отменить.",
 "Make this car bulletproof, with both grades (5 of 5).": "Сделать эту машину пуленепробиваемой, с обоими уровнями (5 из 5).",
-"Players say the game drops the second grades after a ScooterBrothers call.": "Игроки говорят, что после вызова ScooterBrothers игра убирает вторые уровни."
+"Players say the game drops the second grades after a ScooterBrothers call.": "Игроки говорят, что после вызова ScooterBrothers игра убирает вторые уровни.",
+"Make every vehicle bulletproof": "Сделать все машины пуленепробиваемыми",
+"{0} vehicle will be bulletproof, {1} of {2}. Save edits to apply it.": "{0} машина станет пуленепробиваемой, {1} из {2}. Сохрани изменения, чтобы применить.",
+"{0} vehicles will be bulletproof, {1} of {2}. Save edits to apply it.": "Пуленепробиваемых машин будет: {0}, {1} из {2}. Сохрани изменения, чтобы применить.",
+"Can’t be changed in this save:": "Нельзя изменить в этом сохранении:",
+"Left out, as nobody has seen it work on this kind of vehicle:": "Пропущены: никто не видел, чтобы это работало на таком транспорте:",
+"Vehicles the button makes bulletproof:": "Машины, которые кнопка сделает пуленепробиваемыми:"
 }

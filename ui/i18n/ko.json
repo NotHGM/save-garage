@@ -12635,5 +12635,11 @@
 "Full protection picked (5 of 5).": "완전 방탄을 선택했습니다(5/5).",
 "Select again to undo.": "다시 선택하면 취소됩니다.",
 "Make this car bulletproof, with both grades (5 of 5).": "이 차를 두 등급 모두로 방탄 처리합니다(5/5).",
-"Players say the game drops the second grades after a ScooterBrothers call.": "플레이어들에 따르면 ScooterBrothers로 부른 뒤 게임이 두 번째 등급을 없앱니다."
+"Players say the game drops the second grades after a ScooterBrothers call.": "플레이어들에 따르면 ScooterBrothers로 부른 뒤 게임이 두 번째 등급을 없앱니다.",
+"Make every vehicle bulletproof": "모든 차량을 방탄으로 만들기",
+"{0} vehicle will be bulletproof, {1} of {2}. Save edits to apply it.": "차량 {0}대가 방탄({1}/{2})이 돼요. 적용하려면 편집을 저장하세요.",
+"{0} vehicles will be bulletproof, {1} of {2}. Save edits to apply it.": "차량 {0}대가 방탄({1}/{2})이 돼요. 적용하려면 편집을 저장하세요.",
+"Can’t be changed in this save:": "이 세이브에서는 바꿀 수 없어요:",
+"Left out, as nobody has seen it work on this kind of vehicle:": "제외됨, 이 종류의 차량에서 작동하는 것을 본 사람이 없어요:",
+"Vehicles the button makes bulletproof:": "버튼을 누르면 방탄이 되는 차량:"
 }

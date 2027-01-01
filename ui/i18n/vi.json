@@ -12635,5 +12635,11 @@
 "Full protection picked (5 of 5).": "Đã chọn bảo vệ đầy đủ (5/5).",
 "Select again to undo.": "Chọn lại để hoàn tác.",
 "Make this car bulletproof, with both grades (5 of 5).": "Làm xe này chống đạn, với cả hai cấp (5/5).",
-"Players say the game drops the second grades after a ScooterBrothers call.": "Người chơi nói rằng trò chơi bỏ các cấp thứ hai sau khi gọi ScooterBrothers."
+"Players say the game drops the second grades after a ScooterBrothers call.": "Người chơi nói rằng trò chơi bỏ các cấp thứ hai sau khi gọi ScooterBrothers.",
+"Make every vehicle bulletproof": "Làm mọi xe chống đạn",
+"{0} vehicle will be bulletproof, {1} of {2}. Save edits to apply it.": "{0} xe sẽ chống đạn, {1}/{2}. Lưu chỉnh sửa để áp dụng.",
+"{0} vehicles will be bulletproof, {1} of {2}. Save edits to apply it.": "{0} xe sẽ chống đạn, {1}/{2}. Lưu chỉnh sửa để áp dụng.",
+"Can’t be changed in this save:": "Không thể thay đổi trong bản lưu này:",
+"Left out, as nobody has seen it work on this kind of vehicle:": "Bỏ qua, vì chưa ai thấy nó hoạt động trên loại xe này:",
+"Vehicles the button makes bulletproof:": "Những xe mà nút này làm cho chống đạn:"
 }

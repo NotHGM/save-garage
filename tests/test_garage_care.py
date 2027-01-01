@@ -34,6 +34,7 @@ class Care(unittest.TestCase):
     def test_who_needs_what(self):
         run(r"""
 let g = {remove: {}, replace: {}, condition: {}}, exp = true; const S = {garage: {f: null}}, gaDraft = () => g, gaExpOn = () => exp, gaLooseId = v => 'guid:' + v.key;
+const gaIndex = () => ({byId: new Map()}), gaProtectionCount = () => 0, gaBuildProtection = () => [], gaFill = x => x;      // the bulletproof button beside them
 eval(vars(take('  function gaCare(file) {', '  // the red tag, after')));
 const car = (key, condition, o = {}) => ({key, condition, conditionEdit: !!condition, ...o});
 S.garage.f = {vehicles: [car('a', {damaged: true, dirt: .4, fuel: .6}), car('b', {damaged: false, dirt: 0, fuel: 1}), car('c', {damaged: false, dirt: 0, fuel: .2}, {repairCost: 30}), car('parked', null), car('gone', {damaged: true, dirt: 1, fuel: 0}, {spotId: 's'})]};
@@ -43,7 +44,7 @@ assert.deepEqual([ids('repair'), ids('clean'), ids('refuel')], [['a', 'c'], ['a'
 g.condition.a = {repair: true, fuel: 1}; assert.deepEqual([ids('repair'), ids('clean'), ids('refuel')], [['c'], ['a'], ['c']]);
 assert.deepEqual(gaCare('f').picked.map(v => v.key), ['a']);
 const bar = gaCareBar('f'); assert.match(bar, /data-do="all"/); assert.match(bar, /1 car is parked in a garage/);
-exp = false; assert.equal((gaCareBar('f').match(/ disabled/g) || []).length, 4);                      // every button waits for Experimental
+exp = false; assert.equal((gaCareBar('f').match(/ disabled/g) || []).length, 5);                      // every button waits for Experimental
 S.garage.f = {vehicles: []}; assert.equal(gaCareBar('f'), '');
 """)
 

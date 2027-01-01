@@ -12635,5 +12635,11 @@
 "Full protection picked (5 of 5).": "Voller Schutz ausgewählt (5 von 5).",
 "Select again to undo.": "Zum Rückgängigmachen noch einmal auswählen.",
 "Make this car bulletproof, with both grades (5 of 5).": "Dieses Auto kugelsicher machen, mit beiden Stufen (5 von 5).",
-"Players say the game drops the second grades after a ScooterBrothers call.": "Spieler sagen, dass das Spiel die zweiten Stufen nach einem Anruf bei ScooterBrothers entfernt."
+"Players say the game drops the second grades after a ScooterBrothers call.": "Spieler sagen, dass das Spiel die zweiten Stufen nach einem Anruf bei ScooterBrothers entfernt.",
+"Make every vehicle bulletproof": "Alle Fahrzeuge kugelsicher machen",
+"{0} vehicle will be bulletproof, {1} of {2}. Save edits to apply it.": "{0} Fahrzeug wird kugelsicher, {1} von {2}. Speichere die Änderungen, um es anzuwenden.",
+"{0} vehicles will be bulletproof, {1} of {2}. Save edits to apply it.": "{0} Fahrzeuge werden kugelsicher, {1} von {2}. Speichere die Änderungen, um es anzuwenden.",
+"Can’t be changed in this save:": "In diesem Spielstand nicht änderbar:",
+"Left out, as nobody has seen it work on this kind of vehicle:": "Ausgelassen, weil es bei dieser Fahrzeugart noch niemand gesehen hat:",
+"Vehicles the button makes bulletproof:": "Fahrzeuge, die der Knopf kugelsicher macht:"
 }
