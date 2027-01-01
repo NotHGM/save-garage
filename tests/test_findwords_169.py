@@ -38,6 +38,7 @@ WANT = {
     'remove body hair': 'Body hair', 'chest hair': 'Body hair',   # bigemc30504, Discord, 31 Dec 2026
     'neck tattoo': 'Tattoos', 'tattoo hashes': 'Tattoos',   # wlsig., Discord, 31 Dec 2026
     'remove front plate': 'Take the front plate off a car', 'only rear plate': 'Take the front plate off a car',   # ant1226, z14nn_, .bashz and others, Discord
+    'eye color changes after a mission': 'Lucia’s or Jason’s own face comes back after a cutscene or mission',   # zennifr, GitHub #1043
     'own face comes back after a cutscene': 'Lucia’s or Jason’s own face comes back after a cutscene or mission', 'npc swap reverts': 'Lucia’s or Jason’s own face comes back after a cutscene or mission',   # sweet_yamzz91 and others, Discord, 31 Dec 2026
     'luxury watch stuck': 'Luxury watches are stuck below 34', 'remove watches from inventory': 'Luxury watches are stuck below 34',   # leakyvape and others, Discord, 31 Dec 2026
     'save file name': 'Where my saves and data folder are', 'police charger': 'Police & emergency', 'vice city pd': 'Police & emergency',   # helloguys09198, emo_tion_less, Discord, 31 Dec 2026
