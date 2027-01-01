@@ -2615,7 +2615,7 @@ def start_job(kind, fn, slots=None, target=None):
         JOB.update(id=JOB['id'] + 1, kind=kind, status='running', stage='starting', needPower=False, progress=None, error=None, hint=None, accounts=None,
                    wait=None, log=[], accountSaid=False, slotFile=None, slotFiles=list(slots) if slots else None, target=target, slotIndex=None, slotCount=None, keyBusy=False, backup=[], crypto={},
                    skipped=None, saved=None,
-                   started=time.time(), stageSince=time.time(), timings=[], startedMono=time.monotonic(), queueWait=None,
+                   started=time.time(), stageSince=time.time(), timings=[], trail=[('starting', time.time())], startedMono=time.monotonic(), queueWait=None,
                    ps5=None, ps5Answer=None, stopWhy=None, activeMono=time.monotonic())
         JOB.pop('worker', None)                 # what the user's own PS5 did, only once it did something (own_did)
         JOB.pop('keyNote', None)                # a send-back that skipped the line for the other key sources
@@ -2789,12 +2789,29 @@ def reap_stale_job(now=None):
     return code
 
 
+TRAIL_KEEP = 80                     # the stages a job keeps (job_steps): a send that starts over adds three a try
+
+
+def job_steps(job, now):
+    """state.job.steps of a send-back: each stage it went through, in order, {'stage', 'at': when it began, 'seconds': how
+    long it took}, so the page says what each step took, how often it came, and both still once the send is over. The last
+    one runs to now, or to the job's last log line once the job has ended. None for every other job."""
+    trail = job.get('trail') or []
+    if job.get('kind') != 'upload' or not trail:
+        return None
+    last = max([trail[-1][1]] + [x['t'] for x in (job.get('log') or [])[-1:]])
+    ends = [t for _, t in trail[1:]] + [now if job.get('status') == 'running' else last]
+    return [{'stage': s, 'at': round(t, 1), 'seconds': round(max(0.0, e - t), 1)} for (s, t), e in zip(trail, ends)]
+
+
 def stage(s, **kw):
     with LOCK:
         now = time.time()
         if s != JOB.get('stage') or kw.get('slotIndex', JOB.get('slotIndex')) != JOB.get('slotIndex'):
             _stage_ended(now)
             JOB['stageSince'] = now
+            JOB.setdefault('trail', []).append((s, now))
+            del JOB['trail'][:-TRAIL_KEEP]
         JOB.update(stage=s, **kw)
     log('stage: ' + s)
 
@@ -3276,6 +3293,9 @@ def garlic_state():
             # whether that leaves enough of a free account's keys for a whole send-back, and when it does again
             # (garlic.KeyCount.room); None when the keys can come from elsewhere
             'keysRoom': keys.room() if keys is not None and a and not DEV_KEY and not _keys_elsewhere() else None,
+            # the keys of the last 24 hours with how long each took, and when the limit gives some back (Unix seconds)
+            'keysDay': keys.day() if keys is not None and a and not DEV_KEY else None,
+            'keysUntil': keys.until() if keys is not None and a and not DEV_KEY and not _keys_elsewhere() else None,
             'checking': bool(ACCOUNT_INFO['busy']),     # 1.70.0: the account is being asked about now (Check again)
             'inUse': in_use,                    # a task or a background decrypt needs the sign-in: Sign out waits for it
             'here': bool(getattr(REQUEST, 'loopback', False)),   # Sign out works from this computer only
@@ -9847,6 +9867,8 @@ def public_state(polling=False):
         job['elapsed'] = int(max(0, now - started)) if running and started else None
         job['stageElapsed'] = int(max(0, now - since)) if running and since else None
         job.pop('timings', None)
+        job['steps'] = job_steps(job, now)
+        job.pop('trail', None)
         job['sendKeys'] = job_send_keys(job)
         job['queue'] = job_queue(job)                           # GitHub #253: waiting in GarlicSaves' queue
         job['line'] = line_view(job)                            # the Save Garage line, while this job waits in it

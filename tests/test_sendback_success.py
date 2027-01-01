@@ -298,7 +298,7 @@ class Page(unittest.TestCase):
         self.assertIn("${noFiles ? uploadNoFilesHelp(refusal.hint, refusal) : ''}", render)   # keynote-157: it stays after a reconnect
         self.assertLess(render.index('uploadNoFilesHelp'), render.index('stageList(job)'))
         # consettings-161: User data only first, then the power button, both only while no stop before any file is shown
-        self.assertIn('&& !noFiles ? `<div class="callout danger user-data-only" role="note"><strong>${USER_DATA_ONLY}', render)
+        self.assertIn('''&& !noFiles ? [['user-data', `<div class="callout danger user-data-only" role="note"><strong>${USER_DATA_ONLY}''', render)
         self.assertIn('<div class="callout"><strong>${NO_POWER}', render)
         # 1.70.0: a known network cause stands before the notes every send has
         self.assertLess(render.index('uploadNetworkHelp(job.hint)'), render.index('user-data-only'))

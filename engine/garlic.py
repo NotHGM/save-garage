@@ -1352,6 +1352,7 @@ class KeyCount:
     FREE = 15                  # keys a free account gets in SPAN (players' account pages on garlicsaves.com, Dec 2026)
     SEND = 4                   # keys a whole send-back asks for: one for each connection, and it takes two control and two
                                # data connections (vendor/poc/dt_source.py, DATA_SEEN's note on 14.40)
+    TOOK_SPAN, TOOK_MOST = 24 * 3600, 100     # how long each key took, for the page: the last day, at most these many
 
     def __init__(self, path, wall=time.time):
         self.path, self.wall = Path(path), wall
@@ -1360,6 +1361,10 @@ class KeyCount:
             got = json.loads(self.path.read_text('utf-8'))
         except (OSError, ValueError):
             got = None
+        took = got.get('took') if isinstance(got, dict) else None
+        num = lambda x: isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+        self._took = [[float(x[0]), float(x[1]), bool(x[2])] for x in took if isinstance(x, list) and len(x) == 3 and num(x[0]) and num(x[1])] \
+            if isinstance(took, list) else []
         got = got.get('at') if isinstance(got, dict) else None
         self._at = [float(t) for t in got if isinstance(t, (int, float)) and not isinstance(t, bool) and math.isfinite(t)] \
             if isinstance(got, list) else []
@@ -1377,6 +1382,30 @@ class KeyCount:
             self._at = self._recent() + [round(self.wall(), 1)]
             self._write()
 
+    def took(self, seconds, came):
+        """One key's answer: how long it took, and whether it came in time. Its time is when it was asked for."""
+        with self._lock:
+            now = self.wall()
+            self._took = self._day(now) + [[round(now - seconds, 1), round(float(seconds), 1), bool(came)]]
+            self._write()
+
+    def _day(self, now):
+        return [x for x in self._took if now - self.TOOK_SPAN < x[0] <= now + 60][-self.TOOK_MOST:]
+
+    def day(self):
+        """The keys of the last 24 hours, newest first: [{'at': when it was asked for (Unix seconds), 'seconds', 'came'}]."""
+        with self._lock:
+            return [{'at': t, 'seconds': s, 'came': c} for t, s, c in reversed(self._day(self.wall()))]
+
+    def until(self):
+        """When keys are free again by this computer's count, as Unix seconds: {'one': the next one, 'send': enough for a
+        whole send-back, 'all': every one}, each None when nothing is waited for."""
+        with self._lock:
+            at = sorted(self._recent())
+        free = lambda i: round(at[i] + self.SPAN, 1)
+        return {'one': free(0) if at else None, 'all': free(-1) if at else None,
+                'send': free(len(at) - self.FREE + self.SEND - 1) if self.FREE - len(at) < self.SEND else None}
+
     def room(self):
         """Whether a free account has keys left for a whole send-back, by this computer's own count: {'limit': FREE, 'need':
         SEND, 'left', 'seconds': until SEND of them are free again, each SPAN after it was asked for, or 0 when they are}.
@@ -1390,7 +1419,7 @@ class KeyCount:
     def clear(self):
         """Another account signs in next: its count starts at none."""
         with self._lock:
-            self._at = []
+            self._at, self._took = [], []
             self._write()
 
     def _write(self):
@@ -1398,7 +1427,7 @@ class KeyCount:
             self.path.parent.mkdir(parents=True, exist_ok=True)
             tmp = self.path.with_name(self.path.name + '.tmp')
             with os.fdopen(os.open(str(tmp), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), 'w', encoding='utf-8') as fh:
-                fh.write(json.dumps({'at': self._at}))
+                fh.write(json.dumps({'at': self._at, **({'took': self._took} if self._took else {})}))
             os.replace(tmp, self.path)
         except OSError:
             pass
@@ -3547,6 +3576,9 @@ class OracleRelay:
         health = getattr(self.g, 'health', None)
         if health is not None and (in_time or busy):
             health.keys(rec.seconds, in_time)
+        count = getattr(self.g, 'key_count', None)
+        if count is not None and rec.requests:
+            count.took(rec.seconds, in_time)    # for the page's list of the last 24 hours
         if in_time:
             self.g.limit_seen = None            # keys came: the limit from before says nothing any more
         paused = None

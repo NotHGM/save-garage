@@ -34,7 +34,8 @@ class Screens(unittest.TestCase):
     def test_the_screen_after_a_send_has_the_log(self):
         done = part("    if (done) {\n", '\n    }\n')
         self.assertIn('Your save is back on the PS5', done)
-        self.assertIn('${logBlock(job)}', done)
+        self.assertIn('${sendReport(job)}', done)
+        self.assertIn('${logBlock(job)}', part('  function sendReport(job) {\n', '\n  }\n'))
 
     def test_a_pairing_and_a_download_that_went_well_have_it(self):
         self.assertIn("['pair', 'download', 'send-prep'].includes(job.kind) ? logBlock(job) : ''", part('  function renderJob() {', '\n  }\n'))

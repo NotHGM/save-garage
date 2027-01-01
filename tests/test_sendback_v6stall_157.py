@@ -478,7 +478,7 @@ class Page(unittest.TestCase):
     def test_the_ipv4_switch_shows_the_remembered_choice_and_can_forget_it(self):
         self.assertIn("${S.ipv4 || st.console?.sendIpv4 ? 'checked' : ''}", JS)
         self.assertIn("api('/api/upload/ipv4', {on: false})", JS)
-        self.assertIn('${uploadWaitHelp(job)}', JS)
+        self.assertIn("['wait:' + (job.id ?? ''), uploadWaitHelp(job)]", JS)
         self.assertIn("hint?.code === 'ipv4_fallback'", JS)
 
 
