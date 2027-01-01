@@ -707,10 +707,15 @@ for (const [width, size, dir] of [[112, '100', 'ltr'], [126, '150', 'ltr'], [92,
       });
       // The virtual rows need a scrollable viewport even when the categories move above them.
       const list = document.querySelector('.wdx-br-scroll');
+      const cats = document.querySelector('.wdx-br-cats'), chip = cats.querySelector('.wdx-br-chip');
+      while (cats.children.length < 11) cats.append(chip.cloneNode(true));      // as many categories as a real save has
+      const listTop = Math.round(list.getBoundingClientRect().top);      // before the list itself is scrolled
+      const catRows = new Set([...cats.querySelectorAll('.wdx-br-chip')].map(c => c.offsetTop)).size;
       list.querySelector('.wdx-br-space').style.minBlockSize = '5000px';
       list.scrollTop = list.scrollHeight;
       return { width: innerWidth, fits: foot.left >= 0 && foot.right <= innerWidth,
-        tabsFit: tabs.left >= side.left && tabs.right <= side.right, reachable, scrolls: list.scrollTop > 0 };
+        tabsFit: tabs.left >= side.left && tabs.right <= side.right, reachable, scrolls: list.scrollTop > 0,
+        listTop, height: innerHeight, catRows, stacked: getComputedStyle(document.querySelector('.wdx-br-body')).display === 'block' };
     }, studio));
   }
   await ctx.close();

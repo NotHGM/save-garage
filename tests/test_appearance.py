@@ -518,6 +518,10 @@ class InTheBrowser(unittest.TestCase):
             with self.subTest(width=row['width']):
                 self.assertTrue(row['fits'] and row['tabsFit'] and row['reachable'], row)
                 self.assertTrue(row['scrolls'], row)
+                if row['stacked']:                                            # the categories above the clothes stay in one row
+                    self.assertEqual(row['catRows'], 1, row)
+                if row['width'] >= 1280:                                      # and the first clothes show without scrolling
+                    self.assertLess(row['listTop'], row['height'] - 120, row)
 
     def test_default_is_dark_at_100(self):
         for f in (self.M['fresh'], self.M['freshOnLightSystem']):     # a light system doesn't change the default
