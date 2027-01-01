@@ -211,7 +211,7 @@
   {"id": "all-stats", "title": "All stats", "where": ["Edit"], "words": "every stat raw stats search"},
   {"id": "save-data", "title": "Save data", "where": ["Edit"], "words": "json raw save data inspect read-only"},
   {"id": "stuck-story-missions", "title": "Stuck story missions", "where": ["Edit", "Completion"], "words": "stuck story mission wardrobe empty wont load only exit get changed change clothes chapter 5 bird in the hand giorgio penthouse training gear up gun shop nothing to buy watch it nola buy one of the outfits unwanted attention mission stuck clothes closet outfits unlocked too early"},
-  {"id": "missions", "title": "Missions", "where": ["Edit"], "words": "story missions chapters chapter progress mission list done not played next up story percentage load menu replay mission skip mission finish complete the whole story"},
+  {"id": "missions", "title": "Missions", "where": ["Edit"], "words": "story missions chapters chapter progress mission list done not played next up story percentage load menu replay mission skip mission finish complete the whole story side missions side quests side quest optional missions stranger strangers which missions are left"},
   {"id": "trophies", "title": "Trophies", "where": ["Edit"], "words": "trophy trophies platinum awards"},
   {"id": "profile-awards", "title": "Profile awards", "where": ["Edit", "Trophies"], "words": "awards profile"},
   {"id": "fix-a-problem", "title": "Fix a problem", "where": ["Edit"], "words": "repair broken stuck fix problem help not working doesnt work glitch bug"},

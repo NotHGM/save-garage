@@ -38420,7 +38420,7 @@
     ['All stats', [W_EDIT], 'every stat raw stats search', {tab: 'all'}],
     ['Save data', [W_EDIT], 'json raw save data inspect read-only', {tab: 'data'}],
     ['Stuck story missions', [W_EDIT, W_COMP], 'stuck story mission wardrobe empty wont load only exit get changed change clothes chapter 5 bird in the hand giorgio penthouse training gear up gun shop nothing to buy watch it nola buy one of the outfits unwanted attention mission stuck clothes closet outfits unlocked too early', {tab: 'completion', open: 'compStoryBlock', find: 'Stuck story missions'}],
-    ['Missions', [W_EDIT], 'story missions chapters chapter progress mission list done not played next up story percentage load menu replay mission skip mission finish complete the whole story', {tab: 'missions'}],
+    ['Missions', [W_EDIT], 'story missions chapters chapter progress mission list done not played next up story percentage load menu replay mission skip mission finish complete the whole story side missions side quests side quest optional missions stranger strangers which missions are left', {tab: 'missions'}],
     ['Trophies', [W_EDIT], 'trophy trophies platinum awards', {tab: 'trophies'}],
     ['Profile awards', [W_EDIT, 'Trophies'], 'awards profile', {tab: 'trophies', find: 'Profile awards'}],
     ['Fix a problem', [W_EDIT], 'repair broken stuck fix problem help not working doesnt work glitch bug', {tab: 'fix'}],
