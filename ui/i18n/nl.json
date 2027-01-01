@@ -11814,7 +11814,6 @@
 "My outfits couldn’t be changed. Try again.": "Mijn outfits kon niet worden gewijzigd. Probeer het opnieuw.",
 "My outfits couldn’t be read. Close this list and open it again.": "Mijn outfits kon niet worden gelezen. Sluit deze lijst en open hem opnieuw.",
 "This outfit is in My outfits already.": "Deze outfit staat al in Mijn outfits.",
-"Saved to My outfits. You can use it in every save now.": "Opgeslagen in Mijn outfits. Je kunt hem nu in elke save gebruiken.",
 "{0} outfits saved to My outfits.": "{0} outfits opgeslagen in Mijn outfits.",
 "All of Jason’s outfit slots are in use. Empty one in the Outfit editor first.": "Alle outfitplekken van Jason zijn bezet. Maak er eerst een leeg in de Outfit-editor.",
 "All of Lucia’s outfit slots are in use. Empty one in the Outfit editor first.": "Alle outfitplekken van Lucia zijn bezet. Maak er eerst een leeg in de Outfit-editor.",
@@ -15204,5 +15203,7 @@
 "In the Car Editor Studio, under Lights: the colour of the headlight bulbs, and a tint for the rear lights and the indicators.": "In de Car Editor Studio, onder Lichten: de kleur van de koplamplampen en een tint voor de achterlichten en knipperlichten.",
 "No vehicles match in this group.": "Geen voertuig gevonden in deze groep.",
 "Search in All vehicles ({0})": "In alle voertuigen zoeken ({0})",
-"This vehicle is only listed with Experimental on.": "Dit voertuig staat alleen in de lijst met Experimenteel aan."
+"This vehicle is only listed with Experimental on.": "Dit voertuig staat alleen in de lijst met Experimenteel aan.",
+"Saved to My outfits. It isn’t in your save yet: open My outfits and press Put in an outfit slot.": "Opgeslagen in Mijn outfits. Hij staat nog niet in je save: open Mijn outfits en druk op ‘In een outfitplek zetten’.",
+"Saved to My outfits. It isn’t in your save yet: press Put in my save for that.": "Opgeslagen in Mijn outfits. Hij staat nog niet in je save: druk daarvoor op ‘In mijn savegame zetten’."
 }

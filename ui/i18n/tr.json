@@ -11814,7 +11814,6 @@
 "My outfits couldn’t be changed. Try again.": "Kıyafetlerim değiştirilemedi. Yeniden deneyin.",
 "My outfits couldn’t be read. Close this list and open it again.": "Kıyafetlerim okunamadı. Bu listeyi kapatıp yeniden açın.",
 "This outfit is in My outfits already.": "Bu kıyafet zaten Kıyafetlerim’de.",
-"Saved to My outfits. You can use it in every save now.": "Kıyafetlerim’e kaydedildi. Artık her kayıtta kullanabilirsiniz.",
 "{0} outfits saved to My outfits.": "{0} kıyafet Kıyafetlerim’e kaydedildi.",
 "All of Jason’s outfit slots are in use. Empty one in the Outfit editor first.": "Jason’ın bütün kıyafet yuvaları dolu. Önce Kıyafet düzenleyicide birini boşaltın.",
 "All of Lucia’s outfit slots are in use. Empty one in the Outfit editor first.": "Lucia’nın bütün kıyafet yuvaları dolu. Önce Kıyafet düzenleyicide birini boşaltın.",
@@ -15204,5 +15203,7 @@
 "In the Car Editor Studio, under Lights: the colour of the headlight bulbs, and a tint for the rear lights and the indicators.": "Car Editor Studio’da, Işıklar altında: far ampullerinin rengi, arka lambalar ve sinyaller için bir film.",
 "No vehicles match in this group.": "Bu grupta eşleşen araç yok.",
 "Search in All vehicles ({0})": "Tüm araçlarda ara ({0})",
-"This vehicle is only listed with Experimental on.": "Bu araç yalnızca Deneysel açıkken listelenir."
+"This vehicle is only listed with Experimental on.": "Bu araç yalnızca Deneysel açıkken listelenir.",
+"Saved to My outfits. It isn’t in your save yet: open My outfits and press Put in an outfit slot.": "Kıyafetlerim’e kaydedildi. Henüz kaydında değil: Kıyafetlerim’i aç ve “Bir kıyafet yuvasına koy” düğmesine bas.",
+"Saved to My outfits. It isn’t in your save yet: press Put in my save for that.": "Kıyafetlerim’e kaydedildi. Henüz kaydında değil: bunun için “Kaydıma koy” düğmesine bas."
 }

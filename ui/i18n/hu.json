@@ -11814,7 +11814,6 @@
 "My outfits couldn’t be changed. Try again.": "Az Öltözékeim listát nem sikerült módosítani. Próbáld újra.",
 "My outfits couldn’t be read. Close this list and open it again.": "Az Öltözékeim listát nem sikerült beolvasni. Zárd be ezt a listát, és nyisd meg újra.",
 "This outfit is in My outfits already.": "Ez az öltözék már az Öltözékeim között van.",
-"Saved to My outfits. You can use it in every save now.": "Elmentve az Öltözékeim közé. Mostantól minden mentésben használhatod.",
 "{0} outfits saved to My outfits.": "{0} öltözék elmentve az Öltözékeim közé.",
 "All of Jason’s outfit slots are in use. Empty one in the Outfit editor first.": "Jason összes öltözékhelye foglalt. Előbb üríts ki egyet az Öltözékszerkesztőben.",
 "All of Lucia’s outfit slots are in use. Empty one in the Outfit editor first.": "Lucia összes öltözékhelye foglalt. Előbb üríts ki egyet az Öltözékszerkesztőben.",
@@ -15204,5 +15203,7 @@
 "In the Car Editor Studio, under Lights: the colour of the headlight bulbs, and a tint for the rear lights and the indicators.": "A Car Editor Studio részben, a Világítás alatt: a fényszóróizzók színe, valamint sötétítés a hátsó lámpákhoz és az irányjelzőkhöz.",
 "No vehicles match in this group.": "Ebben a csoportban nincs találat.",
 "Search in All vehicles ({0})": "Keresés az összes járműben ({0})",
-"This vehicle is only listed with Experimental on.": "Ez a jármű csak bekapcsolt Kísérleti móddal látszik a listában."
+"This vehicle is only listed with Experimental on.": "Ez a jármű csak bekapcsolt Kísérleti móddal látszik a listában.",
+"Saved to My outfits. It isn’t in your save yet: open My outfits and press Put in an outfit slot.": "Elmentve az Öltözékeim közé. A mentésedben még nincs benne: nyisd meg az Öltözékeim listát, és nyomd meg ezt: „Öltözékhelyre helyezés”.",
+"Saved to My outfits. It isn’t in your save yet: press Put in my save for that.": "Elmentve az Öltözékeim közé. A mentésedben még nincs benne: ehhez nyomd meg ezt: „Berakás a mentésembe”."
 }

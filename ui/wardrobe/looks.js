@@ -299,7 +299,7 @@ export function create(ctx = {}) {
     const clean = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 60) || freeName(w, all);
     const look = {id, who: w, source: 'mine', name: clean, game: false, tags: [...new Set(tags)].filter(x => TAG_KEYS.has(x)), outfit: o, hd: null, thumb: null, at: Date.now()};
     if (!keepMine([look, ...all])) return '';
-    toast(host.myOutfits ? 'Saved to My outfits. You can use it in every save now.' : 'Saved to My outfits.', 'ok');
+    toast(host.myOutfits ? 'Saved to My outfits. It isn’t in your save yet: press Put in my save for that.' : 'Saved to My outfits.', 'ok');
     toPage([id]);
     // the picture: what the stage shows now, when it is this outfit
     if (!outfit || sameAsDraft(o, w)) {

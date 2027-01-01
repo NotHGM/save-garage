@@ -11814,7 +11814,6 @@
 "My outfits couldn’t be changed. Try again.": "Mes tenues n’a pas pu être modifié. Réessaie.",
 "My outfits couldn’t be read. Close this list and open it again.": "Mes tenues n’a pas pu être lu. Ferme cette liste et rouvre-la.",
 "This outfit is in My outfits already.": "Cette tenue est déjà dans Mes tenues.",
-"Saved to My outfits. You can use it in every save now.": "Enregistrée dans Mes tenues. Tu peux maintenant l’utiliser dans toutes les sauvegardes.",
 "{0} outfits saved to My outfits.": "{0} tenues enregistrées dans Mes tenues.",
 "All of Jason’s outfit slots are in use. Empty one in the Outfit editor first.": "Tous les emplacements de tenue de Jason sont pris. Vides-en d’abord un dans l’Éditeur de tenues.",
 "All of Lucia’s outfit slots are in use. Empty one in the Outfit editor first.": "Tous les emplacements de tenue de Lucia sont pris. Vides-en d’abord un dans l’Éditeur de tenues.",
@@ -15204,5 +15203,7 @@
 "In the Car Editor Studio, under Lights: the colour of the headlight bulbs, and a tint for the rear lights and the indicators.": "Dans le Car Editor Studio, sous Feux : la couleur des ampoules des phares, et une teinte pour les feux arrière et les clignotants.",
 "No vehicles match in this group.": "Aucun véhicule ne correspond dans ce groupe.",
 "Search in All vehicles ({0})": "Chercher dans tous les véhicules ({0})",
-"This vehicle is only listed with Experimental on.": "Ce véhicule n’apparaît que si Expérimental est activé."
+"This vehicle is only listed with Experimental on.": "Ce véhicule n’apparaît que si Expérimental est activé.",
+"Saved to My outfits. It isn’t in your save yet: open My outfits and press Put in an outfit slot.": "Enregistrée dans Mes tenues. Elle n’est pas encore dans ta sauvegarde : ouvre Mes tenues et appuie sur « Mettre dans un emplacement de tenue ».",
+"Saved to My outfits. It isn’t in your save yet: press Put in my save for that.": "Enregistrée dans Mes tenues. Elle n’est pas encore dans ta sauvegarde : pour ça, appuie sur « Mettre dans ma sauvegarde »."
 }

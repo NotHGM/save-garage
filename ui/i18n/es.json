@@ -11814,7 +11814,6 @@
 "My outfits couldn’t be changed. Try again.": "No se pudo cambiar Mis atuendos. Inténtalo de nuevo.",
 "My outfits couldn’t be read. Close this list and open it again.": "No se pudo leer Mis atuendos. Cierra esta lista y ábrela otra vez.",
 "This outfit is in My outfits already.": "Este atuendo ya está en Mis atuendos.",
-"Saved to My outfits. You can use it in every save now.": "Guardado en Mis atuendos. Ya puedes usarlo en todas las partidas.",
 "{0} outfits saved to My outfits.": "{0} atuendos guardados en Mis atuendos.",
 "All of Jason’s outfit slots are in use. Empty one in the Outfit editor first.": "Todos los huecos de atuendo de Jason están ocupados. Vacía antes uno en el Editor de atuendos.",
 "All of Lucia’s outfit slots are in use. Empty one in the Outfit editor first.": "Todos los huecos de atuendo de Lucia están ocupados. Vacía antes uno en el Editor de atuendos.",
@@ -15204,5 +15203,7 @@
 "In the Car Editor Studio, under Lights: the colour of the headlight bulbs, and a tint for the rear lights and the indicators.": "En el Car Editor Studio, en Luces: el color de las bombillas de los faros y un tintado para las luces traseras y los intermitentes.",
 "No vehicles match in this group.": "Ningún vehículo coincide en este grupo.",
 "Search in All vehicles ({0})": "Buscar en todos los vehículos ({0})",
-"This vehicle is only listed with Experimental on.": "Este vehículo solo aparece con Experimental activado."
+"This vehicle is only listed with Experimental on.": "Este vehículo solo aparece con Experimental activado.",
+"Saved to My outfits. It isn’t in your save yet: open My outfits and press Put in an outfit slot.": "Guardado en Mis atuendos. Todavía no está en tu partida: abre Mis atuendos y pulsa «Poner en un hueco de atuendo».",
+"Saved to My outfits. It isn’t in your save yet: press Put in my save for that.": "Guardado en Mis atuendos. Todavía no está en tu partida: para eso, pulsa «Poner en mi partida»."
 }

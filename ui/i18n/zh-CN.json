@@ -11817,7 +11817,6 @@
 "My outfits couldn’t be changed. Try again.": "无法更改我的服装。请重试。",
 "My outfits couldn’t be read. Close this list and open it again.": "无法读取我的服装。请关闭此列表后重新打开。",
 "This outfit is in My outfits already.": "这套服装已在我的服装中。",
-"Saved to My outfits. You can use it in every save now.": "已保存到我的服装。现在可以在每个存档中使用。",
 "{0} outfits saved to My outfits.": "已将 {0} 套服装保存到我的服装。",
 "All of Jason’s outfit slots are in use. Empty one in the Outfit editor first.": "Jason 的服装槽位已全部占用。请先在服装编辑器中清空一个。",
 "All of Lucia’s outfit slots are in use. Empty one in the Outfit editor first.": "Lucia 的服装槽位已全部占用。请先在服装编辑器中清空一个。",
@@ -15207,5 +15206,7 @@
 "In the Car Editor Studio, under Lights: the colour of the headlight bulbs, and a tint for the rear lights and the indicators.": "在 Car Editor Studio 的“灯光”中：大灯灯泡的颜色，以及尾灯和转向灯的膜。",
 "No vehicles match in this group.": "这个分组里没有匹配的载具。",
 "Search in All vehicles ({0})": "在所有载具中搜索（{0}）",
-"This vehicle is only listed with Experimental on.": "只有打开“实验性”后，列表里才有这辆载具。"
+"This vehicle is only listed with Experimental on.": "只有打开“实验性”后，列表里才有这辆载具。",
+"Saved to My outfits. It isn’t in your save yet: open My outfits and press Put in an outfit slot.": "已保存到我的服装。它还不在你的存档里：打开我的服装，点击“放入服装槽位”。",
+"Saved to My outfits. It isn’t in your save yet: press Put in my save for that.": "已保存到我的服装。它还不在你的存档里：要放进去，请点击“放进我的存档”。"
 }

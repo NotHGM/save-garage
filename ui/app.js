@@ -16778,8 +16778,8 @@
     const r = await myoDo({op: 'add', outfits});
     if (!r) return;
     MYO.last = r.ids[0];
-    const act = {act: 'myo-open', label: T('My outfits')};
-    if (xs.length === 1) toast(T(r.again ? 'This outfit is in My outfits already.' : 'Saved to My outfits. You can use it in every save now.'), 'ok', act);
+    const act = {act: 'myo-open', label: T('My outfits'), ms: 10000};
+    if (xs.length === 1) toast(T(r.again ? 'This outfit is in My outfits already.' : 'Saved to My outfits. It isn’t in your save yet: open My outfits and press Put in an outfit slot.'), 'ok', act);
     else toast(T(`${nf.format(xs.length - r.again)} outfits saved to My outfits.`), 'ok', act);
   }
   // an outfit into a slot of this save (the next free one, or slot): fitted, and with the outfit's allow switch on when its

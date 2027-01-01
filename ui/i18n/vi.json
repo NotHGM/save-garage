@@ -11814,7 +11814,6 @@
 "My outfits couldn’t be changed. Try again.": "Không thể thay đổi Trang phục của tôi. Hãy thử lại.",
 "My outfits couldn’t be read. Close this list and open it again.": "Không thể đọc Trang phục của tôi. Hãy đóng danh sách này rồi mở lại.",
 "This outfit is in My outfits already.": "Bộ trang phục này đã có trong Trang phục của tôi.",
-"Saved to My outfits. You can use it in every save now.": "Đã lưu vào Trang phục của tôi. Giờ bạn có thể dùng nó trong mọi tệp lưu.",
 "{0} outfits saved to My outfits.": "Đã lưu {0} bộ vào Trang phục của tôi.",
 "All of Jason’s outfit slots are in use. Empty one in the Outfit editor first.": "Tất cả ô trang phục của Jason đã được dùng. Hãy làm trống một ô trong Trình chỉnh sửa trang phục trước.",
 "All of Lucia’s outfit slots are in use. Empty one in the Outfit editor first.": "Tất cả ô trang phục của Lucia đã được dùng. Hãy làm trống một ô trong Trình chỉnh sửa trang phục trước.",
@@ -15204,5 +15203,7 @@
 "In the Car Editor Studio, under Lights: the colour of the headlight bulbs, and a tint for the rear lights and the indicators.": "Trong Car Editor Studio, mục Đèn: màu của bóng đèn pha và lớp màu cho đèn hậu, đèn xi nhan.",
 "No vehicles match in this group.": "Không có xe nào khớp trong nhóm này.",
 "Search in All vehicles ({0})": "Tìm trong tất cả xe ({0})",
-"This vehicle is only listed with Experimental on.": "Xe này chỉ có trong danh sách khi bật Thử nghiệm."
+"This vehicle is only listed with Experimental on.": "Xe này chỉ có trong danh sách khi bật Thử nghiệm.",
+"Saved to My outfits. It isn’t in your save yet: open My outfits and press Put in an outfit slot.": "Đã lưu vào Trang phục của tôi. Nó chưa có trong bản lưu của bạn: mở Trang phục của tôi và nhấn “Đặt vào ô trang phục”.",
+"Saved to My outfits. It isn’t in your save yet: press Put in my save for that.": "Đã lưu vào Trang phục của tôi. Nó chưa có trong bản lưu của bạn: để đưa vào, nhấn “Đưa vào bản lưu của tôi”."
 }

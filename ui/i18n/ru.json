@@ -11814,7 +11814,6 @@
 "My outfits couldn’t be changed. Try again.": "Не удалось изменить «Мои наряды». Попробуй снова.",
 "My outfits couldn’t be read. Close this list and open it again.": "Не удалось прочитать «Мои наряды». Закрой этот список и открой снова.",
 "This outfit is in My outfits already.": "Этот наряд уже есть в «Моих нарядах».",
-"Saved to My outfits. You can use it in every save now.": "Сохранено в «Мои наряды». Теперь его можно использовать в любом сохранении.",
 "{0} outfits saved to My outfits.": "Сохранено нарядов в «Мои наряды»: {0}.",
 "All of Jason’s outfit slots are in use. Empty one in the Outfit editor first.": "Все слоты нарядов Jason заняты. Сначала освободи один в редакторе нарядов.",
 "All of Lucia’s outfit slots are in use. Empty one in the Outfit editor first.": "Все слоты нарядов Lucia заняты. Сначала освободи один в редакторе нарядов.",
@@ -15204,5 +15203,7 @@
 "In the Car Editor Studio, under Lights: the colour of the headlight bulbs, and a tint for the rear lights and the indicators.": "В Car Editor Studio, раздел «Свет»: цвет ламп фар и тонировка задних фонарей и поворотников.",
 "No vehicles match in this group.": "В этой группе ничего не найдено.",
 "Search in All vehicles ({0})": "Искать среди всех машин ({0})",
-"This vehicle is only listed with Experimental on.": "Эта машина видна в списке только при включённом экспериментальном режиме."
+"This vehicle is only listed with Experimental on.": "Эта машина видна в списке только при включённом экспериментальном режиме.",
+"Saved to My outfits. It isn’t in your save yet: open My outfits and press Put in an outfit slot.": "Сохранено в «Мои наряды». В твоём сохранении его ещё нет: открой «Мои наряды» и нажми «Поставить в слот наряда».",
+"Saved to My outfits. It isn’t in your save yet: press Put in my save for that.": "Сохранено в «Мои наряды». В твоём сохранении его ещё нет: для этого нажми «Поместить в моё сохранение»."
 }

@@ -11814,7 +11814,6 @@
 "My outfits couldn’t be changed. Try again.": "マイ衣装を変更できませんでした。もう一度お試しください。",
 "My outfits couldn’t be read. Close this list and open it again.": "マイ衣装を読み込めませんでした。この一覧を閉じて、もう一度開いてください。",
 "This outfit is in My outfits already.": "この衣装はすでにマイ衣装にあります。",
-"Saved to My outfits. You can use it in every save now.": "マイ衣装に保存しました。これでどのセーブでも使えます。",
 "{0} outfits saved to My outfits.": "{0}着をマイ衣装に保存しました。",
 "All of Jason’s outfit slots are in use. Empty one in the Outfit editor first.": "Jasonの衣装スロットはすべて使用中です。先に衣装エディターで1つ空けてください。",
 "All of Lucia’s outfit slots are in use. Empty one in the Outfit editor first.": "Luciaの衣装スロットはすべて使用中です。先に衣装エディターで1つ空けてください。",
@@ -15204,5 +15203,7 @@
 "In the Car Editor Studio, under Lights: the colour of the headlight bulbs, and a tint for the rear lights and the indicators.": "Car Editor Studioの「ライト」で、ヘッドライトバルブの色と、テールライトやウインカーのスモークを選べます。",
 "No vehicles match in this group.": "このグループに一致する車両はありません。",
 "Search in All vehicles ({0})": "すべての車両で検索（{0}）",
-"This vehicle is only listed with Experimental on.": "この車両は「実験的」がオンのときだけ表示されます。"
+"This vehicle is only listed with Experimental on.": "この車両は「実験的」がオンのときだけ表示されます。",
+"Saved to My outfits. It isn’t in your save yet: open My outfits and press Put in an outfit slot.": "マイ衣装に保存しました。まだセーブには入っていません。マイ衣装を開いて「衣装スロットに入れる」を押してください。",
+"Saved to My outfits. It isn’t in your save yet: press Put in my save for that.": "マイ衣装に保存しました。まだセーブには入っていません。入れるには「自分のセーブに入れる」を押してください。"
 }

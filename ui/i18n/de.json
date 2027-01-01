@@ -11814,7 +11814,6 @@
 "My outfits couldn’t be changed. Try again.": "Meine Outfits konnte nicht geändert werden. Versuch es noch mal.",
 "My outfits couldn’t be read. Close this list and open it again.": "Meine Outfits konnte nicht gelesen werden. Schließ die Liste und öffne sie wieder.",
 "This outfit is in My outfits already.": "Dieses Outfit ist schon in Meine Outfits.",
-"Saved to My outfits. You can use it in every save now.": "In Meine Outfits gespeichert. Du kannst es jetzt in jedem Spielstand benutzen.",
 "{0} outfits saved to My outfits.": "{0} Outfits in Meine Outfits gespeichert.",
 "All of Jason’s outfit slots are in use. Empty one in the Outfit editor first.": "Alle Outfitplätze von Jason sind belegt. Leere zuerst einen im Outfit-Editor.",
 "All of Lucia’s outfit slots are in use. Empty one in the Outfit editor first.": "Alle Outfitplätze von Lucia sind belegt. Leere zuerst einen im Outfit-Editor.",
@@ -15204,5 +15203,7 @@
 "In the Car Editor Studio, under Lights: the colour of the headlight bulbs, and a tint for the rear lights and the indicators.": "Im Car Editor Studio unter Licht: die Farbe der Scheinwerferlampen und eine Tönung für Rückleuchten und Blinker.",
 "No vehicles match in this group.": "In dieser Gruppe passt kein Fahrzeug.",
 "Search in All vehicles ({0})": "In allen Fahrzeugen suchen ({0})",
-"This vehicle is only listed with Experimental on.": "Dieses Fahrzeug steht nur in der Liste, wenn Experimentell an ist."
+"This vehicle is only listed with Experimental on.": "Dieses Fahrzeug steht nur in der Liste, wenn Experimentell an ist.",
+"Saved to My outfits. It isn’t in your save yet: open My outfits and press Put in an outfit slot.": "In Meine Outfits gespeichert. In deinem Spielstand ist es noch nicht: Öffne Meine Outfits und drücke „In einen Outfitplatz einsetzen“.",
+"Saved to My outfits. It isn’t in your save yet: press Put in my save for that.": "In Meine Outfits gespeichert. In deinem Spielstand ist es noch nicht: Drücke dafür „In meinen Spielstand“."
 }
