@@ -153,9 +153,24 @@
   & .wdx-chip-sw .wdx-sw-more { padding: 0 .2rem; border: 0; background: none; color: var(--sg-text-2); cursor: pointer; font: 600 var(--sg-text-label)/1 var(--sg-font-text); }
   & .wdx-chip-sw .wdx-sw-more:hover { color: var(--sg-text-1); }
 }
+/* Leave room for Wearing and Write to save as the text grows. On short windows
+   let the label set the button height, keeping a 44px target and room for focus. */
+:root[data-text-size] .wds .wdx-shell:is([data-wdx-layout="desktop"], [data-wdx-layout="compact"]) {
+  & .wdx-foot { padding: 12px; }
+  & .wdx-foot, & .wdx-acts, & .wdx-keep { gap: 8px; }
+  & .wdx-keep .btn { padding-inline: 8px; gap: 6px; }
+  & .wdx-counts:empty { display: none; }
+  & .wdx-chips-empty { padding: 0; font-size: var(--sg-text-small); }
+  @media (max-height: 54rem) {
+    & .wdx-foot { padding-block: 6px; }
+    & .wdx-keep .btn, & .wdx-acts [data-wdx-write] { min-block-size: 44px; padding-block: 3px; }
+  }
+}
+
 /* what is worn: one piece a row, its picture large, its colours under its name */
 .wds .wdx-shell:is([data-wdx-layout="desktop"], [data-wdx-layout="compact"]) {
   & .wdx-wear-end { margin-inline-start: auto; }
+  & .wdx-sum[data-wdx-repeat="true"] { display: none; }
   & .wdx-acts .btn { padding-inline: 1rem; min-inline-size: 0; }
   & .wdx-keep { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   & .wdx-keep .btn { padding-inline: .5rem; min-block-size: 2.5rem; font-size: var(--sg-text-small); line-height: 1.15; white-space: normal; text-align: center; }
