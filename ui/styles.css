@@ -5407,7 +5407,7 @@ details.cp3-details > summary { display: inline-flex; align-items: center; min-h
 .st3-other-h { margin: 0; color: var(--sg-text-2); font-size: var(--sg-text-small); font-weight: 600; }
 .st3-other > details.other-save { margin: 0; }
 .st3-ip { display: flex; flex-wrap: wrap; gap: var(--sg-space-2) var(--sg-space-3); align-items: end; }
-.st3-ip label { flex-basis: 100%; }
+.st3-ip label { flex-basis: 100%; max-width: none; }
 .st3-why { margin: 0; }
 
 /* Send back: the account choice folded, the Done screen's big tick, the save list inside the numbered steps */

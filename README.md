@@ -835,6 +835,21 @@ marks it "Experimental, not tested on a PS5 yet".
 5. Load it from Load Game, or with Continue for the Autosave: the edited save gets the current time, so it counts as
    the newest.
 
+## Jailbroken PS5 with Garlic SaveMgr (experimental)
+
+For a jailbroken PS5 that already runs [Garlic SaveMgr](https://github.com/earthonion/garlic-savemgr), by earthonion.
+Save Garage opens a GTA VI save straight from the console and puts it back in the same place. Nothing goes over the
+internet, and you don't need to pair or sign in to GarlicSaves. An edited save hasn't been loaded in the game this way yet.
+
+1. Close GTA VI, start SaveMgr on the PS5 and leave it running. Open Save Garage on a computer in the same home network.
+2. On Connect or Download, open **Jailbroken PS5 with Garlic SaveMgr**. Press **Find my PS5** and **Use this PS5**, or type
+   its IP address and press **List the GTA VI saves**. Then pick a save. SaveMgr closes it again while you edit.
+3. Press **Save edits**, then **Send back with SaveMgr**, and confirm. If the save on the PS5 changed in the meantime,
+   nothing is replaced: export your file and open the save again.
+
+It uses the [local API of SaveMgr 2.0.21](https://github.com/earthonion/garlic-savemgr/blob/main/API.md). Keep a copy of
+your save in SaveMgr or on a USB drive first.
+
 ## Before you start
 
 - A PS5 with GTA VI (PPSA01547, PPSA38500 or PPSA29660). Tested on system software 14.23. On 14.40.00.05 downloading works, but send-back doesn't finish on some consoles yet ([#126](https://github.com/NotHGM/save-garage/issues/126)).

@@ -2371,6 +2371,7 @@
   function stepWhy(id, st) {
     if (running()) return T('Another task is running. Wait for it to finish.');
     if (available(id, st)) return '';
+    if (st.saveMgr) return T('Use Send back with SaveMgr on the Edit step, or close the file first.');
     if (st.localEdit) return T('A save file from this computer is open.') + ' '
       + (id === 'send' ? T('To send it to your PS5, choose Send to PS5 in the box “A save file on this computer”.') : T('Choose Close the file to use the other steps.'));
     if (id === 'edit' || id === 'send') return T('No save downloaded yet.') + ' ' + T('Download a save from your PS5, or open one on this computer.');
@@ -4257,7 +4258,7 @@
   // a decrypted file open on its own (localEdit): export it, send it to a PS5 in a save of one of its downloads, or close it
   async function localFileAction(action) {
     const st = S.state, current = slotOf(S.slot), from = st?.localFrom || null;
-    if (running() || !current) return;
+    if (running() || !current || (st.saveMgr && manager.busy)) return;
     if (action === 'local-return' && dirty(current)) {
       if (saveGuard(() => saveCurrentSlot())) { pendingReturnAfterSave = true; return; }
       return;
@@ -4313,6 +4314,7 @@
   // the Edit step for a file open on its own: what it is and what can be done with it
   // (with saves from other platforms: where it is from, then where it goes, PS5 first, each with its steps)
   const localPanel = s => {
+    if (S.state.saveMgr) return managerPanel(s);
     const p = S.state.platform, src = p?.source || 'ps5', at = p && p.kind !== 'download' && p.kind !== 'jsav';
     vodkaLoad();                                      // the PC game is one of the places it can go, and an Xbox save's first
     // 1.52.0 (the owner: "not overwhelming"): on a phone the box took a whole screen before every section, so there it
@@ -4848,6 +4850,103 @@
     return (window.SGPlatformChoice.isSupported() ? '<div class="sgpm-return-row"><button class="btn quiet sgpm-return" type="button" data-sgpm-choice="reset">Choose your console</button></div>' : '') + viewPSConnect();
   }
 
+  // ---- A jailbroken PS5 with Garlic SaveMgr (pull request #1041 by earthonion; engine/savemgr.py, EXPERIMENTAL): the PS5's
+  // own save manager lists its GTA VI saves, opens one here and takes it back to the same place. It shares the search for
+  // the PS5, but the console picked here isn't the Data Transfer one.
+  const manager = {host: '', consoles: [], slots: [], busy: false, message: '', more: '', cleanup: false};
+  const managerLabel = slot => [slot.profile, slot.title, T(slot.name === 'memory.dat' ? 'Autosave' : slotText(slot.name) || slot.name)].join(' · ');
+  function managerPicker() {
+    if (WEB || !onThisComputer() || returnFile) return '';
+    return `<details class="other-save adv st3-fold sgm" data-keep="saveMgr" ${S.keep.saveMgr ? 'open' : ''}>
+      <summary>${ic('chevron-down')}<span>Jailbroken PS5 with Garlic SaveMgr</span></summary>
+      <div class="adv-body">
+        <p class="detail">${riskTag('experimental')} ${esc(T('Only for a jailbroken PS5 that runs Garlic SaveMgr, a save tool on the console itself. You don’t need to pair or sign in to GarlicSaves for it.'))}</p>
+        <p class="detail">Close GTA VI, start SaveMgr on the PS5 and leave it running.</p>
+        <div class="row"><button class="btn" type="button" data-act="savemgr-discover" ${manager.busy ? 'disabled' : ''}>${ic('search')}Find my PS5</button></div>
+        ${manager.consoles.length ? `<div class="fields st3-found">${manager.consoles.map(c => `
+          <div class="field"><div class="name"><span data-no-i18n>${esc(c.name)}</span><span class="help" data-no-i18n>${esc(c.host)}</span></div>
+          <div class="inputs"><button class="btn" type="button" data-act="savemgr-pick" data-host="${esc(c.host)}" ${manager.busy ? 'disabled' : ''}>Use this PS5</button></div></div>`).join('')}</div>` : ''}
+        <form data-form="savemgr" class="st3-ip"><label class="note" for="savemgr-ip">Or type its IP address</label>
+          <input id="savemgr-ip" class="ip" required autocomplete="off" inputmode="decimal" placeholder="192.168.1.50" value="${esc(manager.host)}">
+          <button class="btn" type="submit" ${manager.busy ? 'disabled' : ''}>List the GTA VI saves</button></form>
+        ${managerNotice()}
+        ${manager.slots.length ? `<h3 class="h4">Choose a save</h3><div class="stack sgm-slots">${manager.slots.map(slot => `
+          <button class="btn" type="button" data-act="savemgr-open" data-id="${esc(slot.id)}" ${manager.busy ? 'disabled' : ''}><span data-no-i18n>${esc(managerLabel(slot))}</span></button>`).join('')}</div>` : ''}
+      </div></details>`;
+  }
+  function managerNotice() {
+    return `<div class="sgm-say" role="status" aria-live="polite">${manager.message ? `<p class="detail">${esc(T(manager.message))}${manager.more ? ` <span data-no-i18n>(${esc(manager.more)})</span>` : ''}</p>` : ''}${
+      manager.cleanup ? '<button class="btn" type="button" data-act="savemgr-cleanup">Retry cleanup</button>' : ''}</div>`;
+  }
+  function managerPanel(s) {
+    const source = S.state.saveMgr;
+    return `<section class="panel local-file">
+      <h2 class="h3">A save from your PS5, through Garlic SaveMgr</h2>
+      <p class="detail" data-no-i18n>${esc(managerLabel(source))} · ${esc(source.host)}</p>
+      <p class="detail">Edit the save here, press Save edits, then send it back to the same place. Leave the game closed until then.</p>
+      <div class="row">
+        <button type="button" class="btn primary" data-act="savemgr-apply" ${manager.busy || !s.modified || dirty(s) ? 'disabled' : ''}>${ic('send', 1)}Send back with SaveMgr</button>
+        <button type="button" class="btn" data-act="local-export">${ic('download')}Export the file</button>
+        <button type="button" class="btn quiet" data-act="local-close">Close the file</button>
+      </div>
+      ${managerNotice()}
+    </section>`;
+  }
+
+  async function managerAction(action, id) {
+    if (manager.busy || running() || S.saving) return;
+    const st = S.state, source = st.saveMgr;
+    const host = source?.host || manager.host;
+    if (action === 'apply') {
+      const s = slotOf(S.slot);
+      if (!source || !s?.modified || dirty(s)) return;
+      if (!confirm(T('Replace this save on your PS5 with your edited one?') + '\n' + managerLabel(source) + ' · ' + host)) return;
+    }
+    if (action === 'open' && dirtySlots(st).length && !confirm(T('Open another save? Edits you haven’t saved here are lost.'))) return;
+    if (action === 'discover') manager.consoles = [];
+    if (action === 'list' || action === 'discover') manager.slots = [];
+    manager.busy = true;
+    manager.more = '';
+    manager.message = action === 'discover' ? 'Looking for your PS5…' : action === 'apply' ? 'Sending your edited save…' : 'Asking Garlic SaveMgr…';
+    S.keep.saveMgr = true;
+    S.mainKey = ''; renderMain();
+    try {
+      const data = action === 'discover' ? await api('/api/discover', {}) :
+        await api('/api/local-savemgr/' + action, action === 'apply' ? {selectionId: st.selectionId} : {host, id});
+      manager.cleanup = false;
+      manager.message = '';
+      if (action === 'discover') {
+        manager.consoles = data.consoles || [];
+        if (!manager.consoles.length) manager.message = 'No PS5 answered. Check your network, or type its IP address.';
+      } else if (action === 'list') {
+        manager.slots = data.slots;
+        if (!data.slots.length) manager.message = 'No GTA VI saves were found there.';
+      } else if (action === 'cleanup') {
+        manager.message = 'Cleanup done. Look at your save on the PS5 before you try again.';
+      } else {
+        manager.slots = [];
+        S.manualView = action === 'open' ? 'edit' : null;
+        S.tab = 'overview'; S.mainKey = '';
+        onState(data);
+        if (action === 'apply') toast(T('Your edited save is back on the PS5. Start the game and load it.'), 'ok');
+        main.focus({preventScroll: true});
+        window.scrollTo({top: 0});
+      }
+    } catch (e) {
+      manager.cleanup = e.code === 'savemgr_cleanup';
+      const said = String(/^savemgr/.test(e.code) && e.detail || '').split('\n');
+      manager.message = said[0] || ERR[e.code] || 'Garlic SaveMgr didn’t confirm that. Check your PS5 before you try again.';
+      manager.more = said.slice(1).join(' ');
+      if (source) {
+        S.tab = 'overview';
+        toast(T(manager.message), 'error');
+      }
+    } finally {
+      manager.busy = false;
+      S.mainKey = ''; renderMain(); renderPending();
+    }
+  }
+
   function viewPSConnect() {
     const list = S.consoles, found = !!list?.length;
     return `
@@ -4873,7 +4972,7 @@
             <input id="ip" class="ip" inputmode="decimal" autocomplete="off" placeholder="192.168.1.50" value="${esc(S.ipTyped || '')}">
             <button class="btn" type="submit">Use this address</button></form>
             <p class="note">The PS5 shows its IP address here:</p>${st3Menu(['Settings', 'Network', 'Connection Status', 'View Connection Status'])}<p class="note">Two addresses there? Take the IPv4 one: four numbers with dots between them.</p></div></details>
-        ${returnFile ? '' : `<div class="st3-other"><p class="st3-other-h">No PS5 with you, or a save from somewhere else?</p><div class="row">${localButton()}</div><div class="row">${sendFileButton()}</div>${localFold()}${vodkaConnect(true)}</div>`}
+        ${returnFile ? '' : `<div class="st3-other"><p class="st3-other-h">No PS5 with you, or a save from somewhere else?</p><div class="row">${localButton()}</div><div class="row">${sendFileButton()}</div>${localFold()}${vodkaConnect(true)}${managerPicker()}</div>`}
       </div>
       <details class="caps" data-keep="caps" ${S.keep.caps ? 'open' : ''}><summary><h2 id="caps-h">What you can change</h2>${ic('chevron-down')}</summary>
         <p class="note">Story mode only. Every edit is made on a copy, checked against the value it replaces, and can be put back.</p>
@@ -5681,7 +5780,7 @@
         ${jobBox('download')}
         ${advanced('dlAdvanced', S.reuse, `<div class="opt"><label class="toggle small"><input type="checkbox" role="switch" data-reuse-download aria-describedby="reuse-help" ${S.reuse ? 'checked' : ''} ${running() ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> Use an earlier download again if the saves on the PS5 look unchanged</label>
           <p class="help" id="reuse-help">This skips copying the saves from the PS5. It goes only by the dates and sizes the PS5 reports, so it can’t see saves sent to the PS5 from another computer, another data folder or an older Save Garage. If you sent saves that way, leave this off: it would give you the older copy.</p></div>`)}
-        ${onThisComputer() ? `<div class="st3-other"><p class="st3-other-h">A save from somewhere else, or an earlier download?</p><div class="row">${localButton()}</div><div class="row">${sendFileButton()}</div>${localFold()}</div>` : ''}
+        ${onThisComputer() ? `<div class="st3-other"><p class="st3-other-h">A save from somewhere else, or an earlier download?</p><div class="row">${localButton()}</div><div class="row">${sendFileButton()}</div>${localFold()}${managerPicker()}</div>` : ''}
         ${howSaves()}
       </div>`;
   }
@@ -38080,6 +38179,7 @@
     ['Find my PS5', ['Connect'], 'connect console ip address network search', {view: 'connect'}],
     ['Type the PS5’s IP address instead', ['Connect'], 'ip address manual network connection status not found', {view: 'connect', open: 'ipFold'}],
     ['Play on a PC (Tequila or VODKA)', ['Connect'], 'vodka pc port larp pc save pc saves emulator xbox build on pc modded save for pc where to place put save in vodka', {view: 'connect', open: 'vodka'}],
+    ['Jailbroken PS5 with Garlic SaveMgr', ['Connect'], 'jailbreak jailbroken ps5 garlic savemgr save manager payload homebrew mount pull saves directly from the console without pairing usb', {view: 'connect', open: 'saveMgr'}],   // pull request #1041 (earthonion)
     ['Tequila saves on this PC', ['Connect'], 'tequila pc port tequila save put save in tequila open tequila save computer steam windows linux', {view: 'connect', open: 'vodka'}],
     ['Open a save on this computer', ['Download'], 'victory whiplash xbox pc file folder zip decrypted memory.dat sarc import local offline earlier downloads backup tequila vodka larp send play pc save to ps5 console transfer move', {view: 'download', open: 'localPick', find: 'Open a save on this computer'}],
     // 1.61.x (qolfind-161: about 12 players asked how to use a save from a friend, Discord or a website): their words;
@@ -40524,7 +40624,11 @@
     // a PS5 save opened on its own goes straight to the PS5 from the bar (pull request #87); an encrypted one (a jailbroken
     // PS5's, encrypted again on the Edit step) and one from another platform (its destinations there) keep the Edit step
     const direct = !WEB && !xboxUI() && st.localEdit && !st.encrypted && !otherPlatform(st.platform?.source);
-    const summary = title => st.localEdit && !isDirty && direct
+    const summary = title => st.saveMgr && !isDirty   // pull request #1041 (earthonion): back to the PS5 it came from
+      ? `<div class="sum"><span id="pending-title">Edits saved on this computer</span>${slotLine(s)}<small>Not in your game yet. Press Send back with SaveMgr.</small></div>
+         <div class="row">${undoSavedBtn(s)}<button class="btn" data-act="local-export">${ic('download')}Export the file</button>
+           <button class="btn primary" data-act="savemgr-apply" ${manager.busy ? 'disabled' : ''}>${ic('send', 1)}Send back with SaveMgr</button></div>`
+      : st.localEdit && !isDirty && direct
       ? `<div class="sum"><span id="pending-title">Edits saved on this computer</span>${slotLine(s)}<small>Not in your game yet. Press Send to PS5, or export the file.</small></div>
          <div class="row">${undoSavedBtn(s)}<button class="btn" data-act="local-export">${ic('download')}Export the file</button>
            <button class="btn primary" data-act="local-return">${ic('send', 1)}Send to PS5</button></div>`
@@ -41056,6 +41160,14 @@
       if (running()) return;
       act('/api/pair/forget', {}, st => { onState(st); toast('Pairing removed.', 'ok'); });
       return;
+    }
+    if (a === 'savemgr-pick') {
+      if (manager.busy) return;
+      manager.host = b.dataset.host;
+      managerAction('list'); return;
+    }
+    if (['savemgr-discover', 'savemgr-open', 'savemgr-apply', 'savemgr-cleanup'].includes(a)) {
+      managerAction(a.slice('savemgr-'.length), b.dataset.id); return;
     }
     if (['local-export','local-close','local-return'].includes(a)) { localFileAction(a); return; }
     if (a === 'enc-pick') { encOpen(b.dataset.name); return; }           // an encrypted save of a folder or zip
@@ -43292,6 +43404,13 @@
     if (f.dataset.eqForm !== undefined || f.dataset.icForm !== undefined) { e.preventDefault(); return; }   // the item-hash and item-code forms: Enter clicks their button (no inline handler: the page's CSP)
     if (f.dataset.form === 'pc-rename') { e.preventDefault(); pcRename(false); return; }
     if (f.dataset.form === 'vodka-folder') { e.preventDefault(); vodkaTyped = $('#vodka-path')?.value || vodkaTyped; vodkaChoose(false); return; }
+    if (f.dataset.form === 'savemgr') {
+      e.preventDefault();
+      if (manager.busy) return;
+      manager.host = $('#savemgr-ip').value.trim();
+      managerAction('list');
+      return;
+    }
     if (f.dataset.form !== 'ip') return;
     e.preventDefault();
     S.ipTyped = $('#ip').value;

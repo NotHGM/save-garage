@@ -538,7 +538,7 @@ class Page(unittest.TestCase):
         self.assertIn('${localFold()}</div>', local)
         self.assertIn('platformChoiceHTML(pcLocalChoice(), vodkaChoice())', JS)   # Choose your console, Windows: a card
         ps = between('  function viewPSConnect() {', '\n  }\n')
-        self.assertIn('${localFold()}${vodkaConnect(true)}</div>', ps)                # Find your PS5, Windows and Linux
+        self.assertIn('${localFold()}${vodkaConnect(true)}${managerPicker()}</div>', ps)   # Find your PS5, Windows and Linux
         self.assertIn("const vodkaHere = () => onThisComputer() && vodka?.supported === true;", JS)
         self.assertIn("if (a === 'vodka-pick') { pcOpen(); return; }", JS)
 
