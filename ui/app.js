@@ -26005,7 +26005,10 @@
   // 1.71.0 (jokubes33 on Discord, looking for the APC's turret with the rockets): the weapons, which the game gives no name
   const ST_GUN_NAMES = {'7d49571e': 'Big launcher: machine gun, rockets and missiles', '0f8dde1e': 'Machine guns', f988b214: 'Rockets', ebcb1699: 'Missiles', de2dfb5f: 'Machine guns and rockets', d0675fd2: 'Machine guns and missiles',
     '2534d3db': 'Roof turret', '341de5d4': 'Roof turret', '4dabe7f6': 'Roof turret', '07b616d2': 'Roof turret', c94ce5e2: 'Roof turret'};
-  const stName = (file, p) => { const n = geName(file, p) ?? SD.d?.names?.[p] ?? ST_KIT_NAMES[p] ?? (ST_GUN_NAMES[p] ? T(ST_GUN_NAMES[p]) : null); return n ? stCarbonName(n) : null; };
+  // parts the game has no name for, named after the car of the game that wears them. 1.71.0 (00.99, Discord): the police
+  // '19 Buffalo's front bar, read from a patrol car (garagepolice.py)
+  const ST_WORN_NAMES = {'96959320': 'Police Push Bar'};
+  const stName = (file, p) => { const n = geName(file, p) ?? SD.d?.names?.[p] ?? ST_WORN_NAMES[p] ?? ST_KIT_NAMES[p] ?? (ST_GUN_NAMES[p] ? T(ST_GUN_NAMES[p]) : null); return n ? stCarbonName(n) : null; };
   // a list of numbered options (sizing 1 to 27, tyre width -0.18 to +0.3) in number order: the data lists them as they
   // were added. Kinds stay together in their first order; a list of named parts is left as it is
   function stNumSort(ws, name) {
@@ -27857,7 +27860,7 @@
   // all: with the options nothing of which is drawn in 3D (left out otherwise: they are most of the hits)
   function stsFind(n, all) {
     if (STS.res?.q !== n) {
-      const toks = n.split(' ').filter(Boolean), hits = [];
+      const toks = stBars(n).split(' ').filter(Boolean), hits = [];
       STS.words.forEach((x, wi) => { for (const t of toks) if (!x.text.includes(t)) return; hits.push(wi); });
       STS.res = {q: n, toks, hits, all: null, look: null};
     }
@@ -27923,8 +27926,9 @@
   }
   // A part whose own name starts with what was typed first, then this car's own, then the fewest cars. A word that is in
   // neither name can be a car's ("apc turret"): only the cars it names then
+  const stBars = n => n.replace(/\b(bull|push|bash|light)bars?\b/g, '$1 bar');       // typed as one word
   function stOwnFind(s, model, q, X) {
-    const ws = pmNorm(q).split(' ').filter(Boolean);
+    const ws = stBars(pmNorm(q)).split(' ').filter(Boolean);
     if (!ws.length) return [];
     const hit = r => ws.every(w => ` ${r.nameN}`.includes(` ${w}`)) ? 0 : ws.every(w => r.nameN.includes(w)) ? 1 : 2;
     const carsOf = new Map(ws.map(w => [w, new Set(Object.keys(stData().cars).filter(m => ` ${pmNorm(stCarName(X, m))}`.includes(` ${w}`)))]));

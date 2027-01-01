@@ -26,7 +26,7 @@ const esc = x => String(x ?? ''), T = x => x, ic = () => '', nf = new Intl.Numbe
 const pmNorm = t => String(t || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9'’#.+-]+/g, ' ').trim();
 const SD = {d: JSON.parse(fs.readFileSync(path.join(path.dirname(process.argv[1]), 'studio', 'studio-cars.json'), 'utf8'))};
 const stData = () => SD.d, geName = () => null, GE_SLOT = {}, S = {garage: {f: {}}}, ST = {gq: ''}, STS = {state: 'none'};
-const NAMES = {'2189d250': 'APC', '2f03547b': 'Buzzard'}, stCarName = (X, h) => NAMES[h] || `Car ${h}`, stPoliceNote = () => '', stCarbonName = n => n;
+const NAMES = {'36f2d2cf': '’19 Buffalo', '2189d250': 'APC', '2f03547b': 'Buzzard'}, stCarName = (X, h) => NAMES[h] || `Car ${h}`, stPoliceNote = () => '', stCarbonName = n => n;
 eval(cut("  const ST_GUN_NAMES = ", "  // a list of numbered options") + cut("  const ST_SLOT_NAMES = ", "  const stNoName = ") + cut("  const ST_KIT_NAMES = ", "\n") + '\n' + cut("  function stOwnParts(s) {", "  function stSearch(s, car, hq, CH, X) {") + `
   const s = {file: 'f'}, find = (q, m = '00000000') => stOwnFind(s, m, q, null);
   // by the part's name, by its list, and nothing for nonsense
@@ -37,6 +37,9 @@ eval(cut("  const ST_GUN_NAMES = ", "  // a list of numbered options") + cut("  
   const l = find('launcher'); assert.equal(l.length, 1); assert.deepEqual(l[0].cars, ['2189d250']); assert.equal(l[0].r.sl, '9a9019bc');
   const t = find('apc turret'); assert.ok(t.length && t.every(x => x.cars.join() === '2189d250') && t.some(x => x.r.name === 'Roof turret'));
   assert.deepEqual(find('apc'), []);
+  // the police '19 Buffalo's bar (00.99 on Discord found lights and sirens only), and bars typed as one word
+  for (const q of ['push bar', 'pushbar', 'police bar', 'buffalo push bar']) assert.ok(find(q).some(x => x.r.name === 'Police Push Bar' && x.cars.join() === '36f2d2cf'), q);
+  assert.ok(find('bullbar').length > 2); assert.deepEqual(find('bullbars').length, find('bull bar').length); assert.ok(find('bashbar').some(x => x.r.name === 'Double Bash Bar'));
   // this car's own part comes before another car's, and its row opens its own list
   const m = find('tow')[0].cars[0], mine = find('tow', m); assert.ok(mine[0].own);
   ST.gq = 'tow'; let h = stSearchOwn(s, {model: m}, null, '');
