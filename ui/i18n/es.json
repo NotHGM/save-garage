@@ -12326,8 +12326,6 @@
 "Load a ready stunt map, build your own out of ramps, loops and decks, or lay a race track and drive it here against other cars.": "Carga un mapa de acrobacias listo, construye el tuyo con rampas, rizos y plataformas, o traza un circuito y corre aquí contra otros coches.",
 "This save has no list of placed objects, so nothing can be built in it.": "Esta partida no tiene lista de objetos colocados, así que no se puede construir nada en ella.",
 "Save once in the game with the newest version and download it again.": "Guarda una vez en el juego con la versión más nueva y vuelve a descargarla.",
-"This is new and hasn’t been tested on a console yet.": "Esto es nuevo y aún no se ha probado en una consola.",
-"Keep a backup, and start with a small build.": "Guarda una copia y empieza con una construcción pequeña.",
 "Open the Map builder": "Abrir el editor de mapas",
 "Runway hops": "Saltos en la pista",
 "Six wide ramps down the long runway with cars parked behind them.": "Seis rampas anchas a lo largo de la pista de aterrizaje, con coches aparcados detrás.",
@@ -15628,5 +15626,8 @@
 "Some that only other characters wear stayed empty: they are just called Headwear or Eyewear there and can’t be put on.": "Algunos que solo llevan otros personajes se quedaron vacíos: allí solo se llaman Headwear o Eyewear y no se pueden poner.",
 "Load the save once more then, which helped with one of them.": "En ese caso, carga la partida otra vez: con uno de ellos funcionó.",
 "Most of the others are solid too, but you go straight through the cruise ship.": "La mayoría de las demás también son sólidas, pero el crucero se atraviesa sin más.",
-"It comes in short clouds when you pull away at full throttle, not while you rev standing still.": "Sale en nubes cortas cuando arrancas a todo gas, no cuando aceleras parado."
+"It comes in short clouds when you pull away at full throttle, not while you rev standing still.": "Sale en nubes cortas cuando arrancas a todo gas, no cuando aceleras parado.",
+"Tested on a PC": "Probado en un PC",
+"Ready maps, builds and races were tested in the game on a PC.": "Los mapas listos, las construcciones y las carreras se probaron en el juego en un PC.",
+"On a PS5 or an Xbox, keep a backup and start with a small build.": "En una PS5 o una Xbox, guarda una copia y empieza con una construcción pequeña."
 }

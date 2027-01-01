@@ -12326,8 +12326,6 @@
 "Load a ready stunt map, build your own out of ramps, loops and decks, or lay a race track and drive it here against other cars.": "완성된 스턴트 맵을 불러오거나, 램프와 루프, 데크로 직접 만들거나, 트랙을 깔고 여기서 다른 차와 겨루세요.",
 "This save has no list of placed objects, so nothing can be built in it.": "이 세이브에는 배치된 오브젝트 목록이 없어서 아무것도 만들 수 없습니다.",
 "Save once in the game with the newest version and download it again.": "최신 버전 게임에서 한 번 저장한 뒤 다시 다운로드하세요.",
-"This is new and hasn’t been tested on a console yet.": "새 기능이라 아직 콘솔에서 테스트하지 않았습니다.",
-"Keep a backup, and start with a small build.": "백업을 보관하고 작은 제작물부터 시작하세요.",
 "Open the Map builder": "맵 빌더 열기",
 "Runway hops": "활주로 점프",
 "Six wide ramps down the long runway with cars parked behind them.": "긴 활주로에 늘어선 넓은 램프 여섯 개와 그 뒤에 주차된 차들입니다.",
@@ -15628,5 +15626,8 @@
 "Some that only other characters wear stayed empty: they are just called Headwear or Eyewear there and can’t be put on.": "다른 캐릭터만 착용하는 것 중 일부는 비어 있었어요. 게임에서 Headwear나 Eyewear라고만 나오고 착용할 수 없어요.",
 "Load the save once more then, which helped with one of them.": "그럴 때는 세이브를 한 번 더 불러오세요. 그중 하나는 그렇게 해결됐어요.",
 "Most of the others are solid too, but you go straight through the cruise ship.": "나머지도 대부분 단단하지만, 크루즈선은 그대로 통과해요.",
-"It comes in short clouds when you pull away at full throttle, not while you rev standing still.": "풀 액셀로 출발할 때 짧게 뿜어져 나오고, 서서 공회전할 때는 나오지 않아요."
+"It comes in short clouds when you pull away at full throttle, not while you rev standing still.": "풀 액셀로 출발할 때 짧게 뿜어져 나오고, 서서 공회전할 때는 나오지 않아요.",
+"Tested on a PC": "PC에서 테스트됨",
+"Ready maps, builds and races were tested in the game on a PC.": "준비된 맵, 건축물, 레이스는 PC의 게임에서 테스트했습니다.",
+"On a PS5 or an Xbox, keep a backup and start with a small build.": "PS5나 Xbox에서는 백업을 보관하고 작은 건축물부터 시작하세요."
 }

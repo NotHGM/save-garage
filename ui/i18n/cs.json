@@ -12326,8 +12326,6 @@
 "Load a ready stunt map, build your own out of ramps, loops and decks, or lay a race track and drive it here against other cars.": "Načti hotovou kaskadérskou mapu, postav si vlastní z ramp, smyček a plošin, nebo polož závodní trať a projeď ji tady proti jiným autům.",
 "This save has no list of placed objects, so nothing can be built in it.": "Tento save nemá seznam umístěných objektů, takže se v něm nedá nic postavit.",
 "Save once in the game with the newest version and download it again.": "Ulož jednou ve hře s nejnovější verzí a save znovu stáhni.",
-"This is new and hasn’t been tested on a console yet.": "Je to novinka a na konzoli zatím nebyla vyzkoušena.",
-"Keep a backup, and start with a small build.": "Nech si zálohu a začni malou stavbou.",
 "Open the Map builder": "Otevřít Tvůrce map",
 "Runway hops": "Skoky na ranveji",
 "Six wide ramps down the long runway with cars parked behind them.": "Šest širokých ramp na dlouhé ranveji a za nimi zaparkovaná auta.",
@@ -15628,5 +15626,8 @@
 "Some that only other characters wear stayed empty: they are just called Headwear or Eyewear there and can’t be put on.": "Některé, které nosí jen jiné postavy, zůstaly prázdné: jmenují se tam jen Headwear nebo Eyewear a nejdou nasadit.",
 "Load the save once more then, which helped with one of them.": "V tom případě načti save ještě jednou, u jednoho z nich to pomohlo.",
 "Most of the others are solid too, but you go straight through the cruise ship.": "Většina ostatních je taky pevná, ale výletní lodí projedeš skrz.",
-"It comes in short clouds when you pull away at full throttle, not while you rev standing still.": "Jde v krátkých oblacích, když se rozjíždíš na plný plyn, ne když túruješ na místě."
+"It comes in short clouds when you pull away at full throttle, not while you rev standing still.": "Jde v krátkých oblacích, když se rozjíždíš na plný plyn, ne když túruješ na místě.",
+"Tested on a PC": "Vyzkoušeno na PC",
+"Ready maps, builds and races were tested in the game on a PC.": "Hotové mapy, stavby a závody jsme vyzkoušeli ve hře na PC.",
+"On a PS5 or an Xbox, keep a backup and start with a small build.": "Na PS5 nebo Xboxu si nech zálohu a začni malou stavbou."
 }

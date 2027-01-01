@@ -12326,8 +12326,6 @@
 "Load a ready stunt map, build your own out of ramps, loops and decks, or lay a race track and drive it here against other cars.": "Laad een kant-en-klare stuntkaart, bouw er zelf een met hellingen, loopings en platforms, of leg een parcours en race hier tegen andere auto’s.",
 "This save has no list of placed objects, so nothing can be built in it.": "Deze save heeft geen lijst met geplaatste objecten, dus er kan niets in gebouwd worden.",
 "Save once in the game with the newest version and download it again.": "Sla één keer op in het spel met de nieuwste versie en download de save opnieuw.",
-"This is new and hasn’t been tested on a console yet.": "Dit is nieuw en nog niet op een console getest.",
-"Keep a backup, and start with a small build.": "Bewaar een reservekopie en begin met een klein bouwwerk.",
 "Open the Map builder": "Kaartbouwer openen",
 "Runway hops": "Landingsbaansprongen",
 "Six wide ramps down the long runway with cars parked behind them.": "Zes brede hellingen op de lange landingsbaan, met geparkeerde auto’s erachter.",
@@ -15628,5 +15626,8 @@
 "Some that only other characters wear stayed empty: they are just called Headwear or Eyewear there and can’t be put on.": "Sommige die alleen andere personages dragen, bleven leeg: ze heten daar alleen Headwear of Eyewear en je kunt ze niet opzetten.",
 "Load the save once more then, which helped with one of them.": "Laad de save dan nog een keer, bij één ervan hielp dat.",
 "Most of the others are solid too, but you go straight through the cruise ship.": "De meeste andere zijn ook massief, maar door het cruiseschip ga je gewoon heen.",
-"It comes in short clouds when you pull away at full throttle, not while you rev standing still.": "Hij komt in korte wolken als je met vol gas wegrijdt, niet als je stilstaand gas geeft."
+"It comes in short clouds when you pull away at full throttle, not while you rev standing still.": "Hij komt in korte wolken als je met vol gas wegrijdt, niet als je stilstaand gas geeft.",
+"Tested on a PC": "Getest op een pc",
+"Ready maps, builds and races were tested in the game on a PC.": "Kant-en-klare maps, bouwsels en races zijn in het spel op een pc getest.",
+"On a PS5 or an Xbox, keep a backup and start with a small build.": "Houd op een PS5 of Xbox een back-up en begin met een klein bouwsel."
 }

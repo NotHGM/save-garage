@@ -1185,7 +1185,7 @@ and `errors` says why:
   `{"custom": {"x", "y", "z"}}` (x and y on walkable ground, 1.5 m added to z, which may be at most `belowM` m under the
   lowest walkable surface there). Refusals: `teleport_water`, `teleport_no_ground`, `teleport_below_ground`,
   `out_of_range`, `bad_request`.
-- `builder` (the Map builder tab, experimental, engine/placed.py): `items` (what this app placed: `k` a key of the
+- `builder` (the Map builder tab, engine/placed.py): `items` (what this app placed: `k` a key of the
   catalogue, `p` `[x, y, z]`, `r` `[tilt, lean, heading]` in degrees, turned round y, then x, then z, `f` fixed in
   place, `g` the piece it belongs to, 0 for none), `others` (rows placed by the game or another tool), `catalogue`
   (`groups`, `kinds`, `objects` and `vehicles` with their measured `box`, `[x0, y0, z0, x1, y1, z1]` in metres), `maxItems`, `maxVehicles`, `bounds`, `lift` and

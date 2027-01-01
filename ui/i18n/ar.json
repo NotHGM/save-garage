@@ -12326,8 +12326,6 @@
 "Load a ready stunt map, build your own out of ramps, loops and decks, or lay a race track and drive it here against other cars.": "حمّل خريطة ألعاب خطرة جاهزة، أو ابنِ خريطتك من منحدرات وحلقات ومنصات، أو ضع مسارًا وتسابق هنا ضد سيارات أخرى.",
 "This save has no list of placed objects, so nothing can be built in it.": "لا يحتوي هذا الحفظ على قائمة أغراض موضوعة، لذا لا يمكن بناء شيء فيه.",
 "Save once in the game with the newest version and download it again.": "احفظ مرة واحدة في اللعبة بأحدث إصدار ثم نزّله من جديد.",
-"This is new and hasn’t been tested on a console yet.": "هذه ميزة جديدة ولم تُختبر على جهاز ألعاب بعد.",
-"Keep a backup, and start with a small build.": "احتفظ بنسخة احتياطية وابدأ ببناء صغير.",
 "Open the Map builder": "افتح محرّر الخرائط",
 "Runway hops": "قفزات المدرج",
 "Six wide ramps down the long runway with cars parked behind them.": "ستة منحدرات عريضة على طول المدرج الطويل، وخلفها سيارات متوقفة.",
@@ -15628,5 +15626,8 @@
 "Some that only other characters wear stayed empty: they are just called Headwear or Eyewear there and can’t be put on.": "بعض ما ترتديه شخصيات أخرى فقط بقي فارغًا: يظهر هناك باسم Headwear أو Eyewear فقط ولا يمكن ارتداؤه.",
 "Load the save once more then, which helped with one of them.": "عندها حمّل الحفظ مرة أخرى، فقد ساعد ذلك مع واحدة منها.",
 "Most of the others are solid too, but you go straight through the cruise ship.": "معظم القطع الأخرى صلبة أيضًا، لكنك تمرّ عبر السفينة السياحية مباشرة.",
-"It comes in short clouds when you pull away at full throttle, not while you rev standing still.": "يخرج في سُحب قصيرة حين تنطلق بأقصى سرعة، لا حين تضغط الوقود وأنت واقف."
+"It comes in short clouds when you pull away at full throttle, not while you rev standing still.": "يخرج في سُحب قصيرة حين تنطلق بأقصى سرعة، لا حين تضغط الوقود وأنت واقف.",
+"Tested on a PC": "مُجرَّب على جهاز كمبيوتر",
+"Ready maps, builds and races were tested in the game on a PC.": "جُرّبت الخرائط الجاهزة والأبنية والسباقات داخل اللعبة على جهاز كمبيوتر.",
+"On a PS5 or an Xbox, keep a backup and start with a small build.": "على PS5 أو Xbox احتفظ بنسخة احتياطية وابدأ ببناء صغير."
 }

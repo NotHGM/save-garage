@@ -12329,8 +12329,6 @@
 "Load a ready stunt map, build your own out of ramps, loops and decks, or lay a race track and drive it here against other cars.": "加载现成的特技地图，用坡道、环道和平台自己搭一张，或铺一条赛道，在这里和其他车比赛。",
 "This save has no list of placed objects, so nothing can be built in it.": "此存档没有放置物件的列表，所以无法在里面建造。",
 "Save once in the game with the newest version and download it again.": "请用最新版本在游戏里存一次档，再重新下载。",
-"This is new and hasn’t been tested on a console yet.": "这是新功能，还没有在主机上测试过。",
-"Keep a backup, and start with a small build.": "请保留备份，并从小作品开始。",
 "Open the Map builder": "打开地图编辑器",
 "Runway hops": "跑道连跳",
 "Six wide ramps down the long runway with cars parked behind them.": "长跑道上的六个宽坡道，后面停着汽车。",
@@ -15631,5 +15629,8 @@
 "Some that only other characters wear stayed empty: they are just called Headwear or Eyewear there and can’t be put on.": "有些只有其他角色才戴的仍是空的：在游戏里只叫 Headwear 或 Eyewear，也戴不上。",
 "Load the save once more then, which helped with one of them.": "这时再读一次存档，其中一件就这样好了。",
 "Most of the others are solid too, but you go straight through the cruise ship.": "其他大多数也是实心的，但游轮可以直接穿过去。",
-"It comes in short clouds when you pull away at full throttle, not while you rev standing still.": "全油门起步时会冒出短短几团，原地轰油门则不会。"
+"It comes in short clouds when you pull away at full throttle, not while you rev standing still.": "全油门起步时会冒出短短几团，原地轰油门则不会。",
+"Tested on a PC": "已在PC上测试",
+"Ready maps, builds and races were tested in the game on a PC.": "现成地图、建造和比赛都已在PC版游戏中测试过。",
+"On a PS5 or an Xbox, keep a backup and start with a small build.": "在PS5或Xbox上，请保留备份，并从小型建造开始。"
 }

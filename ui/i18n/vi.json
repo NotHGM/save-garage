@@ -12326,8 +12326,6 @@
 "Load a ready stunt map, build your own out of ramps, loops and decks, or lay a race track and drive it here against other cars.": "Tải một bản đồ biểu diễn làm sẵn, tự xây bằng dốc, vòng lộn và sàn, hoặc vạch đường đua rồi đua với xe khác ngay tại đây.",
 "This save has no list of placed objects, so nothing can be built in it.": "Bản lưu này không có danh sách vật thể đã đặt, nên không thể xây gì trong đó.",
 "Save once in the game with the newest version and download it again.": "Hãy lưu một lần trong game bằng phiên bản mới nhất rồi tải lại bản lưu.",
-"This is new and hasn’t been tested on a console yet.": "Tính năng này còn mới và chưa được thử trên máy chơi game.",
-"Keep a backup, and start with a small build.": "Hãy giữ một bản sao lưu và bắt đầu với công trình nhỏ.",
 "Open the Map builder": "Mở trình tạo bản đồ",
 "Runway hops": "Nhảy trên đường băng",
 "Six wide ramps down the long runway with cars parked behind them.": "Sáu dốc rộng dọc đường băng dài, phía sau là xe đỗ.",
@@ -15628,5 +15626,8 @@
 "Some that only other characters wear stayed empty: they are just called Headwear or Eyewear there and can’t be put on.": "Một số món chỉ nhân vật khác đeo thì vẫn trống: trong đó chúng chỉ được gọi là Headwear hoặc Eyewear và không đeo được.",
 "Load the save once more then, which helped with one of them.": "Khi đó hãy tải lại bản lưu thêm một lần, với một món thì cách này có tác dụng.",
 "Most of the others are solid too, but you go straight through the cruise ship.": "Hầu hết các món khác cũng rắn chắc, nhưng bạn đi xuyên qua tàu du lịch.",
-"It comes in short clouds when you pull away at full throttle, not while you rev standing still.": "Khói ra từng đợt ngắn khi bạn đạp hết ga xuất phát, không phải khi đứng yên rồ ga."
+"It comes in short clouds when you pull away at full throttle, not while you rev standing still.": "Khói ra từng đợt ngắn khi bạn đạp hết ga xuất phát, không phải khi đứng yên rồ ga.",
+"Tested on a PC": "Đã thử trên PC",
+"Ready maps, builds and races were tested in the game on a PC.": "Bản đồ có sẵn, công trình và cuộc đua đã được thử trong game trên PC.",
+"On a PS5 or an Xbox, keep a backup and start with a small build.": "Trên PS5 hoặc Xbox, hãy giữ bản sao lưu và bắt đầu với một công trình nhỏ."
 }

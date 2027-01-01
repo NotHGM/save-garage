@@ -6271,6 +6271,7 @@
   // each: dev_scratch/research/tested-matrix.md
   const riskTag = r => ({both: window.SGTested?.badgeByStatus('both'), ps5: window.SGTested?.badgeByStatus('ps5'), xbox: window.SGTested?.badgeByStatus('xbox'), tested: `<span class="risk tested">${sign('tested')}Tested on PS5</span>`, caution: `<span class="risk caution">${sign('caution')}Not tested yet</span>`,
                          danger: `<span class="risk danger">${sign('danger')}Can break your save</span>`, untested: `<span class="risk caution">${sign('caution')}Not tested on a PS5 yet</span>`,
+                         pc: `<span class="risk tested">${sign('tested')}Tested on a PC</span>`,   // the Map builder and its races: three test rounds on a PC (1.71.0)
                          experimental: `<span class="risk caution">${sign('caution')}Experimental, not tested on a PS5 yet</span>`,
                          share: `<span class="risk caution">${sign('caution')}Experimental: many players share cars this way</span>`,   // vehicleshare.py (docs/vehicle-share.md, PS5 test)
                          fogLeave: `<span class="risk caution">${sign('caution')}Trophy tested on a PS5, the fog fix not yet</span>`,   // fog.py leave one region (1.50.0)
@@ -35856,18 +35857,18 @@
     tpRedraw(s.file, false);
   }
 
-  // ---- Map builder (placed.py, 1.70.0, experimental): objects and vehicles placed in the world. The tab shows a card
+  // ---- Map builder (placed.py, 1.70.0; out of Experimental in 1.71.0): objects and vehicles placed in the world. The tab shows a card
   // that opens the builder, a studio over the window as the Car Editor Studio is (ui/builder.js, its 3D view on the
   // Teleport tab's map in ui/builder3d.js, its models in ui/builder-models.js). It is made once for a save as read; the
   // draft (draft.world.builder: {items, start, removeOthers}) travels with the World edits.
   function panelBuilder(s) {
     const B = S.world[s.file]?.builder;
-    const head = `<header class="mx-head"><p class="mx-eyebrow">${riskTag('experimental')}</p><h2 class="mx-title">Map builder</h2>
+    const head = `<header class="mx-head"><p class="mx-eyebrow">${riskTag('pc')}</p><h2 class="mx-title">Map builder</h2>
       <p class="mx-lead">Load a ready stunt map, build your own out of ramps, loops and decks, or lay a race track and drive it here against other cars.</p></header>`;
     if (!B || B.problem) return `<div class="mb-page mx-page">${head}<div class="callout">This save has no list of placed objects, so nothing can be built in it. Save once in the game with the newest version and download it again.</div></div>`;
     const d = draftOf(s.file).world.builder, items = d?.items || B.items, n = items.length, v = items.filter(x => x.k.startsWith('v:')).length;
     return `<div class="mb-page mx-page">${head}
-      ${st3Trap(`<span>This is new and hasn’t been tested on a console yet.</span> <span>Keep a backup, and start with a small build.</span>`)}
+      ${st3Trap(`<span>Ready maps, builds and races were tested in the game on a PC.</span> <span>On a PS5 or an Xbox, keep a backup and start with a small build.</span>`, 'tested')}
       <section class="mb-open" aria-labelledby="mb-open-h"><div><h3 id="mb-open-h">${n ? 'Your build' : 'Build something'}</h3>
         <p>${n ? `<span class="mb-now">${n} placed</span> · <span class="mb-now">${v} vehicles</span>${d?.start ? ' · <span>You start near it</span>' : ''}` : 'Build on the real map with the game’s own objects and vehicles, in a studio of its own.'}</p>
         ${S.mbFailed ? '<p class="callout danger">The builder couldn’t be loaded. Try again.</p>' : ''}
@@ -35909,7 +35910,7 @@
         const {createBuilder} = await import('./builder.js');
         const w = draftOf(file).world, names = new Map(read.catalogue.vehicles.map(x => [x.k.slice(2), x.name]));
         S.mb = {file, read, b: createBuilder({read, draft: w.builder || null, position: S.world[file]?.teleport?.position || null, esc, ic, nf: nf2, keepFrame: !!S.keepFrames,
-          title: s.name || s.file, key: file, tag: riskTag('experimental'), assets: mbAssets, carPic: h => gaPicImg({model: h, name: names.get(h)}),
+          title: s.name || s.file, key: file, tag: riskTag('pc'), assets: mbAssets, carPic: h => gaPicImg({model: h, name: names.get(h)}),
           onClose() { S.mainKey = ''; renderMain(); $('[data-act="mb-open"]')?.focus({preventScroll: true}); if (dirty(s)) toast(`${T('Changes not saved yet')}. ${T('Save edits, at the bottom of the page, writes them.')}`, 'info', {act: 'save', label: T('Save')}); },
           onChange(edit) {
             const d = draftOf(file).world;

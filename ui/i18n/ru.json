@@ -12326,8 +12326,6 @@
 "Load a ready stunt map, build your own out of ramps, loops and decks, or lay a race track and drive it here against other cars.": "Загрузи готовую трюковую карту, построй свою из рамп, петель и платформ или проложи трассу и гоняй здесь против других машин.",
 "This save has no list of placed objects, so nothing can be built in it.": "В этом сохранении нет списка размещённых объектов, поэтому в нём ничего нельзя построить.",
 "Save once in the game with the newest version and download it again.": "Сохранись один раз в игре с последней версией и скачай сохранение заново.",
-"This is new and hasn’t been tested on a console yet.": "Это новинка, и на консоли её ещё не проверяли.",
-"Keep a backup, and start with a small build.": "Храни резервную копию и начни с небольшой постройки.",
 "Open the Map builder": "Открыть редактор карт",
 "Runway hops": "Прыжки на полосе",
 "Six wide ramps down the long runway with cars parked behind them.": "Шесть широких рамп на длинной взлётной полосе, за ними припаркованы машины.",
@@ -15628,5 +15626,8 @@
 "Some that only other characters wear stayed empty: they are just called Headwear or Eyewear there and can’t be put on.": "Некоторые, которые носят только другие персонажи, остались пустыми: там они называются просто Headwear или Eyewear, и надеть их нельзя.",
 "Load the save once more then, which helped with one of them.": "Тогда загрузи сохранение ещё раз: с одним из них это помогло.",
 "Most of the others are solid too, but you go straight through the cruise ship.": "Большинство остальных тоже твёрдые, но сквозь круизный лайнер ты проходишь насквозь.",
-"It comes in short clouds when you pull away at full throttle, not while you rev standing still.": "Он идёт короткими клубами, когда трогаешься с полным газом, а не когда газуешь на месте."
+"It comes in short clouds when you pull away at full throttle, not while you rev standing still.": "Он идёт короткими клубами, когда трогаешься с полным газом, а не когда газуешь на месте.",
+"Tested on a PC": "Проверено на ПК",
+"Ready maps, builds and races were tested in the game on a PC.": "Готовые карты, постройки и гонки проверены в игре на ПК.",
+"On a PS5 or an Xbox, keep a backup and start with a small build.": "На PS5 или Xbox сохрани копию и начни с небольшой постройки."
 }

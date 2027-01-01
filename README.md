@@ -31,7 +31,7 @@
 
 **Save Garage is a free, open-source save editor for GTA VI (GTA 6) story mode, on PS5 and Xbox.** Change your money, ammo and guns,
 cars and their parts, Lucia's and Jason's clothes and looks, stats, levels and the 100% checklist, and even play as
-Mandy, Vicki and about 1,500 other characters or build your own stunt maps (experimental). You run it on your own computer, it shows how far every edit has
+Mandy, Vicki and about 1,500 other characters or build your own stunt maps and races. You run it on your own computer, it shows how far every edit has
 been tested, and it backs up your original save before anything changes.
 
 | | |
@@ -40,6 +40,7 @@ been tested, and it backs up your original save before anything changes.
 | **Xbox Series X\|S** | Windows only: Save Garage downloads your GTA VI cloud save through the Xbox app on your PC, you edit it, and it sends the edited save back to Xbox cloud storage, which syncs it to the console. Tested on Xbox by players. See [Xbox cloud saves on Windows](#xbox-cloud-saves-on-windows). |
 | **PC (Tequila and VODKA)** | Experimental: Save Garage finds the saves on your computer, and one button puts an edited save back. See [Play on a PC](#play-on-a-pc-experimental). |
 | **VIctory and Whiplash** | Experimental: open, edit and write back their story saves, or move a save to a PS5. See [Other platforms](#other-platforms-experimental). |
+| **In your browser** | New in 1.71.0: [savegarage.dev/edit](https://savegarage.dev/edit/) is the same editor without installing anything, for a save file you already have. The save stays on your device. It can't reach a console, so downloading from and sending to a PS5 or an Xbox needs the app. See [The browser editor](#the-browser-editor). |
 | **Runs on** | **Windows 10 and 11** (desktop app installer, or a zip that opens in your browser), **macOS** (desktop app, notarised by Apple, or a zip), **Linux** (x86-64). |
 | **Languages** | 18: English, Deutsch, Nederlands, Français, Español, Português (Brasil), Italiano, Polski, Русский, العربية, 日本語, 한국어, 中文（简体）, from 1.57.0 Türkçe, from 1.59.1 繁體中文, Tiếng Việt, from 1.70.0 Magyar, and from 1.71.0 Čeština. |
 | **Price** | Free, GPL-3.0. No paid version, nothing locked, no ads. |
@@ -57,11 +58,11 @@ been tested, and it backs up your original save before anything changes.
 
 ## Contents
 
-- **Start here:** [Download](#download) · [What's new in 1.70.0](#whats-new-in-1700) ·
+- **Start here:** [Download](#download) · [What's new in 1.71.0](#whats-new-in-1710) ·
   **[Feature overview](#feature-overview)** (what Save Garage can do, and where) · [Play as Mandy, Vicki and other characters](#play-as-mandy-vicki-and-other-characters-in-gta-6) ·
   [Before you start](#before-you-start) · [How to use it](#how-to-use-it)
 - **In detail:** [What you can change](#what-you-can-change) · [Vehicles](#vehicles) ·
-  [Car Editor Studio](#car-editor-studio-experimental) · [Map builder](#map-builder-experimental) · [Play on a PC](#play-on-a-pc-experimental) · [Other platforms](#other-platforms-experimental) ·
+  [Car Editor Studio](#car-editor-studio-experimental) · [Map builder](#map-builder) · [The browser editor](#the-browser-editor) · [Play on a PC](#play-on-a-pc-experimental) · [Other platforms](#other-platforms-experimental) ·
   [Screenshots and recordings](#screenshots-and-recordings)
 - **Privacy and updates:** [Safety and security](#safety-and-security) · [What leaves your computer](#what-leaves-your-computer) ·
   [Signing in to GarlicSaves](#signing-in-to-garlicsaves) · [Use your own jailbroken PS5](#use-your-own-jailbroken-ps5) ·
@@ -94,27 +95,28 @@ From 1.31.0 on, Save Garage installs new versions itself the next time you start
 [guide on savegarage.dev](https://savegarage.dev/guide). Start small: change a little, send it back and check it loads
 before you change more.
 
-## What's new in 1.70.0
+## What's new in 1.71.0
 
 The full list is in the [release notes](https://github.com/NotHGM/save-garage/releases) and the
 [changelog](https://savegarage.dev/changelog). The headlines:
 
-- **[Map builder](#map-builder-experimental)** (experimental): 74 ready maps, your own ramps, loops and decks out
-  of 2,793 objects, and race tracks you drive in the app against other cars.
-- **The new Wardrobe** (preview) over the whole window, with a Police section, make-up and hairstyles to try on in 3D,
-  and **My outfits**, a list of outfits Save Garage keeps for you.
-- **NPC swap:** the people of the city bring their own body, NPC hairstyles, nails and skin tones have a place of their
-  own, and several NPC outfits fit into one save (experimental).
-- **Car Editor Studio:** body paint, rim colours, underglow, window tint and 84 Standout liveries for every car it can
-  edit, without importing anything (experimental).
-- **Is Save Garage safe?** A Safety page in the app says in plain words where your save goes, who sees it and what is
-  kept, and Velocity has a switch of its own.
-- **Homes:** the rest of Jason's restored house, with a way to take it out again (experimental).
-- **Completion:** race medals, race wins and magazine scans one at a time, and more
-  [story fixes](#completion-and-story-fixes) (all experimental).
-- **World:** season and colours, days later, a stronger vest, and no hunger, tiredness or fitness loss (experimental).
-- **Transfers:** clearer waiting, a warning before you reach GarlicSaves' limit, and a backup of your downloads on
-  GarlicSaves (experimental).
+- **[The browser editor](#the-browser-editor):** edit a save on [savegarage.dev/edit](https://savegarage.dev/edit/)
+  without installing anything.
+- **Ask the helper:** a small chat window that knows Save Garage, answers in your language and offers a button that does
+  what you asked for.
+- **[Map builder](#map-builder):** out of Experimental after three rounds of tests in the game on a PC. The real world in
+  3D to build on, 74 ready maps, 2,793 objects, bridges, cranes and ships, and all 53 courses of the game's own races.
+- **Easier to understand:** plain words in the whole app, a Wardrobe with one clear button to start, **Undo** for single
+  changes, and a Find a feature that knows everyday words.
+- **In the 3D Wardrobe:** hair colours, clothes colours and make-up piece by piece *(experimental)*.
+- **Garage:** a page for **Wraps** with 4,563 designs, **Vehicle sheets** with a quick set-up, a **Garage check**, bulletproof
+  for every vehicle at once, and trunks filled for many cars at once.
+- **Your whole character in one code**, and long fingernails, NPC hair colours and new looks that show on the first load
+  *(experimental)*.
+- **[Play on a PC](#play-on-a-pc-experimental):** pick a save of Tequila or VODKA, change it, put it back *(experimental)*.
+- **Transfers:** a send that finds the way to your PS5 by itself, a count of the transfer keys, and
+  [Garlic SaveMgr](#jailbroken-ps5-with-garlic-savemgr-experimental) for a jailbroken PS5 *(experimental)*.
+- **Čeština** is the 18th language, and a **Streaming** button hides your names and codes while you record.
 
 ## Feature overview
 
@@ -123,16 +125,16 @@ section of it, and **bold** is what the button or page is called in the app. Can
 feature** at the top of the app and type what you want in your own words. It also takes a car code, an outfit code or an
 item code, and opens the right page.
 
-Every edit carries a label: **Tested on PS5 and Xbox**, **Tested on PS5**, **Tested on Xbox**, **Experimental** (written the
+Every edit carries a label: **Tested on PS5 and Xbox**, **Tested on PS5**, **Tested on Xbox**, **Tested on a PC**, **Experimental** (written the
 way the game writes it, not confirmed on a console yet, or seen working by only one player so far) or **Can break your
 save**. Here, *(experimental)* means the same, and *(tested)* names the consoles players saw it working on. Keep a backup of your save before you
 use those. More detail for most areas is in [What you can change](#what-you-can-change).
 
 **Jump to:** [Money](#money) · [Guns, ammo and consumables](#guns-ammo-and-consumables) ·
-[Clothes and outfits](#wardrobe-and-gear) · [NPC swap and looks](#npc-swap-and-looks) · [Garage](#garage) ·
+[Clothes and outfits](#clothes-and-outfits) · [NPC swap and looks](#npc-swap-and-looks) · [Garage](#garage) ·
 [Car Editor Studio](#the-car-editor-studio) · [Completion and story fixes](#completion-and-story-fixes) ·
 [Lucia, Jason and the world](#lucia-jason-and-the-world) · [Teleport](#teleport) ·
-[Map builder](#map-builder-experimental) · [Stats, trophies and save data](#stats-trophies-and-save-data) ·
+[Map builder](#map-builder) · [Stats, trophies and save data](#stats-trophies-and-save-data) ·
 [Saves, sharing and sending](#saves-sharing-and-sending) · [The app itself](#the-app-itself)
 
 ### Money
@@ -143,6 +145,7 @@ use those. More detail for most areas is in [What you can change](#what-you-can-
 | **Bed stash** | The money under the bed. |
 | **BuckMe pending** *(experimental, worked for a player on Xbox)* | Money past the bank's limit, as deposits the game pays in over time. |
 | BuckMe limit *(experimental)* | Pick the limit of a later tier, up to $2,000,000. A Chapter 1 save from before the mission Buck Me can get BuckMe and RydeMe early. |
+| **Money on its way** | The deposits BuckMe still has to pay in, one by one: who sent it, what for and how much. |
 | Repairs | A bank that says "insufficient funds", money shops won't take, and slots an old money edit filled up. |
 
 ### Guns, ammo and consumables
@@ -150,11 +153,14 @@ use those. More detail for most areas is in [What you can change](#what-you-can-
 | What | How |
 |---|---|
 | **Missing ammo** and Fill all ammo | Every ammo type, up to the most the game keeps. |
+| **Refill everything** *(experimental)* | Ammo, consumables, the parachute and the armour of both characters, or of one, in one press. |
 | **Add guns**, **More guns**, **Standout weapons** | Search by name or type. Parts can be seen in 3D on 55 guns. |
 | **Finishes, extra parts and discovery** | Finishes, attachments, and weapons marked as discovered in the compendium. |
 | **Copy guns between Lucia and Jason** | Everything one of them has, for the other. |
 | **Remove weapons** *(experimental, worked for a player on Xbox)* | Takes weapons out of the car and the lockers, and frees their inventory slots. In Clothes and outfits, Tools & hair. |
 | **Consumables** | Adrenaline, Zombix, cigarettes, cigars, vapes, joints and Manifesticks, each with a number you choose. |
+| Packs and food *(experimental)* | Ammo packs, explosives packs, the parachute, food and drinks that a character carries. |
+| **Spare vests** *(experimental)* | A vest in every free place of a character's locker, three at most. |
 
 ### Clothes and outfits
 
@@ -170,9 +176,12 @@ use those. More detail for most areas is in [What you can change](#what-you-can-
 | **Your outfit slots** | Put outfits into the slots the game's wardrobe shows, swap them, or take them out. |
 | **Ready-made outfits**, **Story outfits**, **Costume looks** | Whole outfits of the game, ready to put in a slot. |
 | **Gym and beach outfits** *(experimental)* | Pick a saved outfit to wear at the gym or for a swim, also when the game no longer lets you change those two after Jason's house is restored. |
-| **Outfits in the car trunk** *(experimental)* | See and empty the five places each character has there. |
+| **Outfits in the car trunk** *(experimental)* | See, fill and empty the five places each character has there. |
+| **Found hats and glasses** *(experimental)* | Puts hats and glasses into the two lists the game's wardrobe has for things you pick up, ten places each. The characters' own pieces worked in our test on a PC; some that only other people wear stayed empty. |
 | **Add any item** | In the Outfit editor's Advanced options: paste one item code, or a whole list of them, and see the pieces in 3D. **Wear it now** puts them on right away. |
 | **Barber & salon** | Hairstyles, hair colours (175 of them no barber sells, *experimental*), beards, make-up and eye colours. |
+| Jason's beard, body hair and sweat *(experimental)* | All 42 beards the barber sells, no body hair at all, and **The Vix (Oiled up Jason)**, his sweat all the way up. |
+| The salon's make-ups *(experimental)* | 65 of them for Lucia, by their names in the game. |
 | **Tattoos** | By body part, for both characters. |
 | **Tools & hair** | Story hairstyles, **Give tools early** with the DSLR camera *(experimental)*, **Fix Lucia's look**, **Add by item code**, **Equip item by hash**, **Remove owned clothing**, and **Inventory slots**, which shows what fills up a character's inventory. |
 | **Fursuit** *(experimental)* | Jason's Mascot suit in your own colours. The colours don't show in the game yet. |
@@ -192,6 +201,9 @@ has the steps and what a save can and can't do.
 | **Nails**, **Body piercings**, **NPC tattoos** | Fingernails, toenails, piercings and tattoos of other characters. |
 | **Custom hash** | Put a code you know on one part of the look. |
 | **Add a character (Kerosene)** | Paste a character code people share. |
+| **Your character as one code** | Lucia or Jason as they are in your save, with face, hair, make-up or beard, body and tattoos, as a code for another save or a friend. |
+| **Update this look** | Puts in what a newer version fixed about the look you already have on. |
+| **What to change** | Keep Lucia's own skin, or leave out the skin marks, tattoos or make-up a look brings. |
 | **Body sliders** *(tested on PS5 and Xbox)* | Shape Lucia's and Jason's body, with a 3D view. **Paste a body code** takes a shared `SGBODY1-` code. |
 | **Put the own look back** | Lucia's or Jason's own face, hair and body again. |
 | Looks that go wrong | A burnt face, a missing head or a look without a face each have a repair. Search for the problem in Find a feature. |
@@ -204,12 +216,19 @@ The lists of every police look, standout and edition car are under [Vehicles](#v
 |---|---|
 | **Your garages** | Every garage with the cars inside. Replace, remove, move or duplicate a car, change its plate, upgrades and condition. |
 | **Add a car** | 163 cars and bikes with Experimental off, 328 with it on, parked in a free spot without a tracker. The game holds 40 vehicles at most. |
+| **Vehicle sheets** | Everything about a vehicle on one page: version, paint, parts, wheels, protection and the wraps it takes, with a **Quick set-up** *(experimental)* that puts a ready-made choice on it. |
+| **Garage check** | Looks through all your garages and cars and lists what looks wrong or needs a look. |
+| **Wraps** *(experimental)* | 4,563 liveries, wraps and special paints for 274 vehicles: on a new vehicle or on one you own, with artist wraps, colour fades and demolition derby cars. |
+| **Merge** | Takes parts of one car over to another, such as a drag parachute, Coal Roll or the lights of Yago's Elegy *(experimental)*. |
 | **Police & emergency** | Police cars, slicktops, fire and EMS. |
 | **Edition & Special** | Edition cars, 55 Standout Vehicles, special vehicles such as the Rhino Tank, aircraft, and the versions from missions *(experimental)*. |
 | **Import a shared car** | From an `SGV2-` code or a file. Every car's Share menu makes one. [How the codes work](docs/vehicle-share.md). |
 | **Drive** *(experimental)* | Front, all or rear-wheel drive for a parked car. |
 | **Make Bulletproof** *(tested on PS5 and Xbox)* | Bullet-resistant windows, body armour and run-flat tyres. Changing the wheels takes the tyre protection off again. Bikes are still experimental. |
-| **Trunks** | Put stash bags with their loot *(tested on PS5 and Xbox)*, weapons and other things *(experimental)* into a car's trunk. |
+| **Make every vehicle bulletproof** *(experimental)* | Picks all five parts for every car that takes them. A shield beside each car shows how well it is protected. |
+| **Fix up every car** *(experimental)* | Repairs, washes and refuels all your cars that are out in the city. **Give each car its own plate** does the plates. |
+| **Guns on this car** *(experimental)* | A roof turret, machine guns, rockets or missiles of the game's armed vehicles, and the guns of helicopters and of vehicles you call. |
+| **Trunks** | Put stash bags with their loot *(tested on PS5 and Xbox)*, weapons and other things *(experimental)* into a car's trunk, or fill many trunks at once. The tab shows what the loot is worth. **Put in a hunted animal** brings Bret the one he is waiting for *(experimental)*. |
 | **Tracker removal** | So the police can't follow a stolen car. |
 | **Garages and properties** | Give yourself garages and properties, or remove a garage *(experimental)*. |
 | **Restore Jason's house** *(tested on PS5 and Xbox)* | Brings the house in Key Lento back after the story. The Starlet Motel, the Bayside Apartment and the Y Hotel can come back too *(experimental)*. **Take the restored homes out again** undoes it. |
@@ -218,7 +237,7 @@ The lists of every police look, standout and edition car are under [Vehicles](#v
 
 One full-screen editor for a car in 3D *(experimental)*: every part the game has for each slot, parts of other cars,
 liveries (84 more from the Standout Vehicles), plates in all 94 designs, body paint layer by layer, rim colours, paint
-finishes, underglow, window tint, lights, handling in plain words, and Undo. Save a look as a preset, or share it as an
+finishes, underglow, window tint, lights, whip lights, full carbon, parts by their code, handling in plain words, and Undo. Save a look as a preset, or share it as an
 `SGP3-` code. You can import high-quality 3D models, but you don't have to. More under
 [Car Editor Studio](#car-editor-studio-experimental).
 
@@ -235,6 +254,8 @@ finishes, underglow, window tint, lights, handling in plain words, and Undo. Sav
 | **Story fixes** *(experimental)* | Repairs for known dead ends: Moses' and Wyman's cars, Wyman's BuckMe payment, VCIA Takedown after Restart Mission, Kirk's Skunk Apeology 101, Kyle's "Buddy...?", Andy's Cellerica fee, and Yasmani's Buffalo Skull Chain when it is lost before you sell it. |
 | **Stuck story missions**, **Mod shop intros**, **Heist prep**, **Gang hideout watches** | For a mission, shop, heist or hideout that doesn't move on. |
 | Fill robbed places again *(experimental)* | Shops and houses you robbed can be robbed again. Your checklist stays. |
+| **Fill gang hideouts again**, **Reset the world** *(experimental)* | Safes, custom guns, watches and vehicles of a hideout are back; shops, banks and street events start over. |
+| **Things to find on the map** | What this save still has to find: cocaine flamingos, meteorites, street art, playlists and more, each with a button that shows it on the map. **Put magazine scans back** lets you scan them in the game yourself. |
 | **Missions** | Every chapter, what this save has done and what comes next. Only to read: Save Garage can't skip story missions. |
 | **Fix a problem** | A list of problems players report, each with the page that fixes it. |
 
@@ -248,25 +269,33 @@ finishes, underglow, window tint, lights, handling in plain words, and Undo. Sav
 | **No hunger, tiredness or fitness loss** *(experimental)* | A switch for each character. |
 | **Weight**, **Criminal profile**, **Relationship** | Set them, with a word on what the game may change back. |
 | **Time of day** and days later *(experimental)* | The clock, and up to 30 days forward so waits run out. |
-| **Season and colours** *(experimental)* | Winter, spring, summer or autumn, and the light that comes with it. |
+| **Season and colours** *(experimental)* | Winter, spring, summer or autumn, early winter and late autumn, with the light that comes with it. **Keep this season after the story** holds it. |
 | **Map** | Clears the fog from the whole map, or leaves one region for the trophy. |
 | **Radio tracks**, **The Vault Radio**, **News articles**, **Phone contacts** | Unlock or mark them. |
 
 ### Teleport
 
 Tap the map where you want to be, and the save loads in there *(experimental)*. The map comes as 2D, 3D and satellite,
-with places to search for. Street level works best: in our tests a roof put the player on the street below.
+with places to search for. Street level works best: in our tests on a PC the game put the player on the nearest street or next
+to their own car, a few metres away or up to about 400 m in the middle of nowhere, and at the airport always at the terminal.
 
-### Map builder (experimental)
+### Map builder
 
-Build on the real map, in a 3D studio with the game's own objects and vehicles. Open it under **Edit, Map builder**.
+Build on the real map, in a 3D studio with the game's own objects and vehicles. Open it under **Edit, Map builder**. Ready
+maps, builds and races were tested in the game on a PC, in three rounds; that is why it is no longer marked Experimental.
+
+- **The real world in 3D:** the look **Real** shows the game's own streets, buildings, beaches, trees and sea around your
+  build, with sun and shadows. Things you place stand on the real kerbs, ramps and roofs. It loads from savegarage.dev while
+  you look, about 40 to 75 MB for the first view. **Satellite** and **Map** are there too.
 
 - **Ready maps:** 74 of them, listed by kind: jumps, loops, climbs, sky roads, arenas, driving courses and 15 tracks for
   racing. One click puts a map in your save, with cars to drive and the game starting at it. For a map in the sky you
   start on the ground, next to a helicopter. Change it as you like.
 - **Free build:** ready ramps, loops, decks, quarter pipes and walls, 2,793 single objects and nearly 300 vehicles. Drag,
-  raise, turn and copy them. Edges snap together, and Undo takes anything back. A build holds up to 400 things, 40 of them
-  vehicles; up to 160 have been tried in the game so far.
+  raise, turn and copy them. Edges snap together, and Undo takes anything back. A build holds up to 300 things and 40
+  vehicles: that many loaded and ran fine on a PC, and 400 crashed the game.
+- **Bridges, cranes and ships:** 21 big pieces that stood whole in the game, from half a drawbridge to a 309 metre cruise
+  ship. Most are solid; you go straight through the cruise ship.
 - **Racing:** click checkpoints onto the map, choose up to 20 laps, up to 7 other drivers and how good they are, and press
   **Race it now**. You race in Save Garage itself, with the keyboard, a controller or your thumbs.
 - **Races in the game:** the real courses of all 40 races the game holds against its own drivers, and of 13 racing challenges
@@ -280,16 +309,15 @@ Build on the real map, in a 3D studio with the game's own objects and vehicles. 
 <p align="center"><img src="assets/screens/map-builder-track.jpg" alt="The Map builder in Race: nine numbered checkpoints of a lap track on the airport, with laps, other drivers and how good they are on the left" width="49%">&nbsp;<img src="assets/screens/map-builder-race.jpg" alt="Racing that track in Save Garage against five other cars, with place, lap, time and speed on the screen" width="49%"></p>
 
 A save can hold objects and vehicles, but no route for drivers. So on a track of your own the other drivers race only in
-Save Garage, and in the game their cars stand on the grid empty. The game's own street races do have drivers. None of this
-has been tested on a console yet, so keep a backup and start with a small build.
+Save Garage, and in the game their cars stand on the grid empty. The game's own street races do have drivers. On a PS5 or an
+Xbox nobody has told us yet how it went, so keep a backup there and start with a small build.
 
 ### Stats, trophies and save data
 
 | What | How |
 |---|---|
-| **Stats** | 90 stats by the names the game uses, each with a sensible maximum. |
+| **Stats** | More than 200 stats by the names the game uses, each with a sensible maximum, and totals that add up. **Deaths** and **Times busted** go back to zero with one button each. |
 | **Trophies** | Sets the progress behind 12 trophies *(experimental; players on PS5 and Xbox got most of theirs)*. The trophies themselves can't be edited; the game decides. |
-| **Map builder** | Stunt maps, your own builds and race tracks: up to 400 objects and vehicles placed on the real map, and where the save loads in. See [Map builder](#map-builder-experimental). | Experimental, not tested on a console yet |
 | **All stats** | All 23,760 stats of the save, with search. Can break your save. |
 | **Save data** | Every section of the save, with names where they are known. Can break your save. |
 
@@ -300,21 +328,43 @@ has been tested on a console yet, so keep a backup and start with a small build.
 | PS5 | Download and send back through the console's own Data Transfer. No jailbreak. [How to use it](#how-to-use-it). |
 | Xbox Series X\|S | Through the Xbox app on Windows. [Xbox cloud saves](#xbox-cloud-saves-on-windows). |
 | Play on a PC *(experimental)* | Finds the saves of Tequila and VODKA on your computer, and puts an edited one back with one button. [Play on a PC](#play-on-a-pc-experimental). |
+| [In your browser](#the-browser-editor) | The same editor on savegarage.dev/edit, for a save file you already have. |
 | Other platforms *(experimental)* | VIctory, Whiplash and VODKA saves, and moving a save between platforms. [Other platforms](#other-platforms-experimental). |
 | **Open a save on this computer** | Also a save somebody sent you. **Export this save** writes it out again. |
 | **Copy to other saves** | The same edits for your other saves. |
 | **Name this save** | A name and a note of your own, because the game gives many saves the same title. |
 | **Put the originals back** | Undoes your edits before a send. **Send the originals, keep my edits** does both. |
+| **Undo** | Takes back one change at a time, up to 100 of them. |
 | **Back up to GarlicSaves** *(experimental)* | Keeps an encrypted copy of a download in your own GarlicSaves account. |
 | [Your own jailbroken PS5](#use-your-own-jailbroken-ps5) | Does the save work itself, or helps the community pool. |
+| [Garlic SaveMgr](#jailbroken-ps5-with-garlic-savemgr-experimental) *(experimental)* | Opens and returns the saves of a jailbroken PS5 that runs it. |
+| **How the send went** | The steps and times of a send, with **Copy details** for when you ask for help. |
 
 On a PS5, your save is ready before you delete anything: Send back prepares it first, and if a service is busy it tells
 you not to delete yet. Your original is backed up on your computer before anything changes.
 
 ### The app itself
 
-17 languages, light and dark look with colour themes, larger text, keyboard and touch, a phone view, signed updates it
-installs itself ([Updates](#updates)), and **Help** with an answer for the error codes players see.
+- 18 languages, light and dark look with colour themes, larger text, full width for big screens, keyboard and touch, and a
+  phone view.
+- **Find a feature** (press `/`) takes everyday words, codes and error numbers.
+- **Ask the helper:** a chat that answers questions about Save Garage and offers the button for what you want. Only in
+  official downloads, and only after you agree to it. [What it sends](#what-leaves-your-computer).
+- **Help** has an answer for the error codes players see, and **Fix a problem** for what goes wrong in the game.
+- **Streaming** hides your names, codes and addresses while you show the app in a video.
+- Signed updates that install themselves ([Updates](#updates)).
+
+### The browser editor
+
+[savegarage.dev/edit](https://savegarage.dev/edit/) is the same editor as the app, in a web page. Choose a save file or its
+folder, change what you like, and download the edited file. Your save is never uploaded: everything runs in your own browser,
+and your edits are still there after a reload.
+
+- It opens saves from a PS5 that are already decrypted, from an Xbox and from a PC, and files you exported from Save Garage.
+- With Tequila or VODKA, choose the folder the launcher keeps its data in and pick a save from the list. Chrome and Edge on a
+  computer can also put it back there, unless that folder lies in AppData or Program Files; then you get a zip to copy.
+- A web page can't reach your console. Getting a save off a PS5 or an Xbox and sending it back needs the app.
+- It was tried in Chrome, Firefox and the browser engine of Safari, also at the size of a phone. Keep your original file.
 
 ## Play as Mandy, Vicki and other characters in GTA 6
 
@@ -490,6 +540,7 @@ working on a real PS5 in [See the results in game](#see-the-results-in-game).
 | **World** | The time of day (the date stays the same), health up to overpowered, and full armour for both characters. Reveals the map: clears the fog of war from all 889 of the map's regions and marks every region visited, or all but one named region you pick, so you uncover the last one in the game for The Goodtime State trophy. The region left keeps its fog, and so may a few nearby areas the saves can't tell apart from it (the three islands stay covered together). Leaving one works only on a save where that region isn't revealed yet: a region already on the map can't be covered again, so on a save with every named region revealed the option is off. For Lucia and Jason: fills the special meter, raises the skills (to 60, the most the game itself wrote, to 99, or to a value you pick; never lowered), sets the criminal profile to Professional or Hardened (the two a PS5 has shown for a score; thanks to someasshole; Lucia's may stay where the story holds it), sets the strength (1 to 5, Jason 1 to 4), cardio and focus (1 to 4) levels (and fixes a Jason strength 5 an older version wrote), sets the health, stamina, melee and focus bars (0 to 100), and gives a character's vest full armour when it has none (the game shows armour only while the vest is worn), and can put the vest on in the save so the armour shows without a wardrobe visit. **Remove body armour** takes a character's vests out of the save (worn or in the locker) for the game's vest colour bug, so you can buy a new vest and pick its colour ([#95](https://github.com/NotHGM/save-garage/issues/95)). Sets their relationship within the limits the story allows at that point. | The time of day, health, armour, the vest and the map reveal tested on PS5 (the armour shows once the vest is on), and the four bars; leaving one region tested on a PS5 by .88888: entering the region left popped The Goodtime State (on a PS5 test save whose map already had that region, it left no fog, which is why it needs a region not revealed yet); keeping the left region's fog is new in 1.50.0 and not tested on a PS5 yet; the special meter and putting the vest on in the save not tested yet; removing body armour is experimental and not tested on a PS5 yet; the criminal profile tested on a PS5 for Jason (set to Professional, it showed Professional), while Lucia set to Professional still showed Irredeemable, so hers is experimental: her profile's level holds it (the breaking points; Override the hold resets it, not tested on a PS5); skills, levels and relationship are experimental |
 | **Teleport** | <img src="assets/screens/teleport-satellite-3d.png" alt="The Teleport map in the Satellite look, tilted over Vice City and Vice Beach" width="420"><br>the map is a 3D map of Leonida drawn from the game's own pause-map shapes: coastlines, roads by class and buildings where the game puts them, with a satellite look from the game's own world tiles and filters that really hide what you turn off. Before 1.57.0: Where the save loads in, in its own tab with a map of Leonida. **From 1.51.0 a view switcher sits above the map:** **Game map (2D)** and **Game map (3D)** in the style of the game's pause menu, and **Detailed 3D** (phones start on the flat game map, and a browser without WebGL gets the flat map). Detailed 3D shows the water by depth, beaches, parks and woods, the roads (motorways wider than streets, bridges at their height), the buildings, and the game's own county, city and town names. With a Save Garage assets address set, the game's distant city models replace the map's building boxes near the camera. Place a marker with a click, a tap or the arrow keys, pick a named spot from a searchable list, or type an x, y and z. The map and the heights are derived from the game's own files: a marker stands on the game's walkable ground (its navigation mesh) at street level in its 8 m square, plus 1.5 m so the player drops a little rather than loading into the ground, or on the **Lowest level** or an **Upper floor or roof** when you pick one. Water and places where no one can walk are refused. Only the character the save was made as moves, and the car they parked stays. | Experimental, doesn't fully work yet: street markers loaded on a PS5 in the owner's test, but a rooftop or upper-floor marker can load the player under a bridge or overpass (the page warns where the upper surface is probably a road deck). Keep a backup |
 | **All stats** | Every one of the 23,760 stats in the save, searchable, with the game's own wording for the stats it shows and recovered names for most of the rest. Where a real name is still unknown, a plain description of what the stat holds is shown instead, so 99% of the rows in a full-story save read as words. | Can break your save |
+| **Map builder** | Stunt maps, your own builds and race tracks: up to 300 objects and 40 vehicles placed on the real map, and where the save loads in. See [Map builder](#map-builder). | Tested in the game on a PC; no report from a console yet |
 | **Save data** | Every section of the save, with names for 64 of the 82 sections and 610 of the 843 keys. Values that are the ID of a known item, stat, place, mission, news article or social media post show its name or opening words. Any number or true/false value can be changed; text, the story flow, heists, vehicle records and the map's fog stay read-only, and the fields the World tab edits keep to its limits. | Can break your save |
 | **Trophies** | The PS5 trophies themselves are not editable. The Trophies page sets the save progress behind 12 of the 55 (checklist lines, stunts, the map), and can mark all 54 profile awards done, which a 100% completion save holds complete, now on an ordinary played save too, not only the fully complete reference saves the edit was built against. The game decides whether to award a trophy. Don't Touch My Deck is no longer offered: marking the collectible cards found doesn't give you the cards or the card sets, and on a PS5 the trophy stayed at 0 of 3 ([#121](https://github.com/NotHGM/save-garage/issues/121)). The awards haven't been tested on a PS5. | Experimental |
 | **Max all stats** | The Stats tab's Max all stats raises every stat that has a limit to it, never lowers one, and leaves the percentages to the Completion tab. Each value goes through the ordinary stats edit that PS5 tests kept, but the bulk button itself is new. | Experimental |

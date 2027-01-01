@@ -1,5 +1,5 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""The Map builder: objects and vehicles placed in the world through the save (experimental).
+"""The Map builder: objects and vehicles placed in the world through the save.
 
 WHERE IT IS
   The game keeps a list of objects its story puts in the world and wants back after a load (the paint tins at Jason's
@@ -122,7 +122,7 @@ def _sunk(k):
 
 def read(b):
     B = teleport.bounds()
-    out = {'feature': FEATURE, 'risk': 'experimental', 'items': [], 'others': 0, 'maxItems': MAX_ITEMS, 'maxVehicles': MAX_VEHICLES,
+    out = {'feature': FEATURE, 'risk': 'tested', 'items': [], 'others': 0, 'maxItems': MAX_ITEMS, 'maxVehicles': MAX_VEHICLES,
            'bounds': {'x': B['x'], 'y': B['y'], 'z': Z_RANGE}, 'lift': teleport.LIFT, 'catalogue': catalogue(), 'problem': None}
     try:
         rows = _rows(fl.Save(b).text(SEC))

@@ -12326,8 +12326,6 @@
 "Load a ready stunt map, build your own out of ramps, loops and decks, or lay a race track and drive it here against other cars.": "Hazır bir gösteri haritası yükle, rampalar, looping’ler ve platformlarla kendininkini kur ya da bir pist çizip burada diğer arabalara karşı yarış.",
 "This save has no list of placed objects, so nothing can be built in it.": "Bu kayıtta yerleştirilmiş nesne listesi yok, bu yüzden içinde bir şey inşa edilemez.",
 "Save once in the game with the newest version and download it again.": "En yeni sürümle oyunda bir kez kaydet ve kaydı yeniden indir.",
-"This is new and hasn’t been tested on a console yet.": "Bu yeni ve henüz bir konsolda test edilmedi.",
-"Keep a backup, and start with a small build.": "Bir yedek sakla ve küçük bir yapıyla başla.",
 "Open the Map builder": "Harita oluşturucuyu aç",
 "Runway hops": "Pist atlayışları",
 "Six wide ramps down the long runway with cars parked behind them.": "Uzun uçak pisti boyunca altı geniş rampa, arkalarında park edilmiş arabalar.",
@@ -15628,5 +15626,8 @@
 "Some that only other characters wear stayed empty: they are just called Headwear or Eyewear there and can’t be put on.": "Yalnızca başka karakterlerin taktığı bazıları boş kaldı: orada adları sadece Headwear ya da Eyewear ve takılamıyorlar.",
 "Load the save once more then, which helped with one of them.": "O zaman kaydı bir kez daha yükle, birinde bu işe yaradı.",
 "Most of the others are solid too, but you go straight through the cruise ship.": "Diğerlerinin çoğu da katı ama yolcu gemisinin içinden geçip gidiyorsun.",
-"It comes in short clouds when you pull away at full throttle, not while you rev standing still.": "Tam gazla kalkarken kısa bulutlar halinde çıkar, dururken gaza basınca değil."
+"It comes in short clouds when you pull away at full throttle, not while you rev standing still.": "Tam gazla kalkarken kısa bulutlar halinde çıkar, dururken gaza basınca değil.",
+"Tested on a PC": "PC’de test edildi",
+"Ready maps, builds and races were tested in the game on a PC.": "Hazır haritalar, yapılar ve yarışlar oyunda PC’de test edildi.",
+"On a PS5 or an Xbox, keep a backup and start with a small build.": "PS5 veya Xbox’ta bir yedek sakla ve küçük bir yapıyla başla."
 }
