@@ -62,11 +62,11 @@ class Table(unittest.TestCase):
         self.assertEqual(C.LABEL[COKE], 'Coke Baggie')
 
     def test_the_experimental_five(self):
-        self.assertEqual({k: (h, m) for k, h, m in C.EXPERIMENTAL}, {k: (h, m) for k, (_, h, m) in KITS.items()})
+        self.assertEqual({k: (h, m) for k, h, m in C.EXPERIMENTAL if not k.endswith('_pack')}, {k: (h, m) for k, (_, h, m) in KITS.items()})
         for k, (name, h, _) in KITS.items():
             self.assertEqual(J(name), h, k)                         # each internal name joaat-checked
             self.assertEqual(C.NAMES[h], name)
-        self.assertEqual(C.EXP, {h for _, h, _ in KITS.values()})
+        self.assertEqual(C.EXP - {h for k, h, _ in C.EXPERIMENTAL if k.endswith('_pack')}, {h for _, h, _ in KITS.values()})
         self.assertFalse(C.EXP & set(C.ORDER))                     # never in 'all'
         self.assertEqual([C.LABEL[h] for _, h, _ in KITS.values()],
                          ['Trauma Kit', 'First Aid Kit', 'Energy Bar', 'Veterinary Pills', 'Pet Snacks x10'])

@@ -66,7 +66,7 @@ def save(lucia, jason, lucia_extra=(), jason_extra=()):
 
 
 def state(b):
-    return {c['key']: {x['key']: (x['value'], x['state']) for x in c['consumables']} for c in C.read(b)['characters']}
+    return {c['key']: {x['key']: (x['value'], x['state']) for x in c['consumables'] if not x['tool']} for c in C.read(b)['characters']}
 
 
 def main_rows(b, n):
@@ -84,11 +84,11 @@ class Read(unittest.TestCase):
         self.assertEqual(state(b), {'lucia': {'adrenaline': (0, 'add'), 'zombix': (2, 'raise'), 'cigarettes': (40, 'full'), 'cigar': (9, 'over'), **new},
                                     'jason': {'adrenaline': (3, 'full'), 'zombix': (0, 'add'), 'cigarettes': (0, 'add'), 'cigar': (0, 'add'), **new}})
         r = C.read(b)
-        self.assertEqual([x['max'] for x in r['characters'][0]['consumables']], [3, 5, 40, 3, 3, 3, 10, 10, 5, 10, 10, 10, 2, 10])
-        self.assertEqual([x['label'] for x in r['characters'][0]['consumables']],
+        self.assertEqual([x['max'] for x in r['characters'][0]['consumables'] if not x['tool']], [3, 5, 40, 3, 3, 3, 10, 10, 5, 10, 10, 10, 2, 10, 3, 3])
+        self.assertEqual([x['label'] for x in r['characters'][0]['consumables'] if not x['tool']],
                          ['Adrenaline', 'Zombix', 'Cigarettes', 'Macizo Cigar', 'Driip Vape', 'Joint', 'Vitality Manifestick', 'Pure Manifestick',
-                          'Coke Baggie', 'Trauma Kit', 'First Aid Kit', 'Energy Bar', 'Veterinary Pills', 'Pet Snacks x10'])
-        self.assertEqual([x['experimental'] for x in r['characters'][0]['consumables']], [False] * 9 + [True] * 5)
+                          'Coke Baggie', 'Trauma Kit', 'First Aid Kit', 'Energy Bar', 'Veterinary Pills', 'Pet Snacks x10', 'Ammo Pack', 'Explosives Pack'])
+        self.assertEqual([x['experimental'] for x in r['characters'][0]['consumables'] if not x['tool']], [False] * 9 + [True] * 7)
         self.assertEqual(r['characters'][0]['items'], 7)                # 6 main rows and the character's row
         self.assertEqual((r['itemMax'], r['itemSeen'], r['itemHeadroom']), (5492, 5492, 300))   # 1.55.1: heraizen's fresh PS5 save
 
@@ -112,6 +112,28 @@ class Apply(unittest.TestCase):
         again, log2 = savedit.apply(out, {'consumables': {'lucia': 'all', 'jason': 'all'}})
         self.assertEqual((again, log2), (out, []))                    # the same edit again changes nothing
         self.assertEqual(savedit.apply(self.b, {'consumables': {'lucia': 'all', 'jason': 'all'}})[0], out)
+
+    def test_the_packs_go_to_the_pockets_up_to_three(self):
+        ammo, boom = (C.J('consumable_pocket_%s_bag_001' % k) for k in ('ammo', 'explosives'))
+        out, log = C.apply(self.b, {'lucia': {fl.hexid(ammo): 'max', fl.hexid(boom): 2}})
+        self.assertEqual([(x['label'], x['to'], x['experimental']) for x in log], [('Ammo Pack (Lucia)', 3, True), ('Explosives Pack (Lucia)', 2, True)])
+        _, invs = C.guns._inventories(fl.Save(out).text(M.SEC_INV))
+        self.assertEqual({r['slot'] for r in C.guns._view(invs[0], 'lucia')['rows'] if r['item'] in (ammo, boom)}, {C.POCKET})
+        with self.assertRaises(fl.FeatureError):
+            C.apply(self.b, {'lucia': {fl.hexid(ammo): 4}})
+        self.assertFalse({ammo, boom} & (set(C.ORDER) | C.UNSEEN))
+
+    def test_the_parachute_goes_to_its_own_slot(self):
+        para = C.TOOLS[0][1]
+        row = lambda b: [x for x in C.read(b)['characters'][0]['consumables'] if x['tool']][0]
+        self.assertEqual((row(self.b)['label'], row(self.b)['value'], row(self.b)['max']), ('Parachute', 0, 1))
+        out, log = C.apply(self.b, {'lucia': [fl.hexid(para)]})
+        self.assertEqual((row(out)['state'], [x['label'] for x in log]), ('full', ['Parachute (Lucia)']))
+        _, invs = C.guns._inventories(fl.Save(out).text(M.SEC_INV))
+        new = [r for r in C.guns._view(invs[0], 'lucia')['rows'] if r['item'] == para]
+        self.assertEqual([(r['list'], r['slot']) for r in new], [(1, C.J('slotid_tool'))])
+        self.assertEqual(C.apply(out, {'lucia': {fl.hexid(para): 0}})[1][0]['removed'], True)
+        self.assertNotIn(para, C.ORDER)                              # never part of 'all'
 
     def test_rows(self):
         out, _ = C.apply(self.b, {'lucia': [fl.hexid(ZOMBIX), fl.hexid(CIGARETTES)]})
