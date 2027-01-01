@@ -100,7 +100,7 @@ The full list is in the [release notes](https://github.com/NotHGM/save-garage/re
 [changelog](https://savegarage.dev/changelog). The headlines:
 
 - **[Map builder](#map-builder-experimental)** (experimental): 74 ready maps, your own ramps, loops and decks out
-  of 2,774 objects, and race tracks you drive in the app against other cars.
+  of 2,793 objects, and race tracks you drive in the app against other cars.
 - **The new Wardrobe** (preview) over the whole window, with a Police section, make-up and hairstyles to try on in 3D,
   and **My outfits**, a list of outfits Save Garage keeps for you.
 - **NPC swap:** the people of the city bring their own body, NPC hairstyles, nails and skin tones have a place of their
@@ -264,7 +264,7 @@ Build on the real map, in a 3D studio with the game's own objects and vehicles. 
 - **Ready maps:** 74 of them, listed by kind: jumps, loops, climbs, sky roads, arenas, driving courses and 15 tracks for
   racing. One click puts a map in your save, with cars to drive and the game starting at it. For a map in the sky you
   start on the ground, next to a helicopter. Change it as you like.
-- **Free build:** ready ramps, loops, decks, quarter pipes and walls, 2,774 single objects and nearly 300 vehicles. Drag,
+- **Free build:** ready ramps, loops, decks, quarter pipes and walls, 2,793 single objects and nearly 300 vehicles. Drag,
   raise, turn and copy them. Edges snap together, and Undo takes anything back. A build holds up to 400 things, 40 of them
   vehicles; up to 160 have been tried in the game so far.
 - **Racing:** click checkpoints onto the map, choose up to 20 laps, up to 7 other drivers and how good they are, and press

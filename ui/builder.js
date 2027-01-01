@@ -245,9 +245,11 @@ export function createBuilder(o) {
     const m = middle(fresh), t = target();
     if (view && Math.hypot(m[0] - t.x, m[1] - t.y) > view.distance() * 0.6) view.look(m[0], m[1], m[2], Math.max(view.distance(), 30));
   }
+  // a flag of loose cloth hangs down from its edge, as long as it is wide: on the ground it would lie in it (PC test, 1 Jan 2027)
+  const loose = k => { const x = thing.get(k), b = boxOf(k); return x?.group === 'flag' && x.shape === 'panel' && b[4] <= 0.05 && b[4] - b[1] > b[5] - b[2] ? r2(b[4] - b[1]) : 0; };
   function addThing(k, at) {
     const t = at || target(), b = boxOf(k), z = surface(t.x, t.y, Math.max(t.z, floor(t.x, t.y)) + 3);
-    add([{k, p: [r2(t.x), r2(t.y), r2(z - b[2] + 0.01)], r: [0, 0, 0], f: !isCar(k), g: 0}], !!at);
+    add([{k, p: [r2(t.x), r2(t.y), r2(z - b[2] + 0.01 + loose(k))], r: [0, 0, 0], f: !isCar(k), g: 0}], !!at);
   }
   function addPiece(id, at) {
     const P = PIECES[id], v = Object.fromEntries(P.fields.map(([k, , lo, hi, d]) => [k, Math.min(hi, Math.max(lo, Number(S.vals[id + k] ?? d) || d))]));
@@ -618,7 +620,7 @@ export function createBuilder(o) {
       const car = S.tab === 'vehicles', groups = car ? C.kinds : C.groups, q = S.q.trim().toLowerCase();
       if (!groups.some(([k]) => k === S.group)) S.group = groups[0][0];
       box.innerHTML = `<label class="st-search mb-find">${ic('search')}<input type="search" placeholder="Search" aria-label="Search" autocomplete="off" value="${esc(S.q)}" data-mb-q></label>
-        <label class="mb-kind"${q ? ' hidden' : ''}><span>Kind</span><select data-mb-group>${groups.map(([k, n]) => `<option value="${k}"${k === S.group ? ' selected' : ''}>${tr(n)}</option>`).join('')}</select></label><p class="mb-n" data-mb-n aria-live="polite"></p><div class="mb-cards" data-mb-found></div>`;
+        <label class="mb-kind"${q ? ' hidden' : ''}><span>Kind</span><select data-mb-group>${groups.map(([k, n]) => `<option value="${k}"${k === S.group ? ' selected' : ''}>${tr(n)}</option>`).join('')}</select></label><p class="st-note" data-mb-big hidden>These stood whole in our test on a PC. You can drive on the steep ramp. For most of the others nobody has checked yet whether they are solid.</p><p class="mb-n" data-mb-n aria-live="polite"></p><div class="mb-cards" data-mb-found></div>`;
       drawFound();
     }
     box.scrollTop = at;
@@ -684,7 +686,8 @@ export function createBuilder(o) {
     const car = S.tab === 'vehicles', q = S.q.trim().toLowerCase();
     const L = (car ? C.vehicles : C.objects).filter(x => q ? `${x.name} ${x.make || ''} ${car ? '' : tr(x.name)}`.toLowerCase().includes(q) : (x.kind || x.group) === S.group);
     const size = b => `${nf.format(Math.round((b[3] - b[0]) * 10) / 10)} × ${nf.format(Math.round((b[4] - b[1]) * 10) / 10)} × ${nf.format(Math.round((b[5] - b[2]) * 10) / 10)} m`;
-    const f = $('[data-mb-found]'), n = $('[data-mb-n]');
+    const f = $('[data-mb-found]'), n = $('[data-mb-n]'), big = $('[data-mb-big]');
+    if (big) big.hidden = car || !!q || S.group !== 'big';
     if (n) n.textContent = car ? (L.length === 1 ? '1 vehicle' : `${nf.format(L.length)} vehicles`) : L.length === 1 ? '1 object' : `${nf.format(L.length)} objects`;
     if (f) f.innerHTML = L.length ? L.map(x => `<button type="button" class="mb-tile" data-mb="add" data-k="${esc(x.k)}"><span class="mb-pic${car ? ' is-car' : ''}">${car ? o.carPic(x.k.slice(2)) : propPic(x.k)}</span><b${car ? ' data-no-i18n' : ''}>${esc(x.name)}</b><small data-no-i18n>${car ? esc(x.make) : size(x.box)}</small></button>`).join('') : `<p class="st-note">Nothing found.</p>`;
   }

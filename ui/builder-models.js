@@ -2,8 +2,8 @@
 // The Map builder's 3D models (an ES module, loaded by builder3d.js): every object and vehicle that can be placed, as
 // it looks in the game. The files are Save Garage's own 3D assets (the address the Garage's cars come from), never in
 // the app: props/manifest-2.json ("sg-props/1": {props: {key: {file, bytes}}}, keys as engine/placeddata.py) for the
-// objects (1.71.0's list; props/manifest.json stays for older versions), the Garage's manifest for the vehicles. Without
-// them the view keeps its plain shapes.
+// objects (1.71.0's list; props/manifest.json stays for older versions), props/manifest-3.json for the big pieces added
+// after it (fine without), and the Garage's manifest for the vehicles. Without them the view keeps its plain shapes.
 //
 // createModels({assets, maxAnisotropy}): assets a promise of {base, cars} or null, cars a promise of
 // {garage, configs: {model: configuration}} (the Garage's list, which takes longer to come than the address).
@@ -36,11 +36,14 @@ export function createModels({assets, maxAnisotropy = 1}) {
   const propList = () => (props ||= (async () => {
     const A = await assets;
     if (!A?.base) return {};
-    const r = await fetch(A.base + 'props/manifest-2.json', {credentials: 'omit', referrerPolicy: 'no-referrer'});
-    if (!r.ok) throw new Error('props: HTTP ' + r.status);
-    const j = await r.json(), out = {};
-    if (j?.format !== 'sg-props/1') throw new Error('props: format');
-    for (const [k, x] of Object.entries(j.props || {}).slice(0, 6000)) { const s = /^[a-z0-9_]{1,40}$/.test(k) && srcOf(x, A.base); if (s) out[k] = s; }
+    const out = {}, list = async file => {
+      const r = await fetch(A.base + file, {credentials: 'omit', referrerPolicy: 'no-referrer'});
+      if (!r.ok) throw new Error('props: HTTP ' + r.status);
+      const j = await r.json();
+      if (j?.format !== 'sg-props/1') throw new Error('props: format');
+      for (const [k, x] of Object.entries(j.props || {}).slice(0, 6000)) { const s = /^[a-z0-9_]{1,40}$/.test(k) && srcOf(x, A.base); if (s) out[k] = s; }
+    };
+    await Promise.all([list('props/manifest-2.json'), list('props/manifest-3.json').catch(() => {})]);
     return out;
   })().catch(e => { props = null; throw e; }));
 

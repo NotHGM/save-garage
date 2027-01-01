@@ -46,5 +46,24 @@ class Start(unittest.TestCase):
             self.assertIn('on the beach', m['note'], i)
 
 
+class BigPieces(unittest.TestCase):
+    def test_the_lowest_point_stands_on_the_ground(self):
+        """The game lifts an object so its lowest point is at the row's height: with the exact box a bridge stands on the
+        ground instead of hanging in the air, as the first test pack's pieces did."""
+        import placed
+        import placeddata as D
+        big = [o for o in D.OBJECTS if o[1] == 'big']
+        self.assertEqual(len(big), 21)
+        for o in big:
+            ground = 4.0
+            rows, _ = placed._build([{'k': o[0], 'p': [0, 0, ground - o[6][2]], 'r': [0, 0, 0]}])
+            self.assertIn(b'%.6f' % ground, rows[0], o[0])
+
+    def test_a_loose_flag_hangs_above_the_ground(self):
+        js = open(os.path.join(ROOT, 'ui', 'builder.js'), encoding='utf-8').read()
+        self.assertIn('+ 0.01 + loose(k)', js)
+        self.assertIn("x.shape === 'panel'", js)
+
+
 if __name__ == '__main__':
     unittest.main()

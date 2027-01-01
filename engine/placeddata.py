@@ -8,7 +8,9 @@ OBJECTS: (key, group, model, English name, how the page draws it, colour, box, s
 measured size round its own origin, (x, y, z lowest, x, y, z highest) in metres before it is turned: x is across, y is
 along and z is up. Most stand on their origin (z lowest 0). "seen from" is how many metres away the game still draws it.
 The keys are kept in players' build codes: never rename or reuse one. Every object here is one of the game's loose
-objects, which bring their own collision; the big fixed ones of the map don't say whether they do, so they are left out.
+objects, which bring their own collision. The big fixed ones of the map don't say whether they do, so only those are here
+(group 'big') that a test on a PC showed whole: of 32 tried, a grandstand, piers, Ferris wheels, a ferry and dock cranes
+were missing or came without a part. Solid there for sure: the steep ramp, the crane on tracks, the mast with a platform.
 
 VEHICLES: (kind, name, make, model name's joaat, model, box), the box measured on the vehicle's 3D model as it stands on
 its wheels. The one vehicle too small to see (a drone of a few centimetres) is left out."""
@@ -21,7 +23,8 @@ GROUPS = (('road', 'Decks and ramps'), ('barrier', 'Barriers and track'), ('fenc
           ('statue', 'Statues and giant things'), ('shade', 'Parasols, tents and canopies'), ('party', 'Beach and party'),
           ('sport', 'Sport, gym and shooting range'), ('home', 'Furniture and games'), ('shop', 'Shops, offices and trolleys'),
           ('build', 'Building site and yard'), ('crate', 'Crates, pallets and barrels'), ('tool', 'Workshop and tools'),
-          ('farm', 'Farm and harbour'), ('air', 'Airport and aircraft'), ('wreck', 'Wrecks and boats'))
+          ('farm', 'Farm and harbour'), ('air', 'Airport and aircraft'), ('wreck', 'Wrecks and boats'),
+          ('big', 'Bridges, cranes and ships'))
 
 OBJECTS = (
     ('container_long', 'road', 0x37dc370ee2ede8fc, 'Long container', 'container', '#6598ad', (-1.32, -6.1, 0, 1.32, 6.1, 2.82), 120),
@@ -1338,7 +1341,6 @@ OBJECTS = (
     ('broken_brick_wall_corner', 'fence', 0x424847d925e09ae7, 'Broken brick wall, corner', 'panel', '#ae9b8d', (-0.78, -0.92, -0.55, 0.94, 0.92, 1.24), 60),
     ('broken_brick_wall_short', 'fence', 0x36898a91d76670ef, 'Broken brick wall, short', 'panel', '#b1a092', (-0.79, -0.14, -0.54, 0.98, 0.14, 1.23), 60),
     ('brick_wall_broken_on_one_side', 'fence', 0x33fef5133eb7cca3, 'Brick wall, broken on one side', 'panel', '#bd9e89', (-0.87, -0.14, -0.54, 0.87, 0.14, 1.23), 60),
-    ('broken_yellow_patterned_wall', 'fence', 0xc4fb76262bae3b15, 'Broken yellow patterned wall', 'panel', '#b7a87a', (-1.19, -0.17, -0.4, 1.19, 0.17, 1.31), 60),
     ('yellow_patterned_wall_on_stone', 'fence', 0xeb68a3fb94c6f831, 'Yellow patterned wall on stone', 'panel', '#aa9b6f', (-1.06, -0.18, -0.26, 1.06, 0.18, 1.31), 60),
     ('white_patterned_garden_wall', 'fence', 0x0b7b51ac8ae36349, 'White patterned garden wall', 'panel', '#b8b2aa', (-1.15, -0.12, -0.14, 1.14, 0.12, 1.2), 60),
     ('broken_stone_pillar', 'fence', 0xfbaa6ac7ea1a03de, 'Broken stone pillar', 'panel', '#998d7a', (-0.8, -0.37, -0.32, 0.87, 1.3, 1.51), 60),
@@ -2249,7 +2251,6 @@ OBJECTS = (
     ('round_green_soda_parasol', 'shade', 0x15b6ae1d938c7617, 'Round green soda parasol', 'tent', '#789376', (-1.01, -1, 0, 1.01, 1, 2.6), 60),
     ('pink_parasol_with_a_frill', 'shade', 0x03152f7757976ca8, 'Pink parasol with a frill', 'tent', '#e7bbbd', (-2.79, -4.86, 0, 2.67, 0.68, 3.8), 60),
     ('pink_square_parasol', 'shade', 0xcd7268760bd7f861, 'Pink square parasol', 'tent', '#d8b4b1', (-2.19, -2.15, 0, 2.19, 2.15, 3), 60),
-    ('white_parasol_with_a_letter', 'shade', 0x2aa8e45313799f7d, 'White parasol with a letter', 'tent', '#dfdedd', (-1.82, -1.78, 0, 1.74, 1.76, 3), 60),
     ('red_burger_bar_parasol', 'shade', 0xae118a35a25f4e25, 'Red burger bar parasol', 'tent', '#d2534f', (-2.14, -2.1, 0, 2.11, 2.1, 3), 60),
     ('dome_tent_with_a_blanket', 'shade', 0xd4b582f4dcb81141, 'Dome tent with a blanket', 'tent', '#958f75', (-1.16, -1.16, 0, 1.15, 1.15, 1.2), 150),
     ('tent_with_an_orange_porch', 'shade', 0x48bb389d7b30b0f1, 'Tent with an orange porch', 'tent', '#8e8a77', (-1.3, -1.56, 0, 1.3, 1.16, 1.34), 150),
@@ -2801,6 +2802,28 @@ OBJECTS = (
     ('flag_flamingo_team', 'flag', 0x9dccef62749c5952, 'Flag, flamingo team', 'panel', '#484047', (-0.01, -2.9, -0.75, 0.01, 0, 0.75), 300),
     ('flag_basketball_team', 'flag', 0x13b101b0aa5e2190, 'Flag, basketball team', 'cyl', '#aaadac', (-0.01, -2.9, -0.75, 0.01, 0, 0.75), 250),
     ('flag_gloriana', 'flag', 0x6abba5bcdb52cc37, 'Flag, Gloriana', 'panel', '#58215d', (-0.01, -2.9, -0.75, 0.01, 0, 0.75), 250),
+    # big pieces of the map (1.71.0): only those that stood there whole in the game on a PC, 1 Jan 2027
+    ('sky_ramp', 'big', 0x77d9678271831cb5, 'Steep stunt ramp, 7.5 m high', 'ramp', '#6e686a', (-1.5, -2.66, 0, 1.5, 11.01, 7.49), 84),
+    ('drawbridge_grey', 'big', 0x28650747545dfe70, 'Half a drawbridge, grey', 'slab', '#595a5b', (-22.42, -7.85, -2.42, 4.98, 7.85, 2.76), 84),
+    ('drawbridge_red', 'big', 0x4ff34e0d069a9bc1, 'Half a drawbridge, red', 'slab', '#665f5d', (-22.96, -6.42, -2.65, 4.99, 6.42, 2.53), 84),
+    ('drawbridge_blue', 'big', 0x906a19797e39ab47, 'Half a drawbridge, wide and blue', 'slab', '#5b646a', (-28.69, -16.77, -2.82, 5.13, 16.76, 3.03), 94),
+    ('steel_bridge', 'big', 0x2de0e5c6deb8ee76, 'Steel bridge, 73 m long', 'box', '#6b6764', (-36.07, -6.25, -7.66, 36.49, 6.21, 7.6), 130),
+    ('steel_bridge_frame', 'big', 0x9266558f1cb128b1, 'Steel bridge frame, 51 m long', 'box', '#797978', (-7.29, -25.33, -5.75, 7.29, 25.33, 5.75), 1000),
+    ('crawler_crane', 'big', 0x3e520098b9dac554, 'Crane on tracks, 29 m high', 'box', '#4c4131', (-4.97, -11.18, -0.1, 5.12, 28.69, 28.63), 85),
+    ('crane_mast', 'big', 0x5966a35d1957f4f9, 'Tower crane mast, 15 m high', 'pole', '#7a674c', (-1.29, -1.29, 0, 1.29, 1.39, 15.05), 180),
+    ('crane_mast_deck', 'big', 0xefab45bdb938a462, 'Tower crane mast with a platform', 'pole', '#756a5a', (-2.45, -2.45, 0, 2.45, 2.45, 15.05), 60),
+    ('crane_arm', 'big', 0xec7d331d763e9705, 'Tower crane arm, 95 m long', 'rail', '#726146', (-2.66, -66.34, -3.08, 2.45, 28.85, 16.65), 200),
+    ('boat_hoist_big', 'big', 0xa95670e0e18596f7, 'Huge boat hoist, 13 m high', 'box', '#828281', (-8.83, -11.13, -0.01, 8.84, 10.25, 12.84), 150),
+    ('cruise_ship', 'big', 0xa6507be62749aef7, 'Cruise ship, 309 m long', 'box', '#656666', (-157.76, -25.27, -19.99, 151.67, 25.31, 46.29), 700),
+    ('cargo_bow', 'big', 0xdfef29fd39ee3372, 'Cargo ship, bow', 'box', '#4a312c', (-14.17, 0, -10, 14.17, 56.22, 14.74), 85),
+    ('cargo_middle', 'big', 0x4ad48219e6b6153f, 'Cargo ship, middle part', 'box', '#52443b', (-13.97, -12.82, -10, 13.97, 0, 9.02), 78),
+    ('cargo_middle_b', 'big', 0x2661e4a6646b9a27, 'Cargo ship, short middle part', 'box', '#4c3932', (-13.97, -6.34, -10, 13.97, 0, 7.05), 75),
+    ('cargo_tower', 'big', 0xb7564bb561612879, 'Cargo ship, tower', 'box', '#564f4a', (-14.08, -21.69, -10, 14.08, 0, 32.64), 60),
+    ('cargo_stern', 'big', 0xd3212c8b33e74bd0, 'Cargo ship, stern', 'box', '#4b3c35', (-14.01, -46.62, -10.01, 14.01, 0, 9.01), 85),
+    ('barge', 'big', 0xdf8cca00be5bd741, 'Barge, 31 m long', 'box', '#4d4b4a', (-8.07, -15.52, -2.16, 8.07, 15.68, 3.43), 200),
+    ('cabin_boat_old', 'big', 0xecca8422668abc70, 'Old cabin boat, fixed', 'box', '#5d5655', (-2.49, -5.88, -2.78, 2.49, 5.88, 2.78), 60),
+    ('fuel_tank_huge', 'big', 0xa7954b15edf09994, 'Huge fuel tank on stands', 'box', '#6b6a67', (-9.69, -2.79, 0, 9.65, 2.82, 7.67), 60),
+    ('rail_tank', 'big', 0xac60c7943d8922c6, 'Railway tank wagon', 'box', '#3c3a38', (-9.05, -1.63, -0.01, 9.07, 1.6, 4.91), 60),
 )
 
 VEHICLE_KINDS = (('car', 'Road cars'), ('truck', 'Trucks'), ('bike', 'Bikes'), ('boat', 'Boats'), ('heli', 'Helicopters'),
