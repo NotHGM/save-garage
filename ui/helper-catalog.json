@@ -233,7 +233,7 @@
   {"id": "help-limited", "title": "GarlicSaves is getting too many requests right now, so it is briefly limiting them.", "where": ["Help", "Downloading"], "words": "waiting for garlicsaves limit to pass reached 15 transfer keys 12 hours says 0 of 15 used new account"},
   {"id": "help-no-answer", "title": "The PS5 didn’t answer.", "where": ["Help", "Downloading"], "words": ""},
   {"id": "help-unreadable", "title": "Some saves couldn’t be read", "where": ["Help", "Downloading"], "words": "decrypt failed corrupted corrupt damaged cant open save"},
-  {"id": "help-other-account", "title": "How do I switch to another PS5 account?", "where": ["Help", "Downloading"], "words": "cant find my account change user psn wrong profile"},
+  {"id": "help-other-account", "title": "How do I switch to another PS5 account?", "where": ["Help", "Downloading"], "words": "cant find my account change user psn wrong profile second account two accounts psn accounts other account not showing only my main account shows"},
   {"id": "help-empty", "title": "A save is empty", "where": ["Help", "Downloading"], "words": "blank no data slot"},
   {"id": "help-how-saves", "title": "How do saves work?", "where": ["Help", "Editing"], "words": "slot slots sarc sarc0000 memory.dat files manual save autosave explain beginner two saves only change one save family saves brother sister other saves untouched"},
   {"id": "help-which-save", "title": "Which save should I edit?", "where": ["Help", "Editing"], "words": "autosave auto save manual save wrong save new save slot sarc newest latest right save"},

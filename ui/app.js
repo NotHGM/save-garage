@@ -38345,7 +38345,7 @@
   // the players' own words for a Help answer, by its id
   const HELP_KW = {
     'saves-gone': 'lost all progress missing deleted disappeared wiped erased reset started a new game starting start over again first mission save gone',
-    'other-account': 'cant find my account change user psn wrong profile',
+    'other-account': 'cant find my account change user psn wrong profile second account two accounts psn accounts other account not showing only my main account shows',
     // 1.71.0: the players' own words for the rest ("autosave" and "stuck encrypting" found nothing)
     'not-found': 'cant find ps5 console not showing searching ip address same network router vpn',
     'not-listed': 'list empty device name not showing up data transfer pairing',
