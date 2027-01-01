@@ -16,12 +16,12 @@ def part(a, b):
 
 class View(unittest.TestCase):
     def test_the_trunk_view(self):
-        code = part('  function ofTrunkAll(s, c) {', '  function onTrunk(b) {')
+        code = part("  function ofTrunkAll(s, c, only = '') {", '  function onTrunk(b) {')
         self.assertIn("tkGet(file, D, '/api/slot'", code)                                # the ammo is read before it says there is none
         self.assertIn('data-tk-place=', code)                                    # a place can be swapped or taken out
         self.assertIn("if (p.kind === 'game' && !p.name) tkKeep(who, p.ref);", code)
-        self.assertIn("ofv: 'trunk'", JS)
-        self.assertIn('data-ofv="trunk"', JS)
+        self.assertIn("W_EDIT, 'Trunk'], 'everything in the trunk", JS)
+        self.assertIn('data-tab="trunk" data-sub="outfits"', JS)
         texts = set(re.findall(r"T\('((?:[^'\\])+)'\)", code)) | set(re.findall(r"none\('([^']+)'\)", code))
         self.assertGreater(len(texts), 12)
         for f in (ROOT / 'ui' / 'i18n').glob('*.json'):
@@ -35,13 +35,13 @@ class View(unittest.TestCase):
         self.assertIn('</div>${gaBagSection(s)}`;', JS)                          # after what the tab had, nothing in its place
 
     def test_ammo_that_is_short_is_told_apart_without_the_colour(self):
-        code = part('  function ofTrunkAll(s, c) {', '  function onTrunk(b) {')
+        code = part("  function ofTrunkAll(s, c, only = '') {", '  function onTrunk(b) {')
         self.assertIn("class=\"vh\">${esc(T('Not full'))}", code)
 
 
 class Pockets(unittest.TestCase):
     def test_the_consumables_and_the_food_are_shown(self):
-        code = part('  function ofTrunkAll(s, c) {', '  // what may go into a place:')
+        code = part("  function ofTrunkAll(s, c, only = '') {", '  // what may go into a place:')
         self.assertIn('data-only="cons"', code)
         self.assertIn("filter(x => x.now > 0 || !x.unseen)", code)                 # one the game shows nowhere only when it is there
         self.assertLess(code.index("T('Ammo')} (${me})"), code.index("T('Consumables')} (${me})"))
@@ -56,7 +56,7 @@ class Refill(unittest.TestCase):
         self.assertIn('return all ? out : out.filter(x => !x.exp);', code)       # the experimental ones only when asked for
         self.assertEqual(len(re.findall(r'\bexp: ', code)), 2)
         self.assertEqual(code.count('room-- < 1'), 2)                            # never past the free inventory slots
-        self.assertEqual(JS.count('${refillCard(s)}'), 2)                        # in the trunk view and on Guns and ammo
+        self.assertEqual(JS.count('refillCard(s)'), 4)                        # in the trunk view and on Guns and ammo
 
     def test_the_count_is_told_by_kind(self):
         code = part('  function rfPlan(file, whos, all', '  const rfDraw = ')

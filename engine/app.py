@@ -6457,6 +6457,10 @@ def patch_edits(body):
         if not isinstance(body['gunGear'], dict):
             raise ValueError('gunGear must be an object')
         edits['gunGear'] = body['gunGear']
+    if body.get('gunFit'):                      # parts added in this edit, put in use (the weapon locker; savedit.py)
+        if not isinstance(body['gunFit'], dict):
+            raise ValueError('gunFit must be an object')
+        edits['gunFit'] = body['gunFit']
     if body.get('removeClothing'):              # take owned garments back out of the wardrobe (removeclothes.py, issue #129)
         if not isinstance(body['removeClothing'], dict):
             raise ValueError('removeClothing must be an object')
