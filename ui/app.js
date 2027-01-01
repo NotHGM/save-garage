@@ -22428,12 +22428,11 @@
 
   // the models the class, the filter and the search leave: the search reads the class in the page's language too, and
   // skips spaces and dashes, so 300h finds the 300-H (as pull request #41's search does)
-  function gaFiltered(file) {
+  function gaFiltered(file, {group = S.ga.cls, seen = S.ga.seen, expOn = gaExpOn(file)} = {}) {
     const X = gaIndex(S.garage[file]), W = S.ga, words = W.q.toLowerCase().split(/\s+/).filter(Boolean), cls = {};
-    const expOn = gaExpOn(file);
     const squash = t => t.replace(/[\s\u2010-\u2015-]+/g, '');
     const text = m => m.text + ' ' + (cls[m.class] ??= String(T(gaClass(m.class))).toLowerCase());
-    return X.models.filter(m => gaPickable(m, expOn, W.seen) && (!W.cls || m.class === W.cls)
+    return X.models.filter(m => gaPickable(m, expOn, seen) && (!group || m.class === group)
       && words.every(w => { const t = text(m); return t.includes(w) || squash(t).includes(squash(w)); }));
   }
   // a search in Add a car that finds police or emergency looks (their words, or a look's name) points to their section
@@ -22453,11 +22452,20 @@
     if (o) return `<button class="ga-where" data-act="ga-goto" data-spot="${esc(o.id)}">${ic('arrow-right', true)}${gaPropIn(o.garage.prop)}${o.garage.ambient ? ' · <span>Parking</span>' : ''} · <span>${esc(`Spot ${o.index + 1}`)}</span></button>`;
     return `<span class="wd-tag">${v[0].where === 'impound' && !v[0].inWorld ? 'Impounded' : v[0].where === 'exclusive' ? (v[0].record ? 'Edition car' : 'Waiting for delivery') : 'Personal vehicle'}</span>`;
   }
+  // a search that leaves nothing says where its vehicle is (1.71.0; Discord, 1 Jan: "spritz" searched with another group
+  // picked): in another group, behind "Only models seen in a game garage", or listed with Experimental only
+  function gaNoMatch(file) {
+    const W = S.ga, n = (W.cls || W.seen) && W.q.trim() ? gaFiltered(file, {group: '', seen: false}).length : 0;
+    if (n) return `<div class="empty"><p>${esc(T('No vehicles match in this group.'))}</p><button type="button" class="btn small" data-act="ga-all-groups">${ic('search')}${esc(T(`Search in All vehicles (${nf.format(n)})`))}</button></div>`;
+    if (W.q.trim() && !gaExpOn(file) && gaFiltered(file, {group: '', seen: false, expOn: true}).length)
+      return `<div class="empty"><p>${esc(T('This vehicle is only listed with Experimental on.'))}</p>${ga3ExpBtn()}</div>`;
+    return '<div class="empty"><p>No vehicles match. Clear the search.</p></div>';
+  }
   // a page of the models the class and search leave, in a visual card grid or compact list, each with its tags and an Add button
   function gaModelList(s, plan, can) {
     const g = gaDraft(s.file), W = S.ga, list = gaSorted(gaFiltered(s.file), W.sort);
     const hint = gaPoliceHint(s.file);
-    if (!list.length) return hint + `<div class="empty"><p>No vehicles match. Clear the search.</p></div>`;
+    if (!list.length) return hint + gaNoMatch(s.file);
     const n = {};
     for (const a of Object.values(g.add)) if (!a.edition && !a.standout) n[gaPickKey(a)] = (n[gaPickKey(a)] || 0) + 1;
     const addBtn = m => `<button class="btn small" data-act="ga-add" data-id="${esc(m.model)}"${m.policeRow ? ' data-police="1"' : ''}${m.variant ? ` data-variant="${esc(m.variant)}"` : ''} ${can ? '' : 'disabled'}>${ic('plus')}Add</button>`;
@@ -41365,6 +41373,7 @@
         (left[Math.min(i, left.length - 1)] || $('[data-ga-q]'))?.focus({preventScroll: true});
         return;
       }
+      if (a === 'ga-all-groups') { S.ga.cls = ''; S.ga.seen = false; S.ga.limit = GA_PAGE; gaRender(); return; }
       if (a === 'ga-cls') { S.ga.cls = b.dataset.cat; S.ga.limit = GA_PAGE; S.ga.q = ''; gaRender(); return; }
       if (a === 'ga-view') {
         const v = b.dataset.value === 'list' ? 'list' : 'grid';

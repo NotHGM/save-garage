@@ -15201,5 +15201,8 @@
 "Back to top": "Volver arriba",
 "A player on a PS5 put the scans back, and the magazines could be scanned again. Keep a copy of your save.": "Un jugador en PS5 restableció los escaneos y pudo volver a escanear las revistas. Guarda una copia de tu partida.",
 "Headlight, rear light and indicator colour": "Color de los faros, las luces traseras y los intermitentes",
-"In the Car Editor Studio, under Lights: the colour of the headlight bulbs, and a tint for the rear lights and the indicators.": "En el Car Editor Studio, en Luces: el color de las bombillas de los faros y un tintado para las luces traseras y los intermitentes."
+"In the Car Editor Studio, under Lights: the colour of the headlight bulbs, and a tint for the rear lights and the indicators.": "En el Car Editor Studio, en Luces: el color de las bombillas de los faros y un tintado para las luces traseras y los intermitentes.",
+"No vehicles match in this group.": "Ningún vehículo coincide en este grupo.",
+"Search in All vehicles ({0})": "Buscar en todos los vehículos ({0})",
+"This vehicle is only listed with Experimental on.": "Este vehículo solo aparece con Experimental activado."
 }

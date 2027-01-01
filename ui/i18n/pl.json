@@ -15201,5 +15201,8 @@
 "Back to top": "Wróć na górę",
 "A player on a PS5 put the scans back, and the magazines could be scanned again. Keep a copy of your save.": "Gracz na PS5 cofnął skany i mógł ponownie zeskanować magazyny. Zachowaj kopię swojego zapisu.",
 "Headlight, rear light and indicator colour": "Kolor reflektorów, tylnych świateł i kierunkowskazów",
-"In the Car Editor Studio, under Lights: the colour of the headlight bulbs, and a tint for the rear lights and the indicators.": "W Car Editor Studio, w sekcji Światła: kolor żarówek reflektorów oraz przyciemnienie tylnych świateł i kierunkowskazów."
+"In the Car Editor Studio, under Lights: the colour of the headlight bulbs, and a tint for the rear lights and the indicators.": "W Car Editor Studio, w sekcji Światła: kolor żarówek reflektorów oraz przyciemnienie tylnych świateł i kierunkowskazów.",
+"No vehicles match in this group.": "W tej grupie nic nie pasuje.",
+"Search in All vehicles ({0})": "Szukaj we wszystkich pojazdach ({0})",
+"This vehicle is only listed with Experimental on.": "Ten pojazd jest na liście tylko przy włączonej opcji Eksperymentalne."
 }

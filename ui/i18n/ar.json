@@ -15201,5 +15201,8 @@
 "Back to top": "العودة إلى الأعلى",
 "A player on a PS5 put the scans back, and the magazines could be scanned again. Keep a copy of your save.": "أعاد لاعب على PS5 عمليات المسح، وأمكن مسح المجلات مرة أخرى. احتفظ بنسخة من حفظك.",
 "Headlight, rear light and indicator colour": "لون المصابيح الأمامية والخلفية والإشارات",
-"In the Car Editor Studio, under Lights: the colour of the headlight bulbs, and a tint for the rear lights and the indicators.": "في Car Editor Studio تحت الأضواء: لون مصابيح الأضواء الأمامية، وتظليل للأضواء الخلفية والإشارات."
+"In the Car Editor Studio, under Lights: the colour of the headlight bulbs, and a tint for the rear lights and the indicators.": "في Car Editor Studio تحت الأضواء: لون مصابيح الأضواء الأمامية، وتظليل للأضواء الخلفية والإشارات.",
+"No vehicles match in this group.": "لا توجد مركبات مطابقة في هذه المجموعة.",
+"Search in All vehicles ({0})": "البحث في كل المركبات ({0})",
+"This vehicle is only listed with Experimental on.": "لا تظهر هذه المركبة إلا عند تشغيل الخيار التجريبي."
 }

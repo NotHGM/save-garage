@@ -15201,5 +15201,8 @@
 "Back to top": "맨 위로",
 "A player on a PS5 put the scans back, and the magazines could be scanned again. Keep a copy of your save.": "PS5 플레이어가 스캔을 되돌렸고, 잡지를 다시 스캔할 수 있었습니다. 세이브 사본을 보관하세요.",
 "Headlight, rear light and indicator colour": "헤드라이트, 후미등, 방향지시등 색상",
-"In the Car Editor Studio, under Lights: the colour of the headlight bulbs, and a tint for the rear lights and the indicators.": "Car Editor Studio의 조명에서 헤드라이트 전구의 색과 후미등, 방향지시등의 틴트를 고릅니다."
+"In the Car Editor Studio, under Lights: the colour of the headlight bulbs, and a tint for the rear lights and the indicators.": "Car Editor Studio의 조명에서 헤드라이트 전구의 색과 후미등, 방향지시등의 틴트를 고릅니다.",
+"No vehicles match in this group.": "이 그룹에는 맞는 차량이 없습니다.",
+"Search in All vehicles ({0})": "모든 차량에서 검색 ({0})",
+"This vehicle is only listed with Experimental on.": "이 차량은 실험적 기능을 켜야 목록에 나옵니다."
 }

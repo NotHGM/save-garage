@@ -15201,5 +15201,8 @@
 "Back to top": "Наверх",
 "A player on a PS5 put the scans back, and the magazines could be scanned again. Keep a copy of your save.": "Игрок на PS5 вернул сканы, и журналы снова удалось отсканировать. Сохрани копию своего сохранения.",
 "Headlight, rear light and indicator colour": "Цвет фар, задних фонарей и поворотников",
-"In the Car Editor Studio, under Lights: the colour of the headlight bulbs, and a tint for the rear lights and the indicators.": "В Car Editor Studio, раздел «Свет»: цвет ламп фар и тонировка задних фонарей и поворотников."
+"In the Car Editor Studio, under Lights: the colour of the headlight bulbs, and a tint for the rear lights and the indicators.": "В Car Editor Studio, раздел «Свет»: цвет ламп фар и тонировка задних фонарей и поворотников.",
+"No vehicles match in this group.": "В этой группе ничего не найдено.",
+"Search in All vehicles ({0})": "Искать среди всех машин ({0})",
+"This vehicle is only listed with Experimental on.": "Эта машина видна в списке только при включённом экспериментальном режиме."
 }

@@ -15201,5 +15201,8 @@
 "Back to top": "Zpět nahoru",
 "A player on a PS5 put the scans back, and the magazines could be scanned again. Keep a copy of your save.": "Hráč na PS5 vrátil skeny zpět a časopisy šlo znovu naskenovat. Nech si kopii savu.",
 "Headlight, rear light and indicator colour": "Barva světlometů, zadních světel a blinkrů",
-"In the Car Editor Studio, under Lights: the colour of the headlight bulbs, and a tint for the rear lights and the indicators.": "Ve Studiu pro úpravu aut v sekci Světla: barva žárovek světlometů a tónování zadních světel a blinkrů."
+"In the Car Editor Studio, under Lights: the colour of the headlight bulbs, and a tint for the rear lights and the indicators.": "Ve Studiu pro úpravu aut v sekci Světla: barva žárovek světlometů a tónování zadních světel a blinkrů.",
+"No vehicles match in this group.": "V této skupině neodpovídá žádné vozidlo.",
+"Search in All vehicles ({0})": "Hledat ve všech vozidlech ({0})",
+"This vehicle is only listed with Experimental on.": "Toto vozidlo je v seznamu jen se zapnutou volbou Experimentální."
 }
