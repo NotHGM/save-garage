@@ -70,7 +70,8 @@ class EditsSent(unittest.TestCase):
         at = JS.index(': s.modified && s.sentEdits && !isDirty')
         self.assertLess(at, JS.index(': !n && s.modified && !isDirty', at))
         says = ('Edits sent to the PS5', 'The PS5 has taken them.', 'Load it from Load Game, or with Continue for the Autosave.')
-        for t in says:
+        self.assertIn("s.modified && s.sentEdits ? 'Edits sent to the PS5'", JS)      # the title, which folds the bar too
+        for t in says[1:]:
             self.assertIn(t, JS[at:at + 700])
         for f in (ROOT / 'ui' / 'i18n').glob('*.json'):
             d = json.loads(f.read_text('utf-8'))

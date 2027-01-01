@@ -3459,7 +3459,7 @@ details.sr h4 { margin: var(--sg-space-5) 0 var(--sg-space-2); font-size: calc(v
   display: inline-flex; align-items: center; gap: .45rem; justify-self: start; min-width: 0; min-height: 1.5rem;
   padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer;
 }
-.pending-fold .icon { width: 1rem; height: 1rem; color: var(--sg-text-accent); }
+.pending-fold .icon { box-sizing: content-box; flex: none; width: 1.1rem; height: 1.1rem; padding: .18rem; border: 1px solid var(--sg-line-control); border-radius: 50%; color: var(--sg-text-accent); }
 .pending-fold[aria-expanded="false"] .icon { transform: rotate(180deg); }
 .pending-fold:hover { color: var(--sg-text-accent); }
 .pending-fold:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 2px; }
@@ -3469,6 +3469,8 @@ details.sr h4 { margin: var(--sg-space-5) 0 var(--sg-space-2); font-size: calc(v
   font-size: var(--sg-text-small); font-weight: var(--sg-text-weight-strong);
 }
 .pending > .pending-fold { min-height: 44px; padding: .3rem .9rem; outline-offset: -4px; }
+.pending > .pending-wait { padding: 0 .9rem .6rem; margin-top: -.15rem; font-weight: var(--sg-text-weight); color: var(--sg-text-2); }
+.pending:has(> .pending-wait) { flex-direction: column; align-items: flex-start; gap: 0; }
 /* a long panel in the bar scrolls under its first line, so the arrow that folds it stays in reach (GitHub #891) */
 .pending > .sum:has(> .pending-fold) { position: sticky; top: 0; z-index: 2; background: inherit; }
 .pending.is-scrolled > .sum:has(> .pending-fold) { padding-block: var(--sg-space-2); margin-block: calc(-1 * var(--sg-space-2)); }
