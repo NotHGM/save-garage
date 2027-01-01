@@ -19814,7 +19814,11 @@
     const selM = X.byId.get(sel.model), ownSize = selM?.trunk || 0, ownEst = selM?.trunkFrom === 'estimate';
     const estNote = ownEst && st.size === ownSize && (sel.where === 'new' || !(sel.trunk?.size))
       ? `<p class="note gtr-est">${esc(`Estimated size: the game’s files give no trunk size for this model, so Save Garage gives it ${ownSize} slots, the smallest trunk the game uses. Pick another size above if the game shows a different one.`)}</p>` : '';
-    const ownOffer = ownSize ? `<p class="note" style="margin:.35rem 0 0">${esc(ownEst ? `Save Garage’s estimate for this model is a ${ownSize}-slot trunk: the game’s files give no size for it.` : `The game gives this model a ${ownSize}-slot trunk.`)}</p>
+    // 1.71.0 (Discord, redr5se, Xbox): bags in an added '64 Mamba GT and '64 Coquette showed on the map and could be sold, but
+    // the trunk never opened. The game's item database names no trunk for either: their size is a guess from their kind
+    const guess = ownEst || selM?.trunkFrom === 'type';
+    const shutNote = guess ? `<p class="note gtr-shut">${esc(T('This trunk may not open in the game: its files name none for this model. In a ’64 Mamba GT and a ’64 Coquette, a player could sell the bags but not open the trunk.'))}</p>` : '';
+    const ownOffer = ownSize ? `<p class="note" style="margin:.35rem 0 0">${esc(guess ? `Save Garage’s estimate for this model is a ${ownSize}-slot trunk: the game’s files give no size for it.` : `The game gives this model a ${ownSize}-slot trunk.`)}</p>
       <p style="margin:.5rem 0 0"><button type="button" class="btn small primary" data-act="ga-tr-size" data-guid="${esc(sel.guid)}" data-size="${ownSize}">${esc(`Add a ${ownSize}-slot trunk`)}</button></p>` : '';
     const byIdx = new Map(st.slots.map(sl => [sl.slotIndex, sl]));
     // Add-commodity dropdown: remember each slot's pick (S.ga.trunkAddc, keyed guid:slot) so a redraw of the tab
@@ -19970,7 +19974,7 @@
           </div>
           ${st.staged ? `<button type="button" class="btn small quiet" data-act="ga-tr-reset" data-guid="${esc(sel.guid)}">Reset vehicle</button>` : ''}
         </div>
-        ${estNote}${st.size > 0 ? `${noneNote}<p class="note gtr-exp">${riskTag('ps5')} <span>Stash bags with their loot were loaded on a PS5 and an Xbox. Any other item in a trunk slot is experimental.</span></p>
+        ${shutNote}${estNote}${st.size > 0 ? `${noneNote}<p class="note gtr-exp">${riskTag('ps5')} <span>Stash bags with their loot were loaded on a PS5 and an Xbox. Any other item in a trunk slot is experimental.</span></p>
           ${worth.unknown ? `<p class="note gtr-unknown">${esc(T('Some of the loot here has no known value, so it isn’t counted.'))}</p>` : ''}
           <div class="gtr-grid">${slotCards.join('')}</div>${gaTrunkHuntHelp(cat)}${gaLootTables(cat)}`
           : `<div class="gtr-empty-box"><p style="margin:0 0 .35rem"><strong>No trunk storage on this vehicle.</strong></p>${none ? noneNote : `<p class="note" style="margin:0">${sizes16.length ? 'Pick 2, 4, 6, 10 or 16 slots above to add a trunk to this vehicle.' : 'Pick 2, 4, 6 or 10 slots above to add a trunk to this vehicle.'}</p>`}${ownOffer}</div>`}
