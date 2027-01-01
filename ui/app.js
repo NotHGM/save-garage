@@ -12879,6 +12879,9 @@
       ...(pick?.omitMakeup === true && pick.preset !== 'own' && parts.includes('body') ? {omitMakeup: true} : {}),
       ...(pick?.omitTattoos === true && pick.preset !== 'own' ? {omitTattoos: true} : {})};   // 1.70.0 (charlooks.skin_marks), 1.71.0 (charlooks.look_makeup, look_ink)
   }
+  // 1.71.0 (GitHub #1039 and four players before: "blood marks that won't go away"): a fresh pick of Nicole starts with her
+  // scars left out. A pick without the flag is an edit from before, or the box unticked, and stays as it is
+  const clScarsOut = (who, id, parts) => who === 'lucia' && id === 'nicole' && parts.includes('body') && S.wd.clScars !== false ? {omitScars: true} : {};
   function clMandyOnly(who, pick, parts) {
     if (who === 'lucia' && pick?.preset === 'nicole') return pick.omitScars === true && parts.includes('body') ? {omitScars: true} : {};
     return who === 'lucia' && pick?.preset === 'mandy' && parts.includes('face')
@@ -12908,7 +12911,7 @@
       wanted = [g];
     }
     const from = clFroms({preset: p.id, ...Object.fromEntries(Object.entries(CL_FROM).map(([x, k]) => [k, pk[k] || (only(pk.parts, x) ? pk.preset : '')]))}, wanted);
-    return Object.keys(from).length ? {preset: p.id, parts: wanted, ...from} : null;
+    return Object.keys(from).length ? {preset: p.id, parts: wanted, ...clScarsOut(who, p.id, wanted), ...from} : null;
   }
   function clEdit(x) {
     const out = {};
@@ -13676,7 +13679,7 @@
     (S.wd.clParts ||= {})[who] = parts;
     // 1.69.0: the parts this pick had before the boxes were changed, for another look's hair or face picked next (clCombine)
     if (pick?.preset && S.wd.clHad?.[who]?.preset !== pick.preset) (S.wd.clHad ||= {})[who] = {preset: pick.preset, parts: pick.parts};
-    if (pick?.preset) d.charLooks[who] = {preset: pick.preset, parts: send, ...clFroms(pick, send), ...clMandyOption(who, pick, send), ...(pick.ownSkin ? {ownSkin: true} : {}), ...(pick.addPieces ? {addPieces: true} : {}), ...(pick.redraw ? {redraw: true} : {}),
+    if (pick?.preset) d.charLooks[who] = {preset: pick.preset, parts: send, ...clFroms(pick, send), ...clMandyOption(who, pick, send), ...(p === 'body' && el.checked ? clScarsOut(who, pick.preset, send) : {}), ...(pick.ownSkin ? {ownSkin: true} : {}), ...(pick.addPieces ? {addPieces: true} : {}), ...(pick.redraw ? {redraw: true} : {}),
       ...(pick.custom ? {custom: pick.custom, ...(pick.bare ? {bare: true} : {})} : {}), ...(pick.hashes ? {hashes: pick.hashes} : {}),
       ...(pick.shape ? {shape: pick.shape} : {})};   // 1.62.0 (anyhash-162): custom hashes stay; shapesync-164 (#506): a staged body-slider edit stays too
     wdRender(true);
@@ -13861,7 +13864,7 @@
         toast(T('The looks are combined: the card at the top shows what comes from whom. They are written when you save.'), 'ok');
       } else {
       const parts = CL_FROM[b.dataset.one] && clHasPart(p, b.dataset.one) ? [b.dataset.one] : wanted;   // Only the hair, Only the face: never more than that
-      set({preset: b.dataset.id, parts, ...(clOwnSkinAvail(p) && S.wd.clOwnSkin?.[who] ? {ownSkin: true} : {}), ...(clAddP(p) && S.wd.clAddPieces?.[who] ? {addPieces: true} : {}), ...(clRedrawAvail(p) && S.wd.clRedraw?.[who] ? {redraw: true} : {})});
+      set({preset: b.dataset.id, parts, ...clScarsOut(who, b.dataset.id, parts), ...(clOwnSkinAvail(p) && S.wd.clOwnSkin?.[who] ? {ownSkin: true} : {}), ...(clAddP(p) && S.wd.clAddPieces?.[who] ? {addPieces: true} : {}), ...(clRedrawAvail(p) && S.wd.clRedraw?.[who] ? {redraw: true} : {})});
       toast('Look picked. It is written when you save.', 'ok');
       }
     } else if (a === 'cl-from-x') {               // 1.69.0: the second look's hair or face out: the first look's own again
@@ -38149,6 +38152,7 @@
     // 1.62.0 (anyhash-162): any hash on a part of the character's look (nsHashHtml)
     ['Clothes made for a character', [W_EDIT, 'NPC swap'], 'npc outfit npc clothes mission outfit mandy pipeworks bikini slippers wear npc outfit character clothes costume swap', {tab: 'npcswap', find: 'Clothes made for a character'}],
     ['Nails', [W_EDIT, 'NPC swap'], 'nails nail fingernails toenails long nails acrylic nails manicure pedicure polish toes zebra white lucia', {tab: 'npcswap', open: 'nsNailsFold', find: 'Nails'}],
+    ['Leave out Nicole’s scars and bruises (experimental)', [W_EDIT, 'NPC swap'], 'nicole scars scar bruises bruise blood bloody marks wounds wound dirt dirty skin hand chest wont wash off go away', {tab: 'npcswap'}],
     ['Leave out the skin marks', [W_EDIT, 'NPC swap'], 'sunburn sunburnt sunburned burnt burned red skin face freckles scars marks spots raul bailey npc swap', {tab: 'npcswap'}],
     ['Skin tone', [W_EDIT, 'NPC swap'], 'palest pale lightest darkest skin tone skin colour skin color complexion lighter darker pale tan fair white black brown light dark body colour neck line lucia jason', {tab: 'npcswap', open: 'nsToneFold', find: 'Skin tone'}],
     ['Body piercings', [W_EDIT, 'NPC swap'], 'piercing piercings nipple ring bar stud belly navel lucia', {tab: 'npcswap', find: 'Body piercings'}],
@@ -43063,6 +43067,7 @@
     if (el.dataset.clScars !== undefined && el.type === 'checkbox') {
       const s = slotOf(S.slot), pick = s && draftOf(s.file).charLooks?.lucia;
       if (pick?.preset !== 'nicole') return;
+      S.wd.clScars = el.checked;
       if (el.checked) pick.omitScars = true;
       else delete pick.omitScars;
       wdRender(true);
