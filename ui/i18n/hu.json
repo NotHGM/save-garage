@@ -15499,5 +15499,7 @@
 "Look at it there before you try again.": "Nézd meg ott, mielőtt újra próbálod.",
 "SaveMgr couldn’t close the save on the PS5.": "A SaveMgr nem tudta bezárni a mentést a PS5-ön.",
 "Look at the PS5, then press Retry cleanup.": "Nézd meg a PS5-öt, aztán nyomd meg a Takarítás újra gombot.",
-"SaveMgr takes files up to {0} MB.": "A SaveMgr legfeljebb {0} MB-os fájlt fogad el."
+"SaveMgr takes files up to {0} MB.": "A SaveMgr legfeljebb {0} MB-os fájlt fogad el.",
+"Colour fades": "Színátmenetek",
+"The body fades from one colour into another. The game itself has these only on a few of its cars, so nobody has seen them on most vehicles yet.": "A karosszéria egyik színből a másikba megy át. Maga a játék csak néhány autóján használja ezeket, ezért a legtöbb járművön még senki sem látta őket."
 }

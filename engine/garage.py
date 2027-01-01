@@ -2721,7 +2721,7 @@ def _check_mods(mh, pairs, force=False):
             continue
         if part in TRACKER_WORDS or part in TRACKER_ITEMS or part in OMITTED_PARTS:
             raise fl.FeatureError('mod_tracker')
-        if part not in sl[slot]['options'] and not (slot == 'livery' and part in standout.liveries(mh)):
+        if part not in sl[slot]['options'] and not (slot == 'livery' and part in _more_liveries(mh)):
             if not force:
                 if any(part in d['options'] for d in sl.values()) or gmods.LOOSE_SLOT.get(part, slot) != slot:
                     raise fl.FeatureError('mod_wrong_slot')
@@ -2746,6 +2746,26 @@ AIRCRAFT_LIVERIES = (
     'bd0d55c2cb9cb47ed116a506d146ff85d16c9ea3d5e3ad94dd31a521e646a8b6e99c9c2cef3f3ae4fe65b33d')
 _AIRCRAFT_LIVERIES = frozenset(gmods.words(AIRCRAFT_LIVERIES))
 
+# COLOUR FADES (1.71.0; exie9863 and 99rpdt47 on Discord, 1 Jan 2027, who looked for the "gradient livery" of a player's van):
+# the body fades from one colour into another. The game's catalogue has 23 of them, each a livery of its own with a name, but
+# no mod shop lists one. They belong to no model: the game's own traffic wears the same one on very different vehicles (the
+# Sunset Fade on a Verus, a Thrax, a Crake, an Infernus and a Schafter), so they are offered on every model with a livery
+# slot. EXPERIMENTAL: on a model the game doesn't put them on, nobody has seen one yet
+FADES = {
+    0x7af95b4d: 'Aquamarine Fade', 0x638e5e20: 'Baby Blue Fade', 0xefdf259a: 'Blood Orange Fade',
+    0xb7f5eb3f: 'Blue Sky Fade', 0x31b0b92a: 'Canary Fade', 0xc351a601: 'Frosted Silver Fade',
+    0xceb75626: 'Golden Hour Fade', 0x95ac4ab7: 'Gunmetal Fade', 0x23c81d59: 'Lemon Spritz Fade',
+    0x1890e0cd: 'Lime Fade', 0xa4d5e90a: 'Mobster Fade', 0xb8c0f76c: 'Pimp Fade', 0x44d05f04: 'Psychedelic Fade',
+    0x41224a22: 'Purple Haze Fade', 0xec1895ec: 'Purple Haze Fade Reverse', 0x2fe00f6b: 'Reptile Fade',
+    0xd36a5689: 'Royal Palm Fade', 0x0e70b3e2: 'Seashore Fade', 0xe0d77163: 'Serpentine Fade',
+    0x3d9f4119: 'Sultry Red Fade', 0x296e90ba: 'Sunrise Fade', 0xbe64b581: 'Sunset Fade', 0x71e4facd: 'True Blue Fade'}
+
+
+def _more_liveries(mh):
+    """{word: name} of the liveries a model can wear beyond its Mod shop's: its Standout Vehicles', then the colour fades."""
+    own = standout.liveries(mh)
+    return {**own, **{w: n for w, n in FADES.items() if w not in own}} if 'livery' in gmods.slots(mh) else own
+
 
 def _slot_words(mh, words):
     """{slot: [the record's words in that slot]} for a model's mod slots (its options, a shared shop part of the
@@ -2755,7 +2775,7 @@ def _slot_words(mh, words):
     for slot, d in gmods.slots(mh).items():
         opts = set(d['options'])
         out[slot] = [w for w in words if w in opts or gmods.LOOSE_SLOT.get(w) == slot or other.get(w) == slot or
-                     slot == 'livery' and w in _AIRCRAFT_LIVERIES]
+                     slot == 'livery' and (w in _AIRCRAFT_LIVERIES or w in FADES)]
     return out
 
 
@@ -3467,8 +3487,9 @@ def _mod_catalogue(mh):
     """read()'s mod slots of a model (MODS): [{slot, hash, label, stock, options, nullable, new, model3d}] in the
     editor's order, parts as 8 hex digits. new: a 1.55.0 slot (MODS 1.55.0, not tested on a PS5); model3d: False for a
     slot with no 3D part of its own (a finish, a size, an engine stage). The livery slot also offers the liveries of the
-    model's Standout Vehicles, last (standout.LIVERIES, 1.70.0), so the numbers of the other options stay."""
-    more = {'livery': standout.liveries(mh)}
+    model's Standout Vehicles (standout.LIVERIES, 1.70.0) and the COLOUR FADES, last, so the numbers of the other options
+    stay."""
+    more = {'livery': _more_liveries(mh)}
     return [{'slot': sl, 'hash': fl.hexid(J(sl)), 'label': gmods.LABELS[sl], 'stock': [fl.hexid(w) for w in d['stock']],
              'options': [fl.hexid(w) for w in (*d['options'], *more.get(sl, ()))], 'nullable': d['nullable'],
              'new': sl in gmods.NEW,
@@ -3479,17 +3500,19 @@ def _mod_catalogue(mh):
 @functools.lru_cache(maxsize=1)
 def livery_catalogue():
     """Every livery of every model with a livery slot (the Mod shop's options, then the ones only its Standout Vehicles
-    and game configurations wear): {models: {model hex: [part hex]}, names: {part hex: the game's name of it}}; a
-    livery the game's data gives no name is left out of names. Static data, for the page's Wraps section."""
+    and game configurations wear, then the COLOUR FADES): {models: {model hex: [part hex]}, names: {part hex: the game's
+    name of it}, fades: [part hex]}; a livery the game's data gives no name is left out of names. Static data, for the
+    page's Wraps section."""
     models, names = {}, {}
     for mh in gmods.MODS:
         if mh not in MODELS:
             continue
-        ws = dict.fromkeys((*(gmods.slots(mh).get('livery') or {}).get('options', ()), *standout.liveries(mh)))
+        ws = dict.fromkeys((*(gmods.slots(mh).get('livery') or {}).get('options', ()), *_more_liveries(mh)))
         if ws:
             models[fl.hexid(mh)] = [fl.hexid(w) for w in ws]
             names.update({fl.hexid(w): gmods.NAME[w] for w in ws if w in gmods.NAME})
-    return {'models': models, 'names': names}
+    names.update({fl.hexid(w): n for w, n in FADES.items()})
+    return {'models': models, 'names': names, 'fades': [fl.hexid(w) for w in FADES]}
 
 
 def mod_catalogue(models):
@@ -3514,7 +3537,7 @@ def mod_catalogue(models):
                     if sl == 'plate_front_rear' and w in gpd.WORD:
                         plates[fl.hexid(w)] = plate_design(w)
                         names.setdefault(fl.hexid(w), plates[fl.hexid(w)]['name'])
-            names.update((fl.hexid(w), n) for w, n in standout.liveries(mh).items())
+            names.update((fl.hexid(w), n) for w, n in _more_liveries(mh).items())
     return {'experimental': True, 'tested': False, 'note': MODS_NOTE, 'newNote': MODS_NEW_NOTE,
             'slots': [{'slot': sl, 'hash': fl.hexid(J(sl)), 'label': lab, 'new': sl in gmods.NEW}
                       for sl, lab in gmods.SLOTS],

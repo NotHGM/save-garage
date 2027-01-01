@@ -24079,8 +24079,8 @@
   // EXPERIMENTAL, as every livery the page writes. A design the data gives no name is listed as one with no name
   const WR_DESIGN = '46268fee', WR_HASH = {livery: '805d8f10', [WR_DESIGN]: WR_DESIGN};
   const WR = {d: null, state: 'idle', dlg: null, id: '', w: '', mode: 'add', what: 'all', q: '', kind: '', mine: false, max: 0, msg: ''};
-  const WR_KINDS = [['', 'All'], ['wrap', 'Wraps'], ['paint', 'Special paint'], ['race', 'Racing and sponsors'], ['street', 'Art and street style'], ['flame', 'Flames'], ['stripe', 'Stripes and two-tone'], ['other', 'No name in the game’s data']];
-  const WR_KIND_ICON = {wrap: 'sparkles', paint: 'palette', race: 'trophy', street: 'image', flame: 'gem', stripe: 'sliders', other: 'info'};
+  const WR_KINDS = [['', 'All'], ['wrap', 'Wraps'], ['paint', 'Special paint'], ['race', 'Racing and sponsors'], ['street', 'Art and street style'], ['flame', 'Flames'], ['stripe', 'Stripes and two-tone'], ['fade', 'Colour fades'], ['other', 'No name in the game’s data']];
+  const WR_KIND_ICON = {fade: 'palette', wrap: 'sparkles', paint: 'palette', race: 'trophy', street: 'image', flame: 'gem', stripe: 'sliders', other: 'info'};
   const WR_PAGE = 60;
   // what a design is, from its name in the game
   const WR_KIND_OF = [['paint', /mystery paint|lowrider classic|^retro (?!stripe|rider|flame)|^\d+ retro|^vintage (fill|outline)|showroom/i], ['flame', /flame|fire|burn|incinerat|blaz/i],
@@ -24099,7 +24099,7 @@
   function wrAll(s) {
     const G = S.garage[s.file], X = gaIndex(G), D = wrData(), sd = stData();
     if (G._wr && G._wrD === D && G._wrS === sd) return G._wr;
-    const out = [], at = new Map(), nameOf = w => D?.names?.[w] || sd?.names?.[w] || '';
+    const out = [], at = new Map(), fades = new Set(D?.fades || []), nameOf = w => D?.names?.[w] || sd?.names?.[w] || '';
     const label = m => X.byId.get(m)?.label || '';
     for (const so of [...X.standouts.values(), ...gaArt16(s.file)]) {
       const wrap = so.wrap || [];
@@ -24109,21 +24109,24 @@
     }
     const had = new Set(out.flatMap(x => x.words.map(w => `${x.model}:${w}`)));
     const list = (model, slot, ws) => {
-      const by = new Map();
+      const by = new Map(), fade = [];
       for (const w of ws) {
         const n = nameOf(w);
-        if (!at.has(w)) at.set(w, {slot, name: n});
+        if (!at.has(w) || fades.has(w)) at.set(w, {slot, name: n});
+        if (fades.has(w)) { fade.push(w); continue; }
         if (had.has(`${model}:${w}`)) continue;
         const base = n.replace(/ \d+$/, '');
         if (!by.has(base)) by.set(base, []);
         by.get(base).push(w);
       }
       for (const [name, words] of by) out.push({id: `${slot}:${model}:${name}`, model, name, slot, words: words.sort((a, b) => nameOf(a).localeCompare(nameOf(b), undefined, {numeric: true})), kinds: [wrKindOf(name)]});
+      // the 23 colour fades are one entry of every model (garage.py COLOUR FADES)
+      if (fade.length) out.push({id: `fade:${model}`, model, name: '', slot, words: fade, kinds: ['fade']});
     };
     for (const [m, ws] of Object.entries(D?.models || {})) if (X.byId.get(m)) list(m, 'livery', ws);
     for (const [m, c] of Object.entries(sd?.cars || {})) if (X.byId.get(m) && c.o?.[WR_DESIGN]) list(m, WR_DESIGN, c.o[WR_DESIGN]);
-    const rank = x => ['wrap', 'paint', 'race', 'street', 'flame', 'stripe', 'other'].indexOf(x.kinds[0]);
-    for (const x of out) { x.label = label(x.model); x.text = [x.name, x.label, X.byId.get(x.model)?.name, ...x.words.map(nameOf)].filter(Boolean).join(' ').toLowerCase(); }
+    const rank = x => ['wrap', 'paint', 'race', 'street', 'flame', 'stripe', 'fade', 'other'].indexOf(x.kinds[0]);
+    for (const x of out) { x.label = label(x.model); x.text = [x.name, x.label, X.byId.get(x.model)?.name, x.kinds[0] === 'fade' && `gradient ${T('Colour fades')}`, ...x.words.map(nameOf)].filter(Boolean).join(' ').toLowerCase(); }
     out.sort((a, b) => rank(a) - rank(b) || (a.name || a.label).localeCompare(b.name || b.label, undefined, {numeric: true}) || a.label.localeCompare(b.label));
     G._wrw = at; G._wrD = D; G._wrS = sd;
     return (G._wr = out);
@@ -24152,7 +24155,7 @@
   const wrName = (s, w) => wrWords(s).get(w)?.name || stName(s.file, w) || gcWrapName(s.file, w) || T('A design with no name');
   // the name of one of an entry's designs: its own in the game, else its place among them
   const wrVarName = (s, x, w) => (x.so ? x.name : WR.d?.names?.[w] || SD.d?.names?.[w] || gaFill('Design {0}', nf.format(x.words.indexOf(w) + 1)));
-  const wrTitle = x => x.name || T('Designs with no name');
+  const wrTitle = x => x.name || T(x.kinds[0] === 'fade' ? 'Colour fades' : 'Designs with no name');
   // {src, big, how} of a design: the player's photo of it, the version's own picture, the game's configuration that wears it
   // (how 'worn': the render has no wrap on it unless the 3D files do), else the plain model
   const wr3d = (model, w) => { const gv = S.models3d?.manifest?.garage?.[model]; return !!(gv && G3D_MOD_SYNC && w && G3D_MOD_SYNC.hasModel(gv, w)); };
@@ -24271,7 +24274,7 @@
   }
   function wrTab(s, plan) {
     if (!S.models3d) m3dLoad();
-    const all = wrAll(s), n = all.reduce((t, x) => t + Math.max(1, x.words.length), 0), exp = gaExpOn(s.file), models = new Set(all.map(x => x.model)).size;
+    const all = wrAll(s), n = all.reduce((t, x) => t + (x.kinds[0] === 'fade' ? 0 : Math.max(1, x.words.length)), WR.d?.fades?.length || 0), exp = gaExpOn(s.file), models = new Set(all.map(x => x.model)).size;
     const old = WR.state === 'old' ? `<div class="callout warn">${esc(T('Save Garage is still running an older engine. Close it and start it again to see every livery.'))}</div>` : '';
     return `<div class="group wr" id="wr"><div class="section-head"><h3>${esc(T('Wraps, liveries and special paint'))}</h3>${riskTag('experimental')}
         <p>${esc(gaFill('{0} designs for {1} models, from the game’s own data. Pick one, then choose: a new vehicle, one in the place of yours, or the art on a vehicle you have.', nf.format(n), nf.format(models)))}</p></div>
@@ -24348,6 +24351,7 @@
     d.querySelector('.wr-box').innerHTML = `<header><div><h2 id="wr-title" data-no-i18n>${esc(title)}</h2><p class="note" data-no-i18n>${esc(x.label)}</p></div><button type="button" class="btn small quiet" data-act="ga-wr-close">${ic('x')}${esc(T('Close'))}</button></header>
       <div class="wr-look">${pic ? `<img class="wr-big" src="${esc(pic.big)}" alt="">` : `<span class="wr-big is-none">${ic('car')}</span>`}
         <p class="note">${esc(T(!pic ? 'No picture of this version yet' : x.cfg ? '3D render' : full && pic.how === 'render' && w ? GA_PIC_HOW.render : WR_PIC[pic.how]))}</p>
+        ${x.kinds[0] === 'fade' ? `<p class="note">${esc(T('The body fades from one colour into another. The game itself has these only on a few of its cars, so nobody has seen them on most vehicles yet.'))}</p>` : ''}
         ${WR_GAME_TEXT.has(w) ? `<p class="note wr-gametext">${ic('info')} ${esc(T(WR_GAME_TEXT_NOTE))}</p>` : ''}
         <div class="wr-tags">${x.cfg ? [x.seen && T(x.seen), wrCfgWhat(x.model, x.parts)].filter(Boolean).map(l => `<span class="wr-kind is-paint">${ic('sparkles')}${esc(l)}</span>`).join('') : x.kinds.map(wrTag).join('')}</div>
         ${x.words.length > 1 ? `<h3>${esc(T('Designs'))}</h3><div class="wr-vars">${x.words.map(v => `<button type="button" class="gc-chip${v === w ? ' is-on' : ''}" data-act="ga-wr-var" data-w="${v}" aria-pressed="${v === w}">${v === w ? ic('check') : ''}<span data-no-i18n>${esc(wrVarName(s, x, v))}</span></button>`).join('')}</div>` : ''}
@@ -38330,7 +38334,7 @@
     ['Duplicate a car', [W_EDIT, W_GA, 'Your garages'], 'duplicate dupe copy clone second same car twice another one like it two of the same vehicle', {tab: 'garage', ga: 'mine', find: 'Share'}, 'Press Share on the car, then Duplicate, and pick a free spot.'],
     ['Fire truck', [W_EDIT, W_GA, 'Share & import'], 'fire truck firetruck tanker benson fire department ready made car', {tab: 'garage', ga: 'share', find: 'Ready-made cars'}],
     ['Police & emergency', [W_EDIT, W_GA], 'police cop vcpd sheriff fire ems ambulance lights light bar lightbar siren unmarked undercover police spec montagne riot highway patrol state trooper lhp livery liveries department car cars vehicle wildlife conservation coast guard ghost slicktop vice city pd vpd cruiser buffalo charger interceptor', {tab: 'garage', ga: 'police'}],
-    ['Wraps, liveries and special paint', [W_EDIT, W_GA], 'wraps livery liveries racing race flames stickers sponsor stripes mystery paint special design designs art artist anime itasha', {tab: 'garage', ga: 'wraps'}],
+    ['Wraps, liveries and special paint', [W_EDIT, W_GA], 'wraps livery liveries racing race flames stickers sponsor stripes mystery paint special design designs art artist anime itasha fade fades colour fade color fade gradient ombre', {tab: 'garage', ga: 'wraps'}],
     ['Edition & Special', [W_EDIT, W_GA], 'edition gta+ gta plus venturas blvd elegy crosstown garage standout special planes helicopters tank rhino lazer turret armed gun truck caracara pulsebike rocket bike jet fuel refuel', {tab: 'garage', ga: 'special'}],
     ['Standout vehicles', [W_EDIT, W_GA, 'Edition & Special'], 'standout unique', {tab: 'garage', ga: 'special', find: 'Standout vehicles'}],
     ['Game configuration looks', [W_EDIT, W_GA, 'Edition & Special'], 'widebody comet config hardtop elegy dubsta impaler pig police anime akane wrap itasha purple coquette d10', {tab: 'garage', ga: 'special', find: 'Game configuration looks'}],

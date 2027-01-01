@@ -15499,5 +15499,7 @@
 "Look at it there before you try again.": "Yeniden denemeden önce orada bak.",
 "SaveMgr couldn’t close the save on the PS5.": "SaveMgr, PS5’teki kaydı kapatamadı.",
 "Look at the PS5, then press Retry cleanup.": "PS5’e bak, sonra Temizliği yeniden dene düğmesine bas.",
-"SaveMgr takes files up to {0} MB.": "SaveMgr en fazla {0} MB’lık dosyaları kabul eder."
+"SaveMgr takes files up to {0} MB.": "SaveMgr en fazla {0} MB’lık dosyaları kabul eder.",
+"Colour fades": "Renk geçişleri",
+"The body fades from one colour into another. The game itself has these only on a few of its cars, so nobody has seen them on most vehicles yet.": "Gövde bir renkten diğerine geçer. Oyunun kendisi bunları yalnızca birkaç arabada kullanır, bu yüzden çoğu araçta henüz kimse görmedi."
 }

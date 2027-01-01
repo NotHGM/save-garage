@@ -114,9 +114,9 @@ class Lists(unittest.TestCase):
 class Check(unittest.TestCase):
     def test_taken_on_its_own_model_only(self):
         self.assertEqual(garage._check_mods(TOROS, [('livery', CHARRED)]), {'livery': (CHARRED, CHARRED_ITEM)})
-        other = next(m for m in standout.LIVERIES if m != TOROS)
+        other = next(m for m in standout.LIVERIES if m != TEMPESTA)            # (CHARRED is one of the colour fades, which every model takes)
         with self.assertRaises(fl.FeatureError) as e:
-            garage._check_mods(other, [('livery', CHARRED)])
+            garage._check_mods(other, [('livery', GOLD)])
         self.assertEqual(str(e.exception), 'mod_unknown_part')
         with self.assertRaises(fl.FeatureError) as e:
             garage._check_mods(TOROS, [('spoiler', CHARRED)])

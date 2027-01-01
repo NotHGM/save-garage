@@ -15499,5 +15499,7 @@
 "Look at it there before you try again.": "Посмотри его там, прежде чем пробовать снова.",
 "SaveMgr couldn’t close the save on the PS5.": "SaveMgr не смог закрыть сохранение на PS5.",
 "Look at the PS5, then press Retry cleanup.": "Посмотри на PS5, потом нажми Повторить очистку.",
-"SaveMgr takes files up to {0} MB.": "SaveMgr принимает файлы до {0} МБ."
+"SaveMgr takes files up to {0} MB.": "SaveMgr принимает файлы до {0} МБ.",
+"Colour fades": "Переходы цвета",
+"The body fades from one colour into another. The game itself has these only on a few of its cars, so nobody has seen them on most vehicles yet.": "Кузов плавно переходит из одного цвета в другой. В самой игре они есть лишь на нескольких машинах, поэтому на большинстве транспорта их ещё никто не видел."
 }

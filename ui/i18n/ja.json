@@ -15499,5 +15499,7 @@
 "Look at it there before you try again.": "もう一度試す前に、そちらで確認してください。",
 "SaveMgr couldn’t close the save on the PS5.": "SaveMgrがPS5のセーブを閉じられませんでした。",
 "Look at the PS5, then press Retry cleanup.": "PS5を確認してから「後片付けをもう一度」を押してください。",
-"SaveMgr takes files up to {0} MB.": "SaveMgrが扱えるのは{0} MBまでのファイルです。"
+"SaveMgr takes files up to {0} MB.": "SaveMgrが扱えるのは{0} MBまでのファイルです。",
+"Colour fades": "カラーグラデーション",
+"The body fades from one colour into another. The game itself has these only on a few of its cars, so nobody has seen them on most vehicles yet.": "ボディの色が別の色へと変わっていきます。ゲーム本体で使われているのは数台の車だけなので、ほとんどの車両ではまだ誰も見たことがありません。"
 }

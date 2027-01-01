@@ -15499,5 +15499,7 @@
 "Look at it there before you try again.": "ألقِ نظرة عليه هناك قبل أن تحاول مرة أخرى.",
 "SaveMgr couldn’t close the save on the PS5.": "لم يتمكن SaveMgr من إغلاق الحفظ على PS5.",
 "Look at the PS5, then press Retry cleanup.": "انظر إلى PS5، ثم اضغط على أعد محاولة التنظيف.",
-"SaveMgr takes files up to {0} MB.": "يقبل SaveMgr ملفات حتى {0} ميغابايت."
+"SaveMgr takes files up to {0} MB.": "يقبل SaveMgr ملفات حتى {0} ميغابايت.",
+"Colour fades": "تدرجات لونية",
+"The body fades from one colour into another. The game itself has these only on a few of its cars, so nobody has seen them on most vehicles yet.": "يتدرج هيكل السيارة من لون إلى آخر. اللعبة نفسها تستخدمها على عدد قليل من سياراتها فقط، لذلك لم يرها أحد بعد على معظم المركبات."
 }

@@ -24,7 +24,7 @@ class Catalogue(unittest.TestCase):
         for m, ws in c['models'].items():
             self.assertEqual(len(ws), len(set(ws)), m)
             mh = int(m, 16)
-            self.assertEqual(set(ws), {'%08x' % w for w in (*(garagemods.slots(mh).get('livery') or {}).get('options', ()), *standout.liveries(mh))})
+            self.assertEqual(set(ws), {'%08x' % w for w in (*(garagemods.slots(mh).get('livery') or {}).get('options', ()), *garage._more_liveries(mh))})
         every = {w for ws in c['models'].values() for w in ws}
         self.assertLessEqual(set(c['names']), every)                    # a name only for a livery in the list
         self.assertTrue(all(c['names'].values()))

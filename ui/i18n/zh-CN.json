@@ -15502,5 +15502,7 @@
 "Look at it there before you try again.": "再次尝试前，先在那里看看。",
 "SaveMgr couldn’t close the save on the PS5.": "SaveMgr 无法关闭 PS5 上的存档。",
 "Look at the PS5, then press Retry cleanup.": "看看 PS5，然后按“重试清理”。",
-"SaveMgr takes files up to {0} MB.": "SaveMgr 接受最大 {0} MB 的文件。"
+"SaveMgr takes files up to {0} MB.": "SaveMgr 接受最大 {0} MB 的文件。",
+"Colour fades": "颜色渐变",
+"The body fades from one colour into another. The game itself has these only on a few of its cars, so nobody has seen them on most vehicles yet.": "车身从一种颜色渐变为另一种颜色。游戏本身只在少数几辆车上使用，所以大多数载具上还没有人见过。"
 }
