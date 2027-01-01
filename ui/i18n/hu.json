@@ -15456,5 +15456,9 @@
 "The skin tone comes with the face, so there can be a line at the neck.": "A bőrtónus az arccal együtt jön, ezért a nyaknál látszhat egy vonal.",
 "Skin tone further down has other tones to try.": "Lejjebb a Bőrtónus résznél más árnyalatokat is kipróbálhatsz.",
 "That code isn’t a whole character.": "Ez a kód nem egy teljes szereplő.",
-"The button takes it to the right place.": "A gomb a megfelelő helyre viszi."
+"The button takes it to the right place.": "A gomb a megfelelő helyre viszi.",
+"The 3D car doesn’t change when I edit it": "A 3D-s autó nem változik, amikor szerkesztem",
+"The studio’s basic 3D car can’t show everything, such as rim sizes and rim colours.": "A műhely egyszerű 3D-s autója nem tud mindent megmutatni, például a felnik méretét és színét.",
+"Your edit still counts and goes into your save when you press Save edits.": "A módosításod ettől még érvényes, és a Módosítások mentése gombbal kerül a mentésedbe.",
+"The high-quality 3D models show more, but they are optional.": "A kiváló minőségű 3D-modellek többet mutatnak, de nem kötelezők."
 }

@@ -15456,5 +15456,9 @@
 "The skin tone comes with the face, so there can be a line at the neck.": "肌の色は顔と一緒に付いてくるので、首に境目が見えることがあります。",
 "Skin tone further down has other tones to try.": "下のほうの「肌の色」で、ほかの色合いも試せます。",
 "That code isn’t a whole character.": "このコードはキャラクター全体のものではありません。",
-"The button takes it to the right place.": "ボタンを押すと、正しい場所に入ります。"
+"The button takes it to the right place.": "ボタンを押すと、正しい場所に入ります。",
+"The 3D car doesn’t change when I edit it": "編集しても3Dの車が変わらない",
+"The studio’s basic 3D car can’t show everything, such as rim sizes and rim colours.": "スタジオの基本の3D車では、ホイールのサイズや色など、表示できないものがあります。",
+"Your edit still counts and goes into your save when you press Save edits.": "それでも編集は有効で、「編集を保存」を押すとセーブに書き込まれます。",
+"The high-quality 3D models show more, but they are optional.": "高品質な3Dモデルならもっと表示できますが、なくてもかまいません。"
 }
