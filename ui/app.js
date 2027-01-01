@@ -38111,7 +38111,7 @@
     ['Story outfits', [W_EDIT, W_WD, 'Saved outfits'], 'mission outfits chapter story looks', {tab: 'wardrobe', wd: 'outfits', ofv: 'story', find: 'Story outfits'}],
     // 1.71.0: the Wardrobe itself had no entry; ironjd29400 on Discord looked for the police uniform (31 Dec 2026)
     ['Open the Wardrobe', [W_EDIT, W_WD], '3d wardrobe new wardrobe studio dress up my character see clothes in 3d npc clothes tights stockings fishnets lingerie costume dress try on shoulder chest leg thigh gun holster', {tab: 'wardrobe', wd: 'editor', nw: 'wardrobe'}],
-    ['Police outfit', [W_EDIT, W_WD, 'Wardrobe'], 'police uniform cop uniform cop outfit cop clothes police clothes officer sheriff swat fib fbi military soldier army noose vest badge duty belt tactical tac gear operator', {tab: 'wardrobe', wd: 'editor', nw: 'police'}],
+    ['Police outfit', [W_EDIT, W_WD, 'Wardrobe'], 'police uniform cop uniform cop outfit cop clothes police clothes officer sheriff swat fib fbi military soldier army noose vest badge duty belt tactical tac gear operator vcpd vcpdfr leonida state trooper', {tab: 'wardrobe', wd: 'editor', nw: 'police'}],
     ['Ready-made outfits', [W_EDIT, W_WD, 'Saved outfits'], 'ready made outfits share codes import', {tab: 'wardrobe', wd: 'outfits', ofv: 'ready', find: 'Ready-made outfits'}],
     ['Outfits in the car trunk', [W_EDIT, W_WD, 'Saved outfits'], 'trunk outfits full 5/5 empty clear invisible stuck add to trunk', {tab: 'wardrobe', wd: 'outfits', ofv: 'slots', find: 'Outfits in the car trunk'}],
     ['Gym and beach outfits', [W_EDIT, W_WD, 'Saved outfits'], 'gym workout wear swimwear swimsuit bikini swim shorts beach change locked', {tab: 'wardrobe', wd: 'outfits', ofv: 'slots', find: 'Gym and beach outfits'}],
@@ -38123,7 +38123,7 @@
     ['Outfit editor', [W_EDIT, W_WD], 'outfit editor remove all clothing naked nude nudist undress bare build custom outfit hash pieces 3d costume bondage suit gimp latex bodysuit furry mascot chase the fox animal onesie fursuit tail mermaid antlers werewolf rabbit bunny mask ratman rat costume try on other characters advanced options put insert piece code chains rings glasses jewelry vest holster swap order reorder move outfit slot number', {tab: 'wardrobe', wd: 'editor'}],
     // 1.54.0: the costume looks under Ready-made outfits (moddedlooks.py, group 'costume')
     ['Costume looks', [W_EDIT, W_WD, 'Saved outfits'], 'costume costumes furry fursuit mascot animal onesie bunny rabbit werewolf cat eagle reindeer merman mermaid firefighter pilot doctor maid devil demon halloween dress up', {tab: 'wardrobe', wd: 'outfits', ofv: 'ready', find: 'Costume looks'}],
-    ['Tattoos', [W_EDIT, W_WD, 'Clothing & style'], 'tattoo tattoos tattoo parlour ink wreath significant other owned worn neck head face arm leg back chest hash hashes code codes sleeve sleeves', {tab: 'wardrobe', wd: 'clothing', cat: 'tattoos'}],
+    ['Tattoos', [W_EDIT, W_WD, 'Clothing & style'], 'tattoo tattoos tattoo parlour ink wreath significant other owned worn neck head face arm leg back chest hash hashes code codes sleeve sleeves spider web spiderweb', {tab: 'wardrobe', wd: 'clothing', cat: 'tattoos'}],
     ['Tools & hair', [W_EDIT, W_WD], 'tools hair salon', {tab: 'wardrobe', wd: 'tools'}],
     ['Body hair', [W_EDIT, W_WD, 'Barber'], 'body hair chest hair arm hair leg hair armpit hairy shave remove body hair blonde body hair light brown jason', {tab: 'wardrobe', wd: 'barber', who: 'jason', find: 'Body hair'}],
     ['Barber', [W_EDIT, W_WD], 'barber hair hairstyle haircut colour color dye beard stubble goatee brows lashes wig tourist trap buzz cut mullet faux hawk eyebrows eyelashes', {tab: 'wardrobe', wd: 'barber'}],
@@ -38350,7 +38350,7 @@
     experimental: 'risk risky yellow diamond untested switch dangerous',
     'play-as': 'npc swap change character girlfriend become skin model',
     'old-look': 'hair face not changed twice load reload still same',
-    'not-in-game': 'nothing changed didnt work no changes edits missing not applied',
+    'not-in-game': 'nothing changed didnt work no changes edits missing not applied outfit clothes uniform not saving doesnt save in game',
     cheats: 'cheat codes phone activate enable cheat menu',
     'item-code': 'hash hashes id custom clothes paste',
     spend: 'money freeze lag crash too much cash limit',
