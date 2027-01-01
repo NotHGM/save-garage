@@ -38217,7 +38217,7 @@
     ['Find my PS5', ['Connect'], 'connect console ip address network search', {view: 'connect'}],
     ['Type the PS5’s IP address instead', ['Connect'], 'ip address manual network connection status not found', {view: 'connect', open: 'ipFold'}],
     ['Play on a PC (Tequila or VODKA)', ['Connect'], 'vodka pc port larp pc save pc saves emulator xbox build on pc modded save for pc where to place put save in vodka', {view: 'connect', open: 'vodka'}],
-    ['Jailbroken PS5 with Garlic SaveMgr', ['Connect'], 'jailbreak jailbroken ps5 garlic savemgr save manager payload homebrew mount pull saves directly from the console without pairing usb modded ps5 hacked ps5 etahen', {view: 'connect', open: 'saveMgr'}],   // pull request #1041 (earthonion)
+    ['Jailbroken PS5 with Garlic SaveMgr', ['Connect'], 'jailbreak jailbroken ps5 garlic savemgr save manager payload homebrew mount pull saves directly from the console without pairing usb hacked ps5 etahen', {view: 'connect', open: 'saveMgr'}],   // pull request #1041 (earthonion)
     ['Tequila saves on this PC', ['Connect'], 'tequila pc port tequila save put save in tequila open tequila save computer steam windows linux vodka continued', {view: 'connect', open: 'vodka'}],
     ['Open a save on this computer', ['Download'], 'victory whiplash xbox pc file folder zip decrypted memory.dat sarc import local offline earlier downloads backup tequila vodka larp send play pc save to ps5 console transfer move', {view: 'download', open: 'localPick', find: 'Open a save on this computer'}],
     // 1.61.x (qolfind-161: about 12 players asked how to use a save from a friend, Discord or a website): their words;
