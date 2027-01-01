@@ -24002,10 +24002,6 @@
   // The cars of the demolition derby, with a derby cage and bumpers (n1tro_fof, Discord, 31 Dec 2026: the '71 Parkland with
   // 319 on its door): the configurations whose parts hold the model's derby frame
   const WR_DERBY = {'1004eda4': [0, 1], '14d69010': [1, 2], '56d42971': [0, 1], '59e0fbf3': [0, 1, 16], '615872f5': [0, 1], '62d848c4': [1, 2, 3], '831a21d5': [0, 1, 2], 'a6a7128a': [0, 1, 2], 'a7ede74d': [5, 6], 'bb6b404f': [0, 1], 'd7278283': [0, 1], 'd756460c': [0, 1, 2], 'dcbe2e3f': [0, 1], 'f55d2f7a': [1, 2], 'fa9d4065': [1, 2], 'fd128dfd': [0, 1]};
-  // liveries with a spot the game writes on by itself (#1029): the Stanier G2's Keys to the City taxi showed fleet numbers,
-  // a street name and plain bars, on the G2 and on a Carbonizzare and a Sentinel. Nothing in the save holds that text.
-  const WR_GAME_TEXT = new Set(['f4d6b6b1']);
-  const WR_GAME_TEXT_NOTE = 'The game writes its own numbers or words on this livery, and they can change. The 3D view shows a black box there. Save Garage can’t set them or take them out.';
   const wrSeen = (model, n) => WR_SEEN[model]?.[n] || (WR_DERBY[model]?.includes(Number(n)) ? 'Demolition derby' : '');
   const wrCfgId = n => 'c0f1' + Number(n).toString(16).padStart(4, '0');
   function wrCfg(s, id) {
@@ -24602,6 +24598,10 @@
       <ul>${['Pick a car on the left.', 'Pick what to change in the tabs above, like Paint or Wheels. Or type it in the search box.',
         'Press Save when you like it. Undo at the top takes the last change back.'].map(t => `<li>${esc(T(t))}</li>`).join('')}</ul></section>`;
   // 1.57.1: an option of a part list the 3D view can't draw on this car (it is still fitted when you save)
+  // liveries with a spot the game writes on by itself (#1029): the Stanier G2's Keys to the City taxi showed fleet numbers,
+  // a street name and plain bars, on the G2 and on a Carbonizzare and a Sentinel. Nothing in the save holds that text.
+  const WR_GAME_TEXT = new Set(['f4d6b6b1']);
+  const WR_GAME_TEXT_NOTE = 'The game writes its own numbers or words on this livery, and they can change. The 3D view shows a black box there. Save Garage can’t set them or take them out.';
   const ST_NO3D = 'No 3D preview for this one';
   // an option's name, with its notes (Never seen in a save, No 3D preview for this one) on a small second line under it,
   // as a row's are, so neither they nor the name are cut off
