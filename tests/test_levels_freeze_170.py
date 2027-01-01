@@ -47,7 +47,7 @@ def shown(b):
 class Freeze(unittest.TestCase):
     def test_on(self):
         b = save()
-        self.assertEqual(shown(b), {'lucia': {'on': False, 'some': False}, 'jason': {'on': False, 'some': False}})
+        self.assertEqual(shown(b), {'lucia': {'on': False, 'some': False, 'food': False}, 'jason': {'on': False, 'some': False, 'food': False}})
         out, log = L.apply(b, {'lucia': {'freeze': 1}, 'jason': {'freeze': 1}})
         far = NOW + L.FROZEN_FOR
         self.assertLess(far, 2 ** 31)
@@ -56,7 +56,7 @@ class Freeze(unittest.TestCase):
         self.assertEqual(timers(out, 'jason'), [(far, 9), (far, 8), (NOW - 1569466800, 6), (far, 1), (far, 0)])
         self.assertEqual([(x['label'], x['from'], x['to']) for x in log],
                          [('No hunger, tiredness or fitness loss (%s)' % n, 'off', 'on') for n in ('Lucia', 'Jason')])
-        self.assertEqual(shown(out), {'lucia': {'on': True, 'some': True}, 'jason': {'on': True, 'some': True}})
+        self.assertEqual(shown(out), {'lucia': {'on': True, 'some': True, 'food': False}, 'jason': {'on': True, 'some': True, 'food': False}})
         self.assertEqual(L.apply(out, {'lucia': {'freeze': 1}, 'jason': {'freeze': 1}}), (out, []))
 
     def test_one_character_and_nothing_else(self):
@@ -78,14 +78,27 @@ class Freeze(unittest.TestCase):
         on, _ = L.apply(save(), {'lucia': {'freeze': 1}, 'jason': {'freeze': 1}})
         off, log = L.apply(on, {'lucia': {'freeze': 0}})
         self.assertEqual(timers(off, 'lucia'), [(NOW, 9), (NOW, 8), (NOW + L.DECAY_AFTER, 1), (NOW + L.DECAY_AFTER, 0), (NOW + 9000, 2)])
-        self.assertEqual(shown(off), {'lucia': {'on': False, 'some': False}, 'jason': {'on': True, 'some': True}})
+        self.assertEqual(shown(off), {'lucia': {'on': False, 'some': False, 'food': False}, 'jason': {'on': True, 'some': True, 'food': False}})
         self.assertEqual((log[0]['from'], log[0]['to']), ('on', 'off'))
         self.assertEqual(L.apply(save(), {'lucia': {'freeze': 0}})[1], [])
+
+    def test_hunger_and_tiredness_alone(self):                 # 1.71.0 (jhovasugar on Discord: couldn't run with all four)
+        far, food = NOW + L.FROZEN_FOR, {'on': False, 'some': True, 'food': True}
+        out, log = L.apply(save(), {'lucia': {'freeze': 2}, 'jason': {'freeze': 2}})
+        self.assertEqual(timers(out, 'lucia'), [(far, 9), (far, 8)] + LUCIA[2:])
+        self.assertEqual(timers(out, 'jason'), [(far, 9), (far, 8)] + JASON[2:])      # the waits after a workout stay
+        self.assertEqual(shown(out), {'lucia': food, 'jason': food})
+        self.assertEqual((log[0]['from'], log[0]['to']), ('off', 'hunger and tiredness only'))
+        self.assertEqual(L.apply(out, {'lucia': {'freeze': 2}})[1], [])
+        on, _ = L.apply(save(), {'lucia': {'freeze': 1}})           # from all four: strength and cardio go back to normal
+        back, _ = L.apply(on, {'lucia': {'freeze': 2}})
+        self.assertEqual(timers(back, 'lucia'), [(far, 9), (far, 8), (NOW + L.DECAY_AFTER, 1), (NOW + L.DECAY_AFTER, 0), (NOW + 9000, 2)])
+        self.assertEqual(shown(L.apply(back, {'lucia': {'freeze': 1}})[0])['lucia']['on'], True)
 
     def test_a_meal_later(self):
         far = NOW + L.FROZEN_FOR
         b = save(lucia=rows([(NOW, 9), (far + 500, 8), (far, 1), (far, 0)]))
-        self.assertEqual(shown(b)['lucia'], {'on': False, 'some': True})
+        self.assertEqual(shown(b)['lucia'], {'on': False, 'some': True, 'food': False})
         out, _ = L.apply(b, {'lucia': {'freeze': 1}})
         self.assertEqual(timers(out, 'lucia'), [(far, 9), (far + 500, 8), (far, 1), (far, 0)])
 
@@ -100,7 +113,7 @@ class Freeze(unittest.TestCase):
         self.assertIsNone(shown(save(now=2 ** 31 - 1000))['lucia'])          # no room for ten more years
 
     def test_bad_values(self):
-        for v in (2, -1, True, '1', None):
+        for v in (3, -1, True, '1', None):
             with self.assertRaises(fl.FeatureError):
                 L.apply(save(), {'lucia': {'freeze': v}})
 

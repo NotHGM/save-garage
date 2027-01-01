@@ -11012,8 +11012,6 @@
 "No hunger, tiredness or fitness loss (Lucia)": "Nincs éhség, fáradtság és erőnlétvesztés (Lucia)",
 "No hunger, tiredness or fitness loss (Jason)": "Nincs éhség, fáradtság és erőnlétvesztés (Jason)",
 "The game stops counting toward hungry and tired, and toward losing strength and cardio, for about ten years of game time.": "A játék körülbelül tíz játékbeli évig nem számolja az éhséget és a fáradtságot, sem az erő és az állóképesség csökkenését.",
-"A player tested these values on a PS5 with his own editor.": "Egy játékos a saját szerkesztőjével PS5-ön tesztelte ezeket az értékeket.",
-"Save Garage’s own version isn’t tested yet, so keep a backup.": "A Save Garage saját változata még nincs tesztelve, ezért tarts meg egy biztonsági másolatot.",
 "hungry hunger food eat eating meal tired sleepy sleep freeze stop decay lose losing muscle strength cardio fitness gym workout": "éhes éhség étel evés étkezés fáradt álmos alvás leállítás csökkenés izom erő kardió erőnlét edzőterem edzés hungry tired sleep muscle gym",
 "Turn on": "Bekapcsolás",
 "Stronger vest": "Erősebb mellény",
@@ -15406,5 +15404,12 @@
 "This is a preset code, not a car code": "Ez egy előbeállítás kódja, nem autókód",
 "It holds the parts of a car.": "Egy autó alkatrészeit tartalmazza.",
 "Open a car in the Car Editor Studio, click Presets and paste it there.": "Nyiss meg egy autót a Car Editor Studióban, kattints az Előbeállítások gombra, és oda illeszd be.",
-"To share a whole car, click Share on the car in Your garages, then Copy code.": "Egy teljes autó megosztásához kattints az autónál a Garázsaid alatt a Megosztás, majd a Kód másolása gombra."
+"To share a whole car, click Share on the car in Your garages, then Copy code.": "Egy teljes autó megosztásához kattints az autónál a Garázsaid alatt a Megosztás, majd a Kód másolása gombra.",
+"Only No hunger and No tiredness": "Csak Nincs éhség és Nincs fáradtság",
+"Only No hunger and No tiredness will be on.": "Csak a Nincs éhség és a Nincs fáradtság lesz bekapcsolva.",
+"No hunger and No tiredness are on in this save.": "Ebben a mentésben a Nincs éhség és a Nincs fáradtság be van kapcsolva.",
+"Strength and cardio go down as in a normal game.": "Az erő és az állóképesség úgy csökken, mint egy normál játékban.",
+"A player confirmed on a PS5 that it works, but his character couldn’t run any more with all four on.": "Egy játékos PS5-ön megerősítette, hogy működik, de mind a néggyel a karaktere már nem tudott futni.",
+"If that happens to you, choose Only No hunger and No tiredness.": "Ha veled is ez történik, válaszd a Csak Nincs éhség és Nincs fáradtság gombot.",
+"hunger and tiredness only": "csak éhség és fáradtság"
 }

@@ -35928,21 +35928,21 @@
   }
 
   // 1.70.0 (#817): the hunger, sleep, strength and cardio timers far ahead (levels.py HUNGER, SLEEP AND FITNESS LOSS);
-  // d.levels[who].freeze is 1 (on) or 0 (back to normal)
+  // d.levels[who].freeze is 1 (on), 2 (1.71.0: hunger and tiredness alone) or 0 (back to normal)
   const FREEZE_NAME = 'No hunger, tiredness or fitness loss';
   const FREEZE_PARTS = [['hunger', 'No hunger', 'health'], ['sleep', 'No tiredness', 'sun-moon'], ['strength', 'No strength loss', 'strength'], ['cardio', 'No cardio loss', 'cardio']];
   function freezeField(L, key, dl) {
     const c = L && !L.problem ? L.characters.find(x => x.key === key) : null, f = c?.freeze, parts = c?.freezeParts;
     if (!f) return '';
     const pick = dl.freeze, btn = (to, text, main) => `<button type="button" class="btn small${main ? ' primary' : ' quiet'}" data-act="world-fill" data-what="freeze" data-who="${key}" data-to="${to}">${text}</button>`;
-    const help = 'The game stops counting toward hungry and tired, and toward losing strength and cardio, for about ten years of game time. A meal or a night’s sleep starts hunger and tiredness again, and a finished workout starts the loss of what it trained again: turn this on once more after that. A player tested these values on a PS5 with his own editor. Save Garage’s own version isn’t tested yet, so keep a backup.';
+    const help = 'The game stops counting toward hungry and tired, and toward losing strength and cardio, for about ten years of game time. A meal or a night’s sleep starts hunger and tiredness again, and a finished workout starts the loss of what it trained again: turn this on once more after that. A player confirmed on a PS5 that it works, but his character couldn’t run any more with all four on. If that happens to you, choose Only No hunger and No tiredness.';
     // the four parts, each lit when it is on: as the save has them, or as they will be with the pick
-    const on = FREEZE_PARTS.map(([id, label, icon]) => [label, icon, pick != null ? !!pick : f.on || !!parts?.[id]]), n = on.filter(x => x[2]).length;
+    const on = FREEZE_PARTS.map(([id, label, icon]) => [label, icon, pick != null ? pick === 1 || pick === 2 && (id === 'hunger' || id === 'sleep') : f.on || !!parts?.[id]]), n = on.filter(x => x[2]).length;
     const list = `<ul class="fz" role="list">${on.map(([label, icon, lit]) => `<li class="fz-i${lit ? ' is-on' : ''}">${ic(lit ? 'check-circle' : icon)}<span class="fz-t">${label}</span><span class="fz-s">${lit ? 'On' : 'Off'}</span></li>`).join('')}</ul>`;
-    const ctl = pick != null ? pp3Waiting(pick ? 'All four will be on.' : 'All four will be off.', `data-act="world-undo" data-what="freeze" data-who="${key}"`)
-      : (f.on ? '' : btn(1, 'Turn all four on', true)) + (f.some ? btn(0, 'Turn all four off') : '');
-    const line = pick != null ? 'After you save your edits:' : f.on ? 'All four are on in this save.' : f.some ? `${n} of 4 are on in this save. A meal, a sleep or a workout turned the others off.` : 'All four are off in this save, as in a normal game.';
-    return worldField(FREEZE_NAME, 'experimental', help, `${list}<div class="world-acts">${ctl}</div>`, line);
+    const ctl = pick != null ? pp3Waiting(pick === 2 ? 'Only No hunger and No tiredness will be on.' : pick ? 'All four will be on.' : 'All four will be off.', `data-act="world-undo" data-what="freeze" data-who="${key}"`)
+      : (f.on ? '' : btn(1, 'Turn all four on', true)) + (f.food ? '' : btn(2, 'Only No hunger and No tiredness')) + (f.some ? btn(0, 'Turn all four off') : '');
+    const line = pick != null ? 'After you save your edits:' : f.on ? 'All four are on in this save.' : f.food ? 'No hunger and No tiredness are on in this save. Strength and cardio go down as in a normal game.' : f.some ? `${n} of 4 are on in this save. A meal, a sleep or a workout turned the others off.` : 'All four are off in this save, as in a normal game.';
+    return worldField(FREEZE_NAME, 'ps5Player', help, `${list}<div class="world-acts">${ctl}</div>`, line);
   }
 
   // Repair body after an edit (levels.py BODY STUCK, experimental): the body value, the strength and the weight written
@@ -38266,7 +38266,7 @@
     ['Phone wallpaper, ringtone and case', [W_EDIT, W_WORLD], 'phone mods phone case cover skin ringtone ring sound wallpaper background theme cellphone smartphone mobile customise customize', {tab: 'world', find: 'Phone'}],
     ['Phone contacts', [W_EDIT, W_WORLD], 'phone contacts call cellphone restore add wyman', {tab: 'world', find: 'Phone contacts'}],
     ['Stronger vest', [W_EDIT, W_WORLD], 'armour armor vest god mode invincible invincibility infinite armour bulletproof plate more health protection', {tab: 'world', find: 'Stronger vest'}],
-    ['No hunger, tiredness or fitness loss', [W_EDIT, W_WORLD], 'hungry hunger food eat eating meal tired sleepy sleep freeze stop decay lose losing muscle strength cardio fitness gym workout', {tab: 'world', find: 'No hunger, tiredness or fitness loss'}],
+    ['No hunger, tiredness or fitness loss', [W_EDIT, W_WORLD], 'hungry hunger food eat eating meal tired sleepy sleep freeze stop decay lose losing muscle strength cardio fitness gym workout cant run cannot run not able to run sprint exhausted', {tab: 'world', find: 'No hunger, tiredness or fitness loss'}],
     ['Weight', [W_EDIT, W_WORLD], 'body weight fat thin muscle bodybuilder shape skinny slim lose weight gain weight', {tab: 'world', find: 'Weight'}],
     ['Criminal profile', [W_EDIT, W_WORLD], 'criminal profile professional hardened irredeemable', {tab: 'world', find: 'Criminal profile'}],
     ['Relationship', [W_EDIT, W_WORLD], 'relationship holding hands jason lucia couple girlfriend love', {tab: 'world', find: 'Relationship'}],
@@ -40304,7 +40304,7 @@
       }),
       ...Object.entries(w.levels || {}).flatMap(([k, ch]) => {
         const c = now?.levels?.characters?.find(x => x.key === k), name = c?.name || (k === 'lucia' ? 'Lucia' : 'Jason');
-        return Object.entries(ch || {}).map(([a, v]) => { if (a === 'freeze') return {label: `${FREEZE_NAME} (${name})`, value: '', newValue: v ? 'on' : 'off'};
+        return Object.entries(ch || {}).map(([a, v]) => { if (a === 'freeze') return {label: `${FREEZE_NAME} (${name})`, value: '', newValue: v === 2 ? 'hunger and tiredness only' : v ? 'on' : 'off'};
           const x = a === 'weight' ? c?.weight : c?.levels?.[a === 'body' ? 'muscle' : a];   // body: the strength it repairs at
           return {label: LEVEL_REVIEW[a] ? LEVEL_REVIEW[a](name) : a, value: x ? (a === 'weight' ? x.raw ?? x.value : x.value) + 1 : '', newValue: v + 1}; });
       }),
@@ -42360,7 +42360,7 @@
       } else if (what === 'freeze') {             // hunger, sleep and fitness loss (1.70.0, #817)
         const f = w.levels?.characters?.find(x => x.key === who)?.freeze, all = d.levels || {}, ch = all[who] || {};
         const to = Number(b.dataset.to);
-        if (a === 'world-undo' || !f || ![0, 1].includes(to) || (to ? f.on : !f.some)) delete ch.freeze; else ch.freeze = to;
+        if (a === 'world-undo' || !f || ![0, 1, 2].includes(to) || (to === 2 ? f.food : to ? f.on : !f.some)) delete ch.freeze; else ch.freeze = to;
         if (Object.keys(ch).length) all[who] = ch; else delete all[who];
         if (Object.keys(all).length) d.levels = all; else delete d.levels;
       } else if (what === 'body') {               // Repair body after an edit at the picked strength (levels.py BODY STUCK)

@@ -11012,8 +11012,6 @@
 "No hunger, tiredness or fitness loss (Lucia)": "Pas de faim, de fatigue ni de perte de forme (Lucia)",
 "No hunger, tiredness or fitness loss (Jason)": "Pas de faim, de fatigue ni de perte de forme (Jason)",
 "The game stops counting toward hungry and tired, and toward losing strength and cardio, for about ten years of game time.": "Le jeu arrête de compter vers la faim et la fatigue, et vers la perte de force et de cardio, pendant environ dix ans de temps de jeu.",
-"A player tested these values on a PS5 with his own editor.": "Un joueur a testé ces valeurs sur une PS5 avec son propre éditeur.",
-"Save Garage’s own version isn’t tested yet, so keep a backup.": "La version de Save Garage n’est pas encore testée, alors garde une copie de secours.",
 "hungry hunger food eat eating meal tired sleepy sleep freeze stop decay lose losing muscle strength cardio fitness gym workout": "faim manger repas nourriture fatigué fatigue sommeil dormir geler arrêter perdre muscle force cardio forme salle entraînement",
 "Turn on": "Activer",
 "Stronger vest": "Gilet plus solide",
@@ -15406,5 +15404,12 @@
 "This is a preset code, not a car code": "C’est un code de préréglage, pas un code de voiture",
 "It holds the parts of a car.": "Il contient les pièces d’une voiture.",
 "Open a car in the Car Editor Studio, click Presets and paste it there.": "Ouvre une voiture dans Car Editor Studio, clique sur Préréglages et colle-le là.",
-"To share a whole car, click Share on the car in Your garages, then Copy code.": "Pour partager une voiture entière, clique sur Partager sur la voiture dans Tes garages, puis sur Copier le code."
+"To share a whole car, click Share on the car in Your garages, then Copy code.": "Pour partager une voiture entière, clique sur Partager sur la voiture dans Tes garages, puis sur Copier le code.",
+"Only No hunger and No tiredness": "Seulement Pas de faim et Pas de fatigue",
+"Only No hunger and No tiredness will be on.": "Seuls Pas de faim et Pas de fatigue seront activés.",
+"No hunger and No tiredness are on in this save.": "Pas de faim et Pas de fatigue sont activés dans cette sauvegarde.",
+"Strength and cardio go down as in a normal game.": "La force et le cardio baissent comme dans une partie normale.",
+"A player confirmed on a PS5 that it works, but his character couldn’t run any more with all four on.": "Un joueur a confirmé sur une PS5 que ça marche, mais avec les quatre activés son personnage ne pouvait plus courir.",
+"If that happens to you, choose Only No hunger and No tiredness.": "Si ça t’arrive, choisis Seulement Pas de faim et Pas de fatigue.",
+"hunger and tiredness only": "faim et fatigue seulement"
 }

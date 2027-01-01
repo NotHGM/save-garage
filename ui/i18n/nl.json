@@ -11012,8 +11012,6 @@
 "No hunger, tiredness or fitness loss (Lucia)": "Geen honger, moeheid of conditieverlies (Lucia)",
 "No hunger, tiredness or fitness loss (Jason)": "Geen honger, moeheid of conditieverlies (Jason)",
 "The game stops counting toward hungry and tired, and toward losing strength and cardio, for about ten years of game time.": "Het spel telt ongeveer tien jaar speltijd niet meer af naar hongerig en moe, en naar het verlies van kracht en cardio.",
-"A player tested these values on a PS5 with his own editor.": "Een speler heeft deze waarden met zijn eigen editor op een PS5 getest.",
-"Save Garage’s own version isn’t tested yet, so keep a backup.": "De eigen versie van Save Garage is nog niet getest, dus bewaar een back-up.",
 "hungry hunger food eat eating meal tired sleepy sleep freeze stop decay lose losing muscle strength cardio fitness gym workout": "honger hongerig eten maaltijd moe moeheid slaap slapen bevriezen stoppen verliezen spieren kracht cardio conditie sportschool training",
 "Turn on": "Aanzetten",
 "Stronger vest": "Sterker vest",
@@ -15406,5 +15404,12 @@
 "This is a preset code, not a car code": "Dit is een presetcode, geen autocode",
 "It holds the parts of a car.": "Er zitten de onderdelen van een auto in.",
 "Open a car in the Car Editor Studio, click Presets and paste it there.": "Open een auto in de Car Editor Studio, klik op Presets en plak hem daar.",
-"To share a whole car, click Share on the car in Your garages, then Copy code.": "Wil je een hele auto delen, klik dan op Delen bij de auto in Je garages en daarna op Code kopiëren."
+"To share a whole car, click Share on the car in Your garages, then Copy code.": "Wil je een hele auto delen, klik dan op Delen bij de auto in Je garages en daarna op Code kopiëren.",
+"Only No hunger and No tiredness": "Alleen Geen honger en Geen vermoeidheid",
+"Only No hunger and No tiredness will be on.": "Alleen Geen honger en Geen vermoeidheid gaan aan.",
+"No hunger and No tiredness are on in this save.": "Geen honger en Geen vermoeidheid staan aan in deze save.",
+"Strength and cardio go down as in a normal game.": "Kracht en conditie gaan omlaag zoals in een normale game.",
+"A player confirmed on a PS5 that it works, but his character couldn’t run any more with all four on.": "Een speler bevestigde op een PS5 dat het werkt, maar met alle vier aan kon zijn personage niet meer rennen.",
+"If that happens to you, choose Only No hunger and No tiredness.": "Gebeurt dat bij jou, kies dan Alleen Geen honger en Geen vermoeidheid.",
+"hunger and tiredness only": "alleen honger en vermoeidheid"
 }

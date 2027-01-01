@@ -11012,8 +11012,6 @@
 "No hunger, tiredness or fitness loss (Lucia)": "Açlık, yorgunluk ve form kaybı yok (Lucia)",
 "No hunger, tiredness or fitness loss (Jason)": "Açlık, yorgunluk ve form kaybı yok (Jason)",
 "The game stops counting toward hungry and tired, and toward losing strength and cardio, for about ten years of game time.": "Oyun, yaklaşık on yıllık oyun süresi boyunca açlığa ve yorgunluğa, güç ve kardiyo kaybına doğru saymayı bırakır.",
-"A player tested these values on a PS5 with his own editor.": "Bir oyuncu bu değerleri kendi düzenleyicisiyle bir PS5’te denedi.",
-"Save Garage’s own version isn’t tested yet, so keep a backup.": "Save Garage’ın kendi sürümü henüz denenmedi, bu yüzden bir yedek sakla.",
 "hungry hunger food eat eating meal tired sleepy sleep freeze stop decay lose losing muscle strength cardio fitness gym workout": "açlık aç yemek öğün yorgun yorgunluk uyku uyumak dondur durdur kayıp kas güç kardiyo form spor salonu antrenman",
 "Turn on": "Aç",
 "Stronger vest": "Daha güçlü yelek",
@@ -15406,5 +15404,12 @@
 "This is a preset code, not a car code": "Bu bir hazır ayar kodu, araç kodu değil",
 "It holds the parts of a car.": "Bir aracın parçalarını içerir.",
 "Open a car in the Car Editor Studio, click Presets and paste it there.": "Car Editor Studio’da bir araç aç, Hazır ayarlar’a tıkla ve oraya yapıştır.",
-"To share a whole car, click Share on the car in Your garages, then Copy code.": "Bütün bir aracı paylaşmak için Garajlarınız bölümünde araçtaki Paylaş’a, sonra Kodu kopyala’ya tıkla."
+"To share a whole car, click Share on the car in Your garages, then Copy code.": "Bütün bir aracı paylaşmak için Garajlarınız bölümünde araçtaki Paylaş’a, sonra Kodu kopyala’ya tıkla.",
+"Only No hunger and No tiredness": "Yalnızca Açlık yok ve Yorgunluk yok",
+"Only No hunger and No tiredness will be on.": "Yalnızca Açlık yok ve Yorgunluk yok açık olacak.",
+"No hunger and No tiredness are on in this save.": "Bu kayıtta Açlık yok ve Yorgunluk yok açık.",
+"Strength and cardio go down as in a normal game.": "Güç ve kardiyo normal oyundaki gibi düşer.",
+"A player confirmed on a PS5 that it works, but his character couldn’t run any more with all four on.": "Bir oyuncu PS5’te bunun çalıştığını doğruladı, ama dördü de açıkken karakteri artık koşamıyordu.",
+"If that happens to you, choose Only No hunger and No tiredness.": "Sende de böyle olursa Yalnızca Açlık yok ve Yorgunluk yok seçeneğini seç.",
+"hunger and tiredness only": "yalnızca açlık ve yorgunluk"
 }

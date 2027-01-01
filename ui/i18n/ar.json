@@ -11012,8 +11012,6 @@
 "No hunger, tiredness or fitness loss (Lucia)": "بلا جوع أو تعب أو فقدان لياقة (Lucia)",
 "No hunger, tiredness or fitness loss (Jason)": "بلا جوع أو تعب أو فقدان لياقة (Jason)",
 "The game stops counting toward hungry and tired, and toward losing strength and cardio, for about ten years of game time.": "تتوقف اللعبة عن العد نحو الجوع والتعب ونحو فقدان القوة واللياقة القلبية لنحو عشر سنوات من وقت اللعبة.",
-"A player tested these values on a PS5 with his own editor.": "اختبر أحد اللاعبين هذه القيم على PS5 بمحرره الخاص.",
-"Save Garage’s own version isn’t tested yet, so keep a backup.": "نسخة Save Garage نفسها لم تُختبر بعد، لذا احتفظ بنسخة احتياطية.",
 "hungry hunger food eat eating meal tired sleepy sleep freeze stop decay lose losing muscle strength cardio fitness gym workout": "جوع جائع طعام أكل وجبة تعب متعب نوم تجميد إيقاف فقدان عضلات قوة لياقة تمرين نادي",
 "Turn on": "تشغيل",
 "Stronger vest": "سترة أقوى",
@@ -15406,5 +15404,12 @@
 "This is a preset code, not a car code": "هذا رمز إعداد جاهز وليس رمز سيارة",
 "It holds the parts of a car.": "يحتوي على أجزاء سيارة.",
 "Open a car in the Car Editor Studio, click Presets and paste it there.": "افتح سيارة في Car Editor Studio، وانقر «إعدادات جاهزة» والصقه هناك.",
-"To share a whole car, click Share on the car in Your garages, then Copy code.": "لمشاركة سيارة كاملة، انقر مشاركة على السيارة في مرائبك، ثم نسخ الرمز."
+"To share a whole car, click Share on the car in Your garages, then Copy code.": "لمشاركة سيارة كاملة، انقر مشاركة على السيارة في مرائبك، ثم نسخ الرمز.",
+"Only No hunger and No tiredness": "«بلا جوع» و«بلا تعب» فقط",
+"Only No hunger and No tiredness will be on.": "سيكون «بلا جوع» و«بلا تعب» فقط قيد التشغيل.",
+"No hunger and No tiredness are on in this save.": "«بلا جوع» و«بلا تعب» قيد التشغيل في هذا الحفظ.",
+"Strength and cardio go down as in a normal game.": "تنخفض القوة واللياقة كما في اللعب العادي.",
+"A player confirmed on a PS5 that it works, but his character couldn’t run any more with all four on.": "أكّد لاعب على PS5 أن هذا يعمل، لكن شخصيته لم تعد تستطيع الركض والأربعة كلها قيد التشغيل.",
+"If that happens to you, choose Only No hunger and No tiredness.": "إذا حدث لك ذلك، فاختر «بلا جوع» و«بلا تعب» فقط.",
+"hunger and tiredness only": "الجوع والتعب فقط"
 }

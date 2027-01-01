@@ -11015,8 +11015,6 @@
 "No hunger, tiredness or fitness loss (Lucia)": "不会饥饿、疲劳或体能下降 (Lucia)",
 "No hunger, tiredness or fitness loss (Jason)": "不会饥饿、疲劳或体能下降 (Jason)",
 "The game stops counting toward hungry and tired, and toward losing strength and cardio, for about ten years of game time.": "在约十年的游戏时间内，游戏不再累计饥饿和疲劳，也不再累计力量和心肺的下降。",
-"A player tested these values on a PS5 with his own editor.": "一位玩家用自己的编辑器在 PS5 上测试过这些数值。",
-"Save Garage’s own version isn’t tested yet, so keep a backup.": "Save Garage 自己的版本尚未测试，请保留备份。",
 "hungry hunger food eat eating meal tired sleepy sleep freeze stop decay lose losing muscle strength cardio fitness gym workout": "饥饿 饿 食物 吃 用餐 疲劳 累 睡觉 睡眠 冻结 停止 下降 流失 肌肉 力量 心肺 体能 健身房 锻炼",
 "Turn on": "开启",
 "Stronger vest": "更强的防弹衣",
@@ -15409,5 +15407,12 @@
 "This is a preset code, not a car code": "这是预设代码，不是车辆代码",
 "It holds the parts of a car.": "它包含一辆车的部件。",
 "Open a car in the Car Editor Studio, click Presets and paste it there.": "在 Car Editor Studio 中打开一辆车，点击“预设”，然后粘贴到那里。",
-"To share a whole car, click Share on the car in Your garages, then Copy code.": "要分享整辆车，请在“你的车库”中点击该车的“分享”，然后点击“复制代码”。"
+"To share a whole car, click Share on the car in Your garages, then Copy code.": "要分享整辆车，请在“你的车库”中点击该车的“分享”，然后点击“复制代码”。",
+"Only No hunger and No tiredness": "仅“不饥饿”和“不疲劳”",
+"Only No hunger and No tiredness will be on.": "只会开启“不饥饿”和“不疲劳”。",
+"No hunger and No tiredness are on in this save.": "此存档中已开启“不饥饿”和“不疲劳”。",
+"Strength and cardio go down as in a normal game.": "力量和体能会像正常游戏一样下降。",
+"A player confirmed on a PS5 that it works, but his character couldn’t run any more with all four on.": "一位玩家在 PS5 上确认此功能有效，但四项全开时他的角色无法再奔跑。",
+"If that happens to you, choose Only No hunger and No tiredness.": "如果你也遇到这种情况，请选择仅“不饥饿”和“不疲劳”。",
+"hunger and tiredness only": "仅饥饿和疲劳"
 }

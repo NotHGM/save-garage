@@ -11012,8 +11012,6 @@
 "No hunger, tiredness or fitness loss (Lucia)": "Без голода, усталости и потери формы (Lucia)",
 "No hunger, tiredness or fitness loss (Jason)": "Без голода, усталости и потери формы (Jason)",
 "The game stops counting toward hungry and tired, and toward losing strength and cardio, for about ten years of game time.": "Игра примерно на десять лет игрового времени перестаёт отсчитывать время до голода и усталости и до потери силы и выносливости.",
-"A player tested these values on a PS5 with his own editor.": "Один игрок проверил эти значения на PS5 в собственном редакторе.",
-"Save Garage’s own version isn’t tested yet, so keep a backup.": "Версия самого Save Garage ещё не проверена, поэтому сохраните резервную копию.",
 "hungry hunger food eat eating meal tired sleepy sleep freeze stop decay lose losing muscle strength cardio fitness gym workout": "голод голодный еда есть усталость усталый сон спать заморозить остановить потеря мышцы сила выносливость форма спортзал тренировка",
 "Turn on": "Включить",
 "Stronger vest": "Усиленный бронежилет",
@@ -15406,5 +15404,12 @@
 "This is a preset code, not a car code": "Это код пресета, а не машины",
 "It holds the parts of a car.": "В нём детали машины.",
 "Open a car in the Car Editor Studio, click Presets and paste it there.": "Открой машину в Car Editor Studio, нажми «Пресеты» и вставь его там.",
-"To share a whole car, click Share on the car in Your garages, then Copy code.": "Чтобы поделиться целой машиной, нажми «Поделиться» у машины в разделе «Твои гаражи», затем «Скопировать код»."
+"To share a whole car, click Share on the car in Your garages, then Copy code.": "Чтобы поделиться целой машиной, нажми «Поделиться» у машины в разделе «Твои гаражи», затем «Скопировать код».",
+"Only No hunger and No tiredness": "Только «Без голода» и «Без усталости»",
+"Only No hunger and No tiredness will be on.": "Включены будут только «Без голода» и «Без усталости».",
+"No hunger and No tiredness are on in this save.": "В этом сохранении включены «Без голода» и «Без усталости».",
+"Strength and cardio go down as in a normal game.": "Сила и выносливость снижаются, как в обычной игре.",
+"A player confirmed on a PS5 that it works, but his character couldn’t run any more with all four on.": "Игрок подтвердил на PS5, что это работает, но со всеми четырьмя его персонаж больше не мог бегать.",
+"If that happens to you, choose Only No hunger and No tiredness.": "Если у тебя так же, выбери Только «Без голода» и «Без усталости».",
+"hunger and tiredness only": "только голод и усталость"
 }

@@ -11012,8 +11012,6 @@
 "No hunger, tiredness or fitness loss (Lucia)": "Bez głodu, zmęczenia i utraty kondycji (Lucia)",
 "No hunger, tiredness or fitness loss (Jason)": "Bez głodu, zmęczenia i utraty kondycji (Jason)",
 "The game stops counting toward hungry and tired, and toward losing strength and cardio, for about ten years of game time.": "Gra przestaje odliczać do głodu i zmęczenia oraz do utraty siły i kondycji na około dziesięć lat czasu gry.",
-"A player tested these values on a PS5 with his own editor.": "Jeden z graczy przetestował te wartości na PS5 własnym edytorem.",
-"Save Garage’s own version isn’t tested yet, so keep a backup.": "Wersja z Save Garage nie jest jeszcze przetestowana, więc zachowaj kopię zapasową.",
 "hungry hunger food eat eating meal tired sleepy sleep freeze stop decay lose losing muscle strength cardio fitness gym workout": "głód głodny jedzenie posiłek zmęczenie zmęczony sen spać zamrozić zatrzymać utrata mięśnie siła kondycja siłownia trening",
 "Turn on": "Włącz",
 "Stronger vest": "Mocniejsza kamizelka",
@@ -15406,5 +15404,12 @@
 "This is a preset code, not a car code": "To kod zestawu, a nie samochodu",
 "It holds the parts of a car.": "Zawiera części samochodu.",
 "Open a car in the Car Editor Studio, click Presets and paste it there.": "Otwórz samochód w Car Editor Studio, kliknij Gotowe zestawy i wklej go tam.",
-"To share a whole car, click Share on the car in Your garages, then Copy code.": "Aby udostępnić cały samochód, kliknij Udostępnij przy samochodzie w Twoich garażach, a potem Kopiuj kod."
+"To share a whole car, click Share on the car in Your garages, then Copy code.": "Aby udostępnić cały samochód, kliknij Udostępnij przy samochodzie w Twoich garażach, a potem Kopiuj kod.",
+"Only No hunger and No tiredness": "Tylko Bez głodu i Bez zmęczenia",
+"Only No hunger and No tiredness will be on.": "Włączone będą tylko Bez głodu i Bez zmęczenia.",
+"No hunger and No tiredness are on in this save.": "W tym zapisie włączone są Bez głodu i Bez zmęczenia.",
+"Strength and cardio go down as in a normal game.": "Siła i kondycja spadają jak w zwykłej grze.",
+"A player confirmed on a PS5 that it works, but his character couldn’t run any more with all four on.": "Gracz potwierdził na PS5, że to działa, ale przy wszystkich czterech jego postać nie mogła już biegać.",
+"If that happens to you, choose Only No hunger and No tiredness.": "Jeśli tak się stanie u ciebie, wybierz Tylko Bez głodu i Bez zmęczenia.",
+"hunger and tiredness only": "tylko głód i zmęczenie"
 }

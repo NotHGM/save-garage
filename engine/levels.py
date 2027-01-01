@@ -237,6 +237,8 @@ HUNGER, SLEEP AND FITNESS LOSS (1.70.0; theofficialrhett, GitHub #817, who read 
   1 or 0 that is missing and takes 3 and 4 out. His save kept the values through the game's own next save. A finished
   workout, a meal or a night's sleep sets its own timer back to a normal one, so the choice can be made again. After a
   night's sleep a player's Lucia was hungry too (GitHub #931, 30 Dec 2026).
+  'freeze': 2 (1.71.0; jhovasugar on Discord: all four work on a PS5, "the only issue is that you are no longer able to
+  run in the game because it fills up the cardio workout") does that for 9 and 8 alone and puts 1 and 0 back.
   'freeze': 0 puts them back: just eaten and slept, and strength and cardio go down DECAY_AFTER later, as the game
   writes it. Only the timers past FROZEN_FROM are touched then.
 
@@ -390,6 +392,7 @@ def _timers(t, who):
     return ((s, e), out, now) if kinds.count(MEAL) == kinds.count(SLEEP) == 1 and len(set(kinds)) == len(kinds) else None
 
 
+FOOD_ONLY = 2                                        # 'freeze': hunger and tiredness alone
 FREEZE_PARTS = (('hunger', MEAL), ('sleep', SLEEP), ('strength', STRENGTH_LOSS), ('cardio', CARDIO_LOSS))
 
 
@@ -399,6 +402,10 @@ def _frozen(rows, now):
 
 
 def _set_timers(rows, now, on):
+    if on == FOOD_ONLY:
+        far = _frozen(rows, now)
+        return [(now + FROZEN_FOR if k in (MEAL, SLEEP) and k not in far else
+                 now + DECAY_AFTER if k in (STRENGTH_LOSS, CARDIO_LOSS) and k in far else v, k) for v, k in rows]
     if on:
         far = now + FROZEN_FOR
         out = [(max(v, far) if k in (MEAL, SLEEP, STRENGTH_LOSS, CARDIO_LOSS) and v - now <= FROZEN_FROM else v, k)
@@ -504,6 +511,7 @@ def read(b):
             far = _frozen(tm[1], tm[2])
             freeze = {'on': len(far) == 4, 'some': bool(far)}
             parts = {n: k in far for n, k in FREEZE_PARTS}      # which of the four stand far ahead
+            freeze['food'] = far == {MEAL, SLEEP}
         chars.append({'key': who, 'name': NAME[who], 'levels': lv, 'weight': weight, 'body': body, 'freeze': freeze, 'freezeParts': parts})
     return {'feature': FEATURE, 'characters': chars, 'max': LEVEL_MAX, 'charMax': CHAR_MAX, 'weightMax': WEIGHT_MAX,
             'weightOffered': WEIGHT_OFFERED, 'problem': problem, 'repair': _repair_choice(chars), 'risk': 'experimental'}
@@ -527,7 +535,7 @@ def _checked(choice):
     """choice: {'lucia': {'muscle': 0-4, 'cardio': 0-3, 'focus': 0-3, 'body': 0-4}, 'jason': {'muscle': 0-3, ...}};
     any part may be left out. 'body' is the repair (BODY STUCK) at that strength; with 'muscle' too, both must be the
     same level. 'weight': 0-3, written with the body (refused as weight_withdrawn while WEIGHT_OFFERED is off; written as
-    WEIGHT_AT_TOP beside the top strength, TOP OF THE SCALE). 'freeze': 1 or 0 (HUNGER, SLEEP AND FITNESS LOSS)."""
+    WEIGHT_AT_TOP beside the top strength, TOP OF THE SCALE). 'freeze': 1, 2 or 0 (HUNGER, SLEEP AND FITNESS LOSS)."""
     if not isinstance(choice, dict) or not choice or set(choice) - set(RECORD):
         raise fl.FeatureError('bad_request')
     out = {}
@@ -539,7 +547,7 @@ def _checked(choice):
                 raise fl.FeatureError('bad_request')
             if a == 'weight' and not WEIGHT_OFFERED:
                 raise fl.FeatureError('weight_withdrawn')
-            top = 1 if a == 'freeze' else WEIGHT_MAX if a == 'weight' else CHAR_MAX[who]['muscle' if a == 'body' else a]
+            top = FOOD_ONLY if a == 'freeze' else WEIGHT_MAX if a == 'weight' else CHAR_MAX[who]['muscle' if a == 'body' else a]
             if not 0 <= v <= top:
                 raise fl.FeatureError('out_of_range')
             out.setdefault(who, {})[a] = v
@@ -573,7 +581,7 @@ def apply(b, choice):
         if new != rows:
             edits.append(((vs, ve), b'[%s]' % b','.join(b'{"%s":%d,"%s":%d}' % (T_TIME.encode(), v, T_TYPE.encode(), k) for v, k in new)))
             log.append({'what': 'world', 'label': FREEZE_LABEL % NAME[who], 'from': 'on' if len(_frozen(rows, now)) == 4 else 'off',
-                        'to': 'on' if on else 'off'})
+                        'to': 'hunger and tiredness only' if on == FOOD_ONLY else 'on' if on else 'off'})
 
     def meter(who, a, v):                             # a level moved: its sessions start again, or are full at the top
         m, new = ph[who][a].get('meter'), METER_TOP if ph[who][a]['level'][1] < v == CHAR_MAX[who][a] else 0
@@ -663,7 +671,7 @@ def apply(b, choice):
         raise fl.FeatureError('verify_failed')
     for ch in after['characters']:
         c = dict(want.get(ch['key'], {}))
-        if ch['key'] in freeze and (not ch['freeze'] or ch['freeze']['on' if freeze[ch['key']] else 'some'] != bool(freeze[ch['key']])):
+        if ch['key'] in freeze and (not ch['freeze'] or ch['freeze'][('some', 'on', 'food')[freeze[ch['key']]]] != bool(freeze[ch['key']])):
             raise fl.FeatureError('verify_failed')
         if 'body' in c:
             c['muscle'] = c.pop('body')

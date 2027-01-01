@@ -11012,8 +11012,6 @@
 "No hunger, tiredness or fitness loss (Lucia)": "배고픔, 피로, 체력 저하 없음 (Lucia)",
 "No hunger, tiredness or fitness loss (Jason)": "배고픔, 피로, 체력 저하 없음 (Jason)",
 "The game stops counting toward hungry and tired, and toward losing strength and cardio, for about ten years of game time.": "게임 시간으로 약 10년 동안 배고픔과 피로, 근력과 심폐력 저하를 향한 카운트가 멈춥니다.",
-"A player tested these values on a PS5 with his own editor.": "한 플레이어가 직접 만든 편집기로 이 값을 PS5에서 테스트했습니다.",
-"Save Garage’s own version isn’t tested yet, so keep a backup.": "Save Garage 자체 버전은 아직 테스트되지 않았으니 백업을 보관하세요.",
 "hungry hunger food eat eating meal tired sleepy sleep freeze stop decay lose losing muscle strength cardio fitness gym workout": "배고픔 배고파 음식 식사 먹기 피로 피곤 잠 수면 고정 정지 감소 근육 근력 심폐 체력 헬스장 운동",
 "Turn on": "켜기",
 "Stronger vest": "더 강한 방탄조끼",
@@ -15406,5 +15404,12 @@
 "This is a preset code, not a car code": "이것은 프리셋 코드이며 차량 코드가 아닙니다",
 "It holds the parts of a car.": "차량의 부품이 들어 있습니다.",
 "Open a car in the Car Editor Studio, click Presets and paste it there.": "Car Editor Studio에서 차량을 열고 프리셋을 클릭해 붙여 넣으세요.",
-"To share a whole car, click Share on the car in Your garages, then Copy code.": "차량 전체를 공유하려면 내 차고에서 차량의 공유를 클릭한 다음 코드 복사를 클릭하세요."
+"To share a whole car, click Share on the car in Your garages, then Copy code.": "차량 전체를 공유하려면 내 차고에서 차량의 공유를 클릭한 다음 코드 복사를 클릭하세요.",
+"Only No hunger and No tiredness": "배고픔 없음과 피로 없음만",
+"Only No hunger and No tiredness will be on.": "배고픔 없음과 피로 없음만 켜질 거예요.",
+"No hunger and No tiredness are on in this save.": "이 세이브에서는 배고픔 없음과 피로 없음이 켜져 있어요.",
+"Strength and cardio go down as in a normal game.": "근력과 지구력은 일반 게임처럼 줄어들어요.",
+"A player confirmed on a PS5 that it works, but his character couldn’t run any more with all four on.": "한 플레이어가 PS5에서 작동한다고 확인했지만, 네 가지를 모두 켜면 캐릭터가 더는 달릴 수 없었대요.",
+"If that happens to you, choose Only No hunger and No tiredness.": "그런 일이 생기면 배고픔 없음과 피로 없음만을 선택하세요.",
+"hunger and tiredness only": "배고픔과 피로만"
 }

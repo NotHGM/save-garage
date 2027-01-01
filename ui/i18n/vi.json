@@ -11012,8 +11012,6 @@
 "No hunger, tiredness or fitness loss (Lucia)": "Không đói, mệt hay giảm thể lực (Lucia)",
 "No hunger, tiredness or fitness loss (Jason)": "Không đói, mệt hay giảm thể lực (Jason)",
 "The game stops counting toward hungry and tired, and toward losing strength and cardio, for about ten years of game time.": "Game ngừng đếm tới lúc đói và mệt, cũng như tới lúc giảm sức mạnh và sức bền, trong khoảng mười năm thời gian trong game.",
-"A player tested these values on a PS5 with his own editor.": "Một người chơi đã thử các giá trị này trên PS5 bằng trình chỉnh sửa của riêng mình.",
-"Save Garage’s own version isn’t tested yet, so keep a backup.": "Phiên bản của chính Save Garage chưa được thử, vì vậy hãy giữ một bản sao lưu.",
 "hungry hunger food eat eating meal tired sleepy sleep freeze stop decay lose losing muscle strength cardio fitness gym workout": "đói ăn bữa ăn thức ăn mệt mệt mỏi ngủ đóng băng dừng giảm cơ bắp sức mạnh sức bền thể lực phòng gym tập luyện",
 "Turn on": "Bật",
 "Stronger vest": "Áo giáp mạnh hơn",
@@ -15406,5 +15404,12 @@
 "This is a preset code, not a car code": "Đây là mã cài đặt trước, không phải mã xe",
 "It holds the parts of a car.": "Mã này chứa các bộ phận của một chiếc xe.",
 "Open a car in the Car Editor Studio, click Presets and paste it there.": "Mở một chiếc xe trong Car Editor Studio, bấm Cài đặt trước rồi dán vào đó.",
-"To share a whole car, click Share on the car in Your garages, then Copy code.": "Để chia sẻ cả chiếc xe, bấm Chia sẻ trên xe trong Nhà để xe của bạn, rồi bấm Sao chép mã."
+"To share a whole car, click Share on the car in Your garages, then Copy code.": "Để chia sẻ cả chiếc xe, bấm Chia sẻ trên xe trong Nhà để xe của bạn, rồi bấm Sao chép mã.",
+"Only No hunger and No tiredness": "Chỉ Không đói và Không mệt",
+"Only No hunger and No tiredness will be on.": "Chỉ Không đói và Không mệt sẽ được bật.",
+"No hunger and No tiredness are on in this save.": "Không đói và Không mệt đang bật trong bản lưu này.",
+"Strength and cardio go down as in a normal game.": "Sức mạnh và sức bền giảm như trong trò chơi bình thường.",
+"A player confirmed on a PS5 that it works, but his character couldn’t run any more with all four on.": "Một người chơi xác nhận trên PS5 rằng tính năng này hoạt động, nhưng khi bật cả bốn thì nhân vật của họ không chạy được nữa.",
+"If that happens to you, choose Only No hunger and No tiredness.": "Nếu bạn cũng gặp như vậy, hãy chọn Chỉ Không đói và Không mệt.",
+"hunger and tiredness only": "chỉ đói và mệt"
 }

@@ -37,7 +37,7 @@ class Engine(unittest.TestCase):
         got = {c['key']: c['freezeParts'] for c in L.read(b)['characters']}
         self.assertEqual(got['lucia'], {'hunger': True, 'sleep': False, 'strength': True, 'cardio': False})
         self.assertEqual(set(got['jason'].values()), {False})
-        self.assertEqual(freeze.shown(b)['lucia'], {'on': False, 'some': True})   # as before
+        self.assertEqual(freeze.shown(b)['lucia'], {'on': False, 'some': True, 'food': False})
 
 
 @unittest.skipUnless(shutil.which('node'), 'requires Node')
@@ -51,6 +51,8 @@ assert.deepEqual(show({on: true, some: true}), [4, false, true, 'All four are on
 assert.deepEqual(show({on: false, some: false}).slice(0, 3), [0, true, false]);
 const part = show({on: false, some: true, parts: {hunger: true, sleep: false, strength: true, cardio: false}});
 assert.deepEqual(part.slice(0, 3), [2, true, true]); assert.match(part[3], /^2 of 4 are on/);
+assert.equal(show({on: true, some: true}, {freeze: 2})[0], 2);
+assert.match(show({on: false, some: true, food: true, parts: {hunger: true, sleep: true, strength: false, cardio: false}})[3], /^No hunger and No tiredness are on/);
 assert.equal(show({on: false, some: false}, {freeze: 1})[0], 4); assert.equal(show({on: true, some: true}, {freeze: 0})[0], 0);   // as it will be with the pick
 """)
 
