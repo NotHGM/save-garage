@@ -72,6 +72,14 @@ class Mapping(unittest.TestCase):
         for p in out:
             self.assertNotRegex(p['title'], HEX)
 
+    def test_another_error_for_the_save_list_says_to_restart(self):             # 1.71.0 (hcztn on Discord, 14.42)
+        out = node("""const p = problemOf({code: 'download_failed', detail: 'ValueError: A0 failed: 0x809f8300'}, {kind: 'download'});
+          console.log(JSON.stringify([p, problemOf({code: 'download_failed', detail: 'A0 did not complete'}, {kind: 'download'})]));""")
+        self.assertEqual([p['key'] for p in out], ['ps5_list_error', 'download_failed'])
+        self.assertIn('Restart PS5', ' '.join(map(str, out[0]['steps'])))
+        self.assertIn('0x809f8300', out[0]['raw'])
+        self.assertEqual(out[0]['fix']['act'], 'download')
+
     def test_windows_refusing_a_file_is_not_the_linux_card(self):                # 1.71.0 (halluci__nate, 30 Dec 2026)
         for kind in ('download', 'patch', 'upload'):
             out = node("""const d = "PermissionError(13, 'Access is denied', None, 5, None)";

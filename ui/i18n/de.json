@@ -15400,5 +15400,7 @@
 "One send needs about {0}, and each new try uses more.": "Einmal senden braucht etwa {0}, und jeder neue Versuch verbraucht weitere.",
 "So make all your edits first, then send once.": "Mach also zuerst alle Änderungen und sende dann einmal.",
 "Files of this download are gone from this computer.": "Dateien dieses Downloads sind nicht mehr auf diesem Computer.",
-"If you deleted or moved them, put them back from the Recycle Bin or Trash.": "Wenn du sie gelöscht oder verschoben hast, hol sie aus dem Papierkorb zurück."
+"If you deleted or moved them, put them back from the Recycle Bin or Trash.": "Wenn du sie gelöscht oder verschoben hast, hol sie aus dem Papierkorb zurück.",
+"Your PS5 couldn’t list its saves": "Deine PS5 konnte ihre Spielstände nicht auflisten",
+"The PS5 answered with an error when Save Garage asked which saves it has. Nothing was copied or changed.": "Die PS5 hat mit einem Fehler geantwortet, als Save Garage nach ihren Spielständen gefragt hat. Es wurde nichts kopiert oder geändert."
 }

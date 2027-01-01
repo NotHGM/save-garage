@@ -15400,5 +15400,7 @@
 "One send needs about {0}, and each new try uses more.": "한 번 보내는 데 약 {0}개가 필요하고, 다시 시도할 때마다 더 쓰여요.",
 "So make all your edits first, then send once.": "그러니 먼저 모든 편집을 끝내고 한 번에 보내세요.",
 "Files of this download are gone from this computer.": "이 다운로드의 파일이 이 컴퓨터에서 사라졌습니다.",
-"If you deleted or moved them, put them back from the Recycle Bin or Trash.": "삭제했거나 옮겼다면 휴지통에서 되돌려 놓으세요."
+"If you deleted or moved them, put them back from the Recycle Bin or Trash.": "삭제했거나 옮겼다면 휴지통에서 되돌려 놓으세요.",
+"Your PS5 couldn’t list its saves": "PS5가 세이브 목록을 보내지 못했습니다",
+"The PS5 answered with an error when Save Garage asked which saves it has. Nothing was copied or changed.": "Save Garage가 어떤 세이브가 있는지 물었을 때 PS5가 오류로 답했습니다. 아무것도 복사되거나 바뀌지 않았습니다."
 }

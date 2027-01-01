@@ -15400,5 +15400,7 @@
 "One send needs about {0}, and each new try uses more.": "На одну отправку нужно около {0}, и каждая новая попытка тратит ещё.",
 "So make all your edits first, then send once.": "Поэтому сначала внеси все правки, а потом отправь один раз.",
 "Files of this download are gone from this computer.": "Файлов этой загрузки больше нет на этом компьютере.",
-"If you deleted or moved them, put them back from the Recycle Bin or Trash.": "Если ты удалил или переместил их, верни их из корзины."
+"If you deleted or moved them, put them back from the Recycle Bin or Trash.": "Если ты удалил или переместил их, верни их из корзины.",
+"Your PS5 couldn’t list its saves": "PS5 не смогла показать список сохранений",
+"The PS5 answered with an error when Save Garage asked which saves it has. Nothing was copied or changed.": "PS5 ответила ошибкой, когда Save Garage спросил, какие на ней сохранения. Ничего не скопировано и не изменено."
 }

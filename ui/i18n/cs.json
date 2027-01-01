@@ -15400,5 +15400,7 @@
 "One send needs about {0}, and each new try uses more.": "Jedno odeslání jich potřebuje asi {0} a každý další pokus spotřebuje nové.",
 "So make all your edits first, then send once.": "Nejdřív tedy udělej všechny úpravy a pak odešli jednou.",
 "Files of this download are gone from this computer.": "Soubory tohoto stažení už na tomhle počítači nejsou.",
-"If you deleted or moved them, put them back from the Recycle Bin or Trash.": "Pokud jsi je smazal nebo přesunul, vrať je z Koše."
+"If you deleted or moved them, put them back from the Recycle Bin or Trash.": "Pokud jsi je smazal nebo přesunul, vrať je z Koše.",
+"Your PS5 couldn’t list its saves": "Tvoje PS5 nedokázala vypsat svoje savy",
+"The PS5 answered with an error when Save Garage asked which saves it has. Nothing was copied or changed.": "PS5 odpověděla chybou, když se jí Save Garage zeptal, jaké má savy. Nic se nezkopírovalo ani nezměnilo."
 }

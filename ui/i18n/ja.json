@@ -15400,5 +15400,7 @@
 "One send needs about {0}, and each new try uses more.": "1回送るのに約{0}個必要で、やり直すたびにさらに減ります。",
 "So make all your edits first, then send once.": "なので、先に編集をすべて済ませてから、1回で送ってください。",
 "Files of this download are gone from this computer.": "このダウンロードのファイルがこのパソコンからなくなっています。",
-"If you deleted or moved them, put them back from the Recycle Bin or Trash.": "削除または移動した場合は、ごみ箱から元に戻してください。"
+"If you deleted or moved them, put them back from the Recycle Bin or Trash.": "削除または移動した場合は、ごみ箱から元に戻してください。",
+"Your PS5 couldn’t list its saves": "PS5がセーブの一覧を出せませんでした",
+"The PS5 answered with an error when Save Garage asked which saves it has. Nothing was copied or changed.": "Save Garageがどのセーブがあるかを尋ねたところ、PS5がエラーを返しました。何もコピーされておらず、何も変わっていません。"
 }

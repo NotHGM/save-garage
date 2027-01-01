@@ -15400,5 +15400,7 @@
 "One send needs about {0}, and each new try uses more.": "Bir gönderim yaklaşık {0} tane ister ve her yeni deneme daha fazlasını harcar.",
 "So make all your edits first, then send once.": "Bu yüzden önce tüm düzenlemelerini yap, sonra bir kez gönder.",
 "Files of this download are gone from this computer.": "Bu indirmenin dosyaları artık bu bilgisayarda yok.",
-"If you deleted or moved them, put them back from the Recycle Bin or Trash.": "Onları sildiysen veya taşıdıysan Geri Dönüşüm Kutusu'ndan geri koy."
+"If you deleted or moved them, put them back from the Recycle Bin or Trash.": "Onları sildiysen veya taşıdıysan Geri Dönüşüm Kutusu'ndan geri koy.",
+"Your PS5 couldn’t list its saves": "PS5’in kayıtlarını listeleyemedi",
+"The PS5 answered with an error when Save Garage asked which saves it has. Nothing was copied or changed.": "Save Garage hangi kayıtların olduğunu sorduğunda PS5 bir hatayla yanıt verdi. Hiçbir şey kopyalanmadı veya değiştirilmedi."
 }

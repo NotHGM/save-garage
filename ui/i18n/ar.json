@@ -15400,5 +15400,7 @@
 "One send needs about {0}, and each new try uses more.": "يحتاج الإرجاع الواحد إلى نحو {0}، وكل محاولة جديدة تستهلك المزيد.",
 "So make all your edits first, then send once.": "لذا أجرِ كل تعديلاتك أولًا، ثم أرسل مرة واحدة.",
 "Files of this download are gone from this computer.": "ملفات هذا التنزيل لم تعد موجودة على هذا الكمبيوتر.",
-"If you deleted or moved them, put them back from the Recycle Bin or Trash.": "إذا حذفتها أو نقلتها، فأعدها من سلة المحذوفات أو المهملات."
+"If you deleted or moved them, put them back from the Recycle Bin or Trash.": "إذا حذفتها أو نقلتها، فأعدها من سلة المحذوفات أو المهملات.",
+"Your PS5 couldn’t list its saves": "تعذّر على PS5 عرض قائمة ملفات الحفظ",
+"The PS5 answered with an error when Save Garage asked which saves it has. Nothing was copied or changed.": "ردّ PS5 بخطأ عندما سأله Save Garage عن ملفات الحفظ الموجودة فيه. لم يُنسخ أو يُغيَّر أي شيء."
 }

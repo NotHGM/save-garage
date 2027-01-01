@@ -15400,5 +15400,7 @@
 "One send needs about {0}, and each new try uses more.": "傳送一次約需 {0} 個，每次重試都會再用掉一些。",
 "So make all your edits first, then send once.": "所以請先完成所有修改，再一次傳送。",
 "Files of this download are gone from this computer.": "這次下載的檔案已不在這台電腦上。",
-"If you deleted or moved them, put them back from the Recycle Bin or Trash.": "如果你刪除或移動了它們，請從資源回收筒放回原處。"
+"If you deleted or moved them, put them back from the Recycle Bin or Trash.": "如果你刪除或移動了它們，請從資源回收筒放回原處。",
+"Your PS5 couldn’t list its saves": "你的 PS5 無法列出存檔",
+"The PS5 answered with an error when Save Garage asked which saves it has. Nothing was copied or changed.": "Save Garage 詢問 PS5 有哪些存檔時，PS5 回傳了錯誤。沒有複製或更改任何內容。"
 }

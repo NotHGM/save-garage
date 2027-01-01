@@ -15400,5 +15400,7 @@
 "One send needs about {0}, and each new try uses more.": "Egy küldéshez körülbelül {0} kell, és minden új próbálkozás továbbiakat használ el.",
 "So make all your edits first, then send once.": "Ezért előbb végezz el minden módosítást, aztán küldd el egyszer.",
 "Files of this download are gone from this computer.": "Ennek a letöltésnek a fájljai eltűntek erről a számítógépről.",
-"If you deleted or moved them, put them back from the Recycle Bin or Trash.": "Ha törölted vagy áthelyezted őket, tedd vissza őket a Lomtárból."
+"If you deleted or moved them, put them back from the Recycle Bin or Trash.": "Ha törölted vagy áthelyezted őket, tedd vissza őket a Lomtárból.",
+"Your PS5 couldn’t list its saves": "A PS5-öd nem tudta listázni a mentéseit",
+"The PS5 answered with an error when Save Garage asked which saves it has. Nothing was copied or changed.": "A PS5 hibával válaszolt, amikor a Save Garage megkérdezte, milyen mentései vannak. Semmi sem lett átmásolva vagy módosítva."
 }

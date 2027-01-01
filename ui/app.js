@@ -1150,6 +1150,9 @@
     ps5_list_denied: {title: 'Your PS5 didn’t let Save Garage see your saves', why: 'The PS5 refused to list its saves. It has been seen on system software 14.40, right after connecting.',
       steps: ['On the PS5, go to the home screen as the user who has the GTA VI save.', 'On the Pair step, choose Forget pairing, then pair again.',
         ['Download again.', 'If Save Garage’s backup service is on (Sign in step, Advanced options), try once with it off.'], PB_SUPPORT], fix: {go: {view: 'pair'}, label: 'Go to Pair'}},
+    // 1.71.0 (hcztn on Discord, 14.42: 0x809f8300 at Reading the save list): any other error the PS5 gives for its list
+    ps5_list_error: {title: 'Your PS5 couldn’t list its saves', why: 'The PS5 answered with an error when Save Garage asked which saves it has. Nothing was copied or changed.',
+      steps: ['Close GTA VI on the PS5.', 'On the PS5: Control Center, then Power, then Restart PS5.', 'Download again.', PB_SUPPORT], fix: {retry: true}, help: ['download']},
     // downloading
     // the PS5's answer 0x12 (SCE_DATA_TRANSFER_ERROR_PROTOCOL_AUTH_TIMEOUT, vendor/poc/dt_backend.py POWER_RESULTS): its own
     // wait for the power button ran out after the prompt (swetoon, 14.40, 1.55.0: heard a beep, the page didn't move on)
@@ -1441,6 +1444,7 @@
   function pbCode(code, detail) {
     const d = String(detail || '');
     if (/A0 failed:\s*0x8002000d/i.test(d)) return 'ps5_list_denied';
+    if (code === 'download_failed' && /A0 failed:\s*0x/i.test(d)) return 'ps5_list_error';
     if (/rejected Data Transfer with a hardware mismatch|\(0x17\)|result 0x17\b/i.test(d)) return 'ps5_hw_mismatch';
     if (/result 0x11\b|Request User is not/i.test(d)) return 'ps5_user_unknown';
     if (/result 0x12\b|\(AUTH_TIMEOUT\)/.test(d)) return 'ps5_auth_timeout';
