@@ -15319,5 +15319,6 @@
 "Restart this computer and your router.": "Indítsd újra ezt a számítógépet és a routeredet.",
 "Turn off a VPN, an ad blocker for the whole computer and the web filter of your antivirus, if you use one.": "Kapcsold ki a VPN-t, az egész gépre szóló reklámblokkolót és a vírusirtód webszűrőjét, ha használsz ilyet.",
 "Or set the DNS server to 1.1.1.1 in this computer’s network settings.": "Vagy állítsd a DNS-kiszolgálót 1.1.1.1-re a számítógép hálózati beállításaiban.",
-"Opening a section for the first time can take up to a minute here, longest in Firefox.": "Egy rész első megnyitása itt akár egy percig is tarthat, Firefoxban a leghosszabb ideig."
+"Opening a section for the first time can take up to a minute here, longest in Firefox.": "Egy rész első megnyitása itt akár egy percig is tarthat, Firefoxban a leghosszabb ideig.",
+"Newest manual save": "Legújabb kézi mentés"
 }

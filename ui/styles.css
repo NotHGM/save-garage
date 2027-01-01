@@ -723,6 +723,9 @@ input.ip { width: 11.5rem; font-weight: 600; direction: ltr; }
 .save-head .sh-meta .saved time { font-weight: 600; color: var(--sg-text-1); font-variant-numeric: tabular-nums; }
 .newest { display: inline-flex; align-items: center; min-height: 1.25rem; padding: 0 .5rem; border-radius: var(--sg-radius-pill); border: 1px solid var(--sg-line-control);
   color: var(--sg-text-1); font-size: .75rem; font-weight: 600; line-height: 1.15; white-space: nowrap; }
+/* the newest manual save, in every list a save is chosen from */
+.newest.is-top, :is(.save, .enc-save).is-top .newest { border-color: var(--sg-ok); background: color-mix(in srgb, var(--sg-ok) 14%, transparent); color: var(--sg-text-1); font-weight: 700; }
+.save.is-top, .enc-save.is-top { border-color: var(--sg-ok); box-shadow: 0 0 0 1px var(--sg-ok); }
 @media (hover: hover) and (pointer: fine) { .save:hover { border-color: rgb(255 255 255 / .3); background: var(--sg-surface-2); } }
 .save[aria-pressed="true"] { background: var(--sg-surface-2); border-color: transparent; box-shadow: var(--sg-glow-sunset); }
 

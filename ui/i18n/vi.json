@@ -15319,5 +15319,6 @@
 "Restart this computer and your router.": "Khởi động lại máy tính này và bộ định tuyến của bạn.",
 "Turn off a VPN, an ad blocker for the whole computer and the web filter of your antivirus, if you use one.": "Tắt VPN, trình chặn quảng cáo cho toàn bộ máy tính và bộ lọc web của phần mềm diệt virus, nếu bạn có dùng.",
 "Or set the DNS server to 1.1.1.1 in this computer’s network settings.": "Hoặc đặt máy chủ DNS thành 1.1.1.1 trong cài đặt mạng của máy tính này.",
-"Opening a section for the first time can take up to a minute here, longest in Firefox.": "Mở một mục lần đầu ở đây có thể mất tới một phút, lâu nhất là trên Firefox."
+"Opening a section for the first time can take up to a minute here, longest in Firefox.": "Mở một mục lần đầu ở đây có thể mất tới một phút, lâu nhất là trên Firefox.",
+"Newest manual save": "Bản lưu thủ công mới nhất"
 }

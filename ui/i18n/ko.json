@@ -15319,5 +15319,6 @@
 "Restart this computer and your router.": "이 컴퓨터와 공유기를 다시 시작하세요.",
 "Turn off a VPN, an ad blocker for the whole computer and the web filter of your antivirus, if you use one.": "VPN, 컴퓨터 전체에 적용되는 광고 차단기, 백신의 웹 필터를 쓰고 있다면 끄세요.",
 "Or set the DNS server to 1.1.1.1 in this computer’s network settings.": "또는 이 컴퓨터의 네트워크 설정에서 DNS 서버를 1.1.1.1로 바꾸세요.",
-"Opening a section for the first time can take up to a minute here, longest in Firefox.": "여기서는 섹션을 처음 열 때 최대 1분까지 걸릴 수 있으며, Firefox에서 가장 오래 걸려요."
+"Opening a section for the first time can take up to a minute here, longest in Firefox.": "여기서는 섹션을 처음 열 때 최대 1분까지 걸릴 수 있으며, Firefox에서 가장 오래 걸려요.",
+"Newest manual save": "최신 수동 저장"
 }

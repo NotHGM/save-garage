@@ -15319,5 +15319,6 @@
 "Restart this computer and your router.": "Перезагрузи этот компьютер и роутер.",
 "Turn off a VPN, an ad blocker for the whole computer and the web filter of your antivirus, if you use one.": "Отключи VPN, блокировщик рекламы для всего компьютера и веб-фильтр антивируса, если пользуешься чем-то из этого.",
 "Or set the DNS server to 1.1.1.1 in this computer’s network settings.": "Или укажи DNS-сервер 1.1.1.1 в сетевых настройках этого компьютера.",
-"Opening a section for the first time can take up to a minute here, longest in Firefox.": "Первое открытие раздела здесь может занять до минуты, дольше всего в Firefox."
+"Opening a section for the first time can take up to a minute here, longest in Firefox.": "Первое открытие раздела здесь может занять до минуты, дольше всего в Firefox.",
+"Newest manual save": "Новейшее ручное сохранение"
 }

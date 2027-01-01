@@ -15322,5 +15322,6 @@
 "Restart this computer and your router.": "重启这台电脑和路由器。",
 "Turn off a VPN, an ad blocker for the whole computer and the web filter of your antivirus, if you use one.": "如果你在用 VPN、整台电脑的广告拦截器或杀毒软件的网页过滤，请把它关掉。",
 "Or set the DNS server to 1.1.1.1 in this computer’s network settings.": "或者在这台电脑的网络设置里把 DNS 服务器设为 1.1.1.1。",
-"Opening a section for the first time can take up to a minute here, longest in Firefox.": "在这里首次打开一个部分最多可能需要一分钟，在 Firefox 中最久。"
+"Opening a section for the first time can take up to a minute here, longest in Firefox.": "在这里首次打开一个部分最多可能需要一分钟，在 Firefox 中最久。",
+"Newest manual save": "最新的手动存档"
 }

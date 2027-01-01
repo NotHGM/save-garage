@@ -15319,5 +15319,6 @@
 "Restart this computer and your router.": "أعد تشغيل هذا الكمبيوتر والراوتر.",
 "Turn off a VPN, an ad blocker for the whole computer and the web filter of your antivirus, if you use one.": "أوقف الـ VPN ومانع الإعلانات الذي يعمل على الكمبيوتر كله ومرشح الويب في برنامج مكافحة الفيروسات، إن كنت تستخدم أيًا منها.",
 "Or set the DNS server to 1.1.1.1 in this computer’s network settings.": "أو اضبط خادم DNS على 1.1.1.1 في إعدادات الشبكة لهذا الكمبيوتر.",
-"Opening a section for the first time can take up to a minute here, longest in Firefox.": "قد يستغرق فتح قسم لأول مرة هنا ما يصل إلى دقيقة، وأطول وقت يكون في Firefox."
+"Opening a section for the first time can take up to a minute here, longest in Firefox.": "قد يستغرق فتح قسم لأول مرة هنا ما يصل إلى دقيقة، وأطول وقت يكون في Firefox.",
+"Newest manual save": "أحدث حفظ يدوي"
 }

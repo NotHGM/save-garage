@@ -3574,9 +3574,10 @@
         sub: `<span class="dl-sub">Download date: ${when(r.date)}</span>`, data: ` data-latest="${r.date === latestDate}" data-sent="${sent.has(r.date)}"`});
     };
     // 1.60.0: with its file id (SARC0003, memory.dat), and Newest on the one edited last (files: newest first)
+    const firstManual = files.length > 1 ? files.findIndex(f => !['memory.dat', ...(otherPlatform(f.platform) ? ['SARC0015'] : [])].includes(slotIdOf(f.name))) : -1;
     const edited = (f, i) => card({act: 'saved-edit', id: f.id, icon: 'pc', title: `${slotLabel(f.name)}${slotIdTag(f.name)}`, date: '@' + f.modified,
       sub: noteOf(f) ? `<span class="dl-sub sn-sub">${noteTag(f, true)}</span>` : '', delKind: 'edited', delLabel: `${T(slotLabel(f.name))}, ${dateOf('@' + f.modified)}`,
-      tags: [!i && files.length > 1 && '<span class="dl-tag newest">Newest</span>', otherPlatform(f.platform) && platTag(f.platform)].filter(Boolean)});
+      tags: [i === firstManual ? `<span class="dl-tag newest is-top">${esc(T('Newest manual save'))}</span>` : !i && files.length > 1 && '<span class="dl-tag newest">Newest</span>', otherPlatform(f.platform) && platTag(f.platform)].filter(Boolean)});
     const more = (key, summary, list, open) => `<details class="dl-more" data-keep="${key}" ${S.keep[key] ?? open ? 'open' : ''}><summary>${summary}${n(list.length)}</summary>
         <ul class="dl-list">${list.join('')}</ul></details>`;
     const recs = [...(history.recoveries || []), ...(history.elsewhereRecoveries || [])];
@@ -3601,15 +3602,16 @@
       const autoLast = list => [...list.filter(n => n !== 'memory.dat'), ...list.filter(n => n === 'memory.dat')];   // 1.61.0: the Autosave last
       const names = autoLast(Object.keys(slots || {})), times = savedAt || {}, left = waiting || {}, later = autoLast(Object.keys(left));
       const newest = newestOf([...names.map(name => ({savedAt: times[name]})), ...later.map(name => ({savedAt: left[name]}))]);
+      const auto = name => name === 'memory.dat', top = topManual([...names.map(name => ({savedAt: times[name], auto: auto(name)})), ...later.map(name => ({savedAt: left[name], auto: auto(name)}))]);
       const off = running() ? 'disabled' : '';
       const label = name => `<span class="k">${name === 'memory.dat' ? `<span class="slot-tag is-auto">${AUTO_TAG}</span>` : slotLabel(name)}${slotIdTag(name)}</span>`;
       const jobHere = `<div class="fp-slots" data-job="redecrypt" data-job-for="${esc(id)}"></div>`;
       const waitingHtml = later.length ? `<p class="note">These saves aren’t decrypted yet. Choose one to decrypt it here, without your PS5.</p><div class="saves wrap">${later.map(name => `
-            <button class="save" type="button" data-act="retry-decrypt" data-id="${esc(id)}" data-name="${esc(name)}" ${off}>${label(name)}
-              <span class="t"><span class="dl-tag raw">Not decrypted yet</span></span>${saved(left[name], newest)}</button>`).join('')}</div>` : '';
+            <button class="save${topCls(left[name], auto(name), top)}" type="button" data-act="retry-decrypt" data-id="${esc(id)}" data-name="${esc(name)}" ${off}>${label(name)}
+              <span class="t"><span class="dl-tag raw">Not decrypted yet</span></span>${saved(left[name], newest)}${topTag(left[name], auto(name), top, newest)}</button>`).join('')}</div>` : '';
       box.innerHTML = names.length ? `<p class="note">Choose the save to edit.</p><div class="saves wrap">${names.map(name => `
-            <button class="save" type="button" data-act="backup-slot" data-id="${esc(id)}" data-name="${esc(name)}">${label(name)}
-              <span class="t" data-no-i18n>${esc(slots[name] ? missionName({subtitle: slots[name], file: name === 'memory.dat' ? 'sdimg_sce_sdmemory' : name}) : name)}</span>${noteTag({note: notes?.[name]}, true)}${saved(times[name], newest)}</button>`).join('')}</div>${waitingHtml}${jobHere}`
+            <button class="save${topCls(times[name], auto(name), top)}" type="button" data-act="backup-slot" data-id="${esc(id)}" data-name="${esc(name)}">${label(name)}
+              <span class="t" data-no-i18n>${esc(slots[name] ? missionName({subtitle: slots[name], file: name === 'memory.dat' ? 'sdimg_sce_sdmemory' : name}) : name)}</span>${topTag(times[name], auto(name), top, newest)}${noteTag({note: notes?.[name]}, true)}${saved(times[name], newest)}</button>`).join('')}</div>${waitingHtml}${jobHere}`
           : `<p class="note">This download isn’t decrypted yet. Its original save is safe in its folder on this computer. Retry decrypting it here, without your PS5.</p>
             <div class="row"><button class="btn small primary" type="button" data-act="retry-decrypt" data-id="${esc(id)}" ${off}>${ic('refresh')}Retry decrypting</button>${folderButton(id)}</div>${jobHere}`;
       renderJob();
@@ -3803,10 +3805,10 @@
     // (the ASAV header's time) or else the file's own date (one file chosen, f.fileTime), and Newest on the newest
     const timeOf = x => unixIso(x.time) || (saves.length === 1 ? f.fileTime || null : null);
     const idOf = x => slotIdOf(from === 'ps5' ? x.name || x.slot || '' : x.slot || x.name || '');
-    const newest = newestOf(ok.map(x => ({savedAt: timeOf(x)})));
-    const chip = x => `<button class="save" type="button" id="pf-save-${x.id}" data-act="${S.sendIntent ? 'plat-send' : 'plat-open'}" data-save="${x.id}" ${locked || running() ? 'disabled' : ''}>
+    const newest = newestOf(ok.map(x => ({savedAt: timeOf(x)}))), autoOf = x => ['memory.dat', ...(from === 'ps5' ? [] : ['SARC0015'])].includes(idOf(x)), top = topManual(ok.map(x => ({savedAt: timeOf(x), auto: autoOf(x)})));
+    const chip = x => `<button class="save${topCls(timeOf(x), autoOf(x), top)}" type="button" id="pf-save-${x.id}" data-act="${S.sendIntent ? 'plat-send' : 'plat-open'}" data-save="${x.id}" ${locked || running() ? 'disabled' : ''}>
         <span class="k">${slotText(x.slot) || `<span data-no-i18n>${esc(x.name || '')}</span>`}${slotText(x.slot) ? slotIdTag(idOf(x)) : ''}</span><span class="t" data-no-i18n>${esc(x.title ? missionName({subtitle: x.title}) : x.path || x.name || x.slot || '')}</span>
-        ${x.percent != null ? `<span class="pct" data-no-i18n>${esc(nf2.format(x.percent))}%</span>` : ''}${saved(timeOf(x), newest, unixIso(x.time) ? 'Saved' : 'File date')}</button>`;
+        ${x.percent != null ? `<span class="pct" data-no-i18n>${esc(nf2.format(x.percent))}%</span>` : ''}${saved(timeOf(x), newest, unixIso(x.time) ? 'Saved' : 'File date')}${topTag(timeOf(x), autoOf(x), top, newest)}</button>`;
     const why = saves.filter(x => !x.supported);
     return `<div class="found" tabindex="-1" aria-labelledby="found-h">
         <div class="found-head" id="found-h">${platTag(from)}<span class="found-kind">${kindText(f.kind, from)}</span>${otherPlatform(from) || froms.length ? platRisk(from) : ''}</div>
@@ -4367,8 +4369,8 @@
     const err = E.error ? problemCard(E.error, {level: 3, ctx: {kind: 'enc-open'}}) : '';
     // 1.60.0: each with its file id and, from a folder, the file's date (an encrypted save's own time shows once it is
     // decrypted), Newest on the newest
-    const newest = E.saves ? newestOf(E.saves) : null;
-    const pick = E.saves && E.saves.length > 1 ? `<p class="note">Choose the save to open.</p><div class="row">${E.saves.map(x => `<button class="btn small enc-save" type="button" data-act="enc-pick" data-name="${esc(x.name)}" ${off}>${esc(T(encName(x.name)))}${slotIdTag(x.name)}${saved(x.savedAt, newest, 'File date')}</button>`).join('')}</div>` : '';
+    const newest = E.saves ? newestOf(E.saves) : null, autoE = x => slotIdOf(x.name) === 'memory.dat', top = E.saves ? topManual(E.saves.map(x => ({savedAt: x.savedAt, auto: autoE(x)}))) : null;
+    const pick = E.saves && E.saves.length > 1 ? `<p class="note">Choose the save to open.</p><div class="row">${E.saves.map(x => `<button class="btn small enc-save${topCls(x.savedAt, autoE(x), top)}" type="button" data-act="enc-pick" data-name="${esc(x.name)}" ${off}>${esc(T(encName(x.name)))}${slotIdTag(x.name)}${saved(x.savedAt, newest, 'File date')}${topTag(x.savedAt, autoE(x), top, newest)}</button>`).join('')}</div>` : '';
     return err + pick;
   }
   function encRedraw() { for (const el of $$('[data-enc-box]')) swap(el, encBox()); }
@@ -4924,6 +4926,12 @@
   // time). Drawn in the page's language (so it works in lists the translation leaves alone too) and drawn again when the
   // language changes. Nothing when the time isn't known.
   // 1.60.0: word 'File date' where the time is the file's own (a save that holds no save time), not when the game saved
+  // the newest MANUAL save of a list ({savedAt, auto}), the one to go on with: the Autosave is often the newest of all (Newest), and
+  // then nothing said which manual one was. Its time, or null for a list of one; topTag and topCls mark the save that has it
+  const topManual = list => { const t = list.length > 1 ? list.filter(x => !x.auto && savedOf(x.savedAt)).map(x => x.savedAt) : []; return t.length ? t.reduce((a, b) => (b > a ? b : a)) : null; };
+  const topIs = (at, auto, top) => !!top && !auto && at === top;
+  const topTag = (at, auto, top, newest = null) => topIs(at, auto, top) && at !== newest ? `<span class="newest is-top">${esc(T('Newest manual save'))}</span>` : '';
+  const topCls = (at, auto, top) => topIs(at, auto, top) ? ' is-top' : '';
   const SAVED_WORDS = new Set(['Saved', 'File date']);
   const savedBody = (iso, isNewest, word) => `<span class="sv">${esc(T(SAVED_WORDS.has(word) ? word : 'Saved'))} <time class="when" datetime="${esc(iso)}">${esc(savedOf(iso))}</time></span>`
     + (isNewest ? `<span class="newest">${esc(T('Newest'))}</span>` : '');

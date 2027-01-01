@@ -15319,5 +15319,6 @@
 "Restart this computer and your router.": "Bu bilgisayarı ve yönlendiricini yeniden başlat.",
 "Turn off a VPN, an ad blocker for the whole computer and the web filter of your antivirus, if you use one.": "Kullanıyorsan VPN’i, tüm bilgisayar için çalışan reklam engelleyiciyi ve antivirüsünün web filtresini kapat.",
 "Or set the DNS server to 1.1.1.1 in this computer’s network settings.": "Ya da bu bilgisayarın ağ ayarlarında DNS sunucusunu 1.1.1.1 yap.",
-"Opening a section for the first time can take up to a minute here, longest in Firefox.": "Bir bölümü ilk kez açmak burada bir dakikaya kadar sürebilir, en uzun Firefox’ta sürer."
+"Opening a section for the first time can take up to a minute here, longest in Firefox.": "Bir bölümü ilk kez açmak burada bir dakikaya kadar sürebilir, en uzun Firefox’ta sürer.",
+"Newest manual save": "En yeni elle kayıt"
 }
