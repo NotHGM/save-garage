@@ -8,6 +8,9 @@
   const LANGS = [['en', 'English'], ['de', 'Deutsch'], ['nl', 'Nederlands'], ['fr', 'Français'], ['es', 'Español'],
     ['pt-BR', 'Português (Brasil)'], ['it', 'Italiano'], ['pl', 'Polski'], ['ru', 'Русский'], ['ar', 'العربية'],
     ['ja', '日本語'], ['ko', '한국어'], ['zh-CN', '中文（简体）'], ['zh-TW', '繁體中文'], ['tr', 'Türkçe'], ['vi', 'Tiếng Việt'], ['hu', 'Magyar']];
+  // Preview catalogs cover the UI only. Keep the game's item names and startup diagnostics in English.
+  const PREVIEW = {cs: 'Čeština (náhled)'};
+  const choices = LANGS.slice();
   const RTL = new Set(['ar']);
   const NO_SPACE = new Set(['ja', 'zh-CN', 'zh-TW']);  // sentences are joined without a space
   const KEY = 'save-garage-language';
@@ -171,10 +174,11 @@
   });
 
   async function setLang(code, save) {
-    if (!LANGS.some(([c]) => c === code)) code = 'en';
+    if (!choices.some(([c]) => c === code)) code = 'en';
     let dict = {};
     if (code !== 'en') {
-      try { dict = await (await fetch(`i18n/${code}.json`, {cache: 'no-cache'})).json(); } catch { code = 'en'; }
+      const folder = Object.prototype.hasOwnProperty.call(PREVIEW, code) ? 'i18n/preview' : 'i18n';
+      try { dict = await (await fetch(`${folder}/${code}.json`, {cache: 'no-cache'})).json(); } catch { code = 'en'; }
     }
     lang = code; compile(dict);
     if (save) try { localStorage.setItem(KEY, code); } catch { /* private mode */ }
@@ -186,13 +190,19 @@
   }
 
   function start() {
-    const sel = document.getElementById('lang');
-    if (sel) {
-      sel.innerHTML = LANGS.map(([c, n]) => `<option value="${c}" lang="${c}">${n}</option>`).join('');
-      sel.addEventListener('change', () => setLang(sel.value, true));
-    }
+    // Only opt-in sessions (or a saved preview choice) get an extra menu entry.
+    let requested = '';
+    try { requested = new URLSearchParams(window.location.search).get('preview'); } catch {}
     let saved = 'en';
     try { saved = localStorage.getItem(KEY) || 'en'; } catch { /* private mode */ }
+    for (const [code, name] of Object.entries(PREVIEW)) {
+      if (requested === code || saved === code) choices.push([code, name]);
+    }
+    const sel = document.getElementById('lang');
+    if (sel) {
+      sel.innerHTML = choices.map(([c, n]) => `<option value="${c}" lang="${c}">${n}</option>`).join('');
+      sel.addEventListener('change', () => setLang(sel.value, true));
+    }
     obs.observe(document.body, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS});
     setLang(saved, false);
   }
