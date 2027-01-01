@@ -2,13 +2,16 @@
 every language."""
 import json
 import pathlib
+import sys
 import unittest
 
-import garage
-import i18nlook
-import nodescript
-
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / 'engine'), str(ROOT / 'tests')]
+
+import garage  # noqa: E402
+import i18nlook  # noqa: E402
+import nodescript  # noqa: E402
+
 APP = (ROOT / 'ui/app.js').read_text('utf-8')
 
 PAGE = r"""
