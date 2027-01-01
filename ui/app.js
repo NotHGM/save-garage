@@ -18428,7 +18428,7 @@
     return `<span class="wv">${esc(text.slice(0, i))}<span class="wv-lo">${esc(lo)}</span>${esc(text.slice(i + lo.length, j))}<span class="wv-hi">${esc(hi)}</span>${esc(text.slice(j + hi.length))}</span>`; };
   // each loot's own colour, by its id: marked bills go from the brightest to the dullest by what one is worth (T2, T1, T3, T4, T5)
   const GA_LOOT = {e60d02f5: 'coke', c4068de5: 'half', '446b2ffd': 'crystal', befb879f: 'weed', '2344ad8c': 'lean', '1447376b': 'acid', '849efa14': 'shrooms', f0c21b48: 'gold', '961ede90': 'copper',
-    c7e59bac: 'unknown', '8f07f1c7': 'unknown', '20b875fc': 't2', '38aa25df': 't1', '0e75d177': 't3', '4d394efd': 't4', faef2a6a: 't5'};
+    c7e59bac: 'jewel', '8f07f1c7': 'fake', '20b875fc': 't2', '38aa25df': 't1', '0e75d177': 't3', '4d394efd': 't4', faef2a6a: 't5'};
   const gaLootCls = id => GA_LOOT[id] ? ` lt lt-${GA_LOOT[id]}` : '';
   const gaTrunkWorth = (G, slots) => gaLootWorth(new Map((G.trunkCatalog?.commodities || []).map(c => [c.id, c])), (slots || []).flatMap(sl => sl.contents || []));
   // the two tables behind the star: every loot, and what each buyer pays
@@ -18510,7 +18510,7 @@
       ['meth_99', 'Crystal ×99'],
       ['weed_99', 'Weed ×99'],
       ['lean_99', 'Lean ×99'],
-      ['jewelry_99', 'Jewelry ×99'],
+      ['jewelry_99', 'Jewelry High ×99'],
     ].map(([pid, lbl]) => [pid, lbl, preWorth(pid)]);
     const t5 = commById.get('faef2a6a')?.unitValue || GA_TR_T5;
 
