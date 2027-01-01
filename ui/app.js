@@ -38339,6 +38339,7 @@
     ['Garage', [W_EDIT], 'cars car vehicles garage my cars change car', {tab: 'garage'}],
     ['Your garages', [W_EDIT, W_GA], 'my cars remove replace plates move car to another garage move between garages', {tab: 'garage', ga: 'mine'}],
     ['Fix up every car', [W_EDIT, W_GA, 'Your garages'], 'repair clean wash refuel fuel gas petrol tank full damage damaged dirty dirt scratches broken all cars condition fix my car low fuel critically low jet plane fighter helicopter experimental', {tab: 'garage', ga: 'mine', find: 'Fix up every car'}],
+    ['Upgrade all parked cars', [W_EDIT, W_GA, 'Your garages'], 'max all cars tune all cars upgrade all cars upgrade every car one click maximum max engine transmission turbo nitrous performance fully upgrade max upgrades max out', {tab: 'garage', ga: 'mine', find: 'Upgrade all parked cars'}],
     ['Garage check', [W_EDIT, W_GA], 'check problems errors fix inconsistency garage cars compatible standout which garage takes', {tab: 'garage', ga: 'check'}],
     ['Tracker removal', [W_EDIT, W_GA, 'Your garages'], 'tracker red tag mamba randy', {tab: 'garage', ga: 'mine', find: 'Tracker removal'}],
     ['Restore Jason’s house', [W_EDIT, W_GA, 'Garages and properties'], 'key lento keys house burnt burned fire safehouse rebuild whole after chapter 1 chapter 3 schedule routine motel starlet bayside apartment y hotel all old safehouses back experimental restored house not showing nothing changed in game icons on the map', {tab: 'garage', ga: 'props', find: 'Restore Jason’s house'}],
