@@ -15538,5 +15538,12 @@
 "All {0} in one bag": "全部 {0} 种放入一个包",
 "Or a bag with only one of them:": "或只装其中一种的包：",
 "Or pick an item and how many:": "或选择物品和数量：",
-"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "游戏无法在后备箱中显示此物品：有玩家看到该格被算作已占用，却没有任何东西可取出。请将其移除并在此放入战利品，它会装在对应的包里。"
+"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "游戏无法在后备箱中显示此物品：有玩家看到该格被算作已占用，却没有任何东西可取出。请将其移除并在此放入战利品，它会装在对应的包里。",
+"Make every vehicle bulletproof": "让所有车辆防弹",
+"{0} vehicle will be bulletproof, {1} of {2}. Save edits to apply it.": "{0} 辆车将变为防弹（{1}/{2}）。保存编辑以应用。",
+"{0} vehicles will be bulletproof, {1} of {2}. Save edits to apply it.": "{0} 辆车将变为防弹（{1}/{2}）。保存编辑以应用。",
+"Can’t be changed in this save:": "此存档中无法更改：",
+"Left out, as nobody has seen it work on this kind of vehicle:": "已排除，因为没有人见过它在这类车辆上生效：",
+"Vehicles the button makes bulletproof:": "此按钮会使其防弹的车辆：",
+"Making every vehicle bulletproof is Experimental: it worked for a player on a PS5, not everybody has tried it. Your first save stays as it is.\n\nTurn on Experimental options and use it?": "让所有车辆防弹是实验性功能：有一位玩家在 PS5 上成功了，但并非所有人都试过。你的第一个存档保持不变。\n\n要打开实验性选项并使用吗？"
 }

@@ -15535,5 +15535,12 @@
 "All {0} in one bag": "Mind a {0} egy táskában",
 "Or a bag with only one of them:": "Vagy egy táska csak az egyikkel:",
 "Or pick an item and how many:": "Vagy válassz egy tárgyat és a mennyiséget:",
-"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "A játék ezt nem tudja megjeleníteni a csomagtartóban: egy játékos foglaltnak látta a helyet, de semmit sem lehetett kivenni. Távolítsd el, és tegyél ide zsákmányt, amely a saját táskájában érkezik."
+"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "A játék ezt nem tudja megjeleníteni a csomagtartóban: egy játékos foglaltnak látta a helyet, de semmit sem lehetett kivenni. Távolítsd el, és tegyél ide zsákmányt, amely a saját táskájában érkezik.",
+"Make every vehicle bulletproof": "Minden jármű golyóállóvá tétele",
+"{0} vehicle will be bulletproof, {1} of {2}. Save edits to apply it.": "{0} jármű golyóálló lesz, {1}/{2}. Az alkalmazáshoz mentsd a módosításokat.",
+"{0} vehicles will be bulletproof, {1} of {2}. Save edits to apply it.": "{0} jármű golyóálló lesz, {1}/{2}. Az alkalmazáshoz mentsd a módosításokat.",
+"Can’t be changed in this save:": "Ebben a mentésben nem módosítható:",
+"Left out, as nobody has seen it work on this kind of vehicle:": "Kimaradt, mert ennél a járműtípusnál még senki sem látta működni:",
+"Vehicles the button makes bulletproof:": "Ezeket a járműveket teszi golyóállóvá a gomb:",
+"Making every vehicle bulletproof is Experimental: it worked for a player on a PS5, not everybody has tried it. Your first save stays as it is.\n\nTurn on Experimental options and use it?": "Minden jármű golyóállóvá tétele kísérleti: egy játékosnál PS5-ön működött, de nem mindenki próbálta. Az első mentésed változatlan marad.\n\nBekapcsolod a kísérleti lehetőségeket, és használod?"
 }

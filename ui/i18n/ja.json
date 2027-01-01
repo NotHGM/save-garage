@@ -15535,5 +15535,12 @@
 "All {0} in one bag": "{0}種すべてを1つのバッグに",
 "Or a bag with only one of them:": "または、1種類だけのバッグ：",
 "Or pick an item and how many:": "または、アイテムと数を選ぶ：",
-"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "ゲームはこれをトランクに表示できません。あるプレイヤーの環境では、枠は使用中と数えられましたが、取り出せるものがありませんでした。削除して戦利品を入れてください。専用のバッグに入ります。"
+"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "ゲームはこれをトランクに表示できません。あるプレイヤーの環境では、枠は使用中と数えられましたが、取り出せるものがありませんでした。削除して戦利品を入れてください。専用のバッグに入ります。",
+"Make every vehicle bulletproof": "すべての車両を防弾にする",
+"{0} vehicle will be bulletproof, {1} of {2}. Save edits to apply it.": "{0}台が防弾（{1}/{2}）になります。適用するには編集を保存してください。",
+"{0} vehicles will be bulletproof, {1} of {2}. Save edits to apply it.": "{0}台が防弾（{1}/{2}）になります。適用するには編集を保存してください。",
+"Can’t be changed in this save:": "このセーブでは変更できません：",
+"Left out, as nobody has seen it work on this kind of vehicle:": "対象外（この種類の車両で効果が確認されていません）：",
+"Vehicles the button makes bulletproof:": "このボタンで防弾になる車両：",
+"Making every vehicle bulletproof is Experimental: it worked for a player on a PS5, not everybody has tried it. Your first save stays as it is.\n\nTurn on Experimental options and use it?": "すべての車両を防弾にするのは実験的な機能です。PS5 で 1 人のプレイヤーが成功しましたが、全員が試したわけではありません。最初のセーブはそのまま残ります。\n\n実験的オプションをオンにして使いますか？"
 }

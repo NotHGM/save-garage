@@ -15535,5 +15535,12 @@
 "All {0} in one bag": "{0} türün hepsi tek çantada",
 "Or a bag with only one of them:": "Ya da yalnızca birini içeren bir çanta:",
 "Or pick an item and how many:": "Ya da bir öğe ve adet seç:",
-"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "Oyun bunu bagajda gösteremiyor: bir oyuncu yuvanın dolu sayıldığını, ama alınacak bir şey olmadığını gördü. Bunu kaldır ve buraya ganimet koy, kendi çantasında gelir."
+"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "Oyun bunu bagajda gösteremiyor: bir oyuncu yuvanın dolu sayıldığını, ama alınacak bir şey olmadığını gördü. Bunu kaldır ve buraya ganimet koy, kendi çantasında gelir.",
+"Make every vehicle bulletproof": "Tüm araçları kurşun geçirmez yap",
+"{0} vehicle will be bulletproof, {1} of {2}. Save edits to apply it.": "{0} araç kurşun geçirmez olacak, {1}/{2}. Uygulamak için düzenlemeleri kaydet.",
+"{0} vehicles will be bulletproof, {1} of {2}. Save edits to apply it.": "{0} araç kurşun geçirmez olacak, {1}/{2}. Uygulamak için düzenlemeleri kaydet.",
+"Can’t be changed in this save:": "Bu kayıtta değiştirilemez:",
+"Left out, as nobody has seen it work on this kind of vehicle:": "Dışarıda bırakıldı, çünkü bu tür araçta çalıştığını kimse görmedi:",
+"Vehicles the button makes bulletproof:": "Düğmenin kurşun geçirmez yapacağı araçlar:",
+"Making every vehicle bulletproof is Experimental: it worked for a player on a PS5, not everybody has tried it. Your first save stays as it is.\n\nTurn on Experimental options and use it?": "Tüm araçları kurşun geçirmez yapma özelliği deneyseldir: PS5’te bir oyuncuda çalıştı, herkes denemedi. İlk kaydınız olduğu gibi kalır.\n\nDeneysel seçenekler açılıp kullanılsın mı?"
 }

@@ -15535,5 +15535,12 @@
 "All {0} in one bag": "Alle {0} in één tas",
 "Or a bag with only one of them:": "Of een tas met maar één soort:",
 "Or pick an item and how many:": "Of kies een item en het aantal:",
-"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "Het spel kan dit niet in een kofferbak tonen: een speler zag de plek als bezet, met niets om eruit te halen. Verwijder het en leg hier buit neer, die in een eigen tas komt."
+"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "Het spel kan dit niet in een kofferbak tonen: een speler zag de plek als bezet, met niets om eruit te halen. Verwijder het en leg hier buit neer, die in een eigen tas komt.",
+"Make every vehicle bulletproof": "Alle voertuigen kogelvrij maken",
+"{0} vehicle will be bulletproof, {1} of {2}. Save edits to apply it.": "{0} voertuig wordt kogelvrij, {1} van {2}. Sla de wijzigingen op om het toe te passen.",
+"{0} vehicles will be bulletproof, {1} of {2}. Save edits to apply it.": "{0} voertuigen worden kogelvrij, {1} van {2}. Sla de wijzigingen op om het toe te passen.",
+"Can’t be changed in this save:": "Kan in deze save niet worden gewijzigd:",
+"Left out, as nobody has seen it work on this kind of vehicle:": "Overgeslagen, omdat niemand het op dit soort voertuig heeft zien werken:",
+"Vehicles the button makes bulletproof:": "Voertuigen die de knop kogelvrij maakt:",
+"Making every vehicle bulletproof is Experimental: it worked for a player on a PS5, not everybody has tried it. Your first save stays as it is.\n\nTurn on Experimental options and use it?": "Alle voertuigen kogelvrij maken is experimenteel: bij één speler op een PS5 werkte het, nog niet iedereen heeft het geprobeerd. Je eerste save blijft zoals hij is.\n\nExperimentele opties aanzetten en dit gebruiken?"
 }

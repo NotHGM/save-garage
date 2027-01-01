@@ -15535,5 +15535,12 @@
 "All {0} in one bag": "{0}종 모두 한 가방에",
 "Or a bag with only one of them:": "또는 한 종류만 담은 가방:",
 "Or pick an item and how many:": "또는 아이템과 수량 선택:",
-"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "게임은 이것을 트렁크에 표시하지 못해요. 한 플레이어가 확인했을 때 칸은 사용 중으로 표시됐지만 꺼낼 것이 없었어요. 제거하고 전리품을 넣으세요. 알맞은 가방에 담겨요."
+"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "게임은 이것을 트렁크에 표시하지 못해요. 한 플레이어가 확인했을 때 칸은 사용 중으로 표시됐지만 꺼낼 것이 없었어요. 제거하고 전리품을 넣으세요. 알맞은 가방에 담겨요.",
+"Make every vehicle bulletproof": "모든 차량을 방탄으로 만들기",
+"{0} vehicle will be bulletproof, {1} of {2}. Save edits to apply it.": "차량 {0}대가 방탄({1}/{2})이 돼요. 적용하려면 편집을 저장하세요.",
+"{0} vehicles will be bulletproof, {1} of {2}. Save edits to apply it.": "차량 {0}대가 방탄({1}/{2})이 돼요. 적용하려면 편집을 저장하세요.",
+"Can’t be changed in this save:": "이 세이브에서는 바꿀 수 없어요:",
+"Left out, as nobody has seen it work on this kind of vehicle:": "제외됨, 이 종류의 차량에서 작동하는 것을 본 사람이 없어요:",
+"Vehicles the button makes bulletproof:": "버튼을 누르면 방탄이 되는 차량:",
+"Making every vehicle bulletproof is Experimental: it worked for a player on a PS5, not everybody has tried it. Your first save stays as it is.\n\nTurn on Experimental options and use it?": "모든 차량을 방탄으로 만드는 기능은 실험적입니다. PS5에서 한 플레이어에게는 작동했지만 모두가 시험해 본 것은 아닙니다. 첫 세이브는 그대로 남습니다.\n\n실험적 옵션을 켜고 사용할까요?"
 }

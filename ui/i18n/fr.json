@@ -13073,7 +13073,7 @@
 "The 3D figure is covered while you stream.": "Le personnage 3D est masqué pendant que vous streamez.",
 "Press to show it": "Appuyez pour afficher",
 "Fix up every car": "Remettre toutes les voitures en état",
-"Repairing, washing and filling up your cars is Experimental: it worked for a player on a PS5, not everybody has tried it. Your first save stays as it is.\n\nTurn on Experimental options and use it?": "Réparer, laver et faire le plein de vos voitures est expérimental : cela a marché pour un joueur sur PS5, tout le monde ne l’a pas essayé. Votre première sauvegarde reste telle quelle.\n\nActiver les options expérimentales et l’utiliser ?",
+"Repairing, washing and filling up your cars is Experimental: it worked for a player on a PS5, not everybody has tried it. Your first save stays as it is.\n\nTurn on Experimental options and use it?": "Réparer, laver et faire le plein de tes voitures est expérimental : cela a marché pour un joueur sur PS5, tout le monde ne l’a pas essayé. Ta première sauvegarde reste telle quelle.\n\nActiver les options expérimentales et l’utiliser ?",
 "Reset the world": "Réinitialiser le monde",
 "Robbed places": "Lieux braqués",
 "Street events": "Événements de rue",
@@ -15535,5 +15535,12 @@
 "All {0} in one bag": "Les {0} dans un seul sac",
 "Or a bag with only one of them:": "Ou un sac avec un seul d’entre eux :",
 "Or pick an item and how many:": "Ou choisis un objet et la quantité :",
-"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "Le jeu ne peut pas afficher ça dans un coffre : un joueur a vu la place comptée comme occupée, sans rien à en sortir. Retire-le et mets du butin ici, il vient dans son propre sac."
+"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "Le jeu ne peut pas afficher ça dans un coffre : un joueur a vu la place comptée comme occupée, sans rien à en sortir. Retire-le et mets du butin ici, il vient dans son propre sac.",
+"Make every vehicle bulletproof": "Rendre tous les véhicules pare-balles",
+"{0} vehicle will be bulletproof, {1} of {2}. Save edits to apply it.": "{0} véhicule sera pare-balles, {1} sur {2}. Enregistre les modifications pour l’appliquer.",
+"{0} vehicles will be bulletproof, {1} of {2}. Save edits to apply it.": "{0} véhicules seront pare-balles, {1} sur {2}. Enregistre les modifications pour l’appliquer.",
+"Can’t be changed in this save:": "Impossible à changer dans cette sauvegarde :",
+"Left out, as nobody has seen it work on this kind of vehicle:": "Laissés de côté, car personne ne l’a vu fonctionner sur ce type de véhicule :",
+"Vehicles the button makes bulletproof:": "Véhicules que le bouton rend pare-balles :",
+"Making every vehicle bulletproof is Experimental: it worked for a player on a PS5, not everybody has tried it. Your first save stays as it is.\n\nTurn on Experimental options and use it?": "Rendre tous les véhicules pare-balles est expérimental : cela a marché pour un joueur sur PS5, tout le monde ne l’a pas essayé. Ta première sauvegarde reste telle quelle.\n\nActiver les options expérimentales et l’utiliser ?"
 }

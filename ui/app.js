@@ -21107,15 +21107,37 @@
     return {cars, out, todo, picked: out.filter(v => Object.keys(need).some(k => has(v, k)))};
   }
   const GA_CARE_ASK = 'Repairing, washing and filling up your cars is Experimental: it worked for a player on a PS5, not everybody has tried it. Your first save stays as it is.\n\nTurn on Experimental options and use it?';
+  const GA_BP_ASK = 'Making every vehicle bulletproof is Experimental: it worked for a player on a PS5, not everybody has tried it. Your first save stays as it is.\n\nTurn on Experimental options and use it?';
+  // EVERY VEHICLE BULLETPROOF: the shield's own pick (all five parts, 'stack') on every car of the save, and every one being
+  // added with a record, that isn't at 5/5 yet. Vehicles with a body and windows only: on a motorcycle, a boat, an aircraft,
+  // a train, a trailer or a work machine nobody has seen the parts do anything, so those keep the choice of their own shield
+  const GA_BP_CLASSES = new Set(['Sports', 'Supercars', 'Muscle Cars', 'Coupes', 'Sedans', 'SUVs', 'Pickups', 'Vans', 'Off-Road Vehicles', 'Trucks', 'Emergency', 'Military', 'Other land vehicles']);
+  function gaArmourAll(file) {
+    const G = S.garage[file], g = gaDraft(file), X = gaIndex(G), out = {todo: [], cars: [], picked: [], pickedCars: [], full: 0, kind: [], locked: []};
+    const see = (key, model, label, edit, have, on) => {
+      if (have === 5) out.full++; else if (on === 'stack') { out.picked.push(key); out.pickedCars.push({label, have}); }
+      else if (!GA_BP_CLASSES.has(X.byId.get(model)?.class)) out.kind.push(label); else if (!edit) out.locked.push(label); else { out.todo.push(key); out.cars.push({label, have}); }
+    };
+    for (const v of G?.vehicles || []) if (!g.remove[v.spotId] && !g.replace[v.spotId] && !g.remove[gaLooseId(v)]) see('car-' + v.guid, v.model, v.label || v.model, !!v.key && v.protectionEdit, gaProtectionCount(v), g.bulletproof?.[v.key]);
+    for (const a of Object.values(g.add || {})) if (!a.shared) see('add-' + a.uid, a.model, X.byId.get(a.model)?.label || a.model, a.record === 'donor', gaBuildProtection(file, a).length, a.bulletproof);
+    return out;
+  }
   const gaCarsN = n => n === 1 ? '1 car' : `${nf.format(n)} cars`;
   function gaCareBar(file) {
     const C = gaCare(file), n = {repair: C.todo('repair').length, clean: C.todo('clean').length, refuel: C.todo('refuel').length};
     if (!C.cars.length) return '';
-    const all = new Set(['repair', 'clean', 'refuel'].flatMap(k => C.todo(k).map(v => v.key))).size;
+    // each vehicle by name, with the protection it has now and what it gets
+    const list = l => `<ul class="care-cars">${l.map(c => `<li>${ic('armour')}<span data-no-i18n>${esc(c.label)}</span> <small data-no-i18n>${c.have}/5 → 5/5</small></li>`).join('')}</ul>`, kb = `care-bp:${file}`;
+    const A = gaArmourAll(file), all = new Set(['repair', 'clean', 'refuel'].flatMap(k => C.todo(k).map(v => v.key))).size;
     const btn = (k, icon, title, c) => `<button type="button" class="care-btn${k === 'all' ? ' is-all' : ''}" data-act="ga-care" data-do="${k}" ${c ? '' : 'disabled'}>${ic(icon)}<span class="care-t">${title}</span><span class="care-n">${esc(c ? gaCarsN(c) : 'Nothing to do')}</span></button>`;
     const parked = C.cars.length - C.out.length;
     return `<section class="care" aria-labelledby="care-h"><div class="section-head"><h3 id="care-h">Fix up every car</h3>${riskTag('ps5Player')}</div>
-      <div class="care-row">${btn('all', 'sparkles', 'Do all three', all)}${btn('repair', 'wrench', 'Repair all', n.repair)}${btn('clean', 'wind', 'Wash all', n.clean)}${btn('refuel', 'gauge', 'Fill all tanks', n.refuel)}</div>
+      <div class="care-row">${btn('all', 'sparkles', 'Do all three', all)}${btn('repair', 'wrench', 'Repair all', n.repair)}${btn('clean', 'wind', 'Wash all', n.clean)}${btn('refuel', 'gauge', 'Fill all tanks', n.refuel)}
+        <button type="button" class="care-btn is-shield" data-act="ga-bp-all" ${A.todo.length ? '' : 'disabled'}>${ic('armour')}<span class="care-t">${esc(T('Make every vehicle bulletproof'))} <b data-no-i18n>5/5</b></span><span class="care-n">${esc(A.todo.length ? gaCarsN(A.todo.length) : T('Nothing to do'))}</span></button></div>
+      ${A.picked.length ? `<div class="care-list is-picked"><p class="world-acts"><span class="note">${esc(gaFill(A.picked.length === 1 ? '{0} vehicle will be bulletproof, 5 of 5. Save edits to apply it.' : '{0} vehicles will be bulletproof, 5 of 5. Save edits to apply it.', nf.format(A.picked.length)))}</span> <button type="button" class="btn small quiet" data-act="ga-bp-none">Undo</button></p>${list(A.pickedCars)}</div>` : ''}
+      ${A.cars.length ? `<details class="care-list" data-keep="${esc(kb)}" ${S.keep[kb] ? 'open' : ''}><summary>${esc(T('Vehicles the button makes bulletproof:'))} ${nf.format(A.cars.length)}</summary>${list(A.cars)}
+        ${A.locked.length ? `<p class="note">${esc(T('Can’t be changed in this save:'))} <span data-no-i18n>${esc(A.locked.join(', '))}</span></p>` : ''}
+        ${A.kind.length ? `<p class="note">${esc(T('Left out, as nobody has seen it work on this kind of vehicle:'))} <span data-no-i18n>${esc(A.kind.join(', '))}</span></p>` : ''}</details>` : ''}
       ${C.picked.length ? `<p class="world-acts"><span class="note">${esc(C.picked.length === 1 ? '1 car picked. Save edits to apply it.' : `${nf.format(C.picked.length)} cars picked. Save edits to apply it.`)}</span> <button type="button" class="btn small quiet" data-act="ga-care" data-do="undo">Undo</button></p>` : ''}
       <p class="note">${parked ? `<span>${esc(parked === 1 ? '1 car is parked in a garage.' : `${nf.format(parked)} cars are parked in a garage.`)}</span> <span>For those the save keeps no fuel, dirt or damage, so there is nothing to change.</span>` : 'Every car here is out in the world, so its fuel, dirt and damage are in the save.'}</p></section>`;
   }
@@ -38351,6 +38373,7 @@
     ['Your garages', [W_EDIT, W_GA], 'my cars remove replace plates move car to another garage move between garages', {tab: 'garage', ga: 'mine'}],
     ['Fix up every car', [W_EDIT, W_GA, 'Your garages'], 'repair clean wash refuel fuel gas petrol tank full damage damaged dirty dirt scratches broken all cars condition fix my car low fuel critically low jet plane fighter helicopter experimental', {tab: 'garage', ga: 'mine', find: 'Fix up every car'}],
     ['Upgrade all parked cars', [W_EDIT, W_GA, 'Your garages'], 'max all cars tune all cars upgrade all cars upgrade every car one click maximum max engine transmission turbo nitrous performance fully upgrade max upgrades max out', {tab: 'garage', ga: 'mine', find: 'Upgrade all parked cars'}],
+    ['Make every vehicle bulletproof', [W_EDIT, W_GA, 'Your garages'], 'bulletproof all cars all vehicles armor every car armour all cars bulletproof whole garage one click experimental', {tab: 'garage', ga: 'mine', find: 'Make every vehicle bulletproof'}],
     ['Garage check', [W_EDIT, W_GA], 'check problems errors fix inconsistency garage cars compatible standout which garage takes', {tab: 'garage', ga: 'check'}],
     ['Tracker removal', [W_EDIT, W_GA, 'Your garages'], 'tracker red tag mamba randy', {tab: 'garage', ga: 'mine', find: 'Tracker removal'}],
     ['Restore Jason’s house', [W_EDIT, W_GA, 'Garages and properties'], 'key lento keys house burnt burned fire safehouse rebuild whole after chapter 1 chapter 3 schedule routine motel starlet bayside apartment y hotel all old safehouses back experimental restored house not showing nothing changed in game icons on the map', {tab: 'garage', ga: 'props', find: 'Restore Jason’s house'}],
@@ -42328,6 +42351,14 @@
         else S.ga.moveFor = k;
         gaTidy(s.file); gaRender();
         $(`[data-act="ga-move"][data-spot="${CSS.escape(spot)}"]`)?.focus({preventScroll: true});
+        return;
+      }
+      if (a === 'ga-bp-all' || a === 'ga-bp-none') {       // the shield of every vehicle at once, or those picks taken back
+        if (a === 'ga-bp-all' && !gaExpOn(s.file)) { if (!confirm(T(GA_BP_ASK))) return; gaExpSet(true); }
+        const A = gaArmourAll(s.file);
+        for (const key of a === 'ga-bp-all' ? A.todo : A.picked) gaBulletproofPick(s.file, key, a === 'ga-bp-all' ? 'stack' : null);
+        gaTidy(s.file); gaRender();
+        $(a === 'ga-bp-all' ? '[data-act="ga-bp-none"]' : '[data-act="ga-bp-all"]')?.focus({preventScroll: true});
         return;
       }
       if (a === 'ga-care') {                    // repair, wash, fill up, or all three, on every car that needs it

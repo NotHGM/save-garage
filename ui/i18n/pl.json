@@ -15535,5 +15535,12 @@
 "All {0} in one bag": "Wszystkie {0} w jednej torbie",
 "Or a bag with only one of them:": "Albo torba tylko z jednym z nich:",
 "Or pick an item and how many:": "Albo wybierz przedmiot i ilość:",
-"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "Gra nie potrafi pokazać tego w bagażniku: gracz widział miejsce jako zajęte, ale bez niczego do wyjęcia. Usuń to i włóż tu łup, który trafia do własnej torby."
+"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "Gra nie potrafi pokazać tego w bagażniku: gracz widział miejsce jako zajęte, ale bez niczego do wyjęcia. Usuń to i włóż tu łup, który trafia do własnej torby.",
+"Make every vehicle bulletproof": "Uczyń wszystkie pojazdy kuloodpornymi",
+"{0} vehicle will be bulletproof, {1} of {2}. Save edits to apply it.": "{0} pojazd będzie kuloodporny, {1} z {2}. Zapisz zmiany, aby je zastosować.",
+"{0} vehicles will be bulletproof, {1} of {2}. Save edits to apply it.": "Kuloodporne pojazdy: {0}, {1} z {2}. Zapisz zmiany, aby je zastosować.",
+"Can’t be changed in this save:": "Nie można zmienić w tym zapisie:",
+"Left out, as nobody has seen it work on this kind of vehicle:": "Pominięte, bo nikt nie widział, by działało na tego typu pojeździe:",
+"Vehicles the button makes bulletproof:": "Pojazdy, które przycisk uczyni kuloodpornymi:",
+"Making every vehicle bulletproof is Experimental: it worked for a player on a PS5, not everybody has tried it. Your first save stays as it is.\n\nTurn on Experimental options and use it?": "Kuloodporność wszystkich pojazdów to funkcja eksperymentalna: jednemu graczowi zadziałała na PS5, nie wszyscy ją sprawdzili. Twój pierwszy zapis pozostaje bez zmian.\n\nWłączyć opcje eksperymentalne i użyć tego?"
 }

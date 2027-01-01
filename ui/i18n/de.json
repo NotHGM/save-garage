@@ -15535,5 +15535,12 @@
 "All {0} in one bag": "Alle {0} in eine Tasche",
 "Or a bag with only one of them:": "Oder eine Tasche mit nur einer Sorte:",
 "Or pick an item and how many:": "Oder wähle einen Gegenstand und die Menge:",
-"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "Das Spiel kann das nicht im Kofferraum zeigen: Ein Spieler sah den Platz als belegt, aber ohne etwas zum Herausnehmen. Entferne es und lege hier Beute ab, sie kommt in ihrer eigenen Tasche."
+"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "Das Spiel kann das nicht im Kofferraum zeigen: Ein Spieler sah den Platz als belegt, aber ohne etwas zum Herausnehmen. Entferne es und lege hier Beute ab, sie kommt in ihrer eigenen Tasche.",
+"Make every vehicle bulletproof": "Alle Fahrzeuge kugelsicher machen",
+"{0} vehicle will be bulletproof, {1} of {2}. Save edits to apply it.": "{0} Fahrzeug wird kugelsicher, {1} von {2}. Speichere die Änderungen, um es anzuwenden.",
+"{0} vehicles will be bulletproof, {1} of {2}. Save edits to apply it.": "{0} Fahrzeuge werden kugelsicher, {1} von {2}. Speichere die Änderungen, um es anzuwenden.",
+"Can’t be changed in this save:": "In diesem Spielstand nicht änderbar:",
+"Left out, as nobody has seen it work on this kind of vehicle:": "Ausgelassen, weil es bei dieser Fahrzeugart noch niemand gesehen hat:",
+"Vehicles the button makes bulletproof:": "Fahrzeuge, die der Knopf kugelsicher macht:",
+"Making every vehicle bulletproof is Experimental: it worked for a player on a PS5, not everybody has tried it. Your first save stays as it is.\n\nTurn on Experimental options and use it?": "Alle Fahrzeuge kugelsicher zu machen ist experimentell: Bei einem Spieler auf der PS5 hat es geklappt, ausprobiert haben es noch nicht alle. Dein erster Spielstand bleibt, wie er ist.\n\nExperimentelle Optionen einschalten und das benutzen?"
 }

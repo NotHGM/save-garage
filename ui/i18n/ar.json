@@ -15535,5 +15535,12 @@
 "All {0} in one bag": "جميع الـ{0} في حقيبة واحدة",
 "Or a bag with only one of them:": "أو حقيبة بنوع واحد فقط منها:",
 "Or pick an item and how many:": "أو اختر عنصرًا وكميته:",
-"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "لا تستطيع اللعبة عرض هذا في صندوق السيارة: رأى لاعب أن الخانة محسوبة كمستخدمة دون أي شيء يمكن إخراجه. أزله وضع غنيمة هنا، فهي تأتي في حقيبتها الخاصة."
+"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "لا تستطيع اللعبة عرض هذا في صندوق السيارة: رأى لاعب أن الخانة محسوبة كمستخدمة دون أي شيء يمكن إخراجه. أزله وضع غنيمة هنا، فهي تأتي في حقيبتها الخاصة.",
+"Make every vehicle bulletproof": "اجعل كل المركبات مضادة للرصاص",
+"{0} vehicle will be bulletproof, {1} of {2}. Save edits to apply it.": "ستصبح {0} مركبة مضادة للرصاص، {1} من {2}. احفظ التعديلات لتطبيقها.",
+"{0} vehicles will be bulletproof, {1} of {2}. Save edits to apply it.": "ستصبح {0} مركبات مضادة للرصاص، {1} من {2}. احفظ التعديلات لتطبيقها.",
+"Can’t be changed in this save:": "لا يمكن تغييرها في هذا الحفظ:",
+"Left out, as nobody has seen it work on this kind of vehicle:": "مستثناة، إذ لم ير أحد أنها تعمل على هذا النوع من المركبات:",
+"Vehicles the button makes bulletproof:": "المركبات التي يجعلها الزر مضادة للرصاص:",
+"Making every vehicle bulletproof is Experimental: it worked for a player on a PS5, not everybody has tried it. Your first save stays as it is.\n\nTurn on Experimental options and use it?": "جعل كل المركبات مضادة للرصاص ميزة تجريبية: نجحت مع لاعب على PS5، ولم يجربها الجميع. يبقى حفظك الأول كما هو.\n\nهل تريد تشغيل الخيارات التجريبية واستخدامها؟"
 }

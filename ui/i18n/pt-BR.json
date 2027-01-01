@@ -15535,5 +15535,12 @@
 "All {0} in one bag": "Todos os {0} em uma bolsa",
 "Or a bag with only one of them:": "Ou uma bolsa com só um deles:",
 "Or pick an item and how many:": "Ou escolha um item e a quantidade:",
-"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "O jogo não consegue mostrar isto em um porta-malas: um jogador viu o espaço contado como ocupado, sem nada para pegar. Remova e coloque um espólio aqui, que já vem na bolsa certa."
+"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "O jogo não consegue mostrar isto em um porta-malas: um jogador viu o espaço contado como ocupado, sem nada para pegar. Remova e coloque um espólio aqui, que já vem na bolsa certa.",
+"Make every vehicle bulletproof": "Tornar todos os veículos à prova de balas",
+"{0} vehicle will be bulletproof, {1} of {2}. Save edits to apply it.": "{0} veículo ficará à prova de balas, {1} de {2}. Salve as alterações para aplicar.",
+"{0} vehicles will be bulletproof, {1} of {2}. Save edits to apply it.": "{0} veículos ficarão à prova de balas, {1} de {2}. Salve as alterações para aplicar.",
+"Can’t be changed in this save:": "Não podem ser mudados neste save:",
+"Left out, as nobody has seen it work on this kind of vehicle:": "Ficaram de fora, porque ninguém viu funcionar neste tipo de veículo:",
+"Vehicles the button makes bulletproof:": "Veículos que o botão deixa à prova de balas:",
+"Making every vehicle bulletproof is Experimental: it worked for a player on a PS5, not everybody has tried it. Your first save stays as it is.\n\nTurn on Experimental options and use it?": "Tornar todos os veículos à prova de balas é experimental: funcionou para um jogador no PS5, nem todos testaram. Seu primeiro save continua como está.\n\nAtivar as opções experimentais e usar?"
 }

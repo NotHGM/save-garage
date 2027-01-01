@@ -15535,5 +15535,12 @@
 "All {0} in one bag": "Все {0} в одну сумку",
 "Or a bag with only one of them:": "Или сумка только с одним из них:",
 "Or pick an item and how many:": "Или выбери предмет и количество:",
-"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "Игра не может показать это в багажнике: игрок видел, что место считается занятым, но взять оттуда нечего. Убери это и положи сюда добычу, она появится в своей сумке."
+"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "Игра не может показать это в багажнике: игрок видел, что место считается занятым, но взять оттуда нечего. Убери это и положи сюда добычу, она появится в своей сумке.",
+"Make every vehicle bulletproof": "Сделать все машины пуленепробиваемыми",
+"{0} vehicle will be bulletproof, {1} of {2}. Save edits to apply it.": "{0} машина станет пуленепробиваемой, {1} из {2}. Сохрани изменения, чтобы применить.",
+"{0} vehicles will be bulletproof, {1} of {2}. Save edits to apply it.": "Пуленепробиваемых машин будет: {0}, {1} из {2}. Сохрани изменения, чтобы применить.",
+"Can’t be changed in this save:": "Нельзя изменить в этом сохранении:",
+"Left out, as nobody has seen it work on this kind of vehicle:": "Пропущены: никто не видел, чтобы это работало на таком транспорте:",
+"Vehicles the button makes bulletproof:": "Машины, которые кнопка сделает пуленепробиваемыми:",
+"Making every vehicle bulletproof is Experimental: it worked for a player on a PS5, not everybody has tried it. Your first save stays as it is.\n\nTurn on Experimental options and use it?": "Сделать все машины пуленепробиваемыми: это экспериментальная функция: у одного игрока на PS5 она сработала, пробовали не все. Ваше первое сохранение останется как есть.\n\nВключить экспериментальные функции и использовать?"
 }

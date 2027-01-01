@@ -15535,5 +15535,12 @@
 "All {0} in one bag": "Tutti e {0} in una borsa",
 "Or a bag with only one of them:": "Oppure una borsa con uno solo di essi:",
 "Or pick an item and how many:": "Oppure scegli un oggetto e la quantità:",
-"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "Il gioco non può mostrarlo in un bagagliaio: un giocatore ha visto lo spazio contato come occupato, senza niente da prendere. Rimuovilo e metti qui del bottino, che arriva nella sua borsa."
+"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "Il gioco non può mostrarlo in un bagagliaio: un giocatore ha visto lo spazio contato come occupato, senza niente da prendere. Rimuovilo e metti qui del bottino, che arriva nella sua borsa.",
+"Make every vehicle bulletproof": "Rendi tutti i veicoli a prova di proiettile",
+"{0} vehicle will be bulletproof, {1} of {2}. Save edits to apply it.": "{0} veicolo sarà a prova di proiettile, {1} su {2}. Salva le modifiche per applicarlo.",
+"{0} vehicles will be bulletproof, {1} of {2}. Save edits to apply it.": "{0} veicoli saranno a prova di proiettile, {1} su {2}. Salva le modifiche per applicarlo.",
+"Can’t be changed in this save:": "Non modificabili in questo salvataggio:",
+"Left out, as nobody has seen it work on this kind of vehicle:": "Esclusi, perché nessuno l’ha visto funzionare su questo tipo di veicolo:",
+"Vehicles the button makes bulletproof:": "Veicoli che il pulsante rende a prova di proiettile:",
+"Making every vehicle bulletproof is Experimental: it worked for a player on a PS5, not everybody has tried it. Your first save stays as it is.\n\nTurn on Experimental options and use it?": "Rendere tutti i veicoli a prova di proiettile è sperimentale: per un giocatore su PS5 ha funzionato, non tutti lo hanno provato. Il tuo primo salvataggio resta com’è.\n\nAttivare le opzioni sperimentali e usarlo?"
 }
