@@ -43170,7 +43170,7 @@
     if (e.key === 'Escape' && !$('#passed').hidden) { $('#passed').hidden = true; return; }   // "Edits saved" closes on Escape too
     if (e.key === 'Escape' && e.target.type === 'search' && !e.target.value) { e.target.blur(); return; }
     if ((e.key === 'k' || e.key === 'K') && (e.ctrlKey || e.metaKey) && !e.altKey && !$('dialog[open]')) { e.preventDefault(); findOpen(); return; }   // Find a feature
-    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !$('dialog[open]')) {
+    if (e.key === '/' && !e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.altKey && !$('dialog[open]')) {
       const tag = e.target.tagName;
       if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT' && !e.target.isContentEditable) {
         const box = $('input[type="search"]', main);
