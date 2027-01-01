@@ -15398,5 +15398,7 @@
 "The limit is on the transfer keys for a PS5, which come from GarlicSaves, an outside service.": "한도는 PS5용 전송 키에 있고, 이 키는 외부 서비스인 GarlicSaves에서 나와요.",
 "A free account gets about {0} keys in {1} hours.": "무료 계정은 {1}시간에 키를 약 {0}개 받아요.",
 "One send needs about {0}, and each new try uses more.": "한 번 보내는 데 약 {0}개가 필요하고, 다시 시도할 때마다 더 쓰여요.",
-"So make all your edits first, then send once.": "그러니 먼저 모든 편집을 끝내고 한 번에 보내세요."
+"So make all your edits first, then send once.": "그러니 먼저 모든 편집을 끝내고 한 번에 보내세요.",
+"Files of this download are gone from this computer.": "이 다운로드의 파일이 이 컴퓨터에서 사라졌습니다.",
+"If you deleted or moved them, put them back from the Recycle Bin or Trash.": "삭제했거나 옮겼다면 휴지통에서 되돌려 놓으세요."
 }

@@ -15401,5 +15401,7 @@
 "The limit is on the transfer keys for a PS5, which come from GarlicSaves, an outside service.": "有限制的是 PS5 的传输密钥，由外部服务 GarlicSaves 提供。",
 "A free account gets about {0} keys in {1} hours.": "免费账号每 {1} 小时约有 {0} 个密钥。",
 "One send needs about {0}, and each new try uses more.": "传送一次约需 {0} 个，每次重试都会再用掉一些。",
-"So make all your edits first, then send once.": "所以请先完成所有修改，再一次传送。"
+"So make all your edits first, then send once.": "所以请先完成所有修改，再一次传送。",
+"Files of this download are gone from this computer.": "这次下载的文件已不在这台电脑上。",
+"If you deleted or moved them, put them back from the Recycle Bin or Trash.": "如果你删除或移动了它们，请从回收站放回原处。"
 }

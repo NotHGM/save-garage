@@ -37275,7 +37275,9 @@
     if (st.backupReady === false)             // the originals or the edited library don't match their hashes (pull request #34)
       return `<section class="title-card">${stepChip('send', st)}<h1>Send your save back</h1></section>
         <div class="stack"><div class="callout danger" role="alert">${esc(ERR.incomplete_backup)}</div>
+          ${keptCard(st)}${/No such file/.test(st.backupWhy || '') ? '<p class="note" data-files-gone>Files of this download are gone from this computer. If you deleted or moved them, put them back from the Recycle Bin or Trash.</p>' : ''}
           <div class="row"><button class="btn primary" data-act="go" data-view="download">${ic('download')}Download save</button>
+            <button class="btn" type="button" data-act="pb-go" data-go="${esc(JSON.stringify({view: 'download', open: 'dlEarlier'}))}">Earlier downloads</button>
             <button class="btn danger" data-act="restore" ${running() ? 'disabled' : ''}>${ic('restore')}Undo all edits</button></div>${st.backupWhy && !(job.kind === 'restore' && job.status === 'error')
               ? `<details class="log pb-details" data-keep="backupWhy" ${S.keep.backupWhy ? 'open' : ''}><summary>${ic('chevron-down')}<span>Show details</span></summary><div class="pb-raw"><pre tabindex="0" data-no-i18n>${esc(`Save Garage ${st.version || ''}\nError code: incomplete_backup\n${st.backupWhy}`)}</pre></div></details>` : ''}${jobBox('restore')}</div>`;
     if (done) {

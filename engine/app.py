@@ -10064,6 +10064,8 @@ def public_state(polling=False):
     s['backupReady'] = None if s['job']['status'] == 'running' else bool(verify and backup_ready(*verify, polling=polling))
     if verify and s['backupReady'] is False:            # 1.69.0: which file, for the Send back page's Show details
         s['backupWhy'] = scrub(backup_problem(*verify, polling=polling))
+        if not want_kept:       # 1.71.0 (pobzy on Discord): it can't be sent, so the download to send instead here too
+            s['keptSend'] = kept_send(wait=not polling)
     parts.mark('backupReady (backup_ready)')
     # 1.57.0 (encfirst-157): what is left to do on this computer and at GarlicSaves before the delete step can show
     s['sendPrep'] = None if s['job']['status'] == 'running' else send_prep_state()
