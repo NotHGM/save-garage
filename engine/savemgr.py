@@ -107,7 +107,8 @@ class Client:
         return slots
 
     def catalog(self):
-        return [{k: slot[k] for k in ('id', 'profile', 'title', 'name')} for slot in self.slots().values()]
+        slots = sorted(self.slots().values(), key=lambda s: (s['profile'].casefold(), s['title'], s['name']))
+        return [{k: slot[k] for k in ('id', 'profile', 'title', 'name')} for slot in slots]
 
     def finish(self, cancel=False):
         if self.mount_path:

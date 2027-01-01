@@ -51,8 +51,8 @@ class Console:
         if action == self.fail:
             self.response = Reply({'error': 'Simulated failure'})
         elif action == 'users':
-            self.response = Reply({'users': [{'id': s['uid'], 'name': 'Profile ' + str(i)}
-                                             for i, s in enumerate(self.saves)]})
+            self.response = Reply({'users': [{'id': uid, 'name': 'Profile ' + uid}
+                                             for uid in sorted({s['uid'] for s in self.saves})]})
         elif action == 'saves':
             self.response = Reply({'saves': self.saves})
         elif action == 'status':
@@ -193,6 +193,18 @@ class SaveMgrTest(unittest.TestCase):
         self.assertEqual(self.console.files['memory.dat'], money_jsav(bank=400))
         self.assertIsNone(self.console.mounted)
         self.assertIsNone(self.console.transfer)
+
+    def test_all_slots_are_selectable_in_order(self):
+        self.console.saves.append(dict(self.console.saves[0], save_name='sdimg_SAVEDATASARC0000',
+                                       path='/fake/three'))
+        self.console.files['SARC0000'] = money_jsav(bank=300)
+        slots = self.action('list', **self.host)[1]['slots']
+        self.assertEqual([s['name'] for s in slots], ['SARC0000', 'SARC0001', 'memory.dat'])
+        for slot in slots:
+            code, state = self.action('open', id=slot['id'], **self.host)
+            self.assertEqual(code, 200, state)
+            self.assertEqual(state['saveMgr']['name'], slot['name'])
+            app.close_decrypted(state['selectionId'])
 
     def test_only_local_installed_slots(self):
         for extra in ({'backup': True}, {'usb': True}, {'type': 'ps4'}, {'title_id': 'PPSA99999'},

@@ -4354,7 +4354,7 @@
 
   // Local SaveMgr is an independent route. No discovery, sign-in or Data Transfer job.
   const manager = {host: '', slots: [], busy: false, message: '', cleanup: false};
-  const managerLabel = slot => [slot.profile, slot.title, slot.name === 'memory.dat' ? 'Autosave' : label({inner: slot.name})].join(' · ');
+  const managerLabel = slot => [slot.profile, slot.title, slot.name === 'memory.dat' ? 'Autosave' : label({inner: slot.name}), slot.name].join(' · ');
   function managerPicker() {
     if (!onThisComputer() || S.state.webEdit || returnFile) return '';
     return `<details class="panel other-save" data-keep="saveMgr" ${S.keep.saveMgr ? 'open' : ''}>
@@ -4366,7 +4366,8 @@
           <input id="savemgr-ip" class="ip" required autocomplete="off" inputmode="decimal" placeholder="192.168.1.50" value="${esc(manager.host)}">
           <button class="btn" type="submit" ${manager.busy ? 'disabled' : ''}>List GTA VI saves</button>
         </form>
-        ${manager.slots.length ? `<div class="stack">${manager.slots.map(slot => `
+        ${manager.slots.length ? `<h3>Choose a save slot (${manager.slots.length})</h3>
+          <div class="stack">${manager.slots.map(slot => `
           <button class="btn" type="button" data-act="savemgr-open" data-id="${esc(slot.id)}" ${manager.busy ? 'disabled' : ''}>
             ${esc(managerLabel(slot))}</button>`).join('')}</div>` : ''}
         ${managerNotice()}
