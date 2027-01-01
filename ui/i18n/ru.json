@@ -15436,5 +15436,10 @@
 "Very heavy wear": "Очень сильный износ",
 "The heaviest wear": "Самый сильный износ",
 "Under Weapon parts, open the gun and look at What this gun has in this save.": "В разделе «Детали оружия» открой оружие и посмотри «Что есть у этого оружия в сохранении».",
-"Remove takes a part out, Fit puts another one back on.": "«Убрать» снимает деталь, «Поставить» ставит другую."
+"Remove takes a part out, Fit puts another one back on.": "«Убрать» снимает деталь, «Поставить» ставит другую.",
+"One PS5 player’s game stuttered a lot after {0} tasks were recorded at once, and ran smoothly again from a copy without them.": "У одного игрока на PS5 игра сильно тормозила после записи {0} заданий сразу, а с копией без них снова шла плавно.",
+"The game stutters or drops frames after an edit": "Игра тормозит после правки",
+"Load an older save from before the edit and go to the same place.": "Загрузи более старое сохранение до правки и приди в то же место.",
+"If it stutters there too, it isn’t the edit.": "Если там тоже тормозит, дело не в правке.",
+"One player’s game did this after Record optional tasks: play on from a save without it.": "У одного игрока так стало после «Записать необязательные задания»: играй дальше с сохранения без них."
 }

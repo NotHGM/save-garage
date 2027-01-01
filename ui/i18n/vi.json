@@ -15436,5 +15436,10 @@
 "Very heavy wear": "Mòn rất nặng",
 "The heaviest wear": "Mòn nặng nhất",
 "Under Weapon parts, open the gun and look at What this gun has in this save.": "Trong Bộ phận vũ khí, mở khẩu súng và xem Khẩu súng này có gì trong file save này.",
-"Remove takes a part out, Fit puts another one back on.": "Xóa để tháo một bộ phận, Phù hợp để lắp lại bộ phận khác."
+"Remove takes a part out, Fit puts another one back on.": "Xóa để tháo một bộ phận, Phù hợp để lắp lại bộ phận khác.",
+"One PS5 player’s game stuttered a lot after {0} tasks were recorded at once, and ran smoothly again from a copy without them.": "Game của một người chơi PS5 bị giật nhiều sau khi ghi {0} nhiệm vụ cùng lúc, và chạy mượt lại với bản sao không có chúng.",
+"The game stutters or drops frames after an edit": "Game bị giật hoặc tụt khung hình sau khi chỉnh sửa",
+"Load an older save from before the edit and go to the same place.": "Tải một bản lưu cũ hơn từ trước khi chỉnh sửa và đến cùng chỗ đó.",
+"If it stutters there too, it isn’t the edit.": "Nếu ở đó cũng giật thì không phải do chỉnh sửa.",
+"One player’s game did this after Record optional tasks: play on from a save without it.": "Một người chơi bị vậy sau khi dùng Ghi lại các nhiệm vụ tùy chọn: hãy chơi tiếp từ bản lưu không có nó."
 }

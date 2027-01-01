@@ -15436,5 +15436,10 @@
 "Very heavy wear": "아주 심한 마모",
 "The heaviest wear": "가장 심한 마모",
 "Under Weapon parts, open the gun and look at What this gun has in this save.": "무기 부품에서 총을 열고 이 세이브에서 이 무기가 가진 것을 보세요.",
-"Remove takes a part out, Fit puts another one back on.": "빼기는 부품을 빼고, 장착은 다른 부품을 다시 답니다."
+"Remove takes a part out, Fit puts another one back on.": "빼기는 부품을 빼고, 장착은 다른 부품을 다시 답니다.",
+"One PS5 player’s game stuttered a lot after {0} tasks were recorded at once, and ran smoothly again from a copy without them.": "PS5 플레이어 한 명은 과제 {0}개를 한꺼번에 기록한 뒤 게임이 심하게 끊겼고, 기록하지 않은 사본에서는 다시 부드럽게 돌아갔습니다.",
+"The game stutters or drops frames after an edit": "편집 후 게임이 끊기거나 프레임이 떨어져요",
+"Load an older save from before the edit and go to the same place.": "편집 전의 이전 저장을 불러와 같은 장소로 가 보세요.",
+"If it stutters there too, it isn’t the edit.": "거기서도 끊기면 편집 때문이 아닙니다.",
+"One player’s game did this after Record optional tasks: play on from a save without it.": "한 플레이어는 선택 과제 기록을 쓴 뒤 이렇게 됐습니다. 그것이 없는 저장으로 계속하세요."
 }

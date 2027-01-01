@@ -15436,5 +15436,10 @@
 "Very heavy wear": "非常嚴重的磨損",
 "The heaviest wear": "最嚴重的磨損",
 "Under Weapon parts, open the gun and look at What this gun has in this save.": "在「武器部件」裡打開這把槍，查看「這把武器在這個存檔中的內容」。",
-"Remove takes a part out, Fit puts another one back on.": "「移除」取下部件，「安裝」換回另一個。"
+"Remove takes a part out, Fit puts another one back on.": "「移除」取下部件，「安裝」換回另一個。",
+"One PS5 player’s game stuttered a lot after {0} tasks were recorded at once, and ran smoothly again from a copy without them.": "一位 PS5 玩家一次記錄了 {0} 個任務後，遊戲嚴重卡頓；換回沒有這些記錄的副本後又恢復流暢。",
+"The game stutters or drops frames after an edit": "編輯後遊戲卡頓或掉幀",
+"Load an older save from before the edit and go to the same place.": "載入編輯之前的舊存檔，去同一個地方。",
+"If it stutters there too, it isn’t the edit.": "如果那裡也卡頓，就不是編輯造成的。",
+"One player’s game did this after Record optional tasks: play on from a save without it.": "有位玩家在使用「記錄可選任務」後出現了這種情況：請用沒有這樣做的存檔繼續玩。"
 }

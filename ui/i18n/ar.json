@@ -15436,5 +15436,10 @@
 "Very heavy wear": "تآكل شديد جدًا",
 "The heaviest wear": "أشد تآكل",
 "Under Weapon parts, open the gun and look at What this gun has in this save.": "في قسم قطع الأسلحة، افتح السلاح وانظر إلى ما لدى هذا السلاح في هذا الحفظ.",
-"Remove takes a part out, Fit puts another one back on.": "«إزالة» تخرج القطعة، و«ركّب» تعيد قطعة أخرى."
+"Remove takes a part out, Fit puts another one back on.": "«إزالة» تخرج القطعة، و«ركّب» تعيد قطعة أخرى.",
+"One PS5 player’s game stuttered a lot after {0} tasks were recorded at once, and ran smoothly again from a copy without them.": "تقطعت اللعبة كثيرًا لدى لاعب على PS5 بعد تسجيل {0} مهمة دفعة واحدة، ثم عملت بسلاسة من نسخة بدونها.",
+"The game stutters or drops frames after an edit": "اللعبة تتقطع أو تنخفض إطاراتها بعد تعديل",
+"Load an older save from before the edit and go to the same place.": "حمّل ملف حفظ أقدم من قبل التعديل واذهب إلى المكان نفسه.",
+"If it stutters there too, it isn’t the edit.": "إذا تقطعت هناك أيضًا، فالسبب ليس التعديل.",
+"One player’s game did this after Record optional tasks: play on from a save without it.": "حدث هذا لأحد اللاعبين بعد «تسجيل المهام الاختيارية»: تابع اللعب من ملف حفظ بدونه."
 }

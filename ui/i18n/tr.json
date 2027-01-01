@@ -15436,5 +15436,10 @@
 "Very heavy wear": "Çok ağır aşınma",
 "The heaviest wear": "En ağır aşınma",
 "Under Weapon parts, open the gun and look at What this gun has in this save.": "Silah parçaları altında silahı aç ve Bu silahın bu kayıtta sahip olduğu bölümüne bak.",
-"Remove takes a part out, Fit puts another one back on.": "Kaldır bir parçayı çıkarır, Tak başka bir parçayı yerine takar."
+"Remove takes a part out, Fit puts another one back on.": "Kaldır bir parçayı çıkarır, Tak başka bir parçayı yerine takar.",
+"One PS5 player’s game stuttered a lot after {0} tasks were recorded at once, and ran smoothly again from a copy without them.": "Bir PS5 oyuncusunda {0} görev aynı anda kaydedilince oyun çok takıldı, bu görevler olmayan bir kopyayla yeniden akıcı çalıştı.",
+"The game stutters or drops frames after an edit": "Düzenlemeden sonra oyun takılıyor",
+"Load an older save from before the edit and go to the same place.": "Düzenlemeden önceki eski bir kaydı yükle ve aynı yere git.",
+"If it stutters there too, it isn’t the edit.": "Orada da takılıyorsa sebep düzenleme değildir.",
+"One player’s game did this after Record optional tasks: play on from a save without it.": "Bir oyuncuda bu, İsteğe bağlı görevleri kaydet’ten sonra oldu: onsuz bir kayıttan devam et."
 }

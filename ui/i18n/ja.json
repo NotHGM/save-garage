@@ -15436,5 +15436,10 @@
 "Very heavy wear": "とても激しい摩耗",
 "The heaviest wear": "最も激しい摩耗",
 "Under Weapon parts, open the gun and look at What this gun has in this save.": "「武器パーツ」でその銃を開き、「このセーブでのこの武器の中身」を見てください。",
-"Remove takes a part out, Fit puts another one back on.": "「外す」でパーツを外し、「取り付け」で別のパーツを付けます。"
+"Remove takes a part out, Fit puts another one back on.": "「外す」でパーツを外し、「取り付け」で別のパーツを付けます。",
+"One PS5 player’s game stuttered a lot after {0} tasks were recorded at once, and ran smoothly again from a copy without them.": "PS5のあるプレイヤーは、{0}個のタスクを一度に記録したあとゲームがひどくカクつき、記録していないコピーでは再びなめらかに動きました。",
+"The game stutters or drops frames after an edit": "編集後にゲームがカクつく",
+"Load an older save from before the edit and go to the same place.": "編集前の古いセーブをロードして、同じ場所へ行ってください。",
+"If it stutters there too, it isn’t the edit.": "そこでもカクつくなら、原因は編集ではありません。",
+"One player’s game did this after Record optional tasks: play on from a save without it.": "あるプレイヤーでは「任意タスクを記録」のあとに起きました。それを使っていないセーブから続けてください。"
 }

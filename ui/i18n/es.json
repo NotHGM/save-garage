@@ -15436,5 +15436,10 @@
 "Very heavy wear": "Muchísimo desgaste",
 "The heaviest wear": "El mayor desgaste",
 "Under Weapon parts, open the gun and look at What this gun has in this save.": "En Piezas de armas, abre el arma y mira Lo que tiene esta arma en esta partida.",
-"Remove takes a part out, Fit puts another one back on.": "Quitar saca una pieza y Poner vuelve a colocar otra."
+"Remove takes a part out, Fit puts another one back on.": "Quitar saca una pieza y Poner vuelve a colocar otra.",
+"One PS5 player’s game stuttered a lot after {0} tasks were recorded at once, and ran smoothly again from a copy without them.": "A un jugador de PS5 el juego le iba a tirones después de registrar {0} tareas a la vez, y volvió a ir fluido con una copia sin ellas.",
+"The game stutters or drops frames after an edit": "El juego va a tirones o pierde fotogramas tras una edición",
+"Load an older save from before the edit and go to the same place.": "Carga una partida anterior a la edición y ve al mismo sitio.",
+"If it stutters there too, it isn’t the edit.": "Si allí también va a tirones, no es por la edición.",
+"One player’s game did this after Record optional tasks: play on from a save without it.": "A un jugador le pasó después de Registrar tareas opcionales: sigue jugando con una partida sin eso."
 }

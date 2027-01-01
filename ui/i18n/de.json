@@ -15436,5 +15436,10 @@
 "Very heavy wear": "Sehr starker Verschleiß",
 "The heaviest wear": "Stärkster Verschleiß",
 "Under Weapon parts, open the gun and look at What this gun has in this save.": "Öffne die Waffe unter Waffenteile und sieh dir „Was diese Waffe in diesem Spielstand hat“ an.",
-"Remove takes a part out, Fit puts another one back on.": "Entfernen nimmt ein Teil heraus, Anbauen setzt ein anderes wieder ein."
+"Remove takes a part out, Fit puts another one back on.": "Entfernen nimmt ein Teil heraus, Anbauen setzt ein anderes wieder ein.",
+"One PS5 player’s game stuttered a lot after {0} tasks were recorded at once, and ran smoothly again from a copy without them.": "Bei einem PS5-Spieler ruckelte das Spiel stark, nachdem {0} Aufgaben auf einmal eingetragen waren. Mit einer Kopie ohne sie lief es wieder flüssig.",
+"The game stutters or drops frames after an edit": "Das Spiel ruckelt nach einer Bearbeitung",
+"Load an older save from before the edit and go to the same place.": "Lade einen älteren Spielstand von vor der Bearbeitung und geh an denselben Ort.",
+"If it stutters there too, it isn’t the edit.": "Ruckelt es dort auch, liegt es nicht an der Bearbeitung.",
+"One player’s game did this after Record optional tasks: play on from a save without it.": "Bei einem Spieler kam das nach „Optionale Aufgaben eintragen“: Spiel mit einem Spielstand ohne das weiter."
 }
