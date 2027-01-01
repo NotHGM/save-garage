@@ -55,7 +55,7 @@
   {"id": "unlock-all-clothing-for-both", "title": "Unlock all clothing for both", "where": ["Edit", "Clothes and outfits", "Clothing & style"], "words": "unlock everything all clothes add all grillz grills makeup nails"},
   {"id": "include-story-items", "title": "Include story items", "where": ["Edit", "Clothes and outfits", "Clothing & style"], "words": "story clothes mission items"},
   {"id": "include-luxury-watches", "title": "Include luxury watches", "where": ["Edit", "Clothes and outfits", "Clothing & style"], "words": "watches hideout luxury"},
-  {"id": "weapons-gear", "title": "Weapons & gear", "where": ["Edit", "Clothes and outfits"], "words": "weapons gear knives melee parts unlock guns"},
+  {"id": "weapons-gear", "title": "Weapons & gear", "where": ["Edit", "Clothes and outfits"], "words": "weapons gear knives melee parts unlock guns machete hammer bat crowbar"},
   {"id": "saved-outfits", "title": "Saved outfits", "where": ["Edit", "Clothes and outfits"], "words": "outfits saved ready-made share code multiple several outfits at once more than one"},
   {"id": "story-outfits", "title": "Story outfits", "where": ["Edit", "Clothes and outfits", "Saved outfits"], "words": "mission outfits chapter story looks"},
   {"id": "open-the-wardrobe", "title": "Open the Wardrobe", "where": ["Edit", "Clothes and outfits"], "words": "3d wardrobe new wardrobe studio dress up my character see clothes in 3d npc clothes tights stockings fishnets lingerie costume dress try on shoulder chest leg thigh gun holster"},

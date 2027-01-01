@@ -37302,7 +37302,7 @@
     ['Unlock all clothing for both', [W_EDIT, W_WD, 'Clothing & style'], 'unlock everything all clothes add all grillz grills makeup nails', {tab: 'wardrobe', wd: 'clothing', find: 'Unlock all clothing for both'}],
     ['Include story items', [W_EDIT, W_WD, 'Clothing & style'], 'story clothes mission items', {tab: 'wardrobe', wd: 'clothing', find: 'Include story items'}],
     ['Include luxury watches', [W_EDIT, W_WD, 'Clothing & style'], 'watches hideout luxury', {tab: 'wardrobe', wd: 'clothing', find: 'Include luxury watches'}],
-    ['Weapons & gear', [W_EDIT, W_WD], 'weapons gear knives melee parts unlock guns', {tab: 'wardrobe', wd: 'weapons'}],
+    ['Weapons & gear', [W_EDIT, W_WD], 'weapons gear knives melee parts unlock guns machete hammer bat crowbar', {tab: 'wardrobe', wd: 'weapons'}],
     ['Saved outfits', [W_EDIT, W_WD], 'outfits saved ready-made share code multiple several outfits at once more than one', {tab: 'wardrobe', wd: 'outfits'}],
     ['Story outfits', [W_EDIT, W_WD, 'Saved outfits'], 'mission outfits chapter story looks', {tab: 'wardrobe', wd: 'outfits', ofv: 'story', find: 'Story outfits'}],
     // 1.71.0: the Wardrobe itself had no entry; ironjd29400 on Discord looked for the police uniform (31 Dec 2026)
