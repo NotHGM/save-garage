@@ -15615,5 +15615,7 @@
 "The consumables of this save couldn’t be read.": "このセーブの消耗品を読み取れませんでした。",
 "Food and drinks at the safehouse": "セーフハウスの飲食物",
 "The game keeps them there for both characters. Shown only: nothing here changes them.": "ゲームは両方のキャラクター用にそこへ保管します。表示のみで、ここでは変更されません。",
-"Food and drinks": "飲食物"
+"Food and drinks": "飲食物",
+"Bret is waiting for these": "Bretが待っている動物",
+"The Unique Coyote and the Unique White Fox count only after Bret has asked for them.": "Unique CoyoteとUnique White Foxは、Bretに頼まれたあとでだけ数えられます。"
 }

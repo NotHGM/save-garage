@@ -8520,7 +8520,7 @@ def read(b):
                         'items': [{'id': k, 'label': UPGRADES[k]['label'], 'category': UPGRADES[k]['category'],
                                    'detail': UPGRADES[k]['detail']} for k in UPGRADE_ORDER],
                         'experimental': True, 'tested': True, 'why': UPGRADES_NOTE},
-           'trunkCatalog': dict(TRUNK_CATALOG, items=_trunk_items()),
+           'trunkCatalog': dict(TRUNK_CATALOG, items=_trunk_items(), wanted=huntanimals.wanted(s)),
            'trunks': {'supported': 'the model\'s own size only', 'why': 'No game-written row gives a model another trunk size.'},
            'plates': {'length': PLATE_LEN, 'half': PLATE_HALF, 'gap': PLATE_GAP, 'chars': PLATE_CHARS, 'donor': plate_text(DONOR_BYTES)},
            # the phone app's name words (vehiclenames.py), in the game's order: the app name of a shared car is picked here

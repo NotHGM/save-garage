@@ -13,6 +13,7 @@ import synth  # noqa: F401,E402  (adds engine/ to sys.path)
 import featurelib as fl  # noqa: E402
 import garage as g  # noqa: E402
 import huntanimals  # noqa: E402
+import moseslist as AO  # noqa: E402
 import nodescript  # noqa: E402
 from test_garage_trunks_add_157 import KAMACHO, base_save, guids  # noqa: E402
 
@@ -35,7 +36,30 @@ class Catalogue(unittest.TestCase):
 
     def test_what_bret_fetches_himself_is_not_offered(self):
         for a in g.TRUNK_CATALOG['animals']:
-            self.assertNotRegex(a['label'], r'Boar|Bear|Alligator|Crocodile|Unique')
+            self.assertNotRegex(a['label'], r'Boar|Bear|Alligator|Crocodile|Unique (?!Coyote|White Fox)')
+
+    def test_the_two_unique_ones_that_go_in_a_trunk(self):           # pedrolara-boop delivered both on a PS5
+        by = {a['label']: a['pristine'] for a in g.TRUNK_CATALOG['animals']}
+        self.assertEqual((by['Unique Coyote'], by['Unique White Fox']), ('8136266c', 'b4c09bbe'))
+
+
+class WhatBretWants(unittest.TestCase):
+    def save(self, rows, active):
+        ident = lambda h: {'$data': '0x%08x' % h}
+        d = {AO.K_ALL: [{AO.K_ID: ident(i), AO.K_TIME: 0, AO.K_FLAGS: f, AO.K_STATE: st} for i, st, f in rows], AO.K_ACTIVE: [{AO.K_ID: ident(i)} for i in active]}
+        return fl.Save(synth.container([(AO.SEC, json.dumps({AO.SCRIPT: {fl.key(AO.SEC): {AO.INNER: d}}}, separators=(',', ':')).encode())]))
+
+    def test_open_steps_only(self):
+        muskrat, duck, coyote = 0x984b471e, 0x3be80e55, 0x15648c26
+        s = self.save([(muskrat, 2, 0), (duck, 3, 1089), (coyote, 2, 0)], [muskrat])      # the coyote isn't in the active list
+        self.assertEqual(huntanimals.wanted(s), ['Round-Tailed Muskrat'])
+        self.assertEqual(huntanimals.wanted(self.save([(0xf3a544c1, 2, 0)], [0xf3a544c1])), ['Whitetail Buck', 'Piebald Whitetail Buck'])
+        self.assertEqual(huntanimals.wanted(fl.Save(base_save())), [])
+
+    def test_every_step_names_an_animal_of_the_list(self):
+        names = {n for _g, n, _c in huntanimals.ANIMALS}
+        self.assertEqual(len(huntanimals.STEPS), 32)
+        self.assertLessEqual({n for v in huntanimals.STEPS.values() for n in v}, names)
 
 
 class InTheSave(unittest.TestCase):

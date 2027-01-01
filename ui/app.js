@@ -20104,8 +20104,10 @@
   function gaTrunkAnimalRow(cat, guid, slot) {
     if (!cat.animals?.length) return '';
     const key = `hunt:${guid}:${slot}`, want = S.ga.trunkAnimal?.[`${guid}:${slot}`] || {}, groups = [...new Set(cat.animals.map(a => a.group))];
+    // the ones his open deck asks for first (huntanimals.py wanted), each once in the list
+    const ask = cat.animals.filter(a => (cat.wanted || []).includes(a.label)), opt = a => `<option value="${esc(a.pristine)}"${a.pristine === want.id ? ' selected' : ''}>${esc(a.label)}</option>`;
     return `<details class="gtr-raw gtr-hunt" data-keep="${esc(key)}" ${S.keep?.[key] ? 'open' : ''}><summary>${esc(T('Put in a hunted animal'))}</summary>
-      <div class="gtr-item-row"><select aria-label="${esc(T('Animal'))}" data-ga-tr-animal="${esc(guid)}" data-slot="${slot}">${groups.map(g => `<optgroup label="${esc(T(g))}">${cat.animals.filter(a => a.group === g).map(a => `<option value="${esc(a.pristine)}"${a.pristine === want.id ? ' selected' : ''}>${esc(a.label)}</option>`).join('')}</optgroup>`).join('')}</select>
+      <div class="gtr-item-row"><select aria-label="${esc(T('Animal'))}" data-ga-tr-animal="${esc(guid)}" data-slot="${slot}">${ask.length ? `<optgroup label="${esc(T('Bret is waiting for these'))}">${ask.map(opt).join('')}</optgroup>` : ''}${groups.map(g => `<optgroup label="${esc(T(g))}">${cat.animals.filter(a => a.group === g && !ask.includes(a)).map(opt).join('')}</optgroup>`).join('')}</select>
         ${gaTrunkCond(want.cond || 'pristine', `class="gtr-cond" data-ga-tr-acond="${esc(guid)}" data-slot="${slot}"`)}
         <button type="button" class="btn small" data-act="ga-tr-animal" data-guid="${esc(guid)}" data-slot="${slot}">${esc(T('Put animal'))}</button></div></details>`;
   }
@@ -20115,6 +20117,7 @@
       <ul class="note">
         <li>${esc(T('Drive the car to Bret as Jason and sell the animal there. Bret’s quest has to have started in your save.'))}</li>
         <li>${esc(T('An animal only counts for a target deck while that deck is open. Bret also buys animals no deck asks for.'))}</li>
+        <li>${esc(T('The Unique Coyote and the Unique White Fox count only after Bret has asked for them.'))}</li>
         <li>${esc(T('Selling one animal can sell the others in the same vehicle. Keep animals for a later deck in another car.'))}</li>
         <li>${esc(T('Pristine pays more than Good. Bret won’t buy a ruined animal.'))}</li>
         <li>${esc(T('Boars, bears, alligators and crocodiles aren’t in the list. In the game, Bret picks up the heavy ones himself.'))}</li>

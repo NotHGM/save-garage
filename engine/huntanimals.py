@@ -13,7 +13,18 @@ Not tried: every animal, several in one trunk, Good changed to Pristine, an anim
 
 ANIMALS: (group, the game's English name, the item without its condition). Bret won't buy a Ruined one, so it is known here
 only to name it and to offer the other two. Left out: boars, bears, alligators and crocodiles (Bret fetches what is too heavy
-to carry after a photo), the unique animals (each is there once), pets and farm animals."""
+to carry after a photo), the unique animals he fetches after a photo, pets and farm animals. The Unique Coyote and the
+Unique White Fox go in a trunk: pedrolara-boop delivered both on a PS5 after Bret had asked for them, and both counted.
+
+WHAT BRET IS WAITING FOR (read only; pedrolara-boop's table in #1007, checked on the saves on the development machine)
+Each animal of a deck is a step in ScriptAmbientObjective (86572177). Bret waits for it while its State is 2 and it is in
+the active list; a delivered one has State 3, Flags 1089 and is off that list. In the 400 or so saves that can be read here
+the steps of STEPS are always one or the other. A step that isn't there yet says nothing. The game closes it on delivery."""
+import json
+
+import featurelib as fl
+import moseslist as ao                              # the names of ScriptAmbientObjective's fields
+
 
 CONDITIONS = ('PRISTINE', 'GOOD', 'RUINED')
 _M, _B, _R = 'Mammals', 'Birds', 'Reptiles and amphibians'
@@ -24,11 +35,13 @@ ANIMALS = (
     (_M, 'Northern Coyote', 'CRM_COYOTE_M_00'),
     (_M, 'Northern Black Coyote', 'CRM_RARE_COYOTE_BLACK_M_00'),
     (_M, 'Northern Silver Coyote', 'CRM_RARE_COYOTE_BLUE_SILVER_M_00'),
+    (_M, 'Unique Coyote', 'CRM_LEGENDARY_COYOTE_M_00'),
     (_M, 'Red Fox', 'CRM_FOX_REDAMERICAN_M_00'),
     (_M, 'Gray Fox', 'CRM_FOX_GRAY_M_00'),
     (_M, 'Golden Fox', 'CRM_RARE_FOX_REDAMERICAN_GOLDEN_M_00'),
     (_M, 'Black Fox (Red Fox)', 'CRM_RARE_FOX_REDAMERICAN_BLACK_M_00'),
     (_M, 'Black Fox (Gray Fox)', 'CRM_RARE_FOX_GRAY_BLACK_M_00'),
+    (_M, 'Unique White Fox', 'CRM_LEGENDARY_FOX_M_00'),
     (_M, 'Leonida Bobcat', 'CRM_BOBCAT_FLORIDA_M_00'),
     (_M, 'Leonida Black Bobcat', 'CRM_RARE_BOBCAT_FLORIDA_M_00'),
     (_M, 'Leonida Panther', 'CRM_PANTHER_FLORIDA_M_00'),
@@ -72,6 +85,53 @@ ANIMALS = (
     (_R, 'Cane Toad', 'CRA_TOAD_CANE_M_00'),
     (_R, 'American Bullfrog', 'CRA_FROG_BULLAMERICAN_M_00'),
 )
+
+STEPS = {                                          # the deck's step for an animal -> what it takes
+    0xf3a544c1: ('Whitetail Buck', 'Piebald Whitetail Buck',),
+    0xe6972aa5: ('Whitetail Doe',),
+    0x1ccc1736: ('Leonida Wild White Tom',),
+    0x26852aa8: ('Eastern Spotted Skunk',),
+    0x0324879d: ('Cane Toad',),
+    0x81d70504: ('Nutria',),
+    0x969a2e8a: ('Nile Monitor',),
+    0x623ac2c3: ('Golden Fox',),
+    0x58b3afb5: ('Eastern Diamondback Rattlesnake',),
+    0xb0735fa3: ('Nine-Banded Armadillo',),
+    0x7a4faa2b: ('Northern Black Coyote',),
+    0xcce0cf4c: ('Black Fox (Gray Fox)',),
+    0x10f65776: ('Leonida Black Panther',),
+    0xc44f239b: ('Leonida Cottonmouth Snake',),
+    0xdb28d14e: ('Marsh Rabbit',),
+    0xfb8572d5: ('Northern Albino Raccoon',),
+    0xcd6b96a2: ('Canada Goose',),
+    0x690bcde0: ('North American White River Otter',),
+    0xa4a033e0: ('Gloriana Opossum',),
+    0x86fbebca: ('Gulf Coast Box Turtle',),
+    0x4da9f927: ('Blue Axanthic Iguana',),
+    0x628122d5: ('Leonida Black Bobcat',),
+    0x984b471e: ('Round-Tailed Muskrat',),
+    0x3be80e55: ('Mosaic Mottled Duck',),
+    0xaa4c7eff: ('Super Red Iguana',),
+    0x97cdda02: ('Softshell Turtle',),
+    0xb9079c75: ('Piebald Whitetail Buck',),
+    0x918a792c: ('Northern Silver Coyote',),
+    0x9899874a: ('Soot-Spotted Cottontail Rabbit',),
+    0x0a736af8: ('Albino Spectacled Caiman',),
+    0x15648c26: ('Unique Coyote',),
+    0x241e2999: ('Unique White Fox',),
+}
+
+
+def wanted(s):
+    """The animals Bret is waiting for in this parsed save (featurelib.Save), by name, in the order of ANIMALS."""
+    try:
+        d = json.loads(s.text(ao.SEC))[ao.SCRIPT][fl.key(ao.SEC)][ao.INNER]
+        active = {ao._id(x.get(ao.K_ID)) for x in d[ao.K_ACTIVE]}
+        names = {n for x in d[ao.K_ALL] if x[ao.K_STATE] == 2 and ao._id(x[ao.K_ID]) in active
+                 for n in STEPS.get(ao._id(x[ao.K_ID]), ())}
+    except (fl.money.SaveError, ValueError, KeyError, TypeError, AttributeError, IndexError):
+        return []
+    return [name for _g, name, _c in ANIMALS if name in names]
 
 
 def catalog(joaat):
