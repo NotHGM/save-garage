@@ -37748,6 +37748,66 @@
     if (s) { e.preventDefault(); e.returnValue = ''; }
   });
 
+  // ------------------------------------------------------------ long lists: back to the top, and everything on one page
+  // A button at the bottom left once the page is scrolled: back to the list's search and filter bar, then to the very top.
+  // Beside each "Show more" button, "Show all" presses it until the list is all there. Neither changes a save.
+  const PAGE_MORE = ['more', 'ga-more', 'wd-more', 'wd-tt-more', 'gg-more', 'gg3-more', 'bb-more', 'bb-cmore', 'cl-more',
+    'ns-more', 'nl-more', 'nh-page', 'rc-more', 'w3e-more', 'sd-more'];
+  // the same list's button after a redraw: the same act and the same data- attributes
+  const moreSelector = b => 'button' + Object.entries(b.dataset).map(([k, v]) =>
+    `[data-${k.replace(/[A-Z]/g, c => '-' + c.toLowerCase())}="${CSS.escape(v)}"]`).join('');
+  async function showAll(more, all) {
+    const sel = moreSelector(more);
+    all.disabled = true;
+    for (let i = 0, b = more; b && i < 200; i++) {
+      const was = b.textContent;
+      b.click();
+      // most lists redraw at once; All stats asks the engine first, so wait for the count to change
+      for (let t = 0; t < 100; t++) {
+        await new Promise(r => setTimeout(r, 50));
+        b = document.querySelector(sel);
+        if (!b || b.textContent !== was) break;
+      }
+      if (b && b.textContent === was) break;
+    }
+    all.disabled = false;
+  }
+  function addShowAll() {
+    for (const more of document.querySelectorAll(PAGE_MORE.map(a => `button[data-act="${a}"]`).join())) {
+      if (!/\d/.test(more.textContent) || more.nextElementSibling?.classList.contains('sg-show-all')) continue;
+      const all = document.createElement('button');
+      all.type = 'button';
+      all.className = more.className + ' sg-show-all';
+      all.textContent = T('Show all');
+      all.addEventListener('click', e => { e.stopPropagation(); showAll(more.isConnected ? more : document.querySelector(moreSelector(more)), all); });
+      more.after(all);
+    }
+  }
+  function backToTop() {
+    const nav = document.querySelector('#main .edit-nav');
+    const under = nav ? Math.max(0, nav.getBoundingClientRect().bottom) : 0;   // the Edit tabs stay on screen
+    const bar = [...document.querySelectorAll('#main .wd-tools')].find(el => el.offsetParent && el.getBoundingClientRect().top < under - 40);
+    window.scrollTo({top: bar ? window.scrollY + bar.getBoundingClientRect().top - under - 12 : 0, behavior: motionOK() ? 'smooth' : 'auto'});
+  }
+  if (typeof MutationObserver === 'function' && document.body) {
+    const up = document.createElement('button');
+    up.type = 'button';
+    up.className = 'sg-to-top';
+    up.setAttribute('aria-label', T('Back to top'));
+    up.title = T('Back to top');
+    up.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+    up.addEventListener('click', backToTop);
+    document.body.appendChild(up);
+    const seen = () => up.classList.toggle('is-shown', window.scrollY > 500);
+    window.addEventListener('scroll', seen, {passive: true});
+    let queued = false;
+    new MutationObserver(() => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => { queued = false; addShowAll(); seen(); });
+    }).observe(document.body, {childList: true, subtree: true});
+  }
+
   // ------------------------------------------------------------ start
   const openHash = () => {
     if (location.hash === '#usage') { S.manualView = 'usage'; S.mainKey = ''; renderMain(); renderStatus?.(); return; }
