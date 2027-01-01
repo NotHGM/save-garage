@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import textcodecs  # noqa: F401  (first: Python's text codecs, before any thread; GitHub #767)
 import money, garlic, garlicstats, savedit, updater, slotreuse, savetimes, gtatitles, drafts, myoutfits, slotnotes
 import garlicbackups
+import savemgr
 import removedsaves
 import poolrouting
 import velocity
@@ -6927,7 +6928,7 @@ FROM_DOWNLOAD = 'from-download.txt'
 FROM_DOWNLOAD_RE = re.compile(r'([0-9a-fA-F]{12})/([0-9]{8}-[0-9]{6}(?:/[0-9a-f]{24})?)')
 SESSION_FIELDS = ('session', 'slots', 'user', 'users', 'title', 'fileCount', 'selectionId',
                   'entryId', 'readyToUpload', 'skipped', 'reuseSummary', 'platform', 'encrypted', 'titleCopy', 'removedSaves',
-                  'localFrom')
+                  'localFrom', 'saveMgr')
 
 
 def local_from(key):
@@ -6949,7 +6950,7 @@ def read_from_download(folder):
 
 
 def open_decrypted(filename, data, subtitle='', platform=None, saved_at=None, encrypted=None, in_job=False, note_key=None,
-                   from_download=None):
+                   from_download=None, save_mgr=None):
     """Open a decrypted save on its own (localEdit). platform, for a save that came from another platform or with its
     container (docs/API.md, "Saves from other platforms"): {'info': what state.platform shows, 'container': the ASAV it
     came in or None, 'base': the profile zip it came from or None}; kept in the session's platform/ folder, so the
@@ -7002,8 +7003,72 @@ def open_decrypted(filename, data, subtitle='', platform=None, saved_at=None, en
         LOCAL_PREVIOUS.update({key: STATE.get(key) for key in SESSION_FIELDS})
         STATE.update(localEdit=True, session=str(dest), slots=[slot], user=None, users=[], title=None, fileCount=1,
                      selectionId=secrets.token_hex(12), entryId=None, readyToUpload=False, skipped=[], reuseSummary=None,
-                     platform=public, encrypted=enc, titleCopy=None, removedSaves=[], localFrom=came_from)
+                     platform=public, encrypted=enc, titleCopy=None, removedSaves=[], localFrom=came_from,
+                     saveMgr=save_mgr)
         CACHE.clear()
+
+
+SAVE_MGR_LOCK = threading.Lock()
+SAVE_MGR_CLEANUP = {}
+
+
+def save_mgr_action(action, body):
+    """Only the open local edit can write back, and only to its original console and slot."""
+    if not isinstance(body, dict):
+        raise Fail('bad_request')
+    if not SAVE_MGR_LOCK.acquire(blocking=False):
+        raise Fail('busy')
+    client = None
+    try:
+        with LOCK:
+            if JOB['status'] == 'running':
+                raise Fail('busy')
+            if action == 'apply':
+                target = STATE.get('saveMgr')
+                if not target or not STATE.get('localEdit') or body.get('selectionId') != STATE['selectionId']:
+                    raise Fail('selection_changed')
+                client = savemgr.Client(target['host'])
+                slot = STATE['slots'][0]
+                if not slot['modified']:
+                    raise Fail('no_change')
+                edited = local_result(slot).read_bytes()
+                validate_recovery(edited)
+            else:
+                client = savemgr.Client(body.get('host'))
+                if action == 'open' and STATE.get('localEdit'):
+                    raise Fail('busy')
+        if action == 'cleanup':
+            if client.host in SAVE_MGR_CLEANUP:
+                client = SAVE_MGR_CLEANUP[client.host]
+                client.finish(cancel=True)
+                del SAVE_MGR_CLEANUP[client.host]
+            return {'ok': True}
+        if client.host in SAVE_MGR_CLEANUP:
+            raise Fail('savemgr_cleanup', 'Retry SaveMgr cleanup before starting another transfer.')
+        if action == 'list':
+            return {'slots': client.catalog()}
+        if action == 'open':
+            key = body.get('id')
+            if not isinstance(key, str):
+                raise Fail('bad_slot')
+            save, data = client.pull(key)
+            source = {k: save[k] for k in ('id', 'title', 'profile', 'name')}
+            source.update(host=client.host, original=hashlib.sha256(data).hexdigest())
+            open_decrypted(save['name'], data, save_mgr=source)
+        elif action == 'apply':
+            client.push(target['id'], target['original'], edited)
+            with LOCK:
+                if STATE.get('saveMgr') == target:
+                    close_decrypted(body['selectionId'])
+        else:
+            raise Fail('bad_request')
+        return public_state()
+    except savemgr.Error as exc:
+        if client and client.transfer:
+            SAVE_MGR_CLEANUP[client.host] = client
+        raise Fail('savemgr_cleanup' if client and client.transfer else 'savemgr', str(exc)) from exc
+    finally:
+        SAVE_MGR_LOCK.release()
 
 
 def kept_download(path):
@@ -9792,6 +9857,9 @@ def public_state(polling=False):
         s['removedSaves'] = removed_public(STATE.get('removedSaves'))     # 1.60.1: taken out of the send-back
         s['hasSession'] = bool(STATE['session'])
         s['localFrom'] = STATE.get('localFrom') if STATE.get('localEdit') else None     # sendloop-162: local_from
+        if s.get('saveMgr'):
+            s['saveMgr'].pop('original')
+            s['saveMgr'].pop('id')
         # 1.60.0 (nostory-160): nothing to send open (no download, or one without edits saved): the download to send
         # instead, for a player who already deleted the PS5's save
         want_kept = not (STATE.get('localEdit') or (STATE['session'] and STATE.get('readyToUpload')))   # kept_send: below
@@ -11815,6 +11883,8 @@ class H(BaseHTTPRequestHandler):
             self._no_form()                     # every route from here on takes JSON, or no body at all
             body = json.loads(self.rfile.read(n) or b'{}') if n else {}
             path = self.path.split('?')[0]
+            if path.startswith('/api/local-savemgr/'):
+                return self._send(200, save_mgr_action(path.rsplit('/', 1)[1], body))
             if path in ('/api/local-garlic-backups/upload', '/api/local-garlic-backups/restore'):
                 if not G.key or DEV_KEY or not G.install_id:
                     raise Fail('not_signed_in')

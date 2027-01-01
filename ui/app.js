@@ -2191,6 +2191,7 @@
   function stepWhy(id, st) {
     if (running()) return T('Another task is running. Wait for it to finish.');
     if (available(id, st)) return '';
+    if (st.saveMgr) return T('Use Send back with SaveMgr in the editor or close the file first.');
     if (st.localEdit) return T('A save file from this computer is open.') + ' '
       + (id === 'send' ? T('To send it to your PS5, choose Send to PS5 in the box “A save file on this computer”.') : T('Choose Close the file to use the other steps.'));
     if (id === 'edit' || id === 'send') return T('No save downloaded yet.') + ' ' + T('Download a save from your PS5, or open one on this computer.');
@@ -3940,7 +3941,7 @@
   // a decrypted file open on its own (localEdit): export it, send it to a PS5 in a save of one of its downloads, or close it
   async function localFileAction(action) {
     const st = S.state, current = slotOf(S.slot), from = st?.localFrom || null;
-    if (running() || !current) return;
+    if (running() || !current || (st.saveMgr && manager.busy)) return;
     if (action === 'local-return' && dirty(current)) {
       if (saveGuard(() => saveCurrentSlot())) { pendingReturnAfterSave = true; return; }
       return;
@@ -3988,6 +3989,7 @@
   // the Edit step for a file open on its own: what it is and what can be done with it
   // (with saves from other platforms: where it is from, then where it goes, PS5 first, each with its steps)
   const localPanel = s => {
+    if (S.state.saveMgr) return managerPanel(s);
     const p = S.state.platform, src = p?.source || 'ps5', at = p && p.kind !== 'download' && p.kind !== 'jsav';
     // 1.52.0 (the owner: "not overwhelming"): on a phone the box took a whole screen before every section, so there it
     // is one line that opens on tap; on a computer it starts open. Opened or closed by hand, it stays that way
@@ -4350,6 +4352,94 @@
     return (window.SGPlatformChoice.isSupported() ? '<div class="sgpm-return-row"><button class="btn quiet sgpm-return" type="button" data-sgpm-choice="reset">Choose your console</button></div>' : '') + viewPSConnect();
   }
 
+  // Local SaveMgr is an independent route. No discovery, sign-in or Data Transfer job.
+  const manager = {host: '', slots: [], busy: false, message: '', cleanup: false};
+  const managerLabel = slot => [slot.profile, slot.title, slot.name === 'memory.dat' ? 'Autosave' : label({inner: slot.name})].join(' · ');
+  function managerPicker() {
+    if (!onThisComputer() || S.state.webEdit || returnFile) return '';
+    return `<details class="panel other-save" data-keep="saveMgr" ${S.keep.saveMgr ? 'open' : ''}>
+      <summary>${ic('chevron-down')}Edit with Garlic SaveMgr on your PS5</summary>
+      <div class="adv-body">
+        <p class="detail">Close GTA VI, start SaveMgr on your PS5 and leave it running. Use a trusted home network. No pairing or GarlicSaves sign-in is needed.</p>
+        <form data-form="savemgr" class="st3-ip">
+          <label for="savemgr-ip">PS5 IP address</label>
+          <input id="savemgr-ip" class="ip" required autocomplete="off" inputmode="decimal" placeholder="192.168.1.50" value="${esc(manager.host)}">
+          <button class="btn" type="submit" ${manager.busy ? 'disabled' : ''}>List GTA VI saves</button>
+        </form>
+        ${manager.slots.length ? `<div class="stack">${manager.slots.map(slot => `
+          <button class="btn" type="button" data-act="savemgr-open" data-id="${esc(slot.id)}" ${manager.busy ? 'disabled' : ''}>
+            ${esc(managerLabel(slot))}</button>`).join('')}</div>` : ''}
+        ${managerNotice()}
+      </div>
+    </details>`;
+  }
+
+  function managerNotice() {
+    return `<div role="status" aria-live="polite">${esc(manager.message)}
+      ${manager.cleanup ? '<button class="btn" type="button" data-act="savemgr-cleanup">Retry cleanup</button>' : ''}</div>`;
+  }
+
+  function managerPanel(s) {
+    const source = S.state.saveMgr;
+    return `<section class="panel local-file">
+      <h2 class="h3">Garlic SaveMgr</h2>
+      <p class="detail">${esc(managerLabel(source))} · ${esc(source.host)}</p>
+      <p class="detail">The PS5 save is unmounted while you edit. Save your edits here, then send them back to this slot. SaveMgr handles encryption.</p>
+      <div class="row">
+        <button type="button" class="btn primary" data-act="savemgr-apply" ${manager.busy || !s.modified || dirty(s) ? 'disabled' : ''}>Send back with SaveMgr</button>
+        <button type="button" class="btn" data-act="local-export">Export the file</button>
+        <button type="button" class="btn quiet" data-act="local-close">Close the file</button>
+      </div>
+      ${managerNotice()}
+    </section>`;
+  }
+
+  async function managerAction(action, id) {
+    if (manager.busy || running() || S.saving) return;
+    const st = S.state, source = st.saveMgr;
+    const host = source?.host || manager.host;
+    if (action === 'apply') {
+      const s = slotOf(S.slot);
+      if (!source || !s?.modified || dirty(s)) return;
+      if (!confirm(T('Replace this save on your PS5 with your saved edits?') + '\n' + managerLabel(source) + ' · ' + host)) return;
+    }
+    if (action === 'open' && dirtySlots(st).length && !confirm(T('Open another save? Edits you haven’t saved here are lost.'))) return;
+    if (action === 'list') manager.slots = [];
+    manager.busy = true;
+    manager.message = action === 'apply' ? 'Sending your edited save…' : 'Contacting SaveMgr…';
+    S.keep.saveMgr = true;
+    S.mainKey = ''; renderMain();
+    try {
+      const data = await api('/api/local-savemgr/' + action, action === 'apply' ? {selectionId: st.selectionId} : {host, id});
+      manager.cleanup = false;
+      manager.message = '';
+      if (action === 'list') {
+        manager.slots = data.slots;
+        if (!data.slots.length) manager.message = 'No installed GTA VI story saves were found.';
+      } else if (action === 'cleanup') {
+        manager.message = 'Cleanup complete. Check your save on the PS5 before trying again.';
+      } else {
+        manager.slots = [];
+        S.manualView = action === 'open' ? 'edit' : null;
+        S.tab = 'overview'; S.mainKey = '';
+        onState(data);
+        if (action === 'apply') toast('Save sent back with SaveMgr.', 'ok');
+        main.focus({preventScroll: true});
+        window.scrollTo({top: 0});
+      }
+    } catch (e) {
+      manager.cleanup = e.code === 'savemgr_cleanup';
+      manager.message = e.detail || ERR[e.code] || 'SaveMgr did not confirm the operation. Check your PS5 before retrying.';
+      if (source) {
+        S.tab = 'overview';
+        toast(manager.message, 'error');
+      }
+    } finally {
+      manager.busy = false;
+      S.mainKey = ''; renderMain(); renderPending();
+    }
+  }
+
   function viewPSConnect() {
     const list = S.consoles, found = !!list?.length;
     return `
@@ -4357,6 +4447,7 @@
         <p>Save Garage talks to your PS5 over your home network, so it finds it first.</p>${gotSave()}</section>
       <div class="stack st3-body">
         ${xboxWinNote()}
+        ${managerPicker()}
         ${returnFile ? returnNote() : ''}
         ${savesSafe(S.state)}
         ${st3Ready(['The PS5 is on and shows its home screen.', 'The PS5 and this computer are on the same home network.'])}
@@ -5072,6 +5163,7 @@
       <div class="stack st3-body">
         ${waits ? kept : ''}
         ${waits ? returnNote() : ''}
+        ${managerPicker()}
         ${signinFirst('download')}
         ${nothing && kept ? '' : savesSafe(S.state)}
         <div data-pending-decrypt></div>
@@ -35211,6 +35303,8 @@
     const d = draftOf(s.file);
     const n = editCount(d, s.file);
     const isDirty = dirty(s);
+    const sendWithManager = main.querySelector('[data-act="savemgr-apply"]');
+    if (sendWithManager) sendWithManager.disabled = manager.busy || !s.modified || isDirty || running() || !!S.saving;
     main.querySelector('[data-act="local-return"]')?.classList.toggle('primary', !isDirty);     // the bar's Save edits is the one then
     if (S.saving && Date.now() - S.saving.at > 180000) S.saving = null;   // never stuck on: the request ended long ago
     // Saving… on this save's button only: the request just sent for it (or for several saves), or a save job that is for it
@@ -35356,7 +35450,11 @@
     // a PS5 save opened on its own goes straight to the PS5 from the bar (pull request #87); an encrypted one (a jailbroken
     // PS5's, encrypted again on the Edit step) and one from another platform (its destinations there) keep the Edit step
     const direct = !xboxUI() && st.localEdit && !st.encrypted && !otherPlatform(st.platform?.source);
-    const summary = title => st.localEdit && !isDirty && direct
+    const summary = title => st.saveMgr && !isDirty
+      ? `<div class="sum"><span id="pending-title">Edits saved on this computer</span>${slotLine(s)}<small>Send them to the original slot with SaveMgr.</small></div>
+         <div class="row"><button class="btn" data-act="local-export">${ic('download')}Export the file</button>
+           <button class="btn primary" data-act="savemgr-apply" ${manager.busy ? 'disabled' : ''}>${ic('send', 1)}Send back with SaveMgr</button></div>`
+      : st.localEdit && !isDirty && direct
       ? `<div class="sum"><span id="pending-title">Edits saved on this computer</span>${slotLine(s)}<small>Export the file or send it straight to your PS5.</small></div>
          <div class="row"><button class="btn" data-act="local-export">${ic('download')}Export the file</button>
            <button class="btn primary" data-act="local-return">${ic('send', 1)}Send to PS5</button></div>`
@@ -35802,6 +35900,9 @@
       if (running()) return;
       act('/api/pair/forget', {}, st => { onState(st); toast('Pairing removed.', 'ok'); });
       return;
+    }
+    if (['savemgr-open', 'savemgr-apply', 'savemgr-cleanup'].includes(a)) {
+      managerAction(a.slice('savemgr-'.length), b.dataset.id); return;
     }
     if (['local-export','local-close','local-return'].includes(a)) { localFileAction(a); return; }
     if (a === 'enc-pick') { encOpen(b.dataset.name); return; }           // an encrypted save of a folder or zip
@@ -37734,6 +37835,12 @@
     const f = e.target;
     if (f.dataset.eqForm !== undefined || f.dataset.icForm !== undefined) { e.preventDefault(); return; }   // the item-hash and item-code forms: Enter clicks their button (no inline handler: the page's CSP)
     if (f.dataset.form === 'vodka-folder') { e.preventDefault(); vodkaTyped = $('#vodka-path')?.value || vodkaTyped; vodkaChoose(false); return; }
+    if (f.dataset.form === 'savemgr') {
+      e.preventDefault();
+      manager.host = $('#savemgr-ip').value.trim();
+      managerAction('list');
+      return;
+    }
     if (f.dataset.form !== 'ip') return;
     e.preventDefault();
     S.ipTyped = $('#ip').value;

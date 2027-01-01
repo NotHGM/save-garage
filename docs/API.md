@@ -3356,6 +3356,15 @@ Every download stays on this computer, so it can be opened again, and a decrypte
 (pull request #34). These endpoints answer this computer only (loopback clients), even with `SAVEGARAGE_ALLOW` set, and
 while a file is open on its own every other client is refused.
 
+- **Garlic SaveMgr** (local service only, disabled in hosted web-edit mode). `POST /api/local-savemgr/list` with
+  `{"host":"<private IPv4>"}` returns `slots` with `id`, `profile`, `title` and `name` for installed GTA VI story
+  slots. `POST /api/local-savemgr/open` with the same host and the chosen `id` rechecks the list and opens a
+  local edit. `state.saveMgr` identifies the destination. The save is unmounted while editing.
+  After the regular `/api/patch` job finishes, `POST /api/local-savemgr/apply` with the current `selectionId`
+  returns the edited file to that original slot and closes the local edit. SaveMgr checks the original bytes
+  before replacement and handles second-layer packing. The 16 MiB file limit applies in both directions.
+  A changed slot, an existing mount or a failed write leaves the local copy available. If cleanup fails,
+  `POST /api/local-savemgr/cleanup` with the same host retries cleanup without uploading the edit again.
 - `GET /api/local-history`, with a PS5 chosen: its downloads (`sessions`, the newest first), the ones sent back (`sent`)
   and `recoveries`, each `{"id": "<download>/<copy>", "date": "<download>", "created": <Unix time it was made>}`.
   `POST /api/open-history` with `{"session": "<download or recovery id>"}` opens one as the download to edit and send,

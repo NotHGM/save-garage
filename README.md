@@ -805,6 +805,22 @@ marks it "Experimental, not tested on a PS5 yet".
 5. Load it from Load Game, or with Continue for the Autosave: the edited save gets the current time, so it counts as
    the newest.
 
+## Optional PS5 connection through Garlic SaveMgr
+
+On a PS5 already running [Garlic SaveMgr](https://github.com/earthonion/garlic-savemgr), close GTA VI and leave
+SaveMgr running on a trusted home network. Open Save Garage on the same computer as its local service.
+
+1. Under **Find your PS5**, expand **Edit with Garlic SaveMgr on your PS5**. Enter the console's private IP
+   address and choose **List GTA VI saves**.
+2. Pick a profile and an installed manual save or autosave. Save Garage reads the inner file and unmounts the
+   save while you edit. Keep the original backup and leave the game closed.
+3. Choose **Save edits to this save**, then **Send back with SaveMgr**. Review the destination and confirm.
+   SaveMgr handles the second layer. If the slot changed while you were editing, export your file and reopen
+   the current slot before making new edits.
+
+This option uses the [SaveMgr 2.0.21 local API](https://github.com/earthonion/garlic-savemgr/blob/main/API.md).
+It works without pairing or signing in to GarlicSaves. The requirements below describe the ordinary Data Transfer flow.
+
 ## Before you start
 
 - A PS5 with GTA VI (PPSA01547, PPSA38500 or PPSA29660). Tested on system software 14.23. On 14.40.00.05 downloading works, but send-back doesn't finish on some consoles yet ([#126](https://github.com/NotHGM/save-garage/issues/126)).
