@@ -38416,6 +38416,7 @@
     ['Phone wallpaper, ringtone and case', [W_EDIT, W_WORLD], 'phone mods phone case cover skin ringtone ring sound wallpaper background theme cellphone smartphone mobile customise customize', {tab: 'world', find: 'Phone'}],
     ['Phone contacts', [W_EDIT, W_WORLD], 'phone contacts call cellphone restore add wyman', {tab: 'world', find: 'Phone contacts'}],
     ['Stronger vest', [W_EDIT, W_WORLD], 'armour armor vest god mode invincible invincibility infinite armour bulletproof plate more health protection', {tab: 'world', find: 'Stronger vest'}],
+    ['Spare vests', [W_EDIT, W_WORLD], 'spare vest extra vests locker more body armour armor refill fill up restock carry plates', {tab: 'world', find: 'Spare vests'}],
     ['No hunger, tiredness or fitness loss', [W_EDIT, W_WORLD], 'hungry hunger food eat eating meal tired sleepy sleep freeze stop decay lose losing muscle strength cardio fitness gym workout cant run cannot run not able to run sprint exhausted', {tab: 'world', find: 'No hunger, tiredness or fitness loss'}],
     ['Weight', [W_EDIT, W_WORLD], 'body weight fat thin muscle bodybuilder shape skinny slim lose weight gain weight', {tab: 'world', find: 'Weight'}],
     ['Criminal profile', [W_EDIT, W_WORLD], 'criminal profile professional hardened irredeemable', {tab: 'world', find: 'Criminal profile'}],
