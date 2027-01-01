@@ -15505,5 +15505,13 @@
 "My number plate changed to BOB RU": "ナンバープレートがBOB RUに変わった",
 "That is a fault of the game: it puts its placeholder plate, BOB RU, on a car by itself. A plate you set here holds best on a car that stands in one of your garages. Park it there, save in the game, download that save and change the plate under Your garages. One player got the old plate back in the game by respraying the car at a Pay ’n’ Spray and putting the paint back at a mod shop. The game can still do it again.": "これはゲーム側の不具合で、ゲームが勝手に仮ナンバーのBOB RUを車に付けてしまいます。ここで設定したナンバーは、自分のガレージに停めてある車でいちばん残りやすくなります。ガレージに停めてゲーム内でセーブし、そのセーブをダウンロードして、「あなたのガレージ」でナンバーを変更してください。あるプレイヤーは、Pay ’n’ Sprayで車を塗り直し、チューニングショップで塗装を元に戻すと、ゲーム内で前のナンバーが戻りました。それでも再び起こることがあります。",
 "Can I put my own design or 3D model on clothes?": "自分のデザインや3Dモデルを服に使える？",
-"No. A save only says which of the game’s own clothes a character wears. Pictures and 3D models are part of the game itself, and a save can’t bring new ones. You can wear any piece the game has, in the colours it has for it.": "できません。セーブに入っているのは、キャラクターがゲーム内のどの服を着ているかだけです。画像や3Dモデルはゲーム本体の一部で、セーブで新しく追加することはできません。ゲームにある服なら、用意されている色でどれでも着られます。"
+"No. A save only says which of the game’s own clothes a character wears. Pictures and 3D models are part of the game itself, and a save can’t bring new ones. You can wear any piece the game has, in the colours it has for it.": "できません。セーブに入っているのは、キャラクターがゲーム内のどの服を着ているかだけです。画像や3Dモデルはゲーム本体の一部で、セーブで新しく追加することはできません。ゲームにある服なら、用意されている色でどれでも着られます。",
+"Lights of Yago’s Elegy": "YagoのElegyのライト",
+"Front accent light": "フロントのアクセントライト",
+"Tail lights": "テールライト",
+"Brake lights": "ブレーキライト",
+"Number plate lights": "ナンバープレートのライト",
+"Cabin lamps": "ルームランプ",
+"Cabin accent lights": "車内のアクセントライト",
+"The lit front and the other lights of the ’90 Elegy Yago gives you, on this car. Players have them on a Cypher. They sit where the Elegy has them, so on a car of another shape they can be out of place or hidden. The 3D view doesn’t show them.": "Yagoがくれる’90 Elegyの光るフロントとその他のライトを、この車に付けます。Cypherに付けているプレイヤーがいます。位置はElegyのままなので、形の違う車ではずれたり隠れたりすることがあります。3D表示には出ません。"
 }

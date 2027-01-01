@@ -15505,5 +15505,13 @@
 "My number plate changed to BOB RU": "번호판이 BOB RU로 바뀌었어요",
 "That is a fault of the game: it puts its placeholder plate, BOB RU, on a car by itself. A plate you set here holds best on a car that stands in one of your garages. Park it there, save in the game, download that save and change the plate under Your garages. One player got the old plate back in the game by respraying the car at a Pay ’n’ Spray and putting the paint back at a mod shop. The game can still do it again.": "게임의 오류입니다. 게임이 스스로 임시 번호판인 BOB RU를 차에 붙입니다. 여기서 정한 번호판은 내 차고에 세워 둔 차에서 가장 잘 유지됩니다. 차고에 세우고 게임에서 저장한 다음, 그 세이브를 다운로드해 내 차고에서 번호판을 바꾸세요. 한 플레이어는 Pay ’n’ Spray에서 차를 다시 칠하고 튜닝 숍에서 도색을 되돌려 게임 안에서 예전 번호판을 되찾았습니다. 그래도 게임이 다시 바꿀 수 있습니다.",
 "Can I put my own design or 3D model on clothes?": "내 디자인이나 3D 모델을 옷에 넣을 수 있나요?",
-"No. A save only says which of the game’s own clothes a character wears. Pictures and 3D models are part of the game itself, and a save can’t bring new ones. You can wear any piece the game has, in the colours it has for it.": "아니요. 세이브에는 캐릭터가 게임에 있는 옷 중 무엇을 입고 있는지만 들어 있어요. 그림과 3D 모델은 게임 자체의 일부라서 세이브로 새로 추가할 수 없어요. 게임에 있는 옷이라면 게임에 있는 색으로 무엇이든 입을 수 있어요."
+"No. A save only says which of the game’s own clothes a character wears. Pictures and 3D models are part of the game itself, and a save can’t bring new ones. You can wear any piece the game has, in the colours it has for it.": "아니요. 세이브에는 캐릭터가 게임에 있는 옷 중 무엇을 입고 있는지만 들어 있어요. 그림과 3D 모델은 게임 자체의 일부라서 세이브로 새로 추가할 수 없어요. 게임에 있는 옷이라면 게임에 있는 색으로 무엇이든 입을 수 있어요.",
+"Lights of Yago’s Elegy": "Yago의 Elegy 조명",
+"Front accent light": "앞쪽 장식 조명",
+"Tail lights": "후미등",
+"Brake lights": "브레이크등",
+"Number plate lights": "번호판 조명",
+"Cabin lamps": "실내등",
+"Cabin accent lights": "실내 장식 조명",
+"The lit front and the other lights of the ’90 Elegy Yago gives you, on this car. Players have them on a Cypher. They sit where the Elegy has them, so on a car of another shape they can be out of place or hidden. The 3D view doesn’t show them.": "Yago가 주는 ’90 Elegy의 빛나는 앞부분과 다른 조명을 이 차에 답니다. Cypher에 단 플레이어들이 있어요. 위치는 Elegy 기준이라 모양이 다른 차에서는 어긋나거나 가려질 수 있어요. 3D 화면에는 보이지 않아요."
 }

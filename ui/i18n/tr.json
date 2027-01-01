@@ -15505,5 +15505,13 @@
 "My number plate changed to BOB RU": "Plakam BOB RU oldu",
 "That is a fault of the game: it puts its placeholder plate, BOB RU, on a car by itself. A plate you set here holds best on a car that stands in one of your garages. Park it there, save in the game, download that save and change the plate under Your garages. One player got the old plate back in the game by respraying the car at a Pay ’n’ Spray and putting the paint back at a mod shop. The game can still do it again.": "Bu oyunun bir hatası: oyun, yer tutucu plakası BOB RU’yu bir arabaya kendiliğinden takar. Burada ayarladığın plaka, garajlarından birinde duran bir arabada en iyi kalır. Arabayı oraya park et, oyunda kaydet, o kaydı indir ve plakayı Garajlarınız altında değiştir. Bir oyuncu, arabayı Pay ’n’ Spray’de yeniden boyatıp boyayı bir mod dükkânında geri koyarak eski plakasını oyunda geri aldı. Oyun bunu yine de tekrar yapabilir.",
 "Can I put my own design or 3D model on clothes?": "Kıyafetlere kendi tasarımımı veya 3D modelimi koyabilir miyim?",
-"No. A save only says which of the game’s own clothes a character wears. Pictures and 3D models are part of the game itself, and a save can’t bring new ones. You can wear any piece the game has, in the colours it has for it.": "Hayır. Kayıt yalnızca karakterin oyundaki kıyafetlerden hangisini giydiğini söyler. Resimler ve 3D modeller oyunun kendi parçasıdır, kayıt yenilerini getiremez. Oyundaki her parçayı, oyunun onun için sunduğu renklerde giyebilirsin."
+"No. A save only says which of the game’s own clothes a character wears. Pictures and 3D models are part of the game itself, and a save can’t bring new ones. You can wear any piece the game has, in the colours it has for it.": "Hayır. Kayıt yalnızca karakterin oyundaki kıyafetlerden hangisini giydiğini söyler. Resimler ve 3D modeller oyunun kendi parçasıdır, kayıt yenilerini getiremez. Oyundaki her parçayı, oyunun onun için sunduğu renklerde giyebilirsin.",
+"Lights of Yago’s Elegy": "Yago’nun Elegy’sinin ışıkları",
+"Front accent light": "Ön süs ışığı",
+"Tail lights": "Arka lambalar",
+"Brake lights": "Fren lambaları",
+"Number plate lights": "Plaka lambaları",
+"Cabin lamps": "Kabin lambaları",
+"Cabin accent lights": "Kabin süs ışıkları",
+"The lit front and the other lights of the ’90 Elegy Yago gives you, on this car. Players have them on a Cypher. They sit where the Elegy has them, so on a car of another shape they can be out of place or hidden. The 3D view doesn’t show them.": "Yago’nun sana verdiği ’90 Elegy’nin ışıklı önü ve diğer ışıkları, bu arabada. Bunları bir Cypher’da kullanan oyuncular var. Elegy’de neredeyse oraya yerleşirler, bu yüzden başka biçimli bir arabada kaymış veya gizli olabilirler. 3D görünüm bunları göstermez."
 }

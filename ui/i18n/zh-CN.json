@@ -15508,5 +15508,13 @@
 "My number plate changed to BOB RU": "我的车牌变成了 BOB RU",
 "That is a fault of the game: it puts its placeholder plate, BOB RU, on a car by itself. A plate you set here holds best on a car that stands in one of your garages. Park it there, save in the game, download that save and change the plate under Your garages. One player got the old plate back in the game by respraying the car at a Pay ’n’ Spray and putting the paint back at a mod shop. The game can still do it again.": "这是游戏的毛病：它会自己把占位车牌 BOB RU 装到车上。在这里设置的车牌，用在停在你车库里的车上最稳定。把车停进去，在游戏里保存，下载这个存档，再到“你的车库”里更改车牌。有位玩家在 Pay ’n’ Spray 给车重新喷漆，再到改装店把原来的漆换回来，游戏里就恢复了旧车牌。不过游戏仍可能再次这样做。",
 "Can I put my own design or 3D model on clothes?": "我能把自己的图案或 3D 模型放到衣服上吗？",
-"No. A save only says which of the game’s own clothes a character wears. Pictures and 3D models are part of the game itself, and a save can’t bring new ones. You can wear any piece the game has, in the colours it has for it.": "不能。存档只记录角色穿的是游戏自带的哪件衣服。图片和 3D 模型是游戏本身的一部分，存档无法带来新的。你可以穿游戏里有的任何一件衣服，颜色也只能选游戏为它提供的。"
+"No. A save only says which of the game’s own clothes a character wears. Pictures and 3D models are part of the game itself, and a save can’t bring new ones. You can wear any piece the game has, in the colours it has for it.": "不能。存档只记录角色穿的是游戏自带的哪件衣服。图片和 3D 模型是游戏本身的一部分，存档无法带来新的。你可以穿游戏里有的任何一件衣服，颜色也只能选游戏为它提供的。",
+"Lights of Yago’s Elegy": "Yago 的 Elegy 灯光",
+"Front accent light": "前部装饰灯",
+"Tail lights": "尾灯",
+"Brake lights": "刹车灯",
+"Number plate lights": "车牌灯",
+"Cabin lamps": "车内顶灯",
+"Cabin accent lights": "车内氛围灯",
+"The lit front and the other lights of the ’90 Elegy Yago gives you, on this car. Players have them on a Cypher. They sit where the Elegy has them, so on a car of another shape they can be out of place or hidden. The 3D view doesn’t show them.": "Yago 送你的 ’90 Elegy 的发光车头和其他灯光，装到这辆车上。有玩家把它们装在 Cypher 上。它们的位置和 Elegy 上一样，所以在外形不同的车上可能会错位或被遮住。3D 视图不显示它们。"
 }

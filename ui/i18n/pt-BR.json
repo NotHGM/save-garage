@@ -15505,5 +15505,13 @@
 "My number plate changed to BOB RU": "Minha placa virou BOB RU",
 "That is a fault of the game: it puts its placeholder plate, BOB RU, on a car by itself. A plate you set here holds best on a car that stands in one of your garages. Park it there, save in the game, download that save and change the plate under Your garages. One player got the old plate back in the game by respraying the car at a Pay ’n’ Spray and putting the paint back at a mod shop. The game can still do it again.": "É um defeito do jogo: ele coloca sozinho a placa provisória BOB RU em um carro. Uma placa definida aqui dura mais em um carro que está em uma das suas garagens. Estacione lá, salve no jogo, baixe esse save e troque a placa em Suas garagens. Um jogador recuperou a placa antiga no jogo repintando o carro em um Pay ’n’ Spray e colocando a pintura de volta em uma oficina de modificações. Mesmo assim, o jogo pode fazer isso de novo.",
 "Can I put my own design or 3D model on clothes?": "Posso colocar meu próprio desenho ou modelo 3D nas roupas?",
-"No. A save only says which of the game’s own clothes a character wears. Pictures and 3D models are part of the game itself, and a save can’t bring new ones. You can wear any piece the game has, in the colours it has for it.": "Não. Um save só diz quais roupas do próprio jogo um personagem usa. Imagens e modelos 3D fazem parte do jogo em si, e um save não consegue trazer novos. Você pode usar qualquer peça que o jogo tem, nas cores que ele oferece para ela."
+"No. A save only says which of the game’s own clothes a character wears. Pictures and 3D models are part of the game itself, and a save can’t bring new ones. You can wear any piece the game has, in the colours it has for it.": "Não. Um save só diz quais roupas do próprio jogo um personagem usa. Imagens e modelos 3D fazem parte do jogo em si, e um save não consegue trazer novos. Você pode usar qualquer peça que o jogo tem, nas cores que ele oferece para ela.",
+"Lights of Yago’s Elegy": "Luzes do Elegy do Yago",
+"Front accent light": "Luz decorativa dianteira",
+"Tail lights": "Lanternas traseiras",
+"Brake lights": "Luzes de freio",
+"Number plate lights": "Luzes da placa",
+"Cabin lamps": "Lâmpadas da cabine",
+"Cabin accent lights": "Luzes decorativas da cabine",
+"The lit front and the other lights of the ’90 Elegy Yago gives you, on this car. Players have them on a Cypher. They sit where the Elegy has them, so on a car of another shape they can be out of place or hidden. The 3D view doesn’t show them.": "A frente iluminada e as outras luzes do ’90 Elegy que o Yago te dá, neste carro. Há jogadores com elas em um Cypher. Elas ficam onde o Elegy as tem, então em um carro de outro formato podem ficar fora do lugar ou escondidas. A visão 3D não as mostra."
 }
