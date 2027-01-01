@@ -677,6 +677,35 @@ for (const [width, size] of [[320, '100'], [390, '150'], [1280, '100']]) {
   await ctx.close();
 }
 
+// Clearing a Wardrobe search before its delay expires must also clear the filter.
+{
+  const { ctx, pg } = await newPage();
+  await pg.goto(FIXTURE);
+  out.wardrobeSearch = await pg.evaluate(async () => {
+    const browse = await import('../../ui/wardrobe/browse.js');
+    const { create } = await import('../../ui/wardrobe/store.js');
+    const store = create();
+    const root = document.createElement('div');
+    document.body.append(root);
+    browse.create({ store }).mount(root);
+    const q = root.querySelector('[data-wdx-q]');
+    const searches = {};
+    for (const action of ['type', 'escape', 'clear', 'reset']) {
+      // Type and clear in the same task so the search cannot run between the two events.
+      q.focus();
+      q.value = 'jacket';
+      q.dispatchEvent(new Event('input', { bubbles: true }));
+      if (action === 'escape') q.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      if (action === 'clear') root.querySelector('[data-wdx-qclear]').click();
+      if (action === 'reset') root.querySelector('[data-wdx-empty] [data-wdx-reset]').click();
+      await new Promise(resolve => setTimeout(resolve, 200));
+      searches[action] = [q.value, store.get().browse.q];
+    }
+    return searches;
+  });
+  await ctx.close();
+}
+
 // Keyboard focus in Money can land behind both sticky headers at large text sizes.
 {
   const { ctx, pg } = await newPage({ synthetic: true, width: 1280, height: 720, size: '200' });

@@ -315,6 +315,7 @@ export function create(ctx = {}) {
 
   // ---- state --------------------------------------------------------------------------------------------------------
   function setB(patch) {
+    if (patch.q === '') clearTimeout(qTimer);   // a pending keystroke must not restore a cleared search
     const next = {...B(), ...patch};
     if (store) store.set({browse: next});
     else { localB = next; apply(); }
