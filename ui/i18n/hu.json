@@ -15528,5 +15528,7 @@
 "Spare vests (Jason)": "Tartalék mellények (Jason)",
 "Fill the locker": "Szekrény feltöltése",
 "{0} of {1} spare vests in the locker.": "{0}/{1} tartalék mellény van a szekrényben.",
-"Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "Minden szabad helyre tesz egy mellényt a szekrényben. A játék legfeljebb hármat tart ott. A karakteren lévő mellény, a színe és a páncélja változatlan marad."
+"Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "Minden szabad helyre tesz egy mellényt a szekrényben. A játék legfeljebb hármat tart ott. A karakteren lévő mellény, a színe és a páncélja változatlan marad.",
+"Get a car’s normal parts back": "Egy autó eredeti alkatrészeinek visszaállítása",
+"Open the car in the Car Editor Studio and press Back to factory. Every part is then the car’s own again. For one part only, such as the badges or the trim, open its list and pick Factory.": "Nyisd meg az autót a Car Editor Studióban, és nyomd meg a Gyári állapot visszaállítása gombot. Ekkor minden alkatrész újra az autó sajátja. Ha csak egy alkatrészt szeretnél, például a jelvényeket vagy a díszítőelemet, nyisd meg a listáját, és válaszd a Gyári lehetőséget."
 }

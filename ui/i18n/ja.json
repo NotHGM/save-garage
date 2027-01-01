@@ -15528,5 +15528,7 @@
 "Spare vests (Jason)": "予備のベスト (Jason)",
 "Fill the locker": "ロッカーを満たす",
 "{0} of {1} spare vests in the locker.": "ロッカーの予備ベスト：{1}着中{0}着。",
-"Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "ロッカーの空いている場所すべてにベストを入れます。ゲームがそこに保管するのは最大3着です。キャラクターが着ているベストと、その色やアーマーは変わりません。"
+"Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "ロッカーの空いている場所すべてにベストを入れます。ゲームがそこに保管するのは最大3着です。キャラクターが着ているベストと、その色やアーマーは変わりません。",
+"Get a car’s normal parts back": "車の元のパーツに戻す",
+"Open the car in the Car Editor Studio and press Back to factory. Every part is then the car’s own again. For one part only, such as the badges or the trim, open its list and pick Factory.": "Car Editor Studioで車を開いて「工場出荷時に戻す」を押すと、すべてのパーツがその車本来のものに戻ります。バッジやトリムなど1つのパーツだけ戻すには、そのリストを開いて「純正」を選んでください。"
 }

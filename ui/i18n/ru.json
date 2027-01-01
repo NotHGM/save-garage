@@ -15528,5 +15528,7 @@
 "Spare vests (Jason)": "Запасные бронежилеты (Jason)",
 "Fill the locker": "Заполнить шкафчик",
 "{0} of {1} spare vests in the locker.": "Запасных бронежилетов в шкафчике: {0} из {1}.",
-"Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "Кладёт бронежилет на каждое свободное место в шкафчике. Игра хранит там не больше трёх. Надетый бронежилет, его цвет и броня остаются прежними."
+"Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "Кладёт бронежилет на каждое свободное место в шкафчике. Игра хранит там не больше трёх. Надетый бронежилет, его цвет и броня остаются прежними.",
+"Get a car’s normal parts back": "Вернуть машине обычные детали",
+"Open the car in the Car Editor Studio and press Back to factory. Every part is then the car’s own again. For one part only, such as the badges or the trim, open its list and pick Factory.": "Открой машину в Car Editor Studio и нажми «Вернуть заводское». Тогда все детали снова будут родными. Чтобы вернуть только одну деталь, например эмблемы или молдинг, открой её список и выбери «Заводская»."
 }

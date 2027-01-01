@@ -15528,5 +15528,7 @@
 "Spare vests (Jason)": "備用防彈背心 (Jason)",
 "Fill the locker": "裝滿置物櫃",
 "{0} of {1} spare vests in the locker.": "置物櫃中的備用防彈背心：{0}/{1}。",
-"Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "在置物櫃的每個空位放入一件防彈背心。遊戲最多在那裡保存三件。角色身上的防彈背心及其顏色和護甲保持不變。"
+"Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "在置物櫃的每個空位放入一件防彈背心。遊戲最多在那裡保存三件。角色身上的防彈背心及其顏色和護甲保持不變。",
+"Get a car’s normal parts back": "恢復車輛的原廠部件",
+"Open the car in the Car Editor Studio and press Back to factory. Every part is then the car’s own again. For one part only, such as the badges or the trim, open its list and pick Factory.": "在 Car Editor Studio 中開啟這輛車，按「恢復原廠」，所有部件就會變回車輛自己的。只想恢復一個部件（例如徽標或飾條）時，開啟它的清單並選擇「原廠」。"
 }

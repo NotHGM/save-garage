@@ -15528,5 +15528,7 @@
 "Spare vests (Jason)": "Chalecos de repuesto (Jason)",
 "Fill the locker": "Llenar la taquilla",
 "{0} of {1} spare vests in the locker.": "{0} de {1} chalecos de repuesto en la taquilla.",
-"Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "Pone un chaleco en cada hueco libre de la taquilla. El juego guarda allí tres como máximo. El chaleco que lleva el personaje, su color y su blindaje se quedan como están."
+"Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "Pone un chaleco en cada hueco libre de la taquilla. El juego guarda allí tres como máximo. El chaleco que lleva el personaje, su color y su blindaje se quedan como están.",
+"Get a car’s normal parts back": "Recuperar las piezas normales de un coche",
+"Open the car in the Car Editor Studio and press Back to factory. Every part is then the car’s own again. For one part only, such as the badges or the trim, open its list and pick Factory.": "Abre el coche en el Car Editor Studio y pulsa Volver a fábrica. Así todas las piezas vuelven a ser las del coche. Para una sola pieza, como las insignias o la moldura, abre su lista y elige De serie."
 }

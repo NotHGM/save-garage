@@ -15528,5 +15528,7 @@
 "Spare vests (Jason)": "Yedek yelekler (Jason)",
 "Fill the locker": "Dolabı doldur",
 "{0} of {1} spare vests in the locker.": "Dolapta {0}/{1} yedek yelek var.",
-"Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "Dolaptaki her boş yere bir yelek koyar. Oyun orada en fazla üç yelek tutar. Karakterin giydiği yelek, rengi ve zırhı olduğu gibi kalır."
+"Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "Dolaptaki her boş yere bir yelek koyar. Oyun orada en fazla üç yelek tutar. Karakterin giydiği yelek, rengi ve zırhı olduğu gibi kalır.",
+"Get a car’s normal parts back": "Bir arabanın normal parçalarını geri getir",
+"Open the car in the Car Editor Studio and press Back to factory. Every part is then the car’s own again. For one part only, such as the badges or the trim, open its list and pick Factory.": "Arabayı Car Editor Studio’da aç ve Fabrika hâline dön düğmesine bas. Böylece her parça yeniden arabanın kendi parçası olur. Amblemler veya süs gibi tek bir parça için listesini aç ve Fabrika seç."
 }

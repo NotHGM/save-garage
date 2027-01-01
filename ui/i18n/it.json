@@ -15528,5 +15528,7 @@
 "Spare vests (Jason)": "Giubbotti di riserva (Jason)",
 "Fill the locker": "Riempi l’armadietto",
 "{0} of {1} spare vests in the locker.": "{0} giubbotti di riserva su {1} nell’armadietto.",
-"Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "Mette un giubbotto in ogni posto libero dell’armadietto. Il gioco ne tiene al massimo tre. Il giubbotto indossato dal personaggio, il suo colore e la sua armatura restano come sono."
+"Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "Mette un giubbotto in ogni posto libero dell’armadietto. Il gioco ne tiene al massimo tre. Il giubbotto indossato dal personaggio, il suo colore e la sua armatura restano come sono.",
+"Get a car’s normal parts back": "Riavere i pezzi normali di un’auto",
+"Open the car in the Car Editor Studio and press Back to factory. Every part is then the car’s own again. For one part only, such as the badges or the trim, open its list and pick Factory.": "Apri l’auto nel Car Editor Studio e premi Torna di fabbrica. Così ogni pezzo torna quello dell’auto. Per un solo pezzo, come i badge o la modanatura, apri il suo elenco e scegli Di serie."
 }

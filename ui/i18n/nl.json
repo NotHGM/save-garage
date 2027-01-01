@@ -15528,5 +15528,7 @@
 "Spare vests (Jason)": "Reservevesten (Jason)",
 "Fill the locker": "Kluisje vullen",
 "{0} of {1} spare vests in the locker.": "{0} van {1} reservevesten in het kluisje.",
-"Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "Legt op elke vrije plek in het kluisje een vest. Het spel bewaart er daar hoogstens drie. Het vest dat het personage draagt, de kleur en de bescherming blijven zoals ze zijn."
+"Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "Legt op elke vrije plek in het kluisje een vest. Het spel bewaart er daar hoogstens drie. Het vest dat het personage draagt, de kleur en de bescherming blijven zoals ze zijn.",
+"Get a car’s normal parts back": "De normale onderdelen van een auto terughalen",
+"Open the car in the Car Editor Studio and press Back to factory. Every part is then the car’s own again. For one part only, such as the badges or the trim, open its list and pick Factory.": "Open de auto in de Car Editor Studio en druk op Terug naar fabriek. Dan is elk onderdeel weer dat van de auto zelf. Voor één onderdeel, zoals de emblemen of de sierlijst, open je de lijst ervan en kies je Fabriek."
 }

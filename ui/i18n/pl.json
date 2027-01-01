@@ -15528,5 +15528,7 @@
 "Spare vests (Jason)": "Zapasowe kamizelki (Jason)",
 "Fill the locker": "Uzupełnij szafkę",
 "{0} of {1} spare vests in the locker.": "Zapasowe kamizelki w szafce: {0} z {1}.",
-"Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "Wkłada kamizelkę w każde wolne miejsce w szafce. Gra trzyma tam najwyżej trzy. Noszona kamizelka, jej kolor i pancerz pozostają bez zmian."
+"Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "Wkłada kamizelkę w każde wolne miejsce w szafce. Gra trzyma tam najwyżej trzy. Noszona kamizelka, jej kolor i pancerz pozostają bez zmian.",
+"Get a car’s normal parts back": "Przywróć normalne części auta",
+"Open the car in the Car Editor Studio and press Back to factory. Every part is then the car’s own again. For one part only, such as the badges or the trim, open its list and pick Factory.": "Otwórz auto w Car Editor Studio i naciśnij Przywróć fabryczne. Wtedy każda część jest znowu własną częścią auta. Dla jednej części, na przykład emblematów lub listwy, otwórz jej listę i wybierz Fabryczne."
 }

@@ -15528,5 +15528,7 @@
 "Spare vests (Jason)": "Náhradní vesty (Jason)",
 "Fill the locker": "Doplnit skříňku",
 "{0} of {1} spare vests in the locker.": "Náhradní vesty ve skříňce: {0} z {1}.",
-"Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "Dá vestu na každé volné místo ve skříňce. Hra jich tam drží nejvýš tři. Vesta, kterou má postava na sobě, její barva i pancéřování zůstanou, jak jsou."
+"Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "Dá vestu na každé volné místo ve skříňce. Hra jich tam drží nejvýš tři. Vesta, kterou má postava na sobě, její barva i pancéřování zůstanou, jak jsou.",
+"Get a car’s normal parts back": "Vrátit autu běžné díly",
+"Open the car in the Car Editor Studio and press Back to factory. Every part is then the car’s own again. For one part only, such as the badges or the trim, open its list and pick Factory.": "Otevři auto ve Studiu pro úpravu aut a stiskni Zpět na tovární. Každý díl je pak zase vlastní díl auta. Jen pro jeden díl, třeba odznaky nebo lišty, otevři jeho seznam a vyber Tovární."
 }

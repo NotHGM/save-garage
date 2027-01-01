@@ -15528,5 +15528,7 @@
 "Spare vests (Jason)": "سترات احتياطية (Jason)",
 "Fill the locker": "املأ الخزانة",
 "{0} of {1} spare vests in the locker.": "{0} من {1} سترات احتياطية في الخزانة.",
-"Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "يضع سترة في كل مكان فارغ في الخزانة. تحتفظ اللعبة بثلاث سترات هناك كحد أقصى. السترة التي ترتديها الشخصية ولونها ودرعها تبقى كما هي."
+"Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "يضع سترة في كل مكان فارغ في الخزانة. تحتفظ اللعبة بثلاث سترات هناك كحد أقصى. السترة التي ترتديها الشخصية ولونها ودرعها تبقى كما هي.",
+"Get a car’s normal parts back": "استعادة القطع الأصلية للسيارة",
+"Open the car in the Car Editor Studio and press Back to factory. Every part is then the car’s own again. For one part only, such as the badges or the trim, open its list and pick Factory.": "افتح السيارة في Car Editor Studio واضغط العودة إلى إعدادات المصنع. عندها تعود كل القطع أصلية. لقطعة واحدة فقط، مثل الشعارات أو الحواف، افتح قائمتها واختر أصلي."
 }

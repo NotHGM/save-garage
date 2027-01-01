@@ -15528,5 +15528,7 @@
 "Spare vests (Jason)": "예비 조끼 (Jason)",
 "Fill the locker": "보관함 채우기",
 "{0} of {1} spare vests in the locker.": "보관함의 예비 조끼 {1}벌 중 {0}벌.",
-"Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "보관함의 빈자리마다 조끼를 넣어요. 게임은 그곳에 최대 세 벌까지 보관해요. 캐릭터가 입은 조끼와 그 색상, 방어력은 그대로예요."
+"Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "보관함의 빈자리마다 조끼를 넣어요. 게임은 그곳에 최대 세 벌까지 보관해요. 캐릭터가 입은 조끼와 그 색상, 방어력은 그대로예요.",
+"Get a car’s normal parts back": "차의 원래 부품 되돌리기",
+"Open the car in the Car Editor Studio and press Back to factory. Every part is then the car’s own again. For one part only, such as the badges or the trim, open its list and pick Factory.": "Car Editor Studio에서 차를 열고 순정으로 되돌리기를 누르세요. 그러면 모든 부품이 그 차의 원래 것으로 돌아갑니다. 배지나 트림처럼 부품 하나만 되돌리려면 그 목록을 열고 순정을 고르세요."
 }

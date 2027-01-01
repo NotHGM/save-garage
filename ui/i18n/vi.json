@@ -15528,5 +15528,7 @@
 "Spare vests (Jason)": "Áo chống đạn dự phòng (Jason)",
 "Fill the locker": "Lấp đầy tủ",
 "{0} of {1} spare vests in the locker.": "{0}/{1} áo chống đạn dự phòng trong tủ.",
-"Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "Đặt một áo chống đạn vào mỗi chỗ trống trong tủ. Trò chơi giữ tối đa ba áo ở đó. Áo nhân vật đang mặc, màu và giáp của nó vẫn giữ nguyên."
+"Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "Đặt một áo chống đạn vào mỗi chỗ trống trong tủ. Trò chơi giữ tối đa ba áo ở đó. Áo nhân vật đang mặc, màu và giáp của nó vẫn giữ nguyên.",
+"Get a car’s normal parts back": "Lấy lại các bộ phận nguyên bản của xe",
+"Open the car in the Car Editor Studio and press Back to factory. Every part is then the car’s own again. For one part only, such as the badges or the trim, open its list and pick Factory.": "Mở xe trong Car Editor Studio và nhấn Quay lại nhà máy. Khi đó mọi bộ phận lại là của chính chiếc xe. Nếu chỉ muốn một bộ phận, như huy hiệu hoặc viền trang trí, hãy mở danh sách của nó và chọn Nguyên bản."
 }

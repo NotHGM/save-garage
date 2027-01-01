@@ -15528,5 +15528,7 @@
 "Spare vests (Jason)": "Ersatzwesten (Jason)",
 "Fill the locker": "Spind auffüllen",
 "{0} of {1} spare vests in the locker.": "{0} von {1} Ersatzwesten im Spind.",
-"Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "Legt in jeden freien Platz des Spinds eine Weste. Das Spiel bewahrt dort höchstens drei auf. Die getragene Weste, ihre Farbe und ihre Panzerung bleiben, wie sie sind."
+"Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "Legt in jeden freien Platz des Spinds eine Weste. Das Spiel bewahrt dort höchstens drei auf. Die getragene Weste, ihre Farbe und ihre Panzerung bleiben, wie sie sind.",
+"Get a car’s normal parts back": "Die normalen Teile eines Autos zurückholen",
+"Open the car in the Car Editor Studio and press Back to factory. Every part is then the car’s own again. For one part only, such as the badges or the trim, open its list and pick Factory.": "Öffne das Auto im Car Editor Studio und drücke Zurück zum Werkszustand. Dann ist jedes Teil wieder das eigene des Autos. Nur für ein Teil, etwa die Embleme oder die Zierleiste, öffne seine Liste und wähle Serie."
 }
