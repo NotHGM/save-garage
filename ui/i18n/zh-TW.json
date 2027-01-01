@@ -10125,7 +10125,7 @@
 "A body code starts with SGBODY1. It sets the sliders to the code’s amounts, for Lucia or Jason. Nothing changes in your save until you save your edits.": "身體代碼以 SGBODY1 開頭。它會把 Lucia 或 Jason 的滑桿設為代碼中的數值。在你儲存編輯之前，存檔不會有任何變化。",
 "Change Lucia’s or Jason’s body with the game’s own controls: weight and muscle for each part of the body, chest, butt and hips. Nothing changes in your save until you save your edits.": "用遊戲內建的調整項改變 Lucia 或 Jason 的身體：身體各部位的體重和肌肉，以及胸部、臀部和胯部。在你儲存編輯之前，存檔不會有任何變化。",
 "Turn on Experimental options to use the sliders and body codes. The same switch is at the top of Clothes and outfits.": "請開啟「實驗性選項」來使用滑桿和身體代碼。「衣物和服裝」頂部也有同一個開關。",
-"body sliders slider shape muscles muscle abs six pack stomach belly thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody muscular build buff boobs bust waist skinny slim lean smaller": "身體滑桿 滑桿 體型 身材 肌肉 粗 更大 曲線 豐滿 胖 瘦 體重 臀部 屁股 胸 胸部 胯 大腿 身高 尺寸 身體代碼 sgbody 腹肌 肚子 腹部 肌肉發達 體格 健壯 乳房 胸圍 腰 瘦 苗條 更小",
+"body sliders slider shape muscles muscle abs six pack stomach belly thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody muscular build buff boobs bust waist skinny slim lean smaller chubby chubbier body type": "身體滑桿 滑桿 體型 身材 肌肉 粗 更大 曲線 豐滿 胖 瘦 體重 臀部 屁股 胸 胸部 胯 大腿 身高 尺寸 身體代碼 sgbody 腹肌 肚子 腹部 肌肉發達 體格 健壯 乳房 胸圍 腰 瘦 苗條 更小 豐滿 體型",
 "body code sgbody sgbody1 paste share import copy friend sliders": "身體代碼 sgbody sgbody1 貼上 分享 匯入 複製 朋友 滑桿",
 "Use this body code": "使用此身體代碼",
 "Opens Body sliders with the code in the box. Nothing changes until you use it and save your edits.": "開啟「身體滑桿」，代碼已填在框中。在你使用它並儲存編輯之前，不會有任何變化。",
@@ -15454,5 +15454,7 @@
 "Pick the look with the body you want first.": "先選擇你想要其身體的外觀。",
 "Then find the other character in the list and press Only the face.": "然後在清單中找到另一個角色，按「僅臉部」。",
 "The skin tone comes with the face, so there can be a line at the neck.": "膚色會跟著臉一起來，所以脖子處可能會有一條分界線。",
-"Skin tone further down has other tones to try.": "下方的「膚色」裡有其他色調可以試。"
+"Skin tone further down has other tones to try.": "下方的「膚色」裡有其他色調可以試。",
+"That code isn’t a whole character.": "這個代碼不是一個完整的角色。",
+"The button takes it to the right place.": "按鈕會把它帶到正確的位置。"
 }

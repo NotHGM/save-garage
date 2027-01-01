@@ -10125,7 +10125,7 @@
 "A body code starts with SGBODY1. It sets the sliders to the code’s amounts, for Lucia or Jason. Nothing changes in your save until you save your edits.": "Kód těla začíná na SGBODY1. Nastaví posuvníky na hodnoty z kódu, pro Lucii nebo Jasona. Dokud neuložíš úpravy, v savu se nic nezmění.",
 "Change Lucia’s or Jason’s body with the game’s own controls: weight and muscle for each part of the body, chest, butt and hips. Nothing changes in your save until you save your edits.": "Změň tělo Lucie nebo Jasona vlastními ovladači hry: váhu a svaly každé části těla, hrudník, zadek a boky. Dokud neuložíš úpravy, v savu se nic nezmění.",
 "Turn on Experimental options to use the sliders and body codes. The same switch is at the top of Clothes and outfits.": "Chceš-li používat posuvníky a kódy těla, zapni Experimentální možnosti. Stejný přepínač je nahoře v sekci Oblečení a outfity.",
-"body sliders slider shape muscles muscle abs six pack stomach belly thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody muscular build buff boobs bust waist skinny slim lean smaller": "posuvníky těla posuvník tvar postava svaly sval břišní svaly pekáč buchet břicho tlustší větší oblý tuk tlustý hubený váha zadek prdel hrudník prsa boky stehno výška velikost kód těla sgbody svalnatý stavba těla poprsí kozy pas hubený štíhlý menší",
+"body sliders slider shape muscles muscle abs six pack stomach belly thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody muscular build buff boobs bust waist skinny slim lean smaller chubby chubbier body type": "posuvníky těla posuvník tvar postava svaly sval břišní svaly pekáč buchet břicho tlustší větší oblý tuk tlustý hubený váha zadek prdel hrudník prsa boky stehno výška velikost kód těla sgbody svalnatý stavba těla poprsí kozy pas hubený štíhlý menší baculatá typ postavy",
 "body code sgbody sgbody1 paste share import copy friend sliders": "kód těla sgbody sgbody1 vložit sdílet importovat kopírovat kamarád posuvníky",
 "Use this body code": "Použít tento kód těla",
 "Opens Body sliders with the code in the box. Nothing changes until you use it and save your edits.": "Otevře Posuvníky těla s kódem v poli. Dokud ho nepoužiješ a neuložíš úpravy, nic se nezmění.",
@@ -15454,5 +15454,7 @@
 "Pick the look with the body you want first.": "Nejdřív vyber vzhled, jehož tělo chceš.",
 "Then find the other character in the list and press Only the face.": "Pak najdi v seznamu druhou postavu a stiskni Jen obličej.",
 "The skin tone comes with the face, so there can be a line at the neck.": "Odstín pleti přijde s obličejem, takže na krku může být vidět čára.",
-"Skin tone further down has other tones to try.": "Níž v části Odstín pleti jsou další odstíny na vyzkoušení."
+"Skin tone further down has other tones to try.": "Níž v části Odstín pleti jsou další odstíny na vyzkoušení.",
+"That code isn’t a whole character.": "Tenhle kód není celá postava.",
+"The button takes it to the right place.": "Tlačítko ho přenese na správné místo."
 }

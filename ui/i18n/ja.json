@@ -10125,7 +10125,7 @@
 "A body code starts with SGBODY1. It sets the sliders to the code’s amounts, for Lucia or Jason. Nothing changes in your save until you save your edits.": "体型コードは SGBODY1 で始まります。Lucia または Jason のスライダーをコードの値に合わせます。編集を保存するまで、セーブデータは何も変わりません。",
 "Change Lucia’s or Jason’s body with the game’s own controls: weight and muscle for each part of the body, chest, butt and hips. Nothing changes in your save until you save your edits.": "ゲーム本来の調整項目で Lucia や Jason の体型を変えます。体の各部位の体重と筋肉、胸、お尻、腰。編集を保存するまで、セーブデータは何も変わりません。",
 "Turn on Experimental options to use the sliders and body codes. The same switch is at the top of Clothes and outfits.": "スライダーと体型コードを使うには実験的なオプションをオンにしてください。同じスイッチが服と衣装の上部にもあります。",
-"body sliders slider shape muscles muscle abs six pack stomach belly thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody muscular build buff boobs bust waist skinny slim lean smaller": "体型スライダー スライダー 体型 筋肉 太い 大きく 曲線 太め 細い 体重 お尻 胸 バスト 腰 太もも 身長 サイズ 体型コード sgbody 腹筋 シックスパック お腹 筋肉質 体格 マッチョ おっぱい 胸囲 くびれ ウエスト 細い スリム 痩せる 小さく",
+"body sliders slider shape muscles muscle abs six pack stomach belly thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody muscular build buff boobs bust waist skinny slim lean smaller chubby chubbier body type": "体型スライダー スライダー 体型 筋肉 太い 大きく 曲線 太め 細い 体重 お尻 胸 バスト 腰 太もも 身長 サイズ 体型コード sgbody 腹筋 シックスパック お腹 筋肉質 体格 マッチョ おっぱい 胸囲 くびれ ウエスト 細い スリム 痩せる 小さく ぽっちゃり 体型",
 "body code sgbody sgbody1 paste share import copy friend sliders": "体型コード sgbody sgbody1 貼り付け 共有 インポート コピー 友達 スライダー",
 "Use this body code": "この体型コードを使う",
 "Opens Body sliders with the code in the box. Nothing changes until you use it and save your edits.": "コードを入力欄に入れた状態で体型スライダーを開きます。使って編集を保存するまで何も変わりません。",
@@ -15454,5 +15454,7 @@
 "Pick the look with the body you want first.": "まず、使いたい体のルックを選びます。",
 "Then find the other character in the list and press Only the face.": "次に、一覧でもう一人のキャラクターを探して「顔だけ」を押します。",
 "The skin tone comes with the face, so there can be a line at the neck.": "肌の色は顔と一緒に付いてくるので、首に境目が見えることがあります。",
-"Skin tone further down has other tones to try.": "下のほうの「肌の色」で、ほかの色合いも試せます。"
+"Skin tone further down has other tones to try.": "下のほうの「肌の色」で、ほかの色合いも試せます。",
+"That code isn’t a whole character.": "このコードはキャラクター全体のものではありません。",
+"The button takes it to the right place.": "ボタンを押すと、正しい場所に入ります。"
 }

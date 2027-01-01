@@ -14196,13 +14196,21 @@
     return `<div class="note addc-drop"><p>${esc(T(`${dropped.length} ${dropped.length === 1 ? 'kit was' : 'kits were'} left out:`))}</p><ul class="addc-drop-list">${rows}</ul></div>`;
   }
   const ADDC_PH = 'npc.1=cs_vicki|look:2,=25F7F467:E42FA6F7,=D0145B07:D7C6BADD,...\nor a { ... } JSON character dump';
+  // 1.71.0 (westside777, Discord: "That isn't a character"): a car, outfit, body or preset code or a single hash in this
+  // box gets a button to the place it goes, the code carried along (findCode)
+  const ADDC_OTHER = 'That code isn’t a whole character.';
+  const addcOther = text => findCodeResults(text).filter(x => !['npc', 'char'].includes(x.code) && (x.code !== 'hash' || x.go?.paste?.ah))[0] || null;
+  function addcOtherHtml(x) {
+    return `<p class="note warn addc-res" role="status">${esc(T(`${ADDC_OTHER} The button takes it to the right place.`))}</p><div class="row"><button type="button" class="btn small" data-act="pb-go" data-go="${esc(JSON.stringify(x.go))}">${ic('chevron-right', 1)}<span>${esc(T(x.t))}</span></button></div>`;
+  }
   function nsAddCharHtml(s, who, on) {
     const A = S.wd.addc ||= {}, r = A.r && A.rWho === who ? A.r : null;
     const added = CL_ADDED[who] || [];
     const list = added.length ? `<h4 class="ah-sub">${esc('Added by you')}</h4><ul class="addc-list">${added.map(p => `<li class="addc-row"><span class="addc-row-name" data-no-i18n>${esc(p.name || p.id)}</span>${p.model ? `<code class="addc-row-model" data-no-i18n>${esc(p.model)}</code>` : ''}<button type="button" class="btn small quiet" data-act="cl-addc-x" data-who="${who}" data-id="${esc(p.id)}" ${on ? '' : 'disabled'} aria-label="${esc(T('Remove'))}: ${esc(p.name || p.id)}">${esc('Remove')}</button></li>`).join('')}</ul>
         <div class="row"><button type="button" class="btn small quiet" data-act="cl-addc-clear" data-who="${who}" ${on ? '' : 'disabled'}>${esc('Remove all added characters')}</button></div>` : '';
     const ok = r && r.ok && Array.isArray(r.added) ? r.added : null;
-    const result = r ? (r.refused
+    const other = r?.refused && !['no_kits', 'too_many'].includes(r.refused) ? addcOther(A.text) : null;
+    const result = other ? addcOtherHtml(other) : r ? (r.refused
       ? `<p class="note warn addc-res" role="status">${esc(r.refused === 'no_kits' ? 'None of the kits in that paste are ones Save Garage can place in a look. Nothing was added.' : r.refused === 'too_many' ? T(`You can add up to ${r.detail || 64} characters at once. Remove one first.`) : 'That isn’t a character Save Garage can read. Paste a Kerosene Saved NPCs line, or a character JSON dump.')}</p>`
       : ok ? `<div class="callout addc-res" role="status">${sign('tested')}<div><p>${esc(T(`${ok.length} ${ok.length === 1 ? 'character' : 'characters'} added to the list above.`))} ${esc(T('Each is written when you pick it and save.'))}${r.kept === false ? ` ${esc(ADDC_NOTKEPT)}` : ''}</p>${ok.map(x => `<p class="note"><b data-no-i18n>${esc(x.look?.name || '')}</b>${x.model ? ` <span data-no-i18n>(${esc(x.model)})</span>` : ''}</p>${addcDropHtml(x.dropped)}`).join('')}</div></div>` : '') : '';
     // 1.67.0 (rd167b): a quiet fold like Money's disclosure rows; opens when characters were added
@@ -14731,7 +14739,7 @@
         const n = (r.added || []).length;
         toast(T(`${n} ${n === 1 ? 'character' : 'characters'} added to the list above. Written when you pick and save.`), 'ok');
       } else if (r && r.refused) {
-        toast(r.refused === 'no_kits' ? T('None of those kits can be placed in a look.') : r.refused === 'too_many' ? T('That is as many added characters as you can keep at once.') : T('That isn’t a character Save Garage can read.'), 'error');
+        toast(r.refused === 'no_kits' ? T('None of those kits can be placed in a look.') : r.refused === 'too_many' ? T('That is as many added characters as you can keep at once.') : T(addcOther(A.text) ? ADDC_OTHER : 'That isn’t a character Save Garage can read.'), 'error');
       }
     } catch { A.busy = false; toast(T('Save Garage couldn’t add that character. Try again.'), 'error'); }
     wdRender(true);
@@ -38155,7 +38163,7 @@
     ['Character looks', [W_EDIT, W_WD, 'Barber & salon'], 'character look looks face head skin body npc vicki mandy replace lucia jason play as other character reskin', {tab: 'wardrobe', wd: 'barber', find: 'Character looks'}],
     // 1.61.x (qolfind-161: 13 players couldn't find the body sliders); 1.62.0 (sliders-162, Vix (The Chud)'s idea): a
     // section of their own, with Paste a body code at its top
-    ['Body sliders', [W_EDIT], 'body sliders slider shape muscles muscle abs six pack stomach belly thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody muscular build buff boobs bust waist skinny slim lean smaller', {tab: 'body'}],
+    ['Body sliders', [W_EDIT], 'body sliders slider shape muscles muscle abs six pack stomach belly thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody muscular build buff boobs bust waist skinny slim lean smaller chubby chubbier body type', {tab: 'body'}],
     ['Paste a body code', [W_EDIT, 'Body sliders'], 'body code sgbody sgbody1 paste share import copy friend sliders', {tab: 'body', find: 'Paste a body code'}],
     // 1.57.0 (playas): the sheet on the Edit step's main view, under the words players use for it
     ['Play as another character', [W_EDIT], 'play as mandy vicki viki sexyy sexy red valentina npc character swap change character model swap change model become look like another character skin reskin lucia jason niko bellic gta 4', {tab: 'npcswap'}],

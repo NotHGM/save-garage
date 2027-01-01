@@ -10125,7 +10125,7 @@
 "A body code starts with SGBODY1. It sets the sliders to the code’s amounts, for Lucia or Jason. Nothing changes in your save until you save your edits.": "Bir vücut kodu SGBODY1 ile başlar. Kaydırıcıları kodun değerlerine ayarlar, Lucia veya Jason için. Düzenlemelerinizi kaydedene kadar kaydınızda hiçbir şey değişmez.",
 "Change Lucia’s or Jason’s body with the game’s own controls: weight and muscle for each part of the body, chest, butt and hips. Nothing changes in your save until you save your edits.": "Lucia’nın veya Jason’ın vücudunu oyunun kendi ayarlarıyla değiştirin: vücudun her bölümü için kilo ve kas, göğüs, kalça ve basen. Düzenlemelerinizi kaydedene kadar kaydınızda hiçbir şey değişmez.",
 "Turn on Experimental options to use the sliders and body codes. The same switch is at the top of Clothes and outfits.": "Kaydırıcıları ve vücut kodlarını kullanmak için Deneysel seçenekleri açın. Aynı anahtar Giysiler ve kıyafetler’ın en üstünde de var.",
-"body sliders slider shape muscles muscle abs six pack stomach belly thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody muscular build buff boobs bust waist skinny slim lean smaller": "vücut kaydırıcıları kaydırıcı kaydırıcılar vücut şekli kaslar kas kalın daha büyük kıvrımlı şişman ince kilo kalça popo göğüs basen uyluk boy beden vücut kodu sgbody karın kası baklava göbek kaslı vücut yapısı meme büst bel sıska zayıf daha küçük",
+"body sliders slider shape muscles muscle abs six pack stomach belly thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody muscular build buff boobs bust waist skinny slim lean smaller chubby chubbier body type": "vücut kaydırıcıları kaydırıcı kaydırıcılar vücut şekli kaslar kas kalın daha büyük kıvrımlı şişman ince kilo kalça popo göğüs basen uyluk boy beden vücut kodu sgbody karın kası baklava göbek kaslı vücut yapısı meme büst bel sıska zayıf daha küçük balık etli vücut tipi",
 "body code sgbody sgbody1 paste share import copy friend sliders": "vücut kodu sgbody sgbody1 yapıştır paylaş içe aktar kopyala arkadaş kaydırıcılar",
 "Use this body code": "Bu vücut kodunu kullan",
 "Opens Body sliders with the code in the box. Nothing changes until you use it and save your edits.": "Vücut kaydırıcıları’nı kod kutudayken açar. Kodu kullanıp düzenlemelerinizi kaydedene kadar hiçbir şey değişmez.",
@@ -15454,5 +15454,7 @@
 "Pick the look with the body you want first.": "Önce vücudunu istediğin görünümü seç.",
 "Then find the other character in the list and press Only the face.": "Sonra listede diğer karakteri bul ve Yalnızca yüz düğmesine bas.",
 "The skin tone comes with the face, so there can be a line at the neck.": "Ten rengi yüzle birlikte gelir, bu yüzden boyunda bir çizgi görünebilir.",
-"Skin tone further down has other tones to try.": "Aşağıdaki Ten rengi bölümünde deneyebileceğin başka tonlar var."
+"Skin tone further down has other tones to try.": "Aşağıdaki Ten rengi bölümünde deneyebileceğin başka tonlar var.",
+"That code isn’t a whole character.": "Bu kod bütün bir karakter değil.",
+"The button takes it to the right place.": "Düğme onu doğru yere götürür."
 }

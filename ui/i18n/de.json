@@ -10125,7 +10125,7 @@
 "A body code starts with SGBODY1. It sets the sliders to the code’s amounts, for Lucia or Jason. Nothing changes in your save until you save your edits.": "Ein Körpercode beginnt mit SGBODY1. Er stellt die Regler auf die Werte des Codes, für Lucia oder Jason. In deinem Spielstand ändert sich nichts, bis du deine Änderungen speicherst.",
 "Change Lucia’s or Jason’s body with the game’s own controls: weight and muscle for each part of the body, chest, butt and hips. Nothing changes in your save until you save your edits.": "Ändere Lucias oder Jasons Körper mit den eigenen Reglern des Spiels: Gewicht und Muskeln für jeden Körperteil, Brust, Po und Hüften. In deinem Spielstand ändert sich nichts, bis du deine Änderungen speicherst.",
 "Turn on Experimental options to use the sliders and body codes. The same switch is at the top of Clothes and outfits.": "Schalte die experimentellen Optionen ein, um die Regler und Körpercodes zu verwenden. Derselbe Schalter ist oben in Kleidung und Outfits.",
-"body sliders slider shape muscles muscle abs six pack stomach belly thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody muscular build buff boobs bust waist skinny slim lean smaller": "körperregler regler schieberegler körperform muskeln muskel dick größer kurvig fett dünn gewicht po hintern brust busen hüften oberschenkel körpergröße größe körpercode sgbody bauchmuskeln sixpack bauch muskulös körperbau trainiert oberweite busen taille dünn schlank dürr kleiner",
+"body sliders slider shape muscles muscle abs six pack stomach belly thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody muscular build buff boobs bust waist skinny slim lean smaller chubby chubbier body type": "körperregler regler schieberegler körperform muskeln muskel dick größer kurvig fett dünn gewicht po hintern brust busen hüften oberschenkel körpergröße größe körpercode sgbody bauchmuskeln sixpack bauch muskulös körperbau trainiert oberweite busen taille dünn schlank dürr kleiner mollig Körpertyp",
 "body code sgbody sgbody1 paste share import copy friend sliders": "körpercode code sgbody sgbody1 einfügen teilen importieren kopieren freund regler",
 "Use this body code": "Diesen Körpercode verwenden",
 "Opens Body sliders with the code in the box. Nothing changes until you use it and save your edits.": "Öffnet die Körperregler mit dem Code im Feld. Nichts ändert sich, bis du ihn verwendest und deine Änderungen speicherst.",
@@ -15454,5 +15454,7 @@
 "Pick the look with the body you want first.": "Wähle zuerst den Look, dessen Körper du willst.",
 "Then find the other character in the list and press Only the face.": "Suche dann die andere Figur in der Liste und drücke Nur das Gesicht.",
 "The skin tone comes with the face, so there can be a line at the neck.": "Der Hautton kommt mit dem Gesicht, daher kann am Hals eine Linie zu sehen sein.",
-"Skin tone further down has other tones to try.": "Weiter unten bei Hautton gibt es andere Töne zum Ausprobieren."
+"Skin tone further down has other tones to try.": "Weiter unten bei Hautton gibt es andere Töne zum Ausprobieren.",
+"That code isn’t a whole character.": "Dieser Code ist keine ganze Figur.",
+"The button takes it to the right place.": "Der Button bringt ihn an die richtige Stelle."
 }

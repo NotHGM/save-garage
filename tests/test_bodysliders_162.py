@@ -29,7 +29,7 @@ APP = (ROOT / 'ui' / 'app.js').read_text('utf-8')
 CREDITS = (ROOT / 'CREDITS.md').read_text('utf-8')
 LANGS = {f.stem: json.loads(f.read_text('utf-8')) for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json'))}
 
-KW = 'body sliders slider shape muscles muscle abs six pack stomach belly thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody muscular build buff boobs bust waist skinny slim lean smaller'
+KW = 'body sliders slider shape muscles muscle abs six pack stomach belly thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody muscular build buff boobs bust waist skinny slim lean smaller chubby chubbier body type'
 KW_CODE = 'body code sgbody sgbody1 paste share import copy friend sliders'
 NEW = ['Change their body: weight, muscles, chest, butt and hips.',
        'The body sliders and body codes have their own section now.',

@@ -10125,7 +10125,7 @@
 "A body code starts with SGBODY1. It sets the sliders to the code’s amounts, for Lucia or Jason. Nothing changes in your save until you save your edits.": "체형 코드는 SGBODY1로 시작합니다. Lucia 또는 Jason의 슬라이더를 코드의 값으로 맞춥니다. 편집을 저장하기 전까지 세이브는 아무것도 바뀌지 않습니다.",
 "Change Lucia’s or Jason’s body with the game’s own controls: weight and muscle for each part of the body, chest, butt and hips. Nothing changes in your save until you save your edits.": "게임 자체의 조절 항목으로 Lucia나 Jason의 체형을 바꿉니다: 신체 부위별 체중과 근육, 가슴, 엉덩이, 골반. 편집을 저장하기 전까지 세이브는 아무것도 바뀌지 않습니다.",
 "Turn on Experimental options to use the sliders and body codes. The same switch is at the top of Clothes and outfits.": "슬라이더와 체형 코드를 사용하려면 실험적 옵션을 켜세요. 같은 스위치가 옷과 의상 맨 위에도 있어요.",
-"body sliders slider shape muscles muscle abs six pack stomach belly thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody muscular build buff boobs bust waist skinny slim lean smaller": "체형 슬라이더 슬라이더 체형 근육 두꺼운 더 크게 굴곡 뚱뚱 마른 체중 엉덩이 가슴 골반 허벅지 키 크기 체형 코드 sgbody 복근 식스팩 배 근육질 체격 유방 가슴둘레 허리 마른 날씬한 더 작게",
+"body sliders slider shape muscles muscle abs six pack stomach belly thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody muscular build buff boobs bust waist skinny slim lean smaller chubby chubbier body type": "체형 슬라이더 슬라이더 체형 근육 두꺼운 더 크게 굴곡 뚱뚱 마른 체중 엉덩이 가슴 골반 허벅지 키 크기 체형 코드 sgbody 복근 식스팩 배 근육질 체격 유방 가슴둘레 허리 마른 날씬한 더 작게 통통한 체형",
 "body code sgbody sgbody1 paste share import copy friend sliders": "체형 코드 sgbody sgbody1 붙여넣기 공유 가져오기 복사 친구 슬라이더",
 "Use this body code": "이 체형 코드 사용",
 "Opens Body sliders with the code in the box. Nothing changes until you use it and save your edits.": "코드가 입력된 상태로 체형 슬라이더를 엽니다. 코드를 사용하고 편집을 저장하기 전까지 아무것도 바뀌지 않습니다.",
@@ -15454,5 +15454,7 @@
 "Pick the look with the body you want first.": "먼저 원하는 몸을 가진 외형을 고르세요.",
 "Then find the other character in the list and press Only the face.": "그런 다음 목록에서 다른 캐릭터를 찾아 얼굴만을 누르세요.",
 "The skin tone comes with the face, so there can be a line at the neck.": "피부 톤은 얼굴을 따라오므로 목에 경계선이 보일 수 있어요.",
-"Skin tone further down has other tones to try.": "아래쪽 피부 톤에서 다른 톤도 써 볼 수 있어요."
+"Skin tone further down has other tones to try.": "아래쪽 피부 톤에서 다른 톤도 써 볼 수 있어요.",
+"That code isn’t a whole character.": "이 코드는 캐릭터 전체가 아니에요.",
+"The button takes it to the right place.": "버튼을 누르면 맞는 곳으로 옮겨져요."
 }
