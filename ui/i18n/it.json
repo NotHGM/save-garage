@@ -10787,8 +10787,6 @@
 "Emptying the collection also takes out looks and clothes that are already on, so do it first.": "Svuotare la collezione toglie anche i look e i vestiti già indossati, quindi fallo per primo.",
 "While Jason wears a look or clothes from here, don’t pick up hats or glasses in the game.": "Finché Jason indossa un aspetto o vestiti da qui, non raccogliere cappelli o occhiali nel gioco.",
 "The face and the body come from different people here, so the skin can have another shade at the neck.": "Qui il viso e il corpo sono di persone diverse, quindi la pelle può avere un’altra tonalità sul collo.",
-"Tick Keep Lucia’s own skin to give both the same one.": "Spunta Mantieni la pelle di Lucia per dare a entrambi la stessa.",
-"Tick Keep Jason’s own skin to give both the same one.": "Spunta Mantieni la pelle di Jason per dare a entrambi la stessa.",
 "The first button brings back her face, hair and body from before the first swap: use that one.": "Il primo pulsante le ridà il viso, i capelli e il corpo di prima del primo scambio: usa quello.",
 "The second is the look the game gives her at the start, for when the first doesn’t look right.": "Il secondo è il look che il gioco le dà all’inizio, per quando il primo non va bene.",
 "Clothes you put on her yourself stay with both.": "I vestiti che le hai messo tu restano con entrambi.",
@@ -11068,7 +11066,6 @@
 "Fingernails and toenails of other characters, for Lucia.": "Unghie di mani e piedi di altri personaggi, per Lucia.",
 "Each one is listed by who wears it in the game.": "Ognuna è elencata in base a chi la porta nel gioco.",
 "Add these nails": "Aggiungi queste unghie",
-"They showed for one player on a PS5.": "Un giocatore le ha viste su una PS5.",
 "If you don’t see them, load the save a second time.": "Se non le vedi, carica il salvataggio una seconda volta.",
 "Shoes and socks can cover the toenails.": "Scarpe e calze possono coprire le unghie dei piedi.",
 "Pick fingernails or toenails first.": "Scegli prima le unghie delle mani o dei piedi.",
@@ -14963,7 +14960,6 @@
 "A gun has no ammo, even after you buy some": "Un’arma non ha munizioni, neanche dopo averle comprate",
 "Add its ammo under Missing ammo. Not there, or still at 0? The character’s inventory may be full. Take out some clothes you don’t wear, then try again.": "Aggiungi le sue munizioni in Munizioni mancanti. Non ci sono, o restano a 0? Forse l’inventario del personaggio è pieno. Togli qualche vestito che non indossi e riprova.",
 "A line at the neck?": "Una linea sul collo?",
-"Untick this: the body then takes the skin tone that comes with the face.": "Togli la spunta qui: il corpo prende allora il tono di pelle che arriva con il volto.",
 "1 thing in your garages needs attention.": "1 elemento dei tuoi garage richiede attenzione.",
 "A mod shop can refuse a car with a tracker.": "Un’officina può rifiutare un’auto con localizzatore.",
 "Call it with ScooterBrothers in the game instead of taking it out of the garage.": "Chiamalo con ScooterBrothers nel gioco invece di prenderlo dal garage.",
@@ -15312,5 +15308,8 @@
 "Bridges, cranes and ships": "Ponti, gru e navi",
 "These stood whole in our test on a PC.": "Nel nostro test su PC erano tutti interi.",
 "You can drive on the steep ramp.": "Sulla rampa ripida puoi guidare.",
-"For most of the others nobody has checked yet whether they are solid.": "Per quasi tutti gli altri nessuno ha ancora controllato se sono solidi."
+"For most of the others nobody has checked yet whether they are solid.": "Per quasi tutti gli altri nessuno ha ancora controllato se sono solidi.",
+"Take the face and the body from the same look: then there was no line at the neck in our test on a PC.": "Prendi viso e corpo dallo stesso aspetto: così nel nostro test su PC non c’era nessuna linea sul collo.",
+"Untick this and take the look’s body too: then there was none in our test on a PC.": "Togli la spunta e prendi anche il corpo dell’aspetto: così nel nostro test su PC non c’era.",
+"They showed in our test on a PC and for a player on a PS5.": "Si vedevano nel nostro test su PC e per un giocatore su PS5."
 }

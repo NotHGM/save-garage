@@ -10787,8 +10787,6 @@
 "Emptying the collection also takes out looks and clothes that are already on, so do it first.": "A gyűjtemény kiürítése a már viselt külsőt és ruhákat is eltávolítja, ezért ezzel kezdd.",
 "While Jason wears a look or clothes from here, don’t pick up hats or glasses in the game.": "Amíg Jason innen származó külsőt vagy ruhát visel, ne vegyél fel kalapot vagy szemüveget a játékban.",
 "The face and the body come from different people here, so the skin can have another shade at the neck.": "Itt az arc és a test más-más embertől származik, ezért a bőr a nyaknál eltérő árnyalatú lehet.",
-"Tick Keep Lucia’s own skin to give both the same one.": "Jelöld be a Lucia saját bőrének megtartása lehetőséget, hogy mindkettő ugyanazt kapja.",
-"Tick Keep Jason’s own skin to give both the same one.": "Jelöld be a Jason saját bőrének megtartása lehetőséget, hogy mindkettő ugyanazt kapja.",
 "The first button brings back her face, hair and body from before the first swap: use that one.": "Az első gomb az első csere előtti arcát, haját és testét hozza vissza: ezt használd.",
 "The second is the look the game gives her at the start, for when the first doesn’t look right.": "A második az a külső, amelyet a játék az elején ad neki, arra az esetre, ha az első nem néz ki jól.",
 "Clothes you put on her yourself stay with both.": "A ruhák, amelyeket te adtál rá, mindkettőnél megmaradnak.",
@@ -11068,7 +11066,6 @@
 "Fingernails and toenails of other characters, for Lucia.": "Más karakterek kéz- és lábkörmei Luciának.",
 "Each one is listed by who wears it in the game.": "Mindegyik aszerint szerepel, hogy ki viseli a játékban.",
 "Add these nails": "Körmök hozzáadása",
-"They showed for one player on a PS5.": "Egy játékosnál PS5-ön megjelentek.",
 "If you don’t see them, load the save a second time.": "Ha nem látod őket, töltsd be még egyszer a mentést.",
 "Shoes and socks can cover the toenails.": "A cipő és a zokni eltakarhatja a lábkörmöket.",
 "Pick fingernails or toenails first.": "Előbb válassz kéz- vagy lábkörmöt.",
@@ -14963,7 +14960,6 @@
 "A gun has no ammo, even after you buy some": "Egy fegyverhez nincs lőszer, még vásárlás után sem",
 "Add its ammo under Missing ammo. Not there, or still at 0? The character’s inventory may be full. Take out some clothes you don’t wear, then try again.": "Add hozzá a lőszerét a Hiányzó lőszer résznél. Nincs ott, vagy még mindig 0? Lehet, hogy tele van a karakter leltára. Vegyél ki néhány ruhát, amit nem hordasz, aztán próbáld újra.",
 "A line at the neck?": "Vonal látszik a nyakon?",
-"Untick this: the body then takes the skin tone that comes with the face.": "Vedd ki innen a pipát: ekkor a test az archoz tartozó bőrszínt kapja.",
 "1 thing in your garages needs attention.": "1 dolog a garázsaidban figyelmet igényel.",
 "A mod shop can refuse a car with a tracker.": "Egy tuningműhely visszautasíthatja a nyomkövetős autót.",
 "Call it with ScooterBrothers in the game instead of taking it out of the garage.": "A játékban a ScooterBrothersszel hívd, ne a garázsból vidd ki.",
@@ -15312,5 +15308,8 @@
 "Bridges, cranes and ships": "Hidak, daruk és hajók",
 "These stood whole in our test on a PC.": "Ezek a PC-s tesztünkben hiánytalanul megjelentek.",
 "You can drive on the steep ramp.": "A meredek rámpára fel lehet hajtani.",
-"For most of the others nobody has checked yet whether they are solid.": "A többi nagy részénél még senki sem nézte meg, hogy szilárd-e."
+"For most of the others nobody has checked yet whether they are solid.": "A többi nagy részénél még senki sem nézte meg, hogy szilárd-e.",
+"Take the face and the body from the same look: then there was no line at the neck in our test on a PC.": "Vedd az arcot és a testet ugyanabból a kinézetből: így a PC-s tesztünkben nem volt vonal a nyaknál.",
+"Untick this and take the look’s body too: then there was none in our test on a PC.": "Vedd ki a pipát, és vedd át a kinézet testét is: így a PC-s tesztünkben nem volt.",
+"They showed in our test on a PC and for a player on a PS5.": "A PC-s tesztünkben és egy játékosnál PS5-ön is látszottak."
 }

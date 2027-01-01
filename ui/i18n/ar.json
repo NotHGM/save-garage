@@ -10787,8 +10787,6 @@
 "Emptying the collection also takes out looks and clothes that are already on, so do it first.": "إفراغ المجموعة يزيل أيضًا المظاهر والملابس المرتداة بالفعل، لذا ابدأ به.",
 "While Jason wears a look or clothes from here, don’t pick up hats or glasses in the game.": "ما دام Jason يرتدي مظهرًا أو ملابس من هنا، فلا تلتقط قبعات أو نظارات في اللعبة.",
 "The face and the body come from different people here, so the skin can have another shade at the neck.": "الوجه والجسم هنا من شخصين مختلفين، لذا قد تختلف درجة لون البشرة عند الرقبة.",
-"Tick Keep Lucia’s own skin to give both the same one.": "حدّد «إبقاء بشرة Lucia نفسها» ليحصل كلاهما على البشرة نفسها.",
-"Tick Keep Jason’s own skin to give both the same one.": "حدّد «إبقاء بشرة Jason نفسها» ليحصل كلاهما على البشرة نفسها.",
 "The first button brings back her face, hair and body from before the first swap: use that one.": "الزر الأول يعيد وجهها وشعرها وجسمها كما كانت قبل أول تبديل: استخدم هذا الزر.",
 "The second is the look the game gives her at the start, for when the first doesn’t look right.": "والثاني هو المظهر الذي تمنحها إياه اللعبة في البداية، إذا لم يبدُ الأول صحيحًا.",
 "Clothes you put on her yourself stay with both.": "الملابس التي ألبستها إياها بنفسك تبقى مع الزرين.",
@@ -11068,7 +11066,6 @@
 "Fingernails and toenails of other characters, for Lucia.": "أظافر يدين وقدمين لشخصيات أخرى، لـ Lucia.",
 "Each one is listed by who wears it in the game.": "كل واحدة مدرجة باسم من ترتديها في اللعبة.",
 "Add these nails": "إضافة هذه الأظافر",
-"They showed for one player on a PS5.": "ظهرت لدى لاعب واحد على PS5.",
 "If you don’t see them, load the save a second time.": "إذا لم ترها، فحمّل الحفظ مرة ثانية.",
 "Shoes and socks can cover the toenails.": "قد تغطي الأحذية والجوارب أظافر القدمين.",
 "Pick fingernails or toenails first.": "اختر أظافر اليدين أو القدمين أولًا.",
@@ -14963,7 +14960,6 @@
 "A gun has no ammo, even after you buy some": "سلاح بلا ذخيرة، حتى بعد أن تشتريها",
 "Add its ammo under Missing ammo. Not there, or still at 0? The character’s inventory may be full. Take out some clothes you don’t wear, then try again.": "أضف ذخيرته ضمن الذخيرة الناقصة. ليست هناك، أو ما زالت عند 0؟ قد يكون مخزون الشخصية ممتلئًا. أزل بعض الملابس التي لا ترتديها، ثم حاول مجددًا.",
 "A line at the neck?": "هل يظهر خط عند الرقبة؟",
-"Untick this: the body then takes the skin tone that comes with the face.": "ألغِ هذا الخيار: عندها يأخذ الجسم لون البشرة الذي يأتي مع الوجه.",
 "1 thing in your garages needs attention.": "عنصر واحد في مرائبك يحتاج إلى انتباه.",
 "A mod shop can refuse a car with a tracker.": "قد ترفض ورشة التعديل سيارة فيها جهاز تعقّب.",
 "Call it with ScooterBrothers in the game instead of taking it out of the garage.": "اطلبها عبر ScooterBrothers في اللعبة بدل إخراجها من المرآب.",
@@ -15312,5 +15308,8 @@
 "Bridges, cranes and ships": "جسور ورافعات وسفن",
 "These stood whole in our test on a PC.": "ظهرت هذه كاملة في اختبارنا على الكمبيوتر.",
 "You can drive on the steep ramp.": "يمكنك القيادة على المنحدر الحاد.",
-"For most of the others nobody has checked yet whether they are solid.": "أما معظم البقية فلم يتحقق أحد بعد مما إذا كانت صلبة."
+"For most of the others nobody has checked yet whether they are solid.": "أما معظم البقية فلم يتحقق أحد بعد مما إذا كانت صلبة.",
+"Take the face and the body from the same look: then there was no line at the neck in our test on a PC.": "خذ الوجه والجسم من المظهر نفسه: عندها لم يظهر خط عند الرقبة في اختبارنا على الكمبيوتر.",
+"Untick this and take the look’s body too: then there was none in our test on a PC.": "ألغِ هذا الخيار وخذ جسم المظهر أيضًا: عندها لم يظهر أي خط في اختبارنا على الكمبيوتر.",
+"They showed in our test on a PC and for a player on a PS5.": "ظهرت في اختبارنا على الكمبيوتر ولدى لاعب على PS5."
 }

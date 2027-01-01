@@ -10787,8 +10787,6 @@
 "Emptying the collection also takes out looks and clothes that are already on, so do it first.": "Vider la collection enlève aussi les looks et vêtements déjà portés, alors commence par là.",
 "While Jason wears a look or clothes from here, don’t pick up hats or glasses in the game.": "Tant que Jason porte un look ou des vêtements d’ici, ne ramasse pas de chapeaux ni de lunettes dans le jeu.",
 "The face and the body come from different people here, so the skin can have another shade at the neck.": "Ici, le visage et le corps viennent de personnes différentes, la peau peut donc avoir une autre teinte au niveau du cou.",
-"Tick Keep Lucia’s own skin to give both the same one.": "Coche Garder la peau de Lucia pour donner la même aux deux.",
-"Tick Keep Jason’s own skin to give both the same one.": "Coche Garder la peau de Jason pour donner la même aux deux.",
 "The first button brings back her face, hair and body from before the first swap: use that one.": "Le premier bouton remet son visage, ses cheveux et son corps d’avant le premier échange : utilise celui-là.",
 "The second is the look the game gives her at the start, for when the first doesn’t look right.": "Le second est le look que le jeu lui donne au début, si le premier ne rend pas bien.",
 "Clothes you put on her yourself stay with both.": "Les vêtements que tu lui as mis toi-même restent avec les deux.",
@@ -11068,7 +11066,6 @@
 "Fingernails and toenails of other characters, for Lucia.": "Ongles des mains et des pieds d’autres personnages, pour Lucia.",
 "Each one is listed by who wears it in the game.": "Chacun est classé selon qui le porte dans le jeu.",
 "Add these nails": "Ajouter ces ongles",
-"They showed for one player on a PS5.": "Un joueur les a vus sur une PS5.",
 "If you don’t see them, load the save a second time.": "Si tu ne les vois pas, charge la sauvegarde une deuxième fois.",
 "Shoes and socks can cover the toenails.": "Les chaussures et les chaussettes peuvent cacher les ongles des pieds.",
 "Pick fingernails or toenails first.": "Choisis d’abord des ongles des mains ou des pieds.",
@@ -14963,7 +14960,6 @@
 "A gun has no ammo, even after you buy some": "Une arme n’a pas de munitions, même après en avoir acheté",
 "Add its ammo under Missing ammo. Not there, or still at 0? The character’s inventory may be full. Take out some clothes you don’t wear, then try again.": "Ajoute ses munitions sous Munitions manquantes. Elles n’y sont pas, ou restent à 0 ? L’inventaire du personnage est peut-être plein. Retire des vêtements que tu ne portes pas, puis réessaie.",
 "A line at the neck?": "Une ligne au niveau du cou ?",
-"Untick this: the body then takes the skin tone that comes with the face.": "Décoche cette case : le corps prend alors la teinte de peau qui vient avec le visage.",
 "1 thing in your garages needs attention.": "1 point de tes garages demande ton attention.",
 "A mod shop can refuse a car with a tracker.": "Un atelier peut refuser une voiture équipée d’un traceur.",
 "Call it with ScooterBrothers in the game instead of taking it out of the garage.": "Appelle-le avec ScooterBrothers dans le jeu au lieu de le sortir du garage.",
@@ -15312,5 +15308,8 @@
 "Bridges, cranes and ships": "Ponts, grues et navires",
 "These stood whole in our test on a PC.": "Ils étaient bien entiers dans notre test sur PC.",
 "You can drive on the steep ramp.": "Tu peux rouler sur la rampe raide.",
-"For most of the others nobody has checked yet whether they are solid.": "Pour la plupart des autres, personne n’a encore vérifié s’ils sont solides."
+"For most of the others nobody has checked yet whether they are solid.": "Pour la plupart des autres, personne n’a encore vérifié s’ils sont solides.",
+"Take the face and the body from the same look: then there was no line at the neck in our test on a PC.": "Prends le visage et le corps du même look : il n’y avait alors pas de ligne au cou dans notre test sur PC.",
+"Untick this and take the look’s body too: then there was none in our test on a PC.": "Décoche ceci et prends aussi le corps du look : il n’y en avait alors pas dans notre test sur PC.",
+"They showed in our test on a PC and for a player on a PS5.": "Ils se voyaient dans notre test sur PC et chez un joueur sur PS5."
 }

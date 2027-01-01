@@ -10787,8 +10787,6 @@
 "Emptying the collection also takes out looks and clothes that are already on, so do it first.": "Очистка коллекции убирает и уже надетые внешность и одежду, поэтому сделай это в первую очередь.",
 "While Jason wears a look or clothes from here, don’t pick up hats or glasses in the game.": "Пока на Jason внешность или одежда отсюда, не подбирай в игре головные уборы и очки.",
 "The face and the body come from different people here, so the skin can have another shade at the neck.": "Лицо и тело здесь от разных людей, поэтому на шее кожа может быть другого оттенка.",
-"Tick Keep Lucia’s own skin to give both the same one.": "Отметь «Оставить кожу Lucia», чтобы у обеих частей она была одинаковой.",
-"Tick Keep Jason’s own skin to give both the same one.": "Отметь «Оставить кожу Jason», чтобы у обеих частей она была одинаковой.",
 "The first button brings back her face, hair and body from before the first swap: use that one.": "Первая кнопка возвращает её лицо, волосы и тело, какими они были до первой замены: используй её.",
 "The second is the look the game gives her at the start, for when the first doesn’t look right.": "Вторая возвращает внешность, которую игра даёт ей в начале, на случай если с первой что-то выглядит не так.",
 "Clothes you put on her yourself stay with both.": "Одежда, которую ты надел на неё сам, остаётся в обоих случаях.",
@@ -11068,7 +11066,6 @@
 "Fingernails and toenails of other characters, for Lucia.": "Ногти на руках и ногах других персонажей для Lucia.",
 "Each one is listed by who wears it in the game.": "Они подписаны тем, кто носит их в игре.",
 "Add these nails": "Добавить эти ногти",
-"They showed for one player on a PS5.": "У одного игрока они были видны на PS5.",
 "If you don’t see them, load the save a second time.": "Если их не видно, загрузите сохранение второй раз.",
 "Shoes and socks can cover the toenails.": "Обувь и носки могут закрывать ногти на ногах.",
 "Pick fingernails or toenails first.": "Сначала выберите ногти на руках или ногах.",
@@ -14963,7 +14960,6 @@
 "A gun has no ammo, even after you buy some": "У оружия нет патронов, даже если их купить",
 "Add its ammo under Missing ammo. Not there, or still at 0? The character’s inventory may be full. Take out some clothes you don’t wear, then try again.": "Добавь патроны к нему в разделе «Недостающие боеприпасы». Их там нет или всё ещё 0? Возможно, инвентарь персонажа заполнен. Убери часть одежды, которую не носишь, и попробуй снова.",
 "A line at the neck?": "Видна линия на шее?",
-"Untick this: the body then takes the skin tone that comes with the face.": "Сними эту галочку: тогда тело получит оттенок кожи, который идёт вместе с лицом.",
 "1 thing in your garages needs attention.": "1 пункт в твоих гаражах требует внимания.",
 "A mod shop can refuse a car with a tracker.": "Мастерская может отказать машине с трекером.",
 "Call it with ScooterBrothers in the game instead of taking it out of the garage.": "Вызывай его в игре через ScooterBrothers, а не забирай из гаража.",
@@ -15312,5 +15308,8 @@
 "Bridges, cranes and ships": "Мосты, краны и корабли",
 "These stood whole in our test on a PC.": "В нашем тесте на ПК они появились целиком.",
 "You can drive on the steep ramp.": "По крутой рампе можно ездить.",
-"For most of the others nobody has checked yet whether they are solid.": "У большинства остальных никто ещё не проверил, твёрдые ли они."
+"For most of the others nobody has checked yet whether they are solid.": "У большинства остальных никто ещё не проверил, твёрдые ли они.",
+"Take the face and the body from the same look: then there was no line at the neck in our test on a PC.": "Возьми лицо и тело от одного и того же облика: тогда в нашем тесте на ПК линии на шее не было.",
+"Untick this and take the look’s body too: then there was none in our test on a PC.": "Сними галочку и возьми ещё и тело этого облика: тогда в нашем тесте на ПК линии не было.",
+"They showed in our test on a PC and for a player on a PS5.": "Они были видны в нашем тесте на ПК и у одного игрока на PS5."
 }

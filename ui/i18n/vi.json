@@ -10787,8 +10787,6 @@
 "Emptying the collection also takes out looks and clothes that are already on, so do it first.": "Việc làm trống bộ sưu tập cũng gỡ bỏ diện mạo và quần áo đang mặc, vì vậy hãy làm việc này trước tiên.",
 "While Jason wears a look or clothes from here, don’t pick up hats or glasses in the game.": "Khi Jason đang dùng diện mạo hoặc quần áo từ đây, đừng nhặt mũ hay kính trong trò chơi.",
 "The face and the body come from different people here, so the skin can have another shade at the neck.": "Ở đây khuôn mặt và cơ thể là của hai người khác nhau, nên màu da có thể bị lệch ở cổ.",
-"Tick Keep Lucia’s own skin to give both the same one.": "Đánh dấu Giữ làn da của riêng Lucia để cả hai có cùng một màu da.",
-"Tick Keep Jason’s own skin to give both the same one.": "Đánh dấu Giữ làn da của riêng Jason để cả hai có cùng một màu da.",
 "The first button brings back her face, hair and body from before the first swap: use that one.": "Nút đầu tiên đưa khuôn mặt, tóc và cơ thể của cô ấy về như trước lần đổi đầu tiên: hãy dùng nút đó.",
 "The second is the look the game gives her at the start, for when the first doesn’t look right.": "Nút thứ hai là diện mạo mà trò chơi cho cô ấy lúc bắt đầu, dùng khi nút đầu tiên cho kết quả trông không đúng.",
 "Clothes you put on her yourself stay with both.": "Quần áo bạn tự mặc cho cô ấy vẫn được giữ lại với cả hai nút.",
@@ -11068,7 +11066,6 @@
 "Fingernails and toenails of other characters, for Lucia.": "Móng tay và móng chân của các nhân vật khác, dành cho Lucia.",
 "Each one is listed by who wears it in the game.": "Mỗi bộ được liệt kê theo người đeo nó trong trò chơi.",
 "Add these nails": "Thêm bộ móng này",
-"They showed for one player on a PS5.": "Một người chơi đã thấy chúng trên PS5.",
 "If you don’t see them, load the save a second time.": "Nếu bạn không thấy, hãy tải bản lưu lần thứ hai.",
 "Shoes and socks can cover the toenails.": "Giày và tất có thể che móng chân.",
 "Pick fingernails or toenails first.": "Hãy chọn móng tay hoặc móng chân trước.",
@@ -14963,7 +14960,6 @@
 "A gun has no ammo, even after you buy some": "Súng không có đạn, kể cả sau khi mua",
 "Add its ammo under Missing ammo. Not there, or still at 0? The character’s inventory may be full. Take out some clothes you don’t wear, then try again.": "Thêm đạn cho súng ở mục Thiếu đạn. Không có ở đó, hoặc vẫn là 0? Có thể túi đồ của nhân vật đã đầy. Bỏ bớt quần áo không mặc rồi thử lại.",
 "A line at the neck?": "Có đường ranh ở cổ?",
-"Untick this: the body then takes the skin tone that comes with the face.": "Bỏ dấu tích này: cơ thể sẽ lấy màu da đi kèm khuôn mặt.",
 "1 thing in your garages needs attention.": "Có 1 mục trong gara của bạn cần chú ý.",
 "A mod shop can refuse a car with a tracker.": "Tiệm độ xe có thể từ chối xe có thiết bị theo dõi.",
 "Call it with ScooterBrothers in the game instead of taking it out of the garage.": "Hãy gọi xe qua ScooterBrothers trong trò chơi thay vì lấy từ gara.",
@@ -15312,5 +15308,8 @@
 "Bridges, cranes and ships": "Cầu, cần cẩu và tàu",
 "These stood whole in our test on a PC.": "Trong thử nghiệm trên PC, chúng hiện ra đầy đủ.",
 "You can drive on the steep ramp.": "Bạn có thể lái xe lên dốc đứng.",
-"For most of the others nobody has checked yet whether they are solid.": "Với phần lớn những cái còn lại, chưa ai kiểm tra xem chúng có đặc hay không."
+"For most of the others nobody has checked yet whether they are solid.": "Với phần lớn những cái còn lại, chưa ai kiểm tra xem chúng có đặc hay không.",
+"Take the face and the body from the same look: then there was no line at the neck in our test on a PC.": "Hãy lấy khuôn mặt và cơ thể từ cùng một ngoại hình: khi đó không có đường viền ở cổ trong thử nghiệm trên PC.",
+"Untick this and take the look’s body too: then there was none in our test on a PC.": "Bỏ chọn mục này và lấy cả cơ thể của ngoại hình: khi đó không có đường viền trong thử nghiệm trên PC.",
+"They showed in our test on a PC and for a player on a PS5.": "Chúng hiện ra trong thử nghiệm trên PC và với một người chơi trên PS5."
 }

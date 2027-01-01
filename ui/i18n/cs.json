@@ -10787,8 +10787,6 @@
 "Emptying the collection also takes out looks and clothes that are already on, so do it first.": "Vyprázdnění sbírky sundá i vzhledy a oblečení, které už jsou na postavě, takže to udělej nejdřív.",
 "While Jason wears a look or clothes from here, don’t pick up hats or glasses in the game.": "Dokud má Jason vzhled nebo oblečení odsud, neber ve hře čepice ani brýle.",
 "The face and the body come from different people here, so the skin can have another shade at the neck.": "Obličej a tělo jsou tady od různých lidí, takže kůže na krku může mít jiný odstín.",
-"Tick Keep Lucia’s own skin to give both the same one.": "Zaškrtni „Zachovat Luciinu vlastní kůži“ a obě části budou stejné.",
-"Tick Keep Jason’s own skin to give both the same one.": "Zaškrtni „Zachovat Jasonovu vlastní kůži“ a obě části budou stejné.",
 "The first button brings back her face, hair and body from before the first swap: use that one.": "První tlačítko vrátí její obličej, vlasy a tělo z doby před první výměnou: použij to.",
 "The second is the look the game gives her at the start, for when the first doesn’t look right.": "Druhé je vzhled, který jí dává hra na začátku, pro případ, že první nevypadá dobře.",
 "Clothes you put on her yourself stay with both.": "Oblečení, které jí dáš sám, zůstane u obou.",
@@ -11068,7 +11066,6 @@
 "Fingernails and toenails of other characters, for Lucia.": "Nehty na rukou a nohou jiných postav, pro Lucii.",
 "Each one is listed by who wears it in the game.": "U každých je uvedeno, kdo je ve hře nosí.",
 "Add these nails": "Přidat tyto nehty",
-"They showed for one player on a PS5.": "Jednomu hráči se na PS5 ukázaly.",
 "If you don’t see them, load the save a second time.": "Pokud je nevidíš, načti save podruhé.",
 "Shoes and socks can cover the toenails.": "Boty a ponožky můžou nehty na nohou zakrývat.",
 "Pick fingernails or toenails first.": "Nejdřív vyber nehty na rukou nebo na nohou.",
@@ -14963,7 +14960,6 @@
 "A gun has no ammo, even after you buy some": "Zbraň nemá munici, ani když si ji koupíš",
 "Add its ammo under Missing ammo. Not there, or still at 0? The character’s inventory may be full. Take out some clothes you don’t wear, then try again.": "Přidej její munici v Chybějící munice. Není tam, nebo má pořád 0? Inventář postavy může být plný. Odeber nějaké oblečení, které nenosíš, a zkus to znovu.",
 "A line at the neck?": "Na krku je vidět čára?",
-"Untick this: the body then takes the skin tone that comes with the face.": "Zruš tohle zaškrtnutí: tělo pak dostane odstín pleti, který patří k obličeji.",
 "1 thing in your garages needs attention.": "1 věc v tvých garážích vyžaduje pozornost.",
 "A mod shop can refuse a car with a tracker.": "Tuningová dílna může auto s trackerem odmítnout.",
 "Call it with ScooterBrothers in the game instead of taking it out of the garage.": "Zavolej si ho ve hře přes ScooterBrothers, místo abys ho bral z garáže.",
@@ -15312,5 +15308,8 @@
 "Bridges, cranes and ships": "Mosty, jeřáby a lodě",
 "These stood whole in our test on a PC.": "V našem testu na PC stály celé.",
 "You can drive on the steep ramp.": "Po strmé rampě se dá jezdit.",
-"For most of the others nobody has checked yet whether they are solid.": "U většiny ostatních zatím nikdo neověřil, jestli jsou pevné."
+"For most of the others nobody has checked yet whether they are solid.": "U většiny ostatních zatím nikdo neověřil, jestli jsou pevné.",
+"Take the face and the body from the same look: then there was no line at the neck in our test on a PC.": "Vezmi obličej i tělo ze stejného vzhledu: pak v našem testu na PC na krku žádná čára nebyla.",
+"Untick this and take the look’s body too: then there was none in our test on a PC.": "Odškrtni to a vezmi i tělo toho vzhledu: pak v našem testu na PC žádná nebyla.",
+"They showed in our test on a PC and for a player on a PS5.": "Byly vidět v našem testu na PC a u jednoho hráče na PS5."
 }

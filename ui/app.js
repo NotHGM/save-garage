@@ -13184,23 +13184,23 @@
   const clOwnSkinAvail = p => p?.ownSkin === true;   // 1.63.0: the engine offers the box for this look (own_skin_strips)
   // 1.70.0 (GitHub #771, shura1_2, vonnysinatra, asapd4, Discord: "head and body have different skin tones"): the skin tone
   // comes with a look's face, the hands and feet with its body. With the two from different people (or one of them the
-  // player's own) they can differ, which shows at the neck: said under What to change, with the box that evens it out
+  // player's own) they can differ, which shows at the neck: said under What to change. The own-skin box doesn't even it
+  // out (Vicki's face on Lucia, PC, 1 Jan 2027: a hard line with the box and without it, none with the body taken too)
   // (a player's Karim head took Jason's tone with it). The box counts for the look the face comes from too.
   const clSkinLooks = (list, pick) => [pick?.preset, pick?.faceFrom].map(id => id && list.find(p => p.id === id)).filter(Boolean);
   const clSkinCan = (list, pick) => clSkinLooks(list, pick).some(clOwnSkinAvail);
   const clSkinMixed = (list, pick) => !!pick?.preset && pick.preset !== 'own' && clSkinCan(list, pick) && !pick.ownSkin
     && (!!pick.faceFrom || (pick.parts.includes('face') !== pick.parts.includes('body') && clSkinLooks(list, pick).every(p => !clWhole(p))));
-  const CL_SKIN_MIX = {lucia: 'The face and the body come from different people here, so the skin can have another shade at the neck. Tick Keep Lucia’s own skin to give both the same one.',
-    jason: 'The face and the body come from different people here, so the skin can have another shade at the neck. Tick Keep Jason’s own skin to give both the same one.'};
+  const CL_SKIN_MIX = 'The face and the body come from different people here, so the skin can have another shade at the neck. Take the face and the body from the same look: then there was no line at the neck in our test on a PC.';
   // ridiona on Discord: with the box ticked the burnt skin was gone, but the face had Raul's tone and the body Jason's
-  const CL_OWNSKIN_FACE = 'Some faces bring a skin colour of their own, so in the game the face can still have another shade than the body. A line at the neck? Untick this: the body then takes the skin tone that comes with the face.';
+  const CL_OWNSKIN_FACE = 'Some faces bring a skin colour of their own, so in the game the face can still have another shade than the body. A line at the neck? Untick this and take the look’s body too: then there was none in our test on a PC.';
   function clOwnSkinHtml(who, list, pick, on) {
     if (!list.some(clOwnSkinAvail)) return '';
     const picked = pick?.preset ? list.find(p => p.id === pick.preset) : null, off = !!picked && !clSkinCan(list, pick);
     // the note: the greyed reason when a look brings no other skin; the experimental caveat for a confirmed look (its
     // skin is from a save, so ticking the box changes a confirmed look); the plain hint for an unsure look or no pick
     const note = off ? CL_OWNSKIN_NONE[who] : picked && !clSkinU(picked) ? CL_OWNSKIN_SAVE : CL_OWNSKIN_NOTE[who];
-    return `${clSkinMixed(list, pick) ? `<p class="note warn cl-skinmix">${esc(CL_SKIN_MIX[who])}</p>` : ''}<label class="check cl-ownskin"><input type="checkbox" data-cl-ownskin data-who="${who}" ${clOwnSkinOn(who, pick) && !off ? 'checked' : ''} ${on && !off ? '' : 'disabled'} aria-describedby="cl-ownskin-n-${who}"><span>${esc(CL_OWNSKIN[who])}</span></label>
+    return `${clSkinMixed(list, pick) ? `<p class="note warn cl-skinmix">${esc(CL_SKIN_MIX)}</p>` : ''}<label class="check cl-ownskin"><input type="checkbox" data-cl-ownskin data-who="${who}" ${clOwnSkinOn(who, pick) && !off ? 'checked' : ''} ${on && !off ? '' : 'disabled'} aria-describedby="cl-ownskin-n-${who}"><span>${esc(CL_OWNSKIN[who])}</span></label>
       <p class="note cl-ownskin-note${off ? ' cl-ownskin-why' : ''}" id="cl-ownskin-n-${who}">${esc(note)}</p>${pick?.ownSkin && !off && (pick.parts || []).includes('face') ? `<p class="note cl-ownskin-note">${esc(CL_OWNSKIN_FACE)}</p>` : ''}`;
   }
   // EXPERIMENTAL first-zone redraw (vickiredraw2-164; engine charlooks.REDRAW_ZONE1): off by default. For a look the
@@ -14089,7 +14089,7 @@
         ${on ? '' : wdExpLine()}
         ${NAIL_PARTS.map(box).join('')}
         <div class="row"><button type="button" class="btn small primary" data-act="ns-nails-add" data-who="${who}" ${on ? '' : 'disabled'}>${ic('plus')}<span>${esc('Add these nails')}</span></button></div>
-        <p class="note">${esc('They showed for one player on a PS5.')} ${esc('If you don’t see them, load the save a second time.')} ${esc('Shoes and socks can cover the toenails.')}</p></div></details>`;
+        <p class="note">${esc('They showed in our test on a PC and for a player on a PS5.')} ${esc('If you don’t see them, load the save a second time.')} ${esc('Shoes and socks can cover the toenails.')}</p></div></details>`;
   }
   // ---- Skin tone (1.70.0; asked for on Discord again and again: "how do I make her skin lighter"): the game's own skin
   // tones as colours (engine skintones.py, R.tones), picked with one click. A tone is Custom hash's part 'skin', so it is

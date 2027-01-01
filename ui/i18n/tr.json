@@ -10787,8 +10787,6 @@
 "Emptying the collection also takes out looks and clothes that are already on, so do it first.": "Koleksiyonu boşaltmak zaten giyilmiş görünümleri ve kıyafetleri de çıkarır, bu yüzden önce bunu yapın.",
 "While Jason wears a look or clothes from here, don’t pick up hats or glasses in the game.": "Jason buradan bir görünüm veya kıyafet giyerken oyunda şapka veya gözlük almayın.",
 "The face and the body come from different people here, so the skin can have another shade at the neck.": "Yüz ve vücut burada farklı kişilerden geliyor, bu yüzden boyunda ten başka bir tonda olabilir.",
-"Tick Keep Lucia’s own skin to give both the same one.": "İkisine de aynı teni vermek için Lucia’nın kendi tenini koru seçeneğini işaretleyin.",
-"Tick Keep Jason’s own skin to give both the same one.": "İkisine de aynı teni vermek için Jason’ın kendi tenini koru seçeneğini işaretleyin.",
 "The first button brings back her face, hair and body from before the first swap: use that one.": "İlk düğme, ilk değişimden önceki yüzünü, saçını ve vücudunu geri getirir: onu kullanın.",
 "The second is the look the game gives her at the start, for when the first doesn’t look right.": "İkincisi oyunun ona başlangıçta verdiği görünümdür, ilki doğru görünmediğinde kullanılır.",
 "Clothes you put on her yourself stay with both.": "Ona kendiniz giydirdiğiniz kıyafetler ikisinde de kalır.",
@@ -11068,7 +11066,6 @@
 "Fingernails and toenails of other characters, for Lucia.": "Diğer karakterlerin el ve ayak tırnakları, Lucia için.",
 "Each one is listed by who wears it in the game.": "Her biri oyunda kimin taktığına göre listelenir.",
 "Add these nails": "Bu tırnakları ekle",
-"They showed for one player on a PS5.": "Bir oyuncu bunları PS5’te gördü.",
 "If you don’t see them, load the save a second time.": "Göremezsen kaydı ikinci kez yükle.",
 "Shoes and socks can cover the toenails.": "Ayakkabılar ve çoraplar ayak tırnaklarını kapatabilir.",
 "Pick fingernails or toenails first.": "Önce el veya ayak tırnaklarını seç.",
@@ -14963,7 +14960,6 @@
 "A gun has no ammo, even after you buy some": "Bir silahın cephanesi yok, satın alsan bile",
 "Add its ammo under Missing ammo. Not there, or still at 0? The character’s inventory may be full. Take out some clothes you don’t wear, then try again.": "Cephanesini Eksik cephane bölümünden ekle. Orada yok mu, ya da hâlâ 0 mı? Karakterin envanteri dolu olabilir. Giymediğin bazı kıyafetleri çıkar, sonra tekrar dene.",
 "A line at the neck?": "Boyunda bir çizgi mi var?",
-"Untick this: the body then takes the skin tone that comes with the face.": "Bu işareti kaldır: vücut o zaman yüzle gelen ten rengini alır.",
 "1 thing in your garages needs attention.": "Garajlarında dikkat isteyen 1 şey var.",
 "A mod shop can refuse a car with a tracker.": "Bir modifiye dükkânı takip cihazlı arabayı reddedebilir.",
 "Call it with ScooterBrothers in the game instead of taking it out of the garage.": "Garajdan çıkarmak yerine oyunda ScooterBrothers ile çağır.",
@@ -15312,5 +15308,8 @@
 "Bridges, cranes and ships": "Köprüler, vinçler ve gemiler",
 "These stood whole in our test on a PC.": "PC testimizde bunlar eksiksiz göründü.",
 "You can drive on the steep ramp.": "Dik rampada araba sürebilirsin.",
-"For most of the others nobody has checked yet whether they are solid.": "Diğerlerinin çoğunda katı olup olmadıklarını henüz kimse denemedi."
+"For most of the others nobody has checked yet whether they are solid.": "Diğerlerinin çoğunda katı olup olmadıklarını henüz kimse denemedi.",
+"Take the face and the body from the same look: then there was no line at the neck in our test on a PC.": "Yüzü ve vücudu aynı görünümden al: PC testimizde o zaman boyunda çizgi yoktu.",
+"Untick this and take the look’s body too: then there was none in our test on a PC.": "Bunun işaretini kaldır ve görünümün vücudunu da al: PC testimizde o zaman çizgi yoktu.",
+"They showed in our test on a PC and for a player on a PS5.": "PC testimizde ve PS5’teki bir oyuncuda göründüler."
 }

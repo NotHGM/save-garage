@@ -10787,8 +10787,6 @@
 "Emptying the collection also takes out looks and clothes that are already on, so do it first.": "コレクションを空にすると、すでに身につけている外観や服も外れるので、最初に行ってください。",
 "While Jason wears a look or clothes from here, don’t pick up hats or glasses in the game.": "Jasonがここで選んだ外観や服を身につけている間は、ゲーム内で帽子やメガネを拾わないでください。",
 "The face and the body come from different people here, so the skin can have another shade at the neck.": "ここでは顔と体が別の人物のものなので、首のところで肌の色合いが違って見えることがあります。",
-"Tick Keep Lucia’s own skin to give both the same one.": "両方を同じ肌にするには、「Lucia自身の肌を残す」にチェックを入れてください。",
-"Tick Keep Jason’s own skin to give both the same one.": "両方を同じ肌にするには、「Jason自身の肌を残す」にチェックを入れてください。",
 "The first button brings back her face, hair and body from before the first swap: use that one.": "最初のボタンは、初めて入れ替える前の彼女の顔、髪、体を元に戻します。こちらを使ってください。",
 "The second is the look the game gives her at the start, for when the first doesn’t look right.": "二つ目は、ゲームが最初に彼女に与える外観です。最初のボタンでうまく表示されないときに使います。",
 "Clothes you put on her yourself stay with both.": "自分で彼女に着せた服は、どちらの場合もそのまま残ります。",
@@ -11068,7 +11066,6 @@
 "Fingernails and toenails of other characters, for Lucia.": "他のキャラクターの手と足の爪をLuciaにつけます。",
 "Each one is listed by who wears it in the game.": "ゲーム内で誰がつけているかで並んでいます。",
 "Add these nails": "この爪を追加",
-"They showed for one player on a PS5.": "PS5で1人のプレイヤーに表示されました。",
 "If you don’t see them, load the save a second time.": "表示されない場合は、セーブをもう一度ロードしてください。",
 "Shoes and socks can cover the toenails.": "靴や靴下で足の爪が隠れることがあります。",
 "Pick fingernails or toenails first.": "先に手の爪か足の爪を選んでください。",
@@ -14963,7 +14960,6 @@
 "A gun has no ammo, even after you buy some": "弾薬を買っても武器の弾が0のまま",
 "Add its ammo under Missing ammo. Not there, or still at 0? The character’s inventory may be full. Take out some clothes you don’t wear, then try again.": "「不足している弾薬」でその弾薬を追加してください。見つからない、またはまだ0のままですか？キャラクターのインベントリがいっぱいかもしれません。着ていない服をいくつか外してから、もう一度試してください。",
 "A line at the neck?": "首に境目が見えますか？",
-"Untick this: the body then takes the skin tone that comes with the face.": "このチェックを外すと、体が顔に付いてくる肌の色になります。",
 "1 thing in your garages needs attention.": "ガレージに確認が必要な項目が1件あります。",
 "A mod shop can refuse a car with a tracker.": "追跡装置付きの車は改造ショップに断られることがあります。",
 "Call it with ScooterBrothers in the game instead of taking it out of the garage.": "ガレージから出さず、ゲーム内でScooterBrothersに頼んで呼んでください。",
@@ -15312,5 +15308,8 @@
 "Bridges, cranes and ships": "橋、クレーン、船",
 "These stood whole in our test on a PC.": "PCでのテストでは、どれも完全な形で表示されました。",
 "You can drive on the steep ramp.": "急なランプは車で走れます。",
-"For most of the others nobody has checked yet whether they are solid.": "そのほかの多くは、ぶつかったり乗ったりできるかまだ誰も確かめていません。"
+"For most of the others nobody has checked yet whether they are solid.": "そのほかの多くは、ぶつかったり乗ったりできるかまだ誰も確かめていません。",
+"Take the face and the body from the same look: then there was no line at the neck in our test on a PC.": "顔と体を同じ見た目から選んでください。PCでのテストでは、そうすると首の境目が出ませんでした。",
+"Untick this and take the look’s body too: then there was none in our test on a PC.": "このチェックを外し、その見た目の体も選んでください。PCでのテストでは境目が出ませんでした。",
+"They showed in our test on a PC and for a player on a PS5.": "PCでのテストと、PS5のプレイヤー1人で表示されました。"
 }

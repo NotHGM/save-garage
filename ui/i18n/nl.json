@@ -10787,8 +10787,6 @@
 "Emptying the collection also takes out looks and clothes that are already on, so do it first.": "Als je de verzameling leegt, verdwijnen ook looks en kleding die al aan zijn, dus doe dat eerst.",
 "While Jason wears a look or clothes from here, don’t pick up hats or glasses in the game.": "Zolang Jason een look of kleding van hier draagt, pak dan geen hoeden of brillen op in de game.",
 "The face and the body come from different people here, so the skin can have another shade at the neck.": "Het gezicht en het lichaam komen hier van verschillende mensen, dus de huid kan bij de hals een andere tint hebben.",
-"Tick Keep Lucia’s own skin to give both the same one.": "Vink Lucia’s eigen huid houden aan om beide dezelfde te geven.",
-"Tick Keep Jason’s own skin to give both the same one.": "Vink Jasons eigen huid houden aan om beide dezelfde te geven.",
 "The first button brings back her face, hair and body from before the first swap: use that one.": "De eerste knop zet haar gezicht, haar en lichaam van vóór de eerste wissel terug: gebruik die.",
 "The second is the look the game gives her at the start, for when the first doesn’t look right.": "De tweede is de look die de game haar aan het begin geeft, voor als de eerste er niet goed uitziet.",
 "Clothes you put on her yourself stay with both.": "Kleding die je haar zelf hebt aangetrokken, blijft bij allebei.",
@@ -11068,7 +11066,6 @@
 "Fingernails and toenails of other characters, for Lucia.": "Vinger- en teennagels van andere personages, voor Lucia.",
 "Each one is listed by who wears it in the game.": "Ze staan gerangschikt op wie ze in het spel draagt.",
 "Add these nails": "Deze nagels toevoegen",
-"They showed for one player on a PS5.": "Bij één speler waren ze te zien op een PS5.",
 "If you don’t see them, load the save a second time.": "Zie je ze niet, laad de save dan een tweede keer.",
 "Shoes and socks can cover the toenails.": "Schoenen en sokken kunnen de teennagels bedekken.",
 "Pick fingernails or toenails first.": "Kies eerst vingernagels of teennagels.",
@@ -14963,7 +14960,6 @@
 "A gun has no ammo, even after you buy some": "Een wapen heeft geen munitie, ook niet als je die koopt",
 "Add its ammo under Missing ammo. Not there, or still at 0? The character’s inventory may be full. Take out some clothes you don’t wear, then try again.": "Voeg de munitie toe onder Ontbrekende munitie. Staat het er niet bij, of blijft het op 0? Misschien is de inventaris van het personage vol. Haal kleding weg die je niet draagt en probeer het opnieuw.",
 "A line at the neck?": "Een lijn in de nek?",
-"Untick this: the body then takes the skin tone that comes with the face.": "Haal dit vinkje weg: het lichaam krijgt dan de huidskleur die bij het gezicht hoort.",
 "1 thing in your garages needs attention.": "1 punt in je garages heeft aandacht nodig.",
 "A mod shop can refuse a car with a tracker.": "Een tuninggarage kan een auto met tracker weigeren.",
 "Call it with ScooterBrothers in the game instead of taking it out of the garage.": "Bel hem in de game via ScooterBrothers in plaats van hem uit de garage te halen.",
@@ -15312,5 +15308,8 @@
 "Bridges, cranes and ships": "Bruggen, kranen en schepen",
 "These stood whole in our test on a PC.": "Deze stonden in onze test op een pc helemaal compleet.",
 "You can drive on the steep ramp.": "Op de steile schans kun je rijden.",
-"For most of the others nobody has checked yet whether they are solid.": "Bij de meeste andere heeft nog niemand bekeken of ze massief zijn."
+"For most of the others nobody has checked yet whether they are solid.": "Bij de meeste andere heeft nog niemand bekeken of ze massief zijn.",
+"Take the face and the body from the same look: then there was no line at the neck in our test on a PC.": "Neem het gezicht en het lichaam van dezelfde look: dan was er in onze test op een pc geen lijn bij de hals.",
+"Untick this and take the look’s body too: then there was none in our test on a PC.": "Haal dit vinkje weg en neem ook het lichaam van de look: dan was er in onze test op een pc geen lijn.",
+"They showed in our test on a PC and for a player on a PS5.": "Ze waren te zien in onze test op een pc en bij een speler op een PS5."
 }

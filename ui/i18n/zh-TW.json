@@ -10787,8 +10787,6 @@
 "Emptying the collection also takes out looks and clothes that are already on, so do it first.": "清空收藏也會拿掉已經穿上的造型和服裝，所以請先做這一步。",
 "While Jason wears a look or clothes from here, don’t pick up hats or glasses in the game.": "當 Jason 使用這裡的造型或服裝時，不要在遊戲中撿帽子或眼鏡。",
 "The face and the body come from different people here, so the skin can have another shade at the neck.": "這裡的臉部和身體來自不同的人，所以脖子處的膚色可能不一致。",
-"Tick Keep Lucia’s own skin to give both the same one.": "勾選「保留 Lucia 本身的皮膚」，讓兩者使用同一種皮膚。",
-"Tick Keep Jason’s own skin to give both the same one.": "勾選「保留 Jason 本身的皮膚」，讓兩者使用同一種皮膚。",
 "The first button brings back her face, hair and body from before the first swap: use that one.": "第一個按鈕會換回她第一次換裝之前的臉部、頭髮和身體：請用這個。",
 "The second is the look the game gives her at the start, for when the first doesn’t look right.": "第二個是遊戲一開始給她的造型，適合第一個看起來不對時使用。",
 "Clothes you put on her yourself stay with both.": "你自己幫她穿上的衣服，用哪個按鈕都會保留。",
@@ -11068,7 +11066,6 @@
 "Fingernails and toenails of other characters, for Lucia.": "其他角色的手指甲和腳趾甲，用於 Lucia。",
 "Each one is listed by who wears it in the game.": "每一款都依遊戲中配戴者的名字列出。",
 "Add these nails": "新增這些指甲",
-"They showed for one player on a PS5.": "有一位玩家在 PS5 上看到了它們。",
 "If you don’t see them, load the save a second time.": "如果看不到，請再載入一次存檔。",
 "Shoes and socks can cover the toenails.": "鞋子和襪子可能會遮住腳趾甲。",
 "Pick fingernails or toenails first.": "請先選擇手指甲或腳趾甲。",
@@ -14963,7 +14960,6 @@
 "A gun has no ammo, even after you buy some": "武器沒有彈藥，買了也還是 0",
 "Add its ammo under Missing ammo. Not there, or still at 0? The character’s inventory may be full. Take out some clothes you don’t wear, then try again.": "在「尚未攜帶的彈藥」裡新增它的彈藥。那裡沒有，或者仍然是 0？角色的物品欄可能滿了。拿掉一些不穿的衣服，然後再試一次。",
 "A line at the neck?": "脖子處有分界線？",
-"Untick this: the body then takes the skin tone that comes with the face.": "取消勾選此項：身體就會使用這張臉自帶的膚色。",
 "1 thing in your garages needs attention.": "你的車庫有 1 項需要注意。",
 "A mod shop can refuse a car with a tracker.": "改裝店可能拒絕帶追蹤器的車。",
 "Call it with ScooterBrothers in the game instead of taking it out of the garage.": "請在遊戲裡透過 ScooterBrothers 呼叫，不要從車庫開出。",
@@ -15312,5 +15308,8 @@
 "Bridges, cranes and ships": "橋、起重機和船",
 "These stood whole in our test on a PC.": "在我們的電腦測試裡，這些都完整出現了。",
 "You can drive on the steep ramp.": "陡坡道可以開車上去。",
-"For most of the others nobody has checked yet whether they are solid.": "其餘大多數是不是實心的，還沒有人檢查過。"
+"For most of the others nobody has checked yet whether they are solid.": "其餘大多數是不是實心的，還沒有人檢查過。",
+"Take the face and the body from the same look: then there was no line at the neck in our test on a PC.": "請從同一個外觀裡選臉和身體：這樣在我們的電腦測試裡脖子上就沒有分界線。",
+"Untick this and take the look’s body too: then there was none in our test on a PC.": "取消勾選，並把這個外觀的身體也選上：這樣在我們的電腦測試裡就沒有分界線。",
+"They showed in our test on a PC and for a player on a PS5.": "在我們的電腦測試裡和一位 PS5 玩家那裡都顯示出來了。"
 }

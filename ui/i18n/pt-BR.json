@@ -10787,8 +10787,6 @@
 "Emptying the collection also takes out looks and clothes that are already on, so do it first.": "Esvaziar a coleção também tira visuais e roupas que já estão no personagem, então faça isso primeiro.",
 "While Jason wears a look or clothes from here, don’t pick up hats or glasses in the game.": "Enquanto Jason usar um visual ou roupas daqui, não pegue chapéus nem óculos no jogo.",
 "The face and the body come from different people here, so the skin can have another shade at the neck.": "Aqui o rosto e o corpo vêm de pessoas diferentes, então a pele pode ter outro tom no pescoço.",
-"Tick Keep Lucia’s own skin to give both the same one.": "Marque Manter a pele da Lucia para dar a mesma aos dois.",
-"Tick Keep Jason’s own skin to give both the same one.": "Marque Manter a pele do Jason para dar a mesma aos dois.",
 "The first button brings back her face, hair and body from before the first swap: use that one.": "O primeiro botão traz de volta o rosto, o cabelo e o corpo dela de antes da primeira troca: use esse.",
 "The second is the look the game gives her at the start, for when the first doesn’t look right.": "O segundo é o visual que o jogo dá a ela no começo, para quando o primeiro não ficar certo.",
 "Clothes you put on her yourself stay with both.": "As roupas que você mesmo colocou nela ficam com os dois.",
@@ -11068,7 +11066,6 @@
 "Fingernails and toenails of other characters, for Lucia.": "Unhas das mãos e dos pés de outros personagens, para a Lucia.",
 "Each one is listed by who wears it in the game.": "Cada uma aparece por quem a usa no jogo.",
 "Add these nails": "Adicionar estas unhas",
-"They showed for one player on a PS5.": "Um jogador as viu em um PS5.",
 "If you don’t see them, load the save a second time.": "Se você não as vir, carregue o save uma segunda vez.",
 "Shoes and socks can cover the toenails.": "Sapatos e meias podem cobrir as unhas dos pés.",
 "Pick fingernails or toenails first.": "Escolha primeiro unhas das mãos ou dos pés.",
@@ -14963,7 +14960,6 @@
 "A gun has no ammo, even after you buy some": "Uma arma fica sem munição, mesmo depois de comprar",
 "Add its ammo under Missing ammo. Not there, or still at 0? The character’s inventory may be full. Take out some clothes you don’t wear, then try again.": "Adicione a munição dela em Munição faltando. Não está lá, ou continua em 0? O inventário do personagem pode estar cheio. Tire algumas roupas que você não usa e tente de novo.",
 "A line at the neck?": "Uma linha no pescoço?",
-"Untick this: the body then takes the skin tone that comes with the face.": "Desmarque isto: o corpo passa a ter o tom de pele que vem com o rosto.",
 "1 thing in your garages needs attention.": "1 item das suas garagens precisa de atenção.",
 "A mod shop can refuse a car with a tracker.": "Uma oficina pode recusar um carro com rastreador.",
 "Call it with ScooterBrothers in the game instead of taking it out of the garage.": "No jogo, peça-o pelo ScooterBrothers em vez de tirá-lo da garagem.",
@@ -15312,5 +15308,8 @@
 "Bridges, cranes and ships": "Pontes, guindastes e navios",
 "These stood whole in our test on a PC.": "No nosso teste no PC, eles apareceram inteiros.",
 "You can drive on the steep ramp.": "Dá para dirigir na rampa íngreme.",
-"For most of the others nobody has checked yet whether they are solid.": "Na maioria dos outros, ninguém verificou ainda se são sólidos."
+"For most of the others nobody has checked yet whether they are solid.": "Na maioria dos outros, ninguém verificou ainda se são sólidos.",
+"Take the face and the body from the same look: then there was no line at the neck in our test on a PC.": "Pegue o rosto e o corpo do mesmo visual: assim não houve linha no pescoço no nosso teste no PC.",
+"Untick this and take the look’s body too: then there was none in our test on a PC.": "Desmarque isto e pegue também o corpo do visual: assim não houve nenhuma no nosso teste no PC.",
+"They showed in our test on a PC and for a player on a PS5.": "Elas apareceram no nosso teste no PC e para um jogador no PS5."
 }
