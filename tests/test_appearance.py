@@ -667,6 +667,13 @@ class InTheBrowser(unittest.TestCase):
                 self.assertTrue(row['focused'])
                 self.assertTrue(row['visible'])
 
+    def test_wardrobe_search_stays_cleared(self):
+        search = self.M['wardrobeSearch']
+        self.assertEqual(search['type'], ['jacket', 'jacket'])
+        for action in ('escape', 'clear', 'reset'):
+            with self.subTest(action=action):
+                self.assertEqual(search[action], ['', ''])
+
     def test_game_colours_unchanged(self):
         f = self.M['fixture']
         base = f['dark/100']
