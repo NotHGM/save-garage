@@ -906,6 +906,19 @@
     return /IPv4 send-back is on|Sending over IPv4 for this PS5|got the older one/.test(text) || ctx.ipv4 === true ? 'on' : 'off';
   }
   const logText = e => [e?.detail || '', ...(Array.isArray(e?.log) ? e.log.map(l => typeof l === 'string' ? l : l?.m || '') : [])].join('\n');
+  // a log as a log file has it: each line with its date and time on this computer, and the time since the line before (the
+  // engine's own time of each entry, t). An entry of several lines (a traceback) keeps them under its first
+  function logLines(log) {
+    const two = (n, k = 2) => String(n).padStart(k, '0');
+    let last = null;
+    return (Array.isArray(log) ? log : []).map(l => {
+      if (typeof l === 'string' || !Number.isFinite(l?.t)) return typeof l === 'string' ? l : l?.m || '';
+      const d = new Date(Math.round(l.t * 10) * 100), gap = last == null ? 0 : Math.max(0, l.t - last);
+      last = l.t;
+      const took = gap < 60 ? gap.toFixed(1) + 's' : `${Math.floor(gap / 60)}m${two(Math.floor(gap % 60))}s`;
+      return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}.${Math.floor(d.getMilliseconds() / 100)}  ${('+' + took).padStart(7)}  ${l.m || ''}`;
+    }).filter(Boolean);
+  }
   // send_permission's texts (1.59.0, #333; sendPermCard). {0} is the port's number
   const SP_SAFE = 'Nothing was sent, and your save is safe on this computer.';
   const SP_NOT_NETWORK = 'This isn’t a network problem, so a cable or another Wi-Fi won’t help.';
@@ -1706,7 +1719,7 @@
     // "internal" card is never only its code
     const said = e.detail || (!e.code && e.message ? `${e.name || 'Error'}: ${String(e.message).slice(0, 200)}` : '');
     p.raw = ['Error code: ' + raw, e.part ? 'Part: ' + e.part + (e.field ? ' (' + e.field + ')' : '') : '', said,
-      ...(Array.isArray(e.log) ? e.log.map(l => typeof l === 'string' ? l : l?.m || '') : [])].filter(Boolean).join('\n');
+      ...logLines(e.log)].filter(Boolean).join('\n');
     return p;
   }
   const LIMIT_CODES_PB = ['key_rate_limited', 'garlic_rate_limited'];
@@ -1772,8 +1785,8 @@
       ${steps.length ? `<div class="pb-fix"><span class="pb-label">How to fix it</span><ol class="pb-steps">${steps.map(li).join('')}</ol></div>` : ''}
       ${['key_rate_limited', 'key_timeout', 'key_queue_cap', 'send_keys_late', 'key_gate_cap'].includes(p.code) ? poolOffer(p.code) : ''}
       ${acts ? `<div class="pb-acts">${acts}</div>` : ''}
-      ${raw ? `<details class="log pb-details"><summary>${ic('chevron-down')}<span>Show details</span></summary><div class="pb-raw"><pre tabindex="0" data-no-i18n>${esc(raw)}</pre>
-        <button type="button" class="btn small" data-act="pb-copy">${ic('copy')}Copy details</button></div></details>` : ''}
+      ${raw ? `<div class="log-box"><details class="log pb-details"><summary>${ic('chevron-down')}<span>Show details</span></summary><div class="pb-raw"><pre tabindex="0" data-no-i18n>${esc(raw)}</pre></div></details>
+        <button type="button" class="btn small log-copy" data-act="pb-copy">${ic('copy')}Copy details</button></div>` : ''}
     </section>`;
   }
   // a card that just appeared: in view and focused, once (a redraw of the same problem leaves the page where it is).
@@ -2647,6 +2660,21 @@
       for (const [q, n, top, left] of out) { const el = main.querySelectorAll(q)[n]; if (el) { el.scrollTop = top; el.scrollLeft = left; } }
     };
   }
+  // A step drawn again while a job runs (the Send back step every 5 seconds while GarlicSaves' limit counts down) left its
+  // job box empty until renderJob filled it: an open Show details closed, and the page, shorter for that moment, moved.
+  // keepJobs() takes the boxes that show something out before the drawing; the function it returns puts the same ones
+  // into it, in place of the empty ones, with what keepLogs keeps. renderJob then changes only what is new
+  function keepJobs() {
+    const id = b => [b.dataset.job, b.dataset.jobFor, b.dataset.stall != null].join('|');
+    const kept = [...main.querySelectorAll('[data-job], [data-stall]')].filter(b => b.dataset.html).map(b => [id(b), b, keepLogs(b)]);
+    return () => {
+      const fresh = [...main.querySelectorAll('[data-job], [data-stall]')];
+      for (const [k, b, back] of kept) {
+        const i = fresh.findIndex(f => id(f) === k);
+        if (i >= 0) { fresh.splice(i, 1)[0].replaceWith(b); back(); }
+      }
+    };
+  }
   // GitHub #311 (1.57.0, Windows): while a job ran, scrolling its Show details log jumped back to the top. The job box
   // (renderJob), the stall callout (renderStall) and the bar (renderPending) are drawn new whenever what they show
   // changes, every second or so while a job runs, and a log scrolls in its own box (details.log pre). keepLogs(box)
@@ -2952,8 +2980,10 @@
     const caret = had && document.activeElement.matches?.('input:not([type]), input[type="text"], input[type="search"], textarea')
       ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
     S.mainKey = key; S.shownView = view;
+    const jobs = newView ? null : keepJobs();
     const scroll = window.scrollY, inner = keepScrolls(), editor = view === 'edit' ? keepEditor(newView) : null;
     main.innerHTML = (xboxUI() && view === 'edit' ? window.SGXboxFlow.editorNav() : '') + ({connect: viewConnect, signin: viewSignin, pair: viewPair, download: viewDownload, edit: viewEdit, send: viewSend, credits: viewCredits, help: viewHelp, usage: viewUsage, discord: viewDiscord, safety: viewSafety})[view]();
+    jobs?.();
     if (view === 'edit') fitSections();
     if (xboxUI() && view === 'edit') main.insertAdjacentHTML('beforeend', window.SGXboxFlow.editorSend());
     const kept = editor ? editor() : false;      // the wardrobe editor: the same elements, patched (keepEditor), before anything mounts in it
@@ -2987,7 +3017,7 @@
     if (view === 'edit') {                       // the save chosen stays in view in its row, which scrolls sideways on phones
       afterEdit(); savesRowShow(); window.scrollTo(0, scroll);
       if (kept) editor.anchor();
-    }
+    } else if (!newView && window.scrollY !== scroll) window.scrollTo(0, scroll);   // every other step stays where it was, too
     if (!newView) inner();                       // the panels that scroll on their own (the Wardrobe's clothes picker) stay where they were
     if (!kept) pickerBack();
     if (S.refocus) { main.querySelector('.round[aria-selected="true"]')?.focus({preventScroll: true}); S.refocus = false; }   // keyboard: stay on the section buttons
@@ -32546,6 +32576,7 @@
         <div class="stack st3-body">
           ${loadGuide(st)}
           <div class="row"><button class="btn" data-act="go" data-view="edit">Edit more</button></div>
+          ${logBlock(job)}
           <p class="note no-sound-hint">No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio. ${helpLink('send', 'no-sound')}</p>
           <details class="other-save adv st3-fold" data-keep="sendWontLoad" ${S.keep.sendWontLoad || running() ? 'open' : ''}><summary>${ic('chevron-down')}If the save won’t load</summary>
             <div class="adv-body stack"><div class="st3-steps"><ol class="how"><li><strong>Delete the GTA VI save on the PS5 again.</strong>${st3Screen(st3Menu(PS5_MENU_DELETE))}</li>
@@ -34687,7 +34718,7 @@
           // log has the "because" line), which a finished job didn't show at all
           const skipNote = job.kind === 'patch' ? clSkipNote((st.slots || []).find(x => x.file === job.slotFile)?.changes) : '';
           html = `<div class="job ok pl-job">${pipeHead(job, stage)}${stageList(job)}${backupNote(job)}${workerNote(job)}</div>`
-            + skipNote + (skipNote.includes('cl-skip') ? logBlock(job) : '');
+            + skipNote + (skipNote.includes('cl-skip') ? logBlock(job) : '') + (['pair', 'download', 'send-prep'].includes(job.kind) ? logBlock(job) : '');   // a transfer that went well can be reported, too
         }
       }
       if (box.dataset.html !== html) {           // only real changes: the page translates what it shows, and keeps focus
@@ -35012,7 +35043,8 @@
   // Show details: what a job wrote, behind a summary drawn as a small button (styles.css details.log), so it is found
   // under an error without hunting for it (Discord, 1.51.0)
   // a send-back's Show details says first where its transfer keys came from (keySourceLine, GitHub #295)
-  const logBlock = job => (job.log || []).length ? `<details class="log"><summary>${ic('chevron-down')}<span>Show details</span></summary>${keySourceLine(job)}<pre tabindex="0">${esc(job.log.map(l => l.m).join('\n'))}</pre></details>` : '';
+  // Copy details stands beside it, so the log can be copied without opening it
+  const logBlock = job => (job.log || []).length ? `<div class="log-box"><details class="log"><summary>${ic('chevron-down')}<span>Show details</span></summary>${keySourceLine(job)}<pre tabindex="0" data-no-i18n>${esc(logLines(job.log).join('\n'))}</pre></details><button type="button" class="btn small log-copy" data-act="log-copy">${ic('copy')}Copy details</button></div>` : '';
 
   // ------------------------------------------------------------ pending bar
   // ---- copying one save's edits to others (issue #27): the server matches each edit to the same thing in each save
@@ -35558,11 +35590,12 @@
       return;
     }
     if (a === 'pb-copy') {                      // Show details: the details, with the version and system, for a report
-      const pre = b.closest('.pb-raw')?.querySelector('pre'), card = b.closest('.pb-card');
+      const pre = (b.closest('.log-box') || b.closest('.pb-raw'))?.querySelector('pre'), card = b.closest('.pb-card');
       const text = [`Save Garage ${S.state?.version || PAGE_VERSION || ''}`.trim(), navigator.userAgentData?.platform || navigator.platform || '',
         card ? 'Problem: ' + card.dataset.pb : '', pre?.textContent || ''].filter(Boolean).join('\n');
       const done = () => { b.innerHTML = `${ic('check')}${esc(T('Copied.'))}`; };
-      const select = () => { const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      const select = () => { const d = pre.closest('details'); if (d) d.open = true;     // a closed one can't be selected
+        const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
         try { if (document.execCommand('copy')) done(); } catch { /* left selected */ } };
       if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, select); else select();
       return;
@@ -35766,6 +35799,21 @@
       if (v === 'help' && b.dataset.help) { helpGo(b.dataset.help, b.dataset.entry); return; }   // a Help link: its answer, open
       const top = !!b.closest('.foot') || v === 'back';   // Credits, Help and back from the footer: from the bottom of the page to the top
       if (top) window.scrollTo({top: 0}); main.focus({preventScroll: !top}); return;
+    }
+    if (a === 'log-copy') {                     // a job's Show details: where its keys came from and its whole log, as shown
+      // said in a toast: the job box is drawn new every second or so, and a word on the button would go with it
+      const box = b.closest('.log-box'), pre = box?.querySelector('pre');
+      if (!pre) return;
+      const text = [box.querySelector('.log-keys')?.textContent.trim(), pre.textContent].filter(Boolean).join('\n');
+      const done = () => toast(T('Copied.'), 'ok');
+      const fail = () => {                      // no clipboard here: the log is selected, on the page now, for Ctrl+C
+        const now = pre.isConnected ? pre : document.querySelector('.log-box pre');
+        if (now) { const d = now.closest?.('details'); if (d) d.open = true; const r = document.createRange(); r.selectNodeContents(now); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+        let ok = false; try { ok = !!now && document.execCommand('copy'); } catch { /* left selected */ }
+        if (ok) done(); else toast(T('Couldn’t copy it. Allow this page to use the clipboard and try again.'), 'error');
+      };
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, fail); else fail();
+      return;
     }
     if (a === 'copy-code') {                    // a command in Help: to the clipboard, else selected for Ctrl+C
       const pre = document.getElementById(b.dataset.code), text = pre?.textContent || '';

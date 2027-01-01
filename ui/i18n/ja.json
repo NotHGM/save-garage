@@ -12628,5 +12628,6 @@
 "Let Save Garage through the Windows Firewall: the button is on the Pair step.": "WindowsファイアウォールでSave Garageを許可してください。ボタンはペアリングのステップにあります。",
 "Let Save Garage through this Mac’s firewall.": "このMacのファイアウォールでSave Garageを許可してください。",
 "Turn IPv6 on for this computer’s network.": "このコンピューターのネットワークでIPv6をオンにしてください。",
-"Turn your router off and on again, then try once more.": "ルーターの電源を入れ直してから、もう一度試してください。"
+"Turn your router off and on again, then try once more.": "ルーターの電源を入れ直してから、もう一度試してください。",
+"Couldn’t copy it. Allow this page to use the clipboard and try again.": "コピーできませんでした。このページにクリップボードの使用を許可して、もう一度お試しください。"
 }

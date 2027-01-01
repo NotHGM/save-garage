@@ -12628,5 +12628,6 @@
 "Let Save Garage through the Windows Firewall: the button is on the Pair step.": "Windows 방화벽에서 Save Garage를 허용하세요. 버튼은 페어링 단계에 있습니다.",
 "Let Save Garage through this Mac’s firewall.": "이 Mac의 방화벽에서 Save Garage를 허용하세요.",
 "Turn IPv6 on for this computer’s network.": "이 컴퓨터의 네트워크에서 IPv6를 켜세요.",
-"Turn your router off and on again, then try once more.": "공유기를 껐다 켠 뒤 한 번 더 시도하세요."
+"Turn your router off and on again, then try once more.": "공유기를 껐다 켠 뒤 한 번 더 시도하세요.",
+"Couldn’t copy it. Allow this page to use the clipboard and try again.": "복사하지 못했습니다. 이 페이지의 클립보드 사용을 허용하고 다시 시도하세요."
 }

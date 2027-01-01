@@ -12628,5 +12628,6 @@
 "Let Save Garage through the Windows Firewall: the button is on the Pair step.": "Разреши Save Garage в брандмауэре Windows: кнопка находится на шаге сопряжения.",
 "Let Save Garage through this Mac’s firewall.": "Разреши Save Garage в брандмауэре этого Mac.",
 "Turn IPv6 on for this computer’s network.": "Включи IPv6 для сети этого компьютера.",
-"Turn your router off and on again, then try once more.": "Выключи и снова включи роутер, затем попробуй ещё раз."
+"Turn your router off and on again, then try once more.": "Выключи и снова включи роутер, затем попробуй ещё раз.",
+"Couldn’t copy it. Allow this page to use the clipboard and try again.": "Не удалось скопировать. Разрешите этой странице доступ к буферу обмена и повторите."
 }

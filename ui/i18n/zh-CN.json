@@ -12631,5 +12631,6 @@
 "Let Save Garage through the Windows Firewall: the button is on the Pair step.": "在 Windows 防火墙中允许 Save Garage：按钮在配对步骤。",
 "Let Save Garage through this Mac’s firewall.": "在这台 Mac 的防火墙中允许 Save Garage。",
 "Turn IPv6 on for this computer’s network.": "为这台电脑的网络开启 IPv6。",
-"Turn your router off and on again, then try once more.": "重启路由器，然后再试一次。"
+"Turn your router off and on again, then try once more.": "重启路由器，然后再试一次。",
+"Couldn’t copy it. Allow this page to use the clipboard and try again.": "无法复制。请允许此页面使用剪贴板，然后重试。"
 }

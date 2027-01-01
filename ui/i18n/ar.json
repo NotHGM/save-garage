@@ -12628,5 +12628,6 @@
 "Let Save Garage through the Windows Firewall: the button is on the Pair step.": "اسمح لـ Save Garage في جدار حماية Windows: الزر في خطوة الاقتران.",
 "Let Save Garage through this Mac’s firewall.": "اسمح لـ Save Garage في جدار حماية جهاز Mac هذا.",
 "Turn IPv6 on for this computer’s network.": "فعّل IPv6 لشبكة هذا الحاسوب.",
-"Turn your router off and on again, then try once more.": "أطفئ جهاز التوجيه وشغّله من جديد، ثم حاول مرة أخرى."
+"Turn your router off and on again, then try once more.": "أطفئ جهاز التوجيه وشغّله من جديد، ثم حاول مرة أخرى.",
+"Couldn’t copy it. Allow this page to use the clipboard and try again.": "تعذر النسخ. اسمح لهذه الصفحة باستخدام الحافظة ثم حاول مرة أخرى."
 }

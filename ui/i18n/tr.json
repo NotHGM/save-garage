@@ -12628,5 +12628,6 @@
 "Let Save Garage through the Windows Firewall: the button is on the Pair step.": "Save Garage’a Windows Güvenlik Duvarı’nda izin verin: düğme eşleştirme adımında.",
 "Let Save Garage through this Mac’s firewall.": "Save Garage’a bu Mac’in güvenlik duvarında izin verin.",
 "Turn IPv6 on for this computer’s network.": "Bu bilgisayarın ağı için IPv6’yı açın.",
-"Turn your router off and on again, then try once more.": "Yönlendiricinizi kapatıp açın, sonra bir kez daha deneyin."
+"Turn your router off and on again, then try once more.": "Yönlendiricinizi kapatıp açın, sonra bir kez daha deneyin.",
+"Couldn’t copy it. Allow this page to use the clipboard and try again.": "Kopyalanamadı. Bu sayfanın panoyu kullanmasına izin ver ve yeniden dene."
 }

@@ -12628,5 +12628,6 @@
 "Let Save Garage through the Windows Firewall: the button is on the Pair step.": "Autorise Save Garage dans le pare-feu Windows : le bouton est à l’étape d’association.",
 "Let Save Garage through this Mac’s firewall.": "Autorise Save Garage dans le pare-feu de ce Mac.",
 "Turn IPv6 on for this computer’s network.": "Active IPv6 sur le réseau de cet ordinateur.",
-"Turn your router off and on again, then try once more.": "Éteins puis rallume ta box, et réessaie une fois."
+"Turn your router off and on again, then try once more.": "Éteins puis rallume ta box, et réessaie une fois.",
+"Couldn’t copy it. Allow this page to use the clipboard and try again.": "Copie impossible. Autorisez cette page à utiliser le presse-papiers et réessayez."
 }

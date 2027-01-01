@@ -12628,5 +12628,6 @@
 "Let Save Garage through the Windows Firewall: the button is on the Pair step.": "在 Windows 防火牆中允許 Save Garage：按鈕在配對步驟。",
 "Let Save Garage through this Mac’s firewall.": "在這台 Mac 的防火牆中允許 Save Garage。",
 "Turn IPv6 on for this computer’s network.": "為這台電腦的網路開啟 IPv6。",
-"Turn your router off and on again, then try once more.": "重新啟動路由器，然後再試一次。"
+"Turn your router off and on again, then try once more.": "重新啟動路由器，然後再試一次。",
+"Couldn’t copy it. Allow this page to use the clipboard and try again.": "無法複製。請允許此頁面使用剪貼簿，然後再試一次。"
 }
