@@ -15187,5 +15187,17 @@
 "What we keep:": "我们保留的内容：",
 "counts for each day: how many questions, in which languages, about which parts of the app, and what the answers cost. We don’t keep your words, or who asked.": "每天的统计数字：有多少个问题、用了哪些语言、关于应用的哪些部分，以及回答花了多少钱。我们不保留你写的内容，也不保留是谁问的。",
 "The helper:": "助手：",
-"how many questions it got each day and what they were about, never the words or who asked.": "每天收到多少个问题、问的是什么方面，从不包括文字内容或提问的人。"
+"how many questions it got each day and what they were about, never the words or who asked.": "每天收到多少个问题、问的是什么方面，从不包括文字内容或提问的人。",
+"Set the cash": "设置现金",
+"Sets the cash Lucia or Jason carries.": "设置 Lucia 或 Jason 身上的现金。",
+"Set the Family Savings": "设置家庭储蓄",
+"Sets the Family Savings, the money the two put aside together.": "设置家庭储蓄，也就是两人一起存下的钱。",
+"It is not the bank account.": "它不是银行账户。",
+"Repairs, washes and refuels every car that stands out in the city.": "修理、清洗停在城里的每辆车并加满油。",
+"Parked cars keep no damage in the save.": "停在车库里的车在存档中没有损坏记录。",
+"Look for a gun to add": "找一把要添加的武器",
+"Opens Guns and ammo with a search.": "打开“武器和弹药”并填好搜索。",
+"You pick the gun for Lucia or Jason there.": "你在那里为 Lucia 或 Jason 选择武器。",
+"If that worries you, pick a few things on the page instead.": "如果你担心，就在页面上只选几项。",
+"The game allows up to {0} for each of them.": "游戏允许每人最多 {0}。"
 }

@@ -15184,5 +15184,17 @@
 "What we keep:": "Co zachowujemy:",
 "counts for each day: how many questions, in which languages, about which parts of the app, and what the answers cost. We don’t keep your words, or who asked.": "liczby z każdego dnia: ile pytań, w jakich językach, o które części aplikacji i ile kosztowały odpowiedzi. Nie zachowujemy twoich słów ani tego, kto pytał.",
 "The helper:": "Pomocnik:",
-"how many questions it got each day and what they were about, never the words or who asked.": "ile pytań dostał każdego dnia i czego dotyczyły, nigdy słowa ani to, kto pytał."
+"how many questions it got each day and what they were about, never the words or who asked.": "ile pytań dostał każdego dnia i czego dotyczyły, nigdy słowa ani to, kto pytał.",
+"Set the cash": "Ustaw gotówkę",
+"Sets the cash Lucia or Jason carries.": "Ustawia gotówkę, którą Lucia albo Jason ma przy sobie.",
+"Set the Family Savings": "Ustaw Oszczędności rodzinne",
+"Sets the Family Savings, the money the two put aside together.": "Ustawia Oszczędności rodzinne, czyli pieniądze, które odkładają razem.",
+"It is not the bank account.": "To nie jest konto w banku.",
+"Repairs, washes and refuels every car that stands out in the city.": "Naprawia, myje i tankuje każde auto, które stoi na mieście.",
+"Parked cars keep no damage in the save.": "Zapis nie przechowuje uszkodzeń zaparkowanych aut.",
+"Look for a gun to add": "Poszukaj broni do dodania",
+"Opens Guns and ammo with a search.": "Otwiera stronę Broń i amunicja z gotowym wyszukiwaniem.",
+"You pick the gun for Lucia or Jason there.": "Broń dla Lucii albo Jasona wybierasz tam.",
+"If that worries you, pick a few things on the page instead.": "Jeśli cię to martwi, wybierz na stronie tylko kilka rzeczy.",
+"The game allows up to {0} for each of them.": "Gra pozwala na maksymalnie {0} dla każdego z nich."
 }

@@ -6648,7 +6648,7 @@
         : x.empty ? `<p class="mg3-line is-caution">${sign('caution')}<span>Your bank account is empty. Filling it adds new money entries to the save, which hasn’t been tested on a PS5 yet. Safe maximum: $${nf.format(x.max)}.</span></p>`
         : `<p class="mg3-line is-ok">${sign('tested')}<span>Safe maximum: $${nf.format(x.max)}. Shops can spend all of it.</span></p>`;
       return `
-        <section class="field mg3-card${main ? ' mg3-main' : ''}${x.kind === 'cash' ? ' cashfield' : ''}" aria-labelledby="${hid}" style="--tube: var(--sg-tube-${x.inv === 0 ? 'lucia' : 'jason'})">
+        <section class="field mg3-card${main ? ' mg3-main' : ''}${x.kind === 'cash' ? ' cashfield' : x.kind === 'savings' ? ' mg3-savings' : ''}" aria-labelledby="${hid}" style="--tube: var(--sg-tube-${x.inv === 0 ? 'lucia' : 'jason'})">
           <div class="mg3-card-head"><h3 class="mg3-name" id="${hid}">${who(x)}${esc(name(x))}</h3>${tag}</div>
           <p class="mg3-now"><span>In the save now:</span> <b class="fig">$${nf.format(savedValue(s, 'money', key, x.value))}</b></p>
           ${problem(x, key)}
@@ -37712,6 +37712,8 @@
         const {createHelper} = await import('./helper.js');
         helperUi = createHelper({S, esc, ic, T, api, slotOf, available, draftOf, editCount, findGo, findIndex, findResults, findCodeResults,
           view: () => viewFor(S.state || {}) || '', platform: () => vodkaSave() ? 'pc' : oeTargetXbox() ? 'xbox' : 'ps5', pill: helperPill, onToggle: () => helperPill(),
+          // the Experimental switch of the page the player is on; undefined where a page has none
+          expOn: () => { const f = S.slot; return !f || viewFor(S.state || {}) !== 'edit' ? undefined : S.tab === 'garage' ? gaExpOn(f) : S.tab === 'ammo' ? gunsExpOn(f) : S.tab === 'completion' ? compExpOn(f) : ['wardrobe', 'npcswap', 'body'].includes(S.tab) ? wdExp() : undefined; },
           redraw: () => { S.mainKey = ''; renderMain(); renderPending(); renderCounts(); }});
       } catch (e) { console.error('helper', e); toast('The helper didn’t open. Reload the page and try again.', 'error'); return; }
       finally { helperBusy = false; }

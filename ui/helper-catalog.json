@@ -305,6 +305,8 @@
  ],
  "actions": [
   {"id": "bank_set", "title": "Set the money in the bank", "does": "Sets the bank account Lucia and Jason share. The game allows up to $2,000,000.", "args": {"amount": {"type": "int", "min": 0, "max": 2000000}}, "risk": "safe", "needs": "save"},
+  {"id": "cash_set", "title": "Set the cash", "does": "Sets the cash Lucia or Jason carries. The game allows up to $20,000 for each of them.", "args": {"who": {"type": "enum", "values": ["lucia", "jason"]}, "amount": {"type": "int", "min": 0, "max": 20000}}, "risk": "safe", "needs": "save"},
+  {"id": "savings_set", "title": "Set the Family Savings", "does": "Sets the Family Savings, the money the two put aside together. It is not the bank account.", "args": {"amount": {"type": "int", "min": 0, "max": 2000000}}, "risk": "safe", "needs": "save"},
   {"id": "ammo_fill_all", "title": "Fill all ammo", "does": "Fills every type of ammo Lucia and Jason have to its full load.", "args": {}, "risk": "safe", "needs": "save"},
   {"id": "ammo_add_missing", "title": "Add missing ammo", "does": "Adds ammo for guns that have none, also when buying ammo in the shop doesn’t help.", "args": {}, "risk": "safe", "needs": "save"},
   {"id": "consumables_max", "title": "Fill all consumables", "does": "Fills the snacks, drinks and other things they carry to the most they can hold.", "args": {}, "risk": "safe", "needs": "save"},
@@ -316,9 +318,10 @@
   {"id": "radio_unlock", "title": "Unlock the radio’s music", "does": "Unlocks the music tracks of the radio stations that are still locked.", "args": {}, "risk": "safe", "needs": "save"},
   {"id": "garage_upgrades_all", "title": "Upgrade all parked cars", "does": "Adds every upgrade each parked car can have, such as Turbo and Nitrous.", "args": {}, "risk": "safe", "needs": "save"},
   {"id": "garage_trackers_off", "title": "Remove every tracker", "does": "Takes the police tracker out of every stolen car in the garages.", "args": {}, "risk": "safe", "needs": "save"},
-  {"id": "garage_care", "title": "Repair, wash and refuel all cars", "does": "Repairs, washes and fills the tank of every car in the garages that needs it.", "args": {}, "risk": "experimental", "needs": "save"},
+  {"id": "garage_care", "title": "Repair, wash and refuel all cars", "does": "Repairs, washes and refuels every car that stands out in the city. Parked cars keep no damage in the save.", "args": {}, "risk": "safe", "needs": "save"},
   {"id": "trophies_all", "title": "Set the numbers for the trophies", "does": "Sets the numbers the trophies count, as far as that works. The PS5 gives the trophy later, in the game.", "args": {}, "risk": "safe", "needs": "save"},
   {"id": "car_find", "title": "Look for a car to add", "does": "Opens Add a car with a search. You pick the car and the garage space there.", "args": {"query": {"type": "text", "max": 40}}, "risk": "safe", "needs": "save"},
+  {"id": "gun_find", "title": "Look for a gun to add", "does": "Opens Guns and ammo with a search. You pick the gun for Lucia or Jason there.", "args": {"query": {"type": "text", "max": 40}}, "risk": "safe", "needs": "save"},
   {"id": "npc_find", "title": "Look for a character to play as", "does": "Opens NPC swap with a search for Lucia or Jason. You pick the look there.", "args": {"who": {"type": "enum", "values": ["lucia", "jason"]}, "query": {"type": "text", "max": 40}}, "risk": "experimental", "needs": "save"},
   {"id": "save_edits", "title": "Save edits", "does": "Writes your changes into the save on this computer. The original is kept.", "args": {}, "risk": "safe", "needs": "save"}
  ]

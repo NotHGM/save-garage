@@ -27,12 +27,17 @@ export function places(index) {
 
 const WHO = {type: 'enum', values: ['both', 'lucia', 'jason']};
 const PERSON = {type: 'enum', values: ['lucia', 'jason']};
+const MANY = 'Many trophies at once are the biggest ban risk. If that worries you, pick a few things on the page instead.';
 const fill = (what, more = '') => `[data-act="world-fill"][data-what="${what}"]${more}:not(.qk-undo)`;
 // What the helper can do: the page's own button for it. title and does are shown on the card and read by the model; go is the place
-// (findGo), press the button there, set a field to fill in instead. done: what counts as done already when it is disabled
+// (findGo), press the button there, set a field to fill in instead, warn a line of caution on the card
 export const ACTIONS = [
   {id: 'bank_set', title: 'Set the money in the bank', does: 'Sets the bank account Lucia and Jason share. The game allows up to $2,000,000.', risk: 'safe',
     args: {amount: {type: 'int', min: 0, max: 2000000}}, go: () => ({tab: 'money'}), set: a => ['.mg3-main input[type="number"]', a.amount]},
+  {id: 'cash_set', title: 'Set the cash', does: 'Sets the cash Lucia or Jason carries. The game allows up to $20,000 for each of them.', risk: 'safe',
+    args: {who: PERSON, amount: {type: 'int', min: 0, max: 20000}}, go: () => ({tab: 'money'}), set: a => [`.cashfield input[type="number"][data-inv="${a.who === 'jason' ? 1 : 0}"]`, a.amount]},
+  {id: 'savings_set', title: 'Set the Family Savings', does: 'Sets the Family Savings, the money the two put aside together. It is not the bank account.', risk: 'safe',
+    args: {amount: {type: 'int', min: 0, max: 2000000}}, go: () => ({tab: 'money'}), set: a => ['.mg3-savings input[type="number"]', a.amount]},
   {id: 'ammo_fill_all', title: 'Fill all ammo', does: 'Fills every type of ammo Lucia and Jason have to its full load.', risk: 'safe', go: () => ({tab: 'ammo'}), press: () => '[data-act="mg3-ammo-all"]'},
   {id: 'ammo_add_missing', title: 'Add missing ammo', does: 'Adds ammo for guns that have none, also when buying ammo in the shop doesn’t help.', risk: 'safe', go: () => ({tab: 'ammo', find: 'Missing ammo'}), press: () => '[data-act="mammo-all"]'},
   {id: 'consumables_max', title: 'Fill all consumables', does: 'Fills the snacks, drinks and other things they carry to the most they can hold.', risk: 'safe', go: () => ({tab: 'consumables'}), press: () => '[data-act="cons-all"]'},
@@ -40,15 +45,17 @@ export const ACTIONS = [
     args: {who: WHO}, go: () => ({tab: 'world'}), press: a => fill('everything', `[data-who="${a.who}"]`)},
   {id: 'relationship_max', title: 'Max the relationship', does: 'Puts the relationship of Lucia and Jason at the top level.', risk: 'safe', go: () => ({tab: 'world'}), press: () => '[data-act="rel-max"]'},
   {id: 'clothes_unlock_all', title: 'Unlock all clothing for both', does: 'Adds every garment of the shops to both wardrobes.', risk: 'safe', go: () => ({tab: 'wardrobe', wd: 'clothing'}), press: () => '[data-act="wd-clothing"]'},
-  {id: 'complete_everything', title: 'Tick everything on the 100% checklist', does: 'Ticks everything on the 100% checklist that Save Garage can set there.', risk: 'safe', go: () => ({tab: 'completion'}), press: () => '[data-act="pick-all"]'},
+  {id: 'complete_everything', title: 'Tick everything on the 100% checklist', does: 'Ticks everything on the 100% checklist that Save Garage can set there.', risk: 'safe', warn: MANY, go: () => ({tab: 'completion'}), press: () => '[data-act="pick-all"]'},
   {id: 'map_uncover', title: 'Uncover the whole map', does: 'Takes the fog off the map.', risk: 'safe', go: () => ({tab: 'world'}), press: () => fill('fog')},
   {id: 'radio_unlock', title: 'Unlock the radio’s music', does: 'Unlocks the music tracks of the radio stations that are still locked.', risk: 'safe', go: () => ({tab: 'world'}), press: () => fill('radio', '[data-mode="music"]')},
   {id: 'garage_upgrades_all', title: 'Upgrade all parked cars', does: 'Adds every upgrade each parked car can have, such as Turbo and Nitrous.', risk: 'safe', go: () => ({tab: 'garage', ga: 'mine'}), press: () => '[data-act="ga-up-all"]'},
   {id: 'garage_trackers_off', title: 'Remove every tracker', does: 'Takes the police tracker out of every stolen car in the garages.', risk: 'safe', go: () => ({tab: 'garage', ga: 'mine'}), press: () => '[data-act="ga-untrack-all"]'},
-  {id: 'garage_care', title: 'Repair, wash and refuel all cars', does: 'Repairs, washes and fills the tank of every car in the garages that needs it.', risk: 'experimental', go: () => ({tab: 'garage', ga: 'mine'}), press: () => '[data-act="ga-care"][data-do="all"]'},
-  {id: 'trophies_all', title: 'Set the numbers for the trophies', does: 'Sets the numbers the trophies count, as far as that works. The PS5 gives the trophy later, in the game.', risk: 'safe', go: () => ({tab: 'trophies'}), press: () => '[data-act="trophy-set-all"]'},
+  {id: 'garage_care', title: 'Repair, wash and refuel all cars', does: 'Repairs, washes and refuels every car that stands out in the city. Parked cars keep no damage in the save.', risk: 'safe', go: () => ({tab: 'garage', ga: 'mine'}), press: () => '[data-act="ga-care"][data-do="all"]'},
+  {id: 'trophies_all', title: 'Set the numbers for the trophies', does: 'Sets the numbers the trophies count, as far as that works. The PS5 gives the trophy later, in the game.', risk: 'safe', warn: MANY, go: () => ({tab: 'trophies'}), press: () => '[data-act="trophy-set-all"]'},
   {id: 'car_find', title: 'Look for a car to add', does: 'Opens Add a car with a search. You pick the car and the garage space there.', risk: 'safe', open: true,
     args: {query: {type: 'text', max: 40}}, go: a => ({tab: 'garage', ga: 'add', paste: {ga: a.query}})},
+  {id: 'gun_find', title: 'Look for a gun to add', does: 'Opens Guns and ammo with a search. You pick the gun for Lucia or Jason there.', risk: 'safe', open: true,
+    args: {query: {type: 'text', max: 40}}, go: () => ({tab: 'ammo', find: 'Add guns'}), before: (a, S) => { S.gunQ = a.query; }},
   {id: 'npc_find', title: 'Look for a character to play as', does: 'Opens NPC swap with a search for Lucia or Jason. You pick the look there.', risk: 'experimental', open: true,
     args: {who: PERSON, query: {type: 'text', max: 40}}, go: () => ({tab: 'npcswap'}), before: (a, S) => { S.wd.who = a.who; S.wd.nsQ = a.query; }},
   {id: 'save_edits', title: 'Save edits', does: 'Writes your changes into the save on this computer. The original is kept.', risk: 'safe', now: true, press: () => '#pending [data-act="save"]'},
@@ -147,7 +154,7 @@ export function createHelper(app) {
       : st === 'opened' ? `<p class="hlp-act-st ok" role="status">${ic('check')}<span>It is open on the page. Pick what you want there.</span></p>`
       : !canEdit() ? `<p class="hlp-act-st">Open a save first. Then I can do this for you.</p>${b('do', 'Try again')}`
       : `<div class="row">${b('do', a.open ? 'Open it' : 'Do it for me', 'primary')}</div>`;
-    return `<div class="hlp-act"><h3>${esc(a.title)}</h3>${Object.keys(args).length ? `<p class="hlp-args">${argLine(a, args)}</p>` : ''}<p class="hlp-does">${esc(a.does)}</p>${a.risk === 'experimental' ? `<p class="hlp-risk">${ic('flask')}<span>Experimental</span></p>` : ''}${foot}</div>`;
+    return `<div class="hlp-act"><h3>${esc(a.title)}</h3>${Object.keys(args).length ? `<p class="hlp-args">${argLine(a, args)}</p>` : ''}<p class="hlp-does">${esc(a.does)}</p>${a.risk === 'experimental' ? `<p class="hlp-risk">${ic('flask')}<span>Experimental</span></p>` : ''}${a.warn && !['done', 'undone', 'nothing'].includes(st) ? `<p class="hlp-risk"><svg class="icon" aria-hidden="true"><use href="#i-sign-caution"/></svg><span>${esc(a.warn)}</span></p>` : ''}${foot}</div>`;
   }
   function bubble(m, i) {
     if (m.role === 'user') return `<div class="hlp-msg user"><span class="vh">You:</span><p data-no-i18n>${esc(m.text)}</p></div>`;
@@ -179,7 +186,7 @@ export function createHelper(app) {
     let unsaved = 0;
     try { unsaved = s ? app.editCount(app.draftOf(s.file), s.file) : 0; } catch { /* a draft that is being read */ }
     return {lang: document.documentElement.lang || 'en', page: [view, view === 'edit' ? S.tab : '', view === 'edit' ? sub : ''].filter(Boolean).join('/').toLowerCase().replace(/[^a-z0-9/_-]/g, ''), platform: app.platform(),
-      facts: {saveOpen: canEdit(), slot: s ? String(s.name || s.file || '') : '', unsaved, error: document.querySelector('#main .pb-card, .toast.show .pb-card')?.dataset.pb || ''}};
+      facts: {saveOpen: canEdit(), experimental: app.expOn(), slot: s ? String(s.name || s.file || '') : '', unsaved, error: document.querySelector('#main .pb-card, .toast.show .pb-card')?.dataset.pb || ''}};
   }
   async function ask(text) {
     text = String(text || '').trim().slice(0, 600);
@@ -234,8 +241,11 @@ export function createHelper(app) {
     }
     if (!b) { put('missing'); return; }
     if (b.disabled) { put('nothing'); return; }
-    if (a.set) { b.focus({preventScroll: true}); b.value = String(a.set(args)[1]); b.dispatchEvent(new Event('input', {bubbles: true})); b.dispatchEvent(new Event('change', {bubbles: true})); }
-    else b.click();
+    if (a.set) {
+      const most = Number(b.max);                // what this save takes: a bank early in the story holds less
+      if (b.max && args.amount > most) { args.amount = most; draw(); }
+      b.focus({preventScroll: true}); b.value = String(a.set(args)[1]); b.dispatchEvent(new Event('input', {bubbles: true})); b.dispatchEvent(new Event('change', {bubbles: true}));
+    } else b.click();
     if (a.now) { put('saving'); return; }
     for (let t = 0; t < 15 && now() === was; t++) await wait(200);
     if (now() === was) { put('nothing'); return; }
