@@ -39,7 +39,7 @@ const ctx = {
   esc: v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])),
   T: s => s, nf: new Intl.NumberFormat('en-US'), nf2: new Intl.NumberFormat('en-US', {maximumFractionDigits: 2}),
   whoName: w => (w === 'jason' ? 'Jason' : 'Lucia'), CL_SL_STATUS: 'Experimental, tested on PS5 and Xbox by players',
-  missionName: x => x.mission, clSkipNote: () => '', JSON, Object, Array, Number, String, Set, Map, Math,
+  missionName: x => x.mission, clSkipNote: () => '', done: false, most: 60, JSON, Object, Array, Number, String, Set, Map, Math,
 };
 const run = changes => vm.runInNewContext('(() => {' + helpers + '\nconst edited = ' + JSON.stringify([{file: 'f', mission: 'Island Dreams', modified: true, changes}])
   + ';\n' + expr + '\nreturn summary; })()', ctx);

@@ -7125,3 +7125,32 @@ details.cp3-details pre { max-width: 100%; overflow-x: auto; }
 .care-cars small { color: var(--sg-text-2); font-variant-numeric: tabular-nums; }
 .care-list.is-picked .care-cars li { border-color: color-mix(in srgb, #3ddc97 55%, transparent); }
 .care-list.is-picked .care-cars .icon { color: #3ddc97; }
+
+/* a send's notes can be closed (sendTips), and how it went stays on the screen after it (sendReport) */
+.sx-tips { display: grid; gap: .6rem; min-width: 0; }
+.sx-tips-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .4rem 1rem; }
+.sx-tip { position: relative; min-width: 0; }
+.sx-tip > .callout { margin: 0; padding-inline-end: 3.2rem; }
+.sx-x { position: absolute; inset-block-start: .35rem; inset-inline-end: .35rem; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--sg-text-2); cursor: pointer; }
+.sx-x:hover { background: var(--sg-surface-3, var(--sg-surface-2)); color: var(--sg-text-1); }
+.sx-x:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: -2px; }
+.sx-x .icon { width: 1.05rem; height: 1.05rem; }
+.pl-x { font-weight: 700; color: var(--pp-wait, var(--sg-text-2)); }
+.send-report > h2 { margin: 0; }
+.send-report { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.send-report > * { min-width: 0; max-width: 100%; }
+.sr-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .7rem 1.4rem; margin: 0; }
+.sr-facts > div { min-width: 0; padding-top: .5rem; border-top: 1px solid var(--sg-line-2); }
+.sr-facts dt { font-size: var(--sg-text-label); color: var(--sg-text-2); }
+.sr-facts dd { margin: .1rem 0 0; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.send-report .note { margin: 0; }
+.sr-keys { display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; min-width: 0; }
+.sr-day { min-width: 0; }
+.sr-keys h3 { margin: 0; font-size: 1rem; }
+.sr-left { display: block; color: var(--wv-hi, var(--sg-cash)); font-size: var(--sg-text-small); }
+.sr-day summary { display: inline-flex; align-items: center; gap: .4rem; cursor: pointer; font-weight: 600; }
+.sr-scroll { overflow-x: auto; max-height: 18rem; overflow-y: auto; margin-top: .5rem; }
+.sr-day table { width: 100%; border-collapse: collapse; font-size: var(--sg-text-small); font-variant-numeric: tabular-nums; }
+.sr-day th, .sr-day td { padding: .32rem .8rem .32rem 0; text-align: start; border-bottom: 1px solid var(--sg-line-2); white-space: nowrap; }
+.sr-day th { color: var(--sg-text-2); font-weight: 500; }
+.sr-day .is-mine td { color: var(--wv-hi, var(--sg-text-1)); font-weight: 600; }

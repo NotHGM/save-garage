@@ -37440,6 +37440,82 @@
         <button type="button" class="btn small quiet" data-act="undo-save" data-file="${esc(x.file)}" ${busy ? 'disabled' : ''}>${ic('restore')}Undo this save’s edits</button></li>`).join('')}</ul>
       <span>The others are sent exactly as downloaded.</span></div>`;
   }
+  // HOW THE SEND WENT, once the save is on the PS5: its steps with what each took, its transfer keys, how the PS5
+  // connected and the log, above the list of what was sent. All of it can be copied, or kept as a file, to check in the game
+  const srFill = (t, ...x) => T(t.replace(/\{(\d)\}/g, (_, d) => x[d]));      // the numbers go in first: a short text is looked up with them
+  function sendFacts(job) {
+    const log = (job.log || []).map(x => ({t: x?.t, m: String(x?.m || '')})), steps = job.steps || [], at = steps[0]?.at, end = steps.at(-1)?.at;
+    const keys = log.map(x => /^Key service: answered in ([\d.]+) s/.exec(x.m)?.[1]).filter(Boolean).map(Number), con = log.map(x => /^\[(?:tcp|data)\] connection from .*?over (IPv[46])/.exec(x.m)?.[1]).filter(Boolean);
+    return {at, end, total: at != null && end != null ? Math.max(0, Math.round(end - at)) : null, keys, con: con.length, ways: [...new Set(con)], late: log.filter(x => /^Key service: (?!answered)/.test(x.m)).length, files: job.progress?.total ? job.progress : null};
+  }
+  const sendWhen = t => t == null ? '' : new Date(t * 1000).toLocaleString(document.documentElement.lang || undefined, {dateStyle: 'medium', timeStyle: 'medium'});
+  function sendFactRows(job) {
+    const f = sendFacts(job);
+    return [[T('Began'), sendWhen(f.at)], [T('Ended'), sendWhen(f.end)], [T('Time in all'), f.total == null ? '' : ago(f.total)],
+      [T('Files taken by the PS5'), f.files ? srFill('{0} of {1}', nf.format(f.files.files), nf.format(f.files.total)) : ''],
+      [T('Key requests without an answer'), f.late ? nf.format(f.late) : ''],
+      [T('Connections from the PS5'), f.con ? `${nf.format(f.con)} (${f.ways.join(', ')})` : '']].filter(([, v]) => v);
+  }
+  // a moment to come, by this computer's clock, with what is left until then: counted down every second (data-until)
+  const leftText = ms => { const n = Math.max(0, Math.round(ms / 1000)), h = Math.floor(n / 3600), m = Math.floor(n % 3600 / 60);
+    return n ? T(h ? '{0} h {1} min {2} s left' : m ? '{1} min {2} s left' : '{2} s left').replace('{0}', h).replace('{1}', m).replace('{2}', n % 60) : T('now'); };
+  const clockAt = t => new Date(t * 1000).toLocaleString(document.documentElement.lang || undefined, {...(new Date(t * 1000).toDateString() === new Date().toDateString() ? {} : {day: 'numeric', month: 'short'}), hour: '2-digit', minute: '2-digit', second: '2-digit'});
+  const untilHtml = t => `<span data-no-i18n>${esc(clockAt(t))} <b class="sr-left" data-until="${Math.round(t)}">${esc(leftText(t * 1000 - Date.now()))}</b></span>`;
+  // it runs only while a countdown is on the page
+  let leftTimer = 0;
+  function leftTick() {
+    leftTimer = 0;
+    const list = document.querySelectorAll('[data-until]');
+    for (const el of list) el.textContent = leftText(el.dataset.until * 1000 - Date.now());
+    if (list.length) leftStart();
+  }
+  const leftStart = () => { leftTimer ||= setTimeout(leftTick, 1000); };
+  // THE KEYS after a send: what it used, what is left by this computer's count, when a limit ends, and each key of the last
+  // 24 hours. GarlicSaves doesn't say how many are left, so that is an estimate, and it says so
+  function sendKeysInfo(job) {
+    const g = S.state?.garlic || {}, k = S.state?.keyService, f = sendFacts(job), day = g.keysDay || [], room = g.keysRoom, until = g.keysUntil || {}, prio = gsPrio();
+    const mine = day.filter(x => f.at != null && x.at >= f.at - 2 && x.at <= (f.end || Infinity) + 2), used = mine.length || f.keys.length;
+    if (!used && !room && !day.length) return '';
+    leftStart();
+    // the wait GarlicSaves asked for comes as seconds left: kept as one moment, so it doesn't move with every reading
+    let hold = null;
+    if (k && !k.ready && ['limited', 'paused', 'closed'].includes(k.why) && k.seconds) { const at = Date.now() / 1000 + k.seconds; hold = S.keyHold && Math.abs(S.keyHold - at) < 4 ? S.keyHold : (S.keyHold = at); }
+    const row = (t, v) => `<div><dt>${esc(T(t))}</dt><dd>${v}</dd></div>`, n = x => `<span data-no-i18n>${esc(x)}</span>`;
+    const back = x => !prio && room && x.at + 12 * 3600 > Date.now() / 1000 ? n(clockAt(x.at + 12 * 3600)) : n('-');
+    return `<div class="sr-keys"><h3>${esc(T('Transfer keys'))}</h3><dl class="sr-facts">
+        ${row('Used by this send', n(nf.format(used) + (f.keys.length ? ` (${f.keys.map(x => x < 60 ? `${nf2.format(x)} s` : ago(Math.round(x))).join(' + ')})` : '')))}
+        ${prio ? row('Left', esc(T('No limit for this account'))) : room ? row('Left, estimated', n(srFill('{0} of about {1}', room.left, room.limit))) : ''}
+        ${hold ? row('GarlicSaves asks to wait until', untilHtml(hold)) : ''}
+        ${!prio && until.send ? row('Enough for a whole send again', untilHtml(until.send)) : !prio && room && !hold ? row('Another send', esc(T('Possible now'))) : ''}
+        ${!prio && until.one ? row('The next key comes back', untilHtml(until.one)) : ''}</dl>
+      ${day.length ? `<details class="sr-day" data-keep="srDay" ${S.keep.srDay ?? true ? 'open' : ''}><summary>${ic('chevron-down')}<span>${esc(T('Keys of the last 24 hours'))} (${nf.format(day.length)})</span></summary>
+        <div class="sr-scroll"><table><thead><tr><th>${esc(T('Asked for'))}</th><th>${esc(T('Took'))}</th><th>${esc(T('Result'))}</th><th>${esc(T('Counts until'))}</th></tr></thead><tbody>${day.map(x => `
+          <tr${mine.includes(x) ? ' class="is-mine"' : ''}><td>${n(clockAt(x.at))}</td><td>${n(x.seconds < 60 ? `${nf2.format(x.seconds)} s` : ago(Math.round(x.seconds)))}</td><td>${esc(T(x.came ? 'Came' : 'Didn’t come in time'))}</td><td>${back(x)}</td></tr>`).join('')}</tbody></table></div></details>` : ''}
+      ${!prio && room ? `<p class="note">${esc(T('GarlicSaves doesn’t say how many keys are left. This is this computer’s own count: each key counts for 12 hours.'))}</p>` : ''}</div>`;
+  }
+  function sendReport(job) {
+    if (!job.steps?.length) return logBlock(job);
+    return `<section class="job ok pl-job send-report" data-send-report aria-label="${esc(T('How the send went'))}">${pipeHead(job, '')}
+      ${stageList(job)}
+      <dl class="sr-facts">${sendFactRows(job).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd data-no-i18n>${esc(v)}</dd></div>`).join('')}</dl>
+      ${sendKeysInfo(job)}
+      ${logBlock(job)}
+      <div class="row"><button type="button" class="btn small" data-act="report-copy">${ic('copy')}<span>${esc(T('Copy the whole report'))}</span></button>
+        <button type="button" class="btn small" data-act="report-save">${ic('download')}<span>${esc(T('Save it as a file'))}</span></button></div>
+      <p class="note">${esc(T('The report has the steps, every change that was sent and the log. It stays here until you start another task.'))}</p></section>`;
+  }
+  // the report as text, from what the page shows, so it is in the page's language
+  function sendReportText() {
+    const text = el => (el?.textContent || '').replace(/\s+/g, ' ').trim(), box = $('[data-send-report]'), out = [`Save Garage ${S.state?.version || ''}`.trim(), T('How the send went'), ''];
+    for (const li of box?.querySelectorAll('.pl-st') || []) out.push(`- ${text(li.querySelector('.pl-st-n'))}${li.querySelector('.m') ? ': ' + text(li.querySelector('.m')) : ''}`);
+    out.push('');
+    for (const d of box?.querySelectorAll('.sr-facts > div') || []) out.push(`${text(d.querySelector('dt'))}: ${text(d.querySelector('dd'))}`);
+    for (const p of document.querySelectorAll('.send-lists > .panel')) { out.push('', text(p.querySelector('h2')), ...[...p.querySelectorAll('.review > li')].map(li => `- ${[...li.children].map(text).filter(Boolean).join(' | ')}`)); }
+    for (const tr of box?.querySelectorAll('.sr-day tr') || []) out.push([...tr.children].map(text).join(' | '));
+    const pre = box?.querySelector('details.log pre')?.textContent;
+    if (pre) out.push('', 'Log', pre);
+    return out.join('\n') + '\n';
+  }
   function viewSend() {
     const st = S.state;
     const job = st.job || {};
@@ -37449,16 +37525,17 @@
     // matters then (the power button while it waits, the delete steps when the PS5 stops before any file), so it goes
     const uploading = job.kind === 'upload' && job.status === 'running';
     const edited = (st.slots || []).filter(x => x.modified);
-    const summary = edited.length ? `<div class="panel"><h2 class="h3">What’s being sent</h2>${clSkipNote(edited.flatMap(x => x.changes || []))}<ul class="review" style="max-height:none">${edited.map(x => { const ch = sentChanges(x.changes);
+    const most = done ? Infinity : 60;        // once it is sent, every change: the list to check the game against
+    const summary = edited.length ? `<div class="panel"><h2 class="h3">${done ? 'What was sent' : 'What’s being sent'}</h2>${clSkipNote(edited.flatMap(x => x.changes || []))}<ul class="review" style="max-height:none">${edited.map(x => { const ch = sentChanges(x.changes);
       if (x.recovered && !ch.length) return `<li><span>${esc(missionName(x))}</span><span>your file from this computer</span></li>`;
-      return ch.slice(0, 60).map(c => { const cl = clSent(c);   // a Character look: "Lucia will look like Mandy" (playas)
+      return ch.slice(0, most).map(c => { const cl = clSent(c);   // a Character look: "Lucia will look like Mandy" (playas)
         return cl ? [cl, clSentSliders(c)].filter(Boolean).map(l => `<li class="is-look"><span>${esc(missionName(x))}: ${esc(l.label)}</span><span>${esc(l.value)}</span></li>`).join('')
-          : `<li><span>${esc(missionName(x))}: ${esc(changeLabel(c))}</span><span>${c.count > 1 ? `${nf.format(c.count)} changes` : c.from === '' || c.from == null ? esc(fmtChange(c.to)) : `${esc(fmtChange(c.from))} to ${esc(fmtChange(c.to))}`}</span></li>`; }).join('')
-      + (ch.length > 60 ? `<li><span>${esc(missionName(x))}: and ${nf.format(ch.length - 60)} more changes</span><span></span></li>` : '') ||
+          : `<li><span>${esc(missionName(x))}: ${esc(changeLabel(c))}</span><span>${c.count > 1 ? `${nf.format(c.count)} changes` : c.from === '' || c.from == null ? esc(fmtChange(c.to)) : typeof c.from === 'object' ? `${esc(fmtChange(c.from))} → ${esc(fmtChange(c.to))}` : `${esc(fmtChange(c.from))} to ${esc(fmtChange(c.to))}`}</span></li>`; }).join('')
+      + (ch.length > most ? `<li><span>${esc(missionName(x))}: and ${nf.format(ch.length - most)} more changes</span><span></span></li>` : '') ||
       `<li><span>${esc(missionName(x))}</span><span>edited</span></li>`; }).join('')}</ul></div>` : '';
     const all = sortedSlots(st), newest = newestOf(all);
     const total = Math.max((st.fileCount || 0) - (st.removedSaves || []).length, all.length);   // 1.60.1: less what isn't sent
-    const allList = all.length ? `<div class="panel"><h2 class="h3">All ${total} saves are sent back</h2>
+    const allList = all.length ? `<div class="panel"><h2 class="h3">All ${total} saves ${done ? 'were' : 'are'} sent back</h2>
       <p class="detail">Everything the PS5 had for ${esc(st.user?.name || 'this account')} in GTA VI goes back, not only the save you edited. Edited saves carry your changes. The others are sent exactly as downloaded.</p>
       <details class="other-save" data-keep="sendList" ${S.keep.sendList ? 'open' : ''}><summary>${ic('chevron-down')}Show the saves</summary>
       <ul class="review" style="max-height:none">${all.map(x => `<li><span>${esc(label(x))}${slotIdTag(x)}${missionName(x) ? `: ${esc(missionName(x))}` : ''}${noteTag(x)}${saved(x.savedAt, newest)}</span><span>${x.modified ? 'edited' : 'unchanged'}</span></li>`).join('')}${total > all.length ? `<li><span>${total - all.length} other file${total - all.length > 1 ? 's' : ''}</span><span>unchanged</span></li>` : ''}</ul></details></div>` : '';
@@ -37481,7 +37558,8 @@
             <p>Save in the game, close the game, then download again here. You can use the same save slot every time.</p>
             <div class="row"><button class="btn" data-act="go" data-view="download">${ic('download')}Download again</button><button class="btn quiet" data-act="go" data-view="edit">Edit more</button></div></div>
           ${howSaves()}
-          ${logBlock(job)}
+          ${job.steps?.length ? `<details class="other-save adv st3-fold" data-keep="sendWent" ${S.keep.sendWent ? 'open' : ''}><summary>${ic('chevron-down')}<span>${esc(T('How the send went'))}</span></summary>
+            <div class="adv-body stack">${sendReport(job)}${summary || allList ? `<div class="send-lists">${summary}${allList}</div>` : ''}</div></details>` : logBlock(job)}
           <p class="note no-sound-hint">No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio. ${helpLink('send', 'no-sound')}</p>
           <details class="other-save adv st3-fold" data-keep="sendWontLoad" ${S.keep.sendWontLoad || running() ? 'open' : ''}><summary>${ic('chevron-down')}If the save won’t load</summary>
             <div class="adv-body stack"><div class="st3-steps"><ol class="how"><li><strong>Delete the GTA VI save on the PS5 again.</strong>${st3Screen(st3Menu(PS5_MENU_DELETE))}</li>
@@ -39424,7 +39502,9 @@
     }
     return out;
   }
-  const fmtChange = v => typeof v === 'boolean' ? (v ? 'yes' : 'no') : typeof v === 'number' ? (Number.isInteger(v) ? nf.format(v) : nf2.format(v)) : String(v);
+  // a car's condition (garage.py 'condition') is {fuel, dirt, damaged}: said in words, not as [object Object]
+  const fmtCondition = v => [v.fuel != null && `${T('fuel')} ${nf.format(Math.round(v.fuel * 100))}%`, v.dirt != null && `${T('dirt')} ${nf.format(Math.round(v.dirt * 100))}%`, v.damaged != null && T(v.damaged ? 'damaged' : 'not damaged')].filter(Boolean).join(', ');
+  const fmtChange = v => v && typeof v === 'object' ? ('fuel' in v || 'dirt' in v || 'damaged' in v ? fmtCondition(v) : Object.entries(v).filter(([, x]) => x == null || typeof x !== 'object').map(([k, x]) => `${k} ${x ?? '-'}`).join(', ')) : typeof v === 'boolean' ? (v ? 'yes' : 'no') : typeof v === 'number' ? (Number.isInteger(v) ? nf.format(v) : nf2.format(v)) : String(v);
 
   // ------------------------------------------------------------ job box
   // a PS5 asked for IPv6 data (issue #7) and the adapter carrying its connection has no link-local IPv6 address
@@ -39839,10 +39919,25 @@
     try { localStorage.setItem('sg.jobAlerts', JA.on ? '1' : '0'); } catch { /* storage off: for this visit only */ }
     renderJob();
   }
+  // THE NOTES OF A SEND can be closed, one at a time or all at once, as the player who has sent before knows them. A closed
+  // one stays closed in this browser, and one line brings them back. Not among them: a refusal of the PS5, a slow key, an
+  // error. All of them come back once a send has failed, and the waiting one (wait:) with the next send
+  const TIPS_KEY = 'save-garage-send-tips';
+  const tipsShut = () => { if (!S.tipsShut) { let l = []; try { l = JSON.parse(localStorage.getItem(TIPS_KEY) || '[]'); } catch { /* none kept */ } S.tipsShut = new Set(Array.isArray(l) ? l : []); } return S.tipsShut; };
+  const tipsKeep = () => { try { localStorage.setItem(TIPS_KEY, JSON.stringify([...tipsShut()].filter(x => !x.startsWith('wait:')))); } catch { /* for this visit only */ } };
+  const netTip = hint => 'net:' + (typeof hint === 'string' ? hint : hint?.code || '');
+  function sendTips(list) {
+    const all = list.filter(([, html]) => html), open = all.filter(([id]) => !tipsShut().has(id)), shut = all.length - open.length;
+    if (!all.length) return '';
+    return `<div class="sx-tips" data-send-tips>${shut || open.length > 1 ? `<div class="sx-tips-bar">${shut ? `<button type="button" class="link" data-act="tips-open">${esc(shut === 1 ? T('Show the closed note') : T('Show the {0} closed notes').replace('{0}', shut))}</button>` : ''}
+        ${open.length > 1 ? `<button type="button" class="btn small" data-act="tips-shut-all">${ic('x')}<span>${esc(T('Close all notes'))}</span></button>` : ''}</div>` : ''}
+      ${open.map(([id, html]) => `<div class="sx-tip" data-tip="${esc(id)}">${html}<button type="button" class="sx-x" data-act="tip-shut" aria-label="${esc(T('Close this note'))}" title="${esc(T('Close this note'))}">${ic('x')}</button></div>`).join('')}</div>`;
+  }
   function renderJob() {
     const st = S.state;
     if (!st) return;
     const job = st.job || {};
+    if (job.kind === 'upload' && job.status === 'error' && tipsShut().size) { tipsShut().clear(); tipsKeep(); }      // a send that failed brings every closed note back
     for (const box of $$('[data-job]')) {
       const kinds = box.dataset.job.split(' ');
       // retrydec-161: a download's own box (data-job-for) shows its redecrypt job only, and no error of another step
@@ -39894,17 +39989,18 @@
               <div><strong>Press the power button on the PS5 for about one second</strong>Use the button on the console itself, not the PS button on the controller. Then let go: the PS5 beeps after you let go and restarts into transfer mode by itself. Holding it longer turns the PS5 off. You have about 5 minutes.<p class="power-home">${POWER_HOME}</p></div></div>
               ${powerStuckHint(job)}` : ''}
             ${job.stage === 'choose_account' && job.accounts ? accountPicker(job.accounts) : ''}
-            ${uploadNetworkHelp(job.hint)}
-            ${job.kind === 'upload' && ['waiting_console', 'console_connected'].includes(job.stage) && !noFiles ? `<div class="callout danger user-data-only" role="note"><strong>${USER_DATA_ONLY}</strong>
-              <div>${USER_DATA_WHY}</div><div class="row">${helpLink('send', 'user-data', 'More help')}</div></div>
-              <div class="callout"><strong>${NO_POWER}</strong>
-              <div>${NO_POWER_WHY}</div><div class="row">${helpLink('send', 'no-power', 'More help')}</div></div>` : ''}
-            ${uploadWaitHelp(job)}
+            ${job.kind === 'upload' ? logBlock(job) : ''}
+            ${sendTips([[netTip(job.hint), uploadNetworkHelp(job.hint)],
+              ...(job.kind === 'upload' && ['waiting_console', 'console_connected'].includes(job.stage) && !noFiles ? [['user-data', `<div class="callout danger user-data-only" role="note"><strong>${USER_DATA_ONLY}</strong>
+              <div>${USER_DATA_WHY}</div><div class="row">${helpLink('send', 'user-data', 'More help')}</div></div>`],
+              ['no-power', `<div class="callout"><strong>${NO_POWER}</strong>
+              <div>${NO_POWER_WHY}</div><div class="row">${helpLink('send', 'no-power', 'More help')}</div></div>`]] : []),
+              ['wait:' + (job.id ?? ''), uploadWaitHelp(job)]])}
             ${backupNote(job)}${workerNote(job)}
             ${sendKeyNotes(job, refusal)}
             ${jobAlertsBtn(job)}
             ${job.queue || ['waiting_receipts', 'waiting_console', 'console_connected', 'pair_waiting_console', 'connecting', 'key_retry', 'key_rate_wait', 'key_queue_wait', 'pair_key_retry', 'need_power', 'choose_account', 'line_wait', 'key_gate'].includes(job.stage) ? '<div class="row"><button class="link" data-act="cancel">Cancel</button></div>' : ''}
-            ${logBlock(job)}</div>`;
+            ${job.kind === 'upload' ? '' : logBlock(job)}</div>`;
         } else if (job.status === 'error') {
           const refusal = kinds.includes('upload') ? sendRefusal(job) : null;     // the PS5's refusal earlier in this send
           html = (kinds.includes('upload') ? sendFailedSafe(st, job) : '')
@@ -40010,6 +40106,20 @@
       ${job.status === 'running' && job.elapsed != null ? `<span class="pl-time m">${esc(ago(job.elapsed))}</span>` : ''}
       ${stage ? `<div class="stage">${esc(stage)}</div>` : ''}</div>`;
   }
+  // what each step of a list took in all, and how often the job came to it: a stage counts for the step it belongs to
+  // (STAGE_AT), and stages of one step in a row are one visit
+  function stepTimes(job, list) {
+    const out = {};
+    let before = '';
+    for (const x of job.steps || []) {
+      const k = x.stage === 'line_wait' || x.stage === 'starting' ? list[0] : STAGE_AT[x.stage] || x.stage;
+      if (!list.includes(k)) continue;
+      const o = out[k] ||= {secs: 0, n: 0};
+      o.secs += x.seconds; if (k !== before) o.n++;
+      before = k;
+    }
+    return out;
+  }
   function stageList(job) {
     const all = STAGES[job.kind], list = ['upload', 'send-prep'].includes(job.kind) && !job.encrypts ? all.filter(k => k !== 'encrypting') : all;
     if (!list) return '';
@@ -40019,8 +40129,12 @@
     if (at < 0) return '';
     const now = pipeStateOf(job);
     // the step under way with how long it has taken so far (state.job.stageElapsed), so a long wait doesn't look frozen
-    const took = i => i === at && job.status === 'running' && job.stageElapsed != null ? `<span class="m">${esc(ago(job.stageElapsed))}</span>` : '';
-    const name = (k, i) => i > at && job.kind === 'upload' && STAGE_NEXT[k] ? STAGE_NEXT[k] : STAGE[k];
+    // ... and, for a send-back, what each step before it took, and how often it came (state.job.steps)
+    const spent = job.kind === 'upload' ? stepTimes(job, list) : {};
+    const took = i => { const x = spent[list[i]], times = x?.n > 1 ? ` <span class="pl-x" title="${esc(T('{0} times').replace('{0}', x.n))}">×${x.n}</span>` : '';
+      return i === at && job.status === 'running' && job.stageElapsed != null ? `<span class="m">${esc(ago(job.stageElapsed))}${times}</span>`
+        : i < at && x && (i < list.length - 1 || job.status !== 'done') ? `<span class="m">${esc(ago(Math.round(x.secs)))}${times}</span>` : ''; };
+    const name = (k, i) => i > at && job.kind === 'upload' && STAGE_NEXT[k] ? STAGE_NEXT[k] : i < at && k === 'console_connected' ? 'PS5 connected' : STAGE[k];
     const stOf = i => i < at ? 'passed' : i === at ? now : 'created';
     return `<ol class="stages pl-pipe" aria-label="${esc(T('Steps'))}">${list.map((k, i) => {
       const st = stOf(i);
@@ -41184,6 +41298,22 @@
       if (v === 'help' && b.dataset.help) { helpGo(b.dataset.help, b.dataset.entry); return; }   // a Help link: its answer, open
       const top = !!b.closest('.foot') || v === 'back';   // Credits, Help and back from the footer: from the bottom of the page to the top
       if (top) window.scrollTo({top: 0}); main.focus({preventScroll: !top}); return;
+    }
+    if (a === 'tip-shut' || a === 'tips-shut-all' || a === 'tips-open') {      // the notes of a send (sendTips)
+      const box = b.closest('[data-send-tips]'), ids = [...(box?.querySelectorAll('[data-tip]') || [])].map(x => x.dataset.tip);
+      if (a === 'tips-open') tipsShut().clear(); else for (const id of a === 'tip-shut' ? [b.closest('[data-tip]')?.dataset.tip] : ids) if (id) tipsShut().add(id);
+      tipsKeep(); renderJob();
+      $(a === 'tips-open' ? '[data-send-tips] .sx-x' : '[data-send-tips] button')?.focus({preventScroll: true});
+      return;
+    }
+    if (a === 'report-copy' || a === 'report-save') {
+      const text = sendReportText();
+      if (a === 'report-save') {
+        const url = URL.createObjectURL(new Blob([text], {type: 'text/plain;charset=utf-8'})), l = document.createElement('a'), d = new Date(), two = n => String(n).padStart(2, '0');
+        l.href = url; l.download = `save-garage-send-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}.txt`;
+        document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000);
+      } else navigator.clipboard?.writeText ? navigator.clipboard.writeText(text).then(() => toast(T('Copied.'), 'ok'), () => toast(T('Couldn’t copy it. Allow this page to use the clipboard and try again.'), 'error')) : toast(T('Couldn’t copy it. Allow this page to use the clipboard and try again.'), 'error');
+      return;
     }
     if (a === 'log-copy') {                     // a job's Show details: where its keys came from and its whole log, as shown
       // said in a toast: the job box is drawn new every second or so, and a word on the button would go with it
