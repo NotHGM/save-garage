@@ -15421,5 +15421,20 @@
 "Then download your Xbox saves again.": "Después descarga otra vez tus partidas de Xbox.",
 "Can Jason be clean shaven?": "¿Jason puede ir bien afeitado?",
 "The game’s barber sells no clean shave for Jason, so Save Garage has none either.": "El barbero del juego no vende un afeitado completo para Jason, así que Save Garage tampoco lo tiene.",
-"The closest are light ones in the Barber, such as Light Growth or Short Stubble.": "Lo más parecido son las barbas ligeras de la Barbería, como Light Growth o Short Stubble."
+"The closest are light ones in the Barber, such as Light Growth or Short Stubble.": "Lo más parecido son las barbas ligeras de la Barbería, como Light Growth o Short Stubble.",
+"A gun’s magazine or trigger has the wrong colour": "El cargador o el gatillo de un arma tiene otro color",
+"One of its parts or camos gives it that colour.": "Una de sus piezas o camuflajes le da ese color.",
+"Dirt, rust or a worn inside on a car": "Suciedad, óxido o un interior gastado en un coche",
+"Fix up every car under Your garages washes them.": "Poner a punto todos los coches, en Tus garajes, los lava.",
+"Rust and age are parts of the car: open it in the Car Editor Studio, press More, then Wear, and pick Like new or Light wear.": "El óxido y la edad son piezas del coche: ábrelo en Car Editor Studio, pulsa Más y luego Desgaste, y elige Como nuevo o Desgaste leve.",
+"For a rusty car, pick one of the heavy ones.": "Para un coche oxidado, elige uno de los fuertes.",
+"If the car has no such list, take Wear from another car with Merge.": "Si el coche no tiene esa lista, toma el Desgaste de otro coche con Fusionar.",
+"Like new": "Como nuevo",
+"Light wear": "Desgaste leve",
+"Some wear": "Algo de desgaste",
+"Heavy wear": "Mucho desgaste",
+"Very heavy wear": "Muchísimo desgaste",
+"The heaviest wear": "El mayor desgaste",
+"Under Weapon parts, open the gun and look at What this gun has in this save.": "En Piezas de armas, abre el arma y mira Lo que tiene esta arma en esta partida.",
+"Remove takes a part out, Fit puts another one back on.": "Quitar saca una pieza y Poner vuelve a colocar otra."
 }

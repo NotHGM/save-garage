@@ -15421,5 +15421,20 @@
 "Then download your Xbox saves again.": "Ensuite, télécharge à nouveau tes sauvegardes Xbox.",
 "Can Jason be clean shaven?": "Jason peut-il être rasé de près ?",
 "The game’s barber sells no clean shave for Jason, so Save Garage has none either.": "Le barbier du jeu ne vend pas de rasage complet pour Jason, donc Save Garage n’en a pas non plus.",
-"The closest are light ones in the Barber, such as Light Growth or Short Stubble.": "Le plus proche, ce sont les barbes légères du Barbier, comme Light Growth ou Short Stubble."
+"The closest are light ones in the Barber, such as Light Growth or Short Stubble.": "Le plus proche, ce sont les barbes légères du Barbier, comme Light Growth ou Short Stubble.",
+"A gun’s magazine or trigger has the wrong colour": "Le chargeur ou la détente d’une arme n’a pas la bonne couleur",
+"One of its parts or camos gives it that colour.": "Une de ses pièces ou un de ses camouflages lui donne cette couleur.",
+"Dirt, rust or a worn inside on a car": "Saleté, rouille ou intérieur usé sur une voiture",
+"Fix up every car under Your garages washes them.": "Remettre toutes les voitures en état, sous Tes garages, les lave.",
+"Rust and age are parts of the car: open it in the Car Editor Studio, press More, then Wear, and pick Like new or Light wear.": "La rouille et l’âge sont des pièces de la voiture : ouvre-la dans Car Editor Studio, clique sur Plus puis sur Usure, et choisis Comme neuve ou Usure légère.",
+"For a rusty car, pick one of the heavy ones.": "Pour une voiture rouillée, choisis l’un des niveaux forts.",
+"If the car has no such list, take Wear from another car with Merge.": "Si la voiture n’a pas cette liste, prends l’Usure d’une autre voiture avec Fusion.",
+"Like new": "Comme neuve",
+"Light wear": "Usure légère",
+"Some wear": "Un peu d’usure",
+"Heavy wear": "Usure forte",
+"Very heavy wear": "Usure très forte",
+"The heaviest wear": "Usure maximale",
+"Under Weapon parts, open the gun and look at What this gun has in this save.": "Dans Pièces d’armes, ouvre l’arme et regarde Ce que cette arme a dans cette sauvegarde.",
+"Remove takes a part out, Fit puts another one back on.": "Retirer enlève une pièce, Poser en remet une autre."
 }

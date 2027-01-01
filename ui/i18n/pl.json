@@ -15421,5 +15421,20 @@
 "Then download your Xbox saves again.": "Potem pobierz zapisy z Xboxa jeszcze raz.",
 "Can Jason be clean shaven?": "Czy Jason może być gładko ogolony?",
 "The game’s barber sells no clean shave for Jason, so Save Garage has none either.": "Fryzjer w grze nie sprzedaje Jasonowi gładkiego golenia, więc Save Garage też go nie ma.",
-"The closest are light ones in the Barber, such as Light Growth or Short Stubble.": "Najbliżej są lekkie zarosty u Fryzjera, na przykład Light Growth albo Short Stubble."
+"The closest are light ones in the Barber, such as Light Growth or Short Stubble.": "Najbliżej są lekkie zarosty u Fryzjera, na przykład Light Growth albo Short Stubble.",
+"A gun’s magazine or trigger has the wrong colour": "Magazynek albo spust broni ma zły kolor",
+"One of its parts or camos gives it that colour.": "Ten kolor daje jedna z części albo kamuflaż.",
+"Dirt, rust or a worn inside on a car": "Brud, rdza albo zużyte wnętrze auta",
+"Fix up every car under Your garages washes them.": "Doprowadź wszystkie auta do porządku w Twoich garażach myje je.",
+"Rust and age are parts of the car: open it in the Car Editor Studio, press More, then Wear, and pick Like new or Light wear.": "Rdza i wiek to części auta: otwórz je w Car Editor Studio, kliknij Więcej, potem Zużycie, i wybierz Jak nowe albo Lekkie zużycie.",
+"For a rusty car, pick one of the heavy ones.": "Jeśli chcesz zardzewiałe auto, wybierz jeden z mocnych poziomów.",
+"If the car has no such list, take Wear from another car with Merge.": "Jeśli auto nie ma tej listy, weź Zużycie z innego auta przez Połącz.",
+"Like new": "Jak nowe",
+"Light wear": "Lekkie zużycie",
+"Some wear": "Średnie zużycie",
+"Heavy wear": "Mocne zużycie",
+"Very heavy wear": "Bardzo mocne zużycie",
+"The heaviest wear": "Największe zużycie",
+"Under Weapon parts, open the gun and look at What this gun has in this save.": "W Częściach broni otwórz broń i sprawdź Co ta broń ma w tym zapisie.",
+"Remove takes a part out, Fit puts another one back on.": "Usuń wyjmuje część, a Załóż wkłada inną."
 }

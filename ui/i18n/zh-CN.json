@@ -15424,5 +15424,20 @@
 "Then download your Xbox saves again.": "然后重新下载你的 Xbox 存档。",
 "Can Jason be clean shaven?": "Jason 可以完全不留胡须吗？",
 "The game’s barber sells no clean shave for Jason, so Save Garage has none either.": "游戏里的理发店不提供让 Jason 完全剃掉胡须的选项，所以 Save Garage 里也没有。",
-"The closest are light ones in the Barber, such as Light Growth or Short Stubble.": "最接近的是理发店里的淡胡须，例如 Light Growth 或 Short Stubble。"
+"The closest are light ones in the Barber, such as Light Growth or Short Stubble.": "最接近的是理发店里的淡胡须，例如 Light Growth 或 Short Stubble。",
+"A gun’s magazine or trigger has the wrong colour": "枪的弹匣或扳机颜色不对",
+"One of its parts or camos gives it that colour.": "是它的某个部件或迷彩带来的颜色。",
+"Dirt, rust or a worn inside on a car": "车上有污垢、铁锈或内饰磨损",
+"Fix up every car under Your garages washes them.": "“你的车库”里的“整备所有车辆”会洗车。",
+"Rust and age are parts of the car: open it in the Car Editor Studio, press More, then Wear, and pick Like new or Light wear.": "铁锈和老旧程度是车的部件：在 Car Editor Studio 中打开这辆车，点击“更多”，再点击“磨损”，选择“像新的一样”或“轻微磨损”。",
+"For a rusty car, pick one of the heavy ones.": "想要生锈的车，请选择较重的一档。",
+"If the car has no such list, take Wear from another car with Merge.": "如果这辆车没有这个列表，请用“合并”从别的车拿来“磨损”。",
+"Like new": "像新的一样",
+"Light wear": "轻微磨损",
+"Some wear": "中等磨损",
+"Heavy wear": "严重磨损",
+"Very heavy wear": "非常严重的磨损",
+"The heaviest wear": "最严重的磨损",
+"Under Weapon parts, open the gun and look at What this gun has in this save.": "在“武器部件”里打开这把枪，查看“这把武器在此存档中的内容”。",
+"Remove takes a part out, Fit puts another one back on.": "“移除”取下部件，“安装”换回另一个。"
 }

@@ -15421,5 +15421,20 @@
 "Then download your Xbox saves again.": "そのあと、Xboxのセーブをもう一度ダウンロードしてください。",
 "Can Jason be clean shaven?": "Jasonのひげを完全に剃れる？",
 "The game’s barber sells no clean shave for Jason, so Save Garage has none either.": "ゲームの理髪店にはJasonのひげを完全に剃るメニューがないため、Save Garageにもありません。",
-"The closest are light ones in the Barber, such as Light Growth or Short Stubble.": "いちばん近いのは、理髪店にあるLight GrowthやShort Stubbleなどの薄いひげです。"
+"The closest are light ones in the Barber, such as Light Growth or Short Stubble.": "いちばん近いのは、理髪店にあるLight GrowthやShort Stubbleなどの薄いひげです。",
+"A gun’s magazine or trigger has the wrong colour": "銃のマガジンや引き金の色がおかしい",
+"One of its parts or camos gives it that colour.": "付いているパーツか迷彩のどれかがその色にしています。",
+"Dirt, rust or a worn inside on a car": "車の汚れ、さび、傷んだ内装",
+"Fix up every car under Your garages washes them.": "「あなたのガレージ」の「すべての車を整備」で洗車できます。",
+"Rust and age are parts of the car: open it in the Car Editor Studio, press More, then Wear, and pick Like new or Light wear.": "さびや古さは車のパーツです。Car Editor Studioで車を開き、「その他」、「摩耗」の順に押して、「新品同様」か「軽い摩耗」を選びます。",
+"For a rusty car, pick one of the heavy ones.": "さびた車にするなら、激しい摩耗のどれかを選びます。",
+"If the car has no such list, take Wear from another car with Merge.": "この項目がない車は、「マージ」で他の車の「摩耗」を付けます。",
+"Like new": "新品同様",
+"Light wear": "軽い摩耗",
+"Some wear": "やや摩耗",
+"Heavy wear": "激しい摩耗",
+"Very heavy wear": "とても激しい摩耗",
+"The heaviest wear": "最も激しい摩耗",
+"Under Weapon parts, open the gun and look at What this gun has in this save.": "「武器パーツ」でその銃を開き、「このセーブでのこの武器の中身」を見てください。",
+"Remove takes a part out, Fit puts another one back on.": "「外す」でパーツを外し、「取り付け」で別のパーツを付けます。"
 }

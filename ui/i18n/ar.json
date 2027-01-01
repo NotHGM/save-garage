@@ -15421,5 +15421,20 @@
 "Then download your Xbox saves again.": "ثم نزّل ملفات حفظ Xbox مرة أخرى.",
 "Can Jason be clean shaven?": "هل يمكن أن يكون Jason حليق الذقن تمامًا؟",
 "The game’s barber sells no clean shave for Jason, so Save Garage has none either.": "حلاق اللعبة لا يبيع حلاقة كاملة لـ Jason، لذلك لا يوفرها Save Garage أيضًا.",
-"The closest are light ones in the Barber, such as Light Growth or Short Stubble.": "الأقرب هي اللحى الخفيفة لدى الحلاق، مثل Light Growth أو Short Stubble."
+"The closest are light ones in the Barber, such as Light Growth or Short Stubble.": "الأقرب هي اللحى الخفيفة لدى الحلاق، مثل Light Growth أو Short Stubble.",
+"A gun’s magazine or trigger has the wrong colour": "لون مخزن السلاح أو زناده خاطئ",
+"One of its parts or camos gives it that colour.": "أحد قطعه أو أنماط تمويهه يعطيه هذا اللون.",
+"Dirt, rust or a worn inside on a car": "أوساخ أو صدأ أو مقصورة بالية في السيارة",
+"Fix up every car under Your garages washes them.": "«إصلاح كل السيارات» ضمن مرائبك يغسلها.",
+"Rust and age are parts of the car: open it in the Car Editor Studio, press More, then Wear, and pick Like new or Light wear.": "الصدأ والقِدم قطع في السيارة: افتحها في Car Editor Studio واضغط المزيد ثم التآكل، واختر «كالجديد» أو «تآكل خفيف».",
+"For a rusty car, pick one of the heavy ones.": "لسيارة صدئة، اختر أحد الخيارات الشديدة.",
+"If the car has no such list, take Wear from another car with Merge.": "إذا لم تكن لدى السيارة هذه القائمة، فخذ التآكل من سيارة أخرى عبر «دمج».",
+"Like new": "كالجديد",
+"Light wear": "تآكل خفيف",
+"Some wear": "بعض التآكل",
+"Heavy wear": "تآكل شديد",
+"Very heavy wear": "تآكل شديد جدًا",
+"The heaviest wear": "أشد تآكل",
+"Under Weapon parts, open the gun and look at What this gun has in this save.": "في قسم قطع الأسلحة، افتح السلاح وانظر إلى ما لدى هذا السلاح في هذا الحفظ.",
+"Remove takes a part out, Fit puts another one back on.": "«إزالة» تخرج القطعة، و«ركّب» تعيد قطعة أخرى."
 }

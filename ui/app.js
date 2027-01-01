@@ -26225,10 +26225,17 @@
   // parts the game has no name for, named after the car of the game that wears them. 1.71.0 (00.99, Discord): the police
   // '19 Buffalo's front bar, read from a patrol car (garagepolice.py)
   const ST_WORN_NAMES = {'96959320': 'Police Push Bar'};
-  const stName = (file, p) => { const n = geName(file, p) ?? SD.d?.names?.[p] ?? ST_WORN_NAMES[p] ?? ST_KIT_NAMES[p] ?? (ST_GUN_NAMES[p] ? T(ST_GUN_NAMES[p]) : null); return n ? stCarbonName(n) : null; };
+  // 1.71.0 (exie9863, halluci__nate, k3rf3r and nomuken0744, Discord): how worn a car is. The game gives these no name;
+  // its wear records hold six steps, in the same order for the body, cargo, engine, exhaust, tyres, wheels and inside
+  const ST_WEAR_STEPS = ['Like new', 'Light wear', 'Some wear', 'Heavy wear', 'Very heavy wear', 'The heaviest wear'];
+  const ST_WEAR = Object.fromEntries(['008b11db 0baf33d1 f9c270bb 1dfb7dd6 94dd81f3 94b4b4bc 1296d630', 'f3228b66 6f2fdc35 73070847 9aa0f688 16f1ee64 e04db9f2 2b2c47f5',
+    'f57eab20 bcae4d03 4cc73b1c 477493a9 312fcc96 7984f91e fa5a1089', '0e5af301 dec53f71 1a082a9e c3598ea2 00fce4ab 1b4f4a9e 4f3402e4',
+    '7af55e8b c69b18cd 0e5202d6 78ac1836 a61bd29c 8ee67f1f 49ca24e4', '2559eccb 15a00281 860437f9 3e25131a 6147eac3 a32522b1 853bb5c3'].flatMap((l, i) => l.split(' ').map(w => [w, i])));
+  const stName = (file, p) => { const n = geName(file, p) ?? SD.d?.names?.[p] ?? ST_WORN_NAMES[p] ?? ST_KIT_NAMES[p] ?? (ST_GUN_NAMES[p] ? T(ST_GUN_NAMES[p]) : ST_WEAR[p] != null ? T(ST_WEAR_STEPS[ST_WEAR[p]]) : null); return n ? stCarbonName(n) : null; };
   // a list of numbered options (sizing 1 to 27, tyre width -0.18 to +0.3) in number order: the data lists them as they
   // were added. Kinds stay together in their first order; a list of named parts is left as it is
   function stNumSort(ws, name) {
+    if (ws.length > 1 && ws.every(w => ST_WEAR[w] != null)) return [...ws].sort((a, b) => ST_WEAR[a] - ST_WEAR[b]);
     const rows = ws.map((w, i) => { const t = String(name(w) || ''), n = (t.match(/[-+]?\d+(?:\.\d+)?/g) || []).map(Number); return {w, i, n, k: t.replace(/[-+]?\d+(?:\.\d+)?/g, '#')}; });
     const num = rows.filter(r => r.n.length), kinds = [...new Set(num.map(r => r.k))];
     if (num.length < 3 || num.length < rows.length * 0.6 || kinds.length > 3) return ws;
@@ -38312,6 +38319,10 @@
     ['Paint the wheel arches in the car’s colour', 'Under Your garages, press Change this car and look for Arch cover finish. Primary body paint gives the arch covers the colour of the car. Only cars with arch covers have this list.', {tab: 'garage', ga: 'mine', find: 'Change this car'},
       'arch cover covers arches wheel arch fender fenders flares wide body widebody kit same color colour black plastic paint primary'],
     ['My police car can’t be filled up at a gas station', 'The game gives no fuel to a car on the police spec. Under Your garages, press Change this car and turn off Police spec. Gas stations and mod shops take the car again then, but it loses its siren sound.', {tab: 'garage', ga: 'mine', find: 'Change this car'}, 'police car fuel refuel empty tank out of gas petrol station greyed out cop car cannot refill police vehicle runs out of fuel'],
+    // exie9863 on Discord (1 Jan 2027): peeling trim inside his Benefactor van
+    ['Dirt, rust or a worn inside on a car', 'Fix up every car under Your garages washes them. Rust and age are parts of the car: open it in the Car Editor Studio, press More, then Wear, and pick Like new or Light wear. For a rusty car, pick one of the heavy ones. If the car has no such list, take Wear from another car with Merge.', {tab: 'garage', ga: 'studio', stcat: 'more'}, 'remove dirt dirty grunge grudge grime rust rusty patina old car rat rod worn interior clean interior wear state age aged peeling scratches'],
+    // solojojo176 on Discord (1 Jan 2027) and GitHub #850, who got it right this way
+    ['A gun’s magazine or trigger has the wrong colour', 'One of its parts or camos gives it that colour. Under Weapon parts, open the gun and look at What this gun has in this save. Remove takes a part out, Fit puts another one back on.', {tab: 'wardrobe', wd: 'gear'}, 'yellow magazine yellow clip yellow mag magazine color colour gun part wrong color remove camo take camo off remove attachment'],
     // asked by eight players on Discord, czqer the last (1 Jan 2027)
     ['Can Jason be clean shaven?', 'The game’s barber sells no clean shave for Jason, so Save Garage has none either. The closest are light ones in the Barber, such as Light Growth or Short Stubble.', {tab: 'wardrobe', wd: 'barber'}, 'clean shave shaved shave shaven no beard remove beard without beard take the beard off beardless razor'],
     ['Legs are invisible with high boots', 'The game hides the skin under high boots. When the boots themselves are not drawn yet, the legs are missing too. Load the changed save twice without closing the game. If it stays, wear fewer special pieces at once.', {tab: 'wardrobe'}, 'invisible legs no legs missing legs thigh high boots tall boots knee high boots legs gone legs dont render legs disappear'],

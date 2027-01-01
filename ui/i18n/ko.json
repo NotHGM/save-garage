@@ -15421,5 +15421,20 @@
 "Then download your Xbox saves again.": "그런 다음 Xbox 저장을 다시 다운로드하세요.",
 "Can Jason be clean shaven?": "Jason의 수염을 완전히 밀 수 있나요?",
 "The game’s barber sells no clean shave for Jason, so Save Garage has none either.": "게임의 이발소에는 Jason의 수염을 완전히 미는 메뉴가 없어서 Save Garage에도 없습니다.",
-"The closest are light ones in the Barber, such as Light Growth or Short Stubble.": "가장 비슷한 것은 이발소에 있는 Light Growth나 Short Stubble 같은 옅은 수염입니다."
+"The closest are light ones in the Barber, such as Light Growth or Short Stubble.": "가장 비슷한 것은 이발소에 있는 Light Growth나 Short Stubble 같은 옅은 수염입니다.",
+"A gun’s magazine or trigger has the wrong colour": "총의 탄창이나 방아쇠 색이 이상해요",
+"One of its parts or camos gives it that colour.": "부품이나 위장 무늬 중 하나가 그 색을 냅니다.",
+"Dirt, rust or a worn inside on a car": "차의 먼지, 녹, 낡은 실내",
+"Fix up every car under Your garages washes them.": "내 차고의 모든 차 정비하기가 차를 세차합니다.",
+"Rust and age are parts of the car: open it in the Car Editor Studio, press More, then Wear, and pick Like new or Light wear.": "녹과 낡은 정도는 차의 부품입니다. Car Editor Studio에서 차를 열고 더 보기, 마모를 누른 다음 새것 같음이나 가벼운 마모를 고르세요.",
+"For a rusty car, pick one of the heavy ones.": "녹슨 차를 원하면 심한 단계 중 하나를 고르세요.",
+"If the car has no such list, take Wear from another car with Merge.": "차에 이 목록이 없으면 합치기로 다른 차의 마모를 가져오세요.",
+"Like new": "새것 같음",
+"Light wear": "가벼운 마모",
+"Some wear": "약간의 마모",
+"Heavy wear": "심한 마모",
+"Very heavy wear": "아주 심한 마모",
+"The heaviest wear": "가장 심한 마모",
+"Under Weapon parts, open the gun and look at What this gun has in this save.": "무기 부품에서 총을 열고 이 세이브에서 이 무기가 가진 것을 보세요.",
+"Remove takes a part out, Fit puts another one back on.": "빼기는 부품을 빼고, 장착은 다른 부품을 다시 답니다."
 }

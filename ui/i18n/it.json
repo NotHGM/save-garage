@@ -15421,5 +15421,20 @@
 "Then download your Xbox saves again.": "Poi scarica di nuovo i tuoi salvataggi Xbox.",
 "Can Jason be clean shaven?": "Jason può essere completamente rasato?",
 "The game’s barber sells no clean shave for Jason, so Save Garage has none either.": "Il barbiere del gioco non vende una rasatura completa per Jason, quindi non c’è nemmeno in Save Garage.",
-"The closest are light ones in the Barber, such as Light Growth or Short Stubble.": "I più vicini sono quelli leggeri dal Barbiere, come Light Growth o Short Stubble."
+"The closest are light ones in the Barber, such as Light Growth or Short Stubble.": "I più vicini sono quelli leggeri dal Barbiere, come Light Growth o Short Stubble.",
+"A gun’s magazine or trigger has the wrong colour": "Il caricatore o il grilletto di un’arma ha il colore sbagliato",
+"One of its parts or camos gives it that colour.": "Uno dei suoi componenti o una mimetica gli dà quel colore.",
+"Dirt, rust or a worn inside on a car": "Sporco, ruggine o interni usurati su un’auto",
+"Fix up every car under Your garages washes them.": "Rimetti a nuovo tutte le auto, in I tuoi garage, le lava.",
+"Rust and age are parts of the car: open it in the Car Editor Studio, press More, then Wear, and pick Like new or Light wear.": "Ruggine ed età sono pezzi dell’auto: aprila nel Car Editor Studio, premi Altro e poi Usura, e scegli Come nuova o Usura leggera.",
+"For a rusty car, pick one of the heavy ones.": "Per un’auto arrugginita scegli uno dei livelli forti.",
+"If the car has no such list, take Wear from another car with Merge.": "Se l’auto non ha questa lista, prendi Usura da un’altra auto con Unisci.",
+"Like new": "Come nuova",
+"Light wear": "Usura leggera",
+"Some wear": "Un po’ di usura",
+"Heavy wear": "Usura forte",
+"Very heavy wear": "Usura molto forte",
+"The heaviest wear": "Usura massima",
+"Under Weapon parts, open the gun and look at What this gun has in this save.": "In Componenti delle armi apri l’arma e guarda Cosa ha quest’arma in questo salvataggio.",
+"Remove takes a part out, Fit puts another one back on.": "Rimuovi toglie un pezzo, Monta ne rimette un altro."
 }

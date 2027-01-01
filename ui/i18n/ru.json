@@ -15421,5 +15421,20 @@
 "Then download your Xbox saves again.": "Затем скачай сохранения Xbox ещё раз.",
 "Can Jason be clean shaven?": "Можно ли гладко выбрить Jason?",
 "The game’s barber sells no clean shave for Jason, so Save Garage has none either.": "В игре барбер не предлагает Jason гладкое бритьё, поэтому его нет и в Save Garage.",
-"The closest are light ones in the Barber, such as Light Growth or Short Stubble.": "Ближе всего лёгкие варианты в Барбершопе, например Light Growth или Short Stubble."
+"The closest are light ones in the Barber, such as Light Growth or Short Stubble.": "Ближе всего лёгкие варианты в Барбершопе, например Light Growth или Short Stubble.",
+"A gun’s magazine or trigger has the wrong colour": "У оружия магазин или спуск не того цвета",
+"One of its parts or camos gives it that colour.": "Такой цвет даёт одна из деталей или камуфляж.",
+"Dirt, rust or a worn inside on a car": "Грязь, ржавчина или потёртый салон машины",
+"Fix up every car under Your garages washes them.": "«Привести все машины в порядок» в разделе «Твои гаражи» моет их.",
+"Rust and age are parts of the car: open it in the Car Editor Studio, press More, then Wear, and pick Like new or Light wear.": "Ржавчина и возраст это детали машины: открой её в Car Editor Studio, нажми «Ещё», затем «Износ» и выбери «Как новая» или «Лёгкий износ».",
+"For a rusty car, pick one of the heavy ones.": "Для ржавой машины выбери один из сильных вариантов.",
+"If the car has no such list, take Wear from another car with Merge.": "Если у машины нет такого списка, возьми «Износ» с другой машины через «Слияние».",
+"Like new": "Как новая",
+"Light wear": "Лёгкий износ",
+"Some wear": "Средний износ",
+"Heavy wear": "Сильный износ",
+"Very heavy wear": "Очень сильный износ",
+"The heaviest wear": "Самый сильный износ",
+"Under Weapon parts, open the gun and look at What this gun has in this save.": "В разделе «Детали оружия» открой оружие и посмотри «Что есть у этого оружия в сохранении».",
+"Remove takes a part out, Fit puts another one back on.": "«Убрать» снимает деталь, «Поставить» ставит другую."
 }

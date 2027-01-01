@@ -15421,5 +15421,20 @@
 "Then download your Xbox saves again.": "Pak si savy z Xboxu stáhni znovu.",
 "Can Jason be clean shaven?": "Může být Jason hladce oholený?",
 "The game’s barber sells no clean shave for Jason, so Save Garage has none either.": "Holič ve hře Jasonovi hladké oholení neprodává, takže ho nemá ani Save Garage.",
-"The closest are light ones in the Barber, such as Light Growth or Short Stubble.": "Nejblíž jsou lehké vousy u Holiče, třeba Light Growth nebo Short Stubble."
+"The closest are light ones in the Barber, such as Light Growth or Short Stubble.": "Nejblíž jsou lehké vousy u Holiče, třeba Light Growth nebo Short Stubble.",
+"A gun’s magazine or trigger has the wrong colour": "Zásobník nebo spoušť zbraně má špatnou barvu",
+"One of its parts or camos gives it that colour.": "Tu barvu jí dává některý díl nebo maskování.",
+"Dirt, rust or a worn inside on a car": "Špína, rez nebo ošoupaný interiér auta",
+"Fix up every car under Your garages washes them.": "Dát do pořádku každé auto v části Tvoje garáže je umyje.",
+"Rust and age are parts of the car: open it in the Car Editor Studio, press More, then Wear, and pick Like new or Light wear.": "Rez a stáří jsou díly auta: otevři ho ve Studiu pro úpravu aut, klikni na Více, pak na Opotřebení, a vyber Jako nové nebo Lehké opotřebení.",
+"For a rusty car, pick one of the heavy ones.": "Pro rezavé auto vyber některou ze silných úrovní.",
+"If the car has no such list, take Wear from another car with Merge.": "Když auto takový seznam nemá, vezmi Opotřebení z jiného auta přes Sloučit.",
+"Like new": "Jako nové",
+"Light wear": "Lehké opotřebení",
+"Some wear": "Střední opotřebení",
+"Heavy wear": "Silné opotřebení",
+"Very heavy wear": "Velmi silné opotřebení",
+"The heaviest wear": "Nejsilnější opotřebení",
+"Under Weapon parts, open the gun and look at What this gun has in this save.": "V části Díly zbraní otevři zbraň a podívej se na Co má tato zbraň v tomto savu.",
+"Remove takes a part out, Fit puts another one back on.": "Odebrat díl vyndá, Namontovat vrátí jiný."
 }

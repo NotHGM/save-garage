@@ -15421,5 +15421,20 @@
 "Then download your Xbox saves again.": "Lade danach deine Xbox-Spielstände noch einmal herunter.",
 "Can Jason be clean shaven?": "Kann Jason glatt rasiert sein?",
 "The game’s barber sells no clean shave for Jason, so Save Garage has none either.": "Der Friseur im Spiel bietet für Jason keine glatte Rasur an, deshalb hat Save Garage auch keine.",
-"The closest are light ones in the Barber, such as Light Growth or Short Stubble.": "Am nächsten kommen die leichten Bärte beim Friseur, zum Beispiel Light Growth oder Short Stubble."
+"The closest are light ones in the Barber, such as Light Growth or Short Stubble.": "Am nächsten kommen die leichten Bärte beim Friseur, zum Beispiel Light Growth oder Short Stubble.",
+"A gun’s magazine or trigger has the wrong colour": "Magazin oder Abzug einer Waffe hat die falsche Farbe",
+"One of its parts or camos gives it that colour.": "Eines ihrer Teile oder eine ihrer Tarnungen sorgt für diese Farbe.",
+"Dirt, rust or a worn inside on a car": "Schmutz, Rost oder ein abgenutzter Innenraum",
+"Fix up every car under Your garages washes them.": "„Alle Autos herrichten“ unter „Deine Garagen“ wäscht sie.",
+"Rust and age are parts of the car: open it in the Car Editor Studio, press More, then Wear, and pick Like new or Light wear.": "Rost und Alter sind Teile des Autos: Öffne es im Car Editor Studio, klicke auf Mehr und dann auf Verschleiß, und wähle Wie neu oder Leichter Verschleiß.",
+"For a rusty car, pick one of the heavy ones.": "Für ein rostiges Auto wähle eine der starken Stufen.",
+"If the car has no such list, take Wear from another car with Merge.": "Hat das Auto diese Liste nicht, nimm den Verschleiß über Mischen von einem anderen Auto.",
+"Like new": "Wie neu",
+"Light wear": "Leichter Verschleiß",
+"Some wear": "Etwas Verschleiß",
+"Heavy wear": "Starker Verschleiß",
+"Very heavy wear": "Sehr starker Verschleiß",
+"The heaviest wear": "Stärkster Verschleiß",
+"Under Weapon parts, open the gun and look at What this gun has in this save.": "Öffne die Waffe unter Waffenteile und sieh dir „Was diese Waffe in diesem Spielstand hat“ an.",
+"Remove takes a part out, Fit puts another one back on.": "Entfernen nimmt ein Teil heraus, Anbauen setzt ein anderes wieder ein."
 }
