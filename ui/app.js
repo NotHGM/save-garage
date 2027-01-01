@@ -17831,7 +17831,7 @@
         ${status ? `<span class="ga-flag new">${esc(status)}</span>` : ''}
         ${!r.by && !r.edited && r.listed !== false && h.label === 'cbe62f7c' ? `<span class="note">${esc(T(`In the game: Outfit ${(r.flag || 0) + 1}`))}</span>` : ''}
         <span class="of-slot-kits">${pieces}</span>
-        ${r.listed === false ? '<span class="note">The game doesn’t list this slot at the wardrobe, so an outfit in it doesn’t show.</span>' : ''}
+        ${r.listed === false ? '<span class="note">The game doesn’t list this slot at the wardrobe, so an outfit in it doesn’t show. Put the outfit in another slot, or replace one you no longer need.</span>' : ''}
         ${r.unknown && !r.edited ? '<span class="note">Save Garage doesn’t know this record (pieces with no outfit name, probably written by another tool), so it leaves it as it is unless you clear it. Clearing writes the game’s own empty outfit and is not tested on a PS5.</span>' : ''}</span>
       <span class="of-slot-acts">${h.kits.length ? `<button type="button" class="btn small quiet" data-act="of-slot-preview" data-key="${esc(key)}" aria-expanded="${open}">${ic('eye')}<span>${open ? 'Hide preview' : 'Preview'}</span></button>` : ''}
         ${oshCan(oshResolve(`ofs:${who}:${r.slot}`)) ? oshMenu(`ofs:${who}:${r.slot}`, ofSlotNum(r)) : ''}${ofNameCtl(c, file, r)}${ctl}</span>${preview}</li>`;
@@ -29360,7 +29360,7 @@
       return `<button type="button" class="st-opt${on ? ' is-on' : ''}" data-act="${act}" data-m="${ST_YAGO}" data-slot="${slot}" data-cat="${parseInt(slot, 16) >>> 0}" data-w="${act === 'st-mg-off' ? w : num}" data-n="${esc(T(n))}" aria-pressed="${on}"><span class="st-opt-n">${esc(T(n))}</span>${on ? `<span class="st-check">${ic('check')}</span>` : ''}</button>`;
     }).join('');
     return `<h4 class="st-gh">${esc(T('Lights of Yago’s Elegy'))} <span class="st-only">${esc(T('Experimental'))}</span></h4>
-      <p class="st-note">${esc(T('The lit front and the other lights of the ’90 Elegy Yago gives you, on this car. Players have them on a Cypher. They sit where the Elegy has them, so on a car of another shape they can be out of place or hidden. The 3D view doesn’t show them.'))}</p><div class="st-opts">${rows}</div>`;
+      <p class="st-note">${esc(T('The lit front and the other lights of the ’90 Elegy Yago gives you, on this car. Players have them on a Mesa and a Cypher. They sit where the Elegy has them, so on a car of another shape they can be out of place or hidden. The 3D view doesn’t show them.'))}</p><div class="st-opts">${rows}</div>`;
   }
   function stLightList(s, car, M) {
     const k = ST.light, grp = [...ST_LIGHT, ST_PAINT_GRP, ST_RIM_GRP, ST_DOOR_GRP].find(g => g[2].some(r => r[0] === k)), row = grp[2].find(r => r[0] === k);
