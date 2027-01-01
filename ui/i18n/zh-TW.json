@@ -15530,5 +15530,10 @@
 "{0} of {1} spare vests in the locker.": "置物櫃中的備用防彈背心：{0}/{1}。",
 "Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "在置物櫃的每個空位放入一件防彈背心。遊戲最多在那裡保存三件。角色身上的防彈背心及其顏色和護甲保持不變。",
 "Get a car’s normal parts back": "恢復車輛的原廠部件",
-"Open the car in the Car Editor Studio and press Back to factory. Every part is then the car’s own again. For one part only, such as the badges or the trim, open its list and pick Factory.": "在 Car Editor Studio 中開啟這輛車，按「恢復原廠」，所有部件就會變回車輛自己的。只想恢復一個部件（例如徽標或飾條）時，開啟它的清單並選擇「原廠」。"
+"Open the car in the Car Editor Studio and press Back to factory. Every part is then the car’s own again. For one part only, such as the badges or the trim, open its list and pick Factory.": "在 Car Editor Studio 中開啟這輛車，按「恢復原廠」，所有部件就會變回車輛自己的。只想恢復一個部件（例如徽標或飾條）時，開啟它的清單並選擇「原廠」。",
+"Commodities": "戰利品",
+"All {0} in one bag": "全部 {0} 種放入一個包",
+"Or a bag with only one of them:": "或只裝其中一種的包：",
+"Or pick an item and how many:": "或選擇物品和數量：",
+"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "遊戲無法在後車廂中顯示此物品：有玩家看到該格被算作已占用，卻沒有任何東西可取出。請將其移除並在此放入戰利品，它會裝在對應的包裡。"
 }

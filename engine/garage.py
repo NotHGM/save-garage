@@ -1261,6 +1261,7 @@ import zlib
 from collections import Counter
 
 import featurelib as fl
+import gamelabels
 import gamenames
 import garagedata as gd
 import garagedrive as gdr
@@ -7734,7 +7735,9 @@ def _trunk_view(v, r):
         chx = fl.hexid(c['item'])
         bag = _TRUNK_BAG_BY_ID.get(chx)
         comm_direct = _TRUNK_COMM_BY_ID.get(chx) or _TRUNK_ANIMAL_BY_ID.get(chx)
-        label = (bag['label'] if bag else comm_direct['label'] if comm_direct else None) or ('0x' + chx)
+        label = ((bag['label'] if bag else comm_direct['label'] if comm_direct else None)
+                 or gamelabels.QUALIFIER_LABELS.get(int(chx, 16))          # the game's own things, such as a beer 6-pack
+                 or ('0x' + chx))
         contents = []
         for sub in v['kids'].get(c['guid'], ()):
             shx = fl.hexid(sub['item'])

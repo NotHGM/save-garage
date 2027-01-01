@@ -15530,5 +15530,10 @@
 "{0} of {1} spare vests in the locker.": "보관함의 예비 조끼 {1}벌 중 {0}벌.",
 "Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "보관함의 빈자리마다 조끼를 넣어요. 게임은 그곳에 최대 세 벌까지 보관해요. 캐릭터가 입은 조끼와 그 색상, 방어력은 그대로예요.",
 "Get a car’s normal parts back": "차의 원래 부품 되돌리기",
-"Open the car in the Car Editor Studio and press Back to factory. Every part is then the car’s own again. For one part only, such as the badges or the trim, open its list and pick Factory.": "Car Editor Studio에서 차를 열고 순정으로 되돌리기를 누르세요. 그러면 모든 부품이 그 차의 원래 것으로 돌아갑니다. 배지나 트림처럼 부품 하나만 되돌리려면 그 목록을 열고 순정을 고르세요."
+"Open the car in the Car Editor Studio and press Back to factory. Every part is then the car’s own again. For one part only, such as the badges or the trim, open its list and pick Factory.": "Car Editor Studio에서 차를 열고 순정으로 되돌리기를 누르세요. 그러면 모든 부품이 그 차의 원래 것으로 돌아갑니다. 배지나 트림처럼 부품 하나만 되돌리려면 그 목록을 열고 순정을 고르세요.",
+"Commodities": "전리품",
+"All {0} in one bag": "{0}종 모두 한 가방에",
+"Or a bag with only one of them:": "또는 한 종류만 담은 가방:",
+"Or pick an item and how many:": "또는 아이템과 수량 선택:",
+"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "게임은 이것을 트렁크에 표시하지 못해요. 한 플레이어가 확인했을 때 칸은 사용 중으로 표시됐지만 꺼낼 것이 없었어요. 제거하고 전리품을 넣으세요. 알맞은 가방에 담겨요."
 }

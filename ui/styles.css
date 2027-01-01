@@ -7107,3 +7107,7 @@ details.cp3-details pre { max-width: 100%; overflow-x: auto; }
 .gtr-worth-h { width: fit-content; font-size: 1.15rem; font-weight: 700; color: var(--wv-hi); }
 .gtr-worth-h::marker { color: var(--wv-hi); }
 .gtr-worth-h:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 3px; }
+.gtr-noval { margin: 0; }
+.gtr-all { justify-self: start; }
+.gtr-all-w { margin-top: -.35rem; font-weight: 600; font-size: var(--sg-text-small); }
+.gtr-step { margin: .1rem 0 -.25rem; }

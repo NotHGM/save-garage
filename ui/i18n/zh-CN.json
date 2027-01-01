@@ -15533,5 +15533,10 @@
 "{0} of {1} spare vests in the locker.": "储物柜中的备用防弹背心：{0}/{1}。",
 "Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "在储物柜的每个空位放入一件防弹背心。游戏最多在那里保存三件。角色身上的防弹背心及其颜色和护甲保持不变。",
 "Get a car’s normal parts back": "恢复车辆的原厂部件",
-"Open the car in the Car Editor Studio and press Back to factory. Every part is then the car’s own again. For one part only, such as the badges or the trim, open its list and pick Factory.": "在 Car Editor Studio 中打开这辆车，按“恢复出厂”，所有部件就会变回车辆自己的。只想恢复一个部件（例如徽标或饰条）时，打开它的列表并选择“原厂”。"
+"Open the car in the Car Editor Studio and press Back to factory. Every part is then the car’s own again. For one part only, such as the badges or the trim, open its list and pick Factory.": "在 Car Editor Studio 中打开这辆车，按“恢复出厂”，所有部件就会变回车辆自己的。只想恢复一个部件（例如徽标或饰条）时，打开它的列表并选择“原厂”。",
+"Commodities": "战利品",
+"All {0} in one bag": "全部 {0} 种放入一个包",
+"Or a bag with only one of them:": "或只装其中一种的包：",
+"Or pick an item and how many:": "或选择物品和数量：",
+"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "游戏无法在后备箱中显示此物品：有玩家看到该格被算作已占用，却没有任何东西可取出。请将其移除并在此放入战利品，它会装在对应的包里。"
 }

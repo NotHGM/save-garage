@@ -15530,5 +15530,10 @@
 "{0} of {1} spare vests in the locker.": "{0} gilets de rechange sur {1} dans le casier.",
 "Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "Met un gilet à chaque place libre du casier. Le jeu en garde trois au maximum. Le gilet porté par le personnage, sa couleur et son armure restent tels quels.",
 "Get a car’s normal parts back": "Retrouver les pièces normales d’une voiture",
-"Open the car in the Car Editor Studio and press Back to factory. Every part is then the car’s own again. For one part only, such as the badges or the trim, open its list and pick Factory.": "Ouvre la voiture dans le Car Editor Studio et appuie sur Retour à l’origine. Toutes les pièces sont alors de nouveau celles de la voiture. Pour une seule pièce, comme les écussons ou l’enjoliveur, ouvre sa liste et choisis D’origine."
+"Open the car in the Car Editor Studio and press Back to factory. Every part is then the car’s own again. For one part only, such as the badges or the trim, open its list and pick Factory.": "Ouvre la voiture dans le Car Editor Studio et appuie sur Retour à l’origine. Toutes les pièces sont alors de nouveau celles de la voiture. Pour une seule pièce, comme les écussons ou l’enjoliveur, ouvre sa liste et choisis D’origine.",
+"Commodities": "Butin",
+"All {0} in one bag": "Les {0} dans un seul sac",
+"Or a bag with only one of them:": "Ou un sac avec un seul d’entre eux :",
+"Or pick an item and how many:": "Ou choisis un objet et la quantité :",
+"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "Le jeu ne peut pas afficher ça dans un coffre : un joueur a vu la place comptée comme occupée, sans rien à en sortir. Retire-le et mets du butin ici, il vient dans son propre sac."
 }

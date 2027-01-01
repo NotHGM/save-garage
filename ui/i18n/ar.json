@@ -15530,5 +15530,10 @@
 "{0} of {1} spare vests in the locker.": "{0} من {1} سترات احتياطية في الخزانة.",
 "Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "يضع سترة في كل مكان فارغ في الخزانة. تحتفظ اللعبة بثلاث سترات هناك كحد أقصى. السترة التي ترتديها الشخصية ولونها ودرعها تبقى كما هي.",
 "Get a car’s normal parts back": "استعادة القطع الأصلية للسيارة",
-"Open the car in the Car Editor Studio and press Back to factory. Every part is then the car’s own again. For one part only, such as the badges or the trim, open its list and pick Factory.": "افتح السيارة في Car Editor Studio واضغط العودة إلى إعدادات المصنع. عندها تعود كل القطع أصلية. لقطعة واحدة فقط، مثل الشعارات أو الحواف، افتح قائمتها واختر أصلي."
+"Open the car in the Car Editor Studio and press Back to factory. Every part is then the car’s own again. For one part only, such as the badges or the trim, open its list and pick Factory.": "افتح السيارة في Car Editor Studio واضغط العودة إلى إعدادات المصنع. عندها تعود كل القطع أصلية. لقطعة واحدة فقط، مثل الشعارات أو الحواف، افتح قائمتها واختر أصلي.",
+"Commodities": "غنائم",
+"All {0} in one bag": "جميع الـ{0} في حقيبة واحدة",
+"Or a bag with only one of them:": "أو حقيبة بنوع واحد فقط منها:",
+"Or pick an item and how many:": "أو اختر عنصرًا وكميته:",
+"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "لا تستطيع اللعبة عرض هذا في صندوق السيارة: رأى لاعب أن الخانة محسوبة كمستخدمة دون أي شيء يمكن إخراجه. أزله وضع غنيمة هنا، فهي تأتي في حقيبتها الخاصة."
 }

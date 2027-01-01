@@ -110,6 +110,28 @@ console.log(JSON.stringify({t5: t(['Marked Bills T5', 99]), weed: t(['Weed', 99]
     def test_a_trunks_worth_leaves_out_what_isnt_known(self):
         self.assertEqual(self.out['trunk'], 'from $22,320 to $23,820\u00a0*')          # 17,820 and ten weed; an item without a value isn't counted
 
+    def test_all_the_loot_of_the_list_in_one_bag(self):
+        self.assertIn('data-preset="all"', JS)
+        self.assertIn("contents: pres.flatMap(p => p.contents || [])}", JS)
+        texts = ('All {0} in one bag', 'Or a bag with only one of them:', 'Or pick an item and how many:', 'Commodities')
+        for p in (HERE.parent / 'ui' / 'i18n').glob('*.json'):
+            d = json.loads(p.read_text('utf-8'))
+            self.assertEqual([k for k in texts if not d.get(k)], [], p.name)
+
+    def test_loot_put_in_a_slot_comes_in_its_bag(self):
+        i = JS.index("if (a === 'ga-tr-putitem') {")
+        self.assertIn('{slotIndex: slot, item: loot.bag, qty: 1, contents: [{item: itemId, qty: q}]}', JS[i:i + 1400])
+        self.assertIn("const itemGroups = ['Commodities', 'Stash Bags'];", JS)      # a weapon in a slot can't be seen or taken in the game
+        bags = {b['id'] for b in garage.TRUNK_BAGS}
+        self.assertEqual([c['label'] for c in C.values() if c['bag'] not in bags], [])
+
+    def test_only_a_weapon_or_a_consumable_gets_the_note(self):
+        # the game itself puts a beer 6-pack in a trunk slot without a bag (Logger, Pindayho and Patriot 6-Pack in real saves)
+        i = JS.index("gtr-noval")
+        self.assertIn("!['Weapons', 'Consumables'].includes(itemById.get(sl.item)?.group) ? ''", JS[i - 200:i])
+        src = (HERE.parent / 'engine' / 'garage.py').read_text('utf-8')
+        self.assertIn('gamelabels.QUALIFIER_LABELS.get(int(chx, 16))', src)
+
     def test_the_tables_have_every_loot_and_buyer(self):
         for c in C:
             self.assertIn('<th scope="row" data-no-i18n>%s</th>' % c, self.out['tables'])

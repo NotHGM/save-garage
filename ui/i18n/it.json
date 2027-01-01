@@ -15530,5 +15530,10 @@
 "{0} of {1} spare vests in the locker.": "{0} giubbotti di riserva su {1} nell’armadietto.",
 "Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "Mette un giubbotto in ogni posto libero dell’armadietto. Il gioco ne tiene al massimo tre. Il giubbotto indossato dal personaggio, il suo colore e la sua armatura restano come sono.",
 "Get a car’s normal parts back": "Riavere i pezzi normali di un’auto",
-"Open the car in the Car Editor Studio and press Back to factory. Every part is then the car’s own again. For one part only, such as the badges or the trim, open its list and pick Factory.": "Apri l’auto nel Car Editor Studio e premi Torna di fabbrica. Così ogni pezzo torna quello dell’auto. Per un solo pezzo, come i badge o la modanatura, apri il suo elenco e scegli Di serie."
+"Open the car in the Car Editor Studio and press Back to factory. Every part is then the car’s own again. For one part only, such as the badges or the trim, open its list and pick Factory.": "Apri l’auto nel Car Editor Studio e premi Torna di fabbrica. Così ogni pezzo torna quello dell’auto. Per un solo pezzo, come i badge o la modanatura, apri il suo elenco e scegli Di serie.",
+"Commodities": "Bottino",
+"All {0} in one bag": "Tutti e {0} in una borsa",
+"Or a bag with only one of them:": "Oppure una borsa con uno solo di essi:",
+"Or pick an item and how many:": "Oppure scegli un oggetto e la quantità:",
+"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "Il gioco non può mostrarlo in un bagagliaio: un giocatore ha visto lo spazio contato come occupato, senza niente da prendere. Rimuovilo e metti qui del bottino, che arriva nella sua borsa."
 }

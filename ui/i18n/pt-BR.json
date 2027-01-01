@@ -15530,5 +15530,10 @@
 "{0} of {1} spare vests in the locker.": "{0} de {1} coletes reservas no armário.",
 "Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "Põe um colete em cada lugar livre do armário. O jogo guarda no máximo três ali. O colete que o personagem veste, a cor e a armadura continuam como estão.",
 "Get a car’s normal parts back": "Recuperar as peças normais de um carro",
-"Open the car in the Car Editor Studio and press Back to factory. Every part is then the car’s own again. For one part only, such as the badges or the trim, open its list and pick Factory.": "Abra o carro no Car Editor Studio e aperte Voltar ao original de fábrica. Assim todas as peças voltam a ser as do carro. Para uma só peça, como os emblemas ou o friso, abra a lista dela e escolha De fábrica."
+"Open the car in the Car Editor Studio and press Back to factory. Every part is then the car’s own again. For one part only, such as the badges or the trim, open its list and pick Factory.": "Abra o carro no Car Editor Studio e aperte Voltar ao original de fábrica. Assim todas as peças voltam a ser as do carro. Para uma só peça, como os emblemas ou o friso, abra a lista dela e escolha De fábrica.",
+"Commodities": "Espólio",
+"All {0} in one bag": "Todos os {0} em uma bolsa",
+"Or a bag with only one of them:": "Ou uma bolsa com só um deles:",
+"Or pick an item and how many:": "Ou escolha um item e a quantidade:",
+"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "O jogo não consegue mostrar isto em um porta-malas: um jogador viu o espaço contado como ocupado, sem nada para pegar. Remova e coloque um espólio aqui, que já vem na bolsa certa."
 }
