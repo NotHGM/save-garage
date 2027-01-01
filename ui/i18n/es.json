@@ -15382,5 +15382,13 @@
 "You can buy them again in the game.": "Puedes volver a comprarlos en el juego.",
 "The bought piercings come out when you save.": "Los piercings comprados se quitan al guardar.",
 "Keep the bought piercings": "Conservar los piercings comprados",
-"Take the bought piercings out as well ({0})": "Quitar también los piercings comprados ({0})"
+"Take the bought piercings out as well ({0})": "Quitar también los piercings comprados ({0})",
+"I played on after sending my save back.": "Seguí jugando después de enviar mi partida de vuelta.",
+"Do I need to download it again?": "¿Tengo que descargarla otra vez?",
+"Yes.": "Sí.",
+"Save Garage only has the copy from your last download.": "Save Garage solo tiene la copia de tu última descarga.",
+"It doesn’t see what you play on your console after that.": "No ve lo que juegas después en la consola.",
+"So save in the game, close it, and download your saves again.": "Así que guarda en el juego, ciérralo y descarga tus partidas otra vez.",
+"Then edit the new download.": "Luego edita la descarga nueva.",
+"If you send the old copy back instead, everything you played since then is gone.": "Si en cambio envías de vuelta la copia antigua, se pierde todo lo que jugaste desde entonces."
 }

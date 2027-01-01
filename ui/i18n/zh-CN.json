@@ -15385,5 +15385,13 @@
 "You can buy them again in the game.": "你可以在游戏里重新购买。",
 "The bought piercings come out when you save.": "保存时会移除买来的穿孔。",
 "Keep the bought piercings": "保留买来的穿孔",
-"Take the bought piercings out as well ({0})": "买来的穿孔也一起移除（{0}）"
+"Take the bought piercings out as well ({0})": "买来的穿孔也一起移除（{0}）",
+"I played on after sending my save back.": "我传回存档后又继续玩了。",
+"Do I need to download it again?": "需要重新下载吗？",
+"Yes.": "需要。",
+"Save Garage only has the copy from your last download.": "Save Garage 里只有你上次下载的副本。",
+"It doesn’t see what you play on your console after that.": "它看不到你之后在主机上玩的内容。",
+"So save in the game, close it, and download your saves again.": "所以请在游戏里存档，关闭游戏，再重新下载存档。",
+"Then edit the new download.": "然后编辑新下载的存档。",
+"If you send the old copy back instead, everything you played since then is gone.": "如果传回的是旧副本，之后玩的内容就全没了。"
 }

@@ -15382,5 +15382,13 @@
 "You can buy them again in the game.": "Onları oyunda yeniden satın alabilirsin.",
 "The bought piercings come out when you save.": "Satın alınan piercingler kaydettiğinde çıkar.",
 "Keep the bought piercings": "Satın alınan piercingleri tut",
-"Take the bought piercings out as well ({0})": "Satın alınan piercingleri de çıkar ({0})"
+"Take the bought piercings out as well ({0})": "Satın alınan piercingleri de çıkar ({0})",
+"I played on after sending my save back.": "Kaydımı geri gönderdikten sonra oynamaya devam ettim.",
+"Do I need to download it again?": "Yeniden indirmem gerekir mi?",
+"Yes.": "Evet.",
+"Save Garage only has the copy from your last download.": "Save Garage’de yalnızca son indirmenin kopyası var.",
+"It doesn’t see what you play on your console after that.": "Bundan sonra konsolda oynadıklarını görmez.",
+"So save in the game, close it, and download your saves again.": "Bu yüzden oyunda kaydet, oyunu kapat ve kayıtlarını yeniden indir.",
+"Then edit the new download.": "Sonra yeni indirmeyi düzenle.",
+"If you send the old copy back instead, everything you played since then is gone.": "Bunun yerine eski kopyayı geri gönderirsen o zamandan beri oynadığın her şey gider."
 }

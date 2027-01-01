@@ -15382,5 +15382,13 @@
 "You can buy them again in the game.": "A játékban újra megveheted őket.",
 "The bought piercings come out when you save.": "A megvásárolt piercingek mentéskor kikerülnek.",
 "Keep the bought piercings": "Megvásárolt piercingek megtartása",
-"Take the bought piercings out as well ({0})": "A megvásárolt piercingek kivétele is ({0})"
+"Take the bought piercings out as well ({0})": "A megvásárolt piercingek kivétele is ({0})",
+"I played on after sending my save back.": "A mentés visszaküldése után tovább játszottam.",
+"Do I need to download it again?": "Újra le kell töltenem?",
+"Yes.": "Igen.",
+"Save Garage only has the copy from your last download.": "A Save Garage csak a legutóbbi letöltésed másolatát ismeri.",
+"It doesn’t see what you play on your console after that.": "Azt nem látja, amit utána a konzolon játszol.",
+"So save in the game, close it, and download your saves again.": "Ezért ments a játékban, zárd be, és töltsd le újra a mentéseidet.",
+"Then edit the new download.": "Utána az új letöltést szerkeszd.",
+"If you send the old copy back instead, everything you played since then is gone.": "Ha helyette a régi másolatot küldöd vissza, minden elveszik, amit azóta játszottál."
 }

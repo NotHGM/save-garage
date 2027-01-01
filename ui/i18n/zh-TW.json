@@ -15382,5 +15382,13 @@
 "You can buy them again in the game.": "你可以在遊戲裡重新購買。",
 "The bought piercings come out when you save.": "儲存時會移除買來的穿環。",
 "Keep the bought piercings": "保留買來的穿環",
-"Take the bought piercings out as well ({0})": "買來的穿環也一起移除（{0}）"
+"Take the bought piercings out as well ({0})": "買來的穿環也一起移除（{0}）",
+"I played on after sending my save back.": "我傳回存檔後又繼續玩了。",
+"Do I need to download it again?": "需要重新下載嗎？",
+"Yes.": "需要。",
+"Save Garage only has the copy from your last download.": "Save Garage 裡只有你上次下載的副本。",
+"It doesn’t see what you play on your console after that.": "它看不到你之後在主機上玩的內容。",
+"So save in the game, close it, and download your saves again.": "所以請在遊戲裡存檔，關閉遊戲，再重新下載存檔。",
+"Then edit the new download.": "然後編輯新下載的存檔。",
+"If you send the old copy back instead, everything you played since then is gone.": "如果傳回的是舊副本，之後玩的內容就全沒了。"
 }

@@ -15382,5 +15382,13 @@
 "You can buy them again in the game.": "Их можно снова купить в игре.",
 "The bought piercings come out when you save.": "Купленный пирсинг уберётся при сохранении.",
 "Keep the bought piercings": "Оставить купленный пирсинг",
-"Take the bought piercings out as well ({0})": "Убрать и купленный пирсинг ({0})"
+"Take the bought piercings out as well ({0})": "Убрать и купленный пирсинг ({0})",
+"I played on after sending my save back.": "После отправки сохранения обратно игра продолжилась.",
+"Do I need to download it again?": "Нужно ли скачивать его снова?",
+"Yes.": "Да.",
+"Save Garage only has the copy from your last download.": "У Save Garage есть только копия из последней загрузки.",
+"It doesn’t see what you play on your console after that.": "Он не видит, что ты играешь на консоли после этого.",
+"So save in the game, close it, and download your saves again.": "Поэтому сохранись в игре, закрой её и скачай сохранения снова.",
+"Then edit the new download.": "Потом редактируй новую загрузку.",
+"If you send the old copy back instead, everything you played since then is gone.": "Если вместо этого отправить старую копию, всё сыгранное с тех пор пропадёт."
 }

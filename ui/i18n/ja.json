@@ -15382,5 +15382,13 @@
 "You can buy them again in the game.": "ゲーム内でもう一度買えます。",
 "The bought piercings come out when you save.": "購入したピアスは保存時に取り除かれます。",
 "Keep the bought piercings": "購入したピアスを残す",
-"Take the bought piercings out as well ({0})": "購入したピアスも外す（{0}）"
+"Take the bought piercings out as well ({0})": "購入したピアスも外す（{0}）",
+"I played on after sending my save back.": "セーブを送り返したあとに続きをプレイしました。",
+"Do I need to download it again?": "もう一度ダウンロードする必要がありますか?",
+"Yes.": "はい。",
+"Save Garage only has the copy from your last download.": "Save Garageにあるのは、最後にダウンロードしたときのコピーだけです。",
+"It doesn’t see what you play on your console after that.": "そのあと本体でプレイした内容は反映されません。",
+"So save in the game, close it, and download your saves again.": "ゲーム内でセーブしてからゲームを終了し、セーブをもう一度ダウンロードしてください。",
+"Then edit the new download.": "そのあと、新しいダウンロードを編集してください。",
+"If you send the old copy back instead, everything you played since then is gone.": "代わりに古いコピーを送り返すと、それ以降にプレイした分はすべて失われます。"
 }
