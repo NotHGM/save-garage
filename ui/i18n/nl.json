@@ -12629,5 +12629,15 @@
 "Let Save Garage through this Mac’s firewall.": "Laat Save Garage door de firewall van deze Mac.",
 "Turn IPv6 on for this computer’s network.": "Zet IPv6 aan voor het netwerk van deze computer.",
 "Turn your router off and on again, then try once more.": "Zet je router uit en weer aan en probeer het nog een keer.",
-"Couldn’t copy it. Allow this page to use the clipboard and try again.": "Kopiëren lukte niet. Sta deze pagina toe het klembord te gebruiken en probeer het opnieuw."
+"Couldn’t copy it. Allow this page to use the clipboard and try again.": "Kopiëren lukte niet. Sta deze pagina toe het klembord te gebruiken en probeer het opnieuw.",
+"Transfer keys": "Overdrachtssleutels",
+"{0} of at least {1}": "{0} van minstens {1}",
+"Key {0}: came in {1}": "Sleutel {0}: kwam in {1}",
+"Key {0}: waiting for {1}": "Sleutel {0}: wacht al {1}",
+"Key {0}: didn’t come in time": "Sleutel {0}: kwam niet op tijd",
+"Key {0}: not asked for yet": "Sleutel {0}: nog niet gevraagd",
+"A key didn’t come in time. The PS5 asks again by itself.": "Een sleutel kwam niet op tijd. De PS5 vraagt er vanzelf opnieuw om.",
+"The first key can take some minutes, even when everything is fine. The next ones are often faster.": "De eerste sleutel kan een paar minuten duren, ook als alles goed gaat. De volgende komen vaak sneller.",
+"Leave the PS5 and this page as they are.": "Laat de PS5 en deze pagina zoals ze zijn.",
+"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "Als je annuleert en opnieuw begint, zijn er nieuwe sleutels nodig en zijn de sleutels die er al waren verbruikt."
 }

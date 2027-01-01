@@ -1487,6 +1487,10 @@ after a few seconds. `state.queueWait` is `{"on", "minutes", "default"}`: `minut
 * Refusals (400, 401/403), no answer at all (a status check with no answer 4 times in a row, a key request's checks
   for 45 s), an invalid save and every PS5-side error still end the job at once, as before.
 
+`state.job.sendKeys` (`null` otherwise): a send-back's transfer keys so far, while the PS5 is connecting: `need` (the fewest a
+send takes, 4) and `keys`, oldest first, each with `state` (`came`, `waiting` or `lost`) and `seconds` (how long it took, or has
+waited). Only while Save Garage waits in GarlicSaves' queue, and `null` when the keys can come from elsewhere.
+
 `state.job.queue` (`null` otherwise) is the page's "Waiting in the GarlicSaves queue" for a pairing, download or send-back:
 `{"waited", "status", "position", "eta", "retryIn", "tries", "limit"}`. `waited`: seconds since the job first waited
 there (a key request waiting 5 s or more, or a download between tries); `status`: `queued`, `running`, `limited`

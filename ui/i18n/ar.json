@@ -12629,5 +12629,15 @@
 "Let Save Garage through this Mac’s firewall.": "اسمح لـ Save Garage في جدار حماية جهاز Mac هذا.",
 "Turn IPv6 on for this computer’s network.": "فعّل IPv6 لشبكة هذا الحاسوب.",
 "Turn your router off and on again, then try once more.": "أطفئ جهاز التوجيه وشغّله من جديد، ثم حاول مرة أخرى.",
-"Couldn’t copy it. Allow this page to use the clipboard and try again.": "تعذر النسخ. اسمح لهذه الصفحة باستخدام الحافظة ثم حاول مرة أخرى."
+"Couldn’t copy it. Allow this page to use the clipboard and try again.": "تعذر النسخ. اسمح لهذه الصفحة باستخدام الحافظة ثم حاول مرة أخرى.",
+"Transfer keys": "مفاتيح النقل",
+"{0} of at least {1}": "{0} من {1} على الأقل",
+"Key {0}: came in {1}": "المفتاح {0}: وصل خلال {1}",
+"Key {0}: waiting for {1}": "المفتاح {0}: في الانتظار منذ {1}",
+"Key {0}: didn’t come in time": "المفتاح {0}: لم يصل في الوقت المناسب",
+"Key {0}: not asked for yet": "المفتاح {0}: لم يُطلب بعد",
+"A key didn’t come in time. The PS5 asks again by itself.": "لم يصل أحد المفاتيح في الوقت المناسب. يطلبه PS5 مجددًا من تلقاء نفسه.",
+"The first key can take some minutes, even when everything is fine. The next ones are often faster.": "قد يستغرق المفتاح الأول بضع دقائق حتى عندما يكون كل شيء سليمًا. وغالبًا ما تكون المفاتيح التالية أسرع.",
+"Leave the PS5 and this page as they are.": "اترك جهاز PS5 وهذه الصفحة كما هما.",
+"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "إذا ألغيت وبدأت من جديد فسيحتاج الإرسال إلى مفاتيح جديدة، وتُستهلك المفاتيح التي وصلت."
 }

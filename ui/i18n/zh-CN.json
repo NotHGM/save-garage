@@ -12632,5 +12632,15 @@
 "Let Save Garage through this Mac’s firewall.": "在这台 Mac 的防火墙中允许 Save Garage。",
 "Turn IPv6 on for this computer’s network.": "为这台电脑的网络开启 IPv6。",
 "Turn your router off and on again, then try once more.": "重启路由器，然后再试一次。",
-"Couldn’t copy it. Allow this page to use the clipboard and try again.": "无法复制。请允许此页面使用剪贴板，然后重试。"
+"Couldn’t copy it. Allow this page to use the clipboard and try again.": "无法复制。请允许此页面使用剪贴板，然后重试。",
+"Transfer keys": "传输密钥",
+"{0} of at least {1}": "{0} 个，至少需要 {1} 个",
+"Key {0}: came in {1}": "密钥 {0}：{1}后到达",
+"Key {0}: waiting for {1}": "密钥 {0}：已等待 {1}",
+"Key {0}: didn’t come in time": "密钥 {0}：未及时到达",
+"Key {0}: not asked for yet": "密钥 {0}：尚未请求",
+"A key didn’t come in time. The PS5 asks again by itself.": "有一个密钥未及时到达。PS5 会自动再次请求。",
+"The first key can take some minutes, even when everything is fine. The next ones are often faster.": "即使一切正常，第一个密钥也可能需要几分钟。之后的通常更快。",
+"Leave the PS5 and this page as they are.": "请让 PS5 和此页面保持原样。",
+"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "如果取消并重新开始，发送需要新的密钥，已收到的就作废了。"
 }

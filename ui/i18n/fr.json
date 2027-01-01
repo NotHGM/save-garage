@@ -12629,5 +12629,15 @@
 "Let Save Garage through this Mac’s firewall.": "Autorise Save Garage dans le pare-feu de ce Mac.",
 "Turn IPv6 on for this computer’s network.": "Active IPv6 sur le réseau de cet ordinateur.",
 "Turn your router off and on again, then try once more.": "Éteins puis rallume ta box, et réessaie une fois.",
-"Couldn’t copy it. Allow this page to use the clipboard and try again.": "Copie impossible. Autorisez cette page à utiliser le presse-papiers et réessayez."
+"Couldn’t copy it. Allow this page to use the clipboard and try again.": "Copie impossible. Autorisez cette page à utiliser le presse-papiers et réessayez.",
+"Transfer keys": "Clés de transfert",
+"{0} of at least {1}": "{0} sur au moins {1}",
+"Key {0}: came in {1}": "Clé {0} : arrivée en {1}",
+"Key {0}: waiting for {1}": "Clé {0} : en attente depuis {1}",
+"Key {0}: didn’t come in time": "Clé {0} : pas arrivée à temps",
+"Key {0}: not asked for yet": "Clé {0} : pas encore demandée",
+"A key didn’t come in time. The PS5 asks again by itself.": "Une clé n’est pas arrivée à temps. La PS5 la redemande toute seule.",
+"The first key can take some minutes, even when everything is fine. The next ones are often faster.": "La première clé peut prendre quelques minutes, même quand tout va bien. Les suivantes sont souvent plus rapides.",
+"Leave the PS5 and this page as they are.": "Laisse la PS5 et cette page comme elles sont.",
+"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "Si tu annules et recommences, l’envoi a besoin de nouvelles clés, et celles déjà reçues sont perdues."
 }
