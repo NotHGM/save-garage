@@ -14705,16 +14705,18 @@
   // row. The own look never reaches here (filtered out of the list).
   const CL_COV_MISS = {
     face: {none: 'The face loads the game’s default.', partial: 'Part of the face loads the game’s default.'},
-    hair: {none: 'Save Garage has no drawing data for this hair, so the head may be bald in the game.', partial: 'The hair colour may load the game’s default.'},
+    hair: {none: 'Save Garage has no drawing data for this hair, so the head may be bald in the game.', partial: 'Part of the hair may not show in the game.'},
     body: {none: 'The body loads the game’s default.', partial: 'Part of the body loads the game’s default.'}};
   const CL_COV_FULL = 'The whole look will show in the game.';
+  const CL_COV_TINT = 'The brows, lashes or beard may have another colour in the game.';   // 1.71.0: it said the hair colour
   function nsCov(p) {
     const c = p.coverage;
     if (!c || !c.parts) return '';
-    if (c.full) return `<span class="ns-card-cov is-ok">${sign('tested')}<span>${esc(CL_COV_FULL)}</span></span>`;
+    const tint = c.tint ? `<span class="ns-card-cov is-miss">${sign('caution')}<span>${esc(CL_COV_TINT)}</span></span>` : '';
+    if (c.full) return tint || `<span class="ns-card-cov is-ok">${sign('tested')}<span>${esc(CL_COV_FULL)}</span></span>`;
     const miss = ['face', 'hair', 'body'].filter(g => c.parts[g] !== 'full')
       .map(g => `<span class="ns-card-cov is-miss">${sign('caution')}<span>${esc(CL_COV_MISS[g][c.parts[g]] || CL_COV_MISS[g].none)}</span></span>`);
-    return miss.join('');
+    return miss.join('') + tint;
   }
   // one look as a card: its initial, name, where it comes from, its status and Select (or Picked and Remove pick)
   function nsCard(p, who, pick, nowId, on, kin = 0, out = false) {

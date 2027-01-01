@@ -17,7 +17,6 @@
 "The whole look will show in the game.": "Toàn bộ diện mạo sẽ hiển thị trong trò chơi.",
 "The face loads the game’s default.": "Khuôn mặt sẽ tải mặc định của trò chơi.",
 "Part of the face loads the game’s default.": "Một phần khuôn mặt sẽ tải mặc định của trò chơi.",
-"The hair colour may load the game’s default.": "Màu tóc có thể tải mặc định của trò chơi.",
 "The body loads the game’s default.": "Cơ thể sẽ tải mặc định của trò chơi.",
 "Part of the body loads the game’s default.": "Một phần cơ thể sẽ tải mặc định của trò chơi.",
 "Colour theme": "Colour theme",
@@ -15224,5 +15223,7 @@
 "The 3D view can’t show the smoke.": "Chế độ xem 3D không hiện được khói.",
 "These trucks can get it in the game: the Bison, Sandking XT, Sandking XL, Contender, Mesa, Reclaimer, Bobcat XL and Rancher.": "Trong game các xe bán tải này gắn được: Bison, Sandking XT, Sandking XL, Contender, Mesa, Reclaimer, Bobcat XL và Rancher.",
 "On any other car, press Merge, pick the Sandking XT, then Exhaust flames and Coal Roll.": "Với xe khác, nhấn Ghép, chọn Sandking XT, rồi Lửa ống xả và Coal Roll.",
-"It may not show on every car in the game.": "Trong game có thể không hiện trên mọi xe."
+"It may not show on every car in the game.": "Trong game có thể không hiện trên mọi xe.",
+"Part of the hair may not show in the game.": "Một phần tóc có thể không hiện trong game.",
+"The brows, lashes or beard may have another colour in the game.": "Lông mày, lông mi hoặc râu có thể có màu khác trong game."
 }

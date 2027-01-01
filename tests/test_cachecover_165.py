@@ -28,7 +28,8 @@ EN = [
     'The face loads the game’s default.',
     'Part of the face loads the game’s default.',
     'Save Garage has no drawing data for this hair, so the head may be bald in the game.',
-    'The hair colour may load the game’s default.',
+    'Part of the hair may not show in the game.',
+    'The brows, lashes or beard may have another colour in the game.',
     'The body loads the game’s default.',
     'Part of the body loads the game’s default.',
 ]
@@ -46,7 +47,7 @@ class Shape(unittest.TestCase):
         """Each bucket's cached/total/missing agree, and 'full' and 'parts' follow face/hair/body only."""
         for (who, pid), p in L.PRESETS.items():
             c = L.cache_coverage(p)
-            self.assertEqual(set(c), {'full', 'parts', 'face', 'hair', 'body', 'skin'}, (who, pid))
+            self.assertEqual(set(c), {'full', 'parts', 'tints', 'face', 'hair', 'body', 'skin'}, (who, pid))
             self.assertEqual(set(c['parts']), set(L.GROUPS), (who, pid))
             for g in ('face', 'hair', 'body', 'skin'):
                 b = c[g]
@@ -88,19 +89,30 @@ class ProvenLooksAreFull(unittest.TestCase):
 
 
 class UncachedPartsNamed(unittest.TestCase):
-    def test_redneck17b_reports_its_uncached_hair_colour_honestly(self):
-        """The hand-made experimental look (model 0x5d4c75e3a4f64366): its face renders and the player keeps their own
-        body, but its hair colour kits have no render-cache entry, so the hair reads 'partial' and names them."""
+    def test_redneck17b_reports_its_uncached_strand_colour(self):
+        """The hand-made experimental look (model 0x5d4c75e3a4f64366): its face and hair render and the player keeps their
+        own body. 1.71.0: the one colour without an entry is for brows and lashes, so it is a tint, not the hair's."""
         p = L.PRESETS[('lucia', REDNECK)]
         self.assertEqual(p['model'], '0x5d4c75e3a4f64366')
         c = L.cache_coverage(p)
-        self.assertFalse(c['full'])
-        self.assertEqual(c['parts']['face'], 'full')
-        self.assertEqual(c['parts']['hair'], 'partial')       # the hair shape is cached, its colour is not
-        self.assertEqual(c['parts']['body'], 'full')          # a people look: body is the player's own, nothing to draw
-        self.assertEqual(sorted(c['hair']['missing']), sorted(REDNECK_HAIR_MISSING))
-        self.assertTrue(all(k not in L.ALL_CACHE for k in c['hair']['missing']))
+        self.assertEqual(c['parts'], {'face': 'full', 'hair': 'full', 'body': 'full'})
+        self.assertEqual(sorted(c['tints']), sorted(REDNECK_HAIR_MISSING))
+        self.assertFalse(any(L.head_colour(k) for k in c['tints']))
         self.assertGreaterEqual(c['hair']['cached'], 1)       # her hair shape kit is cached
+
+    def test_the_hair_is_judged_by_its_own_kits_only(self):
+        """1.71.0: brow, lash and beard colours counted as the hair's, so 1,007 looks said their hair colour may not show.
+        A head hair colour counts only when no shop sells it (those show without an entry, charlooks.worn_of)."""
+        short = []
+        for (who, pid), p in L.PRESETS.items():
+            c = L.cache_coverage(p)
+            self.assertFalse(any(L.head_colour(k) for k in c['tints']), (who, pid))
+            self.assertEqual(L.coverage_brief(p).get('tint', False), bool(c['tints']), (who, pid))
+            for k in c['hair']['missing']:
+                self.assertTrue(L.ROLES.get(k) == 'hair' or L.head_colour(k) and k not in L.NHC.SHOP, (who, pid, k))
+            if c['parts']['hair'] != 'full':
+                short.append((who, pid))
+        self.assertLess(len(short), 20)
 
     def test_a_look_with_an_uncached_part_lists_the_missing_kits(self):
         """Somewhere a part is 'none' (every drawn kit of it is uncached): it names the kits and none is in ALL_CACHE."""
@@ -134,7 +146,8 @@ class InThePayload(unittest.TestCase):
         presets = L.read(TC.save())['presets']['lucia']
         rk = next(x for x in presets if x['id'] == REDNECK)
         self.assertIn('coverage', rk)
-        self.assertEqual(rk['coverage']['parts']['hair'], 'partial')
+        self.assertEqual(rk['coverage']['parts']['hair'], 'full')
+        self.assertTrue(rk['coverage']['tint'])
         vk = next(x for x in presets if x['id'] == 'vicki')
         self.assertIn('coverage', vk)
         self.assertTrue(vk['coverage']['full'])

@@ -17,7 +17,6 @@
 "The whole look will show in the game.": "Cały wygląd pojawi się w grze.",
 "The face loads the game’s default.": "Twarz wczyta domyślną z gry.",
 "Part of the face loads the game’s default.": "Część twarzy wczyta domyślną z gry.",
-"The hair colour may load the game’s default.": "Kolor włosów może wczytać domyślny z gry.",
 "The body loads the game’s default.": "Ciało wczyta domyślne z gry.",
 "Part of the body loads the game’s default.": "Część ciała wczyta domyślne z gry.",
 "${0} of ${1}": "${0} z ${1}",
@@ -15224,5 +15223,7 @@
 "The 3D view can’t show the smoke.": "Widok 3D nie pokaże dymu.",
 "These trucks can get it in the game: the Bison, Sandking XT, Sandking XL, Contender, Mesa, Reclaimer, Bobcat XL and Rancher.": "Te pickupy mogą to dostać w grze: Bison, Sandking XT, Sandking XL, Contender, Mesa, Reclaimer, Bobcat XL i Rancher.",
 "On any other car, press Merge, pick the Sandking XT, then Exhaust flames and Coal Roll.": "W każdym innym aucie naciśnij Połącz, wybierz Sandking XT, potem Płomienie z wydechu i Coal Roll.",
-"It may not show on every car in the game.": "W grze może nie być widoczny przy każdym aucie."
+"It may not show on every car in the game.": "W grze może nie być widoczny przy każdym aucie.",
+"Part of the hair may not show in the game.": "Część włosów może nie być widoczna w grze.",
+"The brows, lashes or beard may have another colour in the game.": "Brwi, rzęsy lub broda mogą mieć w grze inny kolor."
 }

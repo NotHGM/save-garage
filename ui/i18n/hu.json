@@ -17,7 +17,6 @@
 "The whole look will show in the game.": "A teljes megjelenés látható lesz a játékban.",
 "The face loads the game’s default.": "Az arc helyett a játék alapértelmezett arca töltődik be.",
 "Part of the face loads the game’s default.": "Az arc egy része a játék alapértelmezett változatára áll vissza.",
-"The hair colour may load the game’s default.": "Előfordulhat, hogy a hajszín a játék alapértelmezett színére áll vissza.",
 "The body loads the game’s default.": "A test helyett a játék alapértelmezett teste töltődik be.",
 "Part of the body loads the game’s default.": "A test egy része a játék alapértelmezett változatára áll vissza.",
 "${0} of ${1}": "${0} / ${1}",
@@ -15224,5 +15223,7 @@
 "The 3D view can’t show the smoke.": "A 3D nézet nem tudja megmutatni a füstöt.",
 "These trucks can get it in the game: the Bison, Sandking XT, Sandking XL, Contender, Mesa, Reclaimer, Bobcat XL and Rancher.": "Ezek a teherautók kaphatják meg a játékban: Bison, Sandking XT, Sandking XL, Contender, Mesa, Reclaimer, Bobcat XL és Rancher.",
 "On any other car, press Merge, pick the Sandking XT, then Exhaust flames and Coal Roll.": "Bármely más autónál nyomd meg az Összevonás gombot, válaszd a Sandking XT-t, majd a Kipufogólángok és a Coal Roll elemet.",
-"It may not show on every car in the game.": "A játékban nem biztos, hogy minden autón látszik."
+"It may not show on every car in the game.": "A játékban nem biztos, hogy minden autón látszik.",
+"Part of the hair may not show in the game.": "A haj egy része lehet, hogy nem látszik a játékban.",
+"The brows, lashes or beard may have another colour in the game.": "A szemöldök, a szempilla vagy a szakáll más színű lehet a játékban."
 }

@@ -1137,10 +1137,19 @@ def worn_of(p):
 # (Mandy, Vicki) read as fully covered the way a console shows them.
 def _drawn_kits(p, group):
     """The kits of one of this look's GROUPS that need a render-cache entry to draw: another character's zone
-    drawables (zone_roles) and its hair colour, the player's own aside."""
+    drawables (zone_roles) and its head hair colour, the player's own aside. 1.71.0: the colours the shops sell show
+    without an entry (worn_of), and those of brows, lashes and beards aren't the hair's (_tints): over 1,000 looks said
+    their hair colour may not show because of them."""
     who = p['who']
-    roles = frozenset(zone_roles(who)) | {'haircolour'}
-    return [k for k, _ in p.get(group) or [] if k not in C.OWN[who] and ROLES.get(k) in roles]
+    roles = frozenset(zone_roles(who))
+    return [k for k, _ in p.get(group) or [] if k not in C.OWN[who]
+            and (ROLES.get(k) in roles or head_colour(k) and k not in NHC.SHOP)]
+
+
+def _tints(p):
+    """Another character's colours of brows, lashes, beard or body hair in a look that have no render-cache entry."""
+    return [k for g in GROUPS for k, _ in p.get(g) or [] if ROLES.get(k) == 'haircolour'
+            and not head_colour(k) and k not in C.OWN[p['who']] and k not in ALL_CACHE]
 
 
 def _bucket(kits):
@@ -1158,7 +1167,8 @@ def cache_coverage(p):
     {'cached': n, 'total': m, 'missing': [kit]} over the drawn kits that need a render-cache entry (_drawn_kits); a
     top-level {'full': every drawn kit across face/hair/body is cached, 'parts': {group: 'full' | 'partial' | 'none'}}.
     A part 'none'/'partial' loads the character's default for that part in game. A look with none of its own drawn kits
-    in a group (a 'people' look's body, say) reads 'full' for it: the player keeps their own there."""
+    in a group (a 'people' look's body, say) reads 'full' for it: the player keeps their own there. 1.71.0: 'tints', the
+    colours of brows, lashes and beard without an entry (_tints), counts for no part and not for 'full'."""
     who = p['who']
     skinroles = SKIN_ROLES & (frozenset(zone_roles(who)) | {'haircolour'})
     groups = {g: _bucket(_drawn_kits(p, g)) for g in GROUPS}
@@ -1166,15 +1176,15 @@ def cache_coverage(p):
                     if k not in C.OWN[who] and ROLES.get(k) in skinroles])
     parts = {g: _part(b) for g, b in groups.items()}
     return {'full': all(not b['missing'] for b in groups.values()), 'parts': parts,
-            **groups, 'skin': skin}
+            'tints': _tints(p), **groups, 'skin': skin}
 
 
 def coverage_brief(p):
-    """The summary of cache_coverage(p) the per-look payload carries (1.65.0, cachecover): {'full', 'parts'} only, the
-    part the NPC-swap card shows. The per-group counts and the missing kits stay in cache_coverage() (the engine and
+    """The summary of cache_coverage(p) the per-look payload carries (1.65.0, cachecover): {'full', 'parts'} only (and
+    'tint': True with 'tints', 1.71.0), the part the NPC-swap card shows. The per-group counts and the missing kits stay in cache_coverage() (the engine and
     the tests read them there) so the presets payload, over a thousand generated looks, stays lean."""
     c = cache_coverage(p)
-    return {'full': c['full'], 'parts': c['parts']}
+    return {'full': c['full'], 'parts': c['parts'], **({'tint': True} if c['tints'] else {})}
 
 
 # 1.60.0 (npcskin): a look's skin (module docstring, THE SKIN OF A LOOK NOBODY HAS CONFIRMED)

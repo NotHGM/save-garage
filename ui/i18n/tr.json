@@ -17,7 +17,6 @@
 "The whole look will show in the game.": "Görünümün tamamı oyunda görünecek.",
 "The face loads the game’s default.": "Yüz, oyunun varsayılanını yükler.",
 "Part of the face loads the game’s default.": "Yüzün bir kısmı oyunun varsayılanını yükler.",
-"The hair colour may load the game’s default.": "Saç rengi oyunun varsayılanını yükleyebilir.",
 "The body loads the game’s default.": "Vücut, oyunun varsayılanını yükler.",
 "Part of the body loads the game’s default.": "Vücudun bir kısmı oyunun varsayılanını yükler.",
 "${0} of ${1}": "${0} / ${1}",
@@ -15224,5 +15223,7 @@
 "The 3D view can’t show the smoke.": "3D görünüm dumanı gösteremez.",
 "These trucks can get it in the game: the Bison, Sandking XT, Sandking XL, Contender, Mesa, Reclaimer, Bobcat XL and Rancher.": "Oyunda bu kamyonetlere takılabilir: Bison, Sandking XT, Sandking XL, Contender, Mesa, Reclaimer, Bobcat XL ve Rancher.",
 "On any other car, press Merge, pick the Sandking XT, then Exhaust flames and Coal Roll.": "Başka bir araçta Birleştir’e bas, Sandking XT’yi seç, sonra Egzoz alevleri’ni ve Coal Roll’u seç.",
-"It may not show on every car in the game.": "Oyunda her araçta görünmeyebilir."
+"It may not show on every car in the game.": "Oyunda her araçta görünmeyebilir.",
+"Part of the hair may not show in the game.": "Saçın bir kısmı oyunda görünmeyebilir.",
+"The brows, lashes or beard may have another colour in the game.": "Kaşlar, kirpikler veya sakal oyunda başka renkte olabilir."
 }

@@ -17,7 +17,6 @@
 "The whole look will show in the game.": "De volledige look wordt in het spel weergegeven.",
 "The face loads the game’s default.": "Het gezicht laadt de standaard van het spel.",
 "Part of the face loads the game’s default.": "Een deel van het gezicht laadt de standaard van het spel.",
-"The hair colour may load the game’s default.": "De haarkleur laadt mogelijk de standaard van het spel.",
 "The body loads the game’s default.": "Het lichaam laadt de standaard van het spel.",
 "Part of the body loads the game’s default.": "Een deel van het lichaam laadt de standaard van het spel.",
 "${0} of ${1}": "${0} van ${1}",
@@ -15224,5 +15223,7 @@
 "The 3D view can’t show the smoke.": "De 3D-weergave kan de rook niet laten zien.",
 "These trucks can get it in the game: the Bison, Sandking XT, Sandking XL, Contender, Mesa, Reclaimer, Bobcat XL and Rancher.": "Deze trucks kunnen het in het spel krijgen: Bison, Sandking XT, Sandking XL, Contender, Mesa, Reclaimer, Bobcat XL en Rancher.",
 "On any other car, press Merge, pick the Sandking XT, then Exhaust flames and Coal Roll.": "Druk bij elke andere auto op Samenvoegen, kies de Sandking XT en dan Uitlaatvlammen en Coal Roll.",
-"It may not show on every car in the game.": "In het spel is het misschien niet bij elke auto te zien."
+"It may not show on every car in the game.": "In het spel is het misschien niet bij elke auto te zien.",
+"Part of the hair may not show in the game.": "Een deel van het haar is in het spel misschien niet te zien.",
+"The brows, lashes or beard may have another colour in the game.": "De wenkbrauwen, wimpers of baard kunnen in het spel een andere kleur hebben."
 }

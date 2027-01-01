@@ -17,7 +17,6 @@
 "The whole look will show in the game.": "整个造型将在游戏中显示。",
 "The face loads the game’s default.": "面部将加载游戏的默认设置。",
 "Part of the face loads the game’s default.": "部分面部将加载游戏的默认设置。",
-"The hair colour may load the game’s default.": "发色可能会加载游戏的默认设置。",
 "The body loads the game’s default.": "身体将加载游戏的默认设置。",
 "Part of the body loads the game’s default.": "部分身体将加载游戏的默认设置。",
 "The PS5 connected, but the IPv6 data connection has not reached TCP port 1005.": "PS5 已连接，但 IPv6 数据连接尚未到达电脑的 TCP 1005 端口。",
@@ -15227,5 +15226,7 @@
 "The 3D view can’t show the smoke.": "3D 视图无法显示烟。",
 "These trucks can get it in the game: the Bison, Sandking XT, Sandking XL, Contender, Mesa, Reclaimer, Bobcat XL and Rancher.": "游戏里这些皮卡可以装：Bison、Sandking XT, Sandking XL, Contender, Mesa, Reclaimer, Bobcat XL 和 Rancher。",
 "On any other car, press Merge, pick the Sandking XT, then Exhaust flames and Coal Roll.": "其他车上按合并，选 Sandking XT，再选排气火焰和 Coal Roll。",
-"It may not show on every car in the game.": "在游戏里不一定每辆车都会显示。"
+"It may not show on every car in the game.": "在游戏里不一定每辆车都会显示。",
+"Part of the hair may not show in the game.": "部分头发在游戏里可能不显示。",
+"The brows, lashes or beard may have another colour in the game.": "眉毛、睫毛或胡子在游戏里可能是另一种颜色。"
 }

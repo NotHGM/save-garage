@@ -17,7 +17,6 @@
 "The whole look will show in the game.": "ルック全体がゲーム内で表示されます。",
 "The face loads the game’s default.": "顔はゲームの初期設定が読み込まれます。",
 "Part of the face loads the game’s default.": "顔の一部はゲームの初期設定が読み込まれます。",
-"The hair colour may load the game’s default.": "髪の色はゲームの初期設定が読み込まれる場合があります。",
 "The body loads the game’s default.": "体はゲームの初期設定が読み込まれます。",
 "Part of the body loads the game’s default.": "体の一部はゲームの初期設定が読み込まれます。",
 "${0} of ${1}": "${0}/${1}",
@@ -15224,5 +15223,7 @@
 "The 3D view can’t show the smoke.": "3Dビューでは煙は表示できません。",
 "These trucks can get it in the game: the Bison, Sandking XT, Sandking XL, Contender, Mesa, Reclaimer, Bobcat XL and Rancher.": "ゲームでこれを付けられるトラック：Bison、Sandking XT, Sandking XL, Contender, Mesa, Reclaimer, Bobcat XL、Rancher。",
 "On any other car, press Merge, pick the Sandking XT, then Exhaust flames and Coal Roll.": "ほかの車では「マージ」を押し、Sandking XTを選んでから「マフラーの炎」とCoal Rollを選びます。",
-"It may not show on every car in the game.": "ゲームでは車によって表示されないことがあります。"
+"It may not show on every car in the game.": "ゲームでは車によって表示されないことがあります。",
+"Part of the hair may not show in the game.": "髪の一部がゲームで表示されないことがあります。",
+"The brows, lashes or beard may have another colour in the game.": "眉、まつげ、ひげはゲームで別の色になることがあります。"
 }

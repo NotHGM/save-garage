@@ -17,7 +17,6 @@
 "The whole look will show in the game.": "سيظهر المظهر الكامل في اللعبة.",
 "The face loads the game’s default.": "يُحمّل الوجه الإعداد الافتراضي للعبة.",
 "Part of the face loads the game’s default.": "يُحمّل جزء من الوجه الإعداد الافتراضي للعبة.",
-"The hair colour may load the game’s default.": "قد يُحمّل لون الشعر الإعداد الافتراضي للعبة.",
 "The body loads the game’s default.": "يُحمّل الجسم الإعداد الافتراضي للعبة.",
 "Part of the body loads the game’s default.": "يُحمّل جزء من الجسم الإعداد الافتراضي للعبة.",
 "${0} of ${1}": "${0} من ${1}",
@@ -15224,5 +15223,7 @@
 "The 3D view can’t show the smoke.": "لا يستطيع العرض ثلاثي الأبعاد إظهار الدخان.",
 "These trucks can get it in the game: the Bison, Sandking XT, Sandking XL, Contender, Mesa, Reclaimer, Bobcat XL and Rancher.": "يمكن لهذه الشاحنات الحصول عليه في اللعبة: Bison وSandking XT, Sandking XL, Contender, Mesa, Reclaimer, Bobcat XL وRancher.",
 "On any other car, press Merge, pick the Sandking XT, then Exhaust flames and Coal Roll.": "في أي سيارة أخرى اضغط دمج واختر Sandking XT ثم لهب العادم وCoal Roll.",
-"It may not show on every car in the game.": "قد لا يظهر في اللعبة على كل سيارة."
+"It may not show on every car in the game.": "قد لا يظهر في اللعبة على كل سيارة.",
+"Part of the hair may not show in the game.": "قد لا يظهر جزء من الشعر في اللعبة.",
+"The brows, lashes or beard may have another colour in the game.": "قد يكون للحواجب أو الرموش أو اللحية لون آخر في اللعبة."
 }

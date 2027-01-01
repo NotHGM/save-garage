@@ -17,7 +17,6 @@
 "The whole look will show in the game.": "Весь образ будет показан в игре.",
 "The face loads the game’s default.": "Лицо загрузит стандартное из игры.",
 "Part of the face loads the game’s default.": "Часть лица загрузит стандартное из игры.",
-"The hair colour may load the game’s default.": "Цвет волос может загрузить стандартный из игры.",
 "The body loads the game’s default.": "Тело загрузит стандартное из игры.",
 "Part of the body loads the game’s default.": "Часть тела загрузит стандартное из игры.",
 "${0} of ${1}": "${0} из ${1}",
@@ -15224,5 +15223,7 @@
 "The 3D view can’t show the smoke.": "3D-вид не показывает дым.",
 "These trucks can get it in the game: the Bison, Sandking XT, Sandking XL, Contender, Mesa, Reclaimer, Bobcat XL and Rancher.": "В игре его можно поставить на эти пикапы: Bison, Sandking XT, Sandking XL, Contender, Mesa, Reclaimer, Bobcat XL и Rancher.",
 "On any other car, press Merge, pick the Sandking XT, then Exhaust flames and Coal Roll.": "На любой другой машине нажми «Слияние», выбери Sandking XT, затем «Пламя из выхлопа» и Coal Roll.",
-"It may not show on every car in the game.": "В игре он может быть виден не на каждой машине."
+"It may not show on every car in the game.": "В игре он может быть виден не на каждой машине.",
+"Part of the hair may not show in the game.": "Часть волос может не отображаться в игре.",
+"The brows, lashes or beard may have another colour in the game.": "Брови, ресницы или борода в игре могут быть другого цвета."
 }
