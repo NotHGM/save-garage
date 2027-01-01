@@ -123,7 +123,8 @@ class Wiring(unittest.TestCase):
 
     def test_list_uses_gaPickable(self):
         # the model list (gaFiltered) builds from the same gaPickable, then the class and the search on top
-        self.assertIn('return X.models.filter(m => gaPickable(m, expOn, W.seen) && (!W.cls || m.class === W.cls)', self.app)
+        self.assertIn('function gaFiltered(file, {group = S.ga.cls, seen = S.ga.seen, expOn = gaExpOn(file)} = {})', self.app)
+        self.assertIn('return X.models.filter(m => gaPickable(m, expOn, seen) && (!group || m.class === group)', self.app)
 
 
 if __name__ == '__main__':
