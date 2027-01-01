@@ -17,7 +17,9 @@ PS5-KEPT GARMENTS: 1,466 more garments (839 for Lucia, 627 for Jason), garment_s
   and captured with the Leonida mod menu, that the game kept in the inventory after a load and save on the owner's
   PS5 (2 Dec 2026), so tagged game; the 934 it dropped are left out (research_scratch/leonida/notes, merged by
   dev_scratch/gen_itemcatalog_ps5.py). Internal names only, no display text.
-COMMUNITY ITEMS (1.49.0, added by hand: put them back after a regeneration): 19755ec5, Jason's Senator mask
+COMMUNITY ITEMS (1.49.0, added by hand: put them back after a regeneration): the Machete
+  (1.71.0, ed6e6008, the one melee weapon that was missing; players' saves hold it in the weapon wheel in the same
+  kind of row as the Baseball Bat, with no kit and no parts); 19755ec5, Jason's Senator mask
   (garment_masksnovelty_mr1_063_002_001, joaat-checked; GTA VI Explorer lists it as a colourway of the model
   masksnovelty_mr1_063_fc_un_full, which only has a Jason version), its hash from .pedro22. on Discord. Slot and category
   are those of its family (88da602e, garment_s01_masksnovelty_mr1_063_001); tagged edited, as it is not tested on a
@@ -139,6 +141,7 @@ GUNS = {
     "e685e32f": {"p":[["33de51d5","4bb3131c"],["4894c49f","932f7752"],["4f824592","ae14354a"],["8d09838f","7538b8b6"],["a563f4ed","39016e3e"],["c23e8518","3c167aba"],["ec3edf2a","9c36260f"],["f51c614f","bb4493fa"],["fef2b284","f81c2155"]],"src":"game","kit":"b5704d02","ks":"96fac192","keq":1},
     "e9578d10": {"p":[],"src":"editor","kit":"3a44b19a","ks":"bad8fefe","keq":1},
     "ec26da4a": {"kit":"fc8cdca8","ks":"c42b23af","keq":1,"p":[],"src":"gundata"},
+    "ed6e6008": {"p":[],"src":"game"},
     "edda1bf8": {"p":[["1ae3c596","b6760ecd"],["4e61a277","04f5e469"],["899b9e02","8e2a190e"],["bbd88cdb","0bd4da2f"],["c29f75cd","3b353f5e"],["d8153d4c","b2e1e28f"],["deea4961","8bc7f872"],["e8f5609a","15336ab2"],["fa3c2134","9ed73a92"]],"src":"editor","kit":"7d2c4648","ks":"b548f796","keq":1},
     "f238661c": {"p":[["07ca98b8","13b596cf"],["5cb1da92","c80b4e88"],["c0c11257","7bed779f"],["c470ae9d","c52da6a6"],["d1f4b261","f54b0e11"],["f379b22a","c87fccde"],["f91500eb","54f84ee0"],["fb6607a7","dae7139a"],["fc8e4daf","dc56f5a2"]],"src":"game","kit":"5e3316e5","ks":"8840974a","keq":1},
     "f2fb85f4": {"p":[["00e351c7","40844537"],["11c33723","480b65aa"],["1b31db19","79a55ad3"],["653c3a97","d1cb4b44"],["7045d3c4","df931412"],["8093feb4","36ff043e"],["885dc69d","8ad90b8e"],["999903eb","ad5fbf30"],["a79ef6c5","504e40ab"],["ac971c8d","52816aa4"],["c08f7b81","319de57a"]],"src":"editor","kit":"a1bf5c2b","ks":"44fdad6b","keq":1},
@@ -6990,6 +6993,7 @@ ITEMS = (
     {"id":"e685e32f","k":"weapon","l":3,"c":"LJ","s":"7a78c04d","cat":"weapons","tg":["game"],"n":"weaponspec_tacrifle_carbine_default","t":"Hawk & Little Mediator"},
     {"id":"e9578d10","k":"weapon","l":3,"c":"LJ","s":"7a78c04d","cat":"weapons","tg":["game"],"n":"weaponspec_melee_knuckle_default","t":"Brass Knuckles"},
     {"id":"ec26da4a","k":"weapon","l":3,"c":"LJ","s":"7a78c04d","cat":"weapons","tg":["game"],"n":"weaponspec_melee_knife_diver","t":"Diving Knife"},
+    {"id":"ed6e6008","k":"weapon","l":3,"c":"LJ","s":"7a78c04d","cat":"weapons","tg":["edited"],"n":"weaponspec_melee_machete_default","t":"Machete"},
     {"id":"edda1bf8","k":"weapon","l":3,"c":"LJ","s":"7a78c04d","cat":"weapons","tg":["game"],"n":"weaponspec_smg_compact_short","t":"Vom Feuer VF5C"},
     {"id":"f238661c","k":"weapon","l":3,"c":"LJ","s":"7a78c04d","cat":"weapons","tg":["game"],"n":"weaponspec_shotgun_pumpaction_default","t":"Fortune & Son Moreland 850"},
     {"id":"f2fb85f4","k":"weapon","l":3,"c":"LJ","s":"7a78c04d","cat":"weapons","tg":["game"],"n":"weaponspec_heavy_gpmg_default","t":"Goodwin LMG 6"},
