@@ -12681,5 +12681,10 @@
 "Left out: minigun ammo, which has a button of its own.": "不包括：有單獨按鈕的加特林彈藥。",
 "Also fill the experimental ones ({0})": "同時補滿實驗性項目（{0}）",
 "They are written the way the game writes them, but no player has confirmed them on a console yet.": "它們依遊戲的方式寫入，但還沒有玩家在主機上確認過。",
-"Stored weapons": "存放的武器"
+"Stored weapons": "存放的武器",
+"Commodities": "戰利品",
+"All {0} in one bag": "全部 {0} 種放入一個包",
+"Or a bag with only one of them:": "或只裝其中一種的包：",
+"Or pick an item and how many:": "或選擇物品和數量：",
+"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "遊戲無法在後車廂中顯示此物品：有玩家看到該格被算作已占用，卻沒有任何東西可取出。請將其移除並在此放入戰利品，它會裝在對應的包裡。"
 }

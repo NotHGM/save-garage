@@ -12681,5 +12681,10 @@
 "Left out: minigun ammo, which has a button of its own.": "Niet inbegrepen: minigunmunitie, die een eigen knop heeft.",
 "Also fill the experimental ones ({0})": "Ook de experimentele bijvullen ({0})",
 "They are written the way the game writes them, but no player has confirmed them on a console yet.": "Ze worden geschreven zoals het spel dat doet, maar nog geen speler heeft ze op een console bevestigd.",
-"Stored weapons": "Opgeborgen wapens"
+"Stored weapons": "Opgeborgen wapens",
+"Commodities": "Buit",
+"All {0} in one bag": "Alle {0} in één tas",
+"Or a bag with only one of them:": "Of een tas met maar één soort:",
+"Or pick an item and how many:": "Of kies een item en het aantal:",
+"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "Het spel kan dit niet in een kofferbak tonen: een speler zag de plek als bezet, met niets om eruit te halen. Verwijder het en leg hier buit neer, die in een eigen tas komt."
 }

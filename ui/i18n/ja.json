@@ -12681,5 +12681,10 @@
 "Left out: minigun ammo, which has a button of its own.": "対象外：専用ボタンがあるミニガンの弾薬。",
 "Also fill the experimental ones ({0})": "実験的なものも補充する（{0}）",
 "They are written the way the game writes them, but no player has confirmed them on a console yet.": "ゲームと同じ形で書き込みますが、本体で確認したプレイヤーはまだいません。",
-"Stored weapons": "保管中の武器"
+"Stored weapons": "保管中の武器",
+"Commodities": "戦利品",
+"All {0} in one bag": "{0}種すべてを1つのバッグに",
+"Or a bag with only one of them:": "または、1種類だけのバッグ：",
+"Or pick an item and how many:": "または、アイテムと数を選ぶ：",
+"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "ゲームはこれをトランクに表示できません。あるプレイヤーの環境では、枠は使用中と数えられましたが、取り出せるものがありませんでした。削除して戦利品を入れてください。専用のバッグに入ります。"
 }

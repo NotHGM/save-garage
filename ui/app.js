@@ -16514,8 +16514,8 @@
     const sum = l => [...l.reduce((m, x) => { const e = m.get(x.item) || {item: x.item, qty: 0}; e.qty += x.qty; return m.set(x.item, e); }, new Map()).values()];
     const cars = [...(G.vehicles || []), ...gaTrunkNew(file)].map(v => { const st = gaTrunkState(file, v); return {v, st, all: st.slots.flatMap(b => b.contents || [])}; }).filter(x => x.st.slots.length).sort((a, b) => mid(b.all) - mid(a.all));
     const bag = b => { const l = sum(b.contents || []).sort((x, y) => mid([y]) - mid([x])), top = mid(l) || 1, kind = bagOf.get(b.item)?.kind;
-      return `<li class="tk-bag${kind ? ` is-${esc(kind)}` : ''}"><div class="tk-bag-h">${ic('bag')}<b data-no-i18n>${esc(label(b.item))}</b></div><div class="tk-bag-w" data-no-i18n>${worth(l)}</div>
-        ${l.length ? `<ul>${l.map(x => `<li class="tk-loot${gaLootCls(x.item)}"><span class="tk-loot-n" data-no-i18n>${esc(label(x.item))} <small>× ${nf.format(x.qty)}</small></span><b class="fig" data-no-i18n>${worth([x])}</b><i aria-hidden="true" style="--w:${Math.round(100 * mid([x]) / top)}%"></i></li>`).join('')}</ul>` : `<p class="note">${esc(T('Empty'))}</p>`}</li>`; };
+      return `<li class="tk-bag${kind ? ` is-${esc(kind)}` : ''}"><div class="tk-bag-h">${ic('bag')}<b data-no-i18n>${esc(label(b.item))}</b></div>${kind || l.length ? `<div class="tk-bag-w" data-no-i18n>${worth(l)}</div>` : ''}
+        ${l.length ? `<ul>${l.map(x => `<li class="tk-loot${gaLootCls(x.item)}"><span class="tk-loot-n" data-no-i18n>${esc(label(x.item))} <small>× ${nf.format(x.qty)}</small></span><b class="fig" data-no-i18n>${worth([x])}</b><i aria-hidden="true" style="--w:${Math.round(100 * mid([x]) / top)}%"></i></li>`).join('')}</ul>` : !kind ? '' : `<p class="note">${esc(T('Empty'))}</p>`}</li>`; };
     const car = ({v, st, all}) => { const k = `${at}-c${v.guid}`, pic = gaPicImg(X.byId.get(v.model), v), n = st.slots.length, plate = v.plate ? ` <small data-no-i18n>${esc(v.plate)}</small>` : '';
       const go = at === 'tk' ? `<button type="button" class="btn small" data-act="tab" data-tab="garage" data-sub="trunks" data-trunk="${esc(v.guid)}">${ic('trunk')}<span>${esc(T('Change it in the Garage'))}</span></button>`
         : `<button type="button" class="btn small" data-act="tk-sel" data-guid="${esc(v.guid)}">${ic('trunk')}<span>${esc(T('Change this trunk'))}</span></button>`;
@@ -18514,12 +18514,14 @@
     ].map(([pid, lbl]) => [pid, lbl, preWorth(pid)]);
     const t5 = commById.get('faef2a6a')?.unitValue || GA_TR_T5;
 
-    const itemGroups = ['Weapons', 'Consumables', 'Stash Bags', 'Commodities'];
+    // loot and bags only. A weapon put in a slot (AdB PD-90, PS5, game 1.003.001) was counted as a used slot (1/2) in the
+    // game, but nothing was listed and it couldn't be taken out; no game-written save has a weapon or a consumable there
+    const itemGroups = ['Commodities', 'Stash Bags'];
     // Pick-any-item dropdown: remember each empty slot's pick (S.ga.trunkItem, keyed guid:slot) so a redraw of the tab
     // (after a preset, a size change, switching vehicle, or an edit on another slot) keeps the chosen item instead of
     // snapping back to the first option and putting that on the next "Put item" (same class as the Add-commodity bug,
     // GitHub #453). No pick yet means the first option, as before.
-    const itemOptsFor = key => { const want = S.ga.trunkItem?.[key] || ''; return itemGroups.map(grp => { const grpItems = (cat.items || []).filter(x => x.group === grp); return grpItems.length ? `<optgroup label="${esc(grp)}">${grpItems.map(x => `<option value="${esc(x.id)}"${x.id === want ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</optgroup>` : ''; }).join(''); };
+    const itemOptsFor = key => { const want = S.ga.trunkItem?.[key] || ''; return itemGroups.map(grp => { const grpItems = (cat.items || []).filter(x => x.group === grp); return grpItems.length ? `<optgroup label="${esc(T(grp))}" data-no-i18n>${grpItems.map(x => `<option value="${esc(x.id)}"${x.id === want ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</optgroup>` : ''; }).join(''); };
     const itemOpts = itemOptsFor('');
     // Add-commodity and Pick-any-item quantity boxes: remember each slot's typed quantity (S.ga.trunkQty, keyed
     // kind:guid:slot) so a redraw of the tab keeps it instead of snapping back to the default (99 for Add commodity,
@@ -18566,17 +18568,22 @@
             <button type="button" class="btn small quiet" data-act="ga-tr-rmslot" data-guid="${esc(sel.guid)}" data-slot="${i}">Remove</button>
           </div>
           ${rows ? `<div class="gtr-comms">${rows}</div>` : isBag ? `<p class="note" style="margin:0">Empty stash bag${sl.qty > 1 ? ` · Qty ${nf.format(sl.qty)}` : ''}.</p>` : `<div class="gtr-comm"><div class="gtr-comm-l"><span class="gtr-comm-name">Slot quantity</span><span class="gtr-comm-sub">0x${esc(sl.item)}</span></div><div class="gtr-comm-r"><input class="gtr-qty" type="number" min="1" max="${qtyMax}" value="${sl.qty || 1}" data-ga-tr-sqty="${esc(sel.guid)}" data-slot="${i}" aria-label="Slot quantity"></div></div>`}
+          ${isBag ? '' : `<p class="note gtr-noval">${esc(T('The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.'))}</p>`}
           ${isBag ? addCommHtml : `<details class="gtr-raw"><summary>Child commodities (optional)</summary>${addCommHtml}</details>`}
         </div>`);
       } else {
         const preBtns = quickPresets.map(([pid, lbl, sub]) =>
           `<button type="button" class="gtr-pre" data-act="ga-tr-qpre" data-guid="${esc(sel.guid)}" data-slot="${i}" data-preset="${pid}"><span class="gtr-pre-n${gaLootCls(preLoot(pid)?.[0]?.item)}">${esc(lbl)}</span>${sub ? `<small>${sub}</small>` : ''}</button>`
         ).join('');
+        const mix = (cat.presets || []).flatMap(x => x.contents || []), preAll = mix.length > 1 ? `<button type="button" class="btn small primary gtr-all" data-act="ga-tr-qpre" data-guid="${esc(sel.guid)}" data-slot="${i}" data-preset="all">${ic('bag')}<span>${esc(tkFill('All {0} in one bag', mix.length))}</span></button><div class="gtr-all-w">${gaWorthHtml(gaLootWorth(commById, mix))}</div>` : '';
         slotCards.push(`<div class="gtr-slot is-empty">
           <div class="gtr-slot-h">
             <div class="gtr-slot-title"><span class="gtr-slot-n">Slot ${i + 1}</span><span class="note">Empty</span></div>
           </div>
+          ${preAll}
+          <p class="note gtr-step">${esc(T('Or a bag with only one of them:'))}</p>
           <div class="gtr-presets">${preBtns}</div>
+          ${itemOpts ? `<p class="note gtr-step">${esc(T('Or pick an item and how many:'))}</p>` : ''}
           ${itemOpts ? `<div class="gtr-item-row">
             <select id="tr-item-${esc(sel.guid)}-${i}" aria-label="Pick any item" data-ga-tr-item="${esc(sel.guid)}" data-slot="${i}">${itemOptsFor(`${sel.guid}:${i}`)}</select>
             <input class="gtr-qty" type="number" id="tr-itemq-${esc(sel.guid)}-${i}" min="1" max="${qtyMax}" value="${esc(String(trunkQtyFor(`i:${sel.guid}:${i}`, 1)))}" data-ga-tr-iqty="${esc(sel.guid)}" data-slot="${i}" aria-label="Item quantity">
@@ -18680,7 +18687,9 @@
       gaTidy(s.file); gaTrunkRender(); return;
     }
     if (a === 'ga-tr-qpre') {
-      const pre = (G.trunkCatalog?.presets || []).find(p => p.id === b.dataset.preset);
+      const pres = G.trunkCatalog?.presets || [];
+      // 'all': every loot of the list together in one bag, the first one's, as Fill many trunks picks the bag of a mix
+      const pre = b.dataset.preset === 'all' ? pres.length && {item: pres[0].item, contents: pres.flatMap(p => p.contents || [])} : pres.find(p => p.id === b.dataset.preset);
       if (!pre) return;
       const tr = gaTrunkEnsure(s.file, v);
       tr.slots = tr.slots.filter(x => x.slotIndex !== slot);
@@ -18699,7 +18708,9 @@
       if (!/^[0-9a-f]{8}$/.test(itemId)) return;
       const tr = gaTrunkEnsure(s.file, v);
       tr.slots = tr.slots.filter(x => x.slotIndex !== slot);
-      tr.slots.push({slotIndex: slot, item: itemId, qty: q, contents: []});
+      // loot goes in its usual bag, as Fill many trunks puts it: on its own in a slot it is in no game-written save and has no value
+      const loot = (G.trunkCatalog?.commodities || []).find(c => c.id === itemId);
+      tr.slots.push(loot?.bag ? {slotIndex: slot, item: loot.bag, qty: 1, contents: [{item: itemId, qty: q}]} : {slotIndex: slot, item: itemId, qty: q, contents: []});
       gaTidy(s.file); gaTrunkRender(); return;
     }
     if (a === 'ga-tr-raw') {

@@ -12681,5 +12681,10 @@
 "Left out: minigun ammo, which has a button of its own.": "Kimarad: a minigun lőszere, amelynek saját gombja van.",
 "Also fill the experimental ones ({0})": "A kísérletiek feltöltése is ({0})",
 "They are written the way the game writes them, but no player has confirmed them on a console yet.": "Úgy íródnak be, ahogy a játék teszi, de konzolon még egy játékos sem erősítette meg őket.",
-"Stored weapons": "Elrakott fegyverek"
+"Stored weapons": "Elrakott fegyverek",
+"Commodities": "Zsákmány",
+"All {0} in one bag": "Mind a {0} egy táskában",
+"Or a bag with only one of them:": "Vagy egy táska csak az egyikkel:",
+"Or pick an item and how many:": "Vagy válassz egy tárgyat és a mennyiséget:",
+"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "A játék ezt nem tudja megjeleníteni a csomagtartóban: egy játékos foglaltnak látta a helyet, de semmit sem lehetett kivenni. Távolítsd el, és tegyél ide zsákmányt, amely a saját táskájában érkezik."
 }

@@ -49,7 +49,7 @@ const src = require('fs').readFileSync(process.argv[1], 'utf8');
 const grab = name => { const i = src.indexOf('  function ' + name + '('); assert.ok(i >= 0, name); return src.slice(i, src.indexOf('\n  }\n', i) + 4); };
 const line = a => { const i = src.indexOf(a); assert.ok(i >= 0, a); return src.slice(i, src.indexOf('\n', i) + 1); };
 
-const esc = s => String(s), nf = {format: n => String(n)};
+const esc = s => String(s), T = s => s, nf = {format: n => String(n)};
 const itemGroups = ['Weapons', 'Consumables', 'Stash Bags', 'Commodities'];
 const cat = {items: [
   {id: 'aaaa0001', label: 'Pistol', group: 'Weapons'},

@@ -12681,5 +12681,10 @@
 "Left out: minigun ammo, which has a button of its own.": "Không gồm: đạn minigun, có nút riêng.",
 "Also fill the experimental ones ({0})": "Nạp cả những thứ thử nghiệm ({0})",
 "They are written the way the game writes them, but no player has confirmed them on a console yet.": "Chúng được ghi giống cách trò chơi ghi, nhưng chưa người chơi nào xác nhận trên máy chơi game.",
-"Stored weapons": "Vũ khí đã cất"
+"Stored weapons": "Vũ khí đã cất",
+"Commodities": "Chiến lợi phẩm",
+"All {0} in one bag": "Cả {0} loại trong một túi",
+"Or a bag with only one of them:": "Hoặc một túi chỉ có một loại:",
+"Or pick an item and how many:": "Hoặc chọn một vật phẩm và số lượng:",
+"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "Trò chơi không thể hiển thị thứ này trong cốp: một người chơi thấy ô được tính là đã dùng nhưng không có gì để lấy ra. Hãy gỡ nó và đặt chiến lợi phẩm vào đây, nó nằm trong túi riêng."
 }

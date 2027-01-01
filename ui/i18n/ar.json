@@ -12681,5 +12681,10 @@
 "Left out: minigun ammo, which has a button of its own.": "غير مشمول: ذخيرة المينيغان التي لها زر خاص.",
 "Also fill the experimental ones ({0})": "تعبئة العناصر التجريبية أيضًا ({0})",
 "They are written the way the game writes them, but no player has confirmed them on a console yet.": "تُكتب كما تكتبها اللعبة، لكن لم يؤكدها أي لاعب على جهاز بعد.",
-"Stored weapons": "الأسلحة المخزنة"
+"Stored weapons": "الأسلحة المخزنة",
+"Commodities": "غنائم",
+"All {0} in one bag": "جميع الـ{0} في حقيبة واحدة",
+"Or a bag with only one of them:": "أو حقيبة بنوع واحد فقط منها:",
+"Or pick an item and how many:": "أو اختر عنصرًا وكميته:",
+"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "لا تستطيع اللعبة عرض هذا في صندوق السيارة: رأى لاعب أن الخانة محسوبة كمستخدمة دون أي شيء يمكن إخراجه. أزله وضع غنيمة هنا، فهي تأتي في حقيبتها الخاصة."
 }

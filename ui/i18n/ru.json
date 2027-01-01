@@ -12681,5 +12681,10 @@
 "Left out: minigun ammo, which has a button of its own.": "Не входят: патроны минигана, у которых своя кнопка.",
 "Also fill the experimental ones ({0})": "Пополнить и экспериментальные ({0})",
 "They are written the way the game writes them, but no player has confirmed them on a console yet.": "Они записываются так же, как это делает игра, но на консоли их ещё никто не подтвердил.",
-"Stored weapons": "Оружие на хранении"
+"Stored weapons": "Оружие на хранении",
+"Commodities": "Добыча",
+"All {0} in one bag": "Все {0} в одну сумку",
+"Or a bag with only one of them:": "Или сумка только с одним из них:",
+"Or pick an item and how many:": "Или выбери предмет и количество:",
+"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "Игра не может показать это в багажнике: игрок видел, что место считается занятым, но взять оттуда нечего. Убери это и положи сюда добычу, она появится в своей сумке."
 }

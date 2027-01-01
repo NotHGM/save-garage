@@ -12681,5 +12681,10 @@
 "Left out: minigun ammo, which has a button of its own.": "Restano fuori: le munizioni della minigun, che hanno un pulsante proprio.",
 "Also fill the experimental ones ({0})": "Ricarica anche quelli sperimentali ({0})",
 "They are written the way the game writes them, but no player has confirmed them on a console yet.": "Sono scritti come fa il gioco, ma nessun giocatore li ha ancora confermati su una console.",
-"Stored weapons": "Armi riposte"
+"Stored weapons": "Armi riposte",
+"Commodities": "Bottino",
+"All {0} in one bag": "Tutti e {0} in una borsa",
+"Or a bag with only one of them:": "Oppure una borsa con uno solo di essi:",
+"Or pick an item and how many:": "Oppure scegli un oggetto e la quantità:",
+"The game can’t show this in a trunk: a player saw the slot counted as used, with nothing in it to take out. Remove it and put loot here, which comes in its own bag.": "Il gioco non può mostrarlo in un bagagliaio: un giocatore ha visto lo spazio contato come occupato, senza niente da prendere. Rimuovilo e metti qui del bottino, che arriva nella sua borsa."
 }
