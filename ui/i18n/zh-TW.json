@@ -12681,5 +12681,11 @@
 "Left out: minigun ammo, which has a button of its own.": "不包括：有單獨按鈕的加特林彈藥。",
 "Also fill the experimental ones ({0})": "同時補滿實驗性項目（{0}）",
 "They are written the way the game writes them, but no player has confirmed them on a console yet.": "它們依遊戲的方式寫入，但還沒有玩家在主機上確認過。",
-"Stored weapons": "存放的武器"
+"Stored weapons": "存放的武器",
+"Refill consumables": "補充消耗品",
+"The game keeps these in the character’s pockets, not in the trunk.": "遊戲將這些放在角色的口袋裡，而不是後車廂。",
+"The consumables of this save couldn’t be read.": "無法讀取此存檔的消耗品。",
+"Food and drinks at the safehouse": "安全屋裡的食物和飲料",
+"The game keeps them there for both characters. Shown only: nothing here changes them.": "遊戲將它們存放在那裡供兩名角色使用。僅供檢視：此處不會變更。",
+"Food and drinks": "食物和飲料"
 }

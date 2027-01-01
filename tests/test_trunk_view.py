@@ -39,6 +39,15 @@ class View(unittest.TestCase):
         self.assertIn("class=\"vh\">${esc(T('Not full'))}", code)
 
 
+class Pockets(unittest.TestCase):
+    def test_the_consumables_and_the_food_are_shown(self):
+        code = part('  function ofTrunkAll(s, c) {', '  // what may go into a place:')
+        self.assertIn('data-only="cons"', code)
+        self.assertIn("filter(x => x.now > 0 || !x.unseen)", code)                 # one the game shows nowhere only when it is there
+        self.assertLess(code.index("T('Ammo')} (${me})"), code.index("T('Consumables')} (${me})"))
+        self.assertIn("fold('food'", code)
+
+
 class Refill(unittest.TestCase):
     def test_what_is_left_out(self):
         code = part('  function rfPlan(file, whos, all', '  const rfSnap = ')

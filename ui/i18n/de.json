@@ -12681,5 +12681,11 @@
 "Left out: minigun ammo, which has a button of its own.": "Nicht dabei: Minigun-Munition, die einen eigenen Knopf hat.",
 "Also fill the experimental ones ({0})": "Auch die experimentellen auffüllen ({0})",
 "They are written the way the game writes them, but no player has confirmed them on a console yet.": "Sie werden so geschrieben, wie das Spiel es tut, aber noch kein Spieler hat sie auf einer Konsole bestätigt.",
-"Stored weapons": "Eingelagerte Waffen"
+"Stored weapons": "Eingelagerte Waffen",
+"Refill consumables": "Verbrauchsgegenstände auffüllen",
+"The game keeps these in the character’s pockets, not in the trunk.": "Das Spiel bewahrt sie in den Taschen der Figur auf, nicht im Kofferraum.",
+"The consumables of this save couldn’t be read.": "Die Verbrauchsgegenstände dieses Spielstands konnten nicht gelesen werden.",
+"Food and drinks at the safehouse": "Essen und Getränke im Unterschlupf",
+"The game keeps them there for both characters. Shown only: nothing here changes them.": "Das Spiel bewahrt sie dort für beide Figuren auf. Nur Anzeige: Hier wird nichts daran geändert.",
+"Food and drinks": "Essen und Getränke"
 }

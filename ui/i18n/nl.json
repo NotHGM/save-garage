@@ -12681,5 +12681,11 @@
 "Left out: minigun ammo, which has a button of its own.": "Niet inbegrepen: minigunmunitie, die een eigen knop heeft.",
 "Also fill the experimental ones ({0})": "Ook de experimentele bijvullen ({0})",
 "They are written the way the game writes them, but no player has confirmed them on a console yet.": "Ze worden geschreven zoals het spel dat doet, maar nog geen speler heeft ze op een console bevestigd.",
-"Stored weapons": "Opgeborgen wapens"
+"Stored weapons": "Opgeborgen wapens",
+"Refill consumables": "Verbruiksartikelen aanvullen",
+"The game keeps these in the character’s pockets, not in the trunk.": "Het spel bewaart deze in de zakken van het personage, niet in de kofferbak.",
+"The consumables of this save couldn’t be read.": "De verbruiksartikelen van deze save konden niet worden gelezen.",
+"Food and drinks at the safehouse": "Eten en drinken in het onderduikadres",
+"The game keeps them there for both characters. Shown only: nothing here changes them.": "Het spel bewaart ze daar voor beide personages. Alleen weergave: hier verandert er niets aan.",
+"Food and drinks": "Eten en drinken"
 }

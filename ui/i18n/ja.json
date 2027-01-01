@@ -12681,5 +12681,11 @@
 "Left out: minigun ammo, which has a button of its own.": "対象外：専用ボタンがあるミニガンの弾薬。",
 "Also fill the experimental ones ({0})": "実験的なものも補充する（{0}）",
 "They are written the way the game writes them, but no player has confirmed them on a console yet.": "ゲームと同じ形で書き込みますが、本体で確認したプレイヤーはまだいません。",
-"Stored weapons": "保管中の武器"
+"Stored weapons": "保管中の武器",
+"Refill consumables": "消耗品を補充",
+"The game keeps these in the character’s pockets, not in the trunk.": "ゲームはこれらをトランクではなくキャラクターのポケットに保管します。",
+"The consumables of this save couldn’t be read.": "このセーブの消耗品を読み取れませんでした。",
+"Food and drinks at the safehouse": "セーフハウスの飲食物",
+"The game keeps them there for both characters. Shown only: nothing here changes them.": "ゲームは両方のキャラクター用にそこへ保管します。表示のみで、ここでは変更されません。",
+"Food and drinks": "飲食物"
 }

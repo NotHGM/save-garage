@@ -12681,5 +12681,11 @@
 "Left out: minigun ammo, which has a button of its own.": "제외: 전용 버튼이 있는 미니건 탄약.",
 "Also fill the experimental ones ({0})": "실험적인 항목도 채우기 ({0})",
 "They are written the way the game writes them, but no player has confirmed them on a console yet.": "게임과 같은 방식으로 기록되지만, 아직 콘솔에서 확인한 플레이어는 없습니다.",
-"Stored weapons": "보관된 무기"
+"Stored weapons": "보관된 무기",
+"Refill consumables": "소모품 채우기",
+"The game keeps these in the character’s pockets, not in the trunk.": "게임은 이것들을 트렁크가 아니라 캐릭터의 주머니에 보관해요.",
+"The consumables of this save couldn’t be read.": "이 세이브의 소모품을 읽을 수 없었어요.",
+"Food and drinks at the safehouse": "은신처의 음식과 음료",
+"The game keeps them there for both characters. Shown only: nothing here changes them.": "게임은 두 캐릭터를 위해 그곳에 보관해요. 보기 전용이며 여기서는 바뀌지 않아요.",
+"Food and drinks": "음식과 음료"
 }

@@ -12681,5 +12681,11 @@
 "Left out: minigun ammo, which has a button of its own.": "غير مشمول: ذخيرة المينيغان التي لها زر خاص.",
 "Also fill the experimental ones ({0})": "تعبئة العناصر التجريبية أيضًا ({0})",
 "They are written the way the game writes them, but no player has confirmed them on a console yet.": "تُكتب كما تكتبها اللعبة، لكن لم يؤكدها أي لاعب على جهاز بعد.",
-"Stored weapons": "الأسلحة المخزنة"
+"Stored weapons": "الأسلحة المخزنة",
+"Refill consumables": "إعادة ملء المواد الاستهلاكية",
+"The game keeps these in the character’s pockets, not in the trunk.": "تحتفظ اللعبة بهذه في جيوب الشخصية، لا في صندوق السيارة.",
+"The consumables of this save couldn’t be read.": "تعذرت قراءة المواد الاستهلاكية في هذا الحفظ.",
+"Food and drinks at the safehouse": "الطعام والشراب في المنزل الآمن",
+"The game keeps them there for both characters. Shown only: nothing here changes them.": "تحتفظ بها اللعبة هناك للشخصيتين. للعرض فقط: لا شيء هنا يغيّرها.",
+"Food and drinks": "الطعام والشراب"
 }

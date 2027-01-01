@@ -12681,5 +12681,11 @@
 "Left out: minigun ammo, which has a button of its own.": "Не входят: патроны минигана, у которых своя кнопка.",
 "Also fill the experimental ones ({0})": "Пополнить и экспериментальные ({0})",
 "They are written the way the game writes them, but no player has confirmed them on a console yet.": "Они записываются так же, как это делает игра, но на консоли их ещё никто не подтвердил.",
-"Stored weapons": "Оружие на хранении"
+"Stored weapons": "Оружие на хранении",
+"Refill consumables": "Пополнить расходники",
+"The game keeps these in the character’s pockets, not in the trunk.": "Игра хранит их в карманах персонажа, а не в багажнике.",
+"The consumables of this save couldn’t be read.": "Не удалось прочитать расходники этого сохранения.",
+"Food and drinks at the safehouse": "Еда и напитки в убежище",
+"The game keeps them there for both characters. Shown only: nothing here changes them.": "Игра хранит их там для обоих персонажей. Только просмотр: здесь ничего не меняется.",
+"Food and drinks": "Еда и напитки"
 }

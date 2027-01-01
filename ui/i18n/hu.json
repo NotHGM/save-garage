@@ -12681,5 +12681,11 @@
 "Left out: minigun ammo, which has a button of its own.": "Kimarad: a minigun lőszere, amelynek saját gombja van.",
 "Also fill the experimental ones ({0})": "A kísérletiek feltöltése is ({0})",
 "They are written the way the game writes them, but no player has confirmed them on a console yet.": "Úgy íródnak be, ahogy a játék teszi, de konzolon még egy játékos sem erősítette meg őket.",
-"Stored weapons": "Elrakott fegyverek"
+"Stored weapons": "Elrakott fegyverek",
+"Refill consumables": "Fogyóeszközök feltöltése",
+"The game keeps these in the character’s pockets, not in the trunk.": "A játék ezeket a karakter zsebében tartja, nem a csomagtartóban.",
+"The consumables of this save couldn’t be read.": "A mentés fogyóeszközeit nem sikerült beolvasni.",
+"Food and drinks at the safehouse": "Étel és ital a menedékházban",
+"The game keeps them there for both characters. Shown only: nothing here changes them.": "A játék ott tartja őket mindkét karakternek. Csak megjelenítés: itt semmi sem módosítja őket.",
+"Food and drinks": "Étel és ital"
 }

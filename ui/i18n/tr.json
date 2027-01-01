@@ -12681,5 +12681,11 @@
 "Left out: minigun ammo, which has a button of its own.": "Dışarıda kalan: kendi düğmesi olan minigun mermisi.",
 "Also fill the experimental ones ({0})": "Deneysel olanları da doldur ({0})",
 "They are written the way the game writes them, but no player has confirmed them on a console yet.": "Oyunun yazdığı gibi yazılır, ama henüz hiçbir oyuncu bunları konsolda doğrulamadı.",
-"Stored weapons": "Saklanan silahlar"
+"Stored weapons": "Saklanan silahlar",
+"Refill consumables": "Sarf malzemelerini doldur",
+"The game keeps these in the character’s pockets, not in the trunk.": "Oyun bunları bagajda değil, karakterin ceplerinde tutar.",
+"The consumables of this save couldn’t be read.": "Bu kaydın sarf malzemeleri okunamadı.",
+"Food and drinks at the safehouse": "Sığınaktaki yiyecek ve içecekler",
+"The game keeps them there for both characters. Shown only: nothing here changes them.": "Oyun bunları iki karakter için orada tutar. Yalnızca gösterim: burada hiçbir şey değişmez.",
+"Food and drinks": "Yiyecek ve içecekler"
 }

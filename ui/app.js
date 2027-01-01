@@ -16461,7 +16461,7 @@
       const cur = C && !C.problem ? consWho(d.consumables?.[who]) : {};
       for (const x of C && !C.problem ? C.consumables : []) { const now = consTo(x, cur[x.id]), adds = x.state === 'add' && !(x.id in cur);
         if (now >= x.max || (x.state === 'add' && x.unseen) || (adds && room-- < 1)) continue;
-        out.push({who, kind: 'Consumables', exp: x.experimental || (x.tool && x.state === 'add'), label: x.label, from: now, to: x.max, go: () => { d.consumables ||= {}; consSet(d, C, {...consWho(d.consumables[who]), [x.id]: 'max'}); }}); }
+        out.push({who, kind: 'Consumables', cons: true, exp: x.experimental || (x.tool && x.state === 'add'), label: x.label, from: now, to: x.max, go: () => { d.consumables ||= {}; consSet(d, C, {...consWho(d.consumables[who]), [x.id]: 'max'}); }}); }
       for (const x of M && !M.problem ? M.missing : []) { if (x.byItself || x.type === 'minigun' || d.missingAmmo?.[who]?.includes(x.id) || room-- < 1) continue;
         out.push({who, ammo: true, exp: !!x.nonLethal, label: x.label, from: 0, to: x.full, go: () => { d.missingAmmo ||= {}; d.missingAmmo[who] = [...(d.missingAmmo[who] || []), x.id]; }}); }
       const V = W?.player?.characters?.find(c => c.key === who)?.vest, w = d.world?.[who] || {};
@@ -16547,6 +16547,11 @@
     const ammoRow = a => { const short = a.full && a.now < a.full && !a.exp;
       return `<li class="${short ? 'is-short' : a.full && a.now >= a.full ? 'is-full' : ''}"><span>${esc(a.label)}${a.exp && a.now < a.full ? ` <small class="rf-x">${esc(T('Experimental'))}</small>` : ''}</span><b class="fig" data-no-i18n>${nf.format(a.now)}${a.full ? ` / ${nf.format(a.full)}` : ''}</b>${short ? `<span class="vh">${esc(T('Not full'))}</span>` : ''}</li>`; };
     const ammoLeft = rfPlan(file, [who]).filter(x => x.ammo).length, ammoGo = `<button type="button" class="btn small tk-ammo-go" data-act="rf-go" data-who="${who}" data-only="ammo"${ammoLeft ? '' : ' disabled'}>${ic('ammo')}<span>${esc(T('Refill ammo'))}</span>${ammoLeft ? `<span class="rf-n" data-no-i18n>${nf.format(ammoLeft)}</span>` : ''}</button>`;
+    // what the character has in the pockets, as the ammo above: the game's trunk menu doesn't hold these either
+    const C = S.detail[file]?.consumables, mineC = C?.characters?.find(x => x.key === who), curC = consWho(dAmmo.consumables?.[who]);
+    const cons = (mineC && !mineC.problem ? mineC.consumables : []).map(x => ({label: x.label, full: x.max, exp: x.experimental && !rfExp(), now: consTo(x, curC[x.id]), unseen: x.unseen})).filter(x => x.now > 0 || !x.unseen);
+    const consLeft = rfPlan(file, [who]).filter(x => x.cons).length, consGo = `<button type="button" class="btn small tk-ammo-go" data-act="rf-go" data-who="${who}" data-only="cons"${consLeft ? '' : ' disabled'}>${ic('health')}<span>${esc(T('Refill consumables'))}</span>${consLeft ? `<span class="rf-n" data-no-i18n>${nf.format(consLeft)}</span>` : ''}</button>`;
+    const food = C?.pantry || [];
     const G = S.garage[file], D = S.detail[file];
     tkGet(file, G, '/api/garage', x => { S.garage[file] ||= x; }); tkGet(file, D, '/api/slot', x => { S.detail[file] ||= x; });
     const load = `<p class="loading" role="status">${esc(T('Loading…'))}</p>`;
@@ -16557,6 +16562,8 @@
       ${sec(`${T('Outfits in the car trunk')} (${me}): ${nf.format(used.length)}/${nf.format(places.length || 5)}`, T('With every piece: hats, glasses, masks, tops, shoes and so on. They are there in every car.'), places.length ? eff.map(place).join('') + learn : none('This save has no trunk places for this character yet. Add an outfit to the trunk once in the game.'))}
       ${sec(`${T('Stored weapons')} (${me}): ${nf.format(guns.length)}`, T('The weapons this character owns and isn’t carrying. The save doesn’t tell the trunk and the lockers apart.'), guns.length ? fold(`${who}-g`, esc(T('Weapons')), guns.length, `<ul class="tk-grid">${guns.map(g => piece(`<span class="tk-pic is-gun">${weaponPic(g.wt === 'melee' ? 'weaponspec_melee_' : '', g.name)}</span>`, g.name)).join('')}</ul>`) : none('No weapon is stored.'))}
       ${sec(`${T('Ammo')} (${me})`, T('The game keeps ammo with the character, not in the trunk. It is here so that you see it all in one place.'), !D ? load : D.failed ? none('The ammo of this save couldn’t be read.') : ammo.length ? `<div class="tk-ammo-box">${ammoGo}${fold(`${who}-a`, esc(T('Ammo')), ammo.length, `<ul class="tk-ammo">${ammo.map(ammoRow).join('')}</ul>`, true)}</div>` : none('This character has no ammo.'))}
+      ${sec(`${T('Consumables')} (${me})`, T('The game keeps these in the character’s pockets, not in the trunk.'), !D ? load : D.failed || !cons.length ? none('The consumables of this save couldn’t be read.') : `<div class="tk-ammo-box">${consGo}${fold(`${who}-c`, esc(T('Consumables')), cons.length, `<ul class="tk-ammo">${cons.map(ammoRow).join('')}</ul>`, true)}</div>`)}
+      ${food.length ? sec(T('Food and drinks at the safehouse'), T('The game keeps them there for both characters. Shown only: nothing here changes them.'), fold('food', esc(T('Food and drinks')), food.length, `<ul class="tk-ammo">${food.map(x => `<li><span data-no-i18n>${esc(x.label)}</span><b class="fig" data-no-i18n>${nf.format(x.qty)}</b></li>`).join('')}</ul>`, true)) : ''}
       ${sec(`${T('Bags in each car')}: ${nf.format(B.n)}${B.worth ? ` · ${B.worth}` : ''}`, T('Bags and what is in them belong to one car, whoever drives it.') + (B.star ? ' ' + T(GA_BAG_STAR) : ''), !G ? load : G.failed ? none('The garage of this save couldn’t be read.') : B.html || none('No car has a bag in its trunk.'))}</div>`;
   }
   // what may go into a place: {ref, kind, name, slot}. saved: the character's own; ready: the game's own it has as a
