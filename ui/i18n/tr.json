@@ -15199,5 +15199,7 @@
 "The game allows up to {0} for each of them.": "Oyun her biri için en fazla {0}’a izin verir.",
 "If the guns are hidden, turn on the switch above the search.": "Silahlar gizliyse aramanın üstündeki anahtarı aç.",
 "Back to top": "Yukarı dön",
-"A player on a PS5 put the scans back, and the magazines could be scanned again. Keep a copy of your save.": "PS5’teki bir oyuncu taramaları geri aldı ve dergiler yeniden taranabildi. Kaydının bir kopyasını sakla."
+"A player on a PS5 put the scans back, and the magazines could be scanned again. Keep a copy of your save.": "PS5’teki bir oyuncu taramaları geri aldı ve dergiler yeniden taranabildi. Kaydının bir kopyasını sakla.",
+"Headlight, rear light and indicator colour": "Ön far, arka lamba ve sinyal rengi",
+"In the Car Editor Studio, under Lights: the colour of the headlight bulbs, and a tint for the rear lights and the indicators.": "Car Editor Studio’da, Işıklar altında: far ampullerinin rengi, arka lambalar ve sinyaller için bir film."
 }

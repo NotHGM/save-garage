@@ -15199,5 +15199,7 @@
 "The game allows up to {0} for each of them.": "遊戲允許每人最多 {0}。",
 "If the guns are hidden, turn on the switch above the search.": "如果武器被隱藏，請打開搜尋框上方的開關。",
 "Back to top": "回到頂端",
-"A player on a PS5 put the scans back, and the magazines could be scanned again. Keep a copy of your save.": "一位 PS5 玩家還原了掃描紀錄，雜誌又可以重新掃描了。請保留一份存檔副本。"
+"A player on a PS5 put the scans back, and the magazines could be scanned again. Keep a copy of your save.": "一位 PS5 玩家還原了掃描紀錄，雜誌又可以重新掃描了。請保留一份存檔副本。",
+"Headlight, rear light and indicator colour": "大燈、尾燈和方向燈顏色",
+"In the Car Editor Studio, under Lights: the colour of the headlight bulbs, and a tint for the rear lights and the indicators.": "在 Car Editor Studio 的「燈光」中：大燈燈泡的顏色，以及尾燈和方向燈的膜。"
 }
