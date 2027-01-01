@@ -1763,7 +1763,7 @@ Every key may be left out, and every edit is checked against the save before any
   put on at a wardrobe, the armour shows.
 - `strongVest` per character (1.70.0, experimental): 10000, 10000000 or 1099511627776 (no damage at all) sets the armour kept for the vest and its maximum,
   150 puts the game's own back. Any other value is `out_of_range`; not together with `removeVest`.
-- `spareVests` per character (`true`, tested on a PS5) puts a vest in each free slot of the locker, three at most. The worn
+- `spareVests` per character (`true`, experimental) puts a vest in each free slot of the locker, three at most. The worn
   vest, its colour and its armour stay as they are. Refused without any vest (`no_vest`); not together with `removeVest`.
   `GET /api/world` has `vest.spare` per character: `{have, max}` or `{problem}`.
 - `relationship` is refused while the story has it locked (`relationship_locked`) or switched off

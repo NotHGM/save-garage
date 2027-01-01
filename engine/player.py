@@ -79,7 +79,7 @@ WHAT IT CHANGES (each value is replaced in place after its old token is checked;
     nothing. It can't be combined with 'vest' or 'wear the vest' for the same character (bad_request).
   * Spare vests ('spareVests', GitHub #1035): one more vest in each free slot of the locker, three at most
     (items.fill_spare_vests). For a character who has a vest already (no_vest); not with 'removeVest'. The worn vest, its
-    armour and the outfits stay as they are. Tested on a PS5 (1 Jan 2027).
+    armour and the outfits stay as they are. Experimental: not tested on a PS5 yet.
 
 EVIDENCE FROM THE SAVES (15 game-written saves, 30 character states)
   * attributes has 37 ints in every save. Slots 9, 10, 13, 15, 19, 20 and 35 are 50 in every state and slot 14 is 40
@@ -731,7 +731,7 @@ def read(b):
             'risk': {'profileForce': 'experimental', 'profileLevel': 'experimental', 'meter': 'caution',
                      'skills': 'experimental', 'profile': {'jason': 'tested', 'lucia': 'experimental'},
                      'relationship': 'tested',
-                     'vest': 'tested', 'wearVest': 'experimental', 'strongVest': 'experimental', 'spareVests': 'tested',
+                     'vest': 'tested', 'wearVest': 'experimental', 'strongVest': 'experimental', 'spareVests': 'experimental',
                      'removeVest': 'tested'}}
 
 
@@ -985,7 +985,7 @@ def apply(b, edit):
         inv2, filled = items.fill_spare_vests(s.text(money.SEC_INV), spare_want)
         for who, r in filled.items():
             log.append({'what': 'world', 'label': 'Spare vests (%s)' % NAME[who], 'from': r['from'], 'to': r['to'],
-                        'character': who, 'items': r['items']})
+                        'character': who, 'items': r['items'], 'experimental': True})
         if filled:
             s.set_text(money.SEC_INV, inv2)
     if not log:
