@@ -38340,6 +38340,8 @@
     ['A car has a tracker or a red tag', 'Unlock tracker removal, or take a car’s tag off.', {tab: 'garage', ga: 'mine', find: 'Tracker removal'}],
     ['The PS Plus cloud copy won’t download (CE-100028-1)', 'Check my saves for cloud problems finds and re-packs those saves.', {view: 'send', find: 'Check my saves for cloud problems'}],
     // mfyikes on Discord (31 Dec 2026): locked after using Save Garage, he doesn't know why; the first report of it
+    // deeiego on Discord: "Why is sg saying there's another device using my save?"
+    ['Another device is using this save right now', 'Close GTA VI on your Xbox and on any PC now, and the send goes on by itself.', {view: 'send'}, 'xbox cloud another device using my save other device locked save in use quick resume open somewhere else'],
     ['Microsoft locked my account', 'Only Microsoft can unlock it. Sign in at account.microsoft.com and follow the steps there. Never pay anyone who offers to unlock it. We don’t know why it happens: Save Garage uses the sign-in of the Xbox app on your PC and never asks for your password.', {view: 'safety'}, 'microsoft xbox account locked blocked suspended unusual activity security code unlock banned'],
     ['Sending back fails or stops', 'What the PS5’s messages mean, and what to change.', {help: ['send', 'nw']}],
     ['The PS5 doesn’t list Save Garage Pairing', 'Firewall, network and the Windows sharing setting.', {help: ['connect', 'not-listed']}]];
@@ -38414,6 +38416,7 @@
     if (/^SGBODY1-?[0-9A-F]/i.test(code)) return {kind: 'body', code};   // 1.62.0: a body code (read strictly in Body sliders, clShapeRead)
     if (/^SGV[12]-[0-9A-Z]/i.test(code)) return {kind: 'car', code};
     if (/^SG[12]-[LJ]-[0-9A-Z]/i.test(code)) return {kind: 'outfit', code};
+    if (/^(?:SGP[1-3]-|SGT[1-3][-.])[0-9A-Z]{4}/i.test(code)) return {kind: 'preset', code};   // 1.71.0 (akula_331, Discord): the Car Editor Studio's own, posted as a car code
     const h = /^(?:0x)?([0-9a-f]{8})$/i.exec(t);
     return h ? {kind: 'hash', code: '0x' + h[1].toUpperCase()} : null;
   }
@@ -38429,6 +38432,8 @@
       'Opens Body sliders with the code in the box. Nothing changes until you use it and save your edits.')];
     if (c.kind === 'car') return [r('Import this car code', [W_EDIT, W_GA, 'Share & import'], {tab: 'garage', ga: 'share', find: 'Import a shared car', paste: {vsh: c.code}},
       'Opens Import a shared car with the code in the box. Nothing changes until you read it and add the car.')];
+    if (c.kind === 'preset') return [r('This is a preset code, not a car code', [W_EDIT, W_GA, 'Car Editor Studio'], {tab: 'garage', ga: 'studio', stcat: 'presets'},
+      'It holds the parts of a car. Open a car in the Car Editor Studio, click Presets and paste it there. To share a whole car, click Share on the car in Your garages, then Copy code.')];
     if (c.kind === 'outfit') return [r('Use this outfit code', [W_EDIT, W_WD, 'Outfit editor'], {tab: 'wardrobe', wd: 'editor', find: 'Import a shared outfit', paste: {osh: c.code}},
       'Opens Import a shared outfit with the code in the box. Nothing changes until you read it and put the outfit in.')];
     return [r('Look up this item code', [W_EDIT, W_WD, 'Tools & hair'], {tab: 'wardrobe', wd: 'tools', find: 'Add by item code', paste: {ic: c.code}},

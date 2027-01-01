@@ -15402,5 +15402,9 @@
 "Files of this download are gone from this computer.": "Файлов этой загрузки больше нет на этом компьютере.",
 "If you deleted or moved them, put them back from the Recycle Bin or Trash.": "Если ты удалил или переместил их, верни их из корзины.",
 "Your PS5 couldn’t list its saves": "PS5 не смогла показать список сохранений",
-"The PS5 answered with an error when Save Garage asked which saves it has. Nothing was copied or changed.": "PS5 ответила ошибкой, когда Save Garage спросил, какие на ней сохранения. Ничего не скопировано и не изменено."
+"The PS5 answered with an error when Save Garage asked which saves it has. Nothing was copied or changed.": "PS5 ответила ошибкой, когда Save Garage спросил, какие на ней сохранения. Ничего не скопировано и не изменено.",
+"This is a preset code, not a car code": "Это код пресета, а не машины",
+"It holds the parts of a car.": "В нём детали машины.",
+"Open a car in the Car Editor Studio, click Presets and paste it there.": "Открой машину в Car Editor Studio, нажми «Пресеты» и вставь его там.",
+"To share a whole car, click Share on the car in Your garages, then Copy code.": "Чтобы поделиться целой машиной, нажми «Поделиться» у машины в разделе «Твои гаражи», затем «Скопировать код»."
 }

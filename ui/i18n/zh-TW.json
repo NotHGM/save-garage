@@ -15402,5 +15402,9 @@
 "Files of this download are gone from this computer.": "這次下載的檔案已不在這台電腦上。",
 "If you deleted or moved them, put them back from the Recycle Bin or Trash.": "如果你刪除或移動了它們，請從資源回收筒放回原處。",
 "Your PS5 couldn’t list its saves": "你的 PS5 無法列出存檔",
-"The PS5 answered with an error when Save Garage asked which saves it has. Nothing was copied or changed.": "Save Garage 詢問 PS5 有哪些存檔時，PS5 回傳了錯誤。沒有複製或更改任何內容。"
+"The PS5 answered with an error when Save Garage asked which saves it has. Nothing was copied or changed.": "Save Garage 詢問 PS5 有哪些存檔時，PS5 回傳了錯誤。沒有複製或更改任何內容。",
+"This is a preset code, not a car code": "這是預設集代碼，不是車輛代碼",
+"It holds the parts of a car.": "它包含一輛車的零件。",
+"Open a car in the Car Editor Studio, click Presets and paste it there.": "在 Car Editor Studio 中開啟一輛車，點選「預設集」，然後貼到那裡。",
+"To share a whole car, click Share on the car in Your garages, then Copy code.": "要分享整輛車，請在「你的車庫」中點選該車的「分享」，然後點選「複製代碼」。"
 }

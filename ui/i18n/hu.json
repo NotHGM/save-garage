@@ -15402,5 +15402,9 @@
 "Files of this download are gone from this computer.": "Ennek a letöltésnek a fájljai eltűntek erről a számítógépről.",
 "If you deleted or moved them, put them back from the Recycle Bin or Trash.": "Ha törölted vagy áthelyezted őket, tedd vissza őket a Lomtárból.",
 "Your PS5 couldn’t list its saves": "A PS5-öd nem tudta listázni a mentéseit",
-"The PS5 answered with an error when Save Garage asked which saves it has. Nothing was copied or changed.": "A PS5 hibával válaszolt, amikor a Save Garage megkérdezte, milyen mentései vannak. Semmi sem lett átmásolva vagy módosítva."
+"The PS5 answered with an error when Save Garage asked which saves it has. Nothing was copied or changed.": "A PS5 hibával válaszolt, amikor a Save Garage megkérdezte, milyen mentései vannak. Semmi sem lett átmásolva vagy módosítva.",
+"This is a preset code, not a car code": "Ez egy előbeállítás kódja, nem autókód",
+"It holds the parts of a car.": "Egy autó alkatrészeit tartalmazza.",
+"Open a car in the Car Editor Studio, click Presets and paste it there.": "Nyiss meg egy autót a Car Editor Studióban, kattints az Előbeállítások gombra, és oda illeszd be.",
+"To share a whole car, click Share on the car in Your garages, then Copy code.": "Egy teljes autó megosztásához kattints az autónál a Garázsaid alatt a Megosztás, majd a Kód másolása gombra."
 }

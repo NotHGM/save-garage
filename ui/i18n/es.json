@@ -15402,5 +15402,9 @@
 "Files of this download are gone from this computer.": "Faltan archivos de esta descarga en este ordenador.",
 "If you deleted or moved them, put them back from the Recycle Bin or Trash.": "Si los borraste o los moviste, recupéralos de la Papelera.",
 "Your PS5 couldn’t list its saves": "Tu PS5 no pudo mostrar la lista de sus partidas",
-"The PS5 answered with an error when Save Garage asked which saves it has. Nothing was copied or changed.": "La PS5 respondió con un error cuando Save Garage le preguntó qué partidas tiene. No se copió ni cambió nada."
+"The PS5 answered with an error when Save Garage asked which saves it has. Nothing was copied or changed.": "La PS5 respondió con un error cuando Save Garage le preguntó qué partidas tiene. No se copió ni cambió nada.",
+"This is a preset code, not a car code": "Esto es un código de preajuste, no de un coche",
+"It holds the parts of a car.": "Contiene las piezas de un coche.",
+"Open a car in the Car Editor Studio, click Presets and paste it there.": "Abre un coche en Car Editor Studio, haz clic en Preajustes y pégalo allí.",
+"To share a whole car, click Share on the car in Your garages, then Copy code.": "Para compartir un coche entero, haz clic en Compartir en el coche, en Tus garajes, y luego en Copiar código."
 }

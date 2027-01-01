@@ -15402,5 +15402,9 @@
 "Files of this download are gone from this computer.": "Des fichiers de ce téléchargement ont disparu de cet ordinateur.",
 "If you deleted or moved them, put them back from the Recycle Bin or Trash.": "Si tu les as supprimés ou déplacés, récupère-les dans la Corbeille.",
 "Your PS5 couldn’t list its saves": "Ta PS5 n’a pas pu lister ses sauvegardes",
-"The PS5 answered with an error when Save Garage asked which saves it has. Nothing was copied or changed.": "La PS5 a répondu par une erreur quand Save Garage lui a demandé quelles sauvegardes elle a. Rien n’a été copié ni modifié."
+"The PS5 answered with an error when Save Garage asked which saves it has. Nothing was copied or changed.": "La PS5 a répondu par une erreur quand Save Garage lui a demandé quelles sauvegardes elle a. Rien n’a été copié ni modifié.",
+"This is a preset code, not a car code": "C’est un code de préréglage, pas un code de voiture",
+"It holds the parts of a car.": "Il contient les pièces d’une voiture.",
+"Open a car in the Car Editor Studio, click Presets and paste it there.": "Ouvre une voiture dans Car Editor Studio, clique sur Préréglages et colle-le là.",
+"To share a whole car, click Share on the car in Your garages, then Copy code.": "Pour partager une voiture entière, clique sur Partager sur la voiture dans Tes garages, puis sur Copier le code."
 }

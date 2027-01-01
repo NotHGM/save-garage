@@ -15402,5 +15402,9 @@
 "Files of this download are gone from this computer.": "Bu indirmenin dosyaları artık bu bilgisayarda yok.",
 "If you deleted or moved them, put them back from the Recycle Bin or Trash.": "Onları sildiysen veya taşıdıysan Geri Dönüşüm Kutusu'ndan geri koy.",
 "Your PS5 couldn’t list its saves": "PS5’in kayıtlarını listeleyemedi",
-"The PS5 answered with an error when Save Garage asked which saves it has. Nothing was copied or changed.": "Save Garage hangi kayıtların olduğunu sorduğunda PS5 bir hatayla yanıt verdi. Hiçbir şey kopyalanmadı veya değiştirilmedi."
+"The PS5 answered with an error when Save Garage asked which saves it has. Nothing was copied or changed.": "Save Garage hangi kayıtların olduğunu sorduğunda PS5 bir hatayla yanıt verdi. Hiçbir şey kopyalanmadı veya değiştirilmedi.",
+"This is a preset code, not a car code": "Bu bir hazır ayar kodu, araç kodu değil",
+"It holds the parts of a car.": "Bir aracın parçalarını içerir.",
+"Open a car in the Car Editor Studio, click Presets and paste it there.": "Car Editor Studio’da bir araç aç, Hazır ayarlar’a tıkla ve oraya yapıştır.",
+"To share a whole car, click Share on the car in Your garages, then Copy code.": "Bütün bir aracı paylaşmak için Garajlarınız bölümünde araçtaki Paylaş’a, sonra Kodu kopyala’ya tıkla."
 }

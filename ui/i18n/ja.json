@@ -15402,5 +15402,9 @@
 "Files of this download are gone from this computer.": "このダウンロードのファイルがこのパソコンからなくなっています。",
 "If you deleted or moved them, put them back from the Recycle Bin or Trash.": "削除または移動した場合は、ごみ箱から元に戻してください。",
 "Your PS5 couldn’t list its saves": "PS5がセーブの一覧を出せませんでした",
-"The PS5 answered with an error when Save Garage asked which saves it has. Nothing was copied or changed.": "Save Garageがどのセーブがあるかを尋ねたところ、PS5がエラーを返しました。何もコピーされておらず、何も変わっていません。"
+"The PS5 answered with an error when Save Garage asked which saves it has. Nothing was copied or changed.": "Save Garageがどのセーブがあるかを尋ねたところ、PS5がエラーを返しました。何もコピーされておらず、何も変わっていません。",
+"This is a preset code, not a car code": "これはプリセットコードで、車のコードではありません",
+"It holds the parts of a car.": "車のパーツが入っています。",
+"Open a car in the Car Editor Studio, click Presets and paste it there.": "Car Editor Studioで車を開き、「プリセット」をクリックして貼り付けてください。",
+"To share a whole car, click Share on the car in Your garages, then Copy code.": "車をまるごと共有するには、「あなたのガレージ」で車の「共有」をクリックし、「コードをコピー」を選びます。"
 }

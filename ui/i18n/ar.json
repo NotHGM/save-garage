@@ -15402,5 +15402,9 @@
 "Files of this download are gone from this computer.": "ملفات هذا التنزيل لم تعد موجودة على هذا الكمبيوتر.",
 "If you deleted or moved them, put them back from the Recycle Bin or Trash.": "إذا حذفتها أو نقلتها، فأعدها من سلة المحذوفات أو المهملات.",
 "Your PS5 couldn’t list its saves": "تعذّر على PS5 عرض قائمة ملفات الحفظ",
-"The PS5 answered with an error when Save Garage asked which saves it has. Nothing was copied or changed.": "ردّ PS5 بخطأ عندما سأله Save Garage عن ملفات الحفظ الموجودة فيه. لم يُنسخ أو يُغيَّر أي شيء."
+"The PS5 answered with an error when Save Garage asked which saves it has. Nothing was copied or changed.": "ردّ PS5 بخطأ عندما سأله Save Garage عن ملفات الحفظ الموجودة فيه. لم يُنسخ أو يُغيَّر أي شيء.",
+"This is a preset code, not a car code": "هذا رمز إعداد جاهز وليس رمز سيارة",
+"It holds the parts of a car.": "يحتوي على أجزاء سيارة.",
+"Open a car in the Car Editor Studio, click Presets and paste it there.": "افتح سيارة في Car Editor Studio، وانقر «إعدادات جاهزة» والصقه هناك.",
+"To share a whole car, click Share on the car in Your garages, then Copy code.": "لمشاركة سيارة كاملة، انقر مشاركة على السيارة في مرائبك، ثم نسخ الرمز."
 }
