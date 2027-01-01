@@ -4757,6 +4757,8 @@ code.pb-sub { width: fit-content; max-width: 100%; margin-top: .3rem; padding: .
 .pb-compact .pb-sign, .pb-compact .pb-sign svg { width: 1.375rem; height: 1.375rem; }
 .pb-compact .pb-why, .pb-compact .pb-fix, .pb-compact .pb-acts, .pb-compact details.pb-details { padding-inline-start: calc(1.375rem + var(--sg-space-3)); }
 .pending .pb-line { display: block; }
+.pb-box.is-shut .pb-line { display: none; }
+.pb-box-foot { display: flex; align-items: center; gap: var(--sg-space-3); margin-block: var(--sg-space-2); color: var(--sg-text-2); }
 .pending .pb-card { max-width: 56rem; max-height: min(46vh, 24rem); overflow-y: auto; box-shadow: none; }
 .toast.pb-toast { display: block; padding: 0; max-width: min(30rem, 100vw - 2 * var(--sg-space-4)); background: none; border: 0; box-shadow: none; }
 .toast.pb-toast .pb-card { max-height: min(70vh, 32rem); overflow-y: auto; background: linear-gradient(var(--pb-tint), var(--pb-tint)), var(--sg-surface-2); box-shadow: var(--sg-elev-3); }

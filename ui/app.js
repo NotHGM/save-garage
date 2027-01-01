@@ -6207,7 +6207,7 @@
     if (a.fursuit && fsEdit(a.fursuit)) d.fursuit = fsEdit(a.fursuit);   // saved with a fursuit
     if (a.charLooks && typeof a.charLooks === 'object' && clCount(a.charLooks)) d.charLooks = clEdit(a.charLooks);   // saved with a Character looks pick
     if (a.lookPiercings && typeof a.lookPiercings === 'object' && lpCount(a.lookPiercings)) d.lookPiercings = lpEdit(a.lookPiercings);   // saved with the piercings taken out of the look records (1.62.0)
-    if (a.npcDress && typeof a.npcDress === 'object' && ndCount(a.npcDress)) d.npcDress = ndEdit(a.npcDress);   // saved with clothes worn now over an NPC look (1.60.0)
+    if (a.npcDress && typeof a.npcDress === 'object' && ndCount(a.npcDress)) d.npcDress = {...ndEdit(a.npcDress), ...ndHow(a.npcDress)};   // saved with clothes worn now over an NPC look (1.60.0)
     if (a.npcWear && typeof a.npcWear === 'object' && nwCount(a.npcWear)) d.npcWear = nwEdit(a.npcWear);   // saved with merged NPC render-cache pieces (npcwearmerge-168)
     if (a.mmChar && typeof a.mmChar === 'object') { const m = mcFromApplied(a.mmChar); if (m) d.mmChar = m; }   // saved with Character glitches (expcodes' fork)
     if (a.garage) gaMerge(d, a.garage, true);
@@ -6327,7 +6327,7 @@
                            ...(fsEdit(d.fursuit) ? {fursuit: {experimental: true, jason: fsEdit(d.fursuit)}} : {}),
                            ...(clCount(d.charLooks) ? {charLooks: {experimental: true, ...clEdit(d.charLooks)}} : {}),
                            ...(lpCount(d.lookPiercings) ? {lookPiercings: {experimental: true, ...lpEdit(d.lookPiercings)}} : {}),
-                           ...(ndCount(d.npcDress) ? {npcDress: {experimental: true, ...(d.npcDress?.force ? {force: true} : {}), ...ndEdit(d.npcDress)}} : {}),
+                           ...(ndCount(d.npcDress) ? {npcDress: {experimental: true, ...ndHow(d.npcDress), ...ndEdit(d.npcDress)}} : {}),
                            ...(nwCount(d.npcWear) ? {npcWear: {experimental: true, ...nwEdit(d.npcWear)}} : {}),
                            ...(mcCount(d.mmChar) ? {mmChar: mcEdit(d.mmChar)} : {}),
                            ...(gaCount(d.garage) ? {garage: gaEdit(d.garage)} : {}),
@@ -6435,7 +6435,7 @@
   const odKey = c => odCount(c) ? '/od:' + [...c.characters].sort().join(',') : '';   // the drawing data its outfits miss (1.70.0)
   const norm = e => JSON.stringify(['money', 'ammo', 'stats'].map(k => (e?.[k] || []).map(c => [c.inv, c.idx, c.group, c.row, c.newValue, c.tier, c.repair]).sort())) + worldKey(e?.world)
     + JSON.stringify((e?.raw || []).map(c => [rawKey(c.section, c.path), c.newValue]).sort()) + worldKey(e?.completion) + gunsKey(e?.guns) + '|' + itemsKey(e?.items) + '|' + rmKey(e?.removeItems) + toKey(e?.trunkOutfits) + (gbCount(e?.gymBeach) ? '/gb:' + stable(gbEdit(e.gymBeach)) : '') + odKey(e?.outfitDraw) + '|' + rcKey(e?.removeClothing) + scKey(e?.slotsCleanup) + '|' + ggKey(e?.gunGear) + '|' + gaSig(e?.garage) + (e?.restoreSafehouse ? '|house' + [...(e.restoreSafehouse.homes || [])].sort().join() : '')
-    + '|' + stable(shEdit(e?.storyHair)) + '|' + ttKey(e) + '|' + stable(bbEdit(e?.barber)) + '|' + stable(nlEdit(e?.nails)) + '|eye' + stable(eyeEdit(e?.eyeColour)) + (e?.foundWear ? '|fw' + stable(fwEdit(e.foundWear)) : '') + (gcCount(e?.garmentColour) ? '|gc' + stable(gcEdit(e.garmentColour)) : '') + (fsEdit(e?.fursuit) ? '|fs' + stable(fsEdit(e.fursuit)) : '') + '|' + stable(clEdit(e?.charLooks)) + (lpCount(e?.lookPiercings) ? '|lp' + stable(lpEdit(e.lookPiercings)) : '') + (ndCount(e?.npcDress) ? '|nd' + (e.npcDress?.force ? 'F' : '') + stable(ndEdit(e.npcDress)) : '') + (nwCount(e?.npcWear) ? '|nw' + stable(nwEdit(e.npcWear)) : '') + (e?.mmChar ? '|mc' + stable(e.mmChar) : '')
+    + '|' + stable(shEdit(e?.storyHair)) + '|' + ttKey(e) + '|' + stable(bbEdit(e?.barber)) + '|' + stable(nlEdit(e?.nails)) + '|eye' + stable(eyeEdit(e?.eyeColour)) + (e?.foundWear ? '|fw' + stable(fwEdit(e.foundWear)) : '') + (gcCount(e?.garmentColour) ? '|gc' + stable(gcEdit(e.garmentColour)) : '') + (fsEdit(e?.fursuit) ? '|fs' + stable(fsEdit(e.fursuit)) : '') + '|' + stable(clEdit(e?.charLooks)) + (lpCount(e?.lookPiercings) ? '|lp' + stable(lpEdit(e.lookPiercings)) : '') + (ndCount(e?.npcDress) ? '|nd' + Object.keys(ndHow(e.npcDress)).join() + stable(ndEdit(e.npcDress)) : '') + (nwCount(e?.npcWear) ? '|nw' + stable(nwEdit(e.npcWear)) : '') + (e?.mmChar ? '|mc' + stable(e.mmChar) : '')
     + '|' + stable(ccEdit(e?.consumables)) + '|' + gunsKey(e?.missingAmmo) + '|' + ofKey(e?.outfits) + '|' + stable(eqEdit(e?.equip)) + '|' + stable(oeEdit(e?.outfitEditor)) + '|' + (e?.fixVariants === true ? 'v' : '') + '|' + [...(e?.fixInventory?.characters || [])].sort().join(',') + '|' + [...(e?.giveTools?.give || [])].sort().join(',') + (e?.buckMeEarly ? '|bm' + e.buckMeEarly.tier : '');          // missing ammo's picks have the guns' shape {who: [ids]}; consumables' {who: {id: count | 'max'}} (ccEdit); outfits add {who: {add, clear}}
   const dirty = s => norm(draftList(draftOf(s.file))) !== norm(s.applied);
   // 1.71.0 (a walk through the app as a first-time player): a draft is relative to the save as it was opened, so what was
@@ -14361,6 +14361,11 @@
     return out;
   }
   const ndCount = x => Object.keys(ndEdit(x)).length;
+  const ndHow = x => x?.force ? {force: true, ...(x.wear ? {wear: true} : {})} : {};      // force and wear below, as the engine takes them
+  // 1.71.0 (Discord, bigliquidg): every police outfit holds pieces only NPCs wear. They went into his saved outfits, and then
+  // "Wear it now" had Save edits refuse the whole lot. Pressing it with such a piece on is the yes to trying it
+  const ndOwnItem = (id, who) => { const e = WDX?.byId.get(id); return !!e && e.l === 4 && e.c.includes(who === 'jason' ? 'J' : 'L'); };
+  const ndNeeds = x => !!WDX && Object.entries(ndEdit(x)).some(([who, v]) => v.kits.some(([id]) => !ndOwnItem(id, who)));
   // npcwearmerge-168: wear MULTIPLE NPC render-cache pieces at once (engine npcwear.py, savedit 'npcWear'). Each worn
   // NPC piece that has a buildable render-cache entry (the read's `offer`) is placed into its own empty second-zone
   // render-cache slot of the outfit the character HAS ON, so the game draws it; the engine keeps every guard (holes-only
@@ -14485,7 +14490,7 @@
     const k = ndKits(f, who, kits);
     if (!k.length) return false;
     const next = {...ndEdit(d.npcDress), [who]: {kits: k}};
-    if (ndForce()) next.force = true;                  // 1.63.1 (npcforce): carry the opt-in into the sent edit
+    if (ndForce() || ndNeeds(next)) next.force = true;                  // 1.63.1 (npcforce): carry the opt-in into the sent edit
     if (ndForce() && ndWearOn()) next.wear = true;     // 1.64.0 (forcewear, #500): also ask the game to load it on
     d.npcDress = next;
     return true;
@@ -14522,7 +14527,7 @@
       try { localStorage.setItem(ND_FORCE, S.wd.ndForce ? '1' : '0'); } catch {}
       const d = draftOf(s.file);
       if (d.npcDress && ndCount(d.npcDress)) {
-        if (S.wd.ndForce) d.npcDress.force = true; else { delete d.npcDress.force; delete d.npcDress.wear; }
+        if (S.wd.ndForce || ndNeeds(d.npcDress)) d.npcDress.force = true; else { delete d.npcDress.force; delete d.npcDress.wear; }
         if (!(S.wd.ndForce && ndWearOn())) delete d.npcDress.wear;   // 1.64.0 (forcewear, #500): wear needs force on
       }
     }
@@ -39573,6 +39578,16 @@
   // a [data-job] box, which the Edit step doesn't have, so Save edits looked like it did nothing (Discord, 6 Dec 2026:
   // "the save edits to this save button does nothing", outfits that "won't save"). 1.53.0: the shared problem card, with
   // Show details and Copy details.
+  // 1.71.0 (Discord, bigliquidg: "how do i get rid of the massive yellow box while i change it back?"): the card of a save
+  // that didn't work can be put away while the edit is changed, down to one line that brings it back. The next try has a
+  // key of its own, so its card shows again
+  function pbBox(lines) {
+    const key = /data-pb-key="((?:job|local)\|[^"]*)"/.exec(lines)?.[1];
+    if (!key) return lines;
+    const shut = S.pbShut === key;
+    return `<div class="pb-box${shut ? ' is-shut' : ''}">${lines}<div class="pb-box-foot">${shut ? `<span>${esc('Save Garage didn’t save this edit')}</span>` : ''}
+      <button type="button" class="btn small quiet" data-act="pb-shut" data-key="${key}" aria-expanded="${!shut}">${shut ? 'Show' : 'Hide'}</button></div></div>`;
+  }
   function localErrLine(err, s) {
     if (!err) return '';
     return `<div class="job-line pb-line sv3-msg" data-pb-key="${esc('local|' + (err.code || '') + '|' + (err.at || ''))}">${patchError(err, s, false)}</div>`;
@@ -39901,7 +39916,7 @@
       ? `<button type="button" class="pending-fold" id="pending-title" data-act="pending-fold" aria-expanded="${!S.pendingFold}">${count}${ic('chevron-down')}</button>`
       : `<span id="pending-title">${count}</span>`;
     const html = S.pendingFold ? title : summary(title);
-    const full = html + localLine + jobLine + panels;
+    const full = html + pbBox(localLine + jobLine) + panels;
     if (pendingEl.dataset.html !== full) {
       const had = pendingEl.querySelector('.sv3-msg')?.outerHTML || '', back = keepLogs(pendingEl);
       pendingEl.innerHTML = full; pendingEl.dataset.html = full;
@@ -41031,6 +41046,7 @@
     if (a === 'sc-bank' || a === 'slots-go') { onSlots(a, b); return; }
     if (a.startsWith('gg-')) { onGunGear(a, b); return; }
     if (a.startsWith('eq-')) { onEquip(a, b); return; }
+    if (a === 'pb-shut') { S.pbShut = S.pbShut === b.dataset.key ? null : b.dataset.key; renderPending(); $('#pending [data-act="pb-shut"], .pending [data-act="pb-shut"]')?.focus({preventScroll: true}); return; }
     if (a.startsWith('fw-')) { onFoundWear(a, b); return; }
     if (a.startsWith('ic-')) { onItemCode(a, b); return; }   // Add by item code (1.57.0)
     if (a.startsWith('oe-')) { onOutfitEditor(a, b); return; }

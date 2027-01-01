@@ -290,6 +290,25 @@ def _norm(edit):
     return out, force, wear, xbox
 
 
+def _editor(t, inv, who, xbox):
+    """(garment, state) -> whether the outfit editor writes it into a saved outfit whose switch for such pieces is on
+    (1.71.0; Discord, bigliquidg: every police outfit of the 3D Wardrobe went into his outfits, and "Wear it now" with an
+    NPC look refused the whole save, with force on too: a police way of wearing was 'bad_state', and pants the game's own
+    police look wears 'garment_dropped')."""
+    import outfiteditor as O
+    ev = []
+
+    def takes(k, s):
+        if not ev:
+            try:
+                ev.append(O._Evidence(t, inv, who))
+            except Exception:                                # a layout the editor can't read: no piece passes by it
+                ev.append(None)
+        return ev[0] is not None and set(ev[0].garment(int(k, 16), int(s, 16), allow=True, untested=True, xbox=xbox)) <= {
+            'unwritten_garment', 'untested_state'}
+    return takes
+
+
 def _slot(kit, rowmap):
     try:
         h = int(kit, 16)
@@ -328,7 +347,7 @@ def plan(t, inv, who, want, force=False, wear=False, xbox=False):
     now = {k: s for k, s in kits}
     recs = equip._records(t, who)
     other = next(w for w in WHO if w != who)
-    put, add, declined = [], [], []
+    put, add, declined, takes = [], [], [], _editor(t, inv, who, xbox)
     for k, s in want:
         if k in now and not is_clothes(who, k):
             continue                                          # a look piece or a kept kit: it stays anyway
@@ -345,7 +364,7 @@ def plan(t, inv, who, want, force=False, wear=False, xbox=False):
             # declined cleanly here, per piece, with its own code (npc_look_piece): the rest of the outfit still applies.
             declined.append((k, s))
             continue
-        if h in garmentdrops.DROPPED and k not in now:
+        if h in garmentdrops.DROPPED and k not in now and (L.slot_wearable(who, k) or not force or not takes(k, s)):
             raise fl.FeatureError('garment_dropped', k)
         if k in tryonpieces.NO_SHOW_PS5_IDS.get(who, ()) and k not in now and not xbox:       # 1.69.0 (GitHub #297)
             raise fl.FeatureError('not_shown', k)
@@ -356,7 +375,7 @@ def plan(t, inv, who, want, force=False, wear=False, xbox=False):
             # downgraded npc_only/not_compatible) and written through the same guards as any other forced piece.
             raise fl.FeatureError('not_shown', k)
         sh = int(s, 16)
-        if not (s == now.get(k) or sh in equip.STATES or any(g == h and x == sh for g, x in recs)):
+        if not (s == now.get(k) or sh in equip.STATES or any(g == h and x == sh for g, x in recs) or force and takes(k, s)):
             raise fl.FeatureError('bad_state', k)
         put.append((k, s))
         if L.slot_wearable(who, k) and h not in owned:
@@ -369,6 +388,8 @@ def plan(t, inv, who, want, force=False, wear=False, xbox=False):
     stay = kept_pieces(who, kits, put)
     keep = [(i, x) for i, x in enumerate(kits) if not is_clothes(who, x[0]) or x[0] in stay]
     new = [x for i, x in keep if i < first] + put + [x for i, x in keep if i >= first]
+    if sorted(new) == sorted(kits):                       # the same pieces in another order (a badge that counts as no
+        new = kits                                        # clothes moved on the second time, 1.71.0): nothing to write
     flags = {}
     for k, _ in put:
         if L.slot_wearable(who, k):

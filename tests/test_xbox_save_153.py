@@ -335,7 +335,7 @@ class Page(unittest.TestCase):
         # 1.52.0 put these in S.localError for a [data-job] box, which the Edit step doesn't have: Save edits did nothing
         pending = cut(self.JS, '  function renderPending() {', '\n  // the bar leaves when')
         self.assertIn('const localLine = localErrLine(', pending)
-        self.assertIn('html + localLine + jobLine', pending)
+        self.assertIn('html + pbBox(localLine + jobLine)', pending)
         self.assertIn('patchError(err, s, false)', cut(self.JS, '  function localErrLine(', '\n  }\n'))   # the problem card (1.53.0, sv3)
         gate = cut(self.JS, '  async function oeGate(file) {', '\n  // the problems of the check')
         self.assertIn('renderPending();', gate)

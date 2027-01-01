@@ -316,6 +316,7 @@ const ctx = {
   setTimeout: f => f(), OE: {sel: {}}, oeChar: () => ctx.OEC, oeNow: (f, who, c, sel) => ctx.OEC.slots.find(x => x.slot === sel)?.t || null,
   document: {addEventListener() {}, activeElement: null, body: {}}, main: {querySelector: () => null}, mmJoaat: t => t,
   JSON, Object, Array, Number, String, console, Promise, Set, Map, Math, Date,
+  WDX: {byId: new Map([['239be3cc', {l: 4, c: 'LJ'}]])},                         // the wardrobe items (wdIndex)
 };
 vm.runInNewContext(src + '\nthis.exported = {onNpcSwap, ndPick, ndActs, ndLook, ndLabel, ndCard, ndWear, ndEdit, ndReview, nw3CharLooks, onNpcDress, CLN};', ctx);
 const A = ctx.exported, out = {};
@@ -424,8 +425,8 @@ class PageRun(unittest.TestCase):
 
     def test_draft_and_send(self):
         """The draft part goes with Save edits (experimental: true), counts as an edit, comes back after a save."""
-        self.assertIn("...(ndCount(d.npcDress) ? {npcDress: {experimental: true, ...(d.npcDress?.force ? {force: true} : {}), ...ndEdit(d.npcDress)}} : {}),", APP)
-        self.assertIn("d.npcDress = ndEdit(a.npcDress);", APP)
+        self.assertIn("...(ndCount(d.npcDress) ? {npcDress: {experimental: true, ...ndHow(d.npcDress), ...ndEdit(d.npcDress)}} : {}),", APP)
+        self.assertIn("d.npcDress = {...ndEdit(a.npcDress), ...ndHow(a.npcDress)};", APP)
         self.assertIn("+ mcCount(d.mmChar) + ndCount(d.npcDress) +", APP)
         self.assertIn("&& !d.npcDress &&", APP)
         self.assertIn("'npcDress', 'npcWear', 'slotsCleanup'", APP)
