@@ -6321,7 +6321,7 @@
         const count = `<span class="vh" id="${id}-ql">How many</span><input type="number" class="cons-q" id="${id}-q" inputmode="numeric" min="0" max="${Math.max(x.max, x.value)}" step="1" value="${now}" data-cons-q data-who="${c.key}" data-id="${x.id}" aria-labelledby="${id}-ql ${names}" ${full ? 'disabled' : ''}>`;
         const ctl = [count, now < x.max ? btn('cons-max', 'b', 'Max', '', full) : on ? '' : '<span class="cons-done">Maxed out</span>',
           now > 0 ? btn('cons-zero', 'r', 'Remove', ' quiet') : '', on ? btn('cons-undo', 'u', 'Undo', ' quiet') : ''].join('');
-        return `<li class="${on ? 'on' : ''}${on && now === 0 ? ' gone' : ''}"><span class="nm" id="${id}-n"><span data-no-i18n>${esc(x.label)}</span>${x.experimental ? ` <span class="wd-tag mammo-new">${esc(T(x.unseen ? 'Doesn’t show in the game' : 'Never seen in a save'))}</span>` : ''}</span>
+        return `<li class="${on ? 'on' : ''}${on && now === 0 ? ' gone' : ''}"><span class="nm" id="${id}-n"><span data-no-i18n>${esc(x.label)}</span>${x.experimental ? ` <span class="wd-tag mammo-new">${esc(T(x.unseen ? 'Doesn’t show in the game' : /_pack$/.test(x.key) ? 'Experimental' : 'Never seen in a save'))}</span>` : ''}</span>
           <span class="mg3-bar" aria-hidden="true"><i style="--f: ${x.max ? Math.min(1, now / x.max).toFixed(3) : 0}"></i></span>
           <span class="n">${nf.format(now)} of ${nf.format(x.max)}</span><span class="was">${on ? `was ${nf.format(x.value)}` : ''}</span><span class="cons-ctl">${ctl}</span></li>`;
       }).join('');

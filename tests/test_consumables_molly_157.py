@@ -168,7 +168,7 @@ class Page(unittest.TestCase):
         for s in ("const CONS_EXP_KEY = 'sg-consumables-experimental';", 'data-cons-exp', 'if (el.dataset.consExp !== undefined)',
                   "c.consumables.filter(x => !x.experimental || expOn || x.id in mine)",
                   "c.consumables.filter(x => !x.experimental && !(x.id in cur) && (x.state === 'raise' || (x.state === 'add' && room-- > 0)))",
-                  "${x.experimental ? ` <span class=\"wd-tag mammo-new\">${esc(T(x.unseen ? 'Doesn’t show in the game' : 'Never seen in a save'))}</span>` : ''}",
+                  "${x.experimental ? ` <span class=\"wd-tag mammo-new\">${esc(T(x.unseen ? 'Doesn’t show in the game' : /_pack$/.test(x.key) ? 'Experimental' : 'Never seen in a save'))}</span>` : ''}",
                   'return head + acts + expBar + '):
             self.assertIn(s, js)
         for s in self.EN:
