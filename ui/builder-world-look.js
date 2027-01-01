@@ -12,7 +12,7 @@ export const CLASSES = ['solid', 'cut', 'laid', 'glass', 'ground', 'far'];
 export function uniforms(pools, matTab, texTab) {
   const U = {matTab: {value: matTab.three}, texTab: {value: texTab.three}, eye: {value: new THREE.Vector3()}, time: {value: 0}, grid: {value: new THREE.Vector2()},
     sunDir: {value: new THREE.Vector3(-0.44, 0.74, 0.5).normalize()}, sunCol: {value: new THREE.Color().setRGB(2.55, 2.3, 1.95)}, skyCol: {value: new THREE.Color().setRGB(0.62, 0.76, 0.98)}, bounce: {value: new THREE.Color().setRGB(0.42, 0.38, 0.31)},
-    zenith: {value: new THREE.Color().setRGB(0.1, 0.27, 0.62)}, horizon: {value: new THREE.Color().setRGB(0.62, 0.78, 0.93)}, haze: {value: 1 / 5200}, detail: {value: new THREE.Vector4(-1, -1, -1, -1)}, plants: {value: 0}, plantEye: {value: new THREE.Vector3()}, shadowOn: {value: 1}};
+    zenith: {value: new THREE.Color().setRGB(0.045, 0.24, 0.86)}, horizon: {value: new THREE.Color().setRGB(0.52, 0.8, 1.16)}, haze: {value: 1 / 7600}, detail: {value: new THREE.Vector4(-1, -1, -1, -1)}, plants: {value: 0}, plantEye: {value: new THREE.Vector3()}, shadowOn: {value: 1}};
   pools.pools.forEach((p, i) => { U['p' + i] = {value: p.three}; });
   return U;
 }
@@ -222,8 +222,8 @@ export function sky(U) {
         vec3 d = normalize(vDir), c = skyAt(d);
         if (d.y > 0.015) {
           vec2 p = d.xz / (d.y + 0.08) * 1.15 + 3.7;
-          float f = fbm(p), g = fbm(p + sunDir.xz * 0.22), k = smoothstep(0.52, 0.74, f), thin = smoothstep(0.35, 0.8, fbm(p * vec2(0.5, 1.7) + 9.0)) * 0.22;
-          vec3 cloud = mix(vec3(0.66, 0.72, 0.8), vec3(1.25, 1.2, 1.12), clamp(0.55 + (f - g) * 3.2 + 0.25 * (1.0 - k), 0.0, 1.0));
+          float f = fbm(p), g = fbm(p + sunDir.xz * 0.22), k = smoothstep(0.56, 0.78, f), thin = smoothstep(0.35, 0.8, fbm(p * vec2(0.5, 1.7) + 9.0)) * 0.22;
+          vec3 cloud = mix(vec3(0.84, 0.93, 1.06), vec3(1.7, 1.66, 1.6), clamp(0.55 + (f - g) * 3.2 + 0.25 * (1.0 - k), 0.0, 1.0));
           float up = smoothstep(0.015, 0.16, d.y);
           c = mix(c, vec3(1.0), thin * up); c = mix(c, cloud, k * 0.92 * up);
         }
@@ -238,9 +238,14 @@ export function sky(U) {
 // ---- the water: clear at the edge, deeper blue out, waves that move with the time given, the sky in it at a low angle.
 // geometry: flat pieces with their own height. U.bed is the ground from above (bedMaterial), U.bedBox where that is
 export function water(U, geometry) {
-  const m = new THREE.Mesh(geometry, new THREE.ShaderMaterial({uniforms: U, transparent: true, depthWrite: false, side: THREE.DoubleSide,
-    vertexShader: 'varying vec3 vP; void main() { vec4 p = modelMatrix * vec4(position, 1.0); vP = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }',
-    fragmentShader: `${AIR} varying vec3 vP; ${BED} uniform vec2 grid;
+  const m = new THREE.Mesh(geometry, new THREE.ShaderMaterial({uniforms: {...THREE.UniformsUtils.clone(THREE.UniformsLib.lights), ...U}, lights: true, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    vertexShader: `varying vec3 vP;
+      #include <common>
+      #include <shadowmap_pars_vertex>
+      void main() { vec4 worldPosition = modelMatrix * vec4(position, 1.0); vP = worldPosition.xyz; vec3 transformedNormal = (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
+        #include <shadowmap_vertex>
+        gl_Position = projectionMatrix * viewMatrix * worldPosition; }`,
+    fragmentShader: `${AIR} ${LIGHT} varying vec3 vP; ${BED} uniform vec2 grid;
       float hash(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
       float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
       float h(vec2 p) { float t = time; return noise(p * 0.11 + t * 0.10) * 1.3 + noise(p.yx * 0.27 - t * 0.17) * 0.55 + noise(p * 0.8 + vec2(t * 0.4, -t * 0.3)) * 0.2 + noise(p.yx * 2.1 + t * 0.6) * 0.07; }
@@ -252,16 +257,17 @@ export function water(U, geometry) {
         float f = 0.02 + 0.98 * pow(1.0 - max(dot(n, v), 0.0), 5.0), thick = deep / max(0.25, abs(v.y));
         // out where no sea bed is known the colour goes over to the deep one, without an edge
         float open = 0.0; for (int i = 0; i < 6; i++) { float t = float(i) * 1.047; vec2 q = bedAt(vP.xz + vec2(cos(t), sin(t)) * (i % 2 == 0 ? 36.0 : 80.0)); open += q.y < 0.5 ? 9.0 : clamp(vP.y - q.x, 0.0, 9.0); }
-        vec3 body = mix(vec3(0.10, 0.42, 0.42), vec3(0.012, 0.10, 0.19), 1.0 - exp(-mix(deep, open / 6.0, smoothstep(1.5, 4.0, deep)) * 0.16));
+        vec3 body = mix(vec3(0.13, 0.66, 0.66), vec3(0.012, 0.2, 0.36), 1.0 - exp(-mix(deep, open / 6.0, smoothstep(1.5, 4.0, deep)) * 0.16));
         vec3 r = reflect(-v, n); r.y = abs(r.y);
-        vec3 c = mix(body * (0.55 + 0.45 * sunDir.y) * 1.15, skyAt(r), min(f, 0.75)) + sunCol * pow(max(dot(r, sunDir), 0.0), 320.0) * 1.6 * k;
+        float sh = shadowOn > 0.5 ? getShadowMask() : 1.0;       // what stands or hangs over the water darkens it
+        vec3 c = mix(body * (0.4 + (0.15 + 0.45 * sunDir.y) * sh) * 1.15 * mix(0.72, 1.0, sh), skyAt(r), min(f, 0.6)) + sunCol * pow(max(dot(r, sunDir), 0.0), 320.0) * 1.6 * k * sh;
         float foam = (1.0 - smoothstep(0.03, 0.32, deep)) * smoothstep(0.45, 0.8, noise(w * 1.7 + time * 0.25) * 0.6 + noise(w * 0.35 - time * 0.12) * 0.5);
         c = mix(c, vec3(1.0), foam * 0.6);
         float clear = clamp(1.0 - exp(-thick * 0.42) + f * 0.8 + foam * 0.5, 0.0, 0.985) * smoothstep(0.0, 0.08, deep);
         gl_FragColor = vec4(film(airy(c, vP)), clear * (1.0 - smoothstep(6500.0, 9500.0, far)));
         #include <colorspace_fragment>
       }`}));
-  m.renderOrder = 4; m.frustumCulled = false;
+  m.renderOrder = 4; m.frustumCulled = false; m.receiveShadow = true;
   return m;
 }
 

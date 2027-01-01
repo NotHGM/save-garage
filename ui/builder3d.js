@@ -605,13 +605,13 @@ export async function createView(host, o) {
   frameHook = () => {
     if (renderer.getContext().isContextLost()) return false;
     if (real) realFrame();
-    const t = controls.target, r = Math.min(170, Math.max(22, distance() * 0.9)), c = sun.shadow.camera;
+    const t = controls.target, r = Math.min(real ? 420 : 170, Math.max(22, distance() * 0.9)), c = sun.shadow.camera;
     sun.castShadow = distance() < 700;
-    if (c.right !== r) { Object.assign(c, {left: -r, right: r, top: r, bottom: -r, near: 1, far: 900}); c.updateProjectionMatrix(); }
+    if (c.right !== r) { Object.assign(c, {left: -r, right: r, top: r, bottom: -r, near: 1, far: 1500}); c.updateProjectionMatrix(); }
     // the real world's shadows are drawn again only when something changed: their box then stays where it was
-    const at = real ? sunAt.set(Math.round(t.x / 8) * 8, Math.round(t.y / 4) * 4, Math.round(t.z / 8) * 8) : t;
+    const q = r > 170 ? 32 : 8, at = real ? sunAt.set(Math.round(t.x / q) * q, Math.round(t.y / 4) * 4, Math.round(t.z / q) * q) : t;
     if (real && (!at.equals(sun.target.position) || c.right !== shadowR || field.size)) { shadowR = c.right; renderer.shadowMap.needsUpdate = true; }
-    sun.target.position.copy(at); sun.position.copy(at).add(real ? sunOff.copy(real.U.sunDir.value).multiplyScalar(420) : SUN_AT);
+    sun.target.position.copy(at); sun.position.copy(at).add(real ? sunOff.copy(real.U.sunDir.value).multiplyScalar(750) : SUN_AT);
     sun.target.updateMatrixWorld(); sun.updateMatrixWorld();
     sizeGizmo();
     if (ribbon) { const d = distance(); ribbon.wide.value = Math.max(0.55, d * 0.0022); ribbon.m.material.depthTest = d < 200; }
