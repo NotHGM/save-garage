@@ -15445,5 +15445,9 @@
 "Wear: tires": "Opotřebení: pneumatiky",
 "Wear: bodywork": "Opotřebení: karoserie",
 "If the car has Wear: bodywork too, change that as well.": "Má-li auto i Opotřebení: karoserie, změň ho taky.",
-"Litter inside is under Interior, Interior props: pick None.": "Nepořádek uvnitř je v části Interiér, Předměty v interiéru: vyber Žádné."
+"Litter inside is under Interior, Interior props: pick None.": "Nepořádek uvnitř je v části Interiér, Předměty v interiéru: vyber Žádné.",
+"A whole look, like Vicki, without its tattoos": "Celý vzhled, třeba Vicki, bez tetování",
+"The tattoos come with the look, often with its face.": "Tetování přichází se vzhledem, často s obličejem.",
+"Pick the face, hair and body of the look and tick Leave out the tattoos of this look and Leave out the skin marks.": "Vyber obličej, vlasy a tělo vzhledu a zaškrtni Vynechat tetování tohoto vzhledu a Vynechat znaky na kůži.",
+"Untick Keep Lucia’s own skin to get the skin of the look too.": "Zruš zaškrtnutí u Nechat Lucii vlastní pleť, ať dostaneš i pleť toho vzhledu."
 }

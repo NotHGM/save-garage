@@ -15445,5 +15445,9 @@
 "Wear: tires": "Износ: шины",
 "Wear: bodywork": "Износ: кузов",
 "If the car has Wear: bodywork too, change that as well.": "Если у машины есть и «Износ: кузов», смени его тоже.",
-"Litter inside is under Interior, Interior props: pick None.": "Мусор внутри находится в «Салон», «Предметы в салоне»: выбери «Нет»."
+"Litter inside is under Interior, Interior props: pick None.": "Мусор внутри находится в «Салон», «Предметы в салоне»: выбери «Нет».",
+"A whole look, like Vicki, without its tattoos": "Облик целиком, например Vicki, без татуировок",
+"The tattoos come with the look, often with its face.": "Татуировки идут вместе с обликом, часто с лицом.",
+"Pick the face, hair and body of the look and tick Leave out the tattoos of this look and Leave out the skin marks.": "Выбери лицо, волосы и тело облика и отметь «Не добавлять татуировки этого облика» и «Убрать отметины на коже».",
+"Untick Keep Lucia’s own skin to get the skin of the look too.": "Сними галочку «Оставить кожу Lucia», чтобы получить и кожу облика."
 }

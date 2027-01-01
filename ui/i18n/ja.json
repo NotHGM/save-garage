@@ -15445,5 +15445,9 @@
 "Wear: tires": "摩耗：タイヤ",
 "Wear: bodywork": "摩耗：ボディ",
 "If the car has Wear: bodywork too, change that as well.": "「摩耗：ボディ」もある車は、それも変えてください。",
-"Litter inside is under Interior, Interior props: pick None.": "車内に散らかった物は「内装」の「車内の小物」にあります。「なし」を選んでください。"
+"Litter inside is under Interior, Interior props: pick None.": "車内に散らかった物は「内装」の「車内の小物」にあります。「なし」を選んでください。",
+"A whole look, like Vicki, without its tattoos": "Vickiのような見た目をタトゥーなしで使う",
+"The tattoos come with the look, often with its face.": "タトゥーは見た目に付いていて、多くは顔と一緒に入ります。",
+"Pick the face, hair and body of the look and tick Leave out the tattoos of this look and Leave out the skin marks.": "見た目の顔、髪、体を選び、「この見た目のタトゥーを入れない」と「肌の跡を付けない」にチェックを入れます。",
+"Untick Keep Lucia’s own skin to get the skin of the look too.": "「Lucia自身の肌を残す」のチェックを外すと、その見た目の肌になります。"
 }

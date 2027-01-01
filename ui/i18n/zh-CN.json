@@ -15448,5 +15448,9 @@
 "Wear: tires": "磨损：轮胎",
 "Wear: bodywork": "磨损：车身",
 "If the car has Wear: bodywork too, change that as well.": "如果这辆车还有“磨损：车身”，也一起改。",
-"Litter inside is under Interior, Interior props: pick None.": "车里的杂物在“内饰”的“车内物品”里：选“无”。"
+"Litter inside is under Interior, Interior props: pick None.": "车里的杂物在“内饰”的“车内物品”里：选“无”。",
+"A whole look, like Vicki, without its tattoos": "整套外观（如 Vicki），但不要纹身",
+"The tattoos come with the look, often with its face.": "纹身随外观一起来，往往跟着脸部。",
+"Pick the face, hair and body of the look and tick Leave out the tattoos of this look and Leave out the skin marks.": "选择该外观的脸、头发和身体，并勾选“不带上此外观的纹身”和“去掉皮肤痕迹”。",
+"Untick Keep Lucia’s own skin to get the skin of the look too.": "取消勾选“保留 Lucia 自己的皮肤”，就会连同外观的皮肤一起换上。"
 }

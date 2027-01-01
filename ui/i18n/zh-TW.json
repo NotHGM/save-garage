@@ -15445,5 +15445,9 @@
 "Wear: tires": "磨損：輪胎",
 "Wear: bodywork": "磨損：車身",
 "If the car has Wear: bodywork too, change that as well.": "如果這輛車還有「磨損：車身」，也一起改。",
-"Litter inside is under Interior, Interior props: pick None.": "車裡的雜物在「內裝」的「車內物品」裡：選「無」。"
+"Litter inside is under Interior, Interior props: pick None.": "車裡的雜物在「內裝」的「車內物品」裡：選「無」。",
+"A whole look, like Vicki, without its tattoos": "整套外觀（如 Vicki），但不要刺青",
+"The tattoos come with the look, often with its face.": "刺青隨外觀一起來，往往跟著臉部。",
+"Pick the face, hair and body of the look and tick Leave out the tattoos of this look and Leave out the skin marks.": "選擇該外觀的臉、頭髮和身體，並勾選「不帶上此外觀的刺青」和「去掉皮膚痕跡」。",
+"Untick Keep Lucia’s own skin to get the skin of the look too.": "取消勾選「保留 Lucia 本身的皮膚」，就會連同外觀的皮膚一起換上。"
 }

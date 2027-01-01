@@ -15445,5 +15445,9 @@
 "Wear: tires": "التآكل: الإطارات",
 "Wear: bodywork": "التآكل: الهيكل",
 "If the car has Wear: bodywork too, change that as well.": "إن كانت للسيارة قائمة «التآكل: الهيكل» فاضبطها أيضًا.",
-"Litter inside is under Interior, Interior props: pick None.": "الأغراض المتناثرة في الداخل موجودة ضمن المقصورة في أغراض داخلية: اختر «لا شيء»."
+"Litter inside is under Interior, Interior props: pick None.": "الأغراض المتناثرة في الداخل موجودة ضمن المقصورة في أغراض داخلية: اختر «لا شيء».",
+"A whole look, like Vicki, without its tattoos": "مظهر كامل، مثل Vicki، بدون وشومه",
+"The tattoos come with the look, often with its face.": "الوشوم تأتي مع المظهر، وغالبًا مع الوجه.",
+"Pick the face, hair and body of the look and tick Leave out the tattoos of this look and Leave out the skin marks.": "اختر وجه المظهر وشعره وجسمه، وفعّل «استبعاد وشوم هذا المظهر» و«استبعاد علامات البشرة».",
+"Untick Keep Lucia’s own skin to get the skin of the look too.": "أزل التحديد عن «إبقاء بشرة Lucia نفسها» لتحصل على بشرة المظهر أيضًا."
 }

@@ -15445,5 +15445,9 @@
 "Wear: tires": "Kopás: gumiabroncsok",
 "Wear: bodywork": "Kopás: karosszéria",
 "If the car has Wear: bodywork too, change that as well.": "Ha az autónak Kopás: karosszéria listája is van, azt is állítsd át.",
-"Litter inside is under Interior, Interior props: pick None.": "A bent heverő szemét a Belső tér, Belső tárgyak alatt van: válaszd a Nincs lehetőséget."
+"Litter inside is under Interior, Interior props: pick None.": "A bent heverő szemét a Belső tér, Belső tárgyak alatt van: válaszd a Nincs lehetőséget.",
+"A whole look, like Vicki, without its tattoos": "Egy teljes kinézet, például Vicki, a tetoválásai nélkül",
+"The tattoos come with the look, often with its face.": "A tetoválások a kinézettel jönnek, gyakran az arccal.",
+"Pick the face, hair and body of the look and tick Leave out the tattoos of this look and Leave out the skin marks.": "Válaszd ki a kinézet arcát, haját és testét, és pipáld be ezeket: A kinézet tetoválásainak kihagyása, Bőrnyomok kihagyása.",
+"Untick Keep Lucia’s own skin to get the skin of the look too.": "Vedd ki a pipát innen: Lucia saját bőrének megtartása, hogy a kinézet bőre is átjöjjön."
 }

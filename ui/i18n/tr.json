@@ -15445,5 +15445,9 @@
 "Wear: tires": "Aşınma: lastikler",
 "Wear: bodywork": "Aşınma: gövde",
 "If the car has Wear: bodywork too, change that as well.": "Arabada Aşınma: gövde da varsa onu da değiştir.",
-"Litter inside is under Interior, Interior props: pick None.": "İçerideki çöpler İç mekân, İç mekân eşyaları altındadır: Yok seç."
+"Litter inside is under Interior, Interior props: pick None.": "İçerideki çöpler İç mekân, İç mekân eşyaları altındadır: Yok seç.",
+"A whole look, like Vicki, without its tattoos": "Vicki gibi bütün bir görünüm, dövmeleri olmadan",
+"The tattoos come with the look, often with its face.": "Dövmeler görünümle, çoğu zaman yüzle birlikte gelir.",
+"Pick the face, hair and body of the look and tick Leave out the tattoos of this look and Leave out the skin marks.": "Görünümün yüzünü, saçını ve vücudunu seç, Bu görünümün dövmelerini dışarıda bırak ve Cilt izlerini dışarıda bırak kutularını işaretle.",
+"Untick Keep Lucia’s own skin to get the skin of the look too.": "Görünümün tenini de almak için Lucia’nın kendi tenini koru işaretini kaldır."
 }

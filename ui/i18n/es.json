@@ -15445,5 +15445,9 @@
 "Wear: tires": "Desgaste: neumáticos",
 "Wear: bodywork": "Desgaste: carrocería",
 "If the car has Wear: bodywork too, change that as well.": "Si el coche tiene también Desgaste: carrocería, cámbialo igual.",
-"Litter inside is under Interior, Interior props: pick None.": "La basura de dentro está en Interior, Objetos del interior: elige Ninguna."
+"Litter inside is under Interior, Interior props: pick None.": "La basura de dentro está en Interior, Objetos del interior: elige Ninguna.",
+"A whole look, like Vicki, without its tattoos": "Un aspecto completo, como Vicki, sin sus tatuajes",
+"The tattoos come with the look, often with its face.": "Los tatuajes vienen con el aspecto, a menudo con la cara.",
+"Pick the face, hair and body of the look and tick Leave out the tattoos of this look and Leave out the skin marks.": "Elige la cara, el pelo y el cuerpo del aspecto y marca Dejar fuera los tatuajes de este aspecto y Dejar fuera las marcas de la piel.",
+"Untick Keep Lucia’s own skin to get the skin of the look too.": "Desmarca Mantener la piel de Lucia para tener también la piel del aspecto."
 }
