@@ -16510,16 +16510,16 @@
   function gaBagCards(file, at) {
     const G = S.garage[file], X = gaIndex(G), cat = G.trunkCatalog || {}, comm = new Map((cat.commodities || []).map(x => [x.id, x])), bagOf = new Map((cat.bags || []).map(x => [x.id, x])), name = new Map([...(cat.items || []), ...(cat.commodities || []), ...(cat.bags || [])].map(x => [x.id, x.label]));
     for (const v of G.vehicles || []) for (const b of v.trunk?.slots || []) for (const x of [b, ...(b.contents || [])]) if (x.label && !name.get(x.item)) name.set(x.item, x.label);
-    const label = id => name.get(id) || '0x' + String(id).toUpperCase(), worth = l => gaWorthText(gaLootWorth(comm, l)) || (l.length ? T('Not known yet') : '$0'), mid = l => { const w = gaLootWorth(comm, l); return (w.lo + w.hi) / 2; };
+    const label = id => name.get(id) || '0x' + String(id).toUpperCase(), worth = l => gaWorthHtml(gaLootWorth(comm, l)) || `<span class="wv-none">${esc(l.length ? T('Not known yet') : '$0')}</span>`, mid = l => { const w = gaLootWorth(comm, l); return (w.lo + w.hi) / 2; };
     const sum = l => [...l.reduce((m, x) => { const e = m.get(x.item) || {item: x.item, qty: 0}; e.qty += x.qty; return m.set(x.item, e); }, new Map()).values()];
     const cars = [...(G.vehicles || []), ...gaTrunkNew(file)].map(v => { const st = gaTrunkState(file, v); return {v, st, all: st.slots.flatMap(b => b.contents || [])}; }).filter(x => x.st.slots.length).sort((a, b) => mid(b.all) - mid(a.all));
     const bag = b => { const l = sum(b.contents || []).sort((x, y) => mid([y]) - mid([x])), top = mid(l) || 1, kind = bagOf.get(b.item)?.kind;
-      return `<li class="tk-bag${kind ? ` is-${esc(kind)}` : ''}"><div class="tk-bag-h">${ic('bag')}<b data-no-i18n>${esc(label(b.item))}</b></div><div class="tk-bag-w" data-no-i18n>${esc(worth(l))}</div>
-        ${l.length ? `<ul>${l.map(x => `<li><span data-no-i18n>${esc(label(x.item))} <small>× ${nf.format(x.qty)}</small></span><b class="fig" data-no-i18n>${esc(worth([x]))}</b><i aria-hidden="true" style="--w:${Math.round(100 * mid([x]) / top)}%"></i></li>`).join('')}</ul>` : `<p class="note">${esc(T('Empty'))}</p>`}</li>`; };
+      return `<li class="tk-bag${kind ? ` is-${esc(kind)}` : ''}"><div class="tk-bag-h">${ic('bag')}<b data-no-i18n>${esc(label(b.item))}</b></div><div class="tk-bag-w" data-no-i18n>${worth(l)}</div>
+        ${l.length ? `<ul>${l.map(x => `<li class="tk-loot${gaLootCls(x.item)}"><span class="tk-loot-n" data-no-i18n>${esc(label(x.item))} <small>× ${nf.format(x.qty)}</small></span><b class="fig" data-no-i18n>${worth([x])}</b><i aria-hidden="true" style="--w:${Math.round(100 * mid([x]) / top)}%"></i></li>`).join('')}</ul>` : `<p class="note">${esc(T('Empty'))}</p>`}</li>`; };
     const car = ({v, st, all}) => { const k = `${at}-c${v.guid}`, pic = gaPicImg(X.byId.get(v.model), v), n = st.slots.length, plate = v.plate ? ` <small data-no-i18n>${esc(v.plate)}</small>` : '';
       const go = at === 'tk' ? `<button type="button" class="btn small" data-act="tab" data-tab="garage" data-sub="trunks" data-trunk="${esc(v.guid)}">${ic('trunk')}<span>${esc(T('Change it in the Garage'))}</span></button>`
         : `<button type="button" class="btn small" data-act="tk-sel" data-guid="${esc(v.guid)}">${ic('trunk')}<span>${esc(T('Change this trunk'))}</span></button>`;
-      return `<details class="tk-box tk-car" style="--n:${n}" data-keep="${esc(k)}" ${S.keep[k] ?? true ? 'open' : ''}><summary>${ic('chevron-down')}<span class="tk-car-pic">${pic || ic('car')}</span><span class="tk-h"><span data-no-i18n>${esc(v.label)}</span>${plate}<small class="tk-sub">${esc(n === 1 ? T('1 bag') : tkFill('{0} bags', nf.format(n)))}${st.dirty ? ` · ${esc(T('Unsaved edit'))}` : ''}</small></span><span class="tk-total" data-no-i18n>${esc(worth(all))}</span></summary>
+      return `<details class="tk-box tk-car" style="--n:${n}" data-keep="${esc(k)}" ${S.keep[k] ?? true ? 'open' : ''}><summary>${ic('chevron-down')}<span class="tk-car-pic">${pic || ic('car')}</span><span class="tk-h"><span data-no-i18n>${esc(v.label)}</span>${plate}<small class="tk-sub">${esc(n === 1 ? T('1 bag') : tkFill('{0} bags', nf.format(n)))}${st.dirty ? ` · ${esc(T('Unsaved edit'))}` : ''}</small></span><span class="tk-total" data-no-i18n>${worth(all)}</span></summary>
         <div><ul class="tk-bagrow">${st.slots.map(bag).join('')}</ul><div class="row">${go}</div></div></details>`; };
     const grand = cars.flatMap(x => x.all);
     return {n: cars.reduce((n, x) => n + x.st.slots.length, 0), worth: grand.length ? worth(grand) : '', star: gaLootWorth(comm, grand).star, html: cars.length ? `<div class="tk-cars">${cars.map(car).join('')}</div>` : ''};
@@ -16551,13 +16551,13 @@
     tkGet(file, G, '/api/garage', x => { S.garage[file] ||= x; }); tkGet(file, D, '/api/slot', x => { S.detail[file] ||= x; });
     const load = `<p class="loading" role="status">${esc(T('Loading…'))}</p>`;
     const B = G && !G.failed ? gaBagCards(file, 'tk') : {n: 0};
-    const sec = (title, say, body) => `<section class="tk-sec"><h4>${esc(title)}</h4><p class="note">${esc(say)}</p>${body}</section>`, none = x => `<p class="note tk-empty">${esc(T(x))}</p>`;
+    const sec = (title, say, body, sum = '') => `<section class="tk-sec"><h4>${esc(title)}${sum ? ` · <span data-no-i18n>${sum}</span>` : ''}</h4><p class="note">${esc(say)}</p>${body}</section>`, none = x => `<p class="note tk-empty">${esc(T(x))}</p>`;
     return `<div class="tk">
       ${refillCard(s)}
       ${sec(`${T('Outfits in the car trunk')} (${me}): ${nf.format(used.length)}/${nf.format(places.length || 5)}`, T('With every piece: hats, glasses, masks, tops, shoes and so on. They are there in every car.'), places.length ? eff.map(place).join('') + learn : none('This save has no trunk places for this character yet. Add an outfit to the trunk once in the game.'))}
       ${sec(`${T('Stored weapons')} (${me}): ${nf.format(guns.length)}`, T('The weapons this character owns and isn’t carrying. The save doesn’t tell the trunk and the lockers apart.'), guns.length ? fold(`${who}-g`, esc(T('Weapons')), guns.length, `<ul class="tk-grid">${guns.map(g => piece(`<span class="tk-pic is-gun">${weaponPic(g.wt === 'melee' ? 'weaponspec_melee_' : '', g.name)}</span>`, g.name)).join('')}</ul>`) : none('No weapon is stored.'))}
       ${sec(`${T('Ammo')} (${me})`, T('The game keeps ammo with the character, not in the trunk. It is here so that you see it all in one place.'), !D ? load : D.failed ? none('The ammo of this save couldn’t be read.') : ammo.length ? `<div class="tk-ammo-box">${ammoGo}${fold(`${who}-a`, esc(T('Ammo')), ammo.length, `<ul class="tk-ammo">${ammo.map(ammoRow).join('')}</ul>`, true)}</div>` : none('This character has no ammo.'))}
-      ${sec(`${T('Bags in each car')}: ${nf.format(B.n)}${B.worth ? ` · ${B.worth}` : ''}`, T('Bags and what is in them belong to one car, whoever drives it.') + (B.star ? ' ' + T(GA_BAG_STAR) : ''), !G ? load : G.failed ? none('The garage of this save couldn’t be read.') : B.html || none('No car has a bag in its trunk.'))}</div>`;
+      ${sec(`${T('Bags in each car')}: ${nf.format(B.n)}`, T('Bags and what is in them belong to one car, whoever drives it.') + (B.star ? ' ' + T(GA_BAG_STAR) : ''), !G ? load : G.failed ? none('The garage of this save couldn’t be read.') : B.html || none('No car has a bag in its trunk.'), B.worth)}</div>`;
   }
   // what may go into a place: {ref, kind, name, slot}. saved: the character's own; ready: the game's own it has as a
   // wardrobe row; game: one that only a trunk names, from this save or remembered from another
@@ -18422,18 +18422,26 @@
   }
   // "$17,820", "$44,550 to $59,400 *", or '' when there is nothing with a value
   const gaWorthText = w => !w.lo ? '' : (w.hi > w.lo ? T('$' + nf.format(w.lo) + ' to $' + nf.format(w.hi)) : '$' + nf.format(w.lo)) + (w.star ? '\u00a0*' : '');
+  // the same for the page: the low end, the word between and the high end each in a colour of its own (styles.css LOOT COLOURS)
+  const gaWorthHtml = w => { if (!w.lo) return ''; const lo = '$' + nf.format(w.lo), hi = '$' + nf.format(w.hi), text = gaWorthText(w), i = text.indexOf(lo), j = text.lastIndexOf(hi);
+    if (i < 0 || j <= i) return `<span class="wv"><span class="wv-hi">${esc(hi)}</span>${esc(text.slice(hi.length))}</span>`;
+    return `<span class="wv">${esc(text.slice(0, i))}<span class="wv-lo">${esc(lo)}</span>${esc(text.slice(i + lo.length, j))}<span class="wv-hi">${esc(hi)}</span>${esc(text.slice(j + hi.length))}</span>`; };
+  // each loot's own colour, by its id: marked bills go from the brightest to the dullest by what one is worth (T2, T1, T3, T4, T5)
+  const GA_LOOT = {e60d02f5: 'coke', c4068de5: 'half', '446b2ffd': 'crystal', befb879f: 'weed', '2344ad8c': 'lean', '1447376b': 'acid', '849efa14': 'shrooms', f0c21b48: 'gold', '961ede90': 'copper',
+    c7e59bac: 'unknown', '8f07f1c7': 'unknown', '20b875fc': 't2', '38aa25df': 't1', '0e75d177': 't3', '4d394efd': 't4', faef2a6a: 't5'};
+  const gaLootCls = id => GA_LOOT[id] ? ` lt lt-${GA_LOOT[id]}` : '';
   const gaTrunkWorth = (G, slots) => gaLootWorth(new Map((G.trunkCatalog?.commodities || []).map(c => [c.id, c])), (slots || []).flatMap(sl => sl.contents || []));
   // the two tables behind the star: every loot, and what each buyer pays
   function gaLootTables(cat) {
-    const one = (c, n) => gaWorthText(gaLootWorth(new Map([[c.id, c]]), [{item: c.id, qty: n}])) || T('Not known yet');
-    const pct = p => p == null ? T('Not known yet') : p === 100 ? '100%' : `~${p}%`;
-    return `<details class="gtr-worth" data-keep="lootWorth" ${S.keep.lootWorth ? 'open' : ''}><summary>What the loot is worth</summary>
+    const none = `<span class="wv-none">${esc(T('Not known yet'))}</span>`, one = (c, n) => gaWorthHtml(gaLootWorth(new Map([[c.id, c]]), [{item: c.id, qty: n}])) || none;
+    const pct = p => p == null ? none : p === 100 ? '100%' : `~${p}%`;
+    return `<details class="gtr-worth" data-keep="lootWorth" ${S.keep.lootWorth ? 'open' : ''}><summary class="gtr-worth-h"><span>What the loot is worth</span></summary>
       <p class="note">${esc(T('* From players and guides, who don’t all agree, so the amount can vary. Without a star, players were paid exactly that.'))} ${esc(T('Marked Bills T1 to T4 were seen on a PS5 in chapter 4. Another chapter may pay differently.'))}</p>
       <div class="gtr-tables"><table><thead><tr><th>Loot</th><th>One</th><th>A bag of 99</th></tr></thead><tbody>${(cat.commodities || []).map(c => `
-        <tr><th scope="row">${esc(c.label)}</th><td>${esc(one(c, 1))}</td><td>${esc(one(c, 99))}</td></tr>`).join('')}</tbody></table>
+        <tr class="gtr-loot${gaLootCls(c.id)}"><th scope="row" data-no-i18n>${esc(c.label)}</th><td>${one(c, 1)}</td><td>${one(c, 99)}</td></tr>`).join('')}</tbody></table>
       ${(cat.buyers || []).length ? `<div><p class="note">${esc(T('The best buyer pays these amounts: Tyrone for narcotics, Yasmani for jewelry and marked bills. The others pay a part of them.'))}</p>
         <table><thead><tr><th>Buyer</th><th>Narcotics</th><th>Jewelry</th><th>Marked bills</th></tr></thead><tbody>${cat.buyers.map(b => `
-        <tr><th scope="row" data-no-i18n>${esc(b.name)}</th><td>${esc(pct(b.narcotics))}</td><td>${esc(pct(b.jewelry))}</td><td>${esc(pct(b.bills))}</td></tr>`).join('')}</tbody></table></div>` : ''}</div></details>`;
+        <tr><th scope="row" data-no-i18n>${esc(b.name)}</th><td>${pct(b.narcotics)}</td><td>${pct(b.jewelry)}</td><td>${pct(b.bills)}</td></tr>`).join('')}</tbody></table></div>` : ''}</div></details>`;
   }
   function gaTrunks(s) {
     if (!S.models3d) m3dLoad();
@@ -18454,16 +18462,16 @@
     const picOf = v => gaPicImg(X.byId.get(v.model), v);
     const whereLbl = w => w === 'garage' ? 'Garage' : w === 'storage' ? 'Storage' : w === 'exclusive' ? 'Exclusive' : w === 'impound' ? 'Impound' : w === 'new' ? 'Being added' : (w || 'Vehicle');
     const railItems = vehs.map(v => {
-      const st = gaTrunkState(s.file, v), worth = gaWorthText(gaTrunkWorth(G, st.slots)), on = v.guid === sel.guid;
+      const st = gaTrunkState(s.file, v), worth = gaWorthHtml(gaTrunkWorth(G, st.slots)), on = v.guid === sel.guid;
       return `<button type="button" class="gtr-veh${on ? ' is-on' : ''}${st.dirty ? ' is-dirty' : ''}" data-act="ga-tr-sel" data-guid="${esc(v.guid)}">
         <span class="gtr-vpic">${picOf(v)}</span>
         <span class="gtr-vinfo">
-          <span class="gtr-vtop"><span class="gtr-vname">${esc(v.label)}</span>${st.dirty ? '<span class="gtr-vdot" title="Edited"></span>' : ''}</span>
+          <span class="gtr-vtop"><span class="gtr-vname" data-no-i18n>${esc(v.label)}</span>${st.dirty ? '<span class="gtr-vdot" title="Edited"></span>' : ''}</span>
           <span class="gtr-vmeta">
             <span>${esc(whereLbl(v.where))}</span>
             <span>·</span>
             <span>${st.size ? `${st.slots.length}/${st.size} slots` : 'No trunk'}</span>
-            ${worth ? `<span class="gtr-cash">${esc(worth)}</span>` : ''}
+            ${worth ? `<span class="gtr-cash">${worth}</span>` : ''}
           </span>
         </span>
       </button>`;
@@ -18495,7 +18503,7 @@
     ).join('');
     const note16 = sizes16.length ? `<p class="note gtr-16">${riskTag('experimental')} <span>${esc(T('Experimental, tested on a PS5 by a player: up to 16 bags; only 10 loose bags stay on the ground at once.'))}</span></p>` : '';
     // a preset's worth from the catalogue's unit values (what testers were paid at a fence; none where it isn't known)
-    const preWorth = pid => gaWorthText(gaLootWorth(commById, (cat.presets || []).find(x => x.id === pid)?.contents));
+    const preLoot = pid => (cat.presets || []).find(x => x.id === pid)?.contents, preWorth = pid => gaWorthHtml(gaLootWorth(commById, preLoot(pid)));
     const quickPresets = [
       ['marked_t5_99', 'Marked Bills T5 ×99'],
       ['cocaine_99', 'Cocaine ×99'],
@@ -18523,17 +18531,17 @@
     for (let i = 0; i < st.size; i++) {
       const sl = byIdx.get(i);
       if (sl) {
-        const isBag = bagById.has(sl.item), bagWorth = (sl.contents || []).length > 1 ? gaWorthText(gaLootWorth(commById, sl.contents)) : '';
+        const isBag = bagById.has(sl.item), bagWorth = gaWorthHtml(gaLootWorth(commById, sl.contents));
         const lbl = bagById.get(sl.item)?.label || itemById.get(sl.item)?.label || commById.get(sl.item)?.label || ('Item ' + sl.item);
         const rows = (sl.contents || []).map((c, ci) => {
           const cm = commById.get(c.item);
           const clbl = cm?.label || ('0x' + c.item);
-          const sub = gaWorthText(gaLootWorth(commById, [c])) || `0x${c.item}`;
+          const sub = gaWorthHtml(gaLootWorth(commById, [c])) || (cm ? `<span class="wv-none">${esc(T('Not known yet'))}</span>` : esc(`0x${c.item}`));
           const valInput = cm?.unitValue ? `<label class="gtr-val-wrap" title="Set target $ value in this bag ($${cm.unitValue}/unit, max $${nf.format(cm.unitValue * qtyMax)})"><span>$</span><input class="gtr-val" type="number" min="${cm.unitValue}" max="${cm.unitValue * qtyMax}" step="${cm.unitValue}" value="${cm.unitValue * (c.qty || 1)}" data-ga-tr-cval="${esc(sel.guid)}" data-slot="${i}" data-ci="${ci}" data-unit="${cm.unitValue}" aria-label="Target dollar value"></label>` : '';
           // 1.60.0 (garagerefuse): more than 99 here is the save's own count (the page never writes one); kept as it is
           const overNote = (c.qty || 0) > qtyMax ? `<span class="gtr-comm-sub gtr-over">${esc(T('The save has {0} here. Saving keeps it as it is; a number you set here goes from 1 to {1}.').replace('{0}', nf.format(c.qty)).replace('{1}', nf.format(qtyMax)))}</span>` : '';
           return `<div class="gtr-comm">
-            <div class="gtr-comm-l"><span class="gtr-comm-name">${esc(clbl)}</span><span class="gtr-comm-sub">${esc(sub)}</span>${overNote}</div>
+            <div class="gtr-comm-l"><span class="gtr-comm-name${gaLootCls(c.item)}" data-no-i18n>${esc(clbl)}</span><span class="gtr-comm-sub">${sub}</span>${overNote}</div>
             <div class="gtr-comm-r">
               ${valInput}
               <button type="button" class="gtr-qbtn" data-act="ga-tr-setqty" data-guid="${esc(sel.guid)}" data-slot="${i}" data-ci="${ci}" data-qty="99" title="Set to max (99)">99</button>
@@ -18553,7 +18561,7 @@
               <span class="gtr-slot-n">Slot ${i + 1}</span>
               <span class="gtr-slot-name">${esc(lbl)}</span>
               <span class="gtr-slot-hex">0x${esc(sl.item)}</span>
-              ${bagWorth ? `<span class="gtr-pill is-cash">${esc(bagWorth)}</span>` : ''}
+              ${bagWorth ? `<span class="gtr-pill is-cash">${bagWorth}</span>` : ''}
             </div>
             <button type="button" class="btn small quiet" data-act="ga-tr-rmslot" data-guid="${esc(sel.guid)}" data-slot="${i}">Remove</button>
           </div>
@@ -18562,7 +18570,7 @@
         </div>`);
       } else {
         const preBtns = quickPresets.map(([pid, lbl, sub]) =>
-          `<button type="button" class="gtr-pre" data-act="ga-tr-qpre" data-guid="${esc(sel.guid)}" data-slot="${i}" data-preset="${pid}">${esc(lbl)}${sub ? `<small>${esc(sub)}</small>` : ''}</button>`
+          `<button type="button" class="gtr-pre" data-act="ga-tr-qpre" data-guid="${esc(sel.guid)}" data-slot="${i}" data-preset="${pid}"><span class="gtr-pre-n${gaLootCls(preLoot(pid)?.[0]?.item)}">${esc(lbl)}</span>${sub ? `<small>${sub}</small>` : ''}</button>`
         ).join('');
         slotCards.push(`<div class="gtr-slot is-empty">
           <div class="gtr-slot-h">
@@ -18596,12 +18604,12 @@
           <div class="gtr-hero-l">
             <div class="gtr-hero-pic">${picOf(sel)}</div>
             <div class="gtr-hero-t">
-              <h3>${esc(sel.label)}</h3>
+              <h3 data-no-i18n>${esc(sel.label)}</h3>
               <div class="gtr-hero-meta">
                 ${gaM3d(X.byId.get(sel.model))}
                 <span class="gtr-pill">${esc(whereLbl(sel.where))}</span>
                 <span class="gtr-pill">${st.size ? `${st.slots.length} of ${st.size} slots used` : 'No trunk row'}</span>
-                ${gaWorthText(worth) ? `<span class="gtr-pill is-cash">${esc(gaWorthText(worth))}</span>` : ''}
+                ${worth.lo ? `<span class="gtr-pill is-cash">${gaWorthHtml(worth)}</span>` : ''}
                 ${st.dirty ? `<span class="gtr-pill is-edited">Unsaved edit</span>` : st.staged ? `<span class="gtr-pill is-saved">${esc(T('Saved edit'))}</span>` : ''}
               </div>
             </div>
@@ -18630,7 +18638,7 @@
   // every trunk of the save under the one being changed: the same cards as the Wardrobe's trunk view
   function gaBagSection(s) {
     const B = gaBagCards(s.file, 'ga');
-    return B.html ? `<section class="tk-sec tk-under"><h3>${esc(T('What is in every trunk'))}: ${nf.format(B.n)}${B.worth ? ` · <span data-no-i18n>${esc(B.worth)}</span>` : ''}</h3><p class="note">${esc(T('Each car with its bags, and what each thing, each bag and the whole car are worth. Your edits are counted in.'))}${B.star ? ' ' + esc(T(GA_BAG_STAR)) : ''}</p>${B.html}</section>` : '';
+    return B.html ? `<section class="tk-sec tk-under"><h3>${esc(T('What is in every trunk'))}: ${nf.format(B.n)}${B.worth ? ` · <span data-no-i18n>${B.worth}</span>` : ''}</h3><p class="note">${esc(T('Each car with its bags, and what each thing, each bag and the whole car are worth. Your edits are counted in.'))}${B.star ? ' ' + esc(T(GA_BAG_STAR)) : ''}</p>${B.html}</section>` : '';
   }
   function gaTrunkRender() {
     const sy = window.scrollY, ry = $('.gtr-rail')?.scrollTop || 0;

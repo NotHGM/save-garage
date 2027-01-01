@@ -6724,3 +6724,41 @@ details.cp3-details pre { max-width: 100%; overflow-x: auto; }
 /* several cars of one character out at once (1.70.0) */
 .ga-carsout-list { list-style: none; margin: .4rem 0 .8rem; padding: 0; display: grid; gap: .35rem; max-width: 40rem; }
 .ga-carsout-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+
+/* LOOT COLOURS: what loot is worth (the low end, the word between, the high end), and a colour for each kind of it. The same
+   in the Garage's Trunks tab and in the Wardrobe's trunk view. Marked bills fade by value: T2, T1, T3, T4, T5 */
+:root { --wv-lo: #a9f5b8; --wv-hi: #1fe874; --lt-coke: #4da3ff; --lt-half: #a6dcff; --lt-crystal: #ff5ce0; --lt-weed: #b5bd3f; --lt-lean: #b893ff; --lt-acid: #e9fb4a; --lt-shrooms: #f0a183;
+  --lt-gold: #ffcb2e; --lt-copper: #d08f4c; --lt-unknown: #a7adb8; --lt-t2: #1fff7a; --lt-t1: #35dd7b; --lt-t3: #4fc080; --lt-t4: #69ad87; --lt-t5: #82a190; }
+:root[data-theme="light"] { --wv-lo: #336f47; --wv-hi: #00692f; --lt-coke: #0b57c2; --lt-half: #22698f; --lt-crystal: #b0108f; --lt-weed: #5f6410; --lt-lean: #6a3fc0; --lt-acid: #646a00; --lt-shrooms: #a0431f;
+  --lt-gold: #805a00; --lt-copper: #874a15; --lt-unknown: #5d6470; --lt-t2: #00692f; --lt-t1: #1b6b3d; --lt-t3: #2f6b47; --lt-t4: #41694f; --lt-t5: #536659; }
+.wv { color: var(--sg-text-1); font-variant-numeric: tabular-nums; }
+.wv-lo { color: var(--wv-lo); }
+.wv-hi { color: var(--wv-hi); }
+.wv-none { color: var(--lt-unknown); }
+.wv-lo, .wv-hi { white-space: nowrap; }
+.lt-coke { --lc: var(--lt-coke); }
+.lt-half { --lc: var(--lt-half); }
+.lt-crystal { --lc: var(--lt-crystal); }
+.lt-weed { --lc: var(--lt-weed); }
+.lt-lean { --lc: var(--lt-lean); }
+.lt-acid { --lc: var(--lt-acid); }
+.lt-shrooms { --lc: var(--lt-shrooms); }
+.lt-gold { --lc: var(--lt-gold); }
+.lt-copper { --lc: var(--lt-copper); }
+.lt-unknown { --lc: var(--lt-unknown); }
+.lt-t2 { --lc: var(--lt-t2); }
+.lt-t1 { --lc: var(--lt-t1); }
+.lt-t3 { --lc: var(--lt-t3); }
+.lt-t4 { --lc: var(--lt-t4); }
+.lt-t5 { --lc: var(--lt-t5); }
+.gtr-comm-name.lt, .gtr-pre-n.lt, .tk-loot.lt .tk-loot-n, .gtr-tables tbody .lt th { color: var(--lc); font-weight: 700; }
+:is(.gtr-comm-name, .gtr-pre-n).lt-gold, .tk-loot.lt-gold .tk-loot-n, .gtr-tables tbody .lt-gold th { text-shadow: 0 0 9px color-mix(in srgb, #ffc400 65%, transparent); }
+:is(.gtr-comm-name, .gtr-pre-n).lt-copper, .tk-loot.lt-copper .tk-loot-n, .gtr-tables tbody .lt-copper th { text-shadow: 0 0 9px color-mix(in srgb, #c8682c 75%, transparent); }
+:root[data-theme="light"] :is(.lt-gold, .lt-copper, .lt-gold *, .lt-copper *) { text-shadow: none; }
+.tk-bag ul .lt i { background: linear-gradient(90deg, var(--lc) var(--w), var(--sg-surface-sunken) var(--w)); }
+.gtr-slot-title { flex-wrap: wrap; row-gap: .25rem; }
+.gtr-slot-name { flex: 0 1 auto; }
+.gtr-worth-h { width: fit-content; font-size: 1.15rem; font-weight: 700; color: var(--wv-hi); text-shadow: 0 0 10px rgb(255 255 255 / .6); }
+.gtr-worth-h::marker { color: var(--wv-hi); }
+.gtr-worth-h:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 3px; }
+:root[data-theme="light"] .gtr-worth-h { text-shadow: 0 0 9px rgb(250 40 137 / .5); }
