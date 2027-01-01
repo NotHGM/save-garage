@@ -38,6 +38,7 @@ WANT = {
     'remove body hair': 'Body hair', 'chest hair': 'Body hair',   # bigemc30504, Discord, 31 Dec 2026
     'neck tattoo': 'Tattoos', 'tattoo hashes': 'Tattoos',   # wlsig., Discord, 31 Dec 2026
     'remove front plate': 'Take the front plate off a car', 'only rear plate': 'Take the front plate off a car',   # ant1226, z14nn_, .bashz and others, Discord
+    'body not changing': 'The body sliders changed nothing in the game',   # vladycho, hermesplayboy, cheramiapica, Discord
     'make jason bald': 'Make Jason bald', 'shaved head': 'Make Jason bald',   # drilleh_, boofmarcus, .mecir and others, Discord
     'eye color changes after a mission': 'Lucia’s or Jason’s own face comes back after a cutscene or mission',   # zennifr, GitHub #1043
     'own face comes back after a cutscene': 'Lucia’s or Jason’s own face comes back after a cutscene or mission', 'npc swap reverts': 'Lucia’s or Jason’s own face comes back after a cutscene or mission',   # sweet_yamzz91 and others, Discord, 31 Dec 2026
@@ -77,7 +78,7 @@ WANT = {
         # 1.70.0 (Discord, 28 Dec 2026): these found nothing, or only something else
         'max health': 'Lucia', 'maxed stats': 'Jason', 'turret truck': 'Edition & Special', 'liveries': 'Car Editor Studio',
         'fitment': 'Car Editor Studio', 'drift': 'Car Editor Studio', 'where to input outfit code': 'Outfit editor',
-        'slider not working': 'Body sliders', 'thigh high boots': 'Clothing & style',
+        'slider not working': 'The body sliders changed nothing in the game', 'thigh high boots': 'Clothing & style',
         'how do i remove custom hashes': 'How do I take a custom hash off again?', 'remove a tattoo code': 'How do I take a custom hash off again?',
         # the wardrobe of Bird in the Hand (about ten players): the tool was there, but none of these words found it
         'wardrobe won’t load': 'Stuck story missions', "wardrobe won't load": 'Stuck story missions', 'chapter 5 wardrobe': 'Stuck story missions',
