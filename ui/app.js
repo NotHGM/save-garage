@@ -14212,8 +14212,8 @@
     const cur = S.wd.bp || (mine || saved ? (mine || saved).state || AH_BASE : ''), i = (pick?.custom || []).indexOf(mine);
     const opts = Object.entries(AH_STATE_NAMES[BP_KIT]).map(([st, n]) => `<option value="${st}" ${st === cur ? 'selected' : ''}>${esc(n)}</option>`).join('');
     const now = mine || saved;
-    return `<details class="group ns-hash ns-fold ns-pierce" id="ns-pierce-box" data-keep="nsPierceFold" ${now || S.keep.nsPierceFold ? 'open' : ''}><summary class="ns-fold-h"><span class="icon" aria-hidden="true">${ic('chevron-down')}</span><h3 id="ns-pierce-h">${esc('Body piercings')}</h3>${riskTag('ps5')}</summary>
-        <div class="ns-fold-body"><p class="note">${esc('Nipple and navel piercings for Lucia. Clothes can cover them. Two players have them on a PS5. They come off when the outfit changes, and they don’t show for every player.')}</p>
+    return `<details class="group ns-hash ns-fold ns-pierce" id="ns-pierce-box" data-keep="nsPierceFold" ${now || S.keep.nsPierceFold ? 'open' : ''}><summary class="ns-fold-h"><span class="icon" aria-hidden="true">${ic('chevron-down')}</span><h3 id="ns-pierce-h">${esc('Body piercings')}</h3>${riskTag('both')}</summary>
+        <div class="ns-fold-body"><p class="note">${esc('Nipple and navel piercings for Lucia. Clothes can cover them. Players have them on a PS5 and an Xbox. They come off when the outfit changes, and they don’t show for every player.')}</p>
         ${on ? '' : wdExpLine()}
         <div class="ah-form"><label class="ah-f"><span>${esc('Piercings')}</span><select id="ns-pierce" data-ns-pierce data-no-i18n ${on ? '' : 'disabled'}>${opts}</select></label>
         <button type="button" class="btn small primary" data-act="ns-pierce-add" data-who="${who}" ${on ? '' : 'disabled'}>${ic('plus')}<span>${esc('Add these piercings')}</span></button>
@@ -14241,7 +14241,7 @@
         ${now ? `<p class="note" role="status"><span>${esc(mine ? 'Picked, written when you save' : 'In the save')}</span>: <b data-no-i18n>${esc(known ? nailName(known) : now.hash.toUpperCase())}</b></p>` : ''}`;
     };
     const any = NAIL_PARTS.some(p => of(pick?.custom, p) || of(saved, p));
-    return `<details class="group ns-hash ns-fold ns-nails" id="ns-nails-box" data-keep="nsNailsFold" ${any || S.keep.nsNailsFold ? 'open' : ''}><summary class="ns-fold-h"><span class="icon" aria-hidden="true">${ic('chevron-down')}</span><h3 id="ns-nails-h">${esc('Nails')}</h3>${riskTag('ps5Player')}</summary>
+    return `<details class="group ns-hash ns-fold ns-nails" id="ns-nails-box" data-keep="nsNailsFold" ${any || S.keep.nsNailsFold ? 'open' : ''}><summary class="ns-fold-h"><span class="icon" aria-hidden="true">${ic('chevron-down')}</span><h3 id="ns-nails-h">${esc('Nails')}</h3>${riskTag('xboxPs5Players')}</summary>
         <div class="ns-fold-body"><p class="note">${esc('Fingernails and toenails of other characters, for Lucia.')} ${esc('Each one is listed by who wears it in the game.')}</p>
         ${on ? '' : wdExpLine()}
         ${NAIL_PARTS.map(box).join('')}

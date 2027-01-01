@@ -12703,7 +12703,6 @@
 "Tested on a PS5 and an Xbox by players: the body changed in the game.": "プレイヤーがPS5とXboxでテスト済み：ゲーム内で体型が変わりました。",
 "It doesn’t show on every save.": "すべてのセーブデータで表示されるわけではありません。",
 "Your body slider changes go back too.": "体型スライダーの変更も元に戻ります。",
-"Two players have them on a PS5.": "2人のプレイヤーがPS5で付けています。",
 "They come off when the outfit changes, and they don’t show for every player.": "衣装が変わると外れます。また、表示されないプレイヤーもいます。",
 "Whole outfits showed for some players, for others only single pieces.": "衣装が全部表示されたプレイヤーもいれば、一部の服だけ表示されたプレイヤーもいます。",
 "The game allows {0}": "ゲームの上限は{0}です",
@@ -15514,5 +15513,6 @@
 "Cabin lamps": "ルームランプ",
 "Cabin accent lights": "車内のアクセントライト",
 "The lit front and the other lights of the ’90 Elegy Yago gives you, on this car. Players have them on a Mesa and a Cypher. They sit where the Elegy has them, so on a car of another shape they can be out of place or hidden. The 3D view doesn’t show them.": "Yagoがくれる’90 Elegyの光るフロントとその他のライトを、この車に付けます。MesaやCypherに付けているプレイヤーがいます。位置はElegyのままなので、形の違う車ではずれたり隠れたりすることがあります。3D表示には出ません。",
-"Put the outfit in another slot, or replace one you no longer need.": "衣装は別のスロットに入れるか、もう使わない衣装と入れ替えてください。"
+"Put the outfit in another slot, or replace one you no longer need.": "衣装は別のスロットに入れるか、もう使わない衣装と入れ替えてください。",
+"Players have them on a PS5 and an Xbox.": "PS5とXboxの両方で付けているプレイヤーがいます。"
 }
