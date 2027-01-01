@@ -83,8 +83,9 @@ class Page(unittest.TestCase):
         for w in ('gradient', 'sunset fade', 'one'):
             self.assertIn(w, o['text'])
 
-    def test_it_says_what_nobody_has_seen(self):
-        self.assertIn('so nobody has seen them on most vehicles yet.', JS)
+    def test_it_says_what_is_known(self):
+        """99rpdt47's picture from a PS5: the Canary Fade of a Futo on a Tempesta."""
+        self.assertIn('but a player put one on a Tempesta and it shows on a PS5.', JS)
         self.assertIn("['fade', 'Colour fades']", JS)
 
 

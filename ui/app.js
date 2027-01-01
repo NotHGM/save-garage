@@ -5441,7 +5441,7 @@
     avast: 'Open Avast, then Menu, Settings, Protection, Firewall. Under Application rules, allow Save Garage’s python.exe, or set your home network to Private there.',
     avg: 'Open AVG, then Menu, Settings, Full Protection, Enhanced Firewall. Under Application rules, allow Save Garage’s python.exe, or set your home network to Private there.',
     norton: 'Open Norton, then Settings, Firewall, Program Control. Add Save Garage’s python.exe and set it to Allow.',
-    mcafee: 'Open McAfee, then My Protection, Firewall, Internet Connections for Programs. Add Save Garage’s python.exe with full access.',
+    mcafee: 'Open McAfee, then My Protection, Advanced Firewall, and the option to allow or block connections. If Save Garage’s python.exe is on the blocked list, restore it. In an older McAfee it’s under Firewall, Internet Connections for Programs: add python.exe with full access.',
     bitdefender: 'Open Bitdefender, then Protection, Firewall, Settings. On the Rules tab, add a rule that allows Save Garage’s python.exe.',
     eset: 'Open ESET, then Setup, Network protection, Firewall, Configure, Rules. Add an inbound rule that allows Save Garage’s python.exe.',
     kaspersky: 'Open Kaspersky, then Settings, Security settings, Firewall, Application network rules. Set Save Garage’s python.exe to Trusted.',
@@ -24351,7 +24351,7 @@
     d.querySelector('.wr-box').innerHTML = `<header><div><h2 id="wr-title" data-no-i18n>${esc(title)}</h2><p class="note" data-no-i18n>${esc(x.label)}</p></div><button type="button" class="btn small quiet" data-act="ga-wr-close">${ic('x')}${esc(T('Close'))}</button></header>
       <div class="wr-look">${pic ? `<img class="wr-big" src="${esc(pic.big)}" alt="">` : `<span class="wr-big is-none">${ic('car')}</span>`}
         <p class="note">${esc(T(!pic ? 'No picture of this version yet' : x.cfg ? '3D render' : full && pic.how === 'render' && w ? GA_PIC_HOW.render : WR_PIC[pic.how]))}</p>
-        ${x.kinds[0] === 'fade' ? `<p class="note">${esc(T('The body fades from one colour into another. The game itself has these only on a few of its cars, so nobody has seen them on most vehicles yet.'))}</p>` : ''}
+        ${x.kinds[0] === 'fade' ? `<p class="note">${esc(T('The body fades from one colour into another. The game has them only on a few of its cars, but a player put one on a Tempesta and it shows on a PS5.'))}</p>` : ''}
         ${WR_GAME_TEXT.has(w) ? `<p class="note wr-gametext">${ic('info')} ${esc(T(WR_GAME_TEXT_NOTE))}</p>` : ''}
         <div class="wr-tags">${x.cfg ? [x.seen && T(x.seen), wrCfgWhat(x.model, x.parts)].filter(Boolean).map(l => `<span class="wr-kind is-paint">${ic('sparkles')}${esc(l)}</span>`).join('') : x.kinds.map(wrTag).join('')}</div>
         ${x.words.length > 1 ? `<h3>${esc(T('Designs'))}</h3><div class="wr-vars">${x.words.map(v => `<button type="button" class="gc-chip${v === w ? ' is-on' : ''}" data-act="ga-wr-var" data-w="${v}" aria-pressed="${v === w}">${v === w ? ic('check') : ''}<span data-no-i18n>${esc(wrVarName(s, x, v))}</span></button>`).join('')}</div>` : ''}

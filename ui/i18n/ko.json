@@ -5588,7 +5588,6 @@
 "Open Avast, then Menu, Settings, Protection, Firewall. Under Application rules, allow Save Garage’s python.exe, or set your home network to Private there.": "Avast를 열고 메뉴, 설정, 보호, 방화벽 순으로 들어가세요. 애플리케이션 규칙에서 Save Garage의 python.exe를 허용하거나, 그곳에서 집 네트워크를 개인으로 설정하세요.",
 "Open AVG, then Menu, Settings, Full Protection, Enhanced Firewall. Under Application rules, allow Save Garage’s python.exe, or set your home network to Private there.": "AVG를 열고 메뉴, 설정, 전체 보호, 고급 방화벽 순으로 들어가세요. 애플리케이션 규칙에서 Save Garage의 python.exe를 허용하거나, 그곳에서 집 네트워크를 개인으로 설정하세요.",
 "Open Norton, then Settings, Firewall, Program Control. Add Save Garage’s python.exe and set it to Allow.": "Norton을 열고 설정, 방화벽, 프로그램 제어 순으로 들어가세요. Save Garage의 python.exe를 추가하고 허용으로 설정하세요.",
-"Open McAfee, then My Protection, Firewall, Internet Connections for Programs. Add Save Garage’s python.exe with full access.": "McAfee를 열고 내 보호, 방화벽, 프로그램의 인터넷 연결 순으로 들어가세요. Save Garage의 python.exe를 전체 액세스로 추가하세요.",
 "Open Bitdefender, then Protection, Firewall, Settings. On the Rules tab, add a rule that allows Save Garage’s python.exe.": "Bitdefender를 열고 보호, 방화벽, 설정 순으로 들어가세요. 규칙 탭에서 Save Garage의 python.exe를 허용하는 규칙을 추가하세요.",
 "Open ESET, then Setup, Network protection, Firewall, Configure, Rules. Add an inbound rule that allows Save Garage’s python.exe.": "ESET을 열고 설정, 네트워크 보호, 방화벽, 구성, 규칙 순으로 들어가세요. Save Garage의 python.exe를 허용하는 인바운드 규칙을 추가하세요.",
 "Open Kaspersky, then Settings, Security settings, Firewall, Application network rules. Set Save Garage’s python.exe to Trusted.": "Kaspersky를 열고 설정, 보안 설정, 방화벽, 애플리케이션 네트워크 규칙 순으로 들어가세요. Save Garage의 python.exe를 신뢰함으로 설정하세요.",
@@ -15501,5 +15500,6 @@
 "Look at the PS5, then press Retry cleanup.": "PS5를 확인한 다음 정리 다시 시도를 누르세요.",
 "SaveMgr takes files up to {0} MB.": "SaveMgr는 {0}MB까지의 파일만 받아요.",
 "Colour fades": "색상 그러데이션",
-"The body fades from one colour into another. The game itself has these only on a few of its cars, so nobody has seen them on most vehicles yet.": "차체 색이 한 색에서 다른 색으로 서서히 바뀝니다. 게임에서는 몇몇 차에만 쓰이므로, 대부분의 차량에서는 아직 아무도 본 적이 없습니다."
+"The body fades from one colour into another. The game has them only on a few of its cars, but a player put one on a Tempesta and it shows on a PS5.": "차체 색이 한 색에서 다른 색으로 서서히 바뀝니다. 게임에서는 몇몇 차에만 쓰이지만, 한 플레이어가 Tempesta에 적용했더니 PS5에서 보였습니다.",
+"Open McAfee, then My Protection, Advanced Firewall, and the option to allow or block connections. If Save Garage’s python.exe is on the blocked list, restore it. In an older McAfee it’s under Firewall, Internet Connections for Programs: add python.exe with full access.": "McAfee를 열고 My Protection, Advanced Firewall로 간 다음 연결을 허용하거나 차단하는 항목을 여세요. Save Garage의 python.exe가 차단 목록에 있으면 복원하세요. 이전 버전의 McAfee에서는 Firewall, Internet Connections for Programs에 있습니다. python.exe를 전체 액세스로 추가하세요."
 }

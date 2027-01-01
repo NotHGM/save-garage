@@ -2750,7 +2750,8 @@ _AIRCRAFT_LIVERIES = frozenset(gmods.words(AIRCRAFT_LIVERIES))
 # the body fades from one colour into another. The game's catalogue has 23 of them, each a livery of its own with a name, but
 # no mod shop lists one. They belong to no model: the game's own traffic wears the same one on very different vehicles (the
 # Sunset Fade on a Verus, a Thrax, a Crake, an Infernus and a Schafter), so they are offered on every model with a livery
-# slot. EXPERIMENTAL: on a model the game doesn't put them on, nobody has seen one yet
+# slot. EXPERIMENTAL: 99rpdt47's Tempesta wears the Canary Fade of a Futo in the game on a PS5 (picture, 1 Jan 2027, put on
+# by merging); no other vehicle the game doesn't put them on has been seen with one yet
 FADES = {
     0x7af95b4d: 'Aquamarine Fade', 0x638e5e20: 'Baby Blue Fade', 0xefdf259a: 'Blood Orange Fade',
     0xb7f5eb3f: 'Blue Sky Fade', 0x31b0b92a: 'Canary Fade', 0xc351a601: 'Frosted Silver Fade',

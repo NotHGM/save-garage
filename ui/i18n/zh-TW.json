@@ -5588,7 +5588,6 @@
 "Open Avast, then Menu, Settings, Protection, Firewall. Under Application rules, allow Save Garage’s python.exe, or set your home network to Private there.": "打開 Avast，然後依次進入選單、設定、保護、防火牆。在應用程式規則中允許 Save Garage 的 python.exe，或在那裡把家庭網路設為專用。",
 "Open AVG, then Menu, Settings, Full Protection, Enhanced Firewall. Under Application rules, allow Save Garage’s python.exe, or set your home network to Private there.": "打開 AVG，然後依次進入選單、設定、全面保護、增強防火牆。在應用程式規則中允許 Save Garage 的 python.exe，或在那裡把家庭網路設為專用。",
 "Open Norton, then Settings, Firewall, Program Control. Add Save Garage’s python.exe and set it to Allow.": "打開 Norton，然後依次進入設定、防火牆、程序控制。新增 Save Garage 的 python.exe 並設為允許。",
-"Open McAfee, then My Protection, Firewall, Internet Connections for Programs. Add Save Garage’s python.exe with full access.": "打開 McAfee，然後依次進入我的保護、防火牆、程序的 Internet 連接。以完全訪問權限新增 Save Garage 的 python.exe。",
 "Open Bitdefender, then Protection, Firewall, Settings. On the Rules tab, add a rule that allows Save Garage’s python.exe.": "打開 Bitdefender，然後依次進入保護、防火牆、設定。在規則分頁中新增一條允許 Save Garage 的 python.exe 的規則。",
 "Open ESET, then Setup, Network protection, Firewall, Configure, Rules. Add an inbound rule that allows Save Garage’s python.exe.": "打開 ESET，然後依次進入設定、網路保護、防火牆、設定、規則。新增一條允許 Save Garage 的 python.exe 的入站規則。",
 "Open Kaspersky, then Settings, Security settings, Firewall, Application network rules. Set Save Garage’s python.exe to Trusted.": "打開 Kaspersky，然後依次進入設定、安全設定、防火牆、應用程式網路規則。把 Save Garage 的 python.exe 設為受信任。",
@@ -15501,5 +15500,6 @@
 "Look at the PS5, then press Retry cleanup.": "看看 PS5，然後按「重試清理」。",
 "SaveMgr takes files up to {0} MB.": "SaveMgr 接受最大 {0} MB 的檔案。",
 "Colour fades": "顏色漸層",
-"The body fades from one colour into another. The game itself has these only on a few of its cars, so nobody has seen them on most vehicles yet.": "車身從一種顏色漸變為另一種顏色。遊戲本身只在少數幾輛車上使用，所以大多數載具上還沒有人見過。"
+"The body fades from one colour into another. The game has them only on a few of its cars, but a player put one on a Tempesta and it shows on a PS5.": "車身從一種顏色漸變為另一種顏色。遊戲只在少數幾輛車上使用，但有玩家把其中一種用在 Tempesta 上，在 PS5 上看得到。",
+"Open McAfee, then My Protection, Advanced Firewall, and the option to allow or block connections. If Save Garage’s python.exe is on the blocked list, restore it. In an older McAfee it’s under Firewall, Internet Connections for Programs: add python.exe with full access.": "開啟 McAfee，依序進入 My Protection、Advanced Firewall，再開啟允許或封鎖連線的選項。如果 Save Garage 的 python.exe 在被封鎖的清單裡，請將它還原。在舊版 McAfee 中，它位於 Firewall、Internet Connections for Programs：加入 python.exe 並授予完整存取權。"
 }
