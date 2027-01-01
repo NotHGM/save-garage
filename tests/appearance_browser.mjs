@@ -549,6 +549,32 @@ for (const [width, size] of [[320, '100'], [390, '150'], [1280, '100']]) {
   await ctx.close();
 }
 
+// Leave room for Wearing and Write to save at 200%, even with the long Portuguese Share label.
+{
+  const { ctx, pg } = await newPage({ width: 1600, height: 720, size: '200' });
+  await pg.goto(FIXTURE);
+  await pg.addStyleTag({ url: new URL('../../ui/redesign/wardrobe.css', FIXTURE).href });
+  out.wardrobeFooter = await pg.evaluate(async () => {
+    document.body.innerHTML = '<div class="wds"><div class="wdx-root"></div></div>';
+    localStorage.setItem('sg-wdx-prefs', JSON.stringify({ quick: true }));
+    const wardrobe = await import('../../ui/wardrobe/index.js');
+    const { ctx } = await wardrobe.mount(document.querySelector('.wdx-root'), { studio: true, who: () => 'lucia' });
+    const share = document.querySelector('.wdx-keep [data-wdx-share] span');
+    share.textContent = 'Compartilhar…';
+    await document.fonts.ready;
+    const visible = sel => document.querySelector(sel).getClientRects().length > 0;
+    const acts = document.querySelector('.wdx-acts');
+    const first = visible('[data-wdx-status]');
+    const write = acts.querySelector('[data-wdx-write]'), r = write.getBoundingClientRect();
+    const fits = acts.scrollHeight <= acts.clientHeight && write.contains(document.elementFromPoint(r.left + r.width / 2, r.bottom - 3));
+    const wearing = document.querySelector('.wdx-wearbox').clientHeight / parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const oneLine = share.offsetHeight <= Math.ceil(parseFloat(getComputedStyle(share).lineHeight));
+    ctx.bus.emit('outfit:change', { who: 'lucia' });
+    return { first, fits, wearing, oneLine, hint: visible('.wdx-chips-empty'), repeated: visible('[data-wdx-status]') };
+  });
+  await ctx.close();
+}
+
 // A populated outfit slot includes a picture, an edit action and a replacement
 // menu. An empty slot does not reproduce the collapsed name column (#690).
 {

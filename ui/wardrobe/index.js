@@ -340,7 +340,10 @@ function drawFooter(ctx) {
   if (!me || !ctx.store) return;
   const st = ctx.store.get(), o = ctx.store.outfit(st.who), n = o.pieces.length;
   const status = q(ctx, '[data-wdx-status]'), list = q(ctx, '[data-wdx-counts]'), sum = q(ctx, '[data-wdx-sum]');
-  if (sum) sum.dataset.wdxEmpty = String(!n);
+  if (sum) {
+    sum.dataset.wdxEmpty = String(!n);
+    sum.dataset.wdxRepeat = String(!n && me.ui.touched);   // Wearing already shows the same hint
+  }
   const check = me.ui.check[st.who];
   const tabN = q(ctx, '[data-wdx-tab-n]');
   if (tabN) tabN.textContent = n ? String(n) : '';

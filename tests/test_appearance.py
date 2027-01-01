@@ -507,6 +507,12 @@ class InTheBrowser(unittest.TestCase):
             cls.app.kill()
         cls.tmp.cleanup()
 
+    def test_wardrobe_footer_leaves_room_for_wearing(self):
+        row = self.M['wardrobeFooter']
+        self.assertTrue(row['first'] and row['fits'] and row['oneLine'], row)
+        self.assertGreaterEqual(row['wearing'], 4, row)
+        self.assertTrue(row['hint'] and not row['repeated'], row)
+
     def test_saved_outfit_has_room_for_its_name_and_actions(self):
         for row in self.M['outfitSlots']:
             with self.subTest(viewport=row['viewport'], size=row['size']):
