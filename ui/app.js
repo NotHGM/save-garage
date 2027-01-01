@@ -2946,6 +2946,88 @@
     const r = b.getBoundingClientRect(), w = row.getBoundingClientRect();
     if (r.left < w.left) row.scrollLeft -= w.left - r.left; else if (r.right > w.right) row.scrollLeft += r.right - w.right;
   }
+  // ---- THE PAGE STAYS WHERE IT IS
+  // A click draws its part of the page (or the whole step) again, and what it draws can be taller or shorter above the
+  // thing that was clicked: a note, a count, a chosen item. Putting the scroll position back then shows another part of the
+  // page. So one thing is held instead, in one place for every screen: what was clicked or changed, or, when the page is
+  // drawn without a click, what is in the middle of the window. It stays at its height in the window while the page
+  // settles. The watcher (a MutationObserver) runs before the window is painted, so nothing is seen to move.
+  // Let go: as soon as the player scrolls, when the step or the tab changes, when the page itself goes somewhere
+  // (scrollIntoView), and for a button that opens more text or rows above itself, which are what the player wants to see.
+  const PLACE_MS = 2500, PLACE = {at: null, hold: 0};
+  const PLACE_OFF = '.more-help, [data-act$="more"], [data-act="go"], [data-act="tab"], [data-act="sub-jump"], [data-act="upload"], [data-act="download"], [data-act="pair"], [role="tab"], [data-view], a[href], dialog *';
+  const placeKey = e => { const d = Object.entries(e.dataset || {}).filter(([k]) => k !== 'html').map(([k, v]) => k + '=' + v).sort().join(';');
+    return [e.tagName, e.id, e.name || '', d || (e.id ? '' : (e.getAttribute('aria-label') || e.textContent || '').trim().replace(/\d+/g, '#').slice(0, 60))].join('|'); };
+  const placeWhere = () => [S.shownView, S.tab, S.ga?.sub, S.slot].slice(0, 3).join('|');
+  const placeSticky = e => { for (let x = e; x && x !== main; x = x.parentElement) if (/sticky|fixed/.test(getComputedStyle(x).position)) return true; return false; };
+  function placeMark(e) {
+    if (!e || !main.contains(e) || !e.getClientRects().length || placeSticky(e)) return null;
+    const key = placeKey(e), n = [...main.getElementsByTagName(e.tagName)].filter(x => placeKey(x) === key).indexOf(e);
+    return {e, key, n, tag: e.tagName, y: e.getBoundingClientRect().top, where: placeWhere(), until: performance.now() + PLACE_MS};
+  }
+  // what the player is looking at when nothing was clicked: the first thing with words of its own around the middle
+  function placeMiddle() {
+    for (const f of [.4, .3, .5, .6, .2]) {
+      const e = document.elementFromPoint(innerWidth / 2, innerHeight * f)?.closest('button, summary, label, li, h1, h2, h3, h4, p, tr, section, .panel, .card');
+      const m = e && main.contains(e) ? placeMark(e) : null;
+      if (m) return m;
+    }
+    return null;
+  }
+  function placeKeep(m = PLACE.at) {
+    if (!m) return;
+    if (performance.now() > m.until || m.where !== placeWhere()) { if (PLACE.at === m) PLACE.at = null; return; }
+    if (!m.e.isConnected) m.e = [...main.getElementsByTagName(m.tag)].filter(x => placeKey(x) === m.key)[m.n] || m.e;
+    if (!m.e.isConnected || !m.e.getClientRects().length) return;
+    const d = m.e.getBoundingClientRect().top - m.y;
+    if (Math.abs(d) > innerHeight * .6) { if (PLACE.at === m) PLACE.at = null; return; }     // it opened something big: that is the point of it
+    if (Math.abs(d) >= 1) window.scrollBy({top: d, behavior: 'instant'});
+  }
+  for (const t of ['click', 'change', 'input']) document.addEventListener(t, e => {
+    if (!e.isTrusted) return;
+    const c = e.target.closest?.('button, summary, input, select, textarea, label');
+    if (!c || c.closest(PLACE_OFF)) { PLACE.at = null; return; }
+    PLACE.at = main.contains(c) ? placeMark(c) : placeMiddle();          // a button of the bar below: the middle of the page
+  }, true);
+  const placeFree = () => { PLACE.at = null; BOARD.held = false; };
+  for (const t of ['wheel', 'touchmove']) document.addEventListener(t, placeFree, {capture: true, passive: true});
+  document.addEventListener('keydown', e => { if (['PageUp', 'PageDown', 'Home', 'End'].includes(e.key) || (['ArrowUp', 'ArrowDown', ' '].includes(e.key) && e.target === document.body)) placeFree(); }, true);
+  const intoView = Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView = function (...a) { PLACE.at = null; return intoView.apply(this, a); };
+  // after a redraw the focus goes back to the control that was used, often with a plain focus(), and the browser then
+  // scrolled the page to it. The same control drawn anew takes it without that; a move to another one still shows it
+  const focusOn = HTMLElement.prototype.focus;
+  HTMLElement.prototype.focus = function (o) {
+    const m = PLACE.at;
+    if (m && !o && main.contains(this)) {
+      if (this === m.e || placeKey(this) === m.key) { placeKeep(m); return focusOn.call(this, {preventScroll: true}); }
+      PLACE.at = null;
+    }
+    return o ? focusOn.call(this, o) : focusOn.call(this);
+  };
+  new MutationObserver(() => placeKeep()).observe(main, {childList: true, subtree: true});
+  if (typeof ResizeObserver === 'function') new ResizeObserver(() => placeKeep()).observe(main);
+  // while a transfer runs, its progress board is what matters: at the top of the window from the start, and kept there as
+  // its steps change, until the player scrolls away. The end of a send starts at the top of its page
+  const BOARD = {id: null, held: false}, BOARD_KINDS = ['pair', 'download', 'upload'];
+  function boardKeep(job) {
+    if (!BOARD_KINDS.includes(job?.kind)) return;
+    const id = job.kind + '|' + job.id;
+    if (job.status !== 'running') {
+      if (BOARD.id === id && BOARD.held && job.status === 'done') window.scrollTo({top: 0, behavior: 'instant'});
+      if (BOARD.id === id) Object.assign(BOARD, {id: null, held: false});
+      return;
+    }
+    const box = [...main.querySelectorAll('[data-job] .job')].find(x => x.getClientRects().length);
+    if (!box) return;
+    if (BOARD.id !== id) Object.assign(BOARD, {id, held: true});
+    if (!BOARD.held) return;
+    PLACE.at = null;
+    const mast = document.querySelector('.mast'), under = mast && getComputedStyle(mast).position === 'sticky' ? mast.getBoundingClientRect().bottom : 0;
+    const d = box.getBoundingClientRect().top - under - 12;
+    if (Math.abs(d) >= 2) window.scrollBy({top: d, behavior: 'instant'});
+  }
+
   function renderMain() {
     const st = S.state;
     const view = viewFor(st);
@@ -2981,6 +3063,10 @@
       ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
     S.mainKey = key; S.shownView = view;
     const jobs = newView ? null : keepJobs();
+    const place = newView ? null : PLACE.at || placeMiddle();
+    if (!newView) {                              // the page keeps its height while its parts come in, or the window would be pulled up
+      main.style.minHeight = main.offsetHeight + 'px'; clearTimeout(PLACE.hold); PLACE.hold = setTimeout(() => { main.style.minHeight = ''; }, 1500);
+    } else { clearTimeout(PLACE.hold); main.style.minHeight = ''; }
     const scroll = window.scrollY, inner = keepScrolls(), editor = view === 'edit' ? keepEditor(newView) : null;
     main.innerHTML = (xboxUI() && view === 'edit' ? window.SGXboxFlow.editorNav() : '') + ({connect: viewConnect, signin: viewSignin, pair: viewPair, download: viewDownload, edit: viewEdit, send: viewSend, credits: viewCredits, help: viewHelp, usage: viewUsage, discord: viewDiscord, safety: viewSafety})[view]();
     jobs?.();
@@ -3018,6 +3104,7 @@
       afterEdit(); savesRowShow(); window.scrollTo(0, scroll);
       if (kept) editor.anchor();
     } else if (!newView && window.scrollY !== scroll) window.scrollTo(0, scroll);   // every other step stays where it was, too
+    placeKeep(place);
     if (!newView) inner();                       // the panels that scroll on their own (the Wardrobe's clothes picker) stay where they were
     if (!kept) pickerBack();
     if (S.refocus) { main.querySelector('.round[aria-selected="true"]')?.focus({preventScroll: true}); S.refocus = false; }   // keyboard: stay on the section buttons
@@ -34713,6 +34800,7 @@
     }
     jobAlerts(job);
     renderStall();
+    boardKeep(job);
   }
 
   // for an error a sign-in fixes (GarlicSaves refused the sign-in, or there is none yet), the problem card's own button
