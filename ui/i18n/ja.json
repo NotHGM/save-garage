@@ -15205,5 +15205,7 @@
 "Search in All vehicles ({0})": "すべての車両で検索（{0}）",
 "This vehicle is only listed with Experimental on.": "この車両は「実験的」がオンのときだけ表示されます。",
 "Saved to My outfits. It isn’t in your save yet: open My outfits and press Put in an outfit slot.": "マイ衣装に保存しました。まだセーブには入っていません。マイ衣装を開いて「衣装スロットに入れる」を押してください。",
-"Saved to My outfits. It isn’t in your save yet: press Put in my save for that.": "マイ衣装に保存しました。まだセーブには入っていません。入れるには「自分のセーブに入れる」を押してください。"
+"Saved to My outfits. It isn’t in your save yet: press Put in my save for that.": "マイ衣装に保存しました。まだセーブには入っていません。入れるには「自分のセーブに入れる」を押してください。",
+"Interior: seats, steering and colours": "内装：シート、ステアリング、色",
+"In the Car Editor Studio, under Interior: the steering wheel, the seats and the colours inside the car.": "Car Editor Studioの「内装」で、ステアリング、シート、車内の色を選べます。"
 }
