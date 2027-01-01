@@ -12630,5 +12630,10 @@
 "1 car is parked in a garage.": "1 машина стоит в гараже.",
 "{0} cars are parked in a garage.": "Машин в гараже: {0}.",
 "For those the save keeps no fuel, dirt or damage, so there is nothing to change.": "Для них сохранение не хранит топливо, грязь и повреждения, поэтому менять нечего.",
-"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "Все машины здесь находятся в мире игры, поэтому их топливо, грязь и повреждения есть в сохранении."
+"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "Все машины здесь находятся в мире игры, поэтому их топливо, грязь и повреждения есть в сохранении.",
+"This car has the full protection already (5 of 5).": "У этой машины уже полная защита (5 из 5).",
+"Full protection picked (5 of 5).": "Выбрана полная защита (5 из 5).",
+"Select again to undo.": "Выбери ещё раз, чтобы отменить.",
+"Make this car bulletproof, with both grades (5 of 5).": "Сделать эту машину пуленепробиваемой, с обоими уровнями (5 из 5).",
+"Players say the game drops the second grades after a ScooterBrothers call.": "Игроки говорят, что после вызова ScooterBrothers игра убирает вторые уровни."
 }

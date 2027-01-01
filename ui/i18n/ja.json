@@ -12630,5 +12630,10 @@
 "1 car is parked in a garage.": "1台がガレージに駐車中です。",
 "{0} cars are parked in a garage.": "{0}台がガレージに駐車中です。",
 "For those the save keeps no fuel, dirt or damage, so there is nothing to change.": "駐車中の車の燃料・汚れ・損傷はセーブデータに残らないため、変更するものはありません。",
-"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "ここの車はすべてゲーム内の世界に出ているため、燃料・汚れ・損傷がセーブデータにあります。"
+"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "ここの車はすべてゲーム内の世界に出ているため、燃料・汚れ・損傷がセーブデータにあります。",
+"This car has the full protection already (5 of 5).": "この車はすでに完全に防弾です（5/5）。",
+"Full protection picked (5 of 5).": "完全な防弾を選びました（5/5）。",
+"Select again to undo.": "もう一度選ぶと元に戻ります。",
+"Make this car bulletproof, with both grades (5 of 5).": "この車を両グレードで防弾にします（5/5）。",
+"Players say the game drops the second grades after a ScooterBrothers call.": "ScooterBrothersで呼ぶと、ゲームが2つ目のグレードを外すとプレイヤーが報告しています。"
 }

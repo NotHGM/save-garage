@@ -12633,5 +12633,10 @@
 "1 car is parked in a garage.": "1 辆车停在车库里。",
 "{0} cars are parked in a garage.": "{0} 辆车停在车库里。",
 "For those the save keeps no fuel, dirt or damage, so there is nothing to change.": "存档不保存这些车的油量、污垢和损坏，所以没有可改的内容。",
-"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "这里的每辆车都在游戏世界中，所以油量、污垢和损坏都在存档里。"
+"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "这里的每辆车都在游戏世界中，所以油量、污垢和损坏都在存档里。",
+"This car has the full protection already (5 of 5).": "这辆车已有完整防护（5/5）。",
+"Full protection picked (5 of 5).": "已选择完整防护（5/5）。",
+"Select again to undo.": "再次选择即可撤销。",
+"Make this car bulletproof, with both grades (5 of 5).": "让这辆车防弹，并装上两个等级（5/5）。",
+"Players say the game drops the second grades after a ScooterBrothers call.": "玩家说，用 ScooterBrothers 叫车后，游戏会去掉第二个等级。"
 }
