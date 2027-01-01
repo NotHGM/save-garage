@@ -29,9 +29,15 @@ EXPERIMENTAL (1.57.0, EXPERIMENTAL below; Discord thread "Molly", dihhzillaa)
   character hold at slotid_pocket, with that slot's stack limit (10, 10, 10, 2 and 10), the most they are filled to.
   No game-written save holds a row of any of them (only the mega save, 1 each, on editor-made or copied rows), so they
   are written the same way as the rest but are never part of 'all' (Fill all), only picked one at a time, behind the
-  page's Experimental switch, as never seen in a save. Left out: the Explosives Pack and Ammo Pack (the database gives
-  them no pocket slot, so their pocket rows in edited saves aren't the game's), and the Acid Baggie (a commodity with a
+  page's Experimental switch, as never seen in a save. The Explosives Pack and the Ammo Pack
+  are EXPERIMENTAL too, see PACKS below. Left out: the Acid Baggie (a commodity with a
   pocket slot but no use, in no save).
+
+PACKS (GitHub #1035: NotHGM's reading of the item database and of 144 saves)
+  The Ammo Pack is consumable_pocket_ammo_bag_001 (bfd0c5c4) and the Explosives Pack consumable_pocket_explosives_bag_001
+  (083e46a4). The database has no pocket slot for them, but a shared slot with a limit of 3, and the saves keep them as
+  every other consumable: one main-list row under the character at slotid_pocket, 1 to 3, never more. In the saves of one
+  PS5 the counts go down from one save to the next (3, 2, 1), so the game itself uses and writes those rows. Filled to 3.
 
 MOLLY (not offered, 1.57.0)
   The molly of Adventures in Babysitting (mny_escrt) is commodity_molly, f7e34c21, "Molly" in the game's commodity
@@ -78,6 +84,7 @@ Jason's consumables, Lucia's Cigarettes and Macizo Cigars, the Coke Baggie and t
 Exact counts (a row lowered in place, a row taken out at 0) aren't tested on a PS5 yet.
 """
 import featurelib as fl
+import gamenames
 import guns
 import itemnames
 import items
@@ -119,16 +126,25 @@ EXPERIMENTAL = (_c('trauma_kit', 'consumable_pocket_trauma_kit_001', 10),
                 _c('first_aid_kit', 'consumable_pocket_first_aid_kit_001', 10),
                 _c('energy_bar', 'consumable_pocket_health_bar_001', 10),
                 _c('vet_pills', 'consumable_pocket_vet_pills_001', 2),
-                _c('pet_snacks', 'consumable_pocket_petsnack_001', 10))
-ALL = CONSUMABLES + EXPERIMENTAL
+                _c('pet_snacks', 'consumable_pocket_petsnack_001', 10),
+                _c('ammo_pack', 'consumable_pocket_ammo_bag_001', 3),          # PACKS
+                _c('explosives_pack', 'consumable_pocket_explosives_bag_001', 3))
+# THE PARACHUTE (key, item, the most), at a slot of its own and not in the pockets: in the saves looked at the game keeps
+# one main-list row of it for a character, at slotid_tool under the character's row, quantity 1, not equipped (52 rows in
+# 31 decrypted saves of one console, all alike). Save Garage wrote none of those. Added as a consumable is, never part of
+# 'all'. Adding one isn't tested on a PS5 yet
+TOOLS = (_c('parachute', 'tool_parachute_backpack', 1),)
+SLOT = {h: J('slotid_tool') for _, h, _ in TOOLS}                # an item's own slot; every other one is in the pockets
+ALL = CONSUMABLES + EXPERIMENTAL + TOOLS
 ORDER = [h for _, h, _ in CONSUMABLES]                           # 'all'
 EXP = frozenset(h for _, h, _ in EXPERIMENTAL)
 # GitHub #617: StackTheFennec added these on a PS5. The game kept them and cut them to the most, but lists them nowhere
-UNSEEN = frozenset(h for k, h, _ in EXPERIMENTAL if k != 'pet_snacks')
+UNSEEN = frozenset(h for k, h, _ in EXPERIMENTAL if k not in ('pet_snacks', 'ammo_pack', 'explosives_pack'))
 MOST = {h: most for _, h, most in ALL}
 # the game's names: its text keyed by the item id (itemnames.ITEM_LABELS, and idb_consumable's for those it lacks)
 GAME_TEXT = {0x86c4f67d: 'Coke Baggie', 0x5d2bdb2e: 'Trauma Kit', 0xd2801c3f: 'First Aid Kit', 0x71368dcf: 'Energy Bar',
-             0xa6d437af: 'Veterinary Pills', 0x98c9086d: 'Pet Snacks x10'}
+             0xa6d437af: 'Veterinary Pills', 0x98c9086d: 'Pet Snacks x10',
+             0xbfd0c5c4: 'Ammo Pack', 0x083e46a4: 'Explosives Pack'}
 LABEL = {h: itemnames.ITEM_LABELS.get(h) or GAME_TEXT[h] for _, h, _ in ALL}
 
 
@@ -144,7 +160,7 @@ class _State:
         self.parents = {g & items.U64 for g in guns._column(inv[money.K_PARENTS], False)}   # ParentGuids: rows with rows under them
         self.rows = {}                                           # item -> {'pos', 'guid', 'qty'}
         for r in self.view['rows']:
-            if r['item'] not in MOST or r['slot'] != POCKET:
+            if r['item'] not in MOST or r['slot'] != SLOT.get(r['item'], POCKET):
                 continue                                         # other items, and a consumable kept elsewhere (the safehouse)
             if r['list'] != 1 or r['parent_guid'] != self.view['root'] or r['item'] in self.rows or qty[r['pos']] < 1:
                 raise fl.FeatureError('consumables_layout')
@@ -156,6 +172,25 @@ class _State:
 
 
 # ---------------------------------------------------------------- read
+SAFEHOUSE = J('slotid_safehouse_storage')
+
+
+def pantry(invs):
+    """The food and drinks kept at the safehouse, for the page to show: [{'id', 'label', 'qty'}] by name. The game keeps them
+    as main-list rows at slotid_safehouse_storage in the first inventory, for both characters. Read only."""
+    try:
+        m = invs[0][money.K_MAIN]
+        rows = zip(guns._column(m[money.K_ITEM], False), guns._column(m[money.K_SLOT], False), guns._column(m[Q], False))
+        have = {}
+        for i, s, q in rows:
+            if s & M32 == SAFEHOUSE and q > 0:
+                have[i & M32] = have.get(i & M32, 0) + q
+    except (fl.FeatureError, KeyError, IndexError, TypeError, ValueError):
+        return []
+    name = lambda h: (gamenames.ITEMS.get(fl.hexid(h)) or [None])[0] or itemnames.ITEM_LABELS.get(h) or '0x' + fl.hexid(h).upper()
+    return sorted(({'id': fl.hexid(h), 'label': name(h), 'qty': q} for h, q in have.items()), key=lambda x: x['label'].lower())
+
+
 def read(b):
     """Each character's consumables for the page (GET /api/slot's 'consumables'): how many it carries ('value', 0 without
     a row), the most ('max'), and what Max does ('state': 'add' without a row, 'raise' below the most, 'full' at it,
@@ -183,9 +218,9 @@ def read(b):
             v = st.value(h)
             state = 'add' if h not in st.rows else 'raise' if v < most else 'full' if v == most else 'over'
             c['consumables'].append({'id': fl.hexid(h), 'key': key, 'name': NAMES.get(h), 'label': LABEL[h], 'value': v, 'max': most,
-                                     'state': state, 'experimental': h in EXP, 'unseen': h in UNSEEN})
+                                     'state': state, 'experimental': h in EXP, 'unseen': h in UNSEEN, 'tool': h in SLOT})
         chars.append(c)
-    return {'feature': FEATURE, 'characters': chars, 'itemLimit': ITEM_LIMIT, 'itemMax': ITEM_MAX, 'itemSeen': money.ITEM_SEEN,
+    return {'feature': FEATURE, 'characters': chars, 'pantry': pantry(invs or []), 'itemLimit': ITEM_LIMIT, 'itemMax': ITEM_MAX, 'itemSeen': money.ITEM_SEEN,
             'itemHeadroom': ITEM_HEADROOM, 'risk': 'experimental'}
 
 
@@ -230,7 +265,7 @@ class _NewRows:
     holding what it is set to (add: [(item, count)])."""
 
     def __init__(self, st, add):
-        self.rows = [{'list': 1, 'item': h, 'slot': POCKET, 'parent': ('old', st.view['root']), 'qty': n, 'eq': False,
+        self.rows = [{'list': 1, 'item': h, 'slot': SLOT.get(h, POCKET), 'parent': ('old', st.view['root']), 'qty': n, 'eq': False,
                       'extra': {}} for h, n in add]
 
 

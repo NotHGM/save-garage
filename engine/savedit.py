@@ -599,6 +599,13 @@ def _apply(b, edits, items0):
         import items
         b, ilog = _step('items', items.apply, b, edits['items'], worn_guard=True)   # 1.58.0: never a worn piece (items.py WORN NOW)
         log += ilog
+    if edits.get('gunFit'):                          # the weapon locker: parts and versions added just above, put in use at once
+        import gungear                               # (gungear.py 'use' only: nothing is taken out or reset here)
+        fit = edits['gunFit']
+        if not isinstance(fit, dict) or set(fit) != {'use'}:
+            raise _bad('gunFit', ValueError('gunFit takes use only'))
+        b, glog = _step('gunFit', gungear.apply, b, fit)
+        log += glog
     if edits.get('nails'):                            # the nail salon (nails.py, experimental): keep one manicure/pedicure
         import nails                                  # row (taking the others out) or take them all out, through items.remove
         b, nlog = _step('nails', nails.apply, b, edits['nails'])

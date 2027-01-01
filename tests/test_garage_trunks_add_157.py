@@ -313,12 +313,12 @@ class ValuesAndNames(unittest.TestCase):
         c = {x['id']: x for x in g.TRUNK_COMMODITIES}
         self.assertEqual(c[BILLS]['unitValue'] * 99, 17820)
         self.assertEqual(c[COKE]['unitValue'], 1200)
-        for t in ('4d394efd', '0e75d177', '20b875fc', '38aa25df'):    # T4 to T1: nobody has been paid for them yet
-            self.assertIsNone(c[t]['unitValue'])
+        # T1 to T4: a player's own on a PS5 in chapter 4 (trunkworth-171; before, nobody had reported them)
+        self.assertEqual([x['unitValue'] for x in g.TRUNK_COMMODITIES if x['label'] in ('Marked Bills T4', 'Marked Bills T3', 'Marked Bills T2', 'Marked Bills T1')], [360, 900, 3600, 1800])
         p = {x['id']: x for x in g.TRUNK_PRESETS}
         self.assertEqual(p['marked_t5_99']['label'], 'Marked Bills T5 Bag (×99, $17,820)')
         self.assertEqual(p['cocaine_99']['label'], 'Cocaine Bag (×99, $118,800)')
-        self.assertEqual(p['weed_99']['label'], 'Weed Bag (×99)')
+        self.assertEqual(p['weed_99']['label'], 'Weed Bag (×99, $44,550)')            # trunkworth-171: $450 to $600, the careful end
         for x in list(g.TRUNK_PRESETS) + list(g.TRUNK_COMMODITIES):
             self.assertNotIn('—', x['label'])
 
@@ -327,7 +327,7 @@ class ValuesAndNames(unittest.TestCase):
         view = {'kids': {10: [{'guid': 20, 'slot': g.S_TRUNK, 'item': g.TRUNK_SIZES[6], 'qty': 1}],
                          20: [{'guid': 30, 'slot': g.TRUNK_SLOTS[0], 'item': int(BAG, 16), 'qty': 1}],
                          30: [{'guid': 40, 'slot': g.S_STASH_CONTENT, 'item': int(BILLS, 16), 'qty': 99},
-                              {'guid': 41, 'slot': g.S_STASH_CONTENT, 'item': 0x4d394efd, 'qty': 50},
+                              {'guid': 41, 'slot': g.S_STASH_CONTENT, 'item': 0x8f07f1c7, 'qty': 50},
                               {'guid': 42, 'slot': g.S_STASH_CONTENT, 'item': int(COKE, 16), 'qty': 2}]}}
         res = g._trunk_view(view, veh)
         self.assertEqual(res['value'], 17820 + 2400)

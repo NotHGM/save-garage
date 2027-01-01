@@ -52,6 +52,7 @@ const cat = {commodities: [
 ]};
 const S = {slot: 'f', ga: {trunkAddc: {}}, garage: {f: {}}};
 const slotOf = () => ({file: 'f'});
+const oneWorth = c => '$' + c.unitValue;            // what one is worth (test_trunk_worth.py)
 
 eval((line('    const commOptsFor =') + grab('gaTrunkChange')).replace(/const commOptsFor/, 'var commOptsFor'));
 

@@ -48,7 +48,7 @@
     pair: ['texture-sunset-palms-1600.webp', '50% 50%'], download: ['extra-vice-city-sign-1600.webp', '40% 70%'],
     edit: ['texture-night-city-1600.webp', '50% 62%'], send: ['place-port-gellhorn-1600.webp', '30% 40%']};
   // the Edit step's sections, as round buttons: [tab, name, icon]; Overview shows Lucia, Jason and the bank
-  const SECTIONS = [['overview', 'Overview', 'gauge'], ['money', 'Money', 'cash'], ['ammo', 'Guns and ammo', 'gun'], ['consumables', 'Consumables', 'health'], ['wardrobe', 'Wardrobe and gear', 'shirt'], ['npcswap', 'NPC swap', 'user'], ['body', 'Body sliders', 'sliders'], ['garage', 'Garage', 'car'], ['stats', 'Stats', 'stats'],
+  const SECTIONS = [['overview', 'Overview', 'gauge'], ['money', 'Money', 'cash'], ['ammo', 'Guns and ammo', 'gun'], ['consumables', 'Consumables', 'health'], ['wardrobe', 'Wardrobe and gear', 'shirt'], ['npcswap', 'NPC swap', 'user'], ['body', 'Body sliders', 'sliders'], ['garage', 'Garage', 'car'], ['trunk', 'Trunk', 'trunk'], ['stats', 'Stats', 'stats'],
     ['completion', 'Completion', 'checklist'], ['missions', 'Missions', 'flag'], ['world', 'World', 'world'], ['teleport', 'Teleport', 'pin'], ['builder', 'Map builder', 'cube'], ['all', 'All stats', 'search'], ['data', 'Save data', 'data'], ['trophies', 'Trophies', 'trophy'],
     ['fix', 'Fix a problem', 'wrench']];
   // 1.53.0: the Edit step opens on what people come to do, not on the save's parts (players asked where things live:
@@ -66,7 +66,7 @@
     ['complete', '100% and trophies', 'The 100% checklist, collectibles, medals, missed events and trophies.', 'checklist', 'completion', '', ['completion', 'trophies']],
     ['people', 'Lucia and Jason', 'Skill levels, health, armour, criminal profile, relationship and the map.', 'world', 'world', '', ['world']],
     ['fix', 'Fix a problem', 'A stuck shop, a broken wardrobe, a hideout that won’t complete, money you can’t spend.', 'wrench', 'fix', '', []]];
-  const MORE_TOOLS = ['missions', 'consumables', 'stats', 'teleport', 'trophies', 'all', 'data'];
+  const MORE_TOOLS = ['missions', 'trunk', 'consumables', 'stats', 'teleport', 'trophies', 'all', 'data'];
   // weapon and vehicle pictures (art/pictures.js, from the art manifests; credited in the Credits view and art/CREDITS.md)
   const ART = window.SG_ART || {weapons: {}, vehicles: {}, credits: {weapons: [], vehicles: []}};
   const WEAPON_BY_NAME = Object.fromEntries(Object.values(ART.weapons).map(w => [w[0].toLowerCase(), w]));
@@ -5457,6 +5457,7 @@
     if (S.tab === 'missions') return S.missions[s.file]?.failed ? failed(S.missions[s.file].failed) : S.missions[s.file] ? panelMissions(s) : loading('Reading this save…');
     if (S.tab === 'money') return panelMoney(s);
     if (S.tab === 'wardrobe') return S.catalog?.failed ? failed(S.catalog.failed) : S.items[s.file]?.failed ? failed(S.items[s.file].failed) : panelWardrobe(s);
+    if (S.tab === 'trunk') return S.catalog?.failed ? failed(S.catalog.failed) : S.items[s.file]?.failed ? failed(S.items[s.file].failed) : panelTrunk(s);
     if (S.tab === 'npcswap') return S.items[s.file]?.failed ? failed(S.items[s.file].failed) : S.items[s.file] ? panelNpcSwap(s) : loading('Reading this save…');
     if (S.tab === 'body') return S.items[s.file]?.failed ? failed(S.items[s.file].failed) : S.items[s.file] ? panelBodySliders(s) : loading('Reading this save…');
     if (S.tab === 'garage') return S.garage[s.file]?.failed ? failed(S.garage[s.file].failed) : S.garage[s.file] ? panelGarage(s) : loading('Reading this save…');
@@ -5572,13 +5573,14 @@
     const a = s.applied || {};
     if (a.outfitEditor) d.outfitEditor = JSON.parse(JSON.stringify(a.outfitEditor));
     for (const [who, v] of Object.entries(a.equip || {})) if (v && typeof v === 'object') d.equip[who] = JSON.parse(JSON.stringify(v));
-    for (const p of a.items?.add || []) d.items[wdKey(p.owner, p.item, p.gun)] = p;
+    for (const p of a.items?.add || []) d.items[wdKey(p.owner, p.item, p.gun)] = {...p};
+    for (const p of a.gunFit?.use || []) { const q = d.items[wdKey(p.owner, p.item, p.gun)]; if (q) { q.fit = true; if (p.kit) q.fitKit = p.kit; } }
     for (const p of a.removeItems?.remove || []) d.removeItems[`${p.owner}:${p.item}`] = p;
     if (a.gunGear && typeof a.gunGear === 'object') d.gunGear = {remove: Object.fromEntries((a.gunGear.remove || []).map(p => [ggRmKey(p), p])),
       use: Object.fromEntries((a.gunGear.use || []).map(p => [ggRmKey(p), p])),
       reset: Object.fromEntries((a.gunGear.reset || []).map(p => [`${p.owner}|${p.gun}`, p]))};   // saved with items taken out from under a gun
     if (Array.isArray(a.slotsCleanup?.bankRows) && a.slotsCleanup.bankRows.length) d.slotsCleanup = {bankRows: [...a.slotsCleanup.bankRows]};   // saved with the unused bank rows out
-    if (Array.isArray(a.trunkOutfits?.clear) && a.trunkOutfits.clear.length) d.trunkOutfits = {clear: [...a.trunkOutfits.clear]};   // saved with a car trunk's outfits out
+    if (a.trunkOutfits?.clear?.length || Object.keys(a.trunkOutfits?.set || {}).length) d.trunkOutfits = {clear: [...(a.trunkOutfits.clear || [])], ...(a.trunkOutfits.set ? {set: JSON.parse(JSON.stringify(a.trunkOutfits.set))} : {})};   // saved with a car trunk's outfits out
     if (Array.isArray(a.outfitDraw?.characters) && a.outfitDraw.characters.length) d.outfitDraw = {characters: [...a.outfitDraw.characters]};   // saved with the drawing data its outfits missed
     if (a.restoreSafehouse?.experimental === true) d.restoreSafehouse = gaHouseEdit(a.restoreSafehouse);      // saved with Jason's house brought back (safehouse.py)
     if (a.removeClothing) d.removeClothes = {all: [...(a.removeClothing.all || [])], pick: Object.fromEntries((a.removeClothing.remove || []).map(p => [`${p.owner}:${p.item}`, p])),
@@ -5673,12 +5675,14 @@
   const ofSetDraft = (file, who, add, clear, place = {}) => { const d = draftOf(file); d.outfits ||= {}; const a = [...new Set(add)], c = [...new Set(clear)];
     const p = Object.fromEntries(Object.entries(place).filter(([id, sl]) => a.includes(id) && c.includes(sl)));
     if (!a.length && !c.length) delete d.outfits[who]; else d.outfits[who] = ofShape({add: a, clear: c, place: p}); };
+  // the parts and versions the weapon locker adds and puts in use, each with the kit it goes under (none for a version)
+  const fitEdit = items => ({use: Object.values(items || {}).filter(p => p.fit).map(p => ({owner: p.owner, gun: p.gun, item: p.item, ...(p.fitKit ? {kit: p.fitKit} : {})}))});
   const draftList = d => ({money: Object.values(d.money), ammo: Object.values(d.ammo), stats: Object.values(d.stats), world: {...(d.world || {})},
                            raw: Object.values(d.raw || {}), completion: JSON.parse(JSON.stringify(d.completion || {})), guns: JSON.parse(JSON.stringify(d.guns || {})),
-                           ...(wdCount(d.items) ? {items: {add: Object.values(d.items)}} : {}), ...(rmCount(d.removeItems) ? {removeItems: {remove: Object.values(d.removeItems)}} : {}),
+                           ...(wdCount(d.items) ? {items: {add: Object.values(d.items).map(({fit, fitKit, ...p}) => p)}} : {}), ...(fitEdit(d.items).use.length ? {gunFit: fitEdit(d.items)} : {}), ...(rmCount(d.removeItems) ? {removeItems: {remove: Object.values(d.removeItems)}} : {}),
                            ...(rcCount(d.removeClothes) ? {removeClothing: rcEdit(d.removeClothes)} : {}),
                            ...(scCount(d.slotsCleanup) ? {slotsCleanup: {bankRows: [...d.slotsCleanup.bankRows]}} : {}),
-                           ...(toCount(d.trunkOutfits) ? {trunkOutfits: {experimental: true, clear: [...d.trunkOutfits.clear]}} : {}),
+                           ...(toCount(d.trunkOutfits) ? {trunkOutfits: toEdit(d.trunkOutfits)} : {}),
                            ...(odCount(d.outfitDraw) ? {outfitDraw: {characters: [...d.outfitDraw.characters]}} : {}),
                            ...(ggCount(d.gunGear) ? {gunGear: ggEdit(d.gunGear)} : {}),
                            ...(d.fixVariants ? {fixVariants: true} : {}),
@@ -5791,10 +5795,10 @@
   const rmKey = r => (r?.remove || []).map(p => `${p.owner}:${p.item}`).sort().join(',');
   const rcKey = r => [...(r?.all || [])].sort().join(',') + '/' + rmKey(r) + (r?.wornFix?.length ? '/wf:' + [...r.wornFix].sort().join(',') : '') + (r?.guns?.length ? '/g:' + r.guns.map(p => p.owner + p.item).sort().join(',') : '');    // Remove owned clothing ({all, remove, wornFix}), the same way
   const scKey = c => scCount(c) ? '/sc:' + [...c.bankRows].sort().join(',') : '';   // the unused bank rows out (1.57.1)
-  const toKey = c => toCount(c) ? '/to:' + [...c.clear].sort().join(',') : '';   // a car trunk's outfits out (1.70.0)
+  const toKey = c => toCount(c) ? '/to:' + [...(c.clear || [])].sort().join(',') + (toSets(c) ? stable(c.set) : '') : '';   // a car trunk's outfits out (1.70.0)
   const odKey = c => odCount(c) ? '/od:' + [...c.characters].sort().join(',') : '';   // the drawing data its outfits miss (1.70.0)
   const norm = e => JSON.stringify(['money', 'ammo', 'stats'].map(k => (e?.[k] || []).map(c => [c.inv, c.idx, c.group, c.row, c.newValue, c.tier, c.repair]).sort())) + worldKey(e?.world)
-    + JSON.stringify((e?.raw || []).map(c => [rawKey(c.section, c.path), c.newValue]).sort()) + worldKey(e?.completion) + gunsKey(e?.guns) + '|' + itemsKey(e?.items) + '|' + rmKey(e?.removeItems) + toKey(e?.trunkOutfits) + odKey(e?.outfitDraw) + '|' + rcKey(e?.removeClothing) + scKey(e?.slotsCleanup) + '|' + ggKey(e?.gunGear) + '|' + gaSig(e?.garage) + (e?.restoreSafehouse ? '|house' + [...(e.restoreSafehouse.homes || [])].sort().join() : '')
+    + JSON.stringify((e?.raw || []).map(c => [rawKey(c.section, c.path), c.newValue]).sort()) + worldKey(e?.completion) + gunsKey(e?.guns) + '|' + itemsKey(e?.items) + '|' + rmKey(e?.removeItems) + toKey(e?.trunkOutfits) + odKey(e?.outfitDraw) + '|' + rcKey(e?.removeClothing) + scKey(e?.slotsCleanup) + '|' + ggKey(e?.gunGear) + '|' + ggKey(e?.gunFit) + '|' + gaSig(e?.garage) + (e?.restoreSafehouse ? '|house' + [...(e.restoreSafehouse.homes || [])].sort().join() : '')
     + '|' + stable(shEdit(e?.storyHair)) + '|' + ttKey(e) + '|' + stable(bbEdit(e?.barber)) + '|' + stable(nlEdit(e?.nails)) + '|eye' + stable(eyeEdit(e?.eyeColour)) + (fsEdit(e?.fursuit) ? '|fs' + stable(fsEdit(e.fursuit)) : '') + '|' + stable(clEdit(e?.charLooks)) + (lpCount(e?.lookPiercings) ? '|lp' + stable(lpEdit(e.lookPiercings)) : '') + (ndCount(e?.npcDress) ? '|nd' + (e.npcDress?.force ? 'F' : '') + stable(ndEdit(e.npcDress)) : '') + (nwCount(e?.npcWear) ? '|nw' + stable(nwEdit(e.npcWear)) : '') + (e?.mmChar ? '|mc' + stable(e.mmChar) : '')
     + '|' + stable(ccEdit(e?.consumables)) + '|' + gunsKey(e?.missingAmmo) + '|' + ofKey(e?.outfits) + '|' + stable(eqEdit(e?.equip)) + '|' + stable(oeEdit(e?.outfitEditor)) + '|' + (e?.fixVariants === true ? 'v' : '') + '|' + [...(e?.fixInventory?.characters || [])].sort().join(',') + '|' + [...(e?.giveTools?.give || [])].sort().join(',') + (e?.buckMeEarly ? '|bm' + e.buckMeEarly.tier : '');          // missing ammo's picks have the guns' shape {who: [ids]}; consumables' {who: {id: count | 'max'}} (ccEdit); outfits add {who: {add, clear}}
   const dirty = s => norm(draftList(draftOf(s.file))) !== norm(s.applied);
@@ -6159,9 +6163,12 @@
         <ul class="mg3-status" id="mg3-ammo-status" tabindex="-1">${[[0, 'lucia', 'Lucia'], [1, 'jason', 'Jason']].filter(([inv]) => by(inv).length).map(([inv, k, n]) => `<li>${person(k, n)}<span>${status(inv)}</span></li>`).join('')}</ul>
         <p class="mg3-line is-ok">${sign('tested')}<span>Tested on a PS5. The game keeps up to a full load and cuts larger amounts back to it.</span></p>
         <p class="note">0 takes an ammo type away from the character, as the game does when it runs out.</p></div>` : '';
+    const view = (v, l, i) => { const on = (v === 'locker') === !!S.arView; return `<button type="button" class="ga-pill${on ? ' is-on' : ''}" data-act="ar-view" data-v="${v}" aria-pressed="${on}">${ic(i)}<span>${esc(T(l))}</span></button>`; };
+    const views = `<div class="ar-pills ar-views" role="group" aria-label="${esc(T('Guns and ammo'))}">${view('ammo', 'Ammo and new guns', 'ammo')}${view('locker', 'Weapon locker', 'gun')}</div>`;
+    if (S.arView) return `<div class="section-head wd3-head"><h2>Guns and ammo</h2></div>${views}${S.catalog?.failed ? failed(S.catalog.failed) : S.items[s.file]?.failed ? failed(S.items[s.file].failed) : !wdIndex() || !S.items[s.file] ? loading('Reading this save…') : wd3Who(s, S.wd.who) + arMain(s, S.wd.who)}`;
     return `<div class="mg3 mg3-guns"><div class="section-head"><h2>Guns and ammo</h2>${testedBadge('guns')}
-        <p class="mg3-lead">Fill up Lucia’s and Jason’s ammo, and give them guns they don’t have yet.</p></div>
-      ${hero}
+        <p class="mg3-lead">Fill up Lucia’s and Jason’s ammo, and give them guns they don’t have yet.</p></div>${views}
+      ${refillCard(s)}${hero}
       ${d.ammo.length ? block(0, 'Lucia') + block(1, 'Jason') : empty('Neither character is carrying ammo in this save.', 'ammo')}
       ${expFold('mammo', 'Missing ammo', consCount(draftOf(s.file).missingAmmo || {}), missingAmmoSection(s, d))}
       ${gunsSection(s, d)}</div>`;
@@ -6321,7 +6328,7 @@
         const count = `<span class="vh" id="${id}-ql">How many</span><input type="number" class="cons-q" id="${id}-q" inputmode="numeric" min="0" max="${Math.max(x.max, x.value)}" step="1" value="${now}" data-cons-q data-who="${c.key}" data-id="${x.id}" aria-labelledby="${id}-ql ${names}" ${full ? 'disabled' : ''}>`;
         const ctl = [count, now < x.max ? btn('cons-max', 'b', 'Max', '', full) : on ? '' : '<span class="cons-done">Maxed out</span>',
           now > 0 ? btn('cons-zero', 'r', 'Remove', ' quiet') : '', on ? btn('cons-undo', 'u', 'Undo', ' quiet') : ''].join('');
-        return `<li class="${on ? 'on' : ''}${on && now === 0 ? ' gone' : ''}"><span class="nm" id="${id}-n"><span data-no-i18n>${esc(x.label)}</span>${x.experimental ? ` <span class="wd-tag mammo-new">${esc(T(x.unseen ? 'Doesn’t show in the game' : 'Never seen in a save'))}</span>` : ''}</span>
+        return `<li class="${on ? 'on' : ''}${on && now === 0 ? ' gone' : ''}"><span class="nm" id="${id}-n"><span data-no-i18n>${esc(x.label)}</span>${x.experimental ? ` <span class="wd-tag mammo-new">${esc(T(x.unseen ? 'Doesn’t show in the game' : /_pack$/.test(x.key) ? 'Experimental' : 'Never seen in a save'))}</span>` : ''}</span>
           <span class="mg3-bar" aria-hidden="true"><i style="--f: ${x.max ? Math.min(1, now / x.max).toFixed(3) : 0}"></i></span>
           <span class="n">${nf.format(now)} of ${nf.format(x.max)}</span><span class="was">${on ? `was ${nf.format(x.value)}` : ''}</span><span class="cons-ctl">${ctl}</span></li>`;
       }).join('');
@@ -8635,6 +8642,14 @@
       const box = $('[data-oe-addinfo]'); if (box) { const html = oeAnyPreview(S.wd.who, v); box.innerHTML = html; box.hidden = !html; }
     }, 250);
   }
+  document.addEventListener('change', e => {       // the trunk's places: an outfit picked for one, and the name given to a remembered one
+    const slot = e.target.dataset?.arSlot, as = slot && slotOf(S.slot);       // the weapon locker: another part for one place of the gun
+    if (as && e.target.value) { arUse(as.file, S.wd.who, AR.gun, slot, e.target.value); arDraw(`[data-ar-slot="${slot}"]`); return; }
+    const at = e.target.dataset?.tkPlace, nm = e.target.dataset?.tkName;
+    if (at && e.target.value) { const [who, i] = at.split('|'); tkPlace(who, Number(i), e.target.value); }
+    else if (e.target.matches?.('[data-rf-exp]')) { S.keep['rf-exp'] = e.target.checked; if (S.tab === 'wardrobe' || S.tab === 'trunk') wdRender(true); else rfDraw(); $('[data-rf-exp]')?.focus({preventScroll: true}); }
+    else if (nm) { const [who, ref] = nm.split('|'); tkKeep(who, ref, e.target.value.trim()); wdRender(true); }
+  });
   document.addEventListener('change', e => { if (e.target?.matches?.('[data-oe-ver]')) OEV.state = e.target.value; });
   // 1.70.0 (highpowe.r, manuel072597 and others on Discord: "where do I put the hashes"): a whole list of codes, as people
   // share them in chats and pictures, put in an outfit in one go. Reads "Hoodie C6168438 STATE 9ED83011", "CEE6F64D",
@@ -9496,8 +9511,22 @@
   // Inventory slots' cleanup (1.57.1, invslots.py, staged as a slotsCleanup edit; experimental): {bankRows: [who]}
   const scCount = c => (Array.isArray(c?.bankRows) ? c.bankRows.length : 0);
   // the outfits in a car trunk (1.70.0, trunkoutfits.py, staged as a trunkOutfits edit; experimental): {clear: [who]}
-  const toCount = c => (Array.isArray(c?.clear) ? c.clear.length : 0);
-  const toReview = (c, file) => (c?.clear || []).map(k => ({label: k === 'jason' ? 'Outfits taken out of the car trunk (Jason)' : 'Outfits taken out of the car trunk (Lucia)', value: S.items[file]?.trunkOutfits?.characters?.[k]?.used ?? '', newValue: 0}));
+  const toSets = c => Object.values(c?.set && typeof c.set === 'object' ? c.set : {}).reduce((n, x) => n + Object.keys(x || {}).length, 0);
+  const toCount = c => (Array.isArray(c?.clear) ? c.clear.length : 0) + toSets(c);
+  // as the engine takes it; seen: the game's own outfits among the picks that only a trunk names (trunkoutfits.py)
+  const toEdit = c => ({experimental: true, clear: [...(c.clear || [])], ...(toSets(c) ? {set: JSON.parse(JSON.stringify(c.set)), seen: [...new Set(Object.entries(c.set).flatMap(([who, x]) => Object.values(x).filter(r => r && r in (tkKnown()[who] || {}))))]} : {})});
+  // THE SHOP'S AND THE STORY'S OUTFITS, LEARNT FROM THE TRUNK. A save names one only while it is in a trunk, and gives no
+  // name for it. So each one seen there is kept in this browser with the name the player gives it, and can be put back later
+  const TK_KNOWN = 'save-garage-trunk-outfits', TK_NAMES = ['Big Shots Workwear', 'Big Shots Tactical Gear', 'Big Shots Tackle Gear', 'Nifty Threads Fit', 'Hamlet Thrift Fit', 'Suburban Fit', 'Slinger Fit', 'Nola Fit', 'Ferruccio Tucci Fit'];
+  const tkKnown = () => { try { const x = JSON.parse(localStorage.getItem(TK_KNOWN) || '{}'); return x && typeof x === 'object' ? x : {}; } catch { return {}; } };
+  function tkKeep(who, ref, name) {
+    const all = tkKnown(), mine = all[who] ||= {};
+    if (ref in mine && (name === undefined || mine[ref] === name)) return;
+    mine[ref] = name === undefined ? '' : String(name).slice(0, 60);
+    try { localStorage.setItem(TK_KNOWN, JSON.stringify(all)); } catch { /* not kept */ }
+  }
+  const toReview = (c, file) => (c?.clear || []).map(k => ({label: k === 'jason' ? 'Outfits taken out of the car trunk (Jason)' : 'Outfits taken out of the car trunk (Lucia)', value: S.items[file]?.trunkOutfits?.characters?.[k]?.used ?? '', newValue: 0}))
+    .concat(Object.entries(c?.set || {}).flatMap(([k, x]) => Object.entries(x).map(([i, ref]) => ({label: tkFill('Place {0} of the car trunk', Number(i) + 1) + ` (${whoName(k)})`, value: tkName(file, k, S.items[file]?.trunkOutfits?.characters?.[k]?.places?.[i]?.ref || ''), newValue: tkName(file, k, ref)}))));
   // the drawing data the clothes in saved outfits miss (1.70.0, outfitdrawing.py missing(), staged as an outfitDraw edit;
   // experimental): {characters: [who]}
   const odCount = c => (Array.isArray(c?.characters) ? c.characters.length : 0);
@@ -9651,7 +9680,7 @@
     const wepAvail = wdOffered(s.file, who, 'weapons').length + gunsHere.reduce((a, g) => a + wdGear(s.file, who, g).length, 0);
     const wepStaged = wdPicks(s.file, who).filter(p => { const c = X.byId.get(p.item)?.cat; return c === 'weapons' || c === 'gear'; }).length + ggCountWho(d.gunGear, who);
     const outfitAvail = ofOpen(s.file, who).length;
-    const outfitStaged = ofPicks(s.file, who).length + ofClears(s.file, who).length + (d.trunkOutfits?.clear?.includes(who) ? 1 : 0) + (d.outfitDraw?.characters?.includes(who) ? 1 : 0);
+    const outfitStaged = ofPicks(s.file, who).length + ofClears(s.file, who).length + (d.trunkOutfits?.clear?.includes(who) ? 1 : 0) + Object.keys(d.trunkOutfits?.set?.[who] || {}).length + (d.outfitDraw?.characters?.includes(who) ? 1 : 0);
     const oc = ofChar(s.file, who), edCount = oc && !oc.problem && oc.inUse != null ? `${nf.format(oc.inUse)}/${nf.format(ofData(s.file)?.slots || 11)}` : '';
     const edStaged = Object.keys(d.outfitEditor?.[who]?.slots || {}).length;
     const tools = wdToolsCount(s, who);
@@ -10072,6 +10101,7 @@
   // the attachments picked for the gun on this page (Weapon parts), in the order picked
   const gn3Picks = (file, who, gun) => wdPicks(file, who).filter(p => p.gun === gun && WDX?.byId.get(p.item)?.k === 'attachment').map(p => p.item);
   function gn3dMount() {
+    arTop();
     const ph = main.querySelector('[data-gn3d-host]');
     if (!ph) { if (GN.host) gn3dClose(); return; }
     if (!GN.host) {
@@ -10609,6 +10639,219 @@
     wdRender(true);
     const sel = `[data-act="${a}"][data-who="${who}"][data-gun="${CSS.escape(gun)}"]` + (b.dataset.item ? `[data-item="${CSS.escape(b.dataset.item)}"]` : '') + (b.dataset.kit ? `[data-kit="${CSS.escape(b.dataset.kit)}"]` : ':not([data-kit])');
     $(a === 'gg-reset' ? `[data-act="gg-reset"][data-who="${who}"][data-gun="${CSS.escape(gun)}"]` : sel)?.focus({preventScroll: true});
+  }
+  // ---- THE WEAPON LOCKER: every weapon of the game in one list, and for the one picked what it is (ui/weaponspecs.js), its
+  // version, what is fitted in each place, its camo and its finish. In Guns and ammo and in Trunk. It adds no kind of edit:
+  // what a character has is put in use as Use this kit and Fit do (d.gunGear.use), a part it doesn't have is the pick Weapon
+  // parts makes (d.items), marked fit, and goes in use once it is there (d.items[].fit, sent as gunFit).
+  const AR = {q: '', type: '', own: 'all', gun: ''};
+  const AR_SLOTS = [['optic', 'Optic'], ['muzzle', 'Muzzle'], ['barrel', 'Barrel'], ['mag', 'Magazine'], ['under', 'Underbarrel'], ['light', 'Accessory'], ['stock', 'Shoulder stock'], ['grip', 'Pistol grip'],
+    ['guard', 'Handguard'], ['slide', 'Slide'], ['frame', 'Frame'], ['sight', 'Iron sights'], ['trigger', 'Trigger'], ['bolt', 'Bolt'], ['follower', 'Magazine follower'], ['decor', 'Decoration'], ['', 'Other part']];
+  const AR_PAINT = [['camo', 'Camo'], ['colour', 'Colour'], ['metal', 'Metal finish']];
+  const AR_NAME = Object.fromEntries([...AR_SLOTS, ...AR_PAINT]), AR_ORDER = Object.keys(AR_NAME).filter(Boolean);
+  // a part's name; the few the game's text doesn't name get a word from their code name, or their code
+  const arPart = n => { const m = /^weaponmod_.*?_([a-z]+)_?(\d*)$/.exec(n || ''); return /^0x/i.test(n || '') ? tkFill('No name ({0})', n.slice(2)) : !m ? T(n) : m[1] === 'null' ? T('None') : `${m[1][0].toUpperCase()}${m[1].slice(1)}${m[2] ? ' ' + Number(m[2]) : ''}`; };
+  const arSpecs = () => window.SGWeaponSpecs || {guns: {}, kits: {}, slots: {}};
+  const arGear = (file, who, gun) => { const G = S.items[file]?.gunGear?.[who]; return G && !G.problem ? G.guns?.[gun] || null : null; };
+  const arDrop = (file, key) => { const d = draftOf(file); for (const part of ['use', 'remove']) delete d.gunGear?.[part]?.[key]; if (d.gunGear && !ggCount(d.gunGear)) delete d.gunGear; };
+  const arStage = (file, part, p) => { const g = draftOf(file).gunGear ||= {}; g.remove ||= {}; g.reset ||= {}; g.use ||= {}; g[part][ggRmKey(p)] = p; };
+  const arStored = (file, who) => new Set(Object.keys(S.items[file]?.removableClothing?.[who]?.guns?.stored || {}));
+  // the weapons for the list: what the character has of each in this save, and how much is picked on it
+  function arRows(file, who) {
+    const c = wdChar(file, who), d = draftOf(file), code = who === 'jason' ? 'J' : 'L', st = arStored(file, who), order = Object.keys(WT), here = wdGuns(file, who);
+    const mine = Object.values(d.items || {}).filter(p => p.owner === who), gear = GG_PARTS.flatMap(k => Object.values(d.gunGear?.[k] || {})).filter(p => p.owner === who);
+    const gone = new Set(Object.values(d.removeClothes?.guns || {}).filter(p => p.owner === who).map(p => p.item));
+    return (WDX.byCat.weapons || []).filter(e => e.c.includes(code) || c?.guns?.[e.id]).map(e => {
+      const have = !!c?.guns?.[e.id], added = !have && here.has(e.id), out = gone.has(e.id);
+      return {e, have, added, out, stored: st.has(e.id), edits: (added ? 1 : 0) + (out ? 1 : 0) + mine.filter(p => p.gun === e.id).length + gear.filter(p => p.gun.split('#')[0] === e.id).length};
+    }).sort((a, b) => order.indexOf(a.e.wt) - order.indexOf(b.e.wt) || a.e.name.localeCompare(b.e.name) || a.e.id.localeCompare(b.e.id));
+  }
+  // the versions of a gun and, by place, the parts that fit: what is there, what is fitted now and what is picked instead
+  function arBuild(file, who, gun) {
+    const g = arGear(file, who, gun), rec = WDX.guns[gun] || {}, d = draftOf(file), gg = d.gunGear || {}, reset = !!gg.reset?.[`${who}|${gun}`];
+    const mine = (part, kit, item) => !!gg[part]?.[ggRmKey({owner: who, gun, kit, item})], pick = id => d.items?.[wdKey(who, id, gun)];
+    const fits = WDX.fits[gun] || [], std = g?.kits.find(k => k.standard), stdId = std?.item || rec.kit || fits.find(e => e.b)?.id || '';
+    const kits = new Map(), slots = new Map();
+    for (const k of g?.kits || []) kits.set(k.item, {id: k.item, name: k.standard ? '' : k.name, std: k.standard, own: true, now: k.equipped, keep: k.remove, out: mine('remove', null, k.item) || (reset && !k.standard && !k.award), use: mine('use', null, k.item) || (reset && k.standard)});
+    if (!g && rec.kit) kits.set(rec.kit, {id: rec.kit, name: '', std: true, own: true, now: true, keep: 'standard_kit'});
+    for (const e of fits) if (e.k === 'weapon_kit' && !kits.has(e.id)) { const p = pick(e.id); kits.set(e.id, {id: e.id, name: e.b ? '' : e.name, std: !!e.b, own: false, now: false, added: !!p, use: !!p?.fit}); }
+    const at = (slot, o) => { if (!slots.has(slot)) slots.set(slot, new Map()); const m = slots.get(slot); if (!m.has(o.id)) m.set(o.id, o); };
+    for (const p of std?.parts || []) at(p.slot, {id: p.item, name: p.name, own: true, now: p.equipped, factory: p.factory, keep: p.remove, out: mine('remove', std.item, p.item) || (reset && !p.factory), use: mine('use', std.item, p.item) || (reset && p.factory)});
+    if (!g) for (const [id, slot] of rec.p || []) at(slot, {id, name: WDX.byId.get(id)?.name || id, own: true, now: true, factory: true, keep: 'factory'});
+    for (const e of fits) if (e.k !== 'weapon_kit') { const p = pick(e.id); at(e.gs?.[gun] || e.s, {id: e.id, name: e.name, own: false, now: false, added: !!p, use: !!p?.fit}); }
+    // in use after the edit: the pick, else what is fitted now, else the standard one, else a part added to an empty place
+    const cur = list => list.find(o => o.use && !o.out) || list.find(o => o.now && !o.out) || list.find(o => o.own && !o.out && (o.factory || o.std)) || list.find(o => o.added) || null;
+    const K = [...kits.values()].sort((a, b) => b.std - a.std || b.own - a.own || a.name.localeCompare(b.name));
+    const P = [...slots].map(([slot, m]) => { const opts = [...m.values()].sort((a, b) => b.own - a.own || a.name.localeCompare(b.name, 'en', {numeric: true})); return {slot, kind: arSpecs().slots[slot] || '', opts, cur: cur(opts), was: opts.find(o => o.now) || null}; });
+    return {g, stdId, reset, kits: K, kit: cur(K) || K.find(k => k.std) || null, parts: P, total: P.reduce((n, p) => n + p.opts.filter(o => (o.own && !o.out) || o.added).length, 0)};
+  }
+  const AR_MOST = 'most';        // the whole gun is full: said once, over its parts
+  // why one more can't go there: the game keeps only so many of each on a gun (GUN_MAX), '' when it can
+  function arFull(file, gun, b, list, kind) {
+    if (kind === 'camo') return '';                                    // one camo: a new one takes the old one's place
+    const n = list.filter(o => (o.own && !o.out) || o.added).length, kit = kind === 'kit', max = kit ? S.items[file]?.gunKitMax?.[gun] ?? S.items[file]?.kitMax ?? GUN_MAX.kits : GUN_MAX.perSlot;
+    return n >= max ? kit ? tkFill('This gun has {0} versions, and the game keeps up to {1}. Remove some to add another.', n, max) : T('Full. Remove one to add another.')
+      : !kit && b.total >= GUN_MAX.parts ? AR_MOST : '';
+  }
+  // put one version or part in use. What this place had picked goes first, so the last pick is the only one
+  function arUse(file, who, gun, slot, id) {
+    let b = arBuild(file, who, gun);
+    const d = draftOf(file), kit = slot === 'kit', list = () => kit ? b.kits : b.parts.find(p => p.slot === slot)?.opts || [], key = o => ({owner: who, gun, item: o.id, ...(kit ? {} : {kit: b.stdId})});
+    if (b.reset) { delete d.gunGear.reset[`${who}|${gun}`]; if (!ggCount(d.gunGear)) delete d.gunGear; b = arBuild(file, who, gun); }
+    const had = wdChar(file, who)?.guns?.[gun], camo = !kit && arSpecs().slots[slot] === 'camo';
+    if (!had && !wdGuns(file, who).has(gun)) wdSet(file, who, WDX.byId.get(gun), '', true);       // a part for a gun the character hasn't got: the gun too
+    for (const o of list()) { if (o.own) { if (o.use || o.id === id || camo) arDrop(file, ggRmKey(key(o))); } else if (o.added && (o.use || camo)) wdSet(file, who, WDX.byId.get(o.id), gun, false); }
+    b = arBuild(file, who, gun);
+    const o = list().find(x => x.id === id);
+    if (!o) return;
+    if (o.own) { if (!o.now && had) arStage(file, 'use', key(o)); return; }
+    if (arFull(file, gun, b, list(), kit ? 'kit' : arSpecs().slots[slot])) return;
+    if (camo) for (const x of list()) if (x.own && !x.keep) arStage(file, 'remove', key(x));        // the game keeps one camo on a gun: the old one goes
+    wdSet(file, who, WDX.byId.get(id), gun, true);
+    Object.assign(d.items[wdKey(who, id, gun)], {fit: true}, kit ? {} : {fitKit: b.stdId});
+  }
+  function arUndo(file, who, gun) {
+    const d = draftOf(file);
+    for (const [k, p] of Object.entries(d.items || {})) if (p.owner === who && (p.gun === gun || p.item === gun)) delete d.items[k];
+    for (const part of GG_PARTS) for (const [k, p] of Object.entries(d.gunGear?.[part] || {})) if (p.owner === who && p.gun.split('#')[0] === gun) delete d.gunGear[part][k];
+    if (d.gunGear && !ggCount(d.gunGear)) delete d.gunGear;
+    for (const [k, p] of Object.entries(d.removeClothes?.guns || {})) if (p.owner === who && p.item === gun) delete d.removeClothes.guns[k];
+    if (d.removeClothes && !rcCount(d.removeClothes)) delete d.removeClothes;
+    for (const mode of ['verified', 'experimental', 'copy']) { const l = gunModeList(d.guns || {}, mode, who); if (l.includes(gun)) setGunPick(d, mode, who, l.filter(x => x !== gun)); }
+  }
+  const arNew = () => { const s = slotOf(S.slot); return s && !dirty(s) ? 'Added' : 'Not saved yet'; };       // what the word says once the edits are saved
+  const arTags = r => r.out ? `<span class="ga-flag">${esc(T('Goes out'))}</span>` : r.added ? `<span class="ga-flag new">${esc(T(arNew()))}</span>` : !r.have ? `<span class="ar-st">${esc(T('Not owned'))}</span>`
+    : `<span class="ar-st is-have">${esc(T(r.stored ? 'Stored' : 'Carried'))}</span>${r.edits ? ` <span class="ga-flag new">${esc(T('Changed'))}</span>` : ''}`;
+  const arPic = e => weaponPic(e.n || (e.wt === 'melee' ? 'weaponspec_melee_' : ''), e.name);
+  // the four ratings of the game's own weapon page; a version's are shown against the standard gun's
+  function arBars(sp, base) {
+    const rows = [['dr', 'Damage'], ['a', 'Accuracy'], ['h', 'Gun handling'], ['r', 'Range']].filter(([k]) => sp[k] != null);
+    return rows.length ? `<dl class="ar-bars">${rows.map(([k, l]) => { const v = sp[k], d = base?.[k] != null ? Math.round((v - base[k]) * 10) / 10 : 0;
+      return `<div><dt>${esc(T(l))}</dt><dd><span class="ar-bar" aria-hidden="true"><i style="width:${Math.min(100, v * 10)}%"></i></span><b class="fig" data-no-i18n>${v.toFixed(1)}</b>${d ? `<small class="${d > 0 ? 'is-up' : 'is-down'}" data-no-i18n>${d > 0 ? '+' : '−'}${Math.abs(d).toFixed(1)}</small>` : ''}</dd></div>`; }).join('')}</dl>` : '';
+  }
+  // '22', or by kind of ammo: 'Assault rifle 22 / Rubber assault rifle rounds 25'
+  const arHit = d => String(d).split(' / ').map(x => { const m = /^(.*?)\s*([\d.]+)$/.exec(x); return m?.[1] ? `${T(m[1])}: ${m[2]}` : x; }).join(' · ');
+  const arRounds = n => n === 1 ? T('1 round') : tkFill('{0} rounds', nf.format(n));
+  function arSpecList(gun, kit) {
+    const X = arSpecs(), base = X.guns[gun] || {}, v = kit && !kit.std ? X.kits[kit.id] : null, sp = {...base, ...(v || {})};
+    const rows = [['Calibre', sp.c], ['Magazine', sp.m && arRounds(sp.m)], ['Fires', sp.f && T(sp.f)], ['Effective range', sp.e && `${sp.e} m`], ['Longest range', sp.x && `${sp.x} m`], ['Damage of a hit', sp.d && arHit(sp.d)], ['Maker', sp.b], ['Price in the shop', !v && sp.p && `$${nf.format(sp.p)}`]].filter(r => r[1]);
+    if (!rows.length) return `<p class="note">${esc(T('The game gives no numbers for this weapon.'))}</p>`;
+    return `${arBars(sp, v ? base : null)}<dl class="ar-facts">${rows.map(([k, x]) => `<div><dt>${esc(T(k))}</dt><dd data-no-i18n>${esc(x)}</dd></div>`).join('')}</dl>
+      ${kit && !kit.std && !v ? `<p class="note">${esc(T('The numbers of this version aren’t known. These are the standard gun’s.'))}</p>` : ''}`;
+  }
+  // one place of the gun: its parts to choose from, what the character has first
+  function arPlace(file, who, gun, b, p, label, off) {
+    const full = arFull(file, gun, b, p.opts, p.kind), id = `ar-${p.slot}`, now = p.cur?.id || '', changed = (p.was?.id || '') !== now, out = b.reset ? null : p.opts.find(o => o.out);
+    const opt = o => `<option value="${o.id}"${o.id === now ? ' selected' : ''}${!o.own && !o.added && full ? ' disabled' : ''}>${esc(arPart(o.name))}${o.factory ? ` (${esc(T('standard'))})` : ''}</option>`;
+    const own = p.opts.filter(o => o.own && !o.out), more = p.opts.filter(o => !o.own), rm = !off && !changed && p.cur?.own && !p.cur.keep ? p.cur : null;
+    return `<div class="ar-place${changed || out ? ' is-changed' : ''}"><label for="${id}">${esc(label)}</label>
+      <select id="${id}" data-ar-slot="${p.slot}"${off ? ' disabled' : ''}>${now ? '' : `<option value="" selected>${esc(T('Nothing'))}</option>`}${own.length ? `<optgroup label="${esc(T('Has'))}">${own.map(opt).join('')}</optgroup>` : ''}${more.length ? `<optgroup label="${esc(T('Add and fit'))}">${more.map(opt).join('')}</optgroup>` : ''}</select>
+      ${rm ? `<button type="button" class="btn small quiet ar-x" data-act="gg-rm" data-who="${who}" data-gun="${esc(gun)}" data-item="${rm.id}" data-kit="${b.stdId}" aria-label="${esc(tkFill('Remove: {0}', arPart(rm.name)))}" title="${esc(T('Remove'))}">${ic('trash')}</button>` : ''}
+      ${out ? `<small>${esc(tkFill('{0} goes out.', arPart(out.name)))}</small>` : ''}${full && full !== AR_MOST && more.length && !off ? `<small>${esc(full)}</small>` : ''}</div>`;
+  }
+  function arDetail(s, who, r) {
+    const file = s.file, e = r.e, gun = e.id, b = arBuild(file, who, gun), here = r.have || r.added, std = !b.kit || b.kit.std;
+    const key = rgStored(file, who).find(x => x.id === gun), copies = Object.keys(S.items[file]?.gunGear?.[who]?.guns || {}).filter(k => k.split('#')[0] === gun).length;
+    const multi = b.parts.filter(p => p.opts.length > 1), one = b.parts.filter(p => p.opts.length === 1 && arPart(p.opts[0].name) !== T('None'));
+    const sec = (h, note, body) => `<section class="ar-sec"><h4>${esc(h)}</h4>${note ? `<p class="note">${esc(note)}</p>` : ''}${body}</section>`;
+    const rank = p => { const i = AR_ORDER.indexOf(p.kind); return i < 0 ? 99 : i; };
+    const places = paint => { const l = multi.filter(p => AR_PAINT.some(([k]) => k === p.kind) === paint).sort((x, y) => rank(x) - rank(y)), n = {};
+      return l.map(p => { n[p.kind] = (n[p.kind] || 0) + 1; return arPlace(file, who, gun, b, p, T(AR_NAME[p.kind]) + (l.filter(x => x.kind === p.kind).length > 1 ? ` ${n[p.kind]}` : ''), !std || r.out); }).join(''); };
+    const attach = places(false), paint = places(true), full = arFull(file, gun, b, b.kits, 'kit');
+    const kit = k => { const on = b.kit?.id === k.id, off = (!k.own && !k.added && !!full) || r.out, m = arSpecs().kits[k.id]?.m, name = k.std ? T('Standard') : k.name;
+      return `<li><button type="button" class="ar-kit${on ? ' is-on' : ''}${k.out ? ' is-out' : ''}" data-act="ar-kit" data-item="${k.id}" aria-pressed="${on}"${off ? ' disabled' : ''}><b data-no-i18n>${esc(name)}</b><small data-no-i18n>${esc(T(k.out ? 'Goes out' : k.own ? (k.now && here ? 'In use now' : 'Has') : k.added ? arNew() : 'Add and use'))}${m ? ` · ${esc(arRounds(m))}` : ''}</small></button>
+        ${r.have && k.own && !k.keep && !on && !b.reset ? `<button type="button" class="btn small quiet ar-x" data-act="gg-rm" data-who="${who}" data-gun="${esc(gun)}" data-item="${k.id}" aria-pressed="${!!k.out}" title="${esc(T(k.out ? 'Keep' : 'Remove'))}" aria-label="${esc(tkFill(k.out ? 'Keep: {0}' : 'Remove: {0}', name))}">${ic(k.out ? 'restore' : 'trash')}</button>` : ''}</li>`; };
+    const kits = b.kits.length > 1 ? sec(T('Version'), '', `<ul class="ar-kits">${b.kits.map(kit).join('')}</ul>${full ? `<p class="note">${esc(full)}</p>` : ''}`) : '';
+    const word = WT[e.wt] && !['thrown', 'melee', 'special', 'launcher'].includes(e.wt) ? `${WT[e.wt][0].toLowerCase()} ammo` : '';
+    const am = word ? (S.detail[file]?.ammo || []).filter(a => a.inv === (who === 'jason' ? 1 : 0) && a.label.toLowerCase().replace(/^rubber | non-lethal/g, '') === word) : [];
+    const ammo = am.length ? sec(T('Ammo for it'), '', `<ul class="tk-ammo">${am.map(a => `<li class="${a.full && a.value >= a.full ? 'is-full' : 'is-short'}"><span>${esc(T(a.label))}</span><b class="fig" data-no-i18n>${nf.format(a.value)}${a.full ? ` / ${nf.format(a.full)}` : ''}</b></li>`).join('')}</ul>`) : '';
+    const btn = (act, cls, icon, text, attrs = '') => `<button type="button" class="btn ${cls}" data-act="${act}"${attrs}>${ic(icon)}<span>${esc(T(text))}</span></button>`, mine = ` data-who="${who}"`;
+    const acts = [here ? '' : btn('ar-add', 'primary', 'plus', 'Add this weapon'), r.edits ? btn('ar-undo', 'small', 'undo', 'Undo what I picked here') : '',
+      r.have && !r.out && (b.g?.reset?.ok || b.reset) ? btn('gg-reset', 'small quiet', b.reset ? 'restore' : 'refresh', b.reset ? 'Keep this gun as it is' : 'Reset to the standard kit', `${mine} data-gun="${esc(gun)}" aria-pressed="${b.reset}"`) : '',
+      r.have && key ? btn('rc-gun', 'small quiet', r.out ? 'restore' : 'trash', r.out ? 'Keep this weapon' : 'Take this weapon out', `${mine} data-item="${esc(key.key)}" aria-pressed="${r.out}"`) : '', gn3Button(gun)].join('');
+    const note = t => `<p class="note">${esc(t)}</p>`;
+    return `<article class="ar-det" id="ar-det" data-wt="${esc(e.wt || '')}" tabindex="-1" aria-label="${esc(e.name)}">
+      <header><span class="ar-pic">${arPic(e)}</span><div><h3 class="wn" data-no-i18n>${esc(e.name)}</h3>${wtTag(e.wt)} ${arTags(r)}</div></header>
+      <div class="ar-acts">${acts}</div>${gn3Place(who, gun, e.name)}
+      ${here ? '' : note(T('Goes to the car’s trunk and the lockers, with its standard parts. Experimental: keep a copy of your save.'))}
+      ${!r.have && sbPend(file, who).has(gun) ? `<div class="callout info"><p>${esc(T('A story mission not finished in this save gives or sells this weapon.'))}</p></div>` : ''}
+      ${copies > 1 ? note(tkFill('The save holds {0} of this weapon. What you choose here is for the first one.', copies)) : ''}
+      ${sec(T('What it is'), '', arSpecList(gun, b.kit))}${kits}
+      ${attach ? sec(T('Parts'), std ? b.total >= GUN_MAX.parts ? T('This gun holds as many parts as the game keeps. Remove one to add another.') : '' : T('This version comes with its own parts. To choose parts, go back to the standard one.'), `<div class="ar-places">${attach}</div>`) : ''}
+      ${paint ? sec(T('Paint and finish'), std ? '' : T('This version has its own look.'), `<div class="ar-places">${paint}</div>`) : ''}
+      ${one.length ? wd3Fold('ar-one', T('Parts with no other choice'), `<ul class="ar-one">${one.map(p => `<li>${esc(T(AR_NAME[p.kind]))}: <b>${esc(arPart(p.opts[0].name))}</b></li>`).join('')}</ul>`) : ''}${ammo}</article>`;
+  }
+  function arShown(all) {
+    const words = AR.q.toLowerCase().split(/\s+/).filter(Boolean);
+    return all.filter(r => (!AR.type || r.e.wt === AR.type) && (AR.own === 'all' || (AR.own === 'have' ? r.have || r.added : AR.own === 'edit' ? r.edits : !r.have))
+      && words.every(w => `${r.e.text} ${arSpecs().guns[r.e.id]?.c || ''}`.toLowerCase().includes(w)));
+  }
+  function arList(rows) {
+    if (!rows.length) return empty(T('No weapon matches.'), 'gun');
+    const tile = r => { const sp = arSpecs().guns[r.e.id] || {}, sub = [sp.c, sp.m ? arRounds(sp.m) : ''].filter(Boolean).join(' · '), on = AR.gun === r.e.id;
+      return `<li><button type="button" class="ar-w${on ? ' is-on' : ''}${r.have || r.added ? '' : ' is-none'}" data-act="ar-gun" data-gun="${r.e.id}" aria-pressed="${on}"><span class="ar-wp">${arPic(r.e)}</span><span class="ar-wt"><b class="wn" data-no-i18n>${esc(r.e.name)}</b>${sub ? `<small data-no-i18n>${esc(sub)}</small>` : ''}<span class="ar-tags">${arTags(r)}</span></span></button></li>`; };
+    return [...Object.keys(WT), ''].map(t => [t, rows.filter(r => (WT[r.e.wt] ? r.e.wt : '') === t)]).filter(([, l]) => l.length)
+      .map(([t, l]) => `<section class="ar-grp" data-wt="${t}"><h4><span class="wn">${esc(T(WT[t]?.[0] || 'Other'))}</span> <span class="n" data-no-i18n>${nf.format(l.length)}</span></h4><ul>${l.map(tile).join('')}</ul></section>`).join('');
+  }
+  function arMain(s, who) {
+    const c = wdChar(s.file, who);
+    if (!wdIndex() || !c) return loading('Reading this save…');
+    if (c.problem) return `<div class="callout danger">${esc(ERR['save_' + c.problem] || ERR.save_items_layout)}</div>`;
+    tkGet(s.file, S.detail[s.file], '/api/slot', x => { S.detail[s.file] ||= x; });
+    const all = arRows(s.file, who), rows = arShown(all), has = all.filter(r => r.have || r.added).length, changed = all.filter(r => r.edits).length;
+    if (!all.some(r => r.e.id === AR.gun)) AR.gun = (rows.find(r => r.have) || rows[0] || all[0])?.e.id || '';
+    const sel = all.find(r => r.e.id === AR.gun), pill = (act, v, label, n, t = '') => { const on = AR[act.slice(3)] === v;
+      return `<button type="button" class="ga-pill${on ? ' is-on' : ''}" data-act="${act}" data-v="${v}"${t ? ` data-wt="${t}"` : ''} aria-pressed="${on}"><span${t ? ' class="wn"' : ''}>${esc(T(label))}</span><span class="n" data-no-i18n>${nf.format(n)}</span></button>`; };
+    return `<div class="ar"><p class="wd3-lead">${esc(T('Every weapon of the game: pick one to see what it does, and choose its version, parts and paint. Nothing changes until you save your edits.'))} ${riskTag('experimental')}</p>
+      <div class="ar-tools"><span class="search">${ic('search')}<input type="search" data-ar-q value="${esc(AR.q)}" placeholder="${esc(T('Name, type or calibre'))}" aria-label="${esc(T('Search weapons'))}"></span>
+        <div class="ar-pills" role="group" aria-label="${esc(T('Show'))}">${pill('ar-own', 'all', 'All', all.length)}${pill('ar-own', 'have', 'Has', has)}${pill('ar-own', 'none', 'Not owned', all.filter(r => !r.have).length)}${changed || AR.own === 'edit' ? pill('ar-own', 'edit', 'Changed', changed) : ''}</div></div>
+      <div class="ar-pills" role="group" aria-label="${esc(T('Type'))}">${pill('ar-type', '', 'Every type', all.length)}${Object.keys(WT).map(t => [t, all.filter(r => r.e.wt === t).length]).filter(x => x[1]).map(([t, n]) => pill('ar-type', t, WT[t][0], n, t)).join('')}</div>
+      <div class="ar-cols"><div class="ar-list" id="ar-list">${arList(rows)}</div>${sel ? arDetail(s, who, sel) : ''}</div></div>`;
+  }
+  // the list and the weapon picked are as tall as the window leaves under the section bars, however many lines those take
+  function arTop() {
+    const nav = $('.ar-cols') && $('[data-edit-nav]');
+    if (nav) $('.ar-cols').style.setProperty('--ar-top', `${nav.offsetHeight + 62}px`);
+  }
+  addEventListener('resize', () => arTop());
+  // drawn again after a pick: the list keeps its own scroll and the focus stays on what was pressed
+  function arDraw(focus) {
+    const keep = ['#ar-list', '#ar-det'].map(q => [q, $(q)?.scrollTop || 0]), y = window.scrollY;
+    wdRender(true);
+    for (const [q, top] of keep) if ($(q)) $(q).scrollTop = top;
+    window.scrollTo(0, y);
+    if (focus) $(focus)?.focus({preventScroll: true});
+  }
+  function onLocker(a, b) {
+    const s = slotOf(S.slot), who = S.wd.who;
+    if (!s) return;
+    if (a === 'ar-view') { S.arView = b.dataset.v === 'locker'; S.mainKey = ''; renderMain(); $(`[data-act="ar-view"][data-v="${b.dataset.v}"]`)?.focus({preventScroll: true}); return; }
+    if (!WDX) return;
+    if (a === 'ar-gun') {
+      AR.gun = b.dataset.gun; arDraw(`[data-act="ar-gun"][data-gun="${AR.gun}"]`);
+      const t = $('#ar-det');
+      if (t) { t.scrollTop = 0; if (matchMedia('(max-width: 60rem)').matches) { t.scrollIntoView({block: 'start'}); t.focus({preventScroll: true}); } }
+    } else if (a === 'ar-type' || a === 'ar-own') {
+      AR[a.slice(3)] = b.dataset.v;
+      const l = arShown(arRows(s.file, who));
+      if (l.length && !l.some(r => r.e.id === AR.gun)) AR.gun = l[0].e.id;
+      arDraw(`[data-act="${a}"][data-v="${b.dataset.v}"]`);
+      if ($('#ar-list')) $('#ar-list').scrollTop = 0;
+    } else if (a === 'ar-add') { wdSet(s.file, who, WDX.byId.get(AR.gun), '', true); arDraw('[data-act="ar-undo"]'); }
+    else if (a === 'ar-undo') { arUndo(s.file, who, AR.gun); arDraw('#ar-det'); }
+    else if (a === 'ar-kit') { arUse(s.file, who, AR.gun, 'kit', b.dataset.item); arDraw(`[data-act="ar-kit"][data-item="${b.dataset.item}"]`); }
+  }
+  // ---- TRUNK: all that the game shows at a car's trunk, or that goes with it, in one section: weapons, outfits, ammo and
+  // consumables, and the bags of each car
+  const TK_TABS = [['locker', 'Weapon locker', 'gun', 'Versions, parts, paint and what each weapon does'], ['outfits', 'Outfits', 'hanger', 'The outfits that go in every car'],
+    ['supplies', 'Ammo and consumables', 'ammo', 'What each one carries, and one button to refill it'], ['bags', 'Bags', 'bag', 'What each car carries and what it is worth']];
+  function panelTrunk(s) {
+    if (!wdIndex() || !S.items[s.file]) return loading('Reading this save…');
+    const who = S.wd.who, sub = TK_TABS.some(t => t[0] === S.tkSub) ? S.tkSub : 'locker', c = ofChar(s.file, who) || {key: who}, d = draftOf(s.file);
+    const n = {locker: arRows(s.file, who).filter(r => r.edits).length, outfits: (d.trunkOutfits?.clear?.includes(who) ? 1 : 0) + Object.keys(d.trunkOutfits?.set?.[who] || {}).length, bags: Object.keys(d.garage?.trunks || {}).length};
+    return `<div class="section-head wd3-head"><h2>${esc(T('Trunk'))}</h2><p class="wd3-lead">${esc(T('Everything the car’s trunk gives Lucia and Jason, in one place.'))}</p></div>
+      <nav class="ga-tabs wd-tabs wd3-tabs tk-tabs" role="tablist" aria-label="${esc(T('Trunk'))}">${TK_TABS.map(([id, label, icon, line]) => `<button type="button" class="ga-tab wd-tab wd3-tab${sub === id ? ' is-on' : ''}" role="tab" aria-selected="${sub === id}" aria-controls="tk-stage" data-act="tk-sub" data-sub="${id}"><span class="wd3-tab-ic" aria-hidden="true">${ic(icon)}</span><span class="wd3-tab-txt"><span class="ga-tab-lbl">${esc(T(label))}</span><span class="wd3-tab-sub">${esc(T(line))}</span></span>${n[id] ? `<span class="ga-tab-dot" data-no-i18n>${nf.format(n[id])}</span>` : ''}</button>`).join('')}</nav>
+      ${sub === 'bags' ? '' : wd3Who(s, who)}<div id="tk-stage" role="tabpanel">${sub === 'locker' ? arMain(s, who) : ofTrunkAll(s, c, sub)}</div>`;
   }
   // "Make added weapon variants equippable": a weapon variant (an edition, character or reward kit) that Save Garage
   // 1.44.0 or earlier added shows under Progress > Weapons > Variants but the weapon locker won't equip it, because its
@@ -16415,12 +16658,172 @@
           ${on && !s.applied?.trunkOutfits?.clear?.includes(who) ? `<span class="note">${esc(T('Will be emptied. Save edits to apply it.'))}</span>` : ''}</div>
         <p class="note">${esc(T('This only takes them out of the trunk. Your saved outfits and clothes stay, and you can add outfits again with Add to trunk at a wardrobe in the game. One player did it and the game then said 0/5. Not tested on a PS5 yet, so keep a copy of your save.'))}</p>` : ''}</div>`;
   }
+  const tkFill = (s, ...x) => T(s.replace(/\{(\d)\}/g, (_, d) => x[d]));      // the numbers go in first: a text is looked up with them
+  // what another tab reads, read here once when it isn't there yet; then the part of the page that waits for it is drawn
+  function tkGet(file, have, url, put) {
+    const k = `${file}|${url}`, W = S.tkWait ||= new Set();
+    if (have || W.has(k)) return;
+    W.add(k);
+    api(url + '?file=' + encodeURIComponent(file)).then(put, e => put({failed: e.code || 'request_failed', featured: [], ammo: []})).finally(() => { W.delete(k); if (S.slot !== file) return;
+      if (S.tab === 'trunk' || (S.tab === 'ammo' && S.arView) || (S.tab === 'wardrobe' && S.wd.ofView === 'trunk')) wdRender(true); else rfDraw(); });
+  }
+  // REFILL EVERYTHING: ammo, missing ammo types, consumables, the parachute and armour in one press, for both or for one.
+  // Each is the pick its own page makes (Fill all ammo, Add all missing, Fill all consumables, Fill armour), so the engine
+  // checks it as ever. Minigun ammo stays a pick of its own. What no player has confirmed on a console (exp: the packs, a
+  // parachute to add, the non-lethal ammo types and the consumables marked so) goes along only with its box ticked (#1035)
+  const RF_PARTS = ['ammo', 'consumables', 'missingAmmo', 'world'];
+  const rfExp = () => !!S.keep['rf-exp'];
+  function rfPlan(file, whos, all = rfExp()) {
+    const D = S.detail[file], W = S.world[file], d = draftOf(file), out = [];
+    if (!D || D.failed) return out;
+    for (const who of whos) {
+      const inv = who === 'jason' ? 1 : 0, C = D.consumables?.characters?.find(c => c.key === who), M = D.missingAmmo?.characters?.find(c => c.key === who);
+      for (const a of D.ammo || []) { const k = `${a.inv}:${a.idx}`, now = d.ammo?.[k]?.newValue ?? a.value;
+        if (a.inv === inv && a.full && now < a.full) out.push({who, ammo: true, label: a.label, from: now, to: a.full, go: () => { if (a.value === a.full) delete d.ammo[k]; else d.ammo[k] = {inv: a.inv, idx: a.idx, value: a.value, newValue: a.full, label: `${a.label}, ${whoName(who)}`}; }}); }
+      let room = C && !C.problem ? Math.max(0, (C.itemsFree ?? 0) - missingAmmoRows(file, who) - consRows(file, who) + consDrops(C, consWho(d.consumables?.[who]))) : 0;
+      const cur = C && !C.problem ? consWho(d.consumables?.[who]) : {};
+      for (const x of C && !C.problem ? C.consumables : []) { const now = consTo(x, cur[x.id]), adds = x.state === 'add' && !(x.id in cur);
+        if (now >= x.max || (x.state === 'add' && x.unseen) || (adds && room-- < 1)) continue;
+        out.push({who, kind: 'Consumables', cons: true, exp: x.experimental || (x.tool && x.state === 'add'), label: x.label, from: now, to: x.max, go: () => { d.consumables ||= {}; consSet(d, C, {...consWho(d.consumables[who]), [x.id]: 'max'}); }}); }
+      for (const x of M && !M.problem ? M.missing : []) { if (x.byItself || x.type === 'minigun' || d.missingAmmo?.[who]?.includes(x.id) || room-- < 1) continue;
+        out.push({who, ammo: true, exp: !!x.nonLethal, label: x.label, from: 0, to: x.full, go: () => { d.missingAmmo ||= {}; d.missingAmmo[who] = [...(d.missingAmmo[who] || []), x.id]; }}); }
+      const V = W?.player?.characters?.find(c => c.key === who)?.vest, w = d.world?.[who] || {};
+      if (V?.state === 'can_add' && !w.vest && !w.wearVest && !w.removeVest) out.push({who, kind: 'Armour', label: T('Bulletproof vest'), from: 0, to: W.player.vestArmour, go: () => { d.world[who] = {...(d.world[who] || {}), vest: true}; }});
+    }
+    if (W && !W.failed && d.world && W.armour < W.armourMax && d.world.armour !== 'full') out.push({who: '', kind: 'Armour', label: T('Armour'), from: W.armour, to: W.armourMax, go: () => { d.world.armour = 'full'; }});
+    return all ? out : out.filter(x => !x.exp);
+  }
+  const rfSnap = file => JSON.stringify(RF_PARTS.map(k => draftOf(file)[k] ?? null));
+  const rfLast = file => { const u = S.rfUndo?.[file]; return u && u.now === rfSnap(file) ? u : null; };
+  function refillCard(s) {
+    const file = s.file, D = S.detail[file], W = S.world[file], ready = D && W, both = rfPlan(file, ['lucia', 'jason']), n = who => who === 'both' ? both.length : rfPlan(file, [who]).length, exps = rfPlan(file, ['lucia', 'jason'], true).filter(x => x.exp);
+    tkGet(file, D, '/api/slot', x => { S.detail[file] ||= x; }); tkGet(file, W, '/api/world', x => { S.world[file] ||= x; });
+    const btn = (who, text, cls) => { const k = ready ? n(who) : 0; return `<button type="button" class="btn${cls}" data-act="rf-go" data-who="${who}"${k ? '' : ' disabled'}>${ic('ammo')}<span>${esc(text)}</span>${k ? `<span class="rf-n" data-no-i18n>${nf.format(k)}</span>` : ''}</button>`; };
+    // the count of the button, by kind: it has more than the ammo of the list further down
+    const kinds = ['Ammo', 'Consumables', 'Armour'].map(k => [k, both.filter(x => (x.kind || 'Ammo') === k).length]).filter(([, c]) => c).map(([k, c]) => `${esc(T(k))} <b data-no-i18n>${nf.format(c)}</b>`).join(' + ');
+    const row = x => `<li><span class="rf-who">${esc(x.who ? whoName(x.who) : T('Both'))}</span><span data-no-i18n>${esc(x.label)}</span>${x.exp ? ` <small class="rf-x">${esc(T('Experimental'))}</small>` : ''}<b class="fig" data-no-i18n>${nf.format(x.from)} → ${nf.format(x.to)}</b></li>`;
+    return `<section class="rf" data-refill aria-labelledby="rf-h"><div class="rf-top"><div><h4 id="rf-h">${esc(T('Refill everything'))} ${riskTag('experimental')}</h4>
+        <p class="note">${esc(T('Ammo, consumables, the parachute and armour, each up to the most the game lets a character carry.'))}</p></div>
+        <div class="rf-acts">${btn('both', T('Refill both'), ' primary')}${btn('lucia', 'Lucia', ' small')}${btn('jason', 'Jason', ' small')}${rfLast(file) ? `<button type="button" class="btn small quiet" data-act="rf-undo">${ic('undo')}<span>${esc(T('Undo'))}</span></button>` : ''}</div></div>
+      ${!ready ? `<p class="loading" role="status">${esc(T('Checking what is missing…'))}</p>` : D.failed ? `<p class="note">${esc(T('The ammo of this save couldn’t be read.'))}</p>` : !both.length ? `<p class="rf-full">${ic('check')}<span>${esc(T(rfLast(file) ? 'Everything is picked. Save your edits to write it.' : 'Nothing is missing: both are full.'))}</span></p>`
+        : `<details class="rf-list" data-keep="rf-list" ${S.keep['rf-list'] ?? true ? 'open' : ''}><summary>${ic('chevron-down')}<span>${esc(T('What is missing'))}: ${kinds}</span></summary><ul>${both.map(row).join('')}</ul></details>`}
+      ${ready && (exps.length || rfExp()) ? `<label class="check rf-exp"><input type="checkbox" data-rf-exp ${rfExp() ? 'checked' : ''}><span>${esc(tkFill('Also fill the experimental ones ({0})', nf.format(exps.length)))}${exps.length ? `: <span data-no-i18n>${esc([...new Set(exps.map(x => x.label))].join(', '))}</span>` : ''}<small>${esc(T('They are written the way the game writes them, but no player has confirmed them on a console yet.'))}</small></span></label>` : ''}
+      <p class="note rf-out">${esc(T('Left out: minigun ammo, which has a button of its own.'))}</p></section>`;
+  }
+  const rfDraw = () => { const el = $('[data-refill]'), s = slotOf(S.slot); if (el && s) el.outerHTML = refillCard(s); };
+  function onRefill(a, b) {
+    const s = slotOf(S.slot), file = s?.file;
+    if (!s) return;
+    if (a === 'rf-undo') { const u = rfLast(file); if (u) { const was = JSON.parse(u.was); RF_PARTS.forEach((k, i) => { if (was[i] == null) delete draftOf(file)[k]; else draftOf(file)[k] = was[i]; }); delete S.rfUndo[file]; } }
+    else {
+      const plan = rfPlan(file, b.dataset.who === 'both' ? ['lucia', 'jason'] : [b.dataset.who]).filter(x => !b.dataset.only || x[b.dataset.only]), was = rfSnap(file);
+      if (!plan.length) return;
+      for (const x of plan) x.go();
+      (S.rfUndo ||= {})[file] = {was, now: rfSnap(file)};
+      toast(tkFill('{0} picked. It is written when you save your edits.', nf.format(plan.length)), 'ok');
+    }
+    if (S.tab === 'wardrobe' || S.tab === 'trunk') wdRender(true); else { S.mainKey = ''; renderMain(); }
+    renderPending(); renderCounts();
+    $(a === 'rf-undo' ? '[data-act="rf-go"]:not(:disabled)' : '[data-act="rf-undo"]')?.focus({preventScroll: true});
+  }
+  // THE BAGS OF EVERY CAR: a card a car, as wide as its bags need, the most valuable first, and in it a card a bag with what
+  // each thing and the whole is worth. In the Wardrobe's trunk view (at 'tk') and under Trunks in the Garage ('ga'), the
+  // edits not saved yet counted in. -> {n: bags, worth, star: some amount can vary, html ('' without a bag)}
+  const GA_BAG_STAR = '* From players and guides, who don’t all agree, so the amount can vary. Without a star, players were paid exactly that.';
+  function gaBagCards(file, at) {
+    const G = S.garage[file], X = gaIndex(G), cat = G.trunkCatalog || {}, comm = new Map((cat.commodities || []).map(x => [x.id, x])), bagOf = new Map((cat.bags || []).map(x => [x.id, x])), name = new Map([...(cat.items || []), ...(cat.commodities || []), ...(cat.bags || [])].map(x => [x.id, x.label]));
+    for (const v of G.vehicles || []) for (const b of v.trunk?.slots || []) for (const x of [b, ...(b.contents || [])]) if (x.label && !name.get(x.item)) name.set(x.item, x.label);
+    const label = id => name.get(id) || '0x' + String(id).toUpperCase(), worth = l => gaWorthText(gaLootWorth(comm, l)) || (l.length ? T('Not known yet') : '$0'), mid = l => { const w = gaLootWorth(comm, l); return (w.lo + w.hi) / 2; };
+    const sum = l => [...l.reduce((m, x) => { const e = m.get(x.item) || {item: x.item, qty: 0}; e.qty += x.qty; return m.set(x.item, e); }, new Map()).values()];
+    const cars = [...(G.vehicles || []), ...gaTrunkNew(file)].map(v => { const st = gaTrunkState(file, v); return {v, st, all: st.slots.flatMap(b => b.contents || [])}; }).filter(x => x.st.slots.length).sort((a, b) => mid(b.all) - mid(a.all));
+    const bag = b => { const l = sum(b.contents || []).sort((x, y) => mid([y]) - mid([x])), top = mid(l) || 1, kind = bagOf.get(b.item)?.kind;
+      return `<li class="tk-bag${kind ? ` is-${esc(kind)}` : ''}"><div class="tk-bag-h">${ic('bag')}<b data-no-i18n>${esc(label(b.item))}</b></div><div class="tk-bag-w" data-no-i18n>${esc(worth(l))}</div>
+        ${l.length ? `<ul>${l.map(x => `<li><span data-no-i18n>${esc(label(x.item))} <small>× ${nf.format(x.qty)}</small></span><b class="fig" data-no-i18n>${esc(worth([x]))}</b><i aria-hidden="true" style="--w:${Math.round(100 * mid([x]) / top)}%"></i></li>`).join('')}</ul>` : `<p class="note">${esc(T('Empty'))}</p>`}</li>`; };
+    const car = ({v, st, all}) => { const k = `${at}-c${v.guid}`, pic = gaPicImg(X.byId.get(v.model), v), n = st.slots.length, plate = v.plate ? ` <small data-no-i18n>${esc(v.plate)}</small>` : '';
+      const go = at === 'tk' ? `<button type="button" class="btn small" data-act="tab" data-tab="garage" data-sub="trunks" data-trunk="${esc(v.guid)}">${ic('trunk')}<span>${esc(T('Change it in the Garage'))}</span></button>`
+        : `<button type="button" class="btn small" data-act="tk-sel" data-guid="${esc(v.guid)}">${ic('trunk')}<span>${esc(T('Change this trunk'))}</span></button>`;
+      return `<details class="tk-box tk-car" style="--n:${n}" data-keep="${esc(k)}" ${S.keep[k] ?? true ? 'open' : ''}><summary>${ic('chevron-down')}<span class="tk-car-pic">${pic || ic('car')}</span><span class="tk-h"><span data-no-i18n>${esc(v.label)}</span>${plate}<small class="tk-sub">${esc(n === 1 ? T('1 bag') : tkFill('{0} bags', nf.format(n)))}${st.dirty ? ` · ${esc(T('Unsaved edit'))}` : ''}</small></span><span class="tk-total" data-no-i18n>${esc(worth(all))}</span></summary>
+        <div><ul class="tk-bagrow">${st.slots.map(bag).join('')}</ul><div class="row">${go}</div></div></details>`; };
+    const grand = cars.flatMap(x => x.all);
+    return {n: cars.reduce((n, x) => n + x.st.slots.length, 0), worth: grand.length ? worth(grand) : '', star: gaLootWorth(comm, grand).star, html: cars.length ? `<div class="tk-cars">${cars.map(car).join('')}</div>` : ''};
+  }
+  // EVERYTHING IN THE TRUNK: the three things a save keeps there, each from what the page reads already. The outfits and the
+  // weapons are the character's, in whichever car is opened; the bags are in one car. Shown only: each has its own page
+  function ofTrunkAll(s, c, only = '') {
+    const on = k => !only || only === k;       // one part of it, for the Trunk section
+    const who = c.key, file = s.file, me = whoName(who), X = S.items[file]?.trunkOutfits, places = X?.problem ? [] : X?.characters?.[who]?.places || [];
+    const piece = (pic, name, sub = '') => `<li class="tk-it">${pic || `<span class="tk-none">${ic('hanger')}</span>`}<span><b data-no-i18n>${esc(name)}</b>${sub ? `<small>${sub}</small>` : ''}</span></li>`;
+    const fold = (key, head, n, body, open = false) => `<details class="tk-box" data-keep="tk-${key}" ${S.keep['tk-' + key] ?? open ? 'open' : ''}><summary>${ic('chevron-down')}<span class="tk-h">${head}</span><span class="tk-n" data-no-i18n>${n === '' ? '' : nf.format(n)}</span></summary>${body}</details>`;
+    for (const p of places) if (p.kind === 'game' && !p.name) tkKeep(who, p.ref);
+    const TO = draftOf(file).trunkOutfits, off = !!TO?.clear?.includes(who), eff = places.map((p, i) => off ? '' : TO?.set?.[who]?.[i] ?? p.ref ?? ''), used = eff.filter(Boolean), opts = tkOptions(file, who);
+    const place = (ref, i) => {
+      const now = places[i].ref || '', changed = ref !== now, done = changed && (s.applied?.trunkOutfits?.clear?.includes(who) ? '' : s.applied?.trunkOutfits?.set?.[who]?.[i]) === ref, o = opts.find(x => x.ref === ref), sl = o?.slot && c.outfitSlots?.find(x => x.slot === o.slot), kits = sl?.kits || (sl?.has ? c.outfits.find(y => y.id === sl.has)?.garments : null) || [];
+      const unnamed = ref && o?.kind === 'game', free = opts.filter(x => x.ref === ref || !eff.includes(x.ref)), grp = (k, label) => { const l = free.filter(x => x.kind === k); return l.length ? `<optgroup label="${esc(T(label))}">${l.map(x => `<option value="${x.ref}"${x.ref === ref ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</optgroup>` : ''; };
+      const body = kits.length ? `<ul class="tk-grid">${kits.map(g => piece(w3ePic(who, g.id, 'tk-pic'), ofGarmentName(g) || `0x${g.id.toUpperCase()}`)).join('')}</ul>`
+        : !ref ? `<p class="note">${esc(T('This place is free.'))}</p>` : `<p class="note">${esc(T(unnamed ? 'The save holds only this outfit’s code, not its name or its pieces.' : 'A ready-made outfit of the game.'))}</p>${unnamed ? `<label class="tk-name"><span>${esc(T('Give it a name, to find it again:'))}</span><input type="text" class="in" list="tk-names" maxlength="60" value="${esc(tkKnown()[who]?.[ref] || '')}" data-tk-name="${who}|${ref}" autocomplete="off"></label>` : ''}`;
+      return `<div class="tk-place${changed && !done ? ' is-changed' : ''}">${fold(`${who}-o${i}`, `<span class="tk-i" data-no-i18n>${i + 1}</span><span>${esc(ref ? tkName(file, who, ref) : T('Free'))}</span>${changed && !done ? ` <span class="ga-flag new">${esc(T('Not saved yet'))}</span>` : ''}`, kits.length || '', body, !i)}
+        <div class="tk-acts"><label><span class="vh">${esc(tkFill('Outfit for place {0}', i + 1))}</span><select data-tk-place="${who}|${i}"><option value="">${esc(T(ref ? 'Swap for…' : 'Put an outfit here…'))}</option>${grp('saved', 'Your saved outfits')}${grp('ready', 'Ready-made outfits you own')}${grp('game', 'Shop and story outfits seen in the trunk')}</select></label>
+          ${changed ? `<button type="button" class="btn small quiet" data-act="tk-place-undo" data-who="${who}" data-i="${i}">${ic('undo')}<span>${esc(T('Undo'))}</span></button>` : ref ? `<button type="button" class="btn small" data-act="tk-place-out" data-who="${who}" data-i="${i}">${ic('trash')}<span>${esc(T('Take out'))}</span></button>` : ''}</div></div>`; };
+    const learn = `<details class="tk-learn" data-keep="tk-learn" ${S.keep['tk-learn'] ? 'open' : ''}><summary>${ic('info')}<span>${esc(T('An outfit from a shop isn’t in the list?'))}</span></summary><p class="note">${esc(T('A save names a shop’s or the story’s outfit only while it is in a trunk. In the game, add it to the trunk from My Outfits and save. Open that save here once: Save Garage remembers the outfit, you give it a name, and from then on you can put it back from this list.'))}</p></details><datalist id="tk-names">${TK_NAMES.map(n => `<option value="${esc(n)}"></option>`).join('')}</datalist>`;
+    const guns = Object.keys(S.items[file]?.removableClothing?.[who]?.guns?.stored || {}).map(id => WDX?.byId.get(id) || {id, name: '0x' + id.toUpperCase()}).sort((a, b) => a.name.localeCompare(b.name));
+    const dAmmo = draftOf(file), ammo = (S.detail[file]?.ammo || []).filter(a => a.inv === (who === 'jason' ? 1 : 0)).map(a => ({label: a.label, full: a.full, now: dAmmo.ammo?.[`${a.inv}:${a.idx}`]?.newValue ?? a.value})).filter(a => a.now > 0 || a.full)
+      .concat((S.detail[file]?.missingAmmo?.characters?.find(m => m.key === who)?.missing || []).filter(m => !m.byItself && m.type !== 'minigun').map(m => ({label: m.label, full: m.full, exp: !!m.nonLethal && !rfExp(), now: dAmmo.missingAmmo?.[who]?.includes(m.id) ? m.full : 0})));
+    const ammoRow = a => { const short = a.full && a.now < a.full && !a.exp;
+      return `<li class="${short ? 'is-short' : a.full && a.now >= a.full ? 'is-full' : ''}"><span>${esc(a.label)}${a.exp && a.now < a.full ? ` <small class="rf-x">${esc(T('Experimental'))}</small>` : ''}</span><b class="fig" data-no-i18n>${nf.format(a.now)}${a.full ? ` / ${nf.format(a.full)}` : ''}</b>${short ? `<span class="vh">${esc(T('Not full'))}</span>` : ''}</li>`; };
+    const ammoLeft = rfPlan(file, [who]).filter(x => x.ammo).length, ammoGo = `<button type="button" class="btn small tk-ammo-go" data-act="rf-go" data-who="${who}" data-only="ammo"${ammoLeft ? '' : ' disabled'}>${ic('ammo')}<span>${esc(T('Refill ammo'))}</span>${ammoLeft ? `<span class="rf-n" data-no-i18n>${nf.format(ammoLeft)}</span>` : ''}</button>`;
+    // what the character has in the pockets, as the ammo above: the game's trunk menu doesn't hold these either
+    const C = S.detail[file]?.consumables, mineC = C?.characters?.find(x => x.key === who), curC = consWho(dAmmo.consumables?.[who]);
+    const cons = (mineC && !mineC.problem ? mineC.consumables : []).map(x => ({label: x.label, full: x.max, exp: x.experimental && !rfExp(), now: consTo(x, curC[x.id]), unseen: x.unseen})).filter(x => x.now > 0 || !x.unseen);
+    const consLeft = rfPlan(file, [who]).filter(x => x.cons).length, consGo = `<button type="button" class="btn small tk-ammo-go" data-act="rf-go" data-who="${who}" data-only="cons"${consLeft ? '' : ' disabled'}>${ic('health')}<span>${esc(T('Refill consumables'))}</span>${consLeft ? `<span class="rf-n" data-no-i18n>${nf.format(consLeft)}</span>` : ''}</button>`;
+    const food = C?.pantry || [];
+    const G = S.garage[file], D = S.detail[file];
+    tkGet(file, G, '/api/garage', x => { S.garage[file] ||= x; }); tkGet(file, D, '/api/slot', x => { S.detail[file] ||= x; });
+    const load = `<p class="loading" role="status">${esc(T('Loading…'))}</p>`;
+    const B = G && !G.failed ? gaBagCards(file, 'tk') : {n: 0};
+    const sec = (title, say, body) => `<section class="tk-sec"><h4>${esc(title)}</h4><p class="note">${esc(say)}</p>${body}</section>`, none = x => `<p class="note tk-empty">${esc(T(x))}</p>`;
+    return `<div class="tk">
+      ${on('supplies') ? refillCard(s) : ''}
+      ${on('outfits') ? sec(`${T('Outfits in the car trunk')} (${me}): ${nf.format(used.length)}/${nf.format(places.length || 5)}`, T('With every piece: hats, glasses, masks, tops, shoes and so on. They are there in every car.'), places.length ? eff.map(place).join('') + learn : none('This save has no trunk places for this character yet. Add an outfit to the trunk once in the game.')) : ''}
+      ${on('weapons') ? sec(`${T('Stored weapons')} (${me}): ${nf.format(guns.length)}`, T('The weapons this character owns and isn’t carrying. The save doesn’t tell the trunk and the lockers apart.'), guns.length ? fold(`${who}-g`, esc(T('Weapons')), guns.length, `<ul class="tk-grid">${guns.map(g => piece(`<span class="tk-pic is-gun">${weaponPic(g.wt === 'melee' ? 'weaponspec_melee_' : '', g.name)}</span>`, g.name)).join('')}</ul>`) : none('No weapon is stored.')) : ''}
+      ${on('supplies') ? sec(`${T('Ammo')} (${me})`, T('The game keeps ammo with the character, not in the trunk. It is here so that you see it all in one place.'), !D ? load : D.failed ? none('The ammo of this save couldn’t be read.') : ammo.length ? `<div class="tk-ammo-box">${ammoGo}${fold(`${who}-a`, esc(T('Ammo')), ammo.length, `<ul class="tk-ammo">${ammo.map(ammoRow).join('')}</ul>`, true)}</div>` : none('This character has no ammo.')) : ''}
+      ${on('supplies') ? sec(`${T('Consumables')} (${me})`, T('The game keeps these in the character’s pockets, not in the trunk.'), !D ? load : D.failed || !cons.length ? none('The consumables of this save couldn’t be read.') : `<div class="tk-ammo-box">${consGo}${fold(`${who}-c`, esc(T('Consumables')), cons.length, `<ul class="tk-ammo">${cons.map(ammoRow).join('')}</ul>`, true)}</div>`) : ''}
+      ${food.length && on('supplies') ? sec(T('Food and drinks at the safehouse'), T('The game keeps them there for both characters. Shown only: nothing here changes them.'), fold('food', esc(T('Food and drinks')), food.length, `<ul class="tk-ammo">${food.map(x => `<li><span data-no-i18n>${esc(x.label)}</span><b class="fig" data-no-i18n>${nf.format(x.qty)}</b></li>`).join('')}</ul>`, true)) : ''}
+      ${on('bags') ? sec(`${T('Bags in each car')}: ${nf.format(B.n)}${B.worth ? ` · ${B.worth}` : ''}`, T('Bags and what is in them belong to one car, whoever drives it.') + (B.star ? ' ' + T(GA_BAG_STAR) : ''), !G ? load : G.failed ? none('The garage of this save couldn’t be read.') : B.html || none('No car has a bag in its trunk.')) : ''}</div>`;
+  }
+  // what may go into a place: {ref, kind, name, slot}. saved: the character's own; ready: the game's own it has as a
+  // wardrobe row; game: one that only a trunk names, from this save or remembered from another
+  function tkOptions(file, who) {
+    const c = S.items[file]?.trunkOutfits?.characters?.[who], known = tkKnown()[who] || {}, out = [];
+    for (const p of c?.saved || []) out.push({ref: p.ref, kind: 'saved', slot: p.slot, name: `${T(`Outfit slot ${nf.format(p.number)}`)}${p.name ? ': ' + p.name : ''}`});
+    for (const p of c?.ready || []) out.push({ref: p.ref, kind: 'ready', name: p.name || '0x' + p.ref.toUpperCase()});
+    const game = new Set([...(c?.places || []).filter(p => p.kind !== 'free').map(p => p.ref), ...Object.keys(known)]);
+    for (const ref of game) if (!out.some(x => x.ref === ref)) { const p = c?.places?.find(y => y.ref === ref);
+      out.push({ref, kind: 'game', name: known[ref] || p?.name || (p?.kind === 'empty' ? `${T(`Outfit slot ${nf.format(p.number)}`)}: ${T('Empty')}` : tkFill('Unnamed outfit {0}', ref.toUpperCase()))}); }
+    return out;
+  }
+  const tkName = (file, who, ref) => !ref ? T('Free') : tkOptions(file, who).find(x => x.ref === ref)?.name || '0x' + ref.toUpperCase();
+  // one place: ref '' frees it, null is what the save has
+  function tkPlace(who, i, ref) {
+    const s = slotOf(S.slot), d = s && draftOf(s.file), places = S.items[s?.file]?.trunkOutfits?.characters?.[who]?.places;
+    if (!places?.[i]) return;
+    const o = d.trunkOutfits || {clear: []}, mine = {...(o.set?.[who] || {})};
+    if (o.clear?.includes(who)) { o.clear = o.clear.filter(w => w !== who); places.forEach((p, k) => { if (p.ref) mine[k] = ''; }); }
+    if (ref == null || ref === (places[i].ref || '')) delete mine[i]; else mine[i] = ref;
+    o.set = {...(o.set || {}), [who]: mine};
+    for (const w of Object.keys(o.set)) if (!Object.keys(o.set[w]).length) delete o.set[w];
+    if (!Object.keys(o.set).length) delete o.set;
+    if (toCount(o)) d.trunkOutfits = o; else delete d.trunkOutfits;
+    wdRender(true); renderPending(); renderCounts();
+    $(`[data-tk-place="${who}|${i}"]`)?.focus({preventScroll: true});
+  }
   function onTrunk(b) {
     const s = slotOf(S.slot), who = b.dataset.who;
     if (!s || !['lucia', 'jason'].includes(who)) return;
     const d = draftOf(s.file), list = new Set(d.trunkOutfits?.clear || []);
     if (list.has(who)) list.delete(who); else list.add(who);
-    if (list.size) d.trunkOutfits = {clear: [...list]}; else delete d.trunkOutfits;
+    const set = {...(d.trunkOutfits?.set || {})};
+    if (list.has(who)) delete set[who];                     // the whole trunk out: no single place is left to change
+    if (list.size || Object.keys(set).length) d.trunkOutfits = {clear: [...list], ...(Object.keys(set).length ? {set} : {})}; else delete d.trunkOutfits;
     wdRender(true);
     $(`[data-act="to-clear"][data-who="${who}"]`)?.focus({preventScroll: true});
   }
@@ -16527,7 +16930,7 @@
     const usedSlots = plan ? Math.min(lim, plan.filled) : Math.max(0, lim - projFree), pct = lim > 0 ? Math.min(100, Math.round(100 * usedSlots / lim)) : 0;
     // 1.53.0 redesign: the outfit slots meter, then one list at a time: Ready-made outfits, Story outfits or Your outfit
     // slots (S.wd.ofView, as big toggles; Find a feature opens the right one)
-    const nStory = ofStoryList(c).length, views = [['ready', 'Ready-made outfits', 'hanger', ready.length], ...(nStory ? [['story', 'Story outfits', 'flag', nStory]] : []), ['slots', 'Your outfit slots', 'grid', occupied.length]];
+    const nStory = ofStoryList(c).length, views = [['ready', 'Ready-made outfits', 'hanger', ready.length], ...(nStory ? [['story', 'Story outfits', 'flag', nStory]] : []), ['slots', 'Your outfit slots', 'grid', occupied.length], ['trunk', T('In the trunk'), 'trunk', (S.items[s.file]?.trunkOutfits?.characters?.[who]?.places || []).filter(p => p.kind !== 'free').length]];
     const view = views.some(v => v[0] === S.wd.ofView) ? S.wd.ofView : 'ready';
     const viewBar = `<div class="wd3-views" role="group" aria-label="${esc(T('Which outfits'))}">${views.map(([k, label, icon, n]) => `<button type="button" class="wd3-view${view === k ? ' is-on' : ''}" data-act="wd-ofview" data-v="${k}" aria-pressed="${view === k}">
         ${ic(icon)}<span class="wd3-view-lbl">${esc(label)}</span><span class="wd3-view-n" data-no-i18n>${nf.format(n)}</span></button>`).join('')}</div>`;
@@ -16554,7 +16957,7 @@
       ${c.leftovers ? `<p class="note of-leftovers">${c.leftovers === 1 ? 'One outfit slot holds a name but no garments: the game emptied it and doesn’t list it.'
         : esc(`${nf.format(c.leftovers)} outfit slots hold a name but no garments: the game emptied them and doesn’t list them.`)} Save Garage counts these as empty and may put an outfit there (not tested on a PS5 yet).</p>` : ''}
       ${viewBar}
-      <div class="wd3-view-body">${view === 'story' ? ofStory(s, c) : view === 'slots' ? (slots || `<div class="of-slots"><h4>Your outfit slots</h4>${empty('No outfit slots are in use yet.', 'hanger')}</div>`) + ofDraw(s, who) + ofTrunk(s, who) : `${readyView}${ofModded(s, c)}`}</div>`;
+      <div class="wd3-view-body">${view === 'story' ? ofStory(s, c) : view === 'trunk' ? ofTrunkAll(s, c) : view === 'slots' ? (slots || `<div class="of-slots"><h4>Your outfit slots</h4>${empty('No outfit slots are in use yet.', 'hanger')}</div>`) + ofDraw(s, who) + ofTrunk(s, who) : `${readyView}${ofModded(s, c)}`}</div>`;
   }
   // each outfit's title as Saved outfits shows it: the game's name, numbered where two ready-made outfits share it (Lucia's
   // Jumpsuit, Jason's Police), a story outfit's own title (ofStoryTitle), null for an outfit without a name ("Outfit N")
@@ -18236,6 +18639,33 @@
     for (const sl of slots || []) for (const c of sl.contents || []) total += (byId.get(c.item)?.unitValue || 0) * (c.qty || 0);
     return total;
   }
+  // trunkworth-171 (garage.py LOOT VALUES): what loot is worth, {lo, hi, star, unknown}: a range where reports differ, a
+  // star where nobody was seen paid exactly that, unknown where some of it has no value (it isn't counted then)
+  function gaLootWorth(byId, contents) {
+    const w = {lo: 0, hi: 0, star: false, unknown: false};
+    for (const c of contents || []) {
+      const cm = byId.get(c.item), n = c.qty || 0;
+      if (!cm?.unitValue) { if (n) w.unknown = true; continue; }
+      w.lo += cm.unitValue * n; w.hi += (cm.unitHigh || cm.unitValue) * n;
+      if (!cm.sure) w.star = true;
+    }
+    return w;
+  }
+  // "$17,820", "$44,550 to $59,400 *", or '' when there is nothing with a value
+  const gaWorthText = w => !w.lo ? '' : (w.hi > w.lo ? T('$' + nf.format(w.lo) + ' to $' + nf.format(w.hi)) : '$' + nf.format(w.lo)) + (w.star ? '\u00a0*' : '');
+  const gaTrunkWorth = (G, slots) => gaLootWorth(new Map((G.trunkCatalog?.commodities || []).map(c => [c.id, c])), (slots || []).flatMap(sl => sl.contents || []));
+  // the two tables behind the star: every loot, and what each buyer pays
+  function gaLootTables(cat) {
+    const one = (c, n) => gaWorthText(gaLootWorth(new Map([[c.id, c]]), [{item: c.id, qty: n}])) || T('Not known yet');
+    const pct = p => p == null ? T('Not known yet') : p === 100 ? '100%' : `~${p}%`;
+    return `<details class="gtr-worth" data-keep="lootWorth" ${S.keep.lootWorth ? 'open' : ''}><summary>What the loot is worth</summary>
+      <p class="note">${esc(T('* From players and guides, who don’t all agree, so the amount can vary. Without a star, players were paid exactly that.'))} ${esc(T('Marked Bills T1 to T4 were seen on a PS5 in chapter 4. Another chapter may pay differently.'))}</p>
+      <div class="gtr-tables"><table><thead><tr><th>Loot</th><th>One</th><th>A bag of 99</th></tr></thead><tbody>${(cat.commodities || []).map(c => `
+        <tr><th scope="row">${esc(c.label)}</th><td>${esc(one(c, 1))}</td><td>${esc(one(c, 99))}</td></tr>`).join('')}</tbody></table>
+      ${(cat.buyers || []).length ? `<div><p class="note">${esc(T('The best buyer pays these amounts: Tyrone for narcotics, Yasmani for jewelry and marked bills. The others pay a part of them.'))}</p>
+        <table><thead><tr><th>Buyer</th><th>Narcotics</th><th>Jewelry</th><th>Marked bills</th></tr></thead><tbody>${cat.buyers.map(b => `
+        <tr><th scope="row" data-no-i18n>${esc(b.name)}</th><td>${esc(pct(b.narcotics))}</td><td>${esc(pct(b.jewelry))}</td><td>${esc(pct(b.bills))}</td></tr>`).join('')}</tbody></table></div>` : ''}</div></details>`;
+  }
   function gaTrunks(s) {
     if (!S.models3d) m3dLoad();
     const G = S.garage[s.file], X = gaIndex(G), cat = G.trunkCatalog || {sizes: [0, 2, 4, 6, 10], bags: [], commodities: [], presets: []};
@@ -18255,7 +18685,7 @@
     const picOf = v => gaPicImg(X.byId.get(v.model), v);
     const whereLbl = w => w === 'garage' ? 'Garage' : w === 'storage' ? 'Storage' : w === 'exclusive' ? 'Exclusive' : w === 'impound' ? 'Impound' : w === 'new' ? 'Being added' : (w || 'Vehicle');
     const railItems = vehs.map(v => {
-      const st = gaTrunkState(s.file, v), val = gaTrunkVal(G, st.slots), on = v.guid === sel.guid;
+      const st = gaTrunkState(s.file, v), worth = gaWorthText(gaTrunkWorth(G, st.slots)), on = v.guid === sel.guid;
       return `<button type="button" class="gtr-veh${on ? ' is-on' : ''}${st.dirty ? ' is-dirty' : ''}" data-act="ga-tr-sel" data-guid="${esc(v.guid)}">
         <span class="gtr-vpic">${picOf(v)}</span>
         <span class="gtr-vinfo">
@@ -18264,13 +18694,13 @@
             <span>${esc(whereLbl(v.where))}</span>
             <span>·</span>
             <span>${st.size ? `${st.slots.length}/${st.size} slots` : 'No trunk'}</span>
-            ${val ? `<span class="gtr-cash">$${nf.format(val)}</span>` : ''}
+            ${worth ? `<span class="gtr-cash">${esc(worth)}</span>` : ''}
           </span>
         </span>
       </button>`;
     }).join('');
 
-    const st = gaTrunkState(s.file, sel), val = gaTrunkVal(G, st.slots), qtyMax = cat.qtyMax || 99;
+    const st = gaTrunkState(s.file, sel), worth = gaTrunkWorth(G, st.slots), qtyMax = cat.qtyMax || 99;
     // the model's own trunk (read()'s catalogue: trunk, trunkFrom; garage.py TRUNKS OF ADDED CARS). 'estimate' (GitHub
     // #283): the game's files give the model no size, so an add gives it the smallest the game uses, and the tab says so;
     // a car with no trunk row (one added before 1.57.0) is offered the model's size in one click
@@ -18283,7 +18713,8 @@
     // Add-commodity dropdown: remember each slot's pick (S.ga.trunkAddc, keyed guid:slot) so a redraw of the tab
     // (after an add, resize or quantity change) keeps the chosen commodity instead of snapping back to the first option
     // (GitHub #453: "trunk reverting coke to Marked Bills T5"). No pick yet means the first option, as before.
-    const commOptsFor = key => { const want = S.ga.trunkAddc?.[key] || ''; return (cat.commodities || []).map(c => `<option value="${esc(c.id)}"${c.id === want ? ' selected' : ''}>${esc(c.label)}${c.unitValue ? ` ($${nf.format(c.unitValue)})` : ''}</option>`).join(''); };
+    const oneWorth = c => gaWorthText(gaLootWorth(commById, [{item: c.id, qty: 1}]));
+    const commOptsFor = key => { const want = S.ga.trunkAddc?.[key] || ''; return (cat.commodities || []).map(c => `<option value="${esc(c.id)}"${c.id === want ? ' selected' : ''}>${esc(c.label)}${oneWorth(c) ? ` (${esc(oneWorth(c))})` : ''}</option>`).join(''); };
     // TRUNKLESS MODELS (1.60.0): the game gives this model no trunk, so it says so, and the sizes need Experimental
     const none = gaTrunkNone(s.file, sel), noneSizes = none && !gaExpSaved();
     const noneNote = none ? `<p class="note gtr-none">${noneSizes ? '' : riskTag('experimental') + ' '}<span>${esc(T('The game gives this model no trunk: its files have none for it, as for bikes, boats and aircraft. A trunk written here holds nothing in the game.'))}</span>${noneSizes ? ` <span>${esc(T('Turn on Experimental to write one anyway.'))}</span>` : ''}</p>` : '';
@@ -18295,7 +18726,7 @@
     ).join('');
     const note16 = sizes16.length ? `<p class="note gtr-16">${riskTag('experimental')} <span>${esc(T('Experimental, tested on a PS5 by a player: up to 16 bags; only 10 loose bags stay on the ground at once.'))}</span></p>` : '';
     // a preset's worth from the catalogue's unit values (what testers were paid at a fence; none where it isn't known)
-    const preVal = pid => { const p = (cat.presets || []).find(x => x.id === pid); return (p?.contents || []).reduce((n, c) => n + (commById.get(c.item)?.unitValue || 0) * (c.qty || 0), 0); };
+    const preWorth = pid => gaWorthText(gaLootWorth(commById, (cat.presets || []).find(x => x.id === pid)?.contents));
     const quickPresets = [
       ['marked_t5_99', 'Marked Bills T5 ×99'],
       ['cocaine_99', 'Cocaine ×99'],
@@ -18303,7 +18734,7 @@
       ['weed_99', 'Weed ×99'],
       ['lean_99', 'Lean ×99'],
       ['jewelry_99', 'Jewelry ×99'],
-    ].map(([pid, lbl]) => [pid, lbl, preVal(pid) ? `$${nf.format(preVal(pid))}` : '']);
+    ].map(([pid, lbl]) => [pid, lbl, preWorth(pid)]);
     const t5 = commById.get('faef2a6a')?.unitValue || GA_TR_T5;
 
     const itemGroups = ['Weapons', 'Consumables', 'Stash Bags', 'Commodities'];
@@ -18323,12 +18754,12 @@
     for (let i = 0; i < st.size; i++) {
       const sl = byIdx.get(i);
       if (sl) {
-        const isBag = bagById.has(sl.item);
+        const isBag = bagById.has(sl.item), bagWorth = (sl.contents || []).length > 1 ? gaWorthText(gaLootWorth(commById, sl.contents)) : '';
         const lbl = bagById.get(sl.item)?.label || itemById.get(sl.item)?.label || commById.get(sl.item)?.label || ('Item ' + sl.item);
         const rows = (sl.contents || []).map((c, ci) => {
           const cm = commById.get(c.item);
           const clbl = cm?.label || ('0x' + c.item);
-          const sub = cm?.unitValue ? `$${nf.format(cm.unitValue * (c.qty || 0))}` : `0x${c.item}`;
+          const sub = gaWorthText(gaLootWorth(commById, [c])) || `0x${c.item}`;
           const valInput = cm?.unitValue ? `<label class="gtr-val-wrap" title="Set target $ value in this bag ($${cm.unitValue}/unit, max $${nf.format(cm.unitValue * qtyMax)})"><span>$</span><input class="gtr-val" type="number" min="${cm.unitValue}" max="${cm.unitValue * qtyMax}" step="${cm.unitValue}" value="${cm.unitValue * (c.qty || 1)}" data-ga-tr-cval="${esc(sel.guid)}" data-slot="${i}" data-ci="${ci}" data-unit="${cm.unitValue}" aria-label="Target dollar value"></label>` : '';
           // 1.60.0 (garagerefuse): more than 99 here is the save's own count (the page never writes one); kept as it is
           const overNote = (c.qty || 0) > qtyMax ? `<span class="gtr-comm-sub gtr-over">${esc(T('The save has {0} here. Saving keeps it as it is; a number you set here goes from 1 to {1}.').replace('{0}', nf.format(c.qty)).replace('{1}', nf.format(qtyMax)))}</span>` : '';
@@ -18353,6 +18784,7 @@
               <span class="gtr-slot-n">Slot ${i + 1}</span>
               <span class="gtr-slot-name">${esc(lbl)}</span>
               <span class="gtr-slot-hex">0x${esc(sl.item)}</span>
+              ${bagWorth ? `<span class="gtr-pill is-cash">${esc(bagWorth)}</span>` : ''}
             </div>
             <button type="button" class="btn small quiet" data-act="ga-tr-rmslot" data-guid="${esc(sel.guid)}" data-slot="${i}">Remove</button>
           </div>
@@ -18385,7 +18817,7 @@
       }
     }
 
-    return `<div class="gtr-wrap">
+    return `<p class="note tk-link"><span>${esc(T('Here are the bags of each car. The outfits and the weapons in the trunk are in Trunk.'))}</span> <button type="button" class="btn small" data-act="tab" data-tab="trunk" data-sub="outfits">${ic('hanger')}<span>${esc(T('See everything in the trunk'))}</span></button></p><div class="gtr-wrap">
       <aside class="gtr-rail" aria-label="Vehicles">
         <div class="gtr-rail-head"><h3>Your vehicles</h3><span class="gtr-pill">${vehs.length}</span></div>
         ${railItems}
@@ -18400,7 +18832,7 @@
                 ${gaM3d(X.byId.get(sel.model))}
                 <span class="gtr-pill">${esc(whereLbl(sel.where))}</span>
                 <span class="gtr-pill">${st.size ? `${st.slots.length} of ${st.size} slots used` : 'No trunk row'}</span>
-                ${val ? `<span class="gtr-pill is-cash">$${nf.format(val)}</span>` : ''}
+                ${gaWorthText(worth) ? `<span class="gtr-pill is-cash">${esc(gaWorthText(worth))}</span>` : ''}
                 ${st.dirty ? `<span class="gtr-pill is-edited">Unsaved edit</span>` : st.staged ? `<span class="gtr-pill is-saved">${esc(T('Saved edit'))}</span>` : ''}
               </div>
             </div>
@@ -18420,10 +18852,16 @@
           ${st.staged ? `<button type="button" class="btn small quiet" data-act="ga-tr-reset" data-guid="${esc(sel.guid)}">Reset vehicle</button>` : ''}
         </div>
         ${estNote}${st.size > 0 ? `${noneNote}<p class="note gtr-exp">${riskTag('experimental')} <span>Stash bags with their loot were loaded on a PS5 and an Xbox. Any other item in a trunk slot is experimental: no game-written save has one there.</span></p>
-          <div class="gtr-grid">${slotCards.join('')}</div>`
+          ${worth.unknown ? `<p class="note gtr-unknown">${esc(T('Some of the loot here has no known value, so it isn’t counted.'))}</p>` : ''}
+          <div class="gtr-grid">${slotCards.join('')}</div>${gaLootTables(cat)}`
           : `<div class="gtr-empty-box"><p style="margin:0 0 .35rem"><strong>No trunk storage on this vehicle.</strong></p>${none ? noneNote : `<p class="note" style="margin:0">${sizes16.length ? 'Pick 2, 4, 6, 10 or 16 slots above to add a trunk to this vehicle.' : 'Pick 2, 4, 6 or 10 slots above to add a trunk to this vehicle.'}</p>`}${ownOffer}</div>`}
       </section>
-    </div>`;
+    </div>${gaBagSection(s)}`;
+  }
+  // every trunk of the save under the one being changed: the same cards as the Wardrobe's trunk view
+  function gaBagSection(s) {
+    const B = gaBagCards(s.file, 'ga');
+    return B.html ? `<section class="tk-sec tk-under"><h3>${esc(T('What is in every trunk'))}: ${nf.format(B.n)}${B.worth ? ` · <span data-no-i18n>${esc(B.worth)}</span>` : ''}</h3><p class="note">${esc(T('Each car with its bags, and what each thing, each bag and the whole car are worth. Your edits are counted in.'))}${B.star ? ' ' + esc(T(GA_BAG_STAR)) : ''}</p>${B.html}</section>` : '';
   }
   function gaTrunkRender() {
     const sy = window.scrollY, ry = $('.gtr-rail')?.scrollTop || 0;
@@ -32133,7 +32571,7 @@
       if (!S.trophies[file]) { try { S.trophies[file] = await api('/api/trophies?file=' + encodeURIComponent(file)); } catch (e) { S.trophies[file] = {failed: e.code || 'request_failed'}; } S.mainKey = ''; renderMain(); }
       return;
     }
-    if (S.tab === 'wardrobe') {
+    if (S.tab === 'wardrobe' || S.tab === 'trunk' || (S.tab === 'ammo' && S.arView)) {
       gmLoad();
       oaLoad();
       m3dLoad();
@@ -33303,6 +33741,7 @@
     ['Finishes, extra parts and discovery', [W_EDIT, 'Guns and ammo'], 'camo finish skin attachment parts variants gold silver', {tab: 'ammo', find: 'Finishes, extra parts and discovery'}],
     // 1.53.1: each section's Experimental switch, a bar at the top of the section (Guns: at the top of Add guns)
     ['Experimental', [W_EDIT, 'Guns and ammo'], 'experimental switch add guns trunk untested', {tab: 'ammo', find: 'Experimental'}],
+    ['Trunk', [W_EDIT], 'trunk boot car weapon locker outfits ammo consumables bags loot', {tab: 'trunk'}],
     ['Consumables', [W_EDIT], 'adrenaline zombox zombix cigarettes snacks drinks vape joint coke baggie trauma first aid kit energy bar pills pet molly items fill all max remove count how many', {tab: 'consumables'}],
     ['Wardrobe and gear', [W_EDIT], 'clothes clothing outfits wardrobe gear', {tab: 'wardrobe'}],
     ['Clothing & style', [W_EDIT, W_WD], 'clothes unlock all clothing tops shoes boots thigh high heels hats jewellery watches jewelry rings chains necklaces earrings glasses masks', {tab: 'wardrobe', wd: 'clothing'}],
@@ -33314,6 +33753,7 @@
     ['Story outfits', [W_EDIT, W_WD, 'Saved outfits'], 'mission outfits chapter story looks', {tab: 'wardrobe', wd: 'outfits', ofv: 'story', find: 'Story outfits'}],
     ['Ready-made outfits', [W_EDIT, W_WD, 'Saved outfits'], 'ready made outfits share codes import', {tab: 'wardrobe', wd: 'outfits', ofv: 'ready', find: 'Ready-made outfits'}],
     ['Outfits in the car trunk', [W_EDIT, W_WD, 'Saved outfits'], 'trunk outfits full 5/5 empty clear invisible stuck add to trunk', {tab: 'wardrobe', wd: 'outfits', ofv: 'slots', find: 'Outfits in the car trunk'}],
+    ['In the trunk', [W_EDIT, 'Trunk'], 'everything in the trunk car boot clothes hats masks weapons guns ammo bags contents see view', {tab: 'trunk'}],
     ['Your outfit slots', [W_EDIT, W_WD, 'Saved outfits'], 'empty replace remove outfit slot download outfits file', {tab: 'wardrobe', wd: 'outfits', ofv: 'slots', find: 'Your outfit slots'}],
     ['Make-up and freckles in 3D', [W_EDIT, W_WD, 'Outfit editor'], 'freckles freckle makeup make-up blush lipstick eyeliner eyeshadow face paint see preview makeup on lucia cheek blemish', {tab: 'wardrobe', wd: 'editor', find: 'The new Wardrobe'}, 'Open the new Wardrobe, then press Make-up.'],
     ['My outfits', [W_EDIT, W_WD, 'Outfit editor'], 'my outfits save outfit fit keep library favourite reuse remember own list wardrobe collection', {tab: 'wardrobe', wd: 'editor', find: 'My outfits'}],
@@ -36005,8 +36445,10 @@
       S.tab = b.dataset.tab;
       if (was !== S.tab && S.tab === 'teleport') S.tpReveal = true;     // the map's own bar shown (tpReveal)
       if (b.dataset.who) { S.scrollTo = 'who-' + b.dataset.who; S.pp3Who = b.dataset.who; }   // and on a phone, that character's column
-      if (b.dataset.sub && S.tab === 'wardrobe') S.wd.sub = b.dataset.sub;
+      if (b.dataset.sub && S.tab === 'wardrobe') { S.wd.sub = b.dataset.sub; if (b.dataset.ofv) S.wd.ofView = b.dataset.ofv; }
       if (b.dataset.sub && S.tab === 'garage') S.ga.sub = b.dataset.sub;
+      if (b.dataset.sub && S.tab === 'trunk') S.tkSub = b.dataset.sub;
+      if (b.dataset.trunk && S.tab === 'garage') S.ga.trunkGuid = b.dataset.trunk;       // from the Wardrobe's In the trunk
       S.refocus = b.classList.contains('round') && document.activeElement === b;
       const fromHome = was === 'overview' && S.tab !== 'overview', toHome = S.tab === 'overview' && was !== 'overview';
       S.mainKey = ''; renderMain();
@@ -36383,12 +36825,17 @@
       S.mainKey = ''; renderMain(); renderPending(); renderCounts();
       return;
     }
+    if (a === 'tk-place-out' || a === 'tk-place-undo') { tkPlace(b.dataset.who, Number(b.dataset.i), a === 'tk-place-out' ? '' : null); return; }
+    if (a === 'tk-sel') { S.ga.trunkGuid = b.dataset.guid; gaTrunkRender(); $('.gtr-main')?.scrollIntoView({block: 'start'}); $('.gtr-veh.is-on')?.focus({preventScroll: true}); return; }
+    if (a.startsWith('rf-')) { onRefill(a, b); return; }
     if (a.startsWith('cons-')) { onCons(a, b); return; }
     if (a.startsWith('mammo-')) { onMissingAmmo(a, b); return; }
     if (a.startsWith('of-')) { onOutfits(a, b); return; }
     if (a.startsWith('rc-')) { onRemoveClothes(a, b); return; }
     if (a === 'sc-bank' || a === 'slots-go') { onSlots(a, b); return; }
     if (a.startsWith('gg-')) { onGunGear(a, b); return; }
+    if (a.startsWith('ar-')) { onLocker(a, b); return; }
+    if (a === 'tk-sub') { S.tkSub = b.dataset.sub; wdRender(true); $(`[data-act="tk-sub"][data-sub="${S.tkSub}"]`)?.focus({preventScroll: true}); return; }
     if (a.startsWith('eq-')) { onEquip(a, b); return; }
     if (a.startsWith('ic-')) { onItemCode(a, b); return; }   // Add by item code (1.57.0)
     if (a.startsWith('oe-')) { onOutfitEditor(a, b); return; }
@@ -36497,12 +36944,13 @@
         W.limit = WD_PAGE; W.q = ''; W.partKind = ''; wdRender(true); return;
       }
       if (a === 'wd-ofview') {                   // Saved outfits: Ready-made, Story or Your outfit slots (1.53.0 redesign)
+        if (b.dataset.v === 'trunk') { S.tab = 'trunk'; S.tkSub = 'outfits'; S.mainKey = ''; renderMain(); return; }
         W.ofView = ['ready', 'story', 'slots'].includes(b.dataset.v) ? b.dataset.v : 'ready'; wdRender(true);
         $(`[data-act="wd-ofview"][data-v="${W.ofView}"]`)?.focus({preventScroll: true}); return;
       }
       if (a === 'wd-gearcat') { W.sub = 'weapons'; W.gearCat = b.dataset.cat === 'gear' ? 'gear' : 'weapons'; W.limit = WD_PAGE; W.q = ''; W.partKind = ''; wdRender(true); return; }
       if (a === 'wd-gun') { W.gun = b.dataset.gun; W.limit = WD_PAGE; W.q = b.dataset.keepQ !== undefined ? W.q : ''; W.partKind = ''; const m = $('#wd-main'); if (m) m.innerHTML = wdMain(s); gn3dMount(); $(`[data-act="wd-gun"][data-gun="${CSS.escape(W.gun)}"]`)?.focus({preventScroll: true}); return; }
-      if (a === 'wd-gn3d') { W.gun3d = !W.gun3d; const m = $('#wd-main'); if (m) m.innerHTML = wdMain(s); gn3dMount(); $('[data-act="wd-gn3d"]')?.focus({preventScroll: true}); return; }   // Weapon parts: View in 3D
+      if (a === 'wd-gn3d') { W.gun3d = !W.gun3d; const m = $('#wd-main'); if (m) m.innerHTML = wdMain(s); else arDraw(); gn3dMount(); $('[data-act="wd-gn3d"]')?.focus({preventScroll: true}); return; }   // Weapon parts: View in 3D
       if (a === 'wd-partkind') { W.partKind = b.dataset.kind || ''; W.limit = WD_PAGE; const m = $('#wd-main'); if (m) m.innerHTML = wdMain(s); gn3dMount(); $(`[data-act="wd-partkind"][data-kind="${CSS.escape(W.partKind)}"]`)?.focus({preventScroll: true}); return; }
       if (a === 'wd-view') {
         const v = b.dataset.value === 'list' ? 'list' : 'grid';
@@ -37197,7 +37645,7 @@
     if (running()) { saveRefused('busy', STAGE[S.state.job.stage] || S.state.job.stage || ''); return false; }
     S.saveAsk = null;
     const d = draftList(draftOf(s.file));
-    const none = !d.money.length && !d.ammo.length && !d.stats.length && !Object.keys(d.world).length && !d.raw.length && !compCount(d.completion, s.file) && !gunCount(d.guns) && !d.items?.add?.length && !d.removeItems?.remove?.length && !d.removeClothing && !d.gunGear && !d.fixVariants && !d.buckMeEarly && !d.giveTools && !d.fixInventory && !d.garage && !d.consumables && !d.missingAmmo && !d.outfits && !d.equip && !d.outfitEditor && !d.storyHair && !ttCount(d.tattoos) && !bbCount(d.barber) && !d.mmChar
+    const none = !d.money.length && !d.ammo.length && !d.stats.length && !Object.keys(d.world).length && !d.raw.length && !compCount(d.completion, s.file) && !gunCount(d.guns) && !d.items?.add?.length && !d.removeItems?.remove?.length && !d.removeClothing && !d.gunGear && !d.gunFit && !d.fixVariants && !d.buckMeEarly && !d.giveTools && !d.fixInventory && !d.garage && !d.consumables && !d.missingAmmo && !d.outfits && !d.equip && !d.outfitEditor && !d.storyHair && !ttCount(d.tattoos) && !bbCount(d.barber) && !d.mmChar
       && !d.charLooks && !d.lookPiercings && !d.npcDress && !d.npcWear && !d.nails && !eyeCount(d.eyeColour) && !d.fursuit && !d.slotsCleanup && !d.trunkOutfits && !d.outfitDraw && !d.restoreSafehouse;   // 1.58.0: a Character look, nails or a bank cleanup alone is an edit too (Discord
     // 1580835771663908890, Xbox, 1.57.0: a look picked on an untouched save was refused as no_change, on any console)
     if (none && !s.modified) { saveRefused('no_change'); return false; }          // was a silent return
@@ -37455,6 +37903,7 @@
       clearTimeout(S.ttT);
       S.ttT = setTimeout(() => { const m = $('#tt-items'), s = slotOf(S.slot); if (m && s) m.innerHTML = ttList(s, S.wd.who); }, 160);
     }
+    if (el.dataset.arQ !== undefined) { AR.q = el.value; const s = slotOf(S.slot), box = $('#ar-list'); if (s && box) { box.innerHTML = arList(arShown(arRows(s.file, S.wd.who))); box.scrollTop = 0; } return; }   // the weapon locker's search: only the list is drawn again
     if (el.dataset.gunQ !== undefined) { S.gunQ = el.value; gunsFilter(); return; }   // the Guns tab's search (1.57.0)
     if (el.dataset.wdQ !== undefined) {
       S.wd.q = el.value; S.wd.limit = WD_PAGE;

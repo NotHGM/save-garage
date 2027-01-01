@@ -28,7 +28,7 @@ TEXT = GAME / 'out' / 'text' / 'data.rpf' / 'data' / 'lang' / 'american_final.rp
 VEHICLES = GAME / 'out' / 'vehicles' / 'vehicles' / 'vehicles.json'
 # the only modules that read the table, all for what the page shows (guns.py doesn't: it offers to copy only named guns)
 READERS = {'items.py', 'compendium.py', 'hashnames.py', 'garage.py', 'storyhair.py', 'mmchar.py',   # storyhair, mmchar: name() only (1.52.0, 1.57.0)
-           'itemcode.py'}   # 1.57.0: Add by item code says what a code is, for the page; it writes nothing
+           'itemcode.py', 'consumables.py'}   # 1.57.0: Add by item code says what a code is, for the page; it writes nothing
 
 
 class Table(unittest.TestCase):
@@ -125,6 +125,11 @@ class DisplayOnly(unittest.TestCase):
         users = {f.name for f in tree.body if isinstance(f, ast.FunctionDef)
                  and any(isinstance(n, ast.Name) and n.id == 'gamenames' for n in ast.walk(f))}
         self.assertEqual(users, {'name'})
+        # consumables only to name the food and drinks at the safehouse, which it never writes
+        tree = ast.parse((ENGINE / 'consumables.py').read_text('utf-8'))
+        users = {f.name for f in tree.body if isinstance(f, ast.FunctionDef)
+                 and any(isinstance(n, ast.Name) and n.id == 'gamenames' for n in ast.walk(f))}
+        self.assertEqual(users, {'pantry'})
         # Character glitches (mmchar, 1.57.0) the same: a kit's name for the page and the log
         tree = ast.parse((ENGINE / 'mmchar.py').read_text('utf-8'))
         users = {f.name for f in tree.body if isinstance(f, ast.FunctionDef)
