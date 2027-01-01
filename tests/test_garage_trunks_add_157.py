@@ -327,7 +327,7 @@ class ValuesAndNames(unittest.TestCase):
         view = {'kids': {10: [{'guid': 20, 'slot': g.S_TRUNK, 'item': g.TRUNK_SIZES[6], 'qty': 1}],
                          20: [{'guid': 30, 'slot': g.TRUNK_SLOTS[0], 'item': int(BAG, 16), 'qty': 1}],
                          30: [{'guid': 40, 'slot': g.S_STASH_CONTENT, 'item': int(BILLS, 16), 'qty': 99},
-                              {'guid': 41, 'slot': g.S_STASH_CONTENT, 'item': 0x8f07f1c7, 'qty': 50},
+                              {'guid': 41, 'slot': g.S_STASH_CONTENT, 'item': 0x12345678, 'qty': 50},
                               {'guid': 42, 'slot': g.S_STASH_CONTENT, 'item': int(COKE, 16), 'qty': 2}]}}
         res = g._trunk_view(view, veh)
         self.assertEqual(res['value'], 17820 + 2400)

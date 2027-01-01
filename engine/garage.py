@@ -1368,7 +1368,9 @@ TRUNK_BAGS = (
 #   Lean      $150 to $200 (a player; gta6.house). Acid $100 to $560: 3 to 4 for $300 to $450 on a stash map, $560 from a
 #             player's pickup. Shrooms $80 to $600: $80 at Tyrone's in lootandmoneymap.com, $600 from a player
 #   Jewelry   $90     five pieces for $450 (gta6.house); the $210 tier is still #227's
-# Nobody has reported the c7e59bac jewelry or the imitation one, so they have no value and aren't counted.
+#   c7e59bac  $1,050  one sold to each buyer by a player on a PS5 (game 1.003.001, 1 Jan 2027): $1,050 Yasmani, $750
+#             Tyrone, $400 Dunk. The imitation one the same way: $50, $40 and $20. Each alone in a bag, so it is a price for
+#             one. The game seems to round a single piece up, so TRUNK_BUYERS keeps the shares of the larger sales
 TRUNK_COMMODITIES = (
     {'id': 'faef2a6a', 'label': 'Marked Bills T5', 'unitValue': 180, 'sure': True, 'bag': '0f8b3aa4'},
     {'id': '4d394efd', 'label': 'Marked Bills T4', 'unitValue': 360, 'sure': True, 'bag': '0f8b3aa4'},
@@ -1384,8 +1386,8 @@ TRUNK_COMMODITIES = (
     {'id': '849efa14', 'label': 'Shrooms', 'unitValue': 80, 'unitHigh': 600, 'bag': '0f8b3aa4'},
     {'id': 'f0c21b48', 'label': 'Jewelry High', 'unitValue': 210, 'bag': '970d49ae'},
     {'id': '961ede90', 'label': 'Jewelry Low', 'unitValue': 90, 'bag': '970d49ae'},
-    {'id': 'c7e59bac', 'label': 'Jewelry', 'unitValue': None, 'bag': '8c703474'},
-    {'id': '8f07f1c7', 'label': 'Imitation Jewelry', 'unitValue': None, 'bag': '970d49ae'},
+    {'id': 'c7e59bac', 'label': 'Jewelry', 'unitValue': 1050, 'sure': True, 'bag': '8c703474'},
+    {'id': '8f07f1c7', 'label': 'Imitation Jewelry', 'unitValue': 50, 'sure': True, 'bag': '970d49ae'},
 )
 # What each buyer pays of those values, in percent (None: nobody has measured it). The same bags at several buyers:
 # narcotics $15,690 Tyrone, $10,450 Yasmani, $5,240 Dunk, and $800 Donnie, $640 Brian (gta6heists.com); jewelry $6,600
