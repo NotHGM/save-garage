@@ -1165,7 +1165,7 @@ and `errors` says why:
 - `news` (experimental, 1.57.0, engine/newsapp.py): `articles` (the articles the story has published in this save),
   `unread`, `canMarkRead` and `problem`.
 - `season` (experimental, 1.70.0, engine/season.py): `now` (the id of the save's season, or null for a pair not seen
-  yet), `seasons` (each `id` and `label`) and `problem`.
+  yet), `seasons` (each `id` and `label`), `keep` (1.71.0: `offer`, `kept` or null, see the edit) and `problem`.
 - `contacts` (experimental, engine/phonecontacts.py): `contacts` (rows in the phone's contact list), `onPhones`,
   `restore` (contacts the story took off the phones: `id`, `name`, `phones`), `add` (contacts this save has no row for)
   and `problem`.
@@ -1731,6 +1731,8 @@ Every key may be left out, and every edit is checked against the save before any
   game makes when an article is opened. No article is added, removed or moved.
 - `season` (1.70.0) sets WeatherTypeSeason and WeatherTypeCycle in SimpleVariables to one of the six pairs game-written
   saves have, or (1.71.0) to one of the two more in the game's own table: `winterEarly` and `autumnLate`. The clock, the date and the weather of the moment stay as they are.
+  `{"season": "ch1", "keep": true}` (1.71.0, finished saves only, any season but `ch5`) also finishes the ScriptFlow step
+  b1392fe7 and takes the tag 98175b29 out, which put autumn back on loading. Refused before the end of the story: `season_story`.
 - `contacts` gives a contact the story took off the phones the phones game-written saves show it on (`restore`), or
   appends a contact row the save lacks with those phones and, when game-written saves give it one, its sorted row in
   section e576e2f2 (`add`). Refused: `unknown_contact`, `contact_not_offered` (detail: the id).

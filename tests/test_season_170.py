@@ -24,6 +24,9 @@ FIRST, LATE = BK % (0, 0), BK % (5, 5)
 HERE = os.path.exists(FIRST) and os.path.exists(LATE)
 
 
+FIRST_B = pathlib.Path(FIRST).read_bytes() if HERE else b''
+
+
 def section(s=SE.AUTUMN, c=0xb0f34e0c):
     return (b'{"$0x7a47cb05":{"$0x765fb4e3":{"$0xc8893d05":21,"$0xd0186cd3":%s,"$0xab38329c":7,"$0x48981adb":%s,'
             b'"$0x8cccf0f3":0.25}}}' % tuple(b'%d' % x if isinstance(x, int) else x for x in (s, c)))
@@ -56,6 +59,18 @@ class Season(unittest.TestCase):
             by.setdefault(s, set()).add(c)
         self.assertEqual([len(x) for x in by.values()], [2, 2, 2, 2])
 
+    def test_keep_is_for_a_finished_story(self):                    # 1.71.0: {'season', 'keep'}
+        b = save()                                                  # no story lists in this save at all
+        self.assertIsNone(SE.read(b)['keep'])
+        with self.assertRaises(fl.FeatureError) as e:
+            SE.apply(b, {'season': 'ch1', 'keep': True})
+        self.assertEqual(str(e.exception), 'season_story')
+        for bad in ({'season': 'ch5', 'keep': True}, {'season': 'ch1'}, {'season': 'ch1', 'keep': False}, {'keep': True},
+                    {'season': 'x', 'keep': True}, {'season': 'ch1', 'keep': True, 'more': 1}):
+            with self.assertRaises(fl.FeatureError) as e:
+                SE.apply(b, bad)
+            self.assertEqual(str(e.exception), 'bad_request')
+
     def test_a_pair_not_seen_yet(self):
         b = save(SE.WINTER, 1)
         self.assertIsNone(SE.read(b)['now'])
@@ -75,6 +90,34 @@ class Season(unittest.TestCase):
 
 @unittest.skipUnless(HERE, 'no decrypted saves on this computer')
 class Real(unittest.TestCase):
+    def test_keep_closes_the_story_step_and_undo_opens_it_again(self):       # 1.71.0
+        import safehouse as sh
+        import socialposts as sp
+        done = None
+        for x in (FIRST, LATE, BK % (8, 8), '/tmp/cc/fin/SARC0008', GTA + '/saves/SARC0007', GTA + '/saves/SARC0001'):
+            if os.path.exists(x) and SE.read(pathlib.Path(x).read_bytes()).get('keep') == 'offer':
+                done = pathlib.Path(x).read_bytes()
+                break
+        if done is None:
+            self.skipTest('no finished save on this computer')
+        out, log = savedit.apply(done, {'world': {'season': {'season': 'winterEarly', 'keep': True}}})
+        self.assertEqual((SE.read(out)['now'], SE.read(out)['keep']), ('winterEarly', 'kept'))
+        self.assertTrue(any(x['label'] == SE.KEPT for x in log))
+        s = fl.Save(out)
+        self.assertEqual(sh._step5(s.text(sp.SEC_FLOW)), 'finished')
+        before, after = (sh._tag_list(fl.Save(b).text(sp.SEC_TAGS))[2] for b in (done, out))
+        self.assertEqual([h for h in before if h != 0x98175b29], after)               # that one tag and no other
+        x = fl.Save(done)
+        self.assertEqual({e[0] for e, a, b in zip(x.ents, x.secs, s.secs) if a != b}, {SE.SEC, sp.SEC_FLOW, sp.SEC_TAGS})
+        self.assertEqual(SE.apply(out, {'season': 'winterEarly', 'keep': True}), (out, []))
+        self.assertTrue(sh.undoable(out)['offer'])                                   # the way back the page names
+        back, _ = savedit.apply(out, {'restoreSafehouse': {'experimental': True, 'undo': True}})
+        self.assertEqual(SE.read(back)['keep'], 'offer')
+        self.assertEqual(fl.Save(back).text(sp.SEC_FLOW), x.text(sp.SEC_FLOW))
+        if SE.read(FIRST_B)['keep'] is None:                                         # before the end of the story: refused
+            with self.assertRaises(savedit.SaveError):
+                savedit.apply(FIRST_B, {'world': {'season': {'season': 'ch3', 'keep': True}}})
+
     def test_through_savedit(self):
         first, late = (pathlib.Path(p).read_bytes() for p in (FIRST, LATE))
         self.assertEqual(SE.read(late)['now'], 'ch5')

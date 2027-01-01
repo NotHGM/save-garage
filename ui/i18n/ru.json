@@ -11074,7 +11074,6 @@
 "One player tried the same save with and without it on a PS5 Pro: with it the vault gave about 55 seconds on the first try, without it ten tries fell short.": "Один игрок проверил одно и то же сохранение с отметкой и без неё на PS5 Pro: с ней хранилище дало около 55 секунд с первой попытки, без неё не хватило времени в десяти попытках.",
 "Not tested on an Xbox, so keep a backup of your save.": "На Xbox не проверено, поэтому сохраните резервную копию сохранения.",
 "Experimental: on an Xbox Series X the game went back to autumn in a finished save.": "Экспериментально: на Xbox Series X игра вернула осень в пройденном сохранении.",
-"It may stay if you restore Jason’s house too, but nobody has tried that yet.": "Возможно, время года останется, если восстановить и дом Jason, но этого ещё никто не пробовал.",
 "Added.": "Добавлено.",
 "This save needs its old name back": "Этому сохранению нужно прежнее имя",
 "In your computer’s file list, rename the file to the save it was made from, such as SARC0001. The autosave is memory.dat.": "В файлах на компьютере переименуй файл в то сохранение, из которого он сделан, например SARC0001. Автосохранение: memory.dat.",
@@ -15587,5 +15586,15 @@
 "What it does": "Что это даёт",
 "More about calling it": "Подробнее о вызове",
 "1 thing to fix": "Нужно исправить: 1",
-"{0} things to fix": "Нужно исправить: {0}"
+"{0} things to fix": "Нужно исправить: {0}",
+"Keep this season after the story": "Сохранить это время года после сюжета",
+"In a finished save you can also pick “Keep this season after the story”.": "В сохранении с пройденным сюжетом можно также выбрать «Сохранить это время года после сюжета».",
+"A story step puts autumn back each time a finished save loads.": "Один из шагов сюжета возвращает осень при каждой загрузке пройденного сохранения.",
+"This closes it.": "Эта отметка закрывает его.",
+"It worked for one player.": "У одного игрока это сработало.",
+"Story content a later game update adds may not start then.": "Сюжетный контент из будущего обновления игры тогда может не начаться.",
+"To undo it, use “Take the restored homes out again” in the Garage.": "Чтобы отменить, используй «Снова убрать восстановленные дома» в разделе «Гараж».",
+"The story step that puts autumn back is already closed in this save, so the season should stay.": "Шаг сюжета, который возвращает осень, в этом сохранении уже закрыт, так что время года должно остаться.",
+"The season can only be kept once the story is finished.": "Время года можно сохранить только после прохождения сюжета.",
+"Take that pick out, or play to the end of The End of the Road first.": "Убери этот выбор или сначала пройди The End of the Road до конца."
 }

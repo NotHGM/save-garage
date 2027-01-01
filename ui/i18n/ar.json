@@ -11074,7 +11074,6 @@
 "One player tried the same save with and without it on a PS5 Pro: with it the vault gave about 55 seconds on the first try, without it ten tries fell short.": "جرّب أحد اللاعبين الحفظ نفسه معها وبدونها على PS5 Pro: معها أعطت الخزنة نحو 55 ثانية من المحاولة الأولى، وبدونها لم تكفِ عشر محاولات.",
 "Not tested on an Xbox, so keep a backup of your save.": "لم يُختبر على Xbox، لذا احتفظ بنسخة احتياطية من حفظك.",
 "Experimental: on an Xbox Series X the game went back to autumn in a finished save.": "تجريبي: على Xbox Series X أعادت اللعبة الخريف في حفظ مكتمل القصة.",
-"It may stay if you restore Jason’s house too, but nobody has tried that yet.": "قد يبقى إذا استعدت منزل Jason أيضًا، لكن لم يجرّب أحد ذلك بعد.",
 "Added.": "تمت الإضافة.",
 "This save needs its old name back": "هذا الحفظ يحتاج إلى اسمه القديم",
 "In your computer’s file list, rename the file to the save it was made from, such as SARC0001. The autosave is memory.dat.": "في قائمة الملفات على جهاز الكمبيوتر، أعد تسمية الملف باسم الحفظ الذي صُنع منه، مثل SARC0001. الحفظ التلقائي هو memory.dat.",
@@ -15587,5 +15586,15 @@
 "What it does": "ماذا يفعل",
 "More about calling it": "المزيد عن استدعائها",
 "1 thing to fix": "شيء واحد يحتاج إلى إصلاح",
-"{0} things to fix": "أشياء تحتاج إلى إصلاح: {0}"
+"{0} things to fix": "أشياء تحتاج إلى إصلاح: {0}",
+"Keep this season after the story": "الاحتفاظ بهذا الموسم بعد القصة",
+"In a finished save you can also pick “Keep this season after the story”.": "في حفظ أُنهيت قصته يمكنك أيضًا اختيار «الاحتفاظ بهذا الموسم بعد القصة».",
+"A story step puts autumn back each time a finished save loads.": "تعيد إحدى خطوات القصة الخريف في كل مرة يُحمَّل فيها حفظ أُنهيت قصته.",
+"This closes it.": "هذا الخيار يغلقها.",
+"It worked for one player.": "نجح ذلك مع لاعب واحد.",
+"Story content a later game update adds may not start then.": "قد لا يبدأ بعدها محتوى القصة الذي يضيفه تحديث لاحق للعبة.",
+"To undo it, use “Take the restored homes out again” in the Garage.": "للتراجع، استخدم «إزالة المنازل المستعادة مجددًا» في المرآب.",
+"The story step that puts autumn back is already closed in this save, so the season should stay.": "خطوة القصة التي تعيد الخريف مغلقة بالفعل في هذا الحفظ، لذا من المفترض أن يبقى الموسم.",
+"The season can only be kept once the story is finished.": "لا يمكن الاحتفاظ بالموسم إلا بعد إنهاء القصة.",
+"Take that pick out, or play to the end of The End of the Road first.": "أزل هذا الاختيار، أو العب أولًا حتى نهاية The End of the Road."
 }

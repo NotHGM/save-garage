@@ -11074,7 +11074,6 @@
 "One player tried the same save with and without it on a PS5 Pro: with it the vault gave about 55 seconds on the first try, without it ten tries fell short.": "Een speler probeerde dezelfde save met en zonder op een PS5 Pro: met gaf de kluis bij de eerste poging ongeveer 55 seconden, zonder kwamen tien pogingen tijd tekort.",
 "Not tested on an Xbox, so keep a backup of your save.": "Niet getest op een Xbox, dus bewaar een back-up van je save.",
 "Experimental: on an Xbox Series X the game went back to autumn in a finished save.": "Experimenteel: op een Xbox Series X zette de game in een uitgespeelde save de herfst terug.",
-"It may stay if you restore Jason’s house too, but nobody has tried that yet.": "Misschien blijft het als je ook Jasons huis herstelt, maar dat heeft nog niemand geprobeerd.",
 "Added.": "Toegevoegd.",
 "This save needs its old name back": "Deze save heeft zijn oude naam nodig",
 "In your computer’s file list, rename the file to the save it was made from, such as SARC0001. The autosave is memory.dat.": "Geef het bestand op je computer de naam van de save waarvan het gemaakt is, zoals SARC0001. De autosave is memory.dat.",
@@ -15587,5 +15586,15 @@
 "What it does": "Wat het doet",
 "More about calling it": "Meer over het oproepen",
 "1 thing to fix": "1 ding om te herstellen",
-"{0} things to fix": "{0} dingen om te herstellen"
+"{0} things to fix": "{0} dingen om te herstellen",
+"Keep this season after the story": "Dit seizoen na het verhaal houden",
+"In a finished save you can also pick “Keep this season after the story”.": "In een save met een uitgespeeld verhaal kun je ook “Dit seizoen na het verhaal houden” kiezen.",
+"A story step puts autumn back each time a finished save loads.": "Een verhaalstap zet bij elke keer laden van een uitgespeelde save de herfst terug.",
+"This closes it.": "Dit sluit die stap af.",
+"It worked for one player.": "Bij één speler werkte het.",
+"Story content a later game update adds may not start then.": "Verhaalinhoud uit een latere game-update start dan misschien niet.",
+"To undo it, use “Take the restored homes out again” in the Garage.": "Ongedaan maken doe je met “Herstelde huizen weer weghalen” in de Garage.",
+"The story step that puts autumn back is already closed in this save, so the season should stay.": "De verhaalstap die de herfst terugzet is in deze save al afgesloten, dus het seizoen zou moeten blijven.",
+"The season can only be kept once the story is finished.": "Het seizoen houden kan pas als het verhaal is uitgespeeld.",
+"Take that pick out, or play to the end of The End of the Road first.": "Haal die keuze weg, of speel eerst tot het einde van The End of the Road."
 }

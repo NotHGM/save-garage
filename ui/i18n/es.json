@@ -11074,7 +11074,6 @@
 "One player tried the same save with and without it on a PS5 Pro: with it the vault gave about 55 seconds on the first try, without it ten tries fell short.": "Un jugador probó la misma partida con y sin ella en una PS5 Pro: con ella la cámara dio unos 55 segundos al primer intento; sin ella, diez intentos se quedaron cortos.",
 "Not tested on an Xbox, so keep a backup of your save.": "No se ha probado en una Xbox, así que guarda una copia de seguridad de tu partida.",
 "Experimental: on an Xbox Series X the game went back to autumn in a finished save.": "Experimental: en una Xbox Series X el juego volvió al otoño en una partida terminada.",
-"It may stay if you restore Jason’s house too, but nobody has tried that yet.": "Puede que se mantenga si también restauras la casa de Jason, pero nadie lo ha probado todavía.",
 "Added.": "Añadido.",
 "This save needs its old name back": "Esta partida necesita su nombre anterior",
 "In your computer’s file list, rename the file to the save it was made from, such as SARC0001. The autosave is memory.dat.": "En los archivos de tu ordenador, cambia el nombre del archivo por el de la partida de la que salió, por ejemplo SARC0001. El autoguardado es memory.dat.",
@@ -15587,5 +15586,15 @@
 "What it does": "Qué hace",
 "More about calling it": "Más sobre cómo llamarlo",
 "1 thing to fix": "1 cosa por corregir",
-"{0} things to fix": "{0} cosas por corregir"
+"{0} things to fix": "{0} cosas por corregir",
+"Keep this season after the story": "Mantener esta estación después de la historia",
+"In a finished save you can also pick “Keep this season after the story”.": "En una partida con la historia terminada también puedes elegir «Mantener esta estación después de la historia».",
+"A story step puts autumn back each time a finished save loads.": "Un paso de la historia vuelve a poner el otoño cada vez que se carga una partida terminada.",
+"This closes it.": "Esto lo cierra.",
+"It worked for one player.": "A un jugador le funcionó.",
+"Story content a later game update adds may not start then.": "Puede que entonces no empiece el contenido de historia que añada una actualización posterior del juego.",
+"To undo it, use “Take the restored homes out again” in the Garage.": "Para deshacerlo, usa «Volver a quitar las casas restauradas» en el Garaje.",
+"The story step that puts autumn back is already closed in this save, so the season should stay.": "El paso de la historia que devuelve el otoño ya está cerrado en esta partida, así que la estación debería mantenerse.",
+"The season can only be kept once the story is finished.": "La estación solo se puede mantener cuando la historia está terminada.",
+"Take that pick out, or play to the end of The End of the Road first.": "Quita esa opción o juega antes hasta el final de The End of the Road."
 }

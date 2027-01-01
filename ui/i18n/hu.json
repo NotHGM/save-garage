@@ -11074,7 +11074,6 @@
 "One player tried the same save with and without it on a PS5 Pro: with it the vault gave about 55 seconds on the first try, without it ten tries fell short.": "Egy játékos PS5 Prón ugyanazt a mentést vele és nélküle is kipróbálta: vele a páncélterem elsőre körülbelül 55 másodpercet adott, nélküle tíz próbálkozás sem volt elég.",
 "Not tested on an Xbox, so keep a backup of your save.": "Xboxon nincs tesztelve, ezért tarts meg egy biztonsági másolatot a mentésedről.",
 "Experimental: on an Xbox Series X the game went back to autumn in a finished save.": "Kísérleti: Xbox Series X-en a játék egy befejezett mentésben visszaállt őszre.",
-"It may stay if you restore Jason’s house too, but nobody has tried that yet.": "Lehet, hogy megmarad, ha Jason házát is visszaállítod, de ezt még senki sem próbálta.",
 "Added.": "Hozzáadva.",
 "This save needs its old name back": "Ennek a mentésnek vissza kell kapnia a régi nevét",
 "In your computer’s file list, rename the file to the save it was made from, such as SARC0001. The autosave is memory.dat.": "A számítógéped fájllistájában nevezd át a fájlt arra a mentésre, amelyből készült, például SARC0001. Az automatikus mentés neve memory.dat.",
@@ -15587,5 +15586,15 @@
 "What it does": "Mit csinál",
 "More about calling it": "Több a hívásáról",
 "1 thing to fix": "1 javítandó dolog",
-"{0} things to fix": "{0} javítandó dolog"
+"{0} things to fix": "{0} javítandó dolog",
+"Keep this season after the story": "Évszak megtartása a történet után",
+"In a finished save you can also pick “Keep this season after the story”.": "Befejezett történetű mentésben ezt is választhatod: „Évszak megtartása a történet után”.",
+"A story step puts autumn back each time a finished save loads.": "A történet egyik lépése minden betöltéskor visszaállítja az őszt a befejezett mentésben.",
+"This closes it.": "Ez lezárja azt.",
+"It worked for one player.": "Egy játékosnál működött.",
+"Story content a later game update adds may not start then.": "Egy későbbi játékfrissítés új történeti tartalma ilyenkor lehet, hogy nem indul el.",
+"To undo it, use “Take the restored homes out again” in the Garage.": "Visszavonáshoz használd ezt a Garázsban: „Visszaállított otthonok ismételt kivétele”.",
+"The story step that puts autumn back is already closed in this save, so the season should stay.": "Az őszt visszaállító történeti lépés ebben a mentésben már le van zárva, így az évszaknak meg kell maradnia.",
+"The season can only be kept once the story is finished.": "Az évszakot csak a történet befejezése után lehet megtartani.",
+"Take that pick out, or play to the end of The End of the Road first.": "Vedd ki ezt a választást, vagy előbb játssz a The End of the Road végéig."
 }

@@ -11074,7 +11074,6 @@
 "One player tried the same save with and without it on a PS5 Pro: with it the vault gave about 55 seconds on the first try, without it ten tries fell short.": "Một người chơi đã thử cùng một bản lưu khi có và không có dấu này trên PS5 Pro: có thì hầm cho khoảng 55 giây ngay lần đầu, không có thì mười lần đều thiếu giờ.",
 "Not tested on an Xbox, so keep a backup of your save.": "Chưa thử trên Xbox, nên hãy giữ một bản sao lưu của bản lưu.",
 "Experimental: on an Xbox Series X the game went back to autumn in a finished save.": "Thử nghiệm: trên Xbox Series X, trò chơi đã trở lại mùa thu trong một bản lưu đã hoàn thành.",
-"It may stay if you restore Jason’s house too, but nobody has tried that yet.": "Mùa có thể giữ nguyên nếu bạn cũng khôi phục nhà của Jason, nhưng chưa ai thử điều đó.",
 "Added.": "Đã thêm.",
 "This save needs its old name back": "Bản lưu này cần lấy lại tên cũ",
 "In your computer’s file list, rename the file to the save it was made from, such as SARC0001. The autosave is memory.dat.": "Trong danh sách tệp trên máy tính, hãy đổi tên tệp thành tên bản lưu gốc, ví dụ SARC0001. Bản tự động lưu là memory.dat.",
@@ -15587,5 +15586,15 @@
 "What it does": "Nó làm gì",
 "More about calling it": "Thêm về cách gọi xe",
 "1 thing to fix": "1 mục cần sửa",
-"{0} things to fix": "{0} mục cần sửa"
+"{0} things to fix": "{0} mục cần sửa",
+"Keep this season after the story": "Giữ mùa này sau cốt truyện",
+"In a finished save you can also pick “Keep this season after the story”.": "Trong bản lưu đã xong cốt truyện, bạn cũng có thể chọn “Giữ mùa này sau cốt truyện”.",
+"A story step puts autumn back each time a finished save loads.": "Một bước cốt truyện đưa mùa thu trở lại mỗi khi tải bản lưu đã hoàn thành.",
+"This closes it.": "Lựa chọn này đóng bước đó.",
+"It worked for one player.": "Cách này đã hiệu quả với một người chơi.",
+"Story content a later game update adds may not start then.": "Khi đó nội dung cốt truyện do bản cập nhật game sau này thêm vào có thể không bắt đầu.",
+"To undo it, use “Take the restored homes out again” in the Garage.": "Để hoàn tác, dùng “Gỡ lại những căn nhà đã khôi phục” trong Gara.",
+"The story step that puts autumn back is already closed in this save, so the season should stay.": "Bước cốt truyện đưa mùa thu trở lại đã được đóng trong bản lưu này, nên mùa sẽ được giữ.",
+"The season can only be kept once the story is finished.": "Chỉ có thể giữ mùa khi đã xong cốt truyện.",
+"Take that pick out, or play to the end of The End of the Road first.": "Hãy bỏ lựa chọn đó, hoặc chơi đến hết The End of the Road trước."
 }

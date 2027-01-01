@@ -11074,7 +11074,6 @@
 "One player tried the same save with and without it on a PS5 Pro: with it the vault gave about 55 seconds on the first try, without it ten tries fell short.": "Jeden hráč zkusil stejný save s tím a bez toho na PS5 Pro: s tím dal trezor na první pokus asi 55 sekund, bez toho deset pokusů nestačilo.",
 "Not tested on an Xbox, so keep a backup of your save.": "Na Xboxu netestováno, takže si nech zálohu savu.",
 "Experimental: on an Xbox Series X the game went back to autumn in a finished save.": "Experimentální: na Xbox Series X se hra v dokončeném savu vrátila k podzimu.",
-"It may stay if you restore Jason’s house too, but nobody has tried that yet.": "Možná zůstane, když obnovíš i Jasonův dům, ale to zatím nikdo nezkusil.",
 "Added.": "Přidáno.",
 "This save needs its old name back": "Tento save potřebuje zpátky svůj starý název",
 "In your computer’s file list, rename the file to the save it was made from, such as SARC0001. The autosave is memory.dat.": "V seznamu souborů v počítači přejmenuj soubor na save, ze kterého vznikl, například SARC0001. Autosave je memory.dat.",
@@ -15587,5 +15586,15 @@
 "What it does": "Co to dělá",
 "More about calling it": "Víc o přivolání",
 "1 thing to fix": "1 věc k opravě",
-"{0} things to fix": "Věci k opravě: {0}"
+"{0} things to fix": "Věci k opravě: {0}",
+"Keep this season after the story": "Ponechat toto roční období i po příběhu",
+"In a finished save you can also pick “Keep this season after the story”.": "V savu s dokončeným příběhem můžeš vybrat i „Ponechat toto roční období i po příběhu“.",
+"A story step puts autumn back each time a finished save loads.": "Jeden krok příběhu při každém načtení dokončeného savu vrátí podzim.",
+"This closes it.": "Tohle ho uzavře.",
+"It worked for one player.": "Jednomu hráči to fungovalo.",
+"Story content a later game update adds may not start then.": "Příběhový obsah z pozdější aktualizace hry se pak nemusí spustit.",
+"To undo it, use “Take the restored homes out again” in the Garage.": "Vrátíš to v Garáži přes „Obnovené domovy zase odstranit“.",
+"The story step that puts autumn back is already closed in this save, so the season should stay.": "Krok příběhu, který vrací podzim, je v tomto savu už uzavřený, takže roční období by mělo zůstat.",
+"The season can only be kept once the story is finished.": "Roční období jde ponechat až po dokončení příběhu.",
+"Take that pick out, or play to the end of The End of the Road first.": "Zruš tu volbu, nebo nejdřív dohraj The End of the Road až do konce."
 }

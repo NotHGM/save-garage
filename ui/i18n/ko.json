@@ -11074,7 +11074,6 @@
 "One player tried the same save with and without it on a PS5 Pro: with it the vault gave about 55 seconds on the first try, without it ten tries fell short.": "한 플레이어가 같은 세이브를 PS5 Pro에서 있을 때와 없을 때로 시험했습니다. 있을 때는 첫 시도에 금고가 약 55초를 주었고, 없을 때는 열 번 모두 시간이 모자랐습니다.",
 "Not tested on an Xbox, so keep a backup of your save.": "Xbox에서는 시험하지 않았으니 세이브를 백업해 두세요.",
 "Experimental: on an Xbox Series X the game went back to autumn in a finished save.": "실험적: Xbox Series X에서는 스토리를 끝낸 세이브에서 게임이 다시 가을로 되돌렸습니다.",
-"It may stay if you restore Jason’s house too, but nobody has tried that yet.": "Jason의 집도 함께 복원하면 유지될 수도 있지만, 아직 아무도 시험해 보지 않았습니다.",
 "Added.": "추가했어요.",
 "This save needs its old name back": "이 세이브는 원래 이름이 필요해요",
 "In your computer’s file list, rename the file to the save it was made from, such as SARC0001. The autosave is memory.dat.": "컴퓨터의 파일 목록에서 파일 이름을 원본 세이브의 이름(예: SARC0001)으로 바꾸세요. 자동 저장은 memory.dat입니다.",
@@ -15587,5 +15586,15 @@
 "What it does": "하는 일",
 "More about calling it": "호출에 대해 더 보기",
 "1 thing to fix": "고칠 항목 1개",
-"{0} things to fix": "고칠 항목 {0}개"
+"{0} things to fix": "고칠 항목 {0}개",
+"Keep this season after the story": "스토리 이후에도 이 계절 유지",
+"In a finished save you can also pick “Keep this season after the story”.": "스토리를 끝낸 세이브에서는 “스토리 이후에도 이 계절 유지”도 고를 수 있습니다.",
+"A story step puts autumn back each time a finished save loads.": "스토리를 끝낸 세이브를 불러올 때마다 스토리 단계 하나가 가을로 되돌립니다.",
+"This closes it.": "이 선택은 그 단계를 완료로 처리합니다.",
+"It worked for one player.": "플레이어 한 명에게서 효과가 있었습니다.",
+"Story content a later game update adds may not start then.": "그러면 이후 게임 업데이트로 추가되는 스토리 콘텐츠가 시작되지 않을 수 있습니다.",
+"To undo it, use “Take the restored homes out again” in the Garage.": "되돌리려면 차고의 “복원한 집 다시 빼기”를 사용하세요.",
+"The story step that puts autumn back is already closed in this save, so the season should stay.": "가을로 되돌리는 스토리 단계가 이 세이브에서는 이미 완료되어 있으니 계절이 유지될 것입니다.",
+"The season can only be kept once the story is finished.": "계절은 스토리를 끝낸 뒤에만 유지할 수 있습니다.",
+"Take that pick out, or play to the end of The End of the Road first.": "그 선택을 빼거나, 먼저 The End of the Road를 끝까지 플레이하세요."
 }

@@ -11074,7 +11074,6 @@
 "One player tried the same save with and without it on a PS5 Pro: with it the vault gave about 55 seconds on the first try, without it ten tries fell short.": "あるプレイヤーが同じセーブをPS5 Proで、ありとなしの両方で試しました。ありでは1回目で金庫が約55秒、なしでは10回とも時間が足りませんでした。",
 "Not tested on an Xbox, so keep a backup of your save.": "Xboxでは未確認なので、セーブのバックアップを取っておいてください。",
 "Experimental: on an Xbox Series X the game went back to autumn in a finished save.": "試験的：Xbox Series Xでは、クリア済みのセーブでゲームが秋に戻しました。",
-"It may stay if you restore Jason’s house too, but nobody has tried that yet.": "Jasonの家も復元すると残るかもしれませんが、まだ誰も試していません。",
 "Added.": "追加しました。",
 "This save needs its old name back": "このセーブは元の名前に戻す必要があります",
 "In your computer’s file list, rename the file to the save it was made from, such as SARC0001. The autosave is memory.dat.": "パソコンのファイル一覧で、ファイル名を元になったセーブの名前（SARC0001など）に変更してください。オートセーブはmemory.datです。",
@@ -15587,5 +15586,15 @@
 "What it does": "何をするか",
 "More about calling it": "呼び出しについての詳細",
 "1 thing to fix": "修正が必要な項目: 1",
-"{0} things to fix": "修正が必要な項目: {0}"
+"{0} things to fix": "修正が必要な項目: {0}",
+"Keep this season after the story": "ストーリー後もこの季節を保つ",
+"In a finished save you can also pick “Keep this season after the story”.": "ストーリーを終えたセーブでは「ストーリー後もこの季節を保つ」も選べます。",
+"A story step puts autumn back each time a finished save loads.": "ストーリーを終えたセーブでは、読み込むたびにストーリーのステップが秋に戻します。",
+"This closes it.": "これはそのステップを完了にします。",
+"It worked for one player.": "1人のプレイヤーではうまくいきました。",
+"Story content a later game update adds may not start then.": "その場合、今後のゲームアップデートで追加されるストーリーが始まらないことがあります。",
+"To undo it, use “Take the restored homes out again” in the Garage.": "元に戻すには、ガレージの「復元した住居を元に戻す」を使ってください。",
+"The story step that puts autumn back is already closed in this save, so the season should stay.": "秋に戻すストーリーのステップはこのセーブではすでに完了しているので、季節は保たれるはずです。",
+"The season can only be kept once the story is finished.": "季節を保てるのは、ストーリーを終えたあとだけです。",
+"Take that pick out, or play to the end of The End of the Road first.": "その選択を外すか、先にThe End of the Roadの最後まで進めてください。"
 }

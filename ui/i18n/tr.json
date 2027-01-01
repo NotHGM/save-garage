@@ -11074,7 +11074,6 @@
 "One player tried the same save with and without it on a PS5 Pro: with it the vault gave about 55 seconds on the first try, without it ten tries fell short.": "Bir oyuncu aynı kaydı PS5 Pro’da bununla ve bunsuz denedi: bununla kasa ilk denemede yaklaşık 55 saniye verdi, bunsuz on deneme yetmedi.",
 "Not tested on an Xbox, so keep a backup of your save.": "Xbox’ta test edilmedi, bu yüzden kaydının bir yedeğini sakla.",
 "Experimental: on an Xbox Series X the game went back to autumn in a finished save.": "Deneysel: Xbox Series X’te oyun, bitirilmiş bir kayıtta sonbahara geri döndü.",
-"It may stay if you restore Jason’s house too, but nobody has tried that yet.": "Jason’ın evini de geri getirirsen kalabilir, ama bunu henüz kimse denemedi.",
 "Added.": "Eklendi.",
 "This save needs its old name back": "Bu kaydın eski adına ihtiyacı var",
 "In your computer’s file list, rename the file to the save it was made from, such as SARC0001. The autosave is memory.dat.": "Bilgisayarınızın dosya listesinde dosyayı, yapıldığı kaydın adıyla yeniden adlandırın, örneğin SARC0001. Otomatik kayıt memory.dat’tır.",
@@ -15587,5 +15586,15 @@
 "What it does": "Ne işe yarar",
 "More about calling it": "Çağırma hakkında daha fazla",
 "1 thing to fix": "Düzeltilecek 1 şey",
-"{0} things to fix": "Düzeltilecek {0} şey"
+"{0} things to fix": "Düzeltilecek {0} şey",
+"Keep this season after the story": "Hikâyeden sonra bu mevsimi koru",
+"In a finished save you can also pick “Keep this season after the story”.": "Hikâyesi bitmiş bir kayıtta “Hikâyeden sonra bu mevsimi koru” seçeneğini de seçebilirsin.",
+"A story step puts autumn back each time a finished save loads.": "Bitmiş bir kayıt her yüklendiğinde bir hikâye adımı sonbaharı geri getirir.",
+"This closes it.": "Bu seçenek o adımı kapatır.",
+"It worked for one player.": "Bir oyuncuda işe yaradı.",
+"Story content a later game update adds may not start then.": "O zaman sonraki bir oyun güncellemesinin eklediği hikâye içeriği başlamayabilir.",
+"To undo it, use “Take the restored homes out again” in the Garage.": "Geri almak için Garaj’daki “Geri getirilen evleri yeniden çıkar” seçeneğini kullan.",
+"The story step that puts autumn back is already closed in this save, so the season should stay.": "Sonbaharı geri getiren hikâye adımı bu kayıtta zaten kapalı, bu yüzden mevsim kalmalı.",
+"The season can only be kept once the story is finished.": "Mevsim ancak hikâye bittikten sonra korunabilir.",
+"Take that pick out, or play to the end of The End of the Road first.": "Bu seçimi kaldır ya da önce The End of the Road’un sonuna kadar oyna."
 }

@@ -484,6 +484,7 @@
     save_safehouse_kept: 'The Y Hotel is kept so its valet (car service) can work. The recovery never removes it.',
     // RESTORE JASON'S KEY LENTO HOUSE (safehouse.py, GitHub #499, experimental)
     save_safehouse_not_restorable: 'This save can’t have Jason’s Key Lento house restored: it has no property storage, or no estate entry for the house, so it isn’t a story save Save Garage can restore it in.',
+    save_season_story: 'The season can only be kept once the story is finished. Take that pick out, or play to the end of The End of the Road first.',
     save_safehouse_story_not_finished: 'Jason’s house can only be restored once the story is finished. Play to the end of The End of the Road, then download the save again.',
     save_safehouse_routine_needs_hotel: 'Lucia and Jason can only live at the Y Hotel when it is open. Tick the Y Hotel under Open the other story homes too, or turn this off.',
     save_safehouse_routine_needs_bayside: 'Lucia and Jason can only live at the Bayside Apartment when it is open. Tick the Bayside Apartment under Open the other story homes too, or turn this off.',
@@ -35383,14 +35384,19 @@
 
   // 1.70.0 (#695): the season the weather is picked from, and with it the light and colours of the picture (season.py).
   // The pick goes in draftOf(file).world.season as the id of one of the seasons the game itself writes.
+  // 1.71.0: with “Keep this season after the story” the pick is {season, keep: true}.
+  const seasonId = v => v?.season || v;
   function seasonField(s) {
     const N = S.world[s.file].season, d = draftOf(s.file).world, at = id => N.seasons.find(x => x.id === id)?.label || '';
-    const help = 'The save keeps a season next to the clock, and the game changes it as the story goes on. The weather is picked from it, and the light and colours should follow. This only changes the season: the clock, the date, the story and the weather of the moment stay the same. Experimental: on an Xbox Series X the game went back to autumn in a finished save. On a PS5 a player in chapter 4 saw no change either. It may stay if you restore Jason’s house too, but nobody has tried that yet. Keep a copy of your save. Early winter and late autumn are in the game’s files, but the story never uses them. One player saw a much weaker colour filter with them.';
+    const help = 'The save keeps a season next to the clock, and the game changes it as the story goes on. The weather is picked from it, and the light and colours should follow. This only changes the season: the clock, the date, the story and the weather of the moment stay the same. Experimental: on an Xbox Series X the game went back to autumn in a finished save. On a PS5 a player in chapter 4 saw no change either. In a finished save you can also pick “Keep this season after the story”. Keep a copy of your save. Early winter and late autumn are in the game’s files, but the story never uses them. One player saw a much weaker colour filter with them.';
     let ctl;
     if (!N || N.problem) ctl = `<span class="note">${esc(N?.problem ? ERR['save_' + N.problem] || ERR.save_layout_changed : 'This part of the save can’t be read yet.')}</span>`;
-    else if (d.season) ctl = pp3Waiting(`<span>Season picked:</span> <b>${esc(at(d.season))}</b>.`, 'data-act="world-undo" data-what="season"');
+    else if (d.season) ctl = pp3Waiting(`<span>Season picked:</span> <b>${esc(at(seasonId(d.season)))}</b>.${d.season.keep ? ' <b>Keep this season after the story</b>' : ''}`, 'data-act="world-undo" data-what="season"');
     else ctl = `<label class="vh" for="w-season">Season to use</label><select id="w-season">${N.seasons.filter(x => x.id !== N.now).map(x => `<option value="${esc(x.id)}">${esc(x.label)}</option>`).join('')}</select>
-      <button class="btn small" data-act="world-fill" data-what="season">Use this season</button>`;
+      <button class="btn small" data-act="world-fill" data-what="season">Use this season</button>${N.keep === 'offer' ? `
+      <label class="check"><input type="checkbox" id="w-season-keep" aria-describedby="w-season-keep-note"><span>Keep this season after the story</span></label>
+      <span class="note" id="w-season-keep-note">A story step puts autumn back each time a finished save loads. This closes it. It worked for one player. Story content a later game update adds may not start then. To undo it, use “Take the restored homes out again” in the Garage.</span>` : N.keep === 'kept' ? `
+      <span class="note">The story step that puts autumn back is already closed in this save, so the season should stay.</span>` : ''}`;
     return worldField('Season and colours', 'experimental', help, ctl, N && !N.problem
       ? `<span>For the green and yellow look that starts in chapter 4.</span> <span>Season in this save:</span> <b>${esc(N.now ? at(N.now) : 'not known')}</b>` : '');
   }
@@ -40614,7 +40620,7 @@
       w.armour && {label: 'Armour', value: now ? now.armour : '', newValue: 'full'},
       w.radio?.vault && {label: 'Radio station: The Vault Radio', value: 'locked', newValue: 'unlocked'},
       w.news && {label: 'Unread news articles', value: now?.news ? now.news.unread : '', newValue: 0},
-      w.season && {label: 'Season and colours', value: now?.season?.seasons?.find(x => x.id === now.season.now)?.label || '', newValue: now?.season?.seasons?.find(x => x.id === w.season)?.label || w.season},
+      w.season && {label: w.season.keep ? 'Keep this season after the story' : 'Season and colours', value: now?.season?.seasons?.find(x => x.id === now.season.now)?.label || '', newValue: now?.season?.seasons?.find(x => x.id === seasonId(w.season))?.label || seasonId(w.season)},
       w.reset?.events && {label: 'Street events that make you wait (experimental)', value: now?.reset?.events?.waiting ?? '', newValue: 0},
       w.reset?.marks && {label: 'Clothes marked as new (experimental)', value: now?.reset?.marks?.count ?? '', newValue: 0},
       w.radio?.unlock && {label: 'Locked radio tracks', value: now?.radio ? now.radio.lockedMusic + now.radio.lockedTalk : '', newValue: now?.radio ? (w.radio.unlock === 'all' ? 0 : now.radio.lockedTalk) : 0},
@@ -42796,7 +42802,7 @@
         if (Object.keys(r).length) d.radio = r; else delete d.radio;
       }
       else if (what === 'news') { if (a === 'world-fill') d.news = {read: 'all'}; else delete d.news; }   // newsapp.py
-      else if (what === 'season') { const v = $('#w-season')?.value; if (a === 'world-fill' && v) d.season = v; else delete d.season; }   // season.py
+      else if (what === 'season') { const v = $('#w-season')?.value; if (a === 'world-fill' && v) d.season = $('#w-season-keep')?.checked && v !== 'ch5' ? {season: v, keep: true} : v; else delete d.season; }   // season.py
       else if (what === 'fogLeave') { const r = $('#w-fog-leave')?.value; if (r) d.fog = {leave: r}; }   // fog.py's leave-one choice
       else if (what === 'teleport') { delete d.teleport; const st = tpx(s.file); st.m = st.res = st.problem = st.mode = st.raw = null; }
       else if (what === 'relationshipForce') {

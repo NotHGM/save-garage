@@ -11074,7 +11074,6 @@
 "One player tried the same save with and without it on a PS5 Pro: with it the vault gave about 55 seconds on the first try, without it ten tries fell short.": "一位玩家在 PS5 Pro 上用同一個存檔試了有和沒有這個標記的情況：有標記時第一次金庫就給了約 55 秒，沒有時十次都不夠。",
 "Not tested on an Xbox, so keep a backup of your save.": "未在 Xbox 上測試，請保留存檔的備份。",
 "Experimental: on an Xbox Series X the game went back to autumn in a finished save.": "實驗性：在 Xbox Series X 上，遊戲在已破關的存檔裡又改回了秋季。",
-"It may stay if you restore Jason’s house too, but nobody has tried that yet.": "如果同時恢復 Jason 的家，季節也許會保留，但還沒有人試過。",
 "Added.": "已新增。",
 "This save needs its old name back": "這個存檔需要改回原來的名字",
 "In your computer’s file list, rename the file to the save it was made from, such as SARC0001. The autosave is memory.dat.": "在電腦的檔案清單中，把檔案改名為它原來的存檔名，例如 SARC0001。自動存檔是 memory.dat。",
@@ -15587,5 +15586,15 @@
 "What it does": "它的作用",
 "More about calling it": "關於呼叫它的更多資訊",
 "1 thing to fix": "1 處需要修正",
-"{0} things to fix": "{0} 處需要修正"
+"{0} things to fix": "{0} 處需要修正",
+"Keep this season after the story": "劇情結束後保留此季節",
+"In a finished save you can also pick “Keep this season after the story”.": "在已完成劇情的存檔中，你還可以選擇「劇情結束後保留此季節」。",
+"A story step puts autumn back each time a finished save loads.": "每次載入已完成的存檔時，一個劇情步驟都會把季節改回秋天。",
+"This closes it.": "此選項會關閉該步驟。",
+"It worked for one player.": "有一位玩家試過有效。",
+"Story content a later game update adds may not start then.": "這樣一來，日後遊戲更新新增的劇情內容可能不會開始。",
+"To undo it, use “Take the restored homes out again” in the Garage.": "要復原，請使用車庫中的「重新移除已復原的住所」。",
+"The story step that puts autumn back is already closed in this save, so the season should stay.": "把季節改回秋天的劇情步驟在此存檔中已關閉，所以季節應該會保留。",
+"The season can only be kept once the story is finished.": "只有完成劇情後才能保留季節。",
+"Take that pick out, or play to the end of The End of the Road first.": "請取消該選擇，或先玩到 The End of the Road 結束。"
 }
