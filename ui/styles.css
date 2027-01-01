@@ -2126,6 +2126,90 @@ button.w3e-wpic { cursor: pointer; }
 .of-slots { margin: var(--sg-space-4) 0; }
 .of-slots h4 { margin: 0 0 var(--sg-space-1); }
 .of-slots .note { margin: 0 0 var(--sg-space-2); }
+/* everything in the trunk */
+.tk-link { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; }
+.tk { display: grid; gap: var(--sg-space-4); }
+.tk-sec { display: grid; gap: .5rem; }
+.tk-sec :is(h4, p) { margin: 0; }
+.tk-box { border: 1px solid var(--sg-line-2); border-radius: var(--sg-radius-md); background: var(--sg-surface-2); }
+.tk-box > summary { display: flex; align-items: center; gap: .6rem; min-height: var(--sg-control-h, 2.75rem); padding: .3rem .9rem; cursor: pointer; font-weight: 600; list-style: none; }
+.tk-box > summary::-webkit-details-marker { display: none; }
+.tk-box > summary .icon { width: 1rem; height: 1rem; flex: none; transition: transform .15s; }
+.tk-box:not([open]) > summary .icon { transform: rotate(-90deg); }
+.tk-h { min-width: 0; overflow-wrap: anywhere; }
+.tk-n { margin-inline-start: auto; color: var(--sg-text-2); font-variant-numeric: tabular-nums; }
+.tk-box > :not(summary) { margin: 0; padding: .2rem .9rem .9rem; }
+.tk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: .5rem; list-style: none; }
+.tk-it { display: grid; grid-template-columns: 3.6rem minmax(0, 1fr); align-items: center; gap: .6rem; }
+.tk-it b { font-weight: 600; font-size: var(--sg-text-small); overflow-wrap: anywhere; }
+.tk-pic, .tk-none { display: grid; place-items: center; width: 3.6rem; height: 3.6rem; object-fit: contain; border-radius: var(--sg-radius-sm); background: var(--sg-surface-sunken); overflow: hidden; }
+.tk-pic.is-gun :is(img, svg) { width: 100%; height: 100%; object-fit: contain; }
+.tk-ammo { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: .3rem 1.5rem; list-style: none; }
+.tk-ammo li { display: flex; justify-content: space-between; gap: .8rem; }
+.tk-ammo li b { white-space: nowrap; }
+.tk-ammo li.is-full b { color: #3ddc97; }
+.tk-ammo li.is-short > span:first-child { color: #ffb84d; font-weight: 650; }
+.tk-ammo li.is-short b { color: #ff5a5f; }
+/* its refill stands on the top border, at the right */
+.tk-ammo-box { position: relative; margin-top: .4rem; }
+.tk-ammo-go { position: absolute; inset-inline-end: .8rem; bottom: calc(100% - .55rem); z-index: 1; background: var(--sg-surface-1); }
+.tk-ammo-go:not(:disabled) { border-color: #ffb84d; }
+.tk-under { margin-top: var(--sg-space-4); }
+@media (max-width: 48rem) { .tk-ammo-box { display: grid; gap: .5rem; } .tk-ammo-go { position: static; justify-self: end; } .tk-ammo-box > .tk-box { min-width: 0; } }
+/* the five places: what is in each, and take out or swap beside it */
+.tk-place { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; gap: .5rem .7rem; align-items: start; }
+.tk-place.is-changed > .tk-box { border-color: rgb(251 210 107 / .6); }
+.tk-i { display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; margin-inline-end: .5rem; border-radius: 50%; background: var(--sg-surface-sunken); color: var(--sg-text-2); font-size: var(--sg-text-label); font-variant-numeric: tabular-nums; }
+.tk-acts { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; min-height: var(--sg-control-h, 2.75rem); }
+.tk-acts select { width: 13rem; max-width: 100%; }
+.tk-name { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .5rem; }
+.tk-name input { width: min(100%, 18rem); }
+.tk-learn > summary { display: flex; align-items: center; gap: .5rem; min-height: 2.2rem; cursor: pointer; list-style: none; color: var(--sg-text-accent); }
+.tk-learn > summary::-webkit-details-marker { display: none; }
+.tk-learn > summary .icon { width: 1rem; height: 1rem; }
+@media (max-width: 48rem) { .tk-place { grid-template-columns: minmax(0, 1fr); } .tk-acts select { flex: 1; } }
+/* a card a car, as wide as its bags need; in it a card a bag */
+.tk-cars { display: flex; flex-wrap: wrap; gap: .8rem; align-items: flex-start; }
+.tk-car { flex: var(--n) 1 calc(var(--n) * 15rem + 1.8rem); max-width: 100%; min-width: min(100%, 17rem); }
+.tk-car > summary { min-height: 3.6rem; }
+.tk-car-pic { display: grid; place-items: center; flex: none; width: 4.2rem; height: 2.5rem; border-radius: var(--sg-radius-sm); overflow: hidden; background: var(--sg-surface-sunken); }
+.tk-car-pic :is(img, picture) { width: 100%; height: 100%; object-fit: cover; }
+.tk-sub { display: block; color: var(--sg-text-2); font-weight: 400; }
+.tk-total { margin-inline-start: auto; color: #3ddc97; font-weight: 700; font-variant-numeric: tabular-nums; text-align: end; }
+.tk-bagrow { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr)); gap: .7rem; margin: 0 0 .8rem; padding: 0; list-style: none; }
+.tk-bag { --k: var(--sg-line-control); display: grid; align-content: start; gap: .45rem; min-width: 0; padding: .75rem .8rem; border: 1px solid var(--sg-line-2); border-top: 3px solid var(--k); border-radius: var(--sg-radius-md); background: var(--sg-surface-1); }
+.tk-bag.is-narcotics { --k: #3ddc97; }
+.tk-bag.is-jewelry { --k: var(--sg-sun-gold, #fbd26b); }
+.tk-bag-h { display: flex; align-items: center; gap: .45rem; min-width: 0; font-size: var(--sg-text-small); }
+.tk-bag-h .icon { width: 1.05rem; height: 1.05rem; flex: none; color: var(--k); }
+.tk-bag-h b { min-width: 0; overflow-wrap: anywhere; }
+.tk-bag-w { font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tk-bag ul { display: grid; gap: .45rem; margin: 0; padding: 0; list-style: none; }
+.tk-bag ul li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .6rem; font-size: var(--sg-text-small); }
+.tk-bag ul b { margin-inline-start: auto; text-align: end; }
+.tk-bag ul small { color: var(--sg-text-2); white-space: nowrap; }
+.tk-bag ul i { flex-basis: 100%; height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--k) var(--w), var(--sg-surface-sunken) var(--w)); }
+.tk-bag p { margin: 0; }
+/* refill everything */
+.rf { display: grid; gap: .6rem; margin-bottom: var(--sg-space-3); padding: .9rem 1rem; border: 1px solid var(--sg-line-2); border-radius: var(--sg-radius-md); background: var(--sg-surface-2); }
+.rf :is(h4, p, ul) { margin: 0; }
+.rf-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .7rem 1.2rem; }
+.rf-acts { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.rf-n { min-width: 1.4rem; padding: 0 .35rem; border-radius: var(--sg-radius-pill); background: rgb(0 0 0 / .28); font-size: var(--sg-text-label); line-height: 1.4rem; text-align: center; }
+.rf-full { display: flex; align-items: center; gap: .5rem; color: #3ddc97; }
+.rf-full .icon { width: 1.1rem; height: 1.1rem; }
+.rf-list > summary { display: flex; align-items: center; gap: .5rem; min-height: 2.2rem; cursor: pointer; list-style: none; font-weight: 600; }
+.rf-list > summary::-webkit-details-marker { display: none; }
+.rf-list > summary .icon { width: 1rem; height: 1rem; }
+.rf-list:not([open]) > summary .icon { transform: rotate(-90deg); }
+.rf-list ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: .3rem 1.5rem; padding: 0; list-style: none; }
+.rf-list li { display: flex; align-items: baseline; gap: .6rem; }
+.rf-list li b { margin-inline-start: auto; white-space: nowrap; }
+.rf-x { flex: none; align-self: flex-start; padding: 0 .4rem; border: 1px solid rgb(251 210 107 / .5); border-radius: var(--sg-radius-pill); color: #fbd26b; font-size: var(--sg-text-label); white-space: nowrap; }
+.rf-exp { align-items: flex-start; }
+.rf-exp small { display: block; color: var(--sg-text-2); }
+.rf-who { min-width: 3.2rem; color: var(--sg-text-2); }
+@media (prefers-reduced-motion: reduce) { .tk-box > summary .icon { transition: none; } }
 .of-trunk-list { margin: 0 0 var(--sg-space-2); padding-inline-start: 1.2em; }
 .of-slot-list { display: grid; gap: var(--sg-space-2); list-style: none; padding: 0; margin: 0; }
 .of-slot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem var(--sg-space-4);

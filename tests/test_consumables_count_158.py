@@ -221,7 +221,7 @@ class GameSaves(unittest.TestCase):
                                      [(y['key'], 0 if y['id'] == x['id'] else y['value']) for y in r[who]['consumables']])
                     self.assertEqual(inv(out, 1 - n), inv(b, 1 - n))          # the other character as it was
                     item = int(x['id'], 16)
-                    o_rows = [(g, p, i, s, q, e) for g, p, i, s, q, e in TC.main_rows(b, n)[0] if not (i & fl.M32 == item and s == C.POCKET)]
+                    o_rows = [(g, p, i, s, q, e) for g, p, i, s, q, e in TC.main_rows(b, n)[0] if not (i & fl.M32 == item and s == C.SLOT.get(item, C.POCKET))]
                     self.assertEqual(TC.main_rows(out, n)[0], o_rows)           # every other row of the main list as it was
                     back, blog = savedit.apply(out, {'consumables': {who: {x['id']: x['value']}}})
                     self.assertTrue(blog[0]['added'])

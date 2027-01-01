@@ -26,9 +26,18 @@ WHERE THEY ARE (section e20d2759, ScriptSaveBlock)
 WHAT IT WRITES (choice {'experimental': True, 'clear': ['lucia', 'jason']})
   The five references of each character named go to 0. No record is added or removed, and the saved outfits, the clothes
   and every other section stay byte for byte as they were.
-REFUSED (FeatureError, nothing written): bad_request, experimental_off, layout_changed, verify_failed.
+ONE PLACE AT A TIME ('set': {'lucia': {'2': '<8 hex>' | ''}}, places 0 to 4; not together with 'clear' for a character)
+  '' frees the place, as the game leaves one (a free place between two taken ones is in saves the game wrote). A
+  reference puts an outfit there. It has to be one of: a saved outfit whose slot holds clothes; a whole outfit the
+  character has as a wardrobe row (WHOLE: Workout Wear, Nightwear, Underwear, Swimwear, Bathrobe; read()'s 'ready'); one
+  that is in the character's trunk now; or one named in 'seen', which the page sends for the game's own outfits it saw
+  in that character's trunk in another save. An outfit is never in two places (none of 94 trunks has one twice).
+  Only the trunk names the other outfits of the game (bought in a shop, given by the story): no other section of a save
+  holds their ids, so which of them a character has can't be read, and the game's text has no name for them either.
+REFUSED (FeatureError, nothing written): bad_request, experimental_off, not_offered, layout_changed, verify_failed.
 """
 import json
+import re
 
 import featurelib as fl
 import itemnames
@@ -44,6 +53,11 @@ WHO = {'lucia': 0xc0000002, 'jason': 0xc0000003}
 # character_player_outfit_saved_NNN -> the slot of PlayerSavedOutfits it stands for (WHICH SAVED OUTFIT IS WHICH)
 SAVED = {fl.joaat('character_player_outfit_saved_%03d' % n): slot for n, slot in enumerate(
     (0xe251a9c6, 0xfd375f91, 0xfefd631d, 0x9c0b9d3b, 0x9dc7a0b3, 0xb8a05664, 0xca6379ea, 0x880274e1, 0x563e915a, 0x6d89bedc), 1)}
+
+# the game's own whole outfits that are a wardrobe row (list 4, the swimsuit slot), by their internal name
+WHOLE_SLOT = 0x2d09b655
+WHOLE = (fl.joaat('character_player_outfit_workout'), 0x65750fb3, fl.joaat('character_player_outfit_sleepwear_01'),
+         fl.joaat('character_player_outfit_swimwear'), 0xe3c07ceb)
 
 
 def _spans(t):
@@ -99,6 +113,20 @@ def _place(ref, recs):
     return p
 
 
+def _ready(s):
+    """{who: [reference]} of the WHOLE outfits each character has as a wardrobe row; none when the inventory can't be read."""
+    import guns
+    out = {w: [] for w in WHO}
+    try:
+        _, invs = guns._inventories(s.text(guns.SEC))
+        for who, _, nth in guns.CHARACTERS:
+            have = {r['item'] for r in guns._view(invs[nth], who)['rows'] if r['list'] == 4 and r['slot'] == WHOLE_SLOT}
+            out[who] = [h for h in WHOLE if h in have]
+    except (fl.money.SaveError, ValueError, KeyError, IndexError, TypeError):
+        pass
+    return out
+
+
 def read(b):
     """The trunk's five places a character (GET /api/items' 'trunkOutfits'): {'characters': {who: {'places': [...],
     'used': how many are taken, 'empty': how many of those point at an empty outfit slot, 'canClear'}}}. 'places' is [] and
@@ -108,45 +136,89 @@ def read(b):
         spans = _spans(s.text(SEC))
     except (fl.money.SaveError, ValueError, KeyError, IndexError):
         return {'feature': FEATURE, 'characters': {}, 'problem': 'layout_changed', 'risk': 'experimental'}
-    recs, chars = _records(s), {}
+    recs, chars, ready = _records(s), {}, _ready(s)
     for who, rows in spans.items():
         places = [_place(ref, recs.get(who, {})) for _, _, ref in rows]
         used = sum(1 for p in places if p['kind'] != 'free')
         chars[who] = {'places': places, 'used': used, 'empty': sum(1 for p in places if p['kind'] == 'empty'),
-                      'canClear': used > 0}
+                      'canClear': used > 0,
+                      'saved': [p for p in (_place(h, recs.get(who, {})) for h in SAVED) if p['kind'] == 'saved' and SAVED[int(p['ref'], 16)] in recs.get(who, {})],
+                      'ready': [{'ref': fl.hexid(h), 'name': itemnames.ITEM_LABELS.get(h)} for h in ready[who]]}
     return {'feature': FEATURE, 'characters': chars, 'risk': 'experimental'}
 
 
 def _choice(choice):
-    if not isinstance(choice, dict) or set(choice) - {'experimental', 'clear'}:
+    if not isinstance(choice, dict) or set(choice) - {'experimental', 'clear', 'set', 'seen'}:
         raise fl.FeatureError('bad_request')
     clear = choice.get('clear') or []
     if not isinstance(clear, list) or not all(isinstance(w, str) and w in WHO for w in clear):
         raise fl.FeatureError('bad_request')
     if clear and choice.get('experimental') is not True:
         raise fl.FeatureError('experimental_off', 'emptying the trunk is experimental')
-    return [w for w in WHO if w in clear]
+    put, seen = choice.get('set') or {}, choice.get('seen') or []
+    if not isinstance(put, dict) or not isinstance(seen, list) or set(put) - set(WHO) or set(put) & set(clear):
+        raise fl.FeatureError('bad_request')
+    want = {}
+    for who, places in put.items():
+        if not isinstance(places, dict) or set(places) - {str(i) for i in range(PLACES)}:
+            raise fl.FeatureError('bad_request')
+        want[who] = {int(i): _ref(x) for i, x in places.items()}
+    if any(want.values()) and choice.get('experimental') is not True:
+        raise fl.FeatureError('experimental_off', 'changing the trunk is experimental')
+    return [w for w in WHO if w in clear], want, {_ref(x) for x in seen} - {0}
+
+
+def _ref(x):
+    """'' (a free place) or 8 hex digits -> the number."""
+    if not isinstance(x, str) or (x and not re.fullmatch('[0-9a-f]{8}', x)):
+        raise fl.FeatureError('bad_request')
+    return int(x or '0', 16)
+
+
+def _check(s, who, now, new, seen):
+    """The five references a character gets: each new one is an outfit it can have (ONE PLACE AT A TIME), none twice."""
+    recs, ready = _records(s).get(who, {}), set(_ready(s)[who])
+    for ref in new:
+        if ref and ref not in now and not (_place(ref, recs)['kind'] == 'saved' and recs.get(SAVED[ref]) is not None if ref in SAVED else ref in ready or ref in seen):
+            raise fl.FeatureError('not_offered')
+    taken = [r for r in new if r]
+    if len(set(taken)) != len(taken):
+        raise fl.FeatureError('bad_request', 'an outfit is in two places')
 
 
 def apply(b, choice):
-    """-> (new bytes, log): a log line per character whose trunk held something. An empty trunk changes nothing."""
-    who = _choice(choice)
-    if not who:
+    """-> (new bytes, log): a log line per character whose trunk changes. What is asked for already changes nothing."""
+    clear, put, seen = _choice(choice)
+    if not clear and not any(put.values()):
         return b, []
     s = fl.Save(b)
     before = s.text(SEC)
     spans = _spans(before)
-    todo = [(w, *r) for w in who for r in spans[w] if r[2]]
+    plan = {}                                                    # who -> (the references now, the new ones)
+    for w in WHO:
+        now = [r[2] for r in spans[w]]
+        if w in clear:
+            plan[w] = (now, [0] * len(now))
+        elif put.get(w):
+            if not now:
+                raise fl.FeatureError('layout_changed')          # no trunk records for the character yet
+            new = [put[w].get(i, r) for i, r in enumerate(now)]
+            _check(s, w, now, new, seen)
+            plan[w] = (now, new)
+    todo = [(w, *spans[w][i][:2], new[i]) for w, (now, new) in plan.items() for i in range(len(now)) if now[i] != new[i]]
     if not todo:
         return b, []
+    signed = lambda h: h - (1 << 32) if h >> 31 else h            # as the game writes the references
     t = before
-    for _, vs, ve, _ in sorted(todo, key=lambda r: -r[1]):
-        t = fl.splice(t, vs, ve, b'0')
-    want = json.loads(before)
-    owners = {WHO[w] for w in who}
+    for _, vs, ve, ref in sorted(todo, key=lambda r: -r[1]):
+        t = fl.splice(t, vs, ve, b'%d' % signed(ref))
+    want, at = json.loads(before), dict.fromkeys(WHO, 0)
     for e in want[SCRIPT][fl.key(SEC)][INNER][K_LIST]:
-        if e[K_WHO] & fl.M32 in owners and e[K_CAT] & fl.M32 == TRUNK:
-            e[K_REF] = 0
+        w = next((w for w, h in WHO.items() if h == e[K_WHO] & fl.M32), None)
+        if e[K_CAT] & fl.M32 == TRUNK:
+            if w in plan and plan[w][0][at[w]] != plan[w][1][at[w]]:
+                e[K_REF] = signed(plan[w][1][at[w]])
+            at[w] += 1
     if json.loads(t) != want:
         raise fl.FeatureError('verify_failed')
     s.set_text(SEC, t)
@@ -156,6 +228,15 @@ def apply(b, choice):
     if [e[0] for e in s0.ents] != [e[0] for e in s2.ents] or len(s0.secs) != len(s2.secs) \
             or any(y != (t if i == n else x) for i, (x, y) in enumerate(zip(s0.secs, s2.secs))):
         raise fl.FeatureError('verify_failed')
-    return out, [{'what': 'trunk_outfits', 'who': w, 'label': 'Outfits in %s’s car trunk taken out (experimental)' % w.capitalize(),
-                  'from': sum(1 for r in todo if r[0] == w), 'to': 0, 'experimental': True} for w in who
-                 if any(r[0] == w for r in todo)]
+    log = []
+    for w, (now, new) in plan.items():
+        if now == new:
+            continue
+        full, left = sum(1 for r in now if r), sum(1 for r in new if r)
+        if w in clear:
+            log.append({'what': 'trunk_outfits', 'who': w, 'label': 'Outfits in %s’s car trunk taken out (experimental)' % w.capitalize(),
+                        'from': full, 'to': 0, 'experimental': True})
+        else:
+            log.append({'what': 'trunk_outfits', 'who': w, 'label': 'Outfits in %s’s car trunk changed (experimental)' % w.capitalize(),
+                        'from': full, 'to': left, 'places': [i for i in range(len(now)) if now[i] != new[i]], 'experimental': True})
+    return out, log

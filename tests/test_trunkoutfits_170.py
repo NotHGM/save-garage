@@ -46,6 +46,35 @@ FULL = save((SAVED[7], 0, WORKOUT, SAVED[1], STORY), (SAVED[1], 0, 0, 0, 0))
 PICK = {'experimental': True, 'clear': ['lucia']}
 
 
+class OnePlace(unittest.TestCase):
+    put = staticmethod(lambda b, places, seen=(), **k: T.apply(b, {'experimental': True, 'set': {'lucia': places}, 'seen': list(seen), **k}))
+
+    def refs(self, b, who='lucia'):
+        return [p.get('ref', '') for p in T.read(b)['characters'][who]['places']]
+
+    def test_take_out_and_put_back(self):
+        out, log = self.put(FULL, {'3': ''})
+        self.assertEqual(self.refs(out), [fl.hexid(SAVED[7]), '', fl.hexid(WORKOUT), '', fl.hexid(STORY)])
+        self.assertEqual((log[0]['from'], log[0]['to'], log[0]['places']), (4, 3, [3]))
+        self.assertEqual(self.refs(out, 'jason'), self.refs(FULL, 'jason'))
+        self.assertEqual(self.put(out, {'3': fl.hexid(SAVED[1])})[0], FULL)           # byte for byte
+        self.assertEqual(self.put(FULL, {'1': ''}), (FULL, []))                       # free already
+
+    def test_what_may_go_in(self):
+        shop = 'd24ffd45'
+        for places, seen in (({'1': shop}, ()), ({'1': fl.hexid(SAVED[2])}, ())):     # one no save names, a saved slot with no clothes
+            with self.assertRaises(fl.FeatureError) as e:
+                self.put(FULL, places, seen)
+            self.assertEqual(str(e.exception).split(':')[0], 'not_offered')
+        self.assertEqual(self.refs(self.put(FULL, {'1': shop}, (shop,))[0])[1], shop)
+        for places in ({'1': fl.hexid(WORKOUT)}, {'5': ''}, {'1': 'zz'}):               # twice, no such place, not a reference
+            with self.assertRaises(fl.FeatureError):
+                self.put(FULL, places)
+        with self.assertRaises(fl.FeatureError):
+            self.put(FULL, {'1': ''}, clear=['lucia'])
+        self.assertEqual(self.refs(self.put(FULL, {'2': fl.hexid(STORY), '4': fl.hexid(WORKOUT)})[0])[2:], [fl.hexid(STORY), fl.hexid(SAVED[1]), fl.hexid(WORKOUT)])
+
+
 class Read(unittest.TestCase):
     def test_the_places(self):
         c = T.read(FULL)['characters']
