@@ -15220,7 +15220,9 @@
 "About the helper": "도우미 정보",
 "Keeps the hair colour worn now": "지금 머리색을 그대로 둬요",
 "Black smoke from the exhaust (Coal Roll)": "배기구에서 나오는 검은 연기 (Coal Roll)",
-"Only some trucks have it in the game: the Bison (but not the Bison {0}), Sandking XT, Sandking XL, Contender, Mesa, Reclaimer, Bobcat XL and Rancher.": "게임에서 일부 트럭에만 있어요: Bison(Bison {0} 제외), Sandking XT, Sandking XL, Contender, Mesa, Reclaimer, Bobcat XL, Rancher.",
 "Open one in the Car Editor Studio, press Lights, then Exhaust flames, and pick Coal Roll.": "Car Editor Studio에서 하나를 열고 조명, 배기 화염을 차례로 누른 뒤 Coal Roll을 고르세요.",
-"The 3D view can’t show the smoke.": "3D 보기에서는 연기를 보여 줄 수 없어요."
+"The 3D view can’t show the smoke.": "3D 보기에서는 연기를 보여 줄 수 없어요.",
+"These trucks can get it in the game: the Bison, Sandking XT, Sandking XL, Contender, Mesa, Reclaimer, Bobcat XL and Rancher.": "게임에서 이걸 달 수 있는 트럭: Bison, Sandking XT, Sandking XL, Contender, Mesa, Reclaimer, Bobcat XL, Rancher.",
+"On any other car, press Merge, pick the Sandking XT, then Exhaust flames and Coal Roll.": "다른 차에서는 합치기를 누르고 Sandking XT를 고른 다음 배기 화염과 Coal Roll을 고르세요.",
+"It may not show on every car in the game.": "게임에서 차에 따라 보이지 않을 수 있어요."
 }

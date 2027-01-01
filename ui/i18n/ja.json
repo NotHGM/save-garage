@@ -15220,7 +15220,9 @@
 "About the helper": "ヘルパーについて",
 "Keeps the hair colour worn now": "今の髪の色のままです",
 "Black smoke from the exhaust (Coal Roll)": "マフラーから黒い煙（Coal Roll）",
-"Only some trucks have it in the game: the Bison (but not the Bison {0}), Sandking XT, Sandking XL, Contender, Mesa, Reclaimer, Bobcat XL and Rancher.": "ゲームでこれがあるのは一部のトラックだけです：Bison（Bison {0}は除く）、Sandking XT, Sandking XL, Contender, Mesa, Reclaimer, Bobcat XL、Rancher。",
 "Open one in the Car Editor Studio, press Lights, then Exhaust flames, and pick Coal Roll.": "Car Editor Studioで1台を開き、「ライト」、「マフラーの炎」の順に押してCoal Rollを選びます。",
-"The 3D view can’t show the smoke.": "3Dビューでは煙は表示できません。"
+"The 3D view can’t show the smoke.": "3Dビューでは煙は表示できません。",
+"These trucks can get it in the game: the Bison, Sandking XT, Sandking XL, Contender, Mesa, Reclaimer, Bobcat XL and Rancher.": "ゲームでこれを付けられるトラック：Bison、Sandking XT, Sandking XL, Contender, Mesa, Reclaimer, Bobcat XL、Rancher。",
+"On any other car, press Merge, pick the Sandking XT, then Exhaust flames and Coal Roll.": "ほかの車では「マージ」を押し、Sandking XTを選んでから「マフラーの炎」とCoal Rollを選びます。",
+"It may not show on every car in the game.": "ゲームでは車によって表示されないことがあります。"
 }

@@ -15223,7 +15223,9 @@
 "About the helper": "关于助手",
 "Keeps the hair colour worn now": "保留现在的发色",
 "Black smoke from the exhaust (Coal Roll)": "排气管冒黑烟（Coal Roll）",
-"Only some trucks have it in the game: the Bison (but not the Bison {0}), Sandking XT, Sandking XL, Contender, Mesa, Reclaimer, Bobcat XL and Rancher.": "游戏里只有部分皮卡有：Bison（Bison {0} 除外）、Sandking XT, Sandking XL, Contender, Mesa, Reclaimer, Bobcat XL 和 Rancher。",
 "Open one in the Car Editor Studio, press Lights, then Exhaust flames, and pick Coal Roll.": "在 Car Editor Studio 里打开其中一辆，按灯光，再按排气火焰，然后选 Coal Roll。",
-"The 3D view can’t show the smoke.": "3D 视图无法显示烟。"
+"The 3D view can’t show the smoke.": "3D 视图无法显示烟。",
+"These trucks can get it in the game: the Bison, Sandking XT, Sandking XL, Contender, Mesa, Reclaimer, Bobcat XL and Rancher.": "游戏里这些皮卡可以装：Bison、Sandking XT, Sandking XL, Contender, Mesa, Reclaimer, Bobcat XL 和 Rancher。",
+"On any other car, press Merge, pick the Sandking XT, then Exhaust flames and Coal Roll.": "其他车上按合并，选 Sandking XT，再选排气火焰和 Coal Roll。",
+"It may not show on every car in the game.": "在游戏里不一定每辆车都会显示。"
 }

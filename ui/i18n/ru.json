@@ -15220,7 +15220,9 @@
 "About the helper": "О помощнике",
 "Keeps the hair colour worn now": "Цвет волос остаётся нынешним",
 "Black smoke from the exhaust (Coal Roll)": "Чёрный дым из выхлопа (Coal Roll)",
-"Only some trucks have it in the game: the Bison (but not the Bison {0}), Sandking XT, Sandking XL, Contender, Mesa, Reclaimer, Bobcat XL and Rancher.": "В игре это есть только у некоторых пикапов: Bison (но не Bison {0}), Sandking XT, Sandking XL, Contender, Mesa, Reclaimer, Bobcat XL и Rancher.",
 "Open one in the Car Editor Studio, press Lights, then Exhaust flames, and pick Coal Roll.": "Открой один в Car Editor Studio, нажми «Свет», затем «Пламя из выхлопа» и выбери Coal Roll.",
-"The 3D view can’t show the smoke.": "3D-вид не показывает дым."
+"The 3D view can’t show the smoke.": "3D-вид не показывает дым.",
+"These trucks can get it in the game: the Bison, Sandking XT, Sandking XL, Contender, Mesa, Reclaimer, Bobcat XL and Rancher.": "В игре его можно поставить на эти пикапы: Bison, Sandking XT, Sandking XL, Contender, Mesa, Reclaimer, Bobcat XL и Rancher.",
+"On any other car, press Merge, pick the Sandking XT, then Exhaust flames and Coal Roll.": "На любой другой машине нажми «Слияние», выбери Sandking XT, затем «Пламя из выхлопа» и Coal Roll.",
+"It may not show on every car in the game.": "В игре он может быть виден не на каждой машине."
 }
