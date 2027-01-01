@@ -11946,7 +11946,7 @@
         : `<button type="button" class="btn small primary" data-act="nh-use" data-kit="${h.kit}" data-id="${esc(p.id)}" data-who="${who}" ${on && !clOwnBlocks(s, who) ? '' : 'disabled'}>${esc('Use this hair')}</button>`;
       return `<li class="sh-card nh-card${has ? ' on' : ''}" data-nh="${h.kit}"><span class="sh-media nh-media" aria-hidden="true">${ic('scissors')}${url ? `<img src="${esc(url)}" alt="" width="256" height="256" loading="lazy" decoding="async">` : ''}</span>
         <div class="nh-txt"><strong class="nm">${esc(NH_KIND[h.kind])}</strong><span class="sub">${h.texture ? `<span>${esc(NH_TEX[h.texture])}</span> <span aria-hidden="true">·</span> ` : ''}<span>${esc(NH_LEN[h.length] || 'Other length')}</span></span>
-          <span class="sub"><span>Worn by</span> <span data-no-i18n>${esc(p.name)}</span>${h.looks.length > 1 ? ` <span>${esc(`and ${nf.format(h.looks.length - 1)} more`)}</span>` : ''}</span>${dots}
+          <span class="sub"><span>Worn by</span> <span data-no-i18n>${esc(p.name)}</span>${h.looks.length > 1 ? ` <span>${esc(`and ${nf.format(h.looks.length - 1)} more`)}</span>` : ''}</span>${cur.a ? '' : `<span class="sub">${esc('Keeps the hair colour worn now')}</span>`}${dots}
           <code class="nh-code" data-no-i18n>0x${h.kit.toUpperCase()}</code></div>
         <div class="sh-acts nh-acts">${act}</div></li>`;
     };

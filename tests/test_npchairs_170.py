@@ -34,6 +34,31 @@ def node(script):
     return json.loads(r.stdout)
 
 
+class KeepsAColour(unittest.TestCase):
+    """1.71.0 (torn.lovelettrs, ia2q_: "NPC hair doesn't show"): a hairstyle without a hair colour of its own no longer
+    leaves Lucia's look records with none."""
+    STYLE, SHOP = ('c1795585', L.BASE), ('1121b4aa', L.BASE)
+
+    def put(self, *hair):
+        p = L._preset('lucia', 'ped_97dc48c7')
+        return [k for k, _ in L.reskin('lucia', [('c4a50ff5', L.BASE), *hair], p, ['hair']) if L.head_colour(k) or k == self.STYLE[0]]
+
+    def test_her_colour_stays(self):
+        self.assertEqual(self.put(('465039c2', L.BASE), self.SHOP), ['c1795585', '1121b4aa'])
+
+    def test_story_colour_after_another_characters_hair(self):
+        vicki = [tuple(x) for x in L._preset('lucia', 'vicki')['hair']]
+        self.assertTrue(any(L.drawn_colour(k) for k, _ in vicki))
+        self.assertEqual(self.put(*vicki), ['c1795585', 'b9691420'])
+
+    def test_every_look_with_hair_ends_with_one_colour(self):
+        for (who, pid), p in L.PRESETS.items():
+            if who != 'lucia' or pid == 'own' or p.get('rawworn') or p.get('confirmed') or p.get('cw') or not L.look_styles(who, p):
+                continue
+            out = L.reskin(who, [('465039c2', L.BASE), self.SHOP], L._preset(who, pid), ['hair'])
+            self.assertEqual(sum(L.head_colour(k) for k, _ in out), 1, pid)
+
+
 class Gallery(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

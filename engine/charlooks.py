@@ -1879,6 +1879,23 @@ def ink_out(kits, p):
     return [x for x in kits if x[0] not in off] if off else kits
 
 
+def keep_colour(who, before, after, preset, parts):
+    """A look record of Lucia's with a hair colour in it (1.71.0; torn.lovelettrs, ia2q_: "NPC hair doesn't show"). 42 of
+    her looks bring a hairstyle and no head hair colour, and her own went out with her hairstyle, so the record was left
+    with none; the game and the barber always keep one beside a hairstyle. She keeps the colour she wore, as the barber
+    does; where that came with another character's hair (it shows only with that look's render-cache entry), her story
+    colour goes in. Jason's own colour stays already (OWN_BARBER)."""
+    if who != 'lucia' or 'hair' not in parts or preset.get('id') == 'own' or preset.get('confirmed') or preset.get('cw') \
+            or preset.get('src') in ('own', 'story') or any(head_colour(k) for k, _ in after):
+        return after
+    styles = look_styles(who, preset)
+    at = next((i for i, (k, _) in enumerate(after) if k in styles), None)
+    if at is None:
+        return after
+    worn = [(k, s) for k, s in before if head_colour(k) and not drawn_colour(k)]
+    return after[:at + 1] + [worn[-1] if worn else ('%08x' % SH.STORY_COLOUR, BASE)] + after[at + 1:]
+
+
 def reskin(who, kits, preset, parts):
     """The record's kits with the preset's groups in `parts` put in (module docstring). A hairstyle or hair colour the
     preset puts in replaces the record's own (1.58.0, barber.DOUBLED): every look ends with at most the one, whatever
@@ -1914,7 +1931,7 @@ def reskin(who, kits, preset, parts):
     brought = {kind for kind in BB.DOUBLED if any(_bkind(who, out[i][0]) == kind for i in put)}
     if brought:                                    # (a kit no group holds is never taken out: a restore keeps it)
         out = [x for i, x in enumerate(out) if i in put or _bkind(who, x[0]) not in brought or group_of(who, x[0]) is None]
-    return out
+    return keep_colour(who, kits, out, preset, parts)
 
 
 # BODY SLIDERS (from expcodes' fork, PR #332, experimental; tested on PS5 by Hasta187, GitHub #312, and MartinXJason,
