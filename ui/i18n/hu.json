@@ -15218,5 +15218,9 @@
 "What it has learned from:": "Miből tanult:",
 "Save Garage’s own help, error list, guides and changelogs.": "a Save Garage saját súgójából, hibalistájából, útmutatóiból és változásnaplóiból.",
 "About the helper": "A segítőről",
-"Keeps the hair colour worn now": "A mostani hajszín marad"
+"Keeps the hair colour worn now": "A mostani hajszín marad",
+"Black smoke from the exhaust (Coal Roll)": "Fekete füst a kipufogóból (Coal Roll)",
+"Only some trucks have it in the game: the Bison (but not the Bison {0}), Sandking XT, Sandking XL, Contender, Mesa, Reclaimer, Bobcat XL and Rancher.": "Csak néhány teherautónál van meg a játékban: Bison (de a Bison {0} nem), Sandking XT, Sandking XL, Contender, Mesa, Reclaimer, Bobcat XL és Rancher.",
+"Open one in the Car Editor Studio, press Lights, then Exhaust flames, and pick Coal Roll.": "Nyisd meg az egyiket a Car Editor Studióban, nyomd meg a Világítás, majd a Kipufogólángok gombot, és válaszd a Coal Rollt.",
+"The 3D view can’t show the smoke.": "A 3D nézet nem tudja megmutatni a füstöt."
 }

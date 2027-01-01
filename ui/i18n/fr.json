@@ -15218,5 +15218,9 @@
 "What it has learned from:": "Ce qui lui a servi à apprendre :",
 "Save Garage’s own help, error list, guides and changelogs.": "l’aide, la liste des erreurs, les guides et les notes de version de Save Garage.",
 "About the helper": "À propos de l’assistant",
-"Keeps the hair colour worn now": "Garde la couleur de cheveux actuelle"
+"Keeps the hair colour worn now": "Garde la couleur de cheveux actuelle",
+"Black smoke from the exhaust (Coal Roll)": "Fumée noire à l’échappement (Coal Roll)",
+"Only some trucks have it in the game: the Bison (but not the Bison {0}), Sandking XT, Sandking XL, Contender, Mesa, Reclaimer, Bobcat XL and Rancher.": "Seuls certains pick-up l’ont dans le jeu : Bison (mais pas le Bison {0}), Sandking XT, Sandking XL, Contender, Mesa, Reclaimer, Bobcat XL et Rancher.",
+"Open one in the Car Editor Studio, press Lights, then Exhaust flames, and pick Coal Roll.": "Ouvre-en un dans le Car Editor Studio, appuie sur Feux, puis sur Flammes d’échappement et choisis Coal Roll.",
+"The 3D view can’t show the smoke.": "La vue 3D ne peut pas montrer la fumée."
 }
