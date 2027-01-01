@@ -31,27 +31,27 @@ const fill = (what, more = '') => `[data-act="world-fill"][data-what="${what}"]$
 // What the helper can do: the page's own button for it. title and does are shown on the card and read by the model; go is the place
 // (findGo), press the button there, set a field to fill in instead. done: what counts as done already when it is disabled
 export const ACTIONS = [
-  {id: 'bank_set', title: 'Set the money in the bank', does: 'Sets the shared bank account of Lucia and Jason to an amount from 0 to 2,000,000 dollars.', risk: 'safe',
+  {id: 'bank_set', title: 'Set the money in the bank', does: 'Sets the bank account Lucia and Jason share. The game allows up to $2,000,000.', risk: 'safe',
     args: {amount: {type: 'int', min: 0, max: 2000000}}, go: () => ({tab: 'money'}), set: a => ['.mg3-main input[type="number"]', a.amount]},
   {id: 'ammo_fill_all', title: 'Fill all ammo', does: 'Fills every type of ammo Lucia and Jason have to its full load.', risk: 'safe', go: () => ({tab: 'ammo'}), press: () => '[data-act="mg3-ammo-all"]'},
   {id: 'ammo_add_missing', title: 'Add missing ammo', does: 'Adds ammo for guns that have none, also when buying ammo in the shop doesn’t help.', risk: 'safe', go: () => ({tab: 'ammo', find: 'Missing ammo'}), press: () => '[data-act="mammo-all"]'},
-  {id: 'consumables_max', title: 'Fill all consumables', does: 'Fills snacks, drinks, medicine and body armour the characters carry to the most they can hold.', risk: 'safe', go: () => ({tab: 'consumables'}), press: () => '[data-act="cons-all"]'},
-  {id: 'max_character', title: 'Max the skills', does: 'Strength, cardio, focus, health and carrying to the top, for both characters or one of them.', risk: 'safe',
+  {id: 'consumables_max', title: 'Fill all consumables', does: 'Fills the snacks, drinks and other things they carry to the most they can hold.', risk: 'safe', go: () => ({tab: 'consumables'}), press: () => '[data-act="cons-all"]'},
+  {id: 'max_character', title: 'Max the skills', does: 'Puts strength, cardio, focus and the other bars at the top.', risk: 'safe',
     args: {who: WHO}, go: () => ({tab: 'world'}), press: a => fill('everything', `[data-who="${a.who}"]`)},
   {id: 'relationship_max', title: 'Max the relationship', does: 'Puts the relationship of Lucia and Jason at the top level.', risk: 'safe', go: () => ({tab: 'world'}), press: () => '[data-act="rel-max"]'},
   {id: 'clothes_unlock_all', title: 'Unlock all clothing for both', does: 'Adds every garment of the shops to both wardrobes.', risk: 'safe', go: () => ({tab: 'wardrobe', wd: 'clothing'}), press: () => '[data-act="wd-clothing"]'},
-  {id: 'complete_everything', title: 'Tick everything on the 100% checklist', does: 'Ticks everything of the 100% checklist that Save Garage can set. Story missions stay as they are.', risk: 'safe', go: () => ({tab: 'completion'}), press: () => '[data-act="pick-all"]'},
+  {id: 'complete_everything', title: 'Tick everything on the 100% checklist', does: 'Ticks everything on the 100% checklist that Save Garage can set there.', risk: 'safe', go: () => ({tab: 'completion'}), press: () => '[data-act="pick-all"]'},
   {id: 'map_uncover', title: 'Uncover the whole map', does: 'Takes the fog off the map.', risk: 'safe', go: () => ({tab: 'world'}), press: () => fill('fog')},
   {id: 'radio_unlock', title: 'Unlock the radio’s music', does: 'Unlocks the music tracks of the radio stations that are still locked.', risk: 'safe', go: () => ({tab: 'world'}), press: () => fill('radio', '[data-mode="music"]')},
-  {id: 'garage_upgrades_all', title: 'Upgrade all parked cars', does: 'Adds the upgrades each parked car can have, such as Turbo, Transmission and Nitrous.', risk: 'safe', go: () => ({tab: 'garage', ga: 'mine'}), press: () => '[data-act="ga-up-all"]'},
+  {id: 'garage_upgrades_all', title: 'Upgrade all parked cars', does: 'Adds every upgrade each parked car can have, such as Turbo and Nitrous.', risk: 'safe', go: () => ({tab: 'garage', ga: 'mine'}), press: () => '[data-act="ga-up-all"]'},
   {id: 'garage_trackers_off', title: 'Remove every tracker', does: 'Takes the police tracker out of every stolen car in the garages.', risk: 'safe', go: () => ({tab: 'garage', ga: 'mine'}), press: () => '[data-act="ga-untrack-all"]'},
   {id: 'garage_care', title: 'Repair, wash and refuel all cars', does: 'Repairs, washes and fills the tank of every car in the garages that needs it.', risk: 'experimental', go: () => ({tab: 'garage', ga: 'mine'}), press: () => '[data-act="ga-care"][data-do="all"]'},
-  {id: 'trophies_all', title: 'Set the trophy counters', does: 'Sets the counters behind the trophies as far as they can be set. The PS5 gives a trophy only when the game reaches it.', risk: 'safe', go: () => ({tab: 'trophies'}), press: () => '[data-act="trophy-set-all"]'},
-  {id: 'car_find', title: 'Look for a car to add', does: 'Opens Add a car with a search for a name or a kind of car. The player picks the car and the garage space there.', risk: 'safe', open: true,
+  {id: 'trophies_all', title: 'Set the numbers for the trophies', does: 'Sets the numbers the trophies count, as far as that works. The PS5 gives the trophy later, in the game.', risk: 'safe', go: () => ({tab: 'trophies'}), press: () => '[data-act="trophy-set-all"]'},
+  {id: 'car_find', title: 'Look for a car to add', does: 'Opens Add a car with a search. You pick the car and the garage space there.', risk: 'safe', open: true,
     args: {query: {type: 'text', max: 40}}, go: a => ({tab: 'garage', ga: 'add', paste: {ga: a.query}})},
-  {id: 'npc_find', title: 'Look for a character to play as', does: 'Opens NPC swap with a search for a character’s name, for Lucia or Jason. The player picks the look there.', risk: 'experimental', open: true,
+  {id: 'npc_find', title: 'Look for a character to play as', does: 'Opens NPC swap with a search for Lucia or Jason. You pick the look there.', risk: 'experimental', open: true,
     args: {who: PERSON, query: {type: 'text', max: 40}}, go: () => ({tab: 'npcswap'}), before: (a, S) => { S.wd.who = a.who; S.wd.nsQ = a.query; }},
-  {id: 'save_edits', title: 'Save edits', does: 'Writes the changes that are waiting into the save on this computer. The original is kept.', risk: 'safe', now: true, press: () => '#pending [data-act="save"]'},
+  {id: 'save_edits', title: 'Save edits', does: 'Writes your changes into the save on this computer. The original is kept.', risk: 'safe', now: true, press: () => '#pending [data-act="save"]'},
 ];
 
 // the arguments of an answer's action, or null when one is missing or out of its range: then the card isn't shown
@@ -122,7 +122,7 @@ export function createHelper(app) {
       <button type="button" class="hlp-ib hlp-x" data-hlp="close" aria-label="Close" title="Close">${ic('x')}</button></header>
     <div class="hlp-log" id="hlp-log" role="log" aria-live="polite" aria-label="Chat" tabindex="0"></div>
     <form class="hlp-form"><label class="vh" for="hlp-q">Your question</label>
-      <textarea id="hlp-q" rows="1" maxlength="600" placeholder="Ask how something works, or what you want done" autocomplete="off"></textarea>
+      <textarea id="hlp-q" rows="1" maxlength="600" placeholder="What do you need help with?" autocomplete="off"></textarea>
       <button type="submit" class="btn primary hlp-send" aria-label="Send the question" title="Send the question">${ic('send', 1)}</button></form>
     <p class="hlp-foot"><span>The helper is an AI and can be wrong. It changes nothing by itself.</span> <button type="button" class="link" data-hlp="pill"></button></p>`;
   document.body.append(el);
@@ -142,7 +142,7 @@ export function createHelper(app) {
       : st === 'done' ? `<p class="hlp-act-st ok" role="status">${ic('check')}<span>Added to your changes. Nothing is in the save until you press Save edits.</span></p><div class="row">${b('save', 'Save edits', 'primary')}${undo ? b('undo', 'Undo', 'quiet') : ''}</div>`
       : st === 'undone' ? `<p class="hlp-act-st" role="status">Taken back.</p><div class="row">${b('do', 'Do it again')}</div>`
       : st === 'saving' ? `<p class="hlp-act-st" role="status">Save Garage is saving your edits. The bar at the bottom says when it is done.</p>`
-      : st === 'nothing' ? `<p class="hlp-act-st" role="status">There is nothing left to do here. It is at the top already, or it waits in your changes.</p>`
+      : st === 'nothing' ? `<p class="hlp-act-st" role="status">There is nothing left to do here. It is done already, or it is waiting in your changes.</p>`
       : st === 'missing' ? `<p class="hlp-act-st" role="status">I couldn’t find the button for it. I opened the right page, so you can look there.</p>`
       : st === 'opened' ? `<p class="hlp-act-st ok" role="status">${ic('check')}<span>It is open on the page. Pick what you want there.</span></p>`
       : !canEdit() ? `<p class="hlp-act-st">Open a save first. Then I can do this for you.</p>${b('do', 'Try again')}`

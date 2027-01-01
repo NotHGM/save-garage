@@ -37,7 +37,7 @@ FACTS = {'saveOpen': bool, 'slot': str, 'unsaved': int, 'experimental': bool, 'e
 STATES = ('no_token', 'refused', 'clock', 'limit', 'busy', 'off', 'network', 'unavailable')
 
 # never sent: share codes, addresses, e-mail addresses, sign-in codes and long numbers, home folders with a user name
-_SCRUB = ((re.compile(r'\bSG(?:CHAR|BODY|V|T)?\d?\s*-\s*[0-9A-Za-z+/=_-]{12,}'), '[share code]'),
+_SCRUB = ((re.compile(r'\bSG(?:CHAR|BODY|V|T)?\d?\s*-\s*[0-9A-Za-z+/=._-]{12,}'), '[share code]'),
           (re.compile(r'[\w.+-]+@[\w-]+\.[\w.-]+'), '[e-mail]'),
           (re.compile(r'\b\d{1,3}(?:\.\d{1,3}){3}\b'), '[address]'),
           (re.compile(r'\b(?:[0-9a-fA-F]{1,4}:){3,7}[0-9a-fA-F]{0,4}\b'), '[address]'),
