@@ -23905,12 +23905,34 @@
     wrWear(s, car, x, wrap, art.filter(h => h !== wrap && W.get(h).slot === WR_DESIGN));
   }
   // everything of a version, or its art or colours alone, on a car
+  // A NEW LOOK STARTS FROM A CLEAN ONE. A paint or a wrap that replaced only what it has itself left the rest of the one
+  // before: a car painted like a vehicle without a wrap kept its old wrap, which covered the new paint. So before a look
+  // goes on, the wrap and the customizable design come off, and the finishes that cover the body's paint (carbon or gold
+  // on the hood, the bumpers, the roof) go back to the factory's. True when something came off
+  const LOOK_PANEL = /^respray_ext_(?!.*(trim|grill|detail))/;
+  function lookClear(s, car) {
+    const E = S.ga.ge, sel = E.sel, had = wrOn(s, car).length > 0, info = stInfo(s, car);
+    const plain = sl => (sl.options || []).find(w => /^Painted$/i.test(stRaw(s.file, w)));      // a list without the factory's own takes the body's paint
+    if (had) wrWear(s, car, {model: car.model, slot: 'livery'}, '');
+    const over = (geSlots(s.file, car.model) || []).filter(sl => LOOK_PANEL.test(sl.slot) && info.cur(sl) && (sl.nullable || plain(sl)) && !/^(Painted|Body Colou?r)$/i.test(stRaw(s.file, info.cur(sl))) && !(car.kind === 'car' && car.v.mods?.slots?.[sl.slot]?.locked));
+    E.sel = car.id;
+    for (const sl of over) geSelect({dataset: {geSlot: sl.slot}, value: sl.nullable ? '' : plain(sl)});
+    E.sel = sel;
+    return had || over.length > 0;
+  }
+  const LOOK_CLEAN = 'The old wrap and part finishes came off first.';
+  // the body layers of the vehicle that the version has no colour for take its main one, so no old colour stays
+  function lookPaint(s, car, lay, at, pre = 'pr') {
+    for (const k of at) if (pre.includes(k[0])) { const x = lay[k] || (k[0] === 'p' ? lay.pP : null); if (x) gcPut(s, car, x, lay[k] ? k : 'pP', k); }
+  }
   function wrGive(s, car, x, w, what = 'all') {
+    lookClear(s, car);
     if (x.cfg) { wrCfgGive(s, car, x, what); mmKeep(s.file, car); gaTidy(s.file); return; }
     if (!x.so || x.so.art) { wrWear(s, car, x, w); return; }
     const at = gcPlaces(s, car);
-    if (what !== 'wrap') for (const [k, c] of Object.entries(gcOf(x.so).lay)) if (at.includes(k)) gcPut(s, car, c, k, k);
+    if (what !== 'wrap') lookPaint(s, car, gcOf(x.so).lay, at);
     if (what !== 'paint') wrWear(s, car, x, w || '', gaHexes(x.so.mmParts).filter(y => y !== w && wrWords(s).get(y)?.slot === WR_DESIGN));
+    if (what !== 'wrap' && x.so.model !== car.model) paintNote(s, car, x.so);
     mmKeep(s.file, car); gaTidy(s.file);
   }
 
@@ -24051,7 +24073,7 @@
       const v = gaSheetCar(s, gaSheetOn(s)), car = v && !v.cat && geCars(s, gaPlan(s.file)).find(c => c.id === gaSheetEd(v).id), w = b.dataset.w, slot = b.dataset.slot;
       if (!car || !pmWrites(s.file, car) || !gaExpOn(s.file)) return;
       const was = gaSheetSnap(s), on = b.getAttribute('aria-pressed') === 'true';
-      if (WR_HASH[slot]) wrWear(s, car, {model: car.model, slot}, on ? '' : w);
+      if (WR_HASH[slot]) { if (!on) lookClear(s, car); wrWear(s, car, {model: car.model, slot}, on ? '' : w); }
       else { const sl = stExtraSlots(s, car).find(y => y.slot === slot); if (sl) { stChPut(s, car, sl, on ? null : w); mmKeep(s.file, car); gaTidy(s.file); } }
       S.ga.sheetWas = was; gaSheetDraw(); $(`[data-act="ga-wr-wear"][data-w="${w}"]`)?.focus({preventScroll: true});
       toast(gaFill('{0}. It is written when you save your edits.', on ? T('Livery taken off') : wrName(s, w)), 'ok', {act: 'ga-sheet-undo', label: T('Undo')});
@@ -24924,7 +24946,7 @@
         if (!(set && 'livery' in set && id === 'livery') && Object.values(mm || {}).some(m => m && !m.saved && !m.gone && (m.drop || []).some(w => rec.includes(w) && (W.get(w)?.slot || '') === id))) return T('None');
       }
       if (e && !e.saved) return e.put?.[0] ? wrName(s, e.put[0]) : T('None');
-      if (t === 'c') return null;
+      if (t === 'c') { const sl = stExtraSlots(s, gaSheetEd(v)).find(x => x.slot === id), w = sl && qkSaved(s, gaSheetEd(v), sl); return w === undefined || !sl ? null : w ? wrName(s, w) : T('None'); }
     }
     if (t === 's') return set && Object.prototype.hasOwnProperty.call(set, id) ? (set[id] ? gePlate(s.file, set[id])?.name || stName(s.file, set[id]) || '#' + set[id] : T('Factory')) : null;
     if (t === 'k') {
@@ -25026,14 +25048,343 @@
   const gaBigPic = (pic, title, sub) => `<button type="button" class="gsh-shot" data-act="art-preview" data-kind="vehicle" data-src="${esc(pic.big)}" data-title="${esc(title)}" data-sub="${esc(sub)}" aria-label="${esc(T(`Preview ${title}`))}"><img src="${esc(pic.big)}" alt="" loading="lazy" decoding="async"></button>`;
   // a photo for a version: picked, pasted (a picture copied from a web page) or dropped on its card; or looked for on the web
   const gaPhotoBtns = (id, pic, name) => `<label class="btn small quiet gsh-file">${ic('image')}<span>${esc(T('Use my photo'))}</span><input type="file" accept="image/png,image/jpeg,image/webp" data-gsh-photo="${esc(id)}"></label><button type="button" class="btn small quiet" data-act="ga-sheet-paste" data-id="${esc(id)}">${ic('copy')}${esc(T('Paste a picture'))}</button>${pic?.how === 'own' ? `<button type="button" class="btn small quiet" data-act="ga-sheet-nophoto" data-id="${esc(id)}">${esc(T('Remove my photo'))}</button>` : ''}${!pic || pic.how === 'render' ? `<a class="btn small quiet" href="https://www.google.com/search?udm=2&amp;q=${encodeURIComponent('GTA VI ' + name)}" target="_blank" rel="noopener noreferrer">${ic('search')}${esc(T('Find photos on the web'))}</a>` : ''}`;
+  // ---- QUICK SET-UP: the buttons beside the sheet's picture. One press puts a ready-made choice on the vehicle, another
+  // takes it back, as its shield does. Each is an edit the page already makes (gaSheetPick, the Garage's care, the shield's
+  // protection), so the rows below show it too, and only what this model takes is offered
+  // TYRES. The game's tyre models have no name in its text, but each of its own vehicles pairs a model with a grip type
+  // (Track 3A, All-terrain 2A ...: studio-handling.json, traction). So a category is the models seen with that grip, best
+  // first, and the button puts on both: [model, grip]. Only a model of the vehicle's own list is ever offered
+  const QK_TYRE = {
+    race: [['93184c07', '899a9b73'], ['7edd9473', '899a9b73'], ['e00aa295', '899a9b73'], ['8f161808', '899a9b73'], ['05381cfe', '899a9b73']],
+    sport: [['e00aa295', 'a6231a8b'], ['8f161808', 'a6231a8b'], ['05381cfe', 'a6231a8b'], ['33bc8b03', 'd3312f9d']],
+    drag: [['e03cd06b', 'e135d040'], ['168c3d09', 'e135d040']],
+    rally: [['8d7c31b0', 'a4066ee5']],
+    terrain: [['33ab00cf', 'cc136e67']],
+    dirt: [['d79b0f83', '151aa2d5'], ['786b0099', '151aa2d5'], ['14d06071', '151aa2d5'], ['a70104d4', '151aa2d5'], ['c81d4e5b', '151aa2d5'], ['d651eac4', '151aa2d5'], ['421e1400', '151aa2d5'], ['9fdfdd32', 'c1c0b104']],
+    street: [['56544852', '5aa7d621'], ['56da48e9', '5aa7d621'], ['2ef6707a', '5aa7d621']]};
+  const QK_REAR = {drag: ['a27f0d4b'], dirt: ['0236e661', '6abd5811', '16dd61c7']};
+  // WHAT EACH MODEL TAKES of the hidden handling lists: the options that the game's own versions of that model use
+  // (studio-accept.json, tools/gen_studioaccept.py) and those a vehicle of that model already has in this save
+  const QK_ACC = {state: 'idle', d: null};
+  function qkAccept(file, model) {
+    if (QK_ACC.state === 'idle' && typeof fetch === 'function') {
+      QK_ACC.state = 'wait';
+      fetch('studio/studio-accept.json').then(r => (r.ok ? r.json() : null)).then(j => { QK_ACC.d = j?.format === 'save-garage-studio-accept/1' ? j.models : null; QK_ACC.state = 'ok'; if (S.ga?.sub === 'sheet') gaSheetDraw(); }).catch(() => { QK_ACC.state = 'none'; });
+    }
+    const out = new Set(Object.values(QK_ACC.d?.[model] || {}).flat());
+    for (const v of S.garage?.[file]?.vehicles || []) if (v.model === model) for (const w of v.mods?.words || []) out.add(w);
+    return out;
+  }
+  // one of those lists as a slot of its own, with the options this model takes, or null where it can't be written here
+  function qkHand(s, car, kind) {
+    const x = stHmvData()?.kinds?.[kind];
+    if (!x || car.kind !== 'car' || !pmWrites(s.file, car) || !stHmvKinds(s, car).includes(kind)) return null;
+    const ok = qkAccept(s.file, car.model);
+    return {slot: 'h:' + kind, hand: kind, extra: true, options: [...x.words, ...(x.also || [])], takes: x.words.filter(w => ok.has(w))};
+  }
+  const qkHandName = w => String(stHmvName(w) || '').replace(/ \(\d+\)$/, '');
+  const QK_CARBON = 'Large Gloss Carbon', QK_TOUGH = ['bump', 'bash', 'cage', 'bed', 'skid'], QK_FAST = ['engine', 'gearbox', 'nitro', 'turbo', 'brakes', 't160', 't120', 't80', 't40', 'intake', 'i20', 'i15'];
+  // several levels of one list: an "all" button puts on the first that the vehicle takes
+  const QK_TOP = [['t160', 't120', 't80', 't40'], ['intake', 'i20', 'i15'], ['bump', 'bash']];
+  // [key, group, icon, label, the slots with what to look for in an option's name (null: the first option), its title]
+  const QK_TYRE_SAY = 'Puts on the tyre and its grip type. The game doesn’t name its tyres: Save Garage tells them by the grip that the game’s own vehicles pair them with.';
+  const QK_OWN = 'Only what the game’s own versions of this model use. A model with engine stages uses those instead.';
+  const QK_SUSP = 'The most that the game’s own versions of this model use. Players report that some vehicles float or sink after this: go back to factory if yours does.', QK_NO = 'This vehicle doesn’t take it.';
+  const QK = [
+    ['engine', 'fast', 'gauge', 'Engine: highest stage', [['engine', /Stage (\d)/]]],
+    ['gearbox', 'fast', 'sliders', 'Gearbox: highest level', [['transmission', /Level (\d)/]]],
+    ['nitro', 'fast', 'wind', 'Nitrous', [['boost', /Nitrous/]]],
+    ['kers', 'fast', 'refresh', 'KERS', [['boost', /KERS/]]],
+    ['turbo', 'fast', 'refresh', 'Turbo', [['induction', /^Turbo/, 'h:induction']]],
+    ['blower', 'fast', 'wind', 'Supercharger or blower', [['induction', [/Supercharger/, /Tall Triple Butterfly/, /Blower/, /Bug Catcher/], 'h:induction']]],
+    ['brakes', 'fast', 'gauge', 'Brakes: strongest', [['h:profile', /Brake force \+([\d.]+)/]], 'Also a little less drag. Only what the game’s own versions of this model use.'],
+    ...[160, 120, 80, 40].map(n => ['t' + n, 'power', 'gauge', 'Torque|+' + n, [['h:engine', new RegExp('^Torque \\+' + n + '$')]], QK_OWN]),
+    ['intake', 'power', 'wind', 'Air intake: full upgrade', [['h:intake', /^Full Intake/]], QK_OWN],
+    ...[20, 15].map(n => ['i' + n, 'power', 'wind', 'Air intake|+' + n, [['h:intake', new RegExp('^Torque \\+' + n + '$')]], QK_OWN]),
+    ...[['', 'susp'], ['Front', 'suspFront'], ['Rear', 'suspRear']].flatMap(([at, k]) => [
+      ['low' + at, 'ride', 'download', at ? 'Suspension: lowered|' + at : 'Suspension: lowered', [['h:' + k, /^Lower ([\d.]+)/]], QK_SUSP], ['high' + at, 'ride', 'upload', at ? 'Suspension: raised|' + at : 'Suspension: raised', [['h:' + k, /^Raise ([\d.]+)/]], QK_SUSP]]),
+    // measured in the game by players: +0.9 and +1.0 Strength, a bash bar +0.5 each. A bull bar or a splitter takes the
+    // front one off in the Mod shop, a diffuser the rear one (the last item: the slots set back to factory)
+    ['bump', 'tough', 'armour', 'Off-road bumpers (strongest)', [['bumper_f', [/^Aggressive Off-Road/, /^Standard Off-Road/, /^Modern Off-Road/]], ['bumper_r', [/^Aggressive Off-Road/, /^Welded Off-Road/]]], 'The toughest bumpers, front and back. Only pickups and off-road vehicles take them.', ['bullbars', 'splitter', 'diffuser']],
+    ['bash', 'tough', 'panel', 'Double bash bars', [['bumper_f', /^Double Bash Bar/], ['bumper_r', /^Double Rear Bash Bar/]], 'The two-bar bumpers of One-Eyed Willie’s, front and back.', ['bullbars', 'splitter', 'diffuser']],
+    ['cage', 'tough', 'grid', 'Roll cage', [['interior_rollcage', null]]],
+    ['bull', 'tough', 'panel', 'Bull bar', [['bullbars', /^Bull Bars/]], 'Weaker than the bumpers above, and it takes the front one’s place.', ['bumper_f']],
+    ['bed', 'tough', 'grid', 'Bed cage', [['truckbed_accessories', [/^Reinforced Bed Wall/, /^Bed Wall Mounted Cage/, /^Bed Wall/, /^Bed Cage/]]]],
+    ['skid', 'tough', 'truck', 'Skid plate', [['skidplate', null]]],
+    ['winch', 'use', 'key', 'Winch', [['towing', /Winch/]]],
+    ['hook', 'use', 'key', 'Tow hook', [['towing', /Tow (Hook|Hitch)/]]],
+    ['snorkel', 'use', 'wind', 'Snorkel', [['snorkel', null]]],
+    ['bar', 'use', 'sun-moon', 'Light bar', [['lights_roof', /Lightbar/]]],
+    ['race', 'tyre', 'focus', 'Race tyres', {tyre: 'race'}, QK_TYRE_SAY],
+    ['sport', 'tyre', 'focus', 'Sport tyres', {tyre: 'sport'}, QK_TYRE_SAY],
+    ['drag', 'tyre', 'focus', 'Drag tyres', {tyre: 'drag'}, QK_TYRE_SAY],
+    ['rally', 'tyre', 'world', 'Rally tyres', {tyre: 'rally'}, QK_TYRE_SAY],
+    ['terrain', 'tyre', 'world', 'All-terrain tyres', {tyre: 'terrain'}, QK_TYRE_SAY],
+    ['dirt', 'tyre', 'world', 'Off-road tyres', {tyre: 'dirt'}, QK_TYRE_SAY],
+    ['street', 'tyre', 'car', 'Standard tyres', {tyre: 'street'}, QK_TYRE_SAY]];
+  // HOW THEY ARE SET OUT: a panel a subject, as an accordion or as tabs (the player's choice, kept in this browser). The
+  // first one has the essentials, the others everything of their subject. A panel: [key, title, rows]; a row: [title, what
+  // is on it]. A list is a choice of one, drawn joined under its short name: [name, [button, short label (down, up: an icon
+  // only)], ...]. @ marks what isn't a plain button. A full label is always the accessible name and the tip
+  const QK_TOW = ['Towing', ['winch', 'Winch'], ['hook', 'Tow hook']], QK_BOOST = ['Boost', ['nitro', 'Nitrous'], ['kers', 'KERS']];
+  const QK_PANELS = [
+    ['main', 'Essentials', [['Care', ['repair', 'clean', 'refuel']], ['Performance', ['@fast', 'engine', 'gearbox', QK_BOOST]], ['Toughness', ['@tough', '@shield', 'bash', 'cage']],
+      ['Tyres', [['', ['race', 'Race'], ['sport', 'Sport'], ['dirt', 'Off-road'], ['street', 'Standard']]]], ['Look', ['carbon', '@neon']], ['', ['@plate']]]],
+    ['fast', 'Performance', [['', ['@fast']], ['Engine', ['engine', 'gearbox', 'brakes']], ['Boost', [['', ...QK_BOOST.slice(1)], ['Induction', ['turbo', 'Turbo'], ['blower', 'Blower']]]]]],
+    ['power', 'Torque and intake', [['Torque', [['', ['t160', '+160'], ['t120', '+120'], ['t80', '+80'], ['t40', '+40']]]], ['Air intake', [['', ['intake', 'Full upgrade'], ['i20', '+20'], ['i15', '+15']]]]]],
+    ['ride', 'Suspension', [['', [['Whole car', ['low', 'down'], ['high', 'up']], ['Front', ['lowFront', 'down'], ['highFront', 'up']], ['Rear', ['lowRear', 'down'], ['highRear', 'up']]]]]],
+    ['tough', 'Toughness', [['', ['@tough', '@shield']], ['Bumpers', [['', ['bump', 'Off-road'], ['bash', 'Bash bars'], ['bull', 'Bull bar']]]], ['Body', ['cage', 'bed', 'skid']]]],
+    ['tyre', 'Tyres', [['', [['', ['race', 'Race'], ['sport', 'Sport'], ['drag', 'Drag race'], ['rally', 'Rally'], ['terrain', 'All-terrain'], ['dirt', 'Off-road'], ['street', 'Standard']]]]]],
+    ['use', 'Equipment', [['', [QK_TOW, 'snorkel', 'bar']]]],
+    ['look', 'Look', [['', ['carbon', 'gold', '@neon']]]]];
+  const QK_VIEW = 'save-garage-quick-view';
+  // {view: 'list' (the accordion) or 'tabs', open: the accordion's open panels, tab: the tab's}
+  const qkView = () => { let x = null; try { x = JSON.parse(localStorage.getItem(QK_VIEW) || 'null'); } catch { /* the defaults */ }
+    const keys = QK_PANELS.map(p => p[0]); return {view: x?.view === 'tabs' ? 'tabs' : 'list', open: Array.isArray(x?.open) ? x.open.filter(k => keys.includes(k)) : ['main'], tab: keys.includes(x?.tab) ? x.tab : 'main'}; };
+  const qkViewSet = o => { try { localStorage.setItem(QK_VIEW, JSON.stringify({...qkView(), ...o})); } catch { /* not kept */ } };
+  // the picks a button stands for on this vehicle: [{sl, w}], empty when the model has none of them
+  function qkPicks(s, car, want) {
+    const own = geSlots(s.file, car.model) || [], extra = stExtraSlots(s, car);
+    if (want.tyre) {
+      const at = k => own.find(x => x.slot === k) || extra.find(x => x.slot === k), sl = at('tyres'), hit = sl && QK_TYRE[want.tyre].find(([w]) => sl.options.includes(w));
+      if (!hit || (car.kind === 'car' && car.v?.mods?.slots?.tyres?.locked)) return [];
+      const back = at('tyres_rear'), rear = back && (QK_REAR[want.tyre] || []).find(w => back.options.includes(w)), grip = qkHand(s, car, 'traction');
+      const gw = grip?.takes.includes(hit[1]) ? hit[1] : grip?.takes.find(w => qkHandName(w) === qkHandName(hit[1]));
+      if (grip && !gw) return [];                         // the game never gives this model that grip
+      return [{sl, w: hit[0]}, ...(rear ? [{sl: back, w: rear}] : []), ...(grip ? [{sl: grip, w: gw}] : [])];
+    }
+    return want.flatMap(([slot, re, or]) => {
+      if (or && !own.some(x => x.slot === slot) && !extra.some(x => x.slot === slot)) slot = or;
+      if (slot.startsWith('h:')) {
+        // a model with a ride height list of its own: that list, all of it the model's
+        const mine = extra.find(x => x.slot === {susp: 'suspension', suspFront: 'suspension_front', suspRear: 'suspension_rear'}[slot.slice(2)]);
+        const sl = qkHand(s, car, slot.slice(2)) || (mine && {...mine, takes: mine.options}), num = w => { const m = (Array.isArray(re) ? re[0] : re).exec(qkHandName(w)); return m ? +m[1] || 0 : -1; };
+        const w = sl?.takes.filter(x => num(x) >= 0).sort((a, b) => num(b) - num(a))[0];
+        return w ? [{sl, w}] : [];
+      }
+      const sl = own.find(x => x.slot === slot) || extra.find(x => x.slot === slot), all = sl?.options || [];
+      if (!all.length || (car.kind === 'car' && car.v?.mods?.slots?.[slot]?.locked)) return [];
+      const named = all.map(w => [w, String(geName(s.file, w) ?? SD.d?.names?.[w] ?? '')]);
+      const w = re === null ? all[0] : Array.isArray(re) ? re.map(r => named.find(x => r.test(x[1]))?.[0]).find(Boolean)
+        : named.filter(x => re.test(x[1])).sort((a, b) => (+(re.exec(b[1])[1]) || 0) - (+(re.exec(a[1])[1]) || 0))[0]?.[0];
+      return w ? [{sl, w}] : [];
+    });
+  }
+  // a part of the other lists that an earlier Save edits of this page wrote: the draft keeps those as one entry (saved),
+  // without their list. The option of sl it put on the vehicle, null when it only took one off, undefined when neither
+  function qkSaved(s, car, sl) {
+    const es = Object.values(pmStore(s.file, car) || {}).filter(e => e?.saved), put = es.flatMap(e => e.put || []).find(w => sl.options.includes(w));
+    return put || (es.some(e => (e.drop || []).some(w => sl.options.includes(w))) ? null : undefined);
+  }
+  // and out of that entry again, before another pick of the same list
+  function qkUnsave(s, car, sl) {
+    const st = pmStore(s.file, car) || {};
+    for (const [k, e] of Object.entries(st)) if (e?.saved) {
+      const has = w => sl.options.includes(w);
+      if (!(e.put || []).some(has) && !(e.drop || []).some(has)) continue;
+      e.put = (e.put || []).filter(w => !has(w)); e.drop = (e.drop || []).filter(w => !has(w));
+      if (!e.put.length && !e.drop.length && !e.rows?.length) delete st[k];
+    }
+    pmDropEmpty(s.file, car);
+  }
+  // the handling lists: what is on now, and another one (null: what the save has; off: none of them)
+  const qkHandNow = (s, car, sl) => { const e = pmStore(s.file, car)['mg:h:' + sl.hand]; return e?.part || (e ? null : qkSaved(s, car, sl) ?? stHmvNow(s, car, sl.hand)?.w ?? null); };
+  function qkHandPut(s, car, sl, w, off = false) {
+    qkUnsave(s, car, sl);
+    const st = pmStore(s.file, car, true), key = 'mg:h:' + sl.hand, rec = stRecWords(car).filter(x => sl.options.includes(x));
+    delete st[key];
+    if (w && !rec.includes(w)) stHmvPick(s, car, sl.hand, w);
+    else if (off && rec.length) st[key] = {clean: true, x: true, from: '', ch: 'h:' + sl.hand, put: [], drop: rec};
+    pmDropEmpty(s.file, car); mmKeep(s.file, car); gaTidy(s.file);
+  }
+  // the same option: the game has several of one name, a model each
+  const qkSame = (sl, a, b) => a === b || (!!sl.hand && !!a && !!b && !!qkHandName(a) && qkHandName(a) === qkHandName(b));
+  const qkCur = (s, car, info, sl) => { if (sl.hand) return qkHandNow(s, car, sl); if (!sl.extra || stCh(s, car, sl.slot)) return info.cur(sl); const w = qkSaved(s, car, sl); return w === undefined ? info.cur(sl) : w; };
+  // the part finishes that come in 24K gold: plain, else turned or brushed
+  const qkGold = (s, car) => (geSlots(s.file, car.model) || []).filter(sl => /^respray_/.test(sl.slot) && !(car.kind === 'car' && car.v?.mods?.slots?.[sl.slot]?.locked))
+    .flatMap(sl => { const w = [/^24K Gold$/, /^24K Turned Gold$/, /^24K Brushed Gold$/].map(r => sl.options.find(o => r.test(stRaw(s.file, o)))).find(Boolean); return w ? [{sl, w}] : []; });
+  const QK_PAIRS = [['low', 'high'], ['lowFront', 'highFront'], ['lowRear', 'highRear']];
+  // A PANEL BACK: 'undo' to what the save has, 'factory' without the parts of its subject (not the tyres: a vehicle always
+  // has some). go false: only whether there is anything to do
+  // (x: the drawing's own reading of the vehicle, so it is read once for all the panels)
+  const qkRead = (s, v) => { const car = gaSheetEd(v); return {all: qkAll(s, v), info: stInfo(s, car), M: stData() && (v.a ? stAddWrites(v.a) : v.modEdit && v.key) ? stLightM(s, car) : null}; };
+  function qkBack(s, v, k, how, go, x = qkRead(s, v)) {
+    const rows = QK_PANELS.find(p => p[0] === k)?.[2] || [], keys = rows.flatMap(([, items]) => items.flatMap(i => typeof i !== 'string' ? i.slice(1).map(y => y[0]) : how === 'undo' && QK_ALL[i.slice(1)] ? [i, ...QK_ALL[i.slice(1)][1]] : [i]));      // an "all" button: what it put on, too
+    const car = gaSheetEd(v), g = gaDraft(s.file), qs = x.all.filter(q => keys.includes(q.k)), info = x.info, M = keys.includes('@neon') ? x.M : null;
+    const gone = how === 'undo' ? qs.flatMap(q => q.clear || []).flatMap(c => x.info.slots.filter(sl => sl.slot === c)) : [];      // and what a bumper took off
+    const slots = [...new Map([...qs.flatMap(q => q.sls || []), ...gone].map(sl => [sl.slot, sl])).values()], todo = [];
+    for (const sl of slots) {
+      const put = w => gaSheetPick(s, v, (sl.extra ? 'c:' : 's:') + sl.slot, w), cur = qkCur(s, car, info, sl);
+      if (how === 'undo') {
+        if (sl.hand ? pmStore(s.file, car)['mg:h:' + sl.hand] || qkSaved(s, car, sl) !== undefined : info.changed(sl) || (sl.extra && qkSaved(s, car, sl) !== undefined)) todo.push(() => sl.hand ? qkHandPut(s, car, sl, null) : put(info.now(sl) || ''));
+      } else if (/^tyres/.test(sl.slot) || sl.hand === 'traction') continue;
+      else if (sl.hand || sl.extra || sl.nullable !== false ? !!cur : !stIsFactory(sl, cur)) todo.push(() => sl.hand ? qkHandPut(s, car, sl, null, true) : put(sl.extra || sl.nullable !== false ? '' : (sl.stock || [])[0] || ''));
+    }
+    for (const z of M ? Object.keys(ST_NEON).filter(z => stLightFor(M, z).length) : []) {
+      const now = stLightNow(s, car, M, z);
+      if (how === 'undo' ? pmStore(s.file, car)['mg:lt:' + z] : now?.w != null) todo.push(() => { if (how === 'undo') { delete pmStore(s.file, car)['mg:lt:' + z]; pmDropEmpty(s.file, car); } else stLightPick(s, car, z, null, true); });
+    }
+    if (how === 'undo') {
+      for (const q of qs) if (q.group === 'care' && q.mine) todo.push(() => q.set(false));
+      if (keys.includes('@shield') && (v.a ? v.a.bulletproof : g.bulletproof?.[v.key]) != null) todo.push(() => gaBulletproofPick(s.file, v.a ? 'add-' + v.a.uid : 'car-' + v.guid, null));
+    }
+    if (go) for (const f of todo) f();
+    return todo.length > 0;
+  }
+  // every button of this vehicle: {k, group, icon, label, title, on, mine (picked in this edit), set(on)}
+  function qkAll(s, v) {
+    if (v.cat || v.rep || gaSheetOut(s, v.a ? null : v)) return [];
+    const file = s.file, car = gaSheetEd(v), info = stInfo(s, car), g = gaDraft(file), out = [];
+    const pick = (sl, w) => sl.hand ? qkHandPut(s, car, sl, w) : gaSheetPick(s, v, (sl.extra ? 'c:' : 's:') + sl.slot, w);
+    // off: what the save has, else the factory part
+    const off = ({sl, w}) => { const was = info.now(sl); return was && was !== w ? was : ''; };
+    if (v.a ? stAddWrites(v.a) : v.modEdit && v.key) {
+      const isOn = (p, x = stInfo(s, car)) => qkSame(p.sl, qkCur(s, car, x, p.sl), p.w);
+      // a handling list goes back to what the save has, or, where the save has this very option, to a plain one
+      const has = p => p.sl.hand ? stRecWords(car).some(x => p.sl.options.includes(x) && qkSame(p.sl, x, p.w)) : info.now(p.sl) === p.w;
+      const back = (p, ps) => { if (!ps.every(has)) { if (p.sl.hand) qkHandPut(s, car, p.sl, null); else pick(p.sl, info.now(p.sl) || ''); return; }
+        if (/^tyres/.test(p.sl.slot)) { const w = p.sl.slot === 'tyres' && plain(p.sl); if (w) pick(p.sl, w); return; }   // never without tyres
+        if (!p.sl.hand) { pick(p.sl, off(p)); return; }
+        const same = stRecWords(car).some(x => p.sl.options.includes(x) && qkSame(p.sl, x, p.w));
+        const alt = same && p.sl.hand === 'traction' ? p.sl.takes.find(w => qkHandName(w) === 'Average') || p.sl.takes.find(w => !qkSame(p.sl, w, p.w)) || null : null;
+        qkHandPut(s, car, p.sl, alt && !qkSame(p.sl, alt, p.w) ? alt : null, same); };
+      const plain = sl => QK_TYRE.street.map(x => x[0]).find(w => sl.options.includes(w));
+      for (const [k, group, icon, label, want, title, clear] of QK) {
+        const ps = qkPicks(s, car, want);
+        // part of it only: a bumper list with one end, or a suspension with one axle, still counts
+        if (!ps.length) { out.push({k, group, icon, label, title: QK_NO, no: true, fixed: true, on: false}); continue; }
+        const on = ps.every(p => isOn(p, info));
+        // the save's own tyre with no standard one to go to: it stays until another is picked
+        const stay = on && want.tyre && ps.every(has) && (!plain(ps[0].sl) || plain(ps[0].sl) === ps[0].w);
+        out.push({k, group, icon, label, title: stay ? 'What the save has. Pick another one to change it.' : title, fixed: stay, sls: ps.map(p => p.sl), clear, on, mine: on && ps.some(p => info.changed(p.sl) || (p.sl.hand ? pmStore(file, car)['mg:h:' + p.sl.hand] : p.sl.extra && qkSaved(s, car, p.sl) !== undefined)), set: yes => {
+          if (yes) for (const c of clear || []) { const sl = info.slots.find(x => x.slot === c); if (sl && sl.nullable !== false && (sl.slot !== 'diffuser' || ps.some(p => p.sl.slot === 'bumper_r')) && stInfo(s, car).cur(sl)) pick(sl, ''); }
+          for (const p of ps) if (!yes || !isOn(p)) { if (yes) pick(p.sl, p.w); else back(p, ps); } }});
+      }
+      const carb = stCarbonSlots(s, car);
+      const gold = qkGold(s, car);
+      if (!carb.length) out.push({k: 'carbon', group: 'look', icon: 'gem', label: stCarbonName(QK_CARBON), own: true, title: QK_NO, no: true, fixed: true, on: false});
+      if (carb.length) { const on = carb.every(sl => info.cur(sl) === stCarbonOpt(file, sl, QK_CARBON));
+        out.push({k: 'carbon', group: 'look', icon: 'gem', label: stCarbonName(QK_CARBON), own: true, title: 'Every part finish that the game offers in carbon.', sls: carb, on, mine: on && carb.some(sl => info.changed(sl)), set: yes => { if (yes) { S.ga.ge.sel = car.id; stCarbon(s, geCar(), QK_CARBON); } else for (const sl of carb) pick(sl, off({sl, w: stCarbonOpt(file, sl, QK_CARBON)})); }}); }
+      const gilt = gold.length > 0 && gold.every(p => info.cur(p.sl) === p.w);
+      out.push(gold.length ? {k: 'gold', group: 'look', icon: 'gem', label: '24K Gold', own: true, title: 'Every part finish that the game offers in gold.', sls: gold.map(p => p.sl), on: gilt, mine: gilt && gold.some(p => info.changed(p.sl)), set: yes => { for (const p of gold) pick(p.sl, yes ? p.w : off(p)); }}
+        : {k: 'gold', group: 'look', icon: 'gem', label: '24K Gold', own: true, title: QK_NO, no: true, fixed: true, on: false});
+      // lowered with nothing to raise it (or the other way round): the other arrow takes it back to where it was
+      for (const [x, y] of QK_PAIRS) { const a = out.find(q => q.k === x), b = out.find(q => q.k === y);
+        for (const [q, o] of [[a, b], [b, a]]) if (q?.no && o?.on && !o.fixed) Object.assign(q, {no: false, fixed: false, title: 'Takes it back to the normal height.', set: () => o.set(false)}); }
+    } else for (const [k, group, icon, label, own] of [...QK, ['carbon', 'look', 'gem', stCarbonName(QK_CARBON), true], ['gold', 'look', 'gem', '24K Gold', true]])
+      out.push({k, group, icon, label, own: own === true, title: 'This car’s parts can’t be changed here.', no: true, fixed: true, on: false});
+    if (v.key && v.conditionEdit && v.condition) for (const [k, icon, label, need] of [['repair', 'wrench', 'Repair', v.condition.damaged || !!v.repairCost], ['clean', 'sparkles', 'Wash', v.condition.dirt > 0], ['refuel', 'flask', 'Fill up', v.condition.fuel != null && v.condition.fuel < 1]]) {
+      const x = g.condition[v.key] || {}, mine = k === 'refuel' ? x.refuel === true || x.fuel === 1 : x[k] === true;
+      out.push({k, group: 'care', icon, label, on: mine || !need, mine, fixed: !need && !mine, title: need || mine ? '' : 'Nothing to do: it is fine already.', set: yes => {
+        const e = {...(g.condition[v.key] || {})};
+        if (yes && k === 'refuel') gaCondFuelSet(file, v.key, 1); else if (yes) g.condition[v.key] = {...e, [k]: true};
+        else { delete e[k]; if (k === 'refuel') delete e.fuel; if (Object.keys(e).length) g.condition[v.key] = e; else delete g.condition[v.key]; } }});
+    }
+    return out;
+  }
+  const qkBtn = (q, exp, short = '') => { const full = q.own ? q.label : qkLabel(q.label), tip = [short ? full : '', q.title ? T(q.title) : ''].filter(Boolean).join('. '), arrow = {down: 'chevron-down', up: 'chevron-up'}[short];
+    return `<button type="button" class="gq${q.on ? ' is-on' : ''}${q.mine ? ' is-mine' : ''}${arrow ? ` is-${short}` : ''}" data-act="ga-sheet-qk" data-k="${q.k}" aria-pressed="${!!q.on}"${short ? ` aria-label="${esc(full)}"` : ''}${tip ? ` title="${esc(tip)}"` : ''}${!exp || q.fixed ? ' disabled' : ''}>${arrow ? ic('chevron-down') : `${short ? '' : ic(q.icon)}<span${q.own || /^\+/.test(short) ? ' data-no-i18n' : ''}>${esc(short ? (/^\+/.test(short) ? short : T(short)) : full)}</span>`}</button>`; };
+  const qkLabel = l => { const [a, b] = l.split('|'); return !b ? T(a) : /^\+/.test(b) ? `${T(a)} ${b}` : `${T(a)} (${T(b)})`; };
+  // the buttons an "all" one stands for, of those the vehicle takes
+  const qkOf = (qs, ks) => { const have = new Set(qs.filter(q => !q.no).map(q => q.k)), lower = new Set(QK_TOP.flatMap(l => { const at = l.findIndex(k => have.has(k)); return at < 0 ? [] : l.slice(at + 1); }));
+    return qs.filter(q => !q.no && !lower.has(q.k) && ks.includes(q.k)); };
+  const QK_ALL = {fast: ['Full performance', QK_FAST], tough: ['Full toughness', QK_TOUGH]};
+  function qkNeon(s, v, exp, at0 = 'main') {
+    const shown = S.ga.qkNeon === at0;
+    const car = gaSheetEd(v), M = stData() && (v.a ? stAddWrites(v.a) : v.modEdit && v.key) ? stLightM(s, car) : null, zones = Object.keys(ST_NEON).filter(k => M && stLightFor(M, k).length);
+    if (!zones.length) return qkBtn({k: 'neon', icon: 'sun-moon', label: 'Underglow', title: QK_NO, no: true, fixed: true, on: false}, exp);
+    const at = zones.includes(S.ga.qkZone) ? S.ga.qkZone : 'all', now = k => stLightNow(s, car, M, k)?.w ?? null, ks = at === 'all' ? zones : [at];
+    const css = c => c && c[0] !== '#' ? '#' + c : c || 'transparent', hex = (k, w) => stLightOpts(k).find(o => (o[0] >>> 0) === w)?.[2] || '', lit = zones.some(k => now(k) != null), name = {nf: 'Front', ns: 'Sides', nb: 'Rear'};
+    const dot = (c, n, w) => `<button type="button" class="gq-dot${c ? '' : ' is-off'}${ks.every(k => (now(k) == null ? '' : hex(k, now(k))) === c) ? ' is-on' : ''}" data-act="ga-sheet-qk-neon" data-c="${esc(c)}" title="${esc(n)}" aria-label="${esc(n)}" style="--c:${esc(css(c))}"${exp ? '' : ' disabled'}>${c ? '' : ic('x')}</button>`;
+    return `<div class="gq-neon"><button type="button" class="gq${lit ? ' is-on' : ''}" data-act="ga-sheet-qk-open" data-k="${at0}" aria-expanded="${shown}">${ic('sun-moon')}<span>${esc(T('Underglow'))}</span><span class="gq-lit" aria-hidden="true">${zones.map(k => `<i style="--c:${esc(now(k) == null ? 'transparent' : css(hex(k, now(k))))}"></i>`).join('')}</span>${ic('chevron-down')}</button>
+      ${shown ? `<div class="gq-pop" role="group" aria-label="${esc(T('Underglow'))}"><div class="gq-zones" role="group">${[['all', 'All'], ...zones.map(k => [k, name[k]])].map(([k, n]) => `<button type="button" class="ga-pill small${at === k ? ' is-on' : ''}" data-act="ga-sheet-qk-zone" data-k="${k}" aria-pressed="${at === k}">${esc(T(n))}</button>`).join('')}</div>
+        <div class="gq-dots">${dot('', T('Off'))}${stLightOpts(zones[0]).map(o => dot(o[2], stOptT(o[1]))).join('')}</div></div>` : ''}</div>`;
+  }
+  function gaQuick(s, v) {
+    if (v.cat || v.rep || (!v.a && gaSheetOut(s, v))) return '';
+    const file = s.file, exp = gaExpOn(file), read = qkRead(s, v), all = read.all, shield = v.a ? gaShield(file, null, v.a) : gaShield(file, v);
+    const plate = S.ga.sheetEd === 'x:plate' || !(v.a ? v.a.record === 'donor' : v.plateEdit && v.key) ? '' : gaSheetEditor(s, v, 'x:plate');
+    const gr = gaDraft(file), ident = v.key || v.spotId, last = !v.a && gaLastInUse(file, v), stop = last ? ' disabled' : '';
+    const acts = v.a ? `<button type="button" class="btn small ga-danger" data-act="ga-remove" data-key="${esc(v.addKey)}">${ic('trash')}<span>${esc(T('Remove'))}</span></button>`
+      : `${v.spotId && (v.where === 'garage' || v.guest) ? `<button type="button" class="btn small" data-act="ga-replace" data-spot="${esc(v.spotId)}" data-ident="${esc(ident)}"${stop}>${ic('refresh')}<span>${esc(T('Replace'))}</span></button>` : ''}${v.where === 'garage' && v.spotId
+        ? `<button type="button" class="btn small ga-danger" data-act="ga-rmcar" data-spot="${esc(v.spotId)}" data-ident="${esc(ident)}"${stop}>${ic('trash')}<span>${esc(T('Remove'))}</span></button>` : v.guid ? `<button type="button" class="btn small ga-danger" data-act="ga-rmloose" data-rid="${esc(gaLooseId(v))}" data-ident="${esc(gaLooseId(v))}"${stop}>${ic('trash')}<span>${esc(T('Remove'))}</span></button>` : ''}`;
+    const at = new Map(all.map(q => [q.k, q])), one = (k, short) => at.has(k) ? qkBtn(at.get(k), exp, short) : '';
+    const every = g => { const of = qkOf(all, QK_ALL[g][1]), full = of.length > 1 && of.every(q => q.on) && (g !== 'tough' || !shield || /ga-shield[^"]* is-full/.test(shield) || shield.includes(' disabled'));
+      return of.length > 1 ? `<button type="button" class="gq is-all${full ? ' is-on' : ''}" data-act="ga-sheet-qk" data-k="all-${g}" aria-pressed="${full}"${exp ? '' : ' disabled'}>${ic('sparkles')}<span>${esc(T(QK_ALL[g][0]))}</span></button>` : ''; };
+    const item = (x, title, panel) => { if (typeof x === 'string') return x === '@shield' ? shield : x === '@neon' ? qkNeon(s, v, exp, panel) : x === '@plate' ? plate : x[0] === '@' ? every(x.slice(1)) : one(x);
+      const [name, ...of] = x, bs = of.map(([k, short]) => one(k, short)).join('');
+      return bs && `<span class="gq-set">${name ? `<span class="gq-sn">${esc(T(name))}</span>` : ''}<span class="gq-seg" role="group" aria-label="${esc(T(name || title))}">${bs}</span></span>`; };
+    const V = qkView(), tabs = V.view === 'tabs';
+    const panels = QK_PANELS.map(([k, title, rows]) => {
+      const html = rows.map(([h, items]) => { const x = items.map(i => item(i, h || title, k)).join(''); return x && `<div class="gq-g${h ? '' : ' is-bare'}${items[0] === '@plate' ? ' gq-plate' : ''}">${h ? `<span class="gq-h">${esc(T(h))}</span>` : ''}<div class="gq-row">${x}</div></div>`; }).join('');
+      // what is on in it, read while it is closed
+      const keys = rows.flatMap(([, items]) => items.flatMap(i => typeof i === 'string' ? [i] : i.slice(1).map(y => y[0]))), on = keys.filter(y => at.get(y)?.on && !at.get(y).no).length, mine = keys.some(y => at.get(y)?.mine);
+      const ends = exp && html ? `<div class="gq-ends">${[['undo', 'undo', 'Undo', 'Back to what the save has.'], ...(rows.some(([, i]) => i.includes('@plate')) || k === 'tyre' ? [] : [['factory', 'restore', 'Back to factory', 'Takes off the parts of this category.']])].map(([how, icon, n, tip]) =>
+        `<button type="button" class="gq-end" data-act="ga-sheet-qk-${how}" data-k="${k}" title="${esc(T(tip))}"${qkBack(s, v, k, how, false, read) ? '' : ' disabled'}>${ic(icon)}<span>${esc(T(n))}</span></button>`).join('')}</div>` : '';
+      return html && {k, title, html: html + ends, on, mine};
+    }).filter(Boolean);
+    const now = panels.some(x => x.k === V.tab) ? V.tab : panels[0]?.k;
+    const mark = x => `${x.on ? `<span class="gq-n${x.mine ? ' is-mine' : ''}" title="${esc(gaFill('{0} on', nf.format(x.on)))}">${nf.format(x.on)}</span>` : ''}`;
+    const body = tabs
+      ? `<div class="gq-tabs" role="tablist" aria-label="${esc(T('Quick set-up'))}">${panels.map(x => `<button type="button" role="tab" id="gq-t-${x.k}" class="gq-tab${x.k === now ? ' is-on' : ''}" data-act="ga-sheet-qk-tab" data-k="${x.k}" aria-selected="${x.k === now}" aria-controls="gq-p-${x.k}" tabindex="${x.k === now ? 0 : -1}">${esc(T(x.title))}${mark(x)}</button>`).join('')}</div>${panels.map(x => `<div class="gq-body" role="tabpanel" id="gq-p-${x.k}" aria-labelledby="gq-t-${x.k}" data-panel="${x.k}"${x.k === now ? '' : ' hidden'}>${x.html}</div>`).join('')}`
+      : panels.map(x => { const open = V.open.includes(x.k); return `<div class="gq-acc${open ? ' is-open' : ''}"><h5><button type="button" class="gq-fold" id="gq-t-${x.k}" data-act="ga-sheet-qk-fold" data-k="${x.k}" aria-expanded="${open}" aria-controls="gq-p-${x.k}"><span>${esc(T(x.title))}</span>${mark(x)}${ic('chevron-down')}</button></h5><div class="gq-body" role="region" id="gq-p-${x.k}" aria-labelledby="gq-t-${x.k}" data-panel="${x.k}"${open ? '' : ' hidden'}>${x.html}</div></div>`; }).join('');
+    const views = `<span class="gq-seg" role="group" aria-label="${esc(T('Show as'))}">${[['list', 'Accordion'], ['tabs', 'Tabs']].map(([k, n]) => `<button type="button" class="gq${V.view === k ? ' is-on' : ''}" data-act="ga-sheet-qk-view" data-k="${k}" aria-pressed="${V.view === k}">${esc(T(n))}</button>`).join('')}</span>`;
+    return `<section class="gsh-quick" aria-label="${esc(T('Quick set-up'))}"><div class="gq-top"><h4>${esc(T('Quick set-up'))}</h4><span class="row">${views}${acts}</span></div>
+      <p class="gq-say">${esc(T('One click puts it on, another takes it off. A greyed-out button is something this vehicle doesn’t take.'))}</p>
+      ${exp ? '' : `<p class="note">${esc(T('Turn on Experimental to change parts here.'))}</p><label class="toggle exp-switch"><input type="checkbox" role="switch" data-ga-exp><span class="track" aria-hidden="true"></span> ${sign('caution')}<strong>Experimental</strong></label>`}
+      <div class="gq-all">${body}</div></section>`;
+  }
+  // the studio's own cards: the bars of the game as Save Garage works them out, and the model's handling
+  function gaSheetCards(s, v) {
+    const g = gaDraft(s.file), lv = v.a || v.cat ? vsLevels(s.file, v.perf, v.a ? gePicks(s.file, gaSheetEd(v)) : null, null) : vsLevels(s.file, v.perf, g.mods[v.key], g.upgrades[v.key]);
+    const a = vsUi(v.model, lv, 'st-card', v.driveSet ? gaDriveStats(s.file, v) : undefined), b = stHandUi({model: v.model});
+    return a || b ? `<div class="gsh-cards">${a}${b}</div>` : '';
+  }
+  // the paint a vehicle has now, in words: the model and each body layer's colour, finish and highlight. Copying a special
+  // vehicle's paint notes it with where it came from, in this browser; any other paint no longer matches the note. Told from
+  // the colours alone it would be a guess: vehicles of the game share them
+  const PAINT_FROM = 'save-garage-paint-from', paintFrom = () => { try { return JSON.parse(localStorage.getItem(PAINT_FROM) || '{}') || {}; } catch { return {}; } };
+  function paintSig(s, car) {
+    const M = stLightM(s, car);
+    if (!M?.words) return '';
+    return car.model + '|' + gcLays('p').flatMap(([l]) => ['c', 'f', 's'].map(k => stLightNow(s, car, M, 'p' + l + k)?.w ?? '')).join(',');
+  }
+  function paintNote(s, car, so) {
+    const k = paintSig(s, car), all = paintFrom();
+    if (!k) return;
+    delete all[k]; all[k] = gcKey(so);
+    try { localStorage.setItem(PAINT_FROM, JSON.stringify(Object.fromEntries(Object.entries(all).slice(-200)))); } catch { /* not kept */ }
+  }
+  // where the vehicle's look comes from when it is another vehicle's: [{x (wrAll's entry), w, paint}]. A wrap or livery is
+  // known by its part, which only the vehicles it was made for have. A copied paint is
+  // known from the note made when it was copied (paintNote)
+  function gaLookFrom(s, v) {
+    if (v.cat || !stData()) return [];
+    const car = gaSheetEd(v), out = [], all = wrAll(s);
+    for (const w of wrOn(s, car)) {
+      const xs = all.filter(x => x.words.includes(w));
+      if (xs.length && !xs.some(x => x.model === v.model)) out.push({x: xs.find(x => x.so && !x.so.art) || xs[0], w});
+    }
+    if (out.some(o => o.x.so && !o.x.so.art)) return out;         // the wrap's own vehicle says it already
+    const so = gcGet(s.file, paintFrom()[paintSig(s, car)] || '');
+    if (so && so.model !== v.model) out.push({x: {model: so.model, label: gaIndex(S.garage[s.file]).byId.get(so.model)?.label || '', name: so.name, so, words: []}, paint: true});
+    return out;
+  }
+  function gaLookCard(s, v) {
+    return gaLookFrom(s, v).map(({x, w, paint}) => {
+      const pic = wrPic(x, w), name = x.so ? x.name : wrName(s, w);
+      return `<div class="gsh-from">${pic?.src ? `<img src="${esc(pic.src)}" alt="" loading="lazy" decoding="async">` : `<span class="gsh-from-none">${ic('image')}</span>`}<div><small>${esc(T(paint ? 'Paint copied from' : 'Wrap copied from'))}</small><b data-no-i18n>${esc(name)}</b><span data-no-i18n>${esc(x.label)}</span>${pic && ['worn', 'plain'].includes(pic.how) ? `<small>${esc(T('The picture doesn’t show the art'))}</small>` : ''}</div></div>`;
+    }).join('');
+  }
   function gaSheetHero(s, v) {
     const m = gaIndex(S.garage[s.file]).byId.get(v.model), so = v.variant ? gaVersions(s.file, v.model).find(x => x.preset === v.variant.id) : null;
     const pic = gaVerPic(v.model, so, v), name = so?.name || v.variant?.name || v.label, car = gaSheetEd(v);
     const paint = !v.mods?.words?.length ? '' : v.cat ? gaVerColours(v.mods.words)[0]?.hex || '' : stBodyHex(s, car);
-    return `<figure class="gsh-hero"${gaPhotoId(v) ? ` data-gsh-drop="${esc(gaPhotoKey(v.model, gaPhotoId(v)))}"` : ''}>${pic ? gaBigPic(pic, name, m?.class ? T(gaClass(m.class)) : '') : `<span class="gsh-shot is-none">${ic(gaIcon(m))}</span>`}
-      <figcaption><span class="gsh-how">${esc(T(pic ? GA_PIC_HOW[pic.how] : 'No picture of this version yet'))}</span>${pic && pic.how !== 'render' ? '' : gaColourRow(v.mods?.words)}
+    const from = gaLookCard(s, v), quick = gaQuick(s, v), cards = gaSheetCards(s, v);
+    return `<figure class="gsh-hero"${gaPhotoId(v) ? ` data-gsh-drop="${esc(gaPhotoKey(v.model, gaPhotoId(v)))}"` : ''}><div class="gsh-pics">${pic ? gaBigPic(pic, name, m?.class ? T(gaClass(m.class)) : '') : `<span class="gsh-shot is-none">${ic(gaIcon(m))}</span>`}${from ? `<div class="gsh-froms">${from}</div>` : ''}</div>
+      <figcaption>${quick}<span class="gsh-how">${esc(T(pic ? GA_PIC_HOW[pic.how] : 'No picture of this version yet'))}</span>${pic && pic.how !== 'render' ? '' : gaColourRow(v.mods?.words)}
         <span class="row">${m3dBtn('vehicle', v.model, {compact: false, title: name, sub: m?.class ? T(gaClass(m.class)) : '', config: v.cfg != null ? Number(v.cfg) : gaVerConfig(v.model, so, v), paint: paint && paint[0] !== '#' ? '#' + paint : paint}) || ''}${v.a ? (stAddWrites(v.a) ? geBtn(car.id, v.label) : '') : v.key && v.modEdit ? geBtn('v:' + v.key, v.label) : ''}
-        ${gaPhotoId(v) ? gaPhotoBtns(gaPhotoKey(v.model, gaPhotoId(v)), pic, name) : ''}</span></figcaption></figure>`;
+        ${gaPhotoId(v) ? gaPhotoBtns(gaPhotoKey(v.model, gaPhotoId(v)), pic, name) : ''}</span></figcaption>${quick ? cards : ''}</figure>${quick ? '' : cards}`;
   }
   // what a version is, said on its card and beside the vehicle's name: a standout, a game configuration, or an ordinary car
   const GA_KIND_WHAT = {standout: ['Special car: Standout', 'Rare version with its own name, paint and parts'], look: ['Special car: game configuration', 'Ready-made version of the game'], normal: ['Ordinary car', '']};
@@ -25168,7 +25519,7 @@
       <div class="gsh"><aside class="gsh-side" aria-label="Vehicles"><span class="search">${ic('search')}<input type="search" id="gsh-find" data-gsh-find placeholder="${esc(T('Search vehicles'))}" aria-label="${esc(T('Search vehicles'))}" value="${esc(S.ga.sheetQ || '')}" autocomplete="off" spellcheck="false"></span>
         <div class="gsh-rail" id="gsh-list">${gaSheetRail(s, on)}</div></aside>
       <div class="gsh-main"><header class="gsh-head"><div><h3 data-no-i18n>${esc(v.label)}</h3>${gaKindTag(on.so || gaSoOf(s.file, v))}${sub ? `<p data-no-i18n>${esc(sub)}</p>` : ''}</div>
-        <div class="row">${v.cat || out || v.rep ? '' : v.a ? gaShield(s.file, null, v.a) : gaShield(s.file, v) + gaGoCar(v)}${v.cat && !((on.so || on.art) && gaSheetAddWhy(s, on)) ? `<button type="button" class="btn small primary" data-act="ga-sheet-add" data-guid="${esc(v.guid)}">${ic('plus')}<span>${esc(T('Add to my garage'))}</span></button>` : ''}<button type="button" class="btn small" data-act="ga-sheet-copy" data-guid="${esc(v.guid)}">${ic('copy')}<span>Copy as text</span></button>${v.cat ? '' : `<button type="button" class="btn small quiet" data-act="ga-sheet-copy">${ic('copy')}<span>Copy all vehicles</span></button>`}</div></header>
+        <div class="row">${v.cat || out || v.rep || v.a ? '' : gaGoCar(v)}${v.cat && !((on.so || on.art) && gaSheetAddWhy(s, on)) ? `<button type="button" class="btn small primary" data-act="ga-sheet-add" data-guid="${esc(v.guid)}">${ic('plus')}<span>${esc(T('Add to my garage'))}</span></button>` : ''}<button type="button" class="btn small" data-act="ga-sheet-copy" data-guid="${esc(v.guid)}">${ic('copy')}<span>Copy as text</span></button>${v.cat ? '' : `<button type="button" class="btn small quiet" data-act="ga-sheet-copy">${ic('copy')}<span>Copy all vehicles</span></button>`}</div></header>
         ${G.specs ? '' : `<div class="callout warn">${esc(T('Save Garage is still running an older engine. Close it and start it again to see each version and its top speed.'))}</div>`}
         ${gaSheetState(s, on, v, out)}${gaSheetHero(s, v)}${out ? '' : wrSheet(s, v) + gaSheetVersions(s, v)}
         <p class="note">${out || v.rep ? '' : esc(T(v.cat ? 'This vehicle as the game makes it. This sheet isn’t about one in your save.' : can ? 'Click a value to change it. Nothing is written until you save your edits.' : 'What your save holds now. Changes you haven’t saved aren’t shown here.'))}</p>
@@ -25257,7 +25608,7 @@
     if (ed[0] === 's' && id === 'livery') wrWear(s, car, {model: car.model, slot: 'livery'}, w);
     else if (ed[0] === 's') geSelect({dataset: {geSlot: id}, value: w});
     else if (ed[0] === 'c' && id === WR_DESIGN) wrWear(s, car, {model: car.model, slot: WR_DESIGN}, w);
-    else if (ed[0] === 'c') { const sl = stExtraSlots(s, car).find(x => x.slot === id); if (sl) { stChPut(s, car, sl, w || null); mmKeep(s.file, car); gaTidy(s.file); } }
+    else if (ed[0] === 'c') { const sl = stExtraSlots(s, car).find(x => x.slot === id); if (sl) { qkUnsave(s, car, sl); stChPut(s, car, sl, w || null); mmKeep(s.file, car); gaTidy(s.file); } }
     else if (ed[0] === 'k') stLightPick(s, car, id, w === '' ? null : Number(w) >>> 0);
   }
   async function gaSheetAct(a, b) {
@@ -25314,6 +25665,30 @@
     if (a === 'ga-sheet-repl') {                // the car put in another's place, as a car being added: every part of it can be changed
       const key = gaReplEdit(s.file, b.dataset.spot), p = key && gaDraft(s.file).add[key.slice(2)];
       if (p) { S.ga.sheetGuid = 'pick:' + p.uid; gaSheetDraw(); $('.gsh-main')?.scrollIntoView({block: 'start'}); }
+      return;
+    }
+    if (a.startsWith('ga-sheet-qk')) {            // QUICK SET-UP
+      const v = gaSheetCar(s, gaSheetOn(s)), d = b.dataset;
+      if (a === 'ga-sheet-qk-open') S.ga.qkNeon = S.ga.qkNeon === d.k ? '' : d.k;
+      else if (a === 'ga-sheet-qk-view') { qkViewSet({view: d.k}); S.ga.qkNeon = ''; }
+      else if (a === 'ga-sheet-qk-tab') { qkViewSet({tab: d.k}); S.ga.qkNeon = ''; }
+      else if (a === 'ga-sheet-qk-fold') { const o = qkView().open; qkViewSet({open: o.includes(d.k) ? o.filter(k => k !== d.k) : [...o, d.k]}); S.ga.qkNeon = ''; }
+      else if (a === 'ga-sheet-qk-zone') S.ga.qkZone = d.k;
+      else if (!gaExpOn(s.file)) return;
+      else if (a === 'ga-sheet-qk-undo' || a === 'ga-sheet-qk-factory') { qkBack(s, v, d.k, a.slice(12), true); S.ga.qkNeon = ''; }
+      else if (a === 'ga-sheet-qk-neon') {
+        const car = gaSheetEd(v), M = stLightM(s, car), zones = Object.keys(ST_NEON).filter(k => stLightFor(M, k).length);
+        for (const k of zones.includes(S.ga.qkZone) ? [S.ga.qkZone] : zones) { const o = d.c ? stLightOpts(k).find(x => x[2] === d.c) : null; stLightPick(s, car, k, o ? o[0] >>> 0 : null, true); }
+      } else if (d.k.startsWith('all-')) {
+        const ks = QK_ALL[d.k.slice(4)][1], qs = qkOf(qkAll(s, v), ks), yes = b.getAttribute('aria-pressed') !== 'true';
+        for (const q of qs) if (q.on !== yes) q.set(yes);
+        if (d.k === 'all-tough') { const sh = $('.gsh-quick .ga-shield'); if (sh && !sh.disabled) { const on = sh.classList.contains('is-picked'); if (on !== yes) gaBulletproofPick(s.file, sh.dataset.key, yes ? 'stack' : null); } }
+      } else { const q = qkAll(s, v).find(x => x.k === d.k); if (q && !q.fixed) q.set(!q.on); }
+      const panel = b.closest('[data-panel]')?.dataset.panel;
+      gaTidy(s.file); gaSheetDraw();
+      const at = panel ? `.gsh-quick [data-panel="${panel}"] ` : '.gsh-quick ', same = $(`${at}[data-act="${a}"]${d.k ? `[data-k="${CSS.escape(d.k)}"]` : d.c != null ? `[data-c="${CSS.escape(d.c)}"]` : ''}`);
+      // a button that has nothing left to do is off now: the one beside it, else the first of its panel
+      (same && !same.disabled ? same : same?.parentElement?.querySelector('button:not(:disabled)') || $(`${at}button:not(:disabled)`))?.focus({preventScroll: true});
       return;
     }
     if (a === 'ga-sheet-wraps') { (S.keep ||= {})['wrs:' + gaSheetCar(s, gaSheetOn(s)).model] = true; gaSheetDraw(); return; }
@@ -25529,9 +25904,11 @@
       gcPut(s, car, c, c.at[0], to); say = `${gcLayName(to)}: ${gcName(c.c)}`;
     } else {
       const what = b.dataset.what, on = x => what === 'all' || what === x;
-      for (const [k, x] of Object.entries(gcOf(so).lay)) if (on(k[0]) && at.includes(k)) gcPut(s, car, x, k, k);
+      const clean = what !== 'r' && lookClear(s, car);           // rim colours alone leave the body as it is
+      lookPaint(s, car, gcOf(so).lay, at, 'pr'.split('').filter(on).join(''));
       if (on('wrap')) gcWrap(s, car, so);
-      say = `${so.name}: ${T({all: 'Everything', p: 'Body paint', r: 'Rim colours', wrap: 'Wrap'}[what])}`;
+      if (on('p')) paintNote(s, car, so);
+      say = `${so.name}: ${T({all: 'Everything', p: 'Body paint', r: 'Rim colours', wrap: 'Wrap'}[what])}${clean ? `. ${T(LOOK_CLEAN)}` : ''}`;
     }
     mmKeep(s.file, car);
     if (stSame(snap, stSnap(s.file, car))) SPV.msg = T('That is on your vehicle already.');
@@ -26117,7 +26494,7 @@
     if (HD.state === 'idle' && typeof fetch === 'function') {
       HD.state = 'wait';
       fetch('studio/studio-handling.json').then(r => (r.ok ? r.json() : null)).then(j => {
-        HD.d = j && j.format === HD_FORMAT && j.kinds && j.words && j.presets ? j : null; HD.state = HD.d ? 'ok' : 'none'; if (ST.on) geRefresh(); })
+        HD.d = j && j.format === HD_FORMAT && j.kinds && j.words && j.presets ? j : null; HD.state = HD.d ? 'ok' : 'none'; if (ST.on) geRefresh(); else if (S.ga?.sub === 'sheet') gaSheetDraw(); })
         .catch(() => { HD.state = 'none'; });
     }
     return HD.d;
@@ -37582,6 +37959,7 @@
     ['What the loot is worth', [W_EDIT, W_GA, 'Trunks'], 'loot price prices value sell fence buyer how much is worth tyrone yasmani dunk marked bills cocaine', {tab: 'garage', ga: 'trunks', open: 'lootWorth', find: 'What the loot is worth'}],
     ['Hunted animals for Bret', [W_EDIT, W_GA, 'Trunks'], 'hunt hunting animal animals carcass bret vogel target deck killtelligence sell pristine good condition deer muskrat rabbit fox panther coyote', {tab: 'garage', ga: 'trunks', open: 'huntHelp', find: 'Hunted animals for Bret'}],
     ['Demolition derby', [W_EDIT, W_GA, 'Vehicle sheets', 'Factory configurations'], 'demolition derby car cars rental ambrosia raceway parkland 319 cage plow vote henshaw buckle up', {tab: 'garage', ga: 'sheet', sheetQ: 'derby'}],
+    ['Quick set-up', [W_EDIT, W_GA, 'Vehicle sheets'], 'quick setup one click full performance toughness race off-road drag rally tyres tires suspension lowered lift torque winch gold carbon', {tab: 'garage', ga: 'sheet'}],
     ['Vehicle sheets', [W_EDIT, W_GA], 'vehicle sheet all numbers of a car top speed torque weight version paint parts list', {tab: 'garage', ga: 'sheet'}],
     ['Import a shared car', [W_EDIT, W_GA, 'Share & import'], 'share code paste sgv sgv2 sgv1 car vehicle friend import file sgvehicle', {tab: 'garage', ga: 'share', find: 'Import a shared car'}],
     ['Duplicate a car', [W_EDIT, W_GA, 'Your garages'], 'duplicate dupe copy clone second same car twice another one like it two of the same vehicle', {tab: 'garage', ga: 'mine', find: 'Share'}, 'Press Share on the car, then Duplicate, and pick a free spot.'],
@@ -42085,6 +42463,13 @@
   new MutationObserver(() => { if (S.state && S.tab === 'garage' && $('#ga-sum')) gaRender(); })
     .observe(document.documentElement, {attributes: true, attributeFilter: ['lang']});
   $('#passed').addEventListener('click', () => { $('#passed').hidden = true; });
+  // the arrow keys on the tabs of a vehicle's Quick set-up
+  document.addEventListener('keydown', e => {
+    const b = e.target.closest?.('.gq-tab'), step = {ArrowRight: 1, ArrowLeft: -1, Home: 'first', End: 'last'}[e.key];
+    if (!b || !step) return;
+    const all = [...b.parentElement.children], i = all.indexOf(b), dir = document.documentElement.dir === 'rtl' ? -1 : 1;
+    e.preventDefault(); all[step === 'first' ? 0 : step === 'last' ? all.length - 1 : (i + step * dir + all.length) % all.length].click();
+  });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && !$('#passed').hidden) { $('#passed').hidden = true; return; }   // "Edits saved" closes on Escape too
     if (e.key === 'Escape' && e.target.type === 'search' && !e.target.value) { e.target.blur(); return; }
