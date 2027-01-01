@@ -9,15 +9,20 @@
 //
 // THE PLAYER STARTS ON THE GROUND: a save that asks for a height loads the player on the nearest ground instead (tests
 // in the game, 28 Dec 2026: Sky road 160 m over the bay put him on the little island below it, a roof on the street in
-// front). So a map with a deck starts at the bottom of a way up, and one in the sky on that island (PAD) with a
-// helicopter next to him.
+// front). So a map with a deck starts at the bottom of a way up, and one in the sky over the sea off the beach.
+//
+// AND SELDOM ON THE SPOT ITSELF (two rounds of tests on a PC, 1 Jan 2027): every start was moved to a street, a pavement
+// or the player's own car near the place, from a few metres (the field, the beach) to about 420 m (the apron: the
+// terminal). The little island had no street at all, so nobody reached the helicopter waiting there. That is why the sky
+// maps' helicopter stands on the sand by the beach park (PAD), and why no map stands on the airfield in the Keys any
+// more: that is a military base, and its soldiers end a visit within seconds.
 
 import {RAD, r2, r3, wrap, moved, curve, topAt, LONG, SHORT, PIECES} from './builder-pieces.js';
 import {CAR, RIDE, car, put, kicker, at, on, flip, BLACK, WHITE, ORANGE, dye, road, at2, every} from './builder-mapkit.js';
 import {MORE} from './builder-maps-more.js';
 
-const RUNWAY = {x: -3250, y: -248, h: -90}, APRON = {x: -2264, y: -1230, h: 0}, BAY = {x: 160, y: 1500, h: 0, sky: true, pad: true}, BEACH = {x: 2120, y: 420, h: -8};
-const PAD = {start: [115, 1586], heli: [107.5, 1576]};
+const RUNWAY = {x: -3250, y: -248, h: -90}, APRON = {x: -2264, y: -1230, h: 0}, SEA = {x: 2380, y: 110, h: 0, sky: true, pad: true}, BEACH = {x: 2120, y: 420, h: -8};
+const PAD = {start: [2128, 249], heli: [2139, 251]};
 export const MAPS = {
   hops: {name: 'Runway hops', kind: 'stunt', group: 'jumps', note: 'Six wide ramps down the long runway with cars parked behind them. Keep your foot down and you clear every row.', at: RUNWAY,
     make() {
@@ -49,7 +54,7 @@ export const MAPS = {
       return {items: [...on([...dye(at(rise.items, 0, foot), [WHITE, WHITE, BLACK], 2), ...dye(r.items, [ORANGE, ORANGE, WHITE], 2), ...side], 0, 0), car(CAR.super, -1.3, foot - 14), car(CAR.bike, 1.6, foot - 14), ...on(dye(up.items, [WHITE, ORANGE], 2), 0, low[1] + 24), ...[-6, 0, 6].flatMap(x => [car(CAR.old, x / 1.7, up.end[1] + 14, 0, 90, true)]), put('race_arch', 0, land + 60)],
         start: [4, foot - 14, 0], gates: [[0, foot - 4, 0], ...every(at2(rise.line, foot), 4).slice(1), [0, 23, 45], [0, low[1], Math.max(0, low[2])], up.end, [0, land + 60, 0]], width: 8};
     }},
-  sky: {name: 'Sky road', kind: 'stunt', group: 'sky', note: 'A road in the clouds over the bay: a slalom, a gap to jump and a wide deck to stop on. You start on the island below, next to a helicopter to fly up with.', at: {...BAY, z: 160},
+  sky: {name: 'Sky road', kind: 'stunt', group: 'sky', note: 'A road in the clouds over the bay: a slalom, a gap to jump and a wide deck to stop on. A helicopter to fly up with stands on the beach below.', at: {...SEA, z: 160},
     make() {
       const r = road([0, 0, 0], 0).go(4).turn(-9).go(3).turn(9).go(6).turn(-9).go(3).turn(0).climb(4).go(2).climb(0).gap(22, 1).slope(0).go(3), e = r.end;
       const deck = [];
@@ -107,13 +112,13 @@ export const MAPS = {
       });
       return {items: [...items, car(CAR.fast, 1.8, -20), car(CAR.super, -1.8, -27)], start: [5, -20, 0], gates, closed: true, laps: 3, width: 14};
     }},
-  halo: {name: 'Halo ring', kind: 'race', note: 'A ring of road high over the bay, with a deck beside it to land on. Two laps, no walls, and the other cars push. You start on the island below, next to a helicopter.', at: {...BAY, z: 120},
+  halo: {name: 'Halo ring', kind: 'race', note: 'A ring of road high over the bay, with a deck beside it to land on. Two laps, no walls, and the other cars push. A helicopter stands on the beach below.', at: {...SEA, z: 120},
     make() {
       const r = road([0, 0, 0], 0).turn(360 / 26).go(26), items = dye(r.items.slice(0, 52), [ORANGE, WHITE], 2), land = [];
       for (let j = 0; j < 5; j++) land.push(topAt(LONG, [LONG.w * (1.5 + j), -LONG.l / 2, 0], [0, 0, 0]), topAt(LONG, [LONG.w * (1.5 + j), LONG.l / 2, 0], [0, 0, 0]));
       return {items: [...items, ...dye(land, [BLACK]), car(CAR.super, 1.2, 6), car(CAR.fast, -1.4, 6)], start: [-1.3, 1.5, 0], gates: r.line.slice(0, 26).filter((_, i) => i % 2 === 0), closed: true, laps: 2, width: 5};
     }},
-  cloud: {name: 'Cloud party', kind: 'stunt', group: 'sky', note: 'A deck far above the bay with music and cars. You start on the island below, next to a helicopter to fly up with.', at: {...BAY, z: 260},
+  cloud: {name: 'Cloud party', kind: 'stunt', group: 'sky', note: 'A deck far above the bay with music and cars. A helicopter to fly up with stands on the beach below.', at: {...SEA, z: 260},
     make() {
       return {items: [...dye(PIECES.deck.make({across: 9, along: 3, height: 0}), [WHITE, BLACK]), car(CAR.fast, -9, 10, 0, -120), car(CAR.super, -9, 4, 0, -120), car(CAR.sport, -9, -2, 0, -120), car(CAR.heli, 5, 9, 0, 0), put('beer', -2, -13), put('speaker', -5, -14, 3), put('speaker', 1, -14, 3),
         put('sofa', 4, -11, 0, 0), put('sofa', 7, -11, 0, 0), put('parasol_table', 9, -7), put('pool_table', 4, -5), put('table_tennis', 8, -3), put('paddling_pool', 0, -7), put('flamingo_b', 2.2, -8), put('balloons', -11, -15), put('balloons', 11, -15), put('statue_ball', -10, -10), put('floodlight', -11, 16, 0, 180), put('floodlight', 11, 16, 0, 180), put('gazebo_big', 7, -15), put('flag_state', 11.5, 0, 0.8), put('flag_state', -11.5, 0, 0.8)],

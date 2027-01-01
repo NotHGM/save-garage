@@ -35161,7 +35161,7 @@
       : `<div class="tpm-wait">${ic('spinner')}<span>Loading the map…</span></div>`;
     const whoLine = who === 'Jason' ? 'Only Jason, the character this save was made as, moves.' : 'Only Lucia, the character this save was made as, moves.';
     return `<div class="tp-page mx-page">${head}
-      ${st3Trap(`<span>${whoLine}</span> <span>Street level works best. Keep a backup.</span>`)}
+      ${st3Trap(`<span>${whoLine}</span> <span>Street level works best. The game can move you to a street or your own car nearby. Keep a backup.</span>`)}
       <div class="tp3d" data-tpm-host>${S.tpMap ? '' : wait}</div>
       <p class="vh" id="tpm-live" role="status" aria-live="polite"></p>
       <p class="vh" id="tpm-help">${tpHelp()}</p>
@@ -35182,7 +35182,7 @@
         </div>
       </div>
       <details class="other-save adv st3-fold" data-keep="tpRisk" ${S.keep.tpRisk ? 'open' : ''}><summary>${ic('chevron-down')}What can go wrong with Teleport</summary>
-        <div class="adv-body"><div class="callout">Street markers loaded in the owner’s tests on a PS5 and on PC. A rooftop, an upper floor or a height far above the ground did not: the game put the player on the ground below instead. ${whoLine} The save keeps a position for that character alone. Inside a building, or somewhere only open during a mission, the game may not let them in. A save made during a mission may put them back where the mission needs them. The car they parked stays where it was. Keep a backup.</div></div></details>
+        <div class="adv-body"><div class="callout">Street markers loaded in the owner’s tests on a PS5 and on PC. A rooftop, an upper floor or a height far above the ground did not: the game put the player on the ground below instead. In later tests on a PC the game started the player on a street, a pavement or next to their own car instead, from a few metres to about 400 m from the marker. A marker on the airfield started at the terminal. ${whoLine} The save keeps a position for that character alone. Inside a building, or somewhere only open during a mission, the game may not let them in. A save made during a mission may put them back where the mission needs them. The car they parked stays where it was. Keep a backup.</div></div></details>
       ${custom}</div>`;
   }
   // the draft's choice when the tab is drawn again (another tab, a reload): the marker goes back where it was
@@ -35420,7 +35420,7 @@
     return `<div class="mb-page mx-page">${head}
       ${st3Trap(`<span>This is new and hasn’t been tested on a console yet.</span> <span>Keep a backup, and start with a small build.</span>`)}
       <section class="mb-open" aria-labelledby="mb-open-h"><div><h3 id="mb-open-h">${n ? 'Your build' : 'Build something'}</h3>
-        <p>${n ? `<span class="mb-now">${n} placed</span> · <span class="mb-now">${v} vehicles</span>${d?.start ? ' · <span>You start on it</span>' : ''}` : 'Build on the real map with the game’s own objects and vehicles, in a studio of its own.'}</p>
+        <p>${n ? `<span class="mb-now">${n} placed</span> · <span class="mb-now">${v} vehicles</span>${d?.start ? ' · <span>You start near it</span>' : ''}` : 'Build on the real map with the game’s own objects and vehicles, in a studio of its own.'}</p>
         ${S.mbFailed ? '<p class="callout danger">The builder couldn’t be loaded. Try again.</p>' : ''}
         <button type="button" class="btn primary" data-act="mb-open">${ic('cube')}<span>Open the Map builder</span></button></div>
         <div class="mb-scene" aria-hidden="true">${['dock_crane', 'race_arch', 'boat_ramp_long', 'container_long'].map(k => `<img src="art/props/${k}.webp" alt="" width="240" height="160" decoding="async">`).join('')}</div></section></div>`;

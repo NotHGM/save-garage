@@ -393,7 +393,7 @@ export function createBuilder(o) {
     const m = placeMap(id, floor), had = S.items.length;
     change(() => { S.items = m.items.map(withId); S.start = m.start; S.sel = new Set(); setRace(m.race && {...m.race, rivals: MAPS[id].kind === 'race' ? 5 : 3}); });
     if (view) fit(true, S.items.filter(x => !MAPS[id].at.pad || x.f));      // not the helicopter on the ground below
-    say(had ? 'The map is in place of what you had. Undo brings it back.' : 'The map is there, and the game starts at it. Save edits writes it.');
+    say(had ? 'The map is in place of what you had. Undo brings it back.' : 'The map is there, and the game starts near it. Save edits writes it.');
   }
   const lookAll = pts => { const lo = [0, 1].map(i => Math.min(...pts.map(p => p[i]))), hi = [0, 1].map(i => Math.max(...pts.map(p => p[i]))), x = (lo[0] + hi[0]) / 2, y = (lo[1] + hi[1]) / 2; view?.look(x, y, floor(x, y), Math.min(9000, Math.max(60, Math.hypot(hi[0] - lo[0], hi[1] - lo[1]) * 1.15))); };
   function lay(p) {                                      // one more checkpoint where the view was clicked
@@ -433,7 +433,7 @@ export function createBuilder(o) {
     if (many > LIM.maxItems) { say(`That would be ${many} places, and a build can have ${LIM.maxItems}. Remove something first.`); return; }
     if (vs > LIM.maxVehicles) { say(`That would be ${vs} vehicles, and a build can have ${LIM.maxVehicles}.`); return; }
     change(() => { S.items = [...left, ...fresh.map(withId)]; if (start) S.start = start; S.sel = new Set(); });
-    say('The track is in your build: arch, markers and cars. You start next to the last car.');
+    say('The track is in your build: arch, markers and cars. The start is next to the last car.');
   }
   // the game's own courses: the line, the checkpoints in their order and the places for things come with each of them
   // (map/races.json). Ramps stand in the middle of straight, level parts and lean with the road, tyre walls behind the
@@ -605,7 +605,7 @@ export function createBuilder(o) {
     for (const b of el.querySelectorAll('[data-mb-tab]')) { const on = b.dataset.mbTab === S.tab; b.setAttribute('aria-pressed', String(on)); b.classList.toggle('is-on', on); }
     const race = el.querySelector('[data-mb-tab="race"]'), maps = el.querySelector('[data-mb-tab="maps"]');
     race.hidden = S.mode !== 'race'; maps.hidden = S.mode === 'race';
-    if (S.tab === 'maps') box.innerHTML = `<p class="st-note mb-lead">One click puts a finished map in your save, with cars to drive and the game starting at it. For a map in the sky you start on the ground, next to a helicopter.</p>
+    if (S.tab === 'maps') box.innerHTML = `<p class="st-note mb-lead">One click puts a finished map in your save, with cars to drive. The game starts you close to it, mostly on a street or next to your own car, and for the airport at the terminal. Driving onto the airfield brings the police. For a map in the sky, take the helicopter on the beach.</p>
       <label class="mb-kind"><span>Kind</span><select data-mb-mapkind><option value="">${tr('All')}</option>${mapKinds.map(([k, n]) => `<option value="${k}"${k === mapKind ? ' selected' : ''}>${tr(n)}</option>`).join('')}</select></label>
       ${mapKinds.filter(([k]) => !mapKind || k === mapKind).map(([k, n]) => `<h4 class="st-gh">${n}</h4><div class="mb-maps">${mapCards(k)}</div>`).join('')}`;
     else if (S.tab === 'race') box.innerHTML = raceTab();
@@ -714,7 +714,7 @@ export function createBuilder(o) {
     for (const x of el.querySelectorAll('[data-sec]')) x.hidden = x.dataset.sec !== S.sec;
     $('[data-mb-count]').innerHTML = `<span>Placed</span> <b>${S.items.length}</b> / ${LIM.maxItems} · <span>Vehicles</span> <b>${cars()}</b> / ${LIM.maxVehicles}`;
     const many = $('[data-mb-many]'); many.hidden = S.items.length <= TRIED;
-    $('[data-mb-start]').innerHTML = `<h4 class="st-gh">Start the game here</h4><p class="st-note">${S.start ? 'The save loads you in at the yellow figure.' : 'Load in on your build instead of where you saved. Select the piece you want to stand on first.'}</p>
+    $('[data-mb-start]').innerHTML = `<h4 class="st-gh">Start the game here</h4><p class="st-note">${S.start ? 'The save asks for the yellow figure. In our tests on a PC the game picked a street or your own car near it, a few metres to about 400 m away.' : 'Load in on your build instead of where you saved. Select the piece you want to stand on first.'}</p>
       ${S.start && S.start[2] - floor(S.start[0], S.start[1]) > 5 ? '<p class="st-note">This is above the ground. In our tests the game put the player on the ground below instead, so start on the ground and build a ramp, or park a helicopter next to you.</p>' : ''}
       <div class="mb-row mb-duo is-one"><button type="button" class="st-chip" data-mb="start">${ic('flag')}<span>${S.start ? 'Move the start here' : 'Start here'}</span></button>${S.start ? `<button type="button" class="st-chip" data-mb="nostart">${ic('x')}<span>Load in where I saved</span></button>` : ''}</div>`;
     const list = $('.mb-all'), y = list ? list.scrollTop : 0;

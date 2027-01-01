@@ -1,13 +1,13 @@
 // Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // More of the Map builder's ready stunt maps (an ES module without three.js, so node can run it). builder-maps.js puts
 // them behind its own and says how a map is written. The places are flat and open in the game's ground: the airport's
-// runways and apron, the airfield in the Keys, a field in the north and the beach, all without a building in them.
+// runways and apron, a field in the north and the beach, all without a building in them.
 
 import {RAD, moved, curve, topAt, LONG, SHORT, PIECES} from './builder-pieces.js';
 import {CAR, car, put, kicker, at, on, flip, mirror, spun, BLACK, WHITE, ORANGE, dye, road, at2, every, rails, bank, kerbs, row} from './builder-mapkit.js';
 
-const RUNWAY = {x: -3250, y: -248, h: -90}, RUNWAY2 = {x: -2990, y: -664, h: -90}, APRON = {x: -2290, y: -1240, h: 0}, KEYS = {x: -6842, y: -6926, h: 10}, YARD = {x: -7060, y: -6616, h: 0}, FIELD = {x: -538, y: 3380, h: 0}, MEADOW = {x: -568, y: 3276, h: 0};
-const BEACH = {x: 2134, y: 250, h: 5}, BAY = {x: 160, y: 1500, h: 0, sky: true, pad: true};
+const RUNWAY = {x: -3250, y: -248, h: -90}, RUNWAY2 = {x: -2990, y: -664, h: -90}, APRON = {x: -2290, y: -1240, h: 0}, FIELD = {x: -538, y: 3380, h: 0}, MEADOW = {x: -568, y: 3276, h: 0};
+const BEACH = {x: 2134, y: 250, h: 5}, SEA = {x: 2380, y: 110, h: 0, sky: true, pad: true};
 const start = (barriers = 3, y = 0, x = 0) => at(PIECES.gate.make({barriers}), x, y);
 const ramp = (long, wide, angle, y, ks = [ORANGE, WHITE, BLACK]) => on(at(dye(PIECES.ramp.make({long, wide, angle}), ks), 0, y), 0, y);
 // a ramp the other way round, its foot at y + its length: to land on
@@ -73,7 +73,7 @@ export const MORE = {
       for (let i = 0; i < 10; i++) { items.push(kicker(0, y), kicker(0, y + 6.72, 180)); if (i % 3 === 0) items.push(put('tyre_block_b', -7.6, y + 3), put('tyre_block_b', 7.6, y + 3)); if (i % 2) g.push([0, y + 14, 0]); y += [22, 22, 30][i % 3]; }
       return {items: [...items, put('race_arch', 0, y + 10)], start: [-5, 0, 0], gates: [...g, [0, y + 10, 0]], width: 13};
     }},
-  helis: {name: 'Over the helicopters', kind: 'stunt', group: 'jumps', note: 'Seven helicopters in a row between two ramps.', at: KEYS,
+  helis: {name: 'Over the helicopters', kind: 'stunt', group: 'jumps', note: 'Seven helicopters in a row between two ramps.', at: BEACH,
     make() {
       const y = 170, s = y + reach(3, 14), far = s + 7 * 6 + 5;
       return {items: [car(CAR.super, -3, 0), car(CAR.bike, 3, 0), ...start(3, 16), ...ramp(3, 3, 14, y), ...land(3, 4, 14, far), ...row(7, i => [put('heli', 0, s + 6 + i * 6, 0, 90)])],
@@ -224,37 +224,37 @@ export const MORE = {
         gates: [[-8, 14, 0], ...every(up.line, 5), [-5, e[1] + 12, e[2]], [5, e[1] + 14, e[2]], ...every(down.line, 5), [8, down.end[1] - 40, 0]], width: 9};
     }},
   // ----------------------------------------------------------------------------------------------------- in the sky
-  skyloop: {name: 'Loop in the clouds', kind: 'stunt', group: 'sky', note: 'A road, a loop and a jump to a wide deck, 200 m over the bay. You start on the island below, next to a helicopter to fly up with.', at: {...BAY, z: 200},
+  skyloop: {name: 'Loop in the clouds', kind: 'stunt', group: 'sky', note: 'A road, a loop and a jump to a wide deck, 200 m over the bay. A helicopter to fly up with stands on the beach below.', at: {...SEA, z: 200},
     make() {
       const a = road([0, 0, 0], 0).go(8), y = a.end[1], b = road([9, y - 2, 0], 0).go(5).slope(9).go(1).gap(22, 1).slope(0), e = b.end;
       return {items: [...dye(a.items, [BLACK, BLACK, WHITE, WHITE]), ...curve(9, -8, 352, y, 0.02, 9), ...dye(b.items, [ORANGE, ORANGE, WHITE, WHITE]), ...deck(e, 6, 3, ORANGE), car(CAR.super, -1.3, 5), car(CAR.sport, -1.3, 12)], start: [0, 0, 0], gates: [[0, 24, 0], [0, y - 10, 0], [9, y + 14, 0], ...every(b.line, 3).slice(1), [e[0], e[1] + 24, e[2]]], width: 7};
     }},
-  stones: {name: 'Stepping stones', kind: 'stunt', group: 'sky', note: 'Seven decks in the air, each a jump away from the last. You start on the island below, next to a helicopter to fly up with.', at: {...BAY, z: 150},
+  stones: {name: 'Stepping stones', kind: 'stunt', group: 'sky', note: 'Seven decks in the air, each a jump away from the last. A helicopter to fly up with stands on the beach below.', at: {...SEA, z: 150},
     make() {
       const r = road([0, 0, 0], 0, {wide: 3}).go(5);
       for (let i = 0; i < 6; i++) r.slope(6).go(1).gap(16 + i, 1.6).slope(0).go(3);
       return {items: [...dye(r.items, [WHITE, ORANGE, WHITE, BLACK, ORANGE, BLACK]), ...deck(r.end, 5, 2, ORANGE), car(CAR.super, -2.6, 5), car(CAR.bike, 2.6, 5)], start: [0, 0, 0], gates: [[0, 28, 0], ...every(r.line, 3).slice(3), [0, r.end[1] + 14, r.end[2]]], width: 9};
     }},
-  slalom: {name: 'Sky snake', kind: 'stunt', group: 'sky', note: 'A narrow road with bend after bend and nothing on the sides. You start on the island below, next to a helicopter to fly up with.', at: {...BAY, z: 140},
+  slalom: {name: 'Sky snake', kind: 'stunt', group: 'sky', note: 'A narrow road with bend after bend and nothing on the sides. A helicopter to fly up with stands on the beach below.', at: {...SEA, z: 140},
     make() {
       const r = road([0, 0, 0], 0, {box: SHORT}).go(5).turn(-10).go(5).turn(10).go(10).turn(-10).go(10).turn(10).go(10).turn(-10).go(5).turn(0).go(3);
       return {items: [...band(r.items, 4), ...deck(r.end, 5, 2, ORANGE), car(CAR.sport, -1.3, 4), car(CAR.bike, 1.4, 4)], start: [0, 0, 0], gates: [[0, 20, 0], ...every(r.line, 4).slice(2), [r.end[0], r.end[1] + 14, 0]], width: 6};
     }},
-  skyderby: {name: 'Sky derby', kind: 'stunt', group: 'sky', note: 'Ten old cars on a deck without a fence. You start on the island below, next to a helicopter to fly up with.', at: {...BAY, z: 180},
+  skyderby: {name: 'Sky derby', kind: 'stunt', group: 'sky', note: 'Ten old cars on a deck without a fence. A helicopter to fly up with stands on the beach below.', at: {...SEA, z: 180},
     make() {
       const old = [CAR.old, CAR.van, CAR.taxi, CAR.lowrider, CAR.truck];
       return {items: [...dye(PIECES.deck.make({across: 10, along: 4, height: 0}), [WHITE, BLACK, WHITE]), ...deck([19.8, -6, 0], 5, 1, ORANGE), ...row(10, i => { const a = 36 * i, d = i % 2 ? 9.5 : 5; return [car(old[i % 5], d * Math.cos(a * RAD), d * 1.7 * Math.sin(a * RAD), 0, a + 90)]; }), car(CAR.muscle, -10.5, -21), car(CAR.jeep, 10.5, -21)], start: [0, 0, 0], gates: null};
     }},
-  strip: {name: 'Sky airstrip', kind: 'stunt', group: 'sky', note: 'A runway in the sky with two small planes to take off with, and room to land again. You start on the island below, next to a helicopter to fly up with.', at: {...BAY, z: 160},
+  strip: {name: 'Sky airstrip', kind: 'stunt', group: 'sky', note: 'A runway in the sky with two small planes to take off with, and room to land again. A helicopter to fly up with stands on the beach below.', at: {...SEA, z: 160},
     make() {
       return {items: [...dye(deck([0, 0, 0], 8, 15), [BLACK]), ...row(16, i => [put('work_light', -10, 6 + i * 11.4, 0, 90), put('work_light', 10, 6 + i * 11.4, 0, -90)]), car(CAR.duster, -4, 10), car(CAR.dodo, 0, 34), car(CAR.fast, 8, 8), put('flag_feather', -9, 1), put('flag_feather_b', 9, 1)], start: [0, 0, 0], gates: null};
     }},
-  helix: {name: 'Sky helix', kind: 'stunt', group: 'sky', note: 'A corkscrew road from 220 m down to a deck near the water. You start on the island below, next to a helicopter to fly up with.', at: {...BAY, z: 220},
+  helix: {name: 'Sky helix', kind: 'stunt', group: 'sky', note: 'A corkscrew road from 220 m down to a deck near the water. A helicopter to fly up with stands on the beach below.', at: {...SEA, z: 220},
     make() {
       const r = road([0, 0, 0], 0, {box: SHORT}).go(3).slope(-9).turn(12).go(75).turn(0).slope(-3).go(1), e = r.end;
       return {items: [...deck([0, -24.4, 0], 5, 2, ORANGE), ...band(r.items, 10), ...at(spun(deck([0, 0, 0], 5, 3, ORANGE), r.heading), ...e), car(CAR.sport, -1.4, -14), car(CAR.bike, 1.6, -14)], start: [0, 0, 0], gates: [[0, -2, 0], ...every(r.line, 4).slice(1)], width: 7};
     }},
-  rings: {name: 'Helicopter rings', kind: 'stunt', group: 'sky', note: 'Fourteen rings hang over the bay, high and low. Take the helicopter on the island and fly through all of them.', at: {...BAY, z: 40},
+  rings: {name: 'Helicopter rings', kind: 'stunt', group: 'sky', note: 'Fourteen rings hang over the bay, high and low. Take the helicopter on the beach and fly through all of them.', at: {...SEA, z: 40},
     make() {
       const items = row(14, i => { const a = 360 * i / 14, x = -20 + 150 * Math.cos(a * RAD), y = 150 * Math.sin(a * RAD), z = 22 * (1 + Math.sin(3 * a * RAD)); return [put('race_arch', x, y, z, a), {...put('race_arch', x, y, z, a), r: [0, 180, a]}]; });
       return {items: [...items, ...deck([-20, -18, 30], 9, 3, ORANGE), put('beer', -20, 8, 30), put('speaker', -26, 8, 33), put('speaker', -14, 8, 33)], start: [0, 0, 0], gates: null};
@@ -286,7 +286,7 @@ export const MORE = {
       }
       return {items: [...items, put('race_arch', w(n) - d / 2, w(n) + 4), car(CAR.buggy, w(0) + 4, w(0) - 12), car(CAR.dirt, w(0) + 8, w(0) - 12)], start: [w(0) + 12, w(0) - 12, 0], gates: null};
     }},
-  caddies: {name: 'Golf cart derby', kind: 'stunt', group: 'arenas', note: 'Ten golf carts in a small ring of tyres with four little ramps.', at: YARD,
+  caddies: {name: 'Golf cart derby', kind: 'stunt', group: 'arenas', note: 'Ten golf carts in a small ring of tyres with four little ramps.', at: FIELD,
     make() {
       const R = 24, n = 29;
       return {items: [...row(n, i => { const a = -90 + 360 * (i + 0.5) / n; return i === 0 || i === n - 1 ? [] : [put('tyre_straight', R * Math.cos(a * RAD), R * Math.sin(a * RAD), 0, a + 90)]; }), ...row(10, i => [car(CAR.caddy, 15 * Math.cos(36 * i * RAD), 15 * Math.sin(36 * i * RAD), 0, 36 * i + 90)]), ...row(4, i => spun([kicker(0, -9, 0, false)], 90 * i + 45)), put('balloons', 0, 0), put('beer', -16, -30), put('gazebo_big', 16, -30), put('speaker', -6, -28, 3.02), put('speaker', 6, -28, 3.02), put('parasol_table', 24, -30), put('parasol_table', 28, -30)], start: [0, -32, 0], gates: null};
@@ -335,7 +335,7 @@ export const MORE = {
       return {items: [...island(0, 0, 6, 7), ...island(0, 42, 8, 9), ...island(-36, 21, 7, 8), car(CAR.drift, 14, -50), car(CAR.muscle, 18, -50), ...start(1, -36, 14), put('speaker', 24, -36, 3.02), put('speaker', 24, 58, 3.02), ...lights(52, 21, 'floodlight_mast')], start: [10, -50, 0],
         gates: [[14, -36, 0], ...around(0, 0, 14, 0, 100, 3), ...around(-36, 21, 15, -60, -290, 6), ...around(0, 42, 16, 120, -80, 5), [30, 0, 0], [30, -36, 0]], width: 13};
     }},
-  trials: {name: 'Bike trials', kind: 'stunt', group: 'courses', note: 'Beams, pipes, pallets and steps for a bike and a calm hand.', at: YARD,
+  trials: {name: 'Bike trials', kind: 'stunt', group: 'courses', note: 'Beams, pipes, pallets and steps for a bike and a calm hand.', at: FIELD,
     make() {
       const beam = road([0, -30, 0], 0, {wide: 1}).slope(13).go(1).slope(0).go(2), e = beam.end, steps = row(4, i => [put('container_small', 10, 22 - i * 3.75, (i - 3) * 0.7, 0)]);
       return {items: [...on(dye(beam.items, [ORANGE, WHITE]), 0, -30), {...topAt(SHORT, [0, e[1] + 6, e[2]], [0, 0, 0])}, ...deck([5, e[1] + 12, e[2]], 5, 1, WHITE), ...steps, ...row(4, i => [put('pipes_b', 10, -4 - i * 5, -1.4, 90)]), ...row(5, i => [put('flatrack', -11, -28 + i * 13, i % 2 ? 0.5 : 0)]), ...row(6, i => [put('tyres_stack_b', -18, -24 + i * 7)]), car(CAR.dirt, -2, -42), car(CAR.bmx, 0, -42), car(CAR.dirt, 2, -42), put('race_tent_d', 14, -42)], start: [-5, -42, 0], gates: null};
@@ -356,7 +356,7 @@ export const MORE = {
       return {items: [...on(dye(a, [BLACK, ORANGE, WHITE]), 0, l / 2), ...on(dye(b, [BLACK, ORANGE, WHITE]), 0, -l / 2), ...side, put('race_arch', R + 0.5, -20), put('race_tent_b', 8, -20, 0, 90), put('race_tent_c', 8, -10, 0, 90), put('drag_light', R - 6, -19), car(CAR.fast, R + 2, -32), car(CAR.super, R - 2, -36), ...row(2, i => lights(8, -30 + 60 * i))], start: [R - 8, -30, 0],
         gates: [[R + 0.5, -20, 0], [R + 0.5, 30, 0], [R + 1.5, l / 2 + 4, 0.6], [0, l / 2 + R + 2.2, 1], [-R - 1.5, l / 2 + 4, 0.6], [-R - 0.5, 20, 0], [-R - 0.5, -30, 0], [-R - 1.5, -l / 2 - 4, 0.6], [0, -l / 2 - R - 2.2, 1], [R + 1.5, -l / 2 - 4, 0.6]], closed: true, laps: 5, width: 12};
     }},
-  kart: {name: 'Kart track', kind: 'race', note: 'Short, tight and full of tyres.', at: YARD,
+  kart: {name: 'Kart track', kind: 'race', note: 'Short, tight and full of tyres.', at: FIELD,
     make() {
       const g = [[-30, -20], [-30, 10], [-22, 28], [-8, 24], [-6, 8], [6, 4], [12, 18], [24, 28], [34, 16], [30, -4], [14, -14], [16, -28], [2, -34], [-16, -34]].map(p => [...p, 0]);
       return {items: [...kerbs(g, {side: 6, k: 'tyre_double', l: 1.8}), put('race_arch', -30, -20), put('race_tent_d', -40, -24), put('race_tent_d', -40, -28), put('drag_light', -35, -19), ...row(6, i => [put('tyre_double', -1 + i * 2, -8)]), car(CAR.caddy, -31.4, -30), car(CAR.caddy, -28.6, -30), car(CAR.kit, -31.4, -36), car(CAR.quad, -28.6, -36)], start: [-36, -30, 0], gates: g, closed: true, laps: 4, width: 9};
@@ -398,12 +398,12 @@ export const MORE = {
       const g = [[14, 0], [14, 200], [14, 480], [14, 620], [11, 646], [0, 658], [-11, 646], [-14, 620], [-14, 480], [-14, 200], [-14, 0], [-11, -26], [0, -38], [11, -26]].map(p => [...p, 0]), end = (y, d) => row(5, i => { const a = 180 * i / 4; return [put('tyre_straight', 5 * Math.cos(a * RAD), y + d * 5 * Math.sin(a * RAD), 0, a + 90)]; });
       return {items: [...end(640, 1), ...end(-18, -1), ...row(22, i => [put('cone', 0, 20 + i * 28)]), ...row(6, i => [put('race_marker_b', 23, 570 + i * 10)]), put('race_arch', 14, 0), put('drag_light', 4, 4), put('race_tent_b', 28, -4, 0, 90), put('race_tent_c', 28, 6, 0, 90), car(CAR.super, 16, -8), car(CAR.fast, 12, -10)], start: [20, -6, 0], gates: g, closed: true, laps: 2, width: 13};
     }},
-  skyoval: {name: 'Sky speedway', kind: 'race', note: 'Two long straights and two wide bends, 150 m over the bay and without a fence. You start on the island below, next to a helicopter to fly up with.', at: {...BAY, z: 150},
+  skyoval: {name: 'Sky speedway', kind: 'race', note: 'Two long straights and two wide bends, 150 m over the bay and without a fence. A helicopter to fly up with stands on the beach below.', at: {...SEA, z: 150},
     make() {
       const r = road([0, 0, 0], 0, {wide: 3}).go(8).turn(15).go(12).turn(0).go(8).turn(15).go(12);
       return {items: [...dye(r.items, [WHITE, ORANGE, WHITE, BLACK, ORANGE, BLACK]), ...deck([LONG.w * 4, 20, 0], 5, 2, ORANGE), car(CAR.super, 1.5, 8), car(CAR.fast, -1.5, 8), car(CAR.sport, 11, 30)], start: [0, 0, 0], gates: r.line.slice(0, 40).filter((_, i) => i % 2 === 0), closed: true, laps: 3, width: 8};
     }},
-  airfield: {name: 'Airfield lap', kind: 'race', note: 'A long lap round the airfield in the Keys, marked with cones.', at: KEYS,
+  airfield: {name: 'Airfield lap', kind: 'race', note: 'A long lap round the airfield, marked with cones.', at: RUNWAY2,
     make() {
       const g = [[14, 20], [14, 160], [16, 300], [6, 390], [-8, 398], [-16, 370], [-12, 300], [-18, 220], [-10, 150], [-18, 80], [-14, 10], [-4, -14], [8, -10]].map(p => [...p, 0]);
       return {items: [...kerbs(g, {side: 7.5, k: 'tyre_straight'}), kicker(14, 230), ...row(14, i => [put('cone', 21, 40 + i * 24), put('cone', 0, 60 + i * 20)]), put('race_arch', 14, 20), put('race_tent_b', 25, 14, 0, 90), put('race_tent_c', 25, 24, 0, 90), car(CAR.fast, 12.4, 6), car(CAR.muscle, 15.6, 4)], start: [20, 6, 0], gates: g, closed: true, laps: 2, width: 12};
