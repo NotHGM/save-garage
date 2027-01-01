@@ -25059,7 +25059,7 @@
   // tests on the PC version, 1 Jan 2027: the Buzzard's gun set fires on a Kit Car once L1 was pressed briefly (holding it
   // opens the wheel, which is why nothing fired on 31 Dec); the '92 Patriot's turret on a Bison 3800 neither shows nor
   // fires. nkhowell93's Pulse bike on a PS5 needed a switch of characters
-  const GA_GUN_SIDES_PC = 'These fired on a Kit Car on a PC. No barrels show, only the mounts and a black ammo box. If nothing fires, switch to the other character and back: that helped one player.';
+  const GA_GUN_SIDES_PC = 'These fired on a Kit Car on a PC. No barrels show, only the mounts and a black ammo box. If nothing fires, switch to the other character and back: that helped one player. Or hold L1 (LB on an Xbox) while you get out, then get back in: another player does it that way.';
   const GA_GUN_TURRET_PC = 'On a PC this kind of turret didn’t show on a Bison 3800, and nothing fired. The guns for the sides are the safer pick.';
   const GA_GUN_HOW = [['How do I use it?', 'Get in and press L1 (LB on an Xbox) briefly: a crosshair shows. Then hold R1 (RB) to shoot. Another short press puts the car’s guns away. If you hold L1, the weapon wheel opens instead.'],
     ['Has it been tried?', 'On a PC, the Buzzard’s machine guns fired on a Kit Car and a roof turret fired on a ’92 Patriot. The same turret on a Bison 3800 didn’t show and didn’t fire. Players use one on other cars on a PS5.'],
