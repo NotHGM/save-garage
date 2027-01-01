@@ -15371,5 +15371,8 @@
 "Left out: minigun ammo, which has a button of its own.": "Kimarad: a minigun lőszere, amelynek saját gombja van.",
 "Also fill the experimental ones ({0})": "A kísérletiek feltöltése is ({0})",
 "They are written the way the game writes them, but no player has confirmed them on a console yet.": "Úgy íródnak be, ahogy a játék teszi, de konzolon még egy játékos sem erősítette meg őket.",
-"Stored weapons": "Elrakott fegyverek"
+"Stored weapons": "Elrakott fegyverek",
+"The game writes its own numbers or words on this livery, and they can change.": "A játék saját számokat vagy szavakat ír erre a fényezésmintára, és ezek változhatnak.",
+"The 3D view shows a black box there.": "A 3D nézet ott egy fekete téglalapot mutat.",
+"Save Garage can’t set them or take them out.": "A Save Garage nem tudja beállítani vagy eltávolítani őket."
 }

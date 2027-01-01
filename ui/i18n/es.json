@@ -15371,5 +15371,8 @@
 "Left out: minigun ammo, which has a button of its own.": "Queda fuera: la munición de la minigun, que tiene su propio botón.",
 "Also fill the experimental ones ({0})": "Reponer también los experimentales ({0})",
 "They are written the way the game writes them, but no player has confirmed them on a console yet.": "Se escriben como lo hace el juego, pero ningún jugador los ha confirmado aún en una consola.",
-"Stored weapons": "Armas guardadas"
+"Stored weapons": "Armas guardadas",
+"The game writes its own numbers or words on this livery, and they can change.": "El juego escribe sus propios números o palabras en esta librea, y pueden cambiar.",
+"The 3D view shows a black box there.": "La vista 3D muestra ahí un recuadro negro.",
+"Save Garage can’t set them or take them out.": "Save Garage no puede ponerlos ni quitarlos."
 }

@@ -24002,6 +24002,10 @@
   // The cars of the demolition derby, with a derby cage and bumpers (n1tro_fof, Discord, 31 Dec 2026: the '71 Parkland with
   // 319 on its door): the configurations whose parts hold the model's derby frame
   const WR_DERBY = {'1004eda4': [0, 1], '14d69010': [1, 2], '56d42971': [0, 1], '59e0fbf3': [0, 1, 16], '615872f5': [0, 1], '62d848c4': [1, 2, 3], '831a21d5': [0, 1, 2], 'a6a7128a': [0, 1, 2], 'a7ede74d': [5, 6], 'bb6b404f': [0, 1], 'd7278283': [0, 1], 'd756460c': [0, 1, 2], 'dcbe2e3f': [0, 1], 'f55d2f7a': [1, 2], 'fa9d4065': [1, 2], 'fd128dfd': [0, 1]};
+  // liveries with a spot the game writes on by itself (#1029): the Stanier G2's Keys to the City taxi showed fleet numbers,
+  // a street name and plain bars, on the G2 and on a Carbonizzare and a Sentinel. Nothing in the save holds that text.
+  const WR_GAME_TEXT = new Set(['f4d6b6b1']);
+  const WR_GAME_TEXT_NOTE = 'The game writes its own numbers or words on this livery, and they can change. The 3D view shows a black box there. Save Garage can’t set them or take them out.';
   const wrSeen = (model, n) => WR_SEEN[model]?.[n] || (WR_DERBY[model]?.includes(Number(n)) ? 'Demolition derby' : '');
   const wrCfgId = n => 'c0f1' + Number(n).toString(16).padStart(4, '0');
   function wrCfg(s, id) {
@@ -24215,6 +24219,7 @@
     d.querySelector('.wr-box').innerHTML = `<header><div><h2 id="wr-title" data-no-i18n>${esc(title)}</h2><p class="note" data-no-i18n>${esc(x.label)}</p></div><button type="button" class="btn small quiet" data-act="ga-wr-close">${ic('x')}${esc(T('Close'))}</button></header>
       <div class="wr-look">${pic ? `<img class="wr-big" src="${esc(pic.big)}" alt="">` : `<span class="wr-big is-none">${ic('car')}</span>`}
         <p class="note">${esc(T(!pic ? 'No picture of this version yet' : x.cfg ? '3D render' : full && pic.how === 'render' && w ? GA_PIC_HOW.render : WR_PIC[pic.how]))}</p>
+        ${WR_GAME_TEXT.has(w) ? `<p class="note wr-gametext">${ic('info')} ${esc(T(WR_GAME_TEXT_NOTE))}</p>` : ''}
         <div class="wr-tags">${x.cfg ? [x.seen && T(x.seen), wrCfgWhat(x.model, x.parts)].filter(Boolean).map(l => `<span class="wr-kind is-paint">${ic('sparkles')}${esc(l)}</span>`).join('') : x.kinds.map(wrTag).join('')}</div>
         ${x.words.length > 1 ? `<h3>${esc(T('Designs'))}</h3><div class="wr-vars">${x.words.map(v => `<button type="button" class="gc-chip${v === w ? ' is-on' : ''}" data-act="ga-wr-var" data-w="${v}" aria-pressed="${v === w}">${v === w ? ic('check') : ''}<span data-no-i18n>${esc(wrVarName(s, x, v))}</span></button>`).join('')}</div>` : ''}
         ${cs.length ? `<h3>${esc(T('Colours'))}</h3><ul class="wr-cols">${cs.map(c => `<li>${gcSw(c)}<span data-no-i18n>${esc(gcName(c.c))} <small>${esc(c.at.map(gcLayName).join(', '))}</small></span></li>`).join('')}</ul>` : ''}
@@ -24495,6 +24500,7 @@
         ${types.length > 1 ? `<label class="st-wt"><span>${esc(T('Wheel type'))}</span><select data-ge-sel="wt" data-ge-wt-slot="${esc(sl.slot)}"><option value="">${esc(T('All wheel types'))}</option>${types.map(([t, name]) => `<option value="${esc(t)}"${t === wt ? ' selected' : ''}>${esc(T(name))}</option>`).join('')}</select></label>` : ''}
         ${car.kind === 'car' ? `<div class="st-was"><span>${esc(T('In your save'))}: <b data-no-i18n>${esc(info.name(sl, info.now(sl)))}</b></span>${info.changed(sl) ? `<button type="button" class="st-chip" data-act="st-pick" data-slot="${esc(sl.slot)}" data-p="${esc(info.now(sl) ?? '')}" ${(live && !locked) || stCh(s, car, sl.slot) ? '' : 'disabled'}>${ic('restore')}${esc(T('Reset'))}</button>` : ''}</div>` : ''}
         ${sl.foreign ? `<p class="st-note">${esc(T(ST_PC.foreign))}</p>` : ''}${sl.extra && chOk ? `<p class="st-note">${esc(T(ST_EXTRA_SAVE))} ${esc(T(ST_X_NOTE))}</p>${mmX() ? '' : `<p class="st-note">${esc(T(MM_X_OFF))}</p>`}` : sl.extra ? `<p class="st-note">${esc(T(tryOn ? ST_EXTRA_TRY : ST_EXTRA_NOTE))}</p>` : live ? '' : `<p class="st-note">${esc(T(stNoWrite(car, canWrite, expOn)))}</p>`}
+        ${WR_GAME_TEXT.has(cur) ? `<p class="st-note is-open">${esc(T(WR_GAME_TEXT_NOTE))}</p>` : ''}
         ${noList3d ? `<p class="st-note">${esc(T(sl.slot === 'plate_front_rear' ? 'Plate designs aren’t drawn in 3D: the picture next to each one shows it.' : 'The 3D view can’t draw this list, so a pick doesn’t change the car on screen.'))}</p>`
           : mostLack ? `<p class="st-note">${esc(T(live && car.kind !== 'model' && !sl.extra ? 'Most of these have no 3D model yet, so the car is shown without them. They are still fitted when you save.' : 'Most of these have no 3D model yet, so the car is shown without them.'))}</p>` : ''}
         <div class="st-list${sl.slot === 'plate_front_rear' ? ' st-list-1' : ''}" role="listbox" aria-label="${esc(stSlotText(sl))}">${list.map(o => sl.extra && chOk ? opt(o, mmX() || (o.p || null) === (cur ?? null), 'st-chpick') : opt(o, sl.extra ? tryOn : live && !locked)).join('') || (more.length ? '' : `<p class="st-note">${esc(T('No part matches.'))}</p>`)}
@@ -25120,7 +25126,7 @@
     // the lists the Mod shop doesn't sell for this model, empty on this vehicle: picked here as the studio does (stChPut)
     if (can) for (const sl of stExtraSlots(s, car)) if ((!sl.hash || sl.slot === WR_DESIGN) && !shown.has(sl.slot) && !GA_SHEET_SKIP.test(sl.slot) && (sl.label || sl.slot === WR_DESIGN) && (sl.options.length > 1 || stCanOff(sl) || sl.slot === WR_DESIGN))
       (by[gaSheetGroup(sl.slot)] ||= []).push(row(sl.slot === WR_DESIGN ? 'Customizable livery' : sl.label, T(stCanOff(sl) || sl.slot === WR_DESIGN ? 'None' : 'Factory'), {ed: 'c:' + sl.slot, stock: true}));
-    sec('Paint', [...paint, ...(by.livery || []).map(([l, val, o]) => [l === 'Customizable livery' || l === 'Roof livery' ? l : 'Livery design', val, o])], paintNote);
+    sec('Paint', [...paint, ...(by.livery || []).map(([l, val, o]) => [l === 'Customizable livery' || l === 'Roof livery' ? l : 'Livery design', val, o])], words.some(w => WR_GAME_TEXT.has(w)) ? WR_GAME_TEXT_NOTE : paintNote);
     const lamps = [...ST_LIGHT, ST_DOOR_GRP].flatMap(g => g[2]).map(([k, label]) => kindRow(k, label));
     for (const [g, title] of GA_SHEET_GROUPS) sec(title, [...(by[g] || []), ...(g === 'wheels' ? layers(ST_RIM_LAY, 'r') : g === 'lights' ? lamps : [])]);
     if (words.length) out.push({h: '', rows: [], note: gaFill('{0} more codes in this vehicle’s record have no known name.', nf.format(unnamed)), own: true});

@@ -15371,5 +15371,8 @@
 "Left out: minigun ammo, which has a button of its own.": "غير مشمول: ذخيرة المينيغان التي لها زر خاص.",
 "Also fill the experimental ones ({0})": "تعبئة العناصر التجريبية أيضًا ({0})",
 "They are written the way the game writes them, but no player has confirmed them on a console yet.": "تُكتب كما تكتبها اللعبة، لكن لم يؤكدها أي لاعب على جهاز بعد.",
-"Stored weapons": "الأسلحة المخزنة"
+"Stored weapons": "الأسلحة المخزنة",
+"The game writes its own numbers or words on this livery, and they can change.": "تكتب اللعبة أرقامها أو كلماتها الخاصة على هذا الطلاء، وقد تتغير.",
+"The 3D view shows a black box there.": "يعرض العرض ثلاثي الأبعاد مربعًا أسود هناك.",
+"Save Garage can’t set them or take them out.": "لا يستطيع Save Garage تعيينها أو إزالتها."
 }

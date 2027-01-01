@@ -15371,5 +15371,8 @@
 "Left out: minigun ammo, which has a button of its own.": "対象外：専用ボタンがあるミニガンの弾薬。",
 "Also fill the experimental ones ({0})": "実験的なものも補充する（{0}）",
 "They are written the way the game writes them, but no player has confirmed them on a console yet.": "ゲームと同じ形で書き込みますが、本体で確認したプレイヤーはまだいません。",
-"Stored weapons": "保管中の武器"
+"Stored weapons": "保管中の武器",
+"The game writes its own numbers or words on this livery, and they can change.": "このラッピングにはゲームが独自の数字や文字を書き込み、内容は変わることがあります。",
+"The 3D view shows a black box there.": "3D表示ではそこが黒い四角になります。",
+"Save Garage can’t set them or take them out.": "Save Garageでは設定も削除もできません。"
 }

@@ -15371,5 +15371,8 @@
 "Left out: minigun ammo, which has a button of its own.": "Не входят: патроны минигана, у которых своя кнопка.",
 "Also fill the experimental ones ({0})": "Пополнить и экспериментальные ({0})",
 "They are written the way the game writes them, but no player has confirmed them on a console yet.": "Они записываются так же, как это делает игра, но на консоли их ещё никто не подтвердил.",
-"Stored weapons": "Оружие на хранении"
+"Stored weapons": "Оружие на хранении",
+"The game writes its own numbers or words on this livery, and they can change.": "Игра сама пишет на этой ливрее цифры или слова, и они могут меняться.",
+"The 3D view shows a black box there.": "В 3D там виден чёрный прямоугольник.",
+"Save Garage can’t set them or take them out.": "Save Garage не может их задать или убрать."
 }

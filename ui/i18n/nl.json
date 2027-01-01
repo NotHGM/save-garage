@@ -15371,5 +15371,8 @@
 "Left out: minigun ammo, which has a button of its own.": "Niet inbegrepen: minigunmunitie, die een eigen knop heeft.",
 "Also fill the experimental ones ({0})": "Ook de experimentele bijvullen ({0})",
 "They are written the way the game writes them, but no player has confirmed them on a console yet.": "Ze worden geschreven zoals het spel dat doet, maar nog geen speler heeft ze op een console bevestigd.",
-"Stored weapons": "Opgeborgen wapens"
+"Stored weapons": "Opgeborgen wapens",
+"The game writes its own numbers or words on this livery, and they can change.": "De game schrijft eigen cijfers of woorden op deze livery, en die kunnen veranderen.",
+"The 3D view shows a black box there.": "De 3D-weergave toont daar een zwart vak.",
+"Save Garage can’t set them or take them out.": "Save Garage kan ze niet instellen of weghalen."
 }

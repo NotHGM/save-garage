@@ -15371,5 +15371,8 @@
 "Left out: minigun ammo, which has a button of its own.": "Dışarıda kalan: kendi düğmesi olan minigun mermisi.",
 "Also fill the experimental ones ({0})": "Deneysel olanları da doldur ({0})",
 "They are written the way the game writes them, but no player has confirmed them on a console yet.": "Oyunun yazdığı gibi yazılır, ama henüz hiçbir oyuncu bunları konsolda doğrulamadı.",
-"Stored weapons": "Saklanan silahlar"
+"Stored weapons": "Saklanan silahlar",
+"The game writes its own numbers or words on this livery, and they can change.": "Oyun bu kaplamaya kendi sayılarını veya kelimelerini yazar ve bunlar değişebilir.",
+"The 3D view shows a black box there.": "3D görünüm orada siyah bir kutu gösterir.",
+"Save Garage can’t set them or take them out.": "Save Garage bunları ayarlayamaz veya kaldıramaz."
 }

@@ -15371,5 +15371,8 @@
 "Left out: minigun ammo, which has a button of its own.": "不包括：有單獨按鈕的加特林彈藥。",
 "Also fill the experimental ones ({0})": "同時補滿實驗性項目（{0}）",
 "They are written the way the game writes them, but no player has confirmed them on a console yet.": "它們依遊戲的方式寫入，但還沒有玩家在主機上確認過。",
-"Stored weapons": "存放的武器"
+"Stored weapons": "存放的武器",
+"The game writes its own numbers or words on this livery, and they can change.": "遊戲會在這個塗裝上寫自己的數字或文字，而且可能會變化。",
+"The 3D view shows a black box there.": "3D 檢視會在那裡顯示一個黑框。",
+"Save Garage can’t set them or take them out.": "Save Garage 無法設定或去掉它們。"
 }
