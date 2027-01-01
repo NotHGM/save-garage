@@ -15318,5 +15318,6 @@
 "Websites can still open, because many browsers look up addresses in their own way.": "Weby se přesto můžou otevírat, protože hodně prohlížečů hledá adresy po svém.",
 "Restart this computer and your router.": "Restartuj tenhle počítač a router.",
 "Turn off a VPN, an ad blocker for the whole computer and the web filter of your antivirus, if you use one.": "Vypni VPN, blokátor reklam pro celý počítač a webový filtr antiviru, pokud něco z toho používáš.",
-"Or set the DNS server to 1.1.1.1 in this computer’s network settings.": "Nebo v nastavení sítě tohohle počítače nastav DNS server na 1.1.1.1."
+"Or set the DNS server to 1.1.1.1 in this computer’s network settings.": "Nebo v nastavení sítě tohohle počítače nastav DNS server na 1.1.1.1.",
+"Opening a section for the first time can take up to a minute here, longest in Firefox.": "První otevření sekce tu může trvat až minutu, nejdéle ve Firefoxu."
 }

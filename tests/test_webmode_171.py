@@ -415,6 +415,13 @@ class Wiring(unittest.TestCase):
         self.assertGreater(len(codes), 4)
         self.assertEqual([c for c in sorted(codes) if not re.search(r'\b%s:' % c, APP)], [])
 
+    def test_a_slow_first_look_is_explained_in_the_browser_only(self):
+        app = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
+        line = next(l for l in app.splitlines() if l.startswith('  const loading = text =>'))
+        self.assertRegex(line, r"\$\{WEB \? '<p class=\"web-slow note\">[^<]*up to a minute[^<]*</p>' : ''\}")
+        css = (ROOT / 'web' / 'web.css').read_text(encoding='utf-8')
+        self.assertRegex(css, r'\.web-slow \{[^}]*5s both')
+
     def test_the_texts_promise_nothing_they_cannot_keep(self):
         view = APP[APP.index('  function viewWebStart() {'):]
         text = view[:view.index('\n  }\n')] + ''.join(f.read_text('utf-8') for f in WEB.glob('*.js'))

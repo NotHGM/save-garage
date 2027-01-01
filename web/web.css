@@ -20,3 +20,7 @@
 .web-two { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); }
 .web-two ul, .web-facts ul { margin: 0; padding-inline-start: 1.2rem; display: grid; gap: .4rem; }
 .web-note { font-size: .875rem; }
+
+/* a slow browser's first look at a section: say so once it has taken a few seconds */
+.web-slow { margin: 1rem 0 0; animation: web-slow 1ms linear 5s both; }
+@keyframes web-slow { from { visibility: hidden; } to { visibility: visible; } }

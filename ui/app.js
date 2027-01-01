@@ -6059,7 +6059,7 @@
   }
 
   // reading part of the save: what is happening, then the shape of what is coming
-  const loading = text => `<div class="loading" role="status">${esc(text)}</div><div class="skel" aria-hidden="true"><i></i><i></i><i></i></div>`;
+  const loading = text => `<div class="loading" role="status">${esc(text)}</div><div class="skel" aria-hidden="true"><i></i><i></i><i></i></div>${WEB ? '<p class="web-slow note">Opening a section for the first time can take up to a minute here, longest in Firefox.</p>' : ''}`;
   const failed = code => problemCard(code, {level: 3, fixHtml: `<button class="btn small primary" data-act="reload">${ic('refresh')}Try again</button>`});
 
   function panel(s) {
