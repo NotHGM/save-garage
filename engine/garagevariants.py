@@ -230,6 +230,33 @@ GAME_STOCK = {
             'f223071aa8a7bfb28ae62b234508f1f6'
         ),
     },
+    0x70cb15b3: {
+        'kind': 'stock',
+        'model': 0x70cb15b3,
+        'spec': 0x019b0403,
+        'config': 0,
+        'preset': 0,
+        'source': 'gamedata',
+        'words': 138,
+        'bytes': 626,
+        'upgrades': (),
+        'note': "the game's configuration 2 of the model (vehicle data)",
+        'configNumber': 2,
+        'parts_hex': (
+            'a96cc1a421b6c56398b163a317a61e8bffc34adce98fe4217fcad514a6740ee309ea0d24e4f99d6e765707a47fc68b8c'
+            '07707ca41c74e6849c61a07e078ecc9c7b64c0f043624609810aa71681f655e0d68c83027504443d1f80136871b64747'
+            '3f2b4597aaaf658f4ec0235d2fa2a960dcd742ba3c0e469fe140c94fbbe577cc9790288c61e84f731e0c0634186f0288'
+            '68a384ef456247a6c1e9c8d85f608c81fa1ab174352ac9845e388ba42afa4d340a9359d5d7eec51d7707bf9d1d336f0f'
+            'cf06a380bb86a678f97a5d786bfb7bc30241e5198e04992acd51f1bca81a4d67b38af88950557b5e7a56711705a4df13'
+            '50e52a58e4529ebc8d3db5e4710ff505f13915a3e746c0447a5974310a75938c349e7ae2e7bf8d4ce948da5638110371'
+            'dde83f0521d6a75a2a1adc86956f4b0df0996c8f42f231cd84e6e8c0d79c3fe3fdfbf942ef47ddf3e7933da6dcca4712'
+            'd2de62707f1cf6d892933f688ad7c9fd64d8de7ade63b5eb6af9ac1996d2061c6065a8d200e7a0cbb705f2777522c939'
+            '3b0470dc613c27f84a273e9ffcc520ea7237254bd422be5dfbe7486e5d6cf199a5931695fcad87c3886f241b469b7ee0'
+            'd99c7a9c340c25e7bc5a33931176cee3fe43a42e0883caeb9f69adf5377da86ebdd6f9d2143e0df203c32c17b32e5bf9'
+            'a4e8ccaa8f3bbc68e53bac0efbc18001e32b2c9f05ecfe4077552ee9668b22f335dc2f6f47080773f5472c2b64eef116'
+            '1ef98479674cd300f223071aa8a7bfb28ae62b236f592a36'
+        ),
+    },
     0x8e6971d3: {
         'kind': 'stock',
         'model': 0x8e6971d3,

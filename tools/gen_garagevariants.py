@@ -195,6 +195,9 @@ def has_record(mh):
 # GitHub #905) is configuration 1 less these three, part for part; a second player's own Kit Car has 129 of them, the rest
 # changed at the mod shop, and the same preset.
 EDITION_STOCK = {'wymankitcar': (1, 0x59445280, {0xdfa36f0a, 0x2ce9067e, 0x8b1ea617})}
+# A truck Save Garage adds although no save had one in a garage (1.71.0; blufromspace, lividkilla66, k3rf3r and roman022_ on
+# Discord: without a parts record nothing on it can be changed). Configuration 2 is the one with the pickup bed.
+TRUCK_STOCK = {'guardiantx2': 2}
 
 
 def build_stock(V):
@@ -203,7 +206,7 @@ def build_stock(V):
         if has_record(mh) or not m['name'] or m['tag'] == 'edition' and m['name'] not in EDITION_STOCK \
                 or mh in garage.HELD_BACK or m['name'] in STOCK_SKIP:
             continue
-        if m['tag'] == 'garage_unseen' and m['class'] not in STOCK_CLASSES_UNSEEN:
+        if m['tag'] == 'garage_unseen' and m['class'] not in STOCK_CLASSES_UNSEEN and m['name'] not in TRUCK_STOCK:
             continue
         if m['tag'] == 'garage_seen' and m['class'] in NO_GARAGE or m['gameClass'] in ('VC_BOAT', 'VC_TRAIN'):
             continue
@@ -211,7 +214,7 @@ def build_stock(V):
         if v is None or '%08x' % mh != v['model_hash'] or not v['configurations']:
             continue
         n = next((i for i, c in enumerate(v['configurations']) if not any('_dmg_' in p for p in c['parts'])), None)
-        n, preset, never = EDITION_STOCK.get(m['name'], (n, 0, ()))
+        n, preset, never = EDITION_STOCK.get(m['name'], (TRUCK_STOCK.get(m['name'], n), 0, ()))
         if n is None:
             continue
         names = v['configurations'][n]['parts']
