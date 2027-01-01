@@ -15391,5 +15391,12 @@
 "So save in the game, close it, and download your saves again.": "Ezért ments a játékban, zárd be, és töltsd le újra a mentéseidet.",
 "Then edit the new download.": "Utána az új letöltést szerkeszd.",
 "If you send the old copy back instead, everything you played since then is gone.": "Ha helyette a régi másolatot küldöd vissza, minden elveszik, amit azóta játszottál.",
-"Pick a lighter or darker skin tone": "Világosabb vagy sötétebb bőrtónus választása"
+"Pick a lighter or darker skin tone": "Világosabb vagy sötétebb bőrtónus választása",
+"Does each send use up credits?": "Minden küldés krediteket fogyaszt?",
+"How many saves can I send?": "Hány mentést küldhetek?",
+"Save Garage takes no credits and sets no limit of its own.": "A Save Garage nem von le krediteket, és nincs saját korlátja.",
+"The limit is on the transfer keys for a PS5, which come from GarlicSaves, an outside service.": "A korlát a PS5 átviteli kulcsaira vonatkozik, amelyeket a GarlicSaves, egy külső szolgáltatás ad.",
+"A free account gets about {0} keys in {1} hours.": "Egy ingyenes fiók nagyjából {0} kulcsot kap {1} óra alatt.",
+"One send needs about {0}, and each new try uses more.": "Egy küldéshez körülbelül {0} kell, és minden új próbálkozás továbbiakat használ el.",
+"So make all your edits first, then send once.": "Ezért előbb végezz el minden módosítást, aztán küldd el egyszer."
 }

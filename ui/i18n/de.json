@@ -15391,5 +15391,12 @@
 "So save in the game, close it, and download your saves again.": "Speichere also im Spiel, schließe es und lade deine Spielstände noch einmal herunter.",
 "Then edit the new download.": "Bearbeite dann den neuen Download.",
 "If you send the old copy back instead, everything you played since then is gone.": "Wenn du stattdessen die alte Kopie zurücksendest, ist alles weg, was du seitdem gespielt hast.",
-"Pick a lighter or darker skin tone": "Helleren oder dunkleren Hautton wählen"
+"Pick a lighter or darker skin tone": "Helleren oder dunkleren Hautton wählen",
+"Does each send use up credits?": "Kostet jedes Senden Guthaben?",
+"How many saves can I send?": "Wie viele Spielstände kann ich senden?",
+"Save Garage takes no credits and sets no limit of its own.": "Save Garage nimmt kein Guthaben und setzt selbst kein Limit.",
+"The limit is on the transfer keys for a PS5, which come from GarlicSaves, an outside service.": "Das Limit gilt für die Übertragungsschlüssel einer PS5. Die kommen von GarlicSaves, einem fremden Dienst.",
+"A free account gets about {0} keys in {1} hours.": "Ein kostenloses Konto bekommt etwa {0} Schlüssel in {1} Stunden.",
+"One send needs about {0}, and each new try uses more.": "Einmal senden braucht etwa {0}, und jeder neue Versuch verbraucht weitere.",
+"So make all your edits first, then send once.": "Mach also zuerst alle Änderungen und sende dann einmal."
 }

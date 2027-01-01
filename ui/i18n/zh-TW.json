@@ -15391,5 +15391,12 @@
 "So save in the game, close it, and download your saves again.": "所以請在遊戲裡存檔，關閉遊戲，再重新下載存檔。",
 "Then edit the new download.": "然後編輯新下載的存檔。",
 "If you send the old copy back instead, everything you played since then is gone.": "如果傳回的是舊副本，之後玩的內容就全沒了。",
-"Pick a lighter or darker skin tone": "選擇更淺或更深的膚色"
+"Pick a lighter or darker skin tone": "選擇更淺或更深的膚色",
+"Does each send use up credits?": "每次傳送都會消耗點數嗎？",
+"How many saves can I send?": "我可以傳送多少個存檔？",
+"Save Garage takes no credits and sets no limit of its own.": "Save Garage 不收取點數，也沒有自己的限制。",
+"The limit is on the transfer keys for a PS5, which come from GarlicSaves, an outside service.": "有限制的是 PS5 的傳輸金鑰，由外部服務 GarlicSaves 提供。",
+"A free account gets about {0} keys in {1} hours.": "免費帳號每 {1} 小時約有 {0} 個金鑰。",
+"One send needs about {0}, and each new try uses more.": "傳送一次約需 {0} 個，每次重試都會再用掉一些。",
+"So make all your edits first, then send once.": "所以請先完成所有修改，再一次傳送。"
 }

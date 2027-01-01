@@ -15391,5 +15391,12 @@
 "So save in the game, close it, and download your saves again.": "ゲーム内でセーブしてからゲームを終了し、セーブをもう一度ダウンロードしてください。",
 "Then edit the new download.": "そのあと、新しいダウンロードを編集してください。",
 "If you send the old copy back instead, everything you played since then is gone.": "代わりに古いコピーを送り返すと、それ以降にプレイした分はすべて失われます。",
-"Pick a lighter or darker skin tone": "もっと明るい、または暗い肌の色を選ぶ"
+"Pick a lighter or darker skin tone": "もっと明るい、または暗い肌の色を選ぶ",
+"Does each send use up credits?": "送るたびにクレジットが減りますか?",
+"How many saves can I send?": "セーブはいくつ送れますか?",
+"Save Garage takes no credits and sets no limit of its own.": "Save Garageはクレジットを使わず、独自の上限もありません。",
+"The limit is on the transfer keys for a PS5, which come from GarlicSaves, an outside service.": "上限があるのはPS5用の転送キーで、外部サービスのGarlicSavesが発行しています。",
+"A free account gets about {0} keys in {1} hours.": "無料アカウントでは{1}時間に約{0}個のキーを使えます。",
+"One send needs about {0}, and each new try uses more.": "1回送るのに約{0}個必要で、やり直すたびにさらに減ります。",
+"So make all your edits first, then send once.": "なので、先に編集をすべて済ませてから、1回で送ってください。"
 }

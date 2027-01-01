@@ -37686,7 +37686,13 @@
       ['vip-priority', 'Does paying make a transfer faster? Save Garage VIP and GarlicSaves Priority',
         para('VIP on the Save Garage Discord: the VIP role with its own icon, GIFs in chat and an exclusive VIP chat. £15, paid once. While the offer lasts, it comes with 1 month of GarlicSaves Priority.',
           'How fast a transfer goes depends on GarlicSaves, the service that unlocks and locks your save. GarlicSaves has its own Priority, which skips its free queue, so when the free queue is busy a Priority transfer usually goes through right away. Without that month, VIP doesn’t make transfers faster.')
-        + `<p>How to get your month of Priority</p>${vipSteps()}` + para('Already have VIP? You can claim the month too, while passes are available.')]]],
+        + `<p>How to get your month of Priority</p>${vipSteps()}` + para('Already have VIP? You can claim the month too, while passes are available.')],
+      // 1.71.0 (iamjohnsy and many before, Discord): the limit is GarlicSaves' (engine/garlic.py KeyCount FREE, SPAN, SEND)
+      ['send-limit', 'Does each send use up credits? How many saves can I send?',
+        para('Save Garage takes no credits and sets no limit of its own. The limit is on the transfer keys for a PS5, which come from GarlicSaves, an outside service.',
+          'A free account gets about 15 keys in 12 hours. One send needs about 4, and each new try uses more.',
+          'So make all your edits first, then send once. Check your GarlicSaves limit before you delete anything on the PS5.')
+        + '<p><a href="https://garlicsaves.com/account" target="_blank" rel="noopener noreferrer">See when your limit resets</a></p>']]],
     ['download', 'Downloading', 'download', 0, [
       ['power', 'The power button step times out, does nothing or ends the download',
         para('Download again. When this page asks, press the power button on the PS5 itself (not the PS button on the controller) for about one second, then let go. It beeps after you let go. Holding it longer turns the PS5 off. You have about 5 minutes.',
@@ -38346,6 +38352,7 @@
     empty: 'blank no data slot',
     'how-saves': 'slot slots sarc sarc0000 memory.dat files manual save autosave explain beginner',
     'which-save': 'autosave auto save manual save wrong save new save slot sarc newest latest right save',
+    'send-limit': 'credit credits cost costs use up lose tokens transfer key keys format keys limit free limit daily limit per day 15 in 12 hours garlicsaves limit how many times send saves wait 12 hours',
     'played-on': 'edit again edit twice second edit update automatically automatic sync new download redownload re-download continue playing keep playing already edited save',
     experimental: 'risk risky yellow diamond untested switch dangerous',
     'play-as': 'npc swap change character girlfriend become skin model',

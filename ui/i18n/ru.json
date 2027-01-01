@@ -15391,5 +15391,12 @@
 "So save in the game, close it, and download your saves again.": "Поэтому сохранись в игре, закрой её и скачай сохранения снова.",
 "Then edit the new download.": "Потом редактируй новую загрузку.",
 "If you send the old copy back instead, everything you played since then is gone.": "Если вместо этого отправить старую копию, всё сыгранное с тех пор пропадёт.",
-"Pick a lighter or darker skin tone": "Выбрать более светлый или тёмный тон кожи"
+"Pick a lighter or darker skin tone": "Выбрать более светлый или тёмный тон кожи",
+"Does each send use up credits?": "Тратит ли каждая отправка кредиты?",
+"How many saves can I send?": "Сколько сохранений можно отправить?",
+"Save Garage takes no credits and sets no limit of its own.": "Save Garage не берёт кредитов и не ставит своих ограничений.",
+"The limit is on the transfer keys for a PS5, which come from GarlicSaves, an outside service.": "Ограничены ключи передачи для PS5, а их выдаёт GarlicSaves, сторонний сервис.",
+"A free account gets about {0} keys in {1} hours.": "Бесплатный аккаунт получает около {0} ключей за {1} часов.",
+"One send needs about {0}, and each new try uses more.": "На одну отправку нужно около {0}, и каждая новая попытка тратит ещё.",
+"So make all your edits first, then send once.": "Поэтому сначала внеси все правки, а потом отправь один раз."
 }

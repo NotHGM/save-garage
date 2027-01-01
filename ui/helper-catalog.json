@@ -226,6 +226,7 @@
   {"id": "help-refused", "title": "GarlicSaves sign-in refused", "where": ["Help", "Signing in to GarlicSaves"], "words": ""},
   {"id": "help-offline", "title": "GarlicSaves can’t be reached from here", "where": ["Help", "Signing in to GarlicSaves"], "words": ""},
   {"id": "help-vip-priority", "title": "Does paying make a transfer faster? Save Garage VIP and GarlicSaves Priority", "where": ["Help", "Signing in to GarlicSaves"], "words": "refund money back paid still slow subscription priority"},
+  {"id": "help-send-limit", "title": "Does each send use up credits? How many saves can I send?", "where": ["Help", "Signing in to GarlicSaves"], "words": "credit credits cost costs use up lose tokens transfer key keys format keys limit free limit daily limit per day 15 in 12 hours garlicsaves limit how many times send saves wait 12 hours"},
   {"id": "help-power", "title": "The power button step times out, does nothing or ends the download", "where": ["Help", "Downloading"], "words": "encrypting decrypting stuck waiting button timeout hold press beep rest mode loading forever"},
   {"id": "help-key-busy", "title": "GarlicSaves’ key service didn’t answer in time.", "where": ["Help", "Downloading"], "words": ""},
   {"id": "help-limited", "title": "GarlicSaves is getting too many requests right now, so it is briefly limiting them.", "where": ["Help", "Downloading"], "words": "waiting for garlicsaves limit to pass reached 15 transfer keys 12 hours says 0 of 15 used new account"},
