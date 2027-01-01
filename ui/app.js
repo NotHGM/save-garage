@@ -35357,27 +35357,27 @@
     // PS5's, encrypted again on the Edit step) and one from another platform (its destinations there) keep the Edit step
     const direct = !xboxUI() && st.localEdit && !st.encrypted && !otherPlatform(st.platform?.source);
     const summary = title => st.localEdit && !isDirty && direct
-      ? `<div class="sum"><span id="pending-title">Edits saved on this computer</span>${slotLine(s)}<small>Export the file or send it straight to your PS5.</small></div>
+      ? `<div class="sum">${title}${slotLine(s)}<small>Export the file or send it straight to your PS5.</small></div>
          <div class="row"><button class="btn" data-act="local-export">${ic('download')}Export the file</button>
            <button class="btn primary" data-act="local-return">${ic('send', 1)}Send to PS5</button></div>`
       : st.localEdit && !isDirty && vodkaSave()      // 1.69.0: players took Edits saved for done, and VODKA never had them
-      ? `<div class="sum"><span id="pending-title">Edits saved on this computer</span>${slotLine(s)}<small>${platState('local').result?.target === 'vodka' ? 'The save is in VODKA’s saves.' : 'VODKA doesn’t have them yet. Close VODKA, then put the save in VODKA’s saves.'}</small></div>
+      ? `<div class="sum">${title}${slotLine(s)}<small>${platState('local').result?.target === 'vodka' ? 'The save is in VODKA’s saves.' : 'VODKA doesn’t have them yet. Close VODKA, then put the save in VODKA’s saves.'}</small></div>
          ${platState('local').result?.target === 'vodka' ? '' : `<div class="row"><button class="btn primary" data-act="vodka-goto">${ic('pc')}Put it in VODKA’s saves</button></div>`}`
       : st.localEdit && !isDirty
-      ? `<div class="sum"><span id="pending-title">Edits saved on this computer</span>${slotLine(s)}<small>${xboxUI() ? 'Edit another save, or send them back to Xbox.' : 'Export the file, or prepare to send it to the PS5.'}</small></div>
+      ? `<div class="sum">${title}${slotLine(s)}<small>${xboxUI() ? 'Edit another save, or send them back to Xbox.' : 'Export the file, or prepare to send it to the PS5.'}</small></div>
          <div class="row"><button class="btn primary" data-act="local-goto-export">${ic('download')}Go to export</button></div>`
       : s.modified && s.sentEdits && !isDirty      // 1.70.0 (arran592_26103): the PS5 has them, so nothing waits (engine edits_sent)
-      ? `<div class="sum"><span id="pending-title">Edits sent to the PS5</span>${slotLine(s)}<small><span>The PS5 has taken them.</span> <span>Load it from Load Game, or with Continue for the Autosave.</span></small></div>
+      ? `<div class="sum">${title}${slotLine(s)}<small><span>The PS5 has taken them.</span> <span>Load it from Load Game, or with Continue for the Autosave.</span></small></div>
          <div class="row">${canUndoSaved(s) ? '<button class="btn quiet" data-act="undo-saved">' + ic('restore') + 'Undo these edits</button>' : ''}<button class="btn" data-act="go" data-view="send">${ic('send', 1)}Go to send back</button></div>`
       : !n && s.modified && !isDirty
-      ? `<div class="sum"><span id="pending-title">Edits waiting to be sent</span>${slotLine(s)}<small>They were saved earlier. Send them to the PS5, or undo them on the Send back step.</small></div>
+      ? `<div class="sum">${title}${slotLine(s)}<small>They were saved earlier. Send them to the PS5, or undo them on the Send back step.</small></div>
          <div class="row">${canUndoSaved(s) ? '<button class="btn quiet" data-act="undo-saved">' + ic('restore') + 'Undo these edits</button>' : ''}<button class="btn primary" data-act="go" data-view="send">${ic('send', 1)}Go to send back</button></div>`
       : isDirty
       ? `<div class="sum">${title}${st.localEdit ? slotLine(s) : saveToLine(s)}<small>${st.localEdit ? 'Saving keeps an edited copy on this computer.' : 'Saving encrypts the save through GarlicSaves and gets it ready to send.'}</small></div>
          <div class="row"><button class="btn quiet" data-act="review" aria-expanded="${S.reviewOpen}">${S.reviewOpen ? 'Hide list' : 'Review'}</button>
            <button class="btn quiet" data-act="discard">Discard</button>${copyButton(st)}${saveAllButton(st, busy)}
            <button class="btn primary" data-act="save" ${busy ? 'disabled' : ''}${saving ? ' aria-busy="true"' : ''}>${ic(saving ? 'spinner' : 'save')}${saving ? 'Saving…' : 'Save edits to this save'}</button></div>`
-      : `<div class="sum"><span id="pending-title">Edits saved</span>${slotLine(s)}<small>${n === 1 ? '1 change.' : `${n} changes.`} ${xboxUI() ? 'Edit another save, or send them back to Xbox.' : 'Edit another save, or send them back to the PS5.'}</small></div>
+      : `<div class="sum">${title}${slotLine(s)}<small>${n === 1 ? '1 change.' : `${n} changes.`} ${xboxUI() ? 'Edit another save, or send them back to Xbox.' : 'Edit another save, or send them back to the PS5.'}</small></div>
          <div class="row"><button class="btn quiet" data-act="review" aria-expanded="${S.reviewOpen}">${S.reviewOpen ? 'Hide list' : 'Review'}</button>${canUndoSaved(s) ? '<button class="btn quiet" data-act="undo-saved">' + ic('restore') + 'Undo these edits</button>' : ''}${copyButton(st)}${saveAllButton(st, busy)}
            <button class="btn primary" data-act="go" data-view="send">${ic('send', 1)}Go to send back</button></div>`;
     const review = S.reviewOpen ? `<ul class="review">${list.map(c => `<li><span>${esc(c.label || 'Change')}</span><span>${c.plain != null ? esc(c.plain) : `${esc(fmtChange(c.value))} to ${esc(fmtChange(c.newValue))}`}</span></li>`).join('')}</ul>` : '';
@@ -35395,14 +35395,19 @@
       : s.file === AUTOSAVE ? autosaveWarn('save') : '';     // 1.52.0: edits to it are easy to lose
     const localLine = localErrLine(gate, s) + (isDirty || S.saveAsk?.kind === 'undo' ? saveAskLine(S.saveAsk, s) : '') + (isDirty ? saveWaitLine(st) : '');
     const trunk = oeDraftMask(s.file) ? `<div class="job-line pb-trunk">${ic('car')}<span>${esc(MASK_TIP)}</span></div>` : '';   // 1.55.0: an edited outfit holds a mask
-    // An unsaved edit folds. A message, a running task or a save that is too big keeps the bar open; Copy to other saves,
-    // the review list and the notes fold away with it (GitHub #891), what is ticked in them stays. A note that comes up
-    // while the bar is folded opens it again, so nobody misses it.
-    const foldable = isDirty && n > 0 && !busy && !localLine && !jobLine && !big, notes = `${!!auto}|${!!trunk}`;
-    if (!foldable || S.pendingFold?.file !== s.file || S.pendingFold?.selectionId !== st.selectionId
-      || (S.pendingFold.notes ??= notes) !== notes && (auto || trunk)) S.pendingFold = null;
+    // The bar folds in every state: edits not saved yet, saved, waiting or sent. A message, a running task or a save that
+    // is too big keeps it open; Copy to other saves, the review list and the notes fold away with it (GitHub #891), what is
+    // ticked in them stays. S.barShut is the player's choice: the bar goes back to it once that is over, also after a save.
+    // A note that comes up while the bar is folded opens it again, so nobody misses it.
+    const foldable = (!isDirty || n > 0) && !busy && !localLine && !jobLine && !big, notes = `${!!auto}|${!!trunk}`;
+    if (foldable && !S.pendingFold && S.barShut) S.pendingFold = {file: s.file, selectionId: st.selectionId, notes: S.barShut.notes};
+    if (S.pendingFold && (S.pendingFold.file !== s.file || S.pendingFold.selectionId !== st.selectionId)) Object.assign(S.pendingFold, {file: s.file, selectionId: st.selectionId});
+    if (!foldable) S.pendingFold = null;
+    else if (S.pendingFold && (S.pendingFold.notes ??= notes) !== notes && (auto || trunk)) S.pendingFold = S.barShut = null;
+    if (S.pendingFold) S.barShut = {notes};
     const panels = S.pendingFold ? '' : big + auto + trunk + (S.copyOpen ? copyPanel(st, s) : '') + review;
-    const count = n === 1 ? '1 change not saved yet' : `${nf.format(n)} changes not saved yet`;
+    const count = isDirty ? (n === 1 ? '1 change not saved yet' : `${nf.format(n)} changes not saved yet`) : st.localEdit ? 'Edits saved on this computer'
+      : s.modified && s.sentEdits ? 'Edits sent to the PS5' : !n && s.modified ? 'Edits waiting to be sent' : 'Edits saved';
     const title = foldable
       ? `<button type="button" class="pending-fold" id="pending-title" data-act="pending-fold" aria-expanded="${!S.pendingFold}">${count}${ic('chevron-down')}</button>`
       : `<span id="pending-title">${count}</span>`;
@@ -37045,6 +37050,7 @@
     if (a === 'more') { S.find.limit += 300; $('#allrows').innerHTML = allRows(slotOf(S.slot)); return; }
     if (a === 'pending-fold') {
       S.pendingFold = S.pendingFold ? null : {file: S.slot, selectionId: S.state.selectionId};
+      if (!S.pendingFold) S.barShut = null;
       renderPending();
       pendingEl.querySelector('.pending-fold')?.focus({preventScroll: true});
       return;
