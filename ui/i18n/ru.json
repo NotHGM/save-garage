@@ -11991,7 +11991,6 @@
 "A look from NPC swap is sunburnt in the game": "Образ из раздела «Замена на NPC» в игре выглядит обгоревшим",
 "Take the restored homes out again": "Снова убрать восстановленные дома",
 "Closes Jason’s house, the Starlet Motel, the Bayside Apartment and the Y Hotel, and opens the Chapter 5 step again: the way the game leaves a save after the story. Your cars, money and everything else stay.": "Закрывает дом Jason, Starlet Motel, Bayside Apartment и Y Hotel и снова открывает шаг главы 5: так игра оставляет сохранение после сюжета. Твои машины, деньги и всё остальное остаются.",
-"Before you do this, leave the homes in the game, save somewhere else and download that save. Nobody has tested this on a console yet, so keep that download.": "Перед этим выйди в игре из домов, сохранись в другом месте и скачай это сохранение. На консоли это ещё никто не проверял, поэтому не удаляй ту загрузку.",
 "Keep the homes": "Оставить дома",
 "Take the homes out again": "Снова убрать дома",
 "Restored story homes (experimental)": "Восстановленные дома из сюжета (экспериментально)",
@@ -14256,7 +14255,6 @@
 "Parts marked “Own list” are in this car’s own list too. Pick them there, without a merge.": "Детали с пометкой «В своём списке» есть и в списке самой этой машины. Выбери их там, без слияния.",
 "Two addresses there? Take the IPv4 one: four numbers with dots between them.": "Там два адреса? Возьми IPv4: четыре числа, разделённые точками.",
 "This car’s own list has all of these too. Pick them there, without a merge.": "В списке самой этой машины они тоже есть все. Выбери их там, без слияния.",
-"To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "Чтобы потом вернуться, возьми сохранение, сделанное до этой правки, поэтому не удаляй ту загрузку. «Снова убрать дома» это второй способ, но на консоли его ещё никто не проверял.",
 "Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "Оставь PS5 на главном экране, а GTA VI закрой. На PS5 открыт Перенос данных? Сначала выйди из него: он нужен только для сопряжения и для отправки сохранения обратно.",
 "All {0} beards the barber sells are here.": "Здесь все бороды, которые продаёт барбершоп ({0}).",
 "Make-up (Lucia)": "Макияж (Лусия)",
@@ -15374,5 +15372,8 @@
 "Stored weapons": "Оружие на хранении",
 "The game writes its own numbers or words on this livery, and they can change.": "Игра сама пишет на этой ливрее цифры или слова, и они могут меняться.",
 "The 3D view shows a black box there.": "В 3D там виден чёрный прямоугольник.",
-"Save Garage can’t set them or take them out.": "Save Garage не может их задать или убрать."
+"Save Garage can’t set them or take them out.": "Save Garage не может их задать или убрать.",
+"To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, and it worked for a player on a PS5.": "Чтобы потом вернуться, возьми сохранение, сделанное до этой правки, поэтому не удаляй ту загрузку. «Снова убрать дома» это второй способ, и у одного игрока на PS5 он сработал.",
+"Before you do this, leave the homes in the game, save somewhere else and download that save. Keep that download.": "Перед этим выйди в игре из домов, сохранись в другом месте и скачай это сохранение. Не удаляй эту загрузку.",
+"A player on a PS5 did this, and the scenes at home came back afterwards.": "Один игрок сделал это на PS5, и после этого сцены дома вернулись."
 }

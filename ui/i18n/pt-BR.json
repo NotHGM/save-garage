@@ -11991,7 +11991,6 @@
 "A look from NPC swap is sunburnt in the game": "Um visual de Troca de NPC aparece queimado de sol no jogo",
 "Take the restored homes out again": "Tirar de novo as casas restauradas",
 "Closes Jason’s house, the Starlet Motel, the Bayside Apartment and the Y Hotel, and opens the Chapter 5 step again: the way the game leaves a save after the story. Your cars, money and everything else stay.": "Fecha a casa do Jason, o Starlet Motel, o Bayside Apartment e o Y Hotel, e abre de novo a etapa do Capítulo 5: do jeito que o jogo deixa um save depois da história. Seus carros, seu dinheiro e todo o resto ficam.",
-"Before you do this, leave the homes in the game, save somewhere else and download that save. Nobody has tested this on a console yet, so keep that download.": "Antes de fazer isso, saia das casas no jogo, salve em outro lugar e baixe esse save. Ninguém testou isso em um console ainda, então guarde esse download.",
 "Keep the homes": "Manter as casas",
 "Take the homes out again": "Tirar as casas de novo",
 "Restored story homes (experimental)": "Casas da história restauradas (experimental)",
@@ -14256,7 +14255,6 @@
 "Parts marked “Own list” are in this car’s own list too. Pick them there, without a merge.": "As peças marcadas com “Na lista dele” também estão na lista deste carro. Escolha por lá, sem mesclar.",
 "Two addresses there? Take the IPv4 one: four numbers with dots between them.": "Aparecem dois endereços? Use o IPv4: quatro números separados por pontos.",
 "This car’s own list has all of these too. Pick them there, without a merge.": "A lista deste carro também tem todas estas. Escolha por lá, sem mesclar.",
-"To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "Para voltar depois, use o save de antes desta edição, então guarde esse download. “Tirar as casas de novo” é um segundo caminho, mas ninguém testou em um console ainda.",
 "Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "Deixe o PS5 na tela inicial, com o GTA VI fechado. A Transferência de dados está aberta no PS5? Saia dela primeiro: ela só serve para parear e para enviar um save de volta.",
 "All {0} beards the barber sells are here.": "Todas as {0} barbas que o barbeiro vende estão aqui.",
 "Make-up (Lucia)": "Maquiagem (Lucia)",
@@ -15374,5 +15372,8 @@
 "Stored weapons": "Armas guardadas",
 "The game writes its own numbers or words on this livery, and they can change.": "O jogo escreve os próprios números ou palavras nesta pintura, e eles podem mudar.",
 "The 3D view shows a black box there.": "A visualização 3D mostra uma caixa preta ali.",
-"Save Garage can’t set them or take them out.": "O Save Garage não consegue definir nem remover."
+"Save Garage can’t set them or take them out.": "O Save Garage não consegue definir nem remover.",
+"To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, and it worked for a player on a PS5.": "Para voltar depois, use o save de antes desta edição, então guarde esse download. “Tirar as casas de novo” é um segundo caminho, e funcionou para um jogador no PS5.",
+"Before you do this, leave the homes in the game, save somewhere else and download that save. Keep that download.": "Antes disso, saia das casas no jogo, salve em outro lugar e baixe esse save. Guarde esse download.",
+"A player on a PS5 did this, and the scenes at home came back afterwards.": "Um jogador fez isso no PS5, e depois as cenas em casa voltaram."
 }

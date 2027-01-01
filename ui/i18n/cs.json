@@ -11991,7 +11991,6 @@
 "A look from NPC swap is sunburnt in the game": "Vzhled z Výměny za NPC je ve hře spálený sluncem",
 "Take the restored homes out again": "Obnovené domovy zase odstranit",
 "Closes Jason’s house, the Starlet Motel, the Bayside Apartment and the Y Hotel, and opens the Chapter 5 step again: the way the game leaves a save after the story. Your cars, money and everything else stay.": "Zavře Jasonův dům, Starlet Motel, Bayside Apartment a Y Hotel a znovu otevře krok 5. kapitoly: tak, jak hra nechává save po dokončení příběhu. Tvoje auta, peníze a všechno ostatní zůstane.",
-"Before you do this, leave the homes in the game, save somewhere else and download that save. Nobody has tested this on a console yet, so keep that download.": "Než to uděláš, opusť ve hře domovy, ulož někde jinde a ten save stáhni. Na konzoli to ještě nikdo nevyzkoušel, takže si to stažení nech.",
 "Keep the homes": "Nechat domovy",
 "Take the homes out again": "Domovy zase odstranit",
 "Restored story homes (experimental)": "Obnovené domovy z příběhu (experimentální)",
@@ -14256,7 +14255,6 @@
 "Parts marked “Own list” are in this car’s own list too. Pick them there, without a merge.": "Díly označené „Vlastní seznam“ jsou i ve vlastním seznamu tohoto auta. Vyber je tam, bez sloučení.",
 "Two addresses there? Take the IPv4 one: four numbers with dots between them.": "Jsou tam dvě adresy? Vezmi tu IPv4: čtyři čísla oddělená tečkami.",
 "This car’s own list has all of these too. Pick them there, without a merge.": "Vlastní seznam tohoto auta má také všechny tyto. Vyber je tam, bez sloučení.",
-"To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "Chceš-li se později vrátit, použij save z doby před touto úpravou, takže si to stažení nech. „Zase odebrat domy“ je druhá cesta, ale na konzoli ji zatím nikdo netestoval.",
 "Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "Nech PS5 na domovské obrazovce se zavřeným GTA VI. Je na PS5 otevřený Přenos dat? Nejdřív z něj odejdi: je jen pro párování a pro odeslání savu zpět.",
 "All {0} beards the barber sells are here.": "Jsou tu všechny vousy, které prodává holič ({0}).",
 "Make-up (Lucia)": "Make-up (Lucia)",
@@ -15374,5 +15372,8 @@
 "Stored weapons": "Uložené zbraně",
 "The game writes its own numbers or words on this livery, and they can change.": "Hra na tento polep píše vlastní čísla nebo slova a ta se můžou měnit.",
 "The 3D view shows a black box there.": "3D zobrazení tam ukazuje černé pole.",
-"Save Garage can’t set them or take them out.": "Save Garage je neumí nastavit ani odstranit."
+"Save Garage can’t set them or take them out.": "Save Garage je neumí nastavit ani odstranit.",
+"To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, and it worked for a player on a PS5.": "Chceš-li se později vrátit, použij save z doby před touto úpravou, takže si to stažení nech. „Zase odebrat domy“ je druhá cesta a jednomu hráči na PS5 fungovala.",
+"Before you do this, leave the homes in the game, save somewhere else and download that save. Keep that download.": "Než to uděláš, odejdi ve hře z domů, ulož jinde a ten save si stáhni. To stažení si nech.",
+"A player on a PS5 did this, and the scenes at home came back afterwards.": "Jeden hráč to udělal na PS5 a scény doma se pak vrátily."
 }

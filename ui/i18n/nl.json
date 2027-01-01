@@ -11991,7 +11991,6 @@
 "A look from NPC swap is sunburnt in the game": "Een look uit NPC-wissel is verbrand in het spel",
 "Take the restored homes out again": "Herstelde huizen weer weghalen",
 "Closes Jason’s house, the Starlet Motel, the Bayside Apartment and the Y Hotel, and opens the Chapter 5 step again: the way the game leaves a save after the story. Your cars, money and everything else stay.": "Sluit Jasons huis, het Starlet Motel, het Bayside Apartment en het Y Hotel, en opent de stap van hoofdstuk 5 weer: zoals het spel een save na het verhaal achterlaat. Je auto’s, geld en al het andere blijven.",
-"Before you do this, leave the homes in the game, save somewhere else and download that save. Nobody has tested this on a console yet, so keep that download.": "Verlaat eerst de huizen in het spel, sla ergens anders op en download die save. Niemand heeft dit al op een console getest, dus bewaar die download.",
 "Keep the homes": "Huizen houden",
 "Take the homes out again": "Huizen weer weghalen",
 "Restored story homes (experimental)": "Herstelde verhaalhuizen (experimenteel)",
@@ -14256,7 +14255,6 @@
 "Parts marked “Own list” are in this car’s own list too. Pick them there, without a merge.": "Onderdelen met ‘Eigen lijst’ staan ook in de eigen lijst van deze auto. Kies ze daar, zonder samenvoegen.",
 "Two addresses there? Take the IPv4 one: four numbers with dots between them.": "Staan er twee adressen? Neem het IPv4-adres: vier getallen met punten ertussen.",
 "This car’s own list has all of these too. Pick them there, without a merge.": "De eigen lijst van deze auto heeft ze ook allemaal. Kies ze daar, zonder samenvoegen.",
-"To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "Wil je later terug, gebruik dan de save van vóór deze wijziging, dus bewaar die download. ‘Huizen weer weghalen’ is een tweede manier, maar niemand heeft die al op een console getest.",
 "Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "Laat de PS5 op het startscherm staan, met GTA VI afgesloten. Staat Dataoverdracht open op de PS5? Ga daar eerst uit: dat is alleen voor het koppelen en het terugsturen van een save.",
 "All {0} beards the barber sells are here.": "Alle {0} baarden die de kapper verkoopt, staan hier.",
 "Make-up (Lucia)": "Make-up (Lucia)",
@@ -15374,5 +15372,8 @@
 "Stored weapons": "Opgeborgen wapens",
 "The game writes its own numbers or words on this livery, and they can change.": "De game schrijft eigen cijfers of woorden op deze livery, en die kunnen veranderen.",
 "The 3D view shows a black box there.": "De 3D-weergave toont daar een zwart vak.",
-"Save Garage can’t set them or take them out.": "Save Garage kan ze niet instellen of weghalen."
+"Save Garage can’t set them or take them out.": "Save Garage kan ze niet instellen of weghalen.",
+"To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, and it worked for a player on a PS5.": "Wil je later terug, gebruik dan de save van vóór deze wijziging, dus bewaar die download. ‘Huizen weer weghalen’ is een tweede manier, en bij een speler op een PS5 werkte die.",
+"Before you do this, leave the homes in the game, save somewhere else and download that save. Keep that download.": "Ga daarvoor in het spel de huizen uit, sla ergens anders op en download die save. Bewaar die download.",
+"A player on a PS5 did this, and the scenes at home came back afterwards.": "Een speler deed dit op een PS5, en daarna waren de scènes thuis weer terug."
 }

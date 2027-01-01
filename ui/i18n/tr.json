@@ -11991,7 +11991,6 @@
 "A look from NPC swap is sunburnt in the game": "NPC değişimi’nden bir görünüm oyunda güneş yanığı gibi",
 "Take the restored homes out again": "Geri getirilen evleri yeniden çıkar",
 "Closes Jason’s house, the Starlet Motel, the Bayside Apartment and the Y Hotel, and opens the Chapter 5 step again: the way the game leaves a save after the story. Your cars, money and everything else stay.": "Jason’ın evini, Starlet Motel’i, Bayside Apartment’ı ve Y Hotel’i kapatır ve Bölüm 5 adımını yeniden açar: oyunun hikâyeden sonra kaydı bıraktığı hâl. Arabaların, paran ve diğer her şey kalır.",
-"Before you do this, leave the homes in the game, save somewhere else and download that save. Nobody has tested this on a console yet, so keep that download.": "Bunu yapmadan önce oyunda evlerden çık, başka bir yerde kaydet ve o kaydı indir. Bunu henüz kimse konsolda denemedi, bu yüzden o indirmeyi sakla.",
 "Keep the homes": "Evleri tut",
 "Take the homes out again": "Evleri yeniden çıkar",
 "Restored story homes (experimental)": "Geri getirilen hikâye evleri (deneysel)",
@@ -14256,7 +14255,6 @@
 "Parts marked “Own list” are in this car’s own list too. Pick them there, without a merge.": "“Kendi listesi” yazan parçalar bu arabanın kendi listesinde de var. Onları oradan seç, birleştirmeye gerek yok.",
 "Two addresses there? Take the IPv4 one: four numbers with dots between them.": "Orada iki adres mi var? IPv4 olanı kullan: aralarında nokta olan dört sayı.",
 "This car’s own list has all of these too. Pick them there, without a merge.": "Bu arabanın kendi listesinde de hepsi var. Onları oradan seç, birleştirmeye gerek yok.",
-"To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "Sonra geri dönmek için bu düzenlemeden önceki kaydı kullan, bu yüzden o indirmeyi sakla. “Evleri yeniden çıkar” ikinci bir yol, ama henüz kimse bunu konsolda denemedi.",
 "Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "PS5’i ana ekranında bırakın, GTA VI kapalı olsun. PS5’te Veri Aktarımı açık mı? Önce oradan çıkın: orası yalnızca eşleştirme ve kaydı geri göndermek içindir.",
 "All {0} beards the barber sells are here.": "Berberin sattığı {0} sakalın hepsi burada.",
 "Make-up (Lucia)": "Makyaj (Lucia)",
@@ -15374,5 +15372,8 @@
 "Stored weapons": "Saklanan silahlar",
 "The game writes its own numbers or words on this livery, and they can change.": "Oyun bu kaplamaya kendi sayılarını veya kelimelerini yazar ve bunlar değişebilir.",
 "The 3D view shows a black box there.": "3D görünüm orada siyah bir kutu gösterir.",
-"Save Garage can’t set them or take them out.": "Save Garage bunları ayarlayamaz veya kaldıramaz."
+"Save Garage can’t set them or take them out.": "Save Garage bunları ayarlayamaz veya kaldıramaz.",
+"To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, and it worked for a player on a PS5.": "Sonra geri dönmek için bu düzenlemeden önceki kaydı kullan, bu yüzden o indirmeyi sakla. “Evleri yeniden çıkar” ikinci bir yol ve PS5’te bir oyuncuda işe yaradı.",
+"Before you do this, leave the homes in the game, save somewhere else and download that save. Keep that download.": "Bunu yapmadan önce oyunda evlerden çık, başka bir yerde kaydet ve o kaydı indir. O indirmeyi sakla.",
+"A player on a PS5 did this, and the scenes at home came back afterwards.": "Bir oyuncu bunu PS5’te yaptı ve sonrasında evdeki sahneler geri geldi."
 }

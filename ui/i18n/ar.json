@@ -11991,7 +11991,6 @@
 "A look from NPC swap is sunburnt in the game": "مظهر من «تبديل NPC» يبدو محروقًا من الشمس في اللعبة",
 "Take the restored homes out again": "إزالة المنازل المستعادة مجددًا",
 "Closes Jason’s house, the Starlet Motel, the Bayside Apartment and the Y Hotel, and opens the Chapter 5 step again: the way the game leaves a save after the story. Your cars, money and everything else stay.": "يغلق منزل Jason وStarlet Motel وBayside Apartment وY Hotel، ويفتح خطوة الفصل 5 من جديد: كما تترك اللعبة ملف الحفظ بعد القصة. تبقى سياراتك وأموالك وكل شيء آخر.",
-"Before you do this, leave the homes in the game, save somewhere else and download that save. Nobody has tested this on a console yet, so keep that download.": "قبل أن تفعل هذا، غادر المنازل في اللعبة واحفظ في مكان آخر ونزّل ذلك الحفظ. لم يجرّب أحد هذا على جهاز ألعاب بعد، فاحتفظ بذلك التنزيل.",
 "Keep the homes": "الاحتفاظ بالمنازل",
 "Take the homes out again": "إزالة المنازل مجددًا",
 "Restored story homes (experimental)": "منازل القصة المستعادة (تجريبي)",
@@ -14256,7 +14255,6 @@
 "Parts marked “Own list” are in this car’s own list too. Pick them there, without a merge.": "القطع التي عليها «في قائمتها» موجودة أيضًا في قائمة هذه السيارة نفسها. اخترها من هناك دون دمج.",
 "Two addresses there? Take the IPv4 one: four numbers with dots between them.": "هل يظهر عنوانان؟ خذ عنوان IPv4: أربعة أرقام بينها نقاط.",
 "This car’s own list has all of these too. Pick them there, without a merge.": "كل هذه القطع موجودة أيضًا في قائمة هذه السيارة نفسها. اخترها من هناك دون دمج.",
-"To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "للرجوع لاحقًا استخدم الحفظ السابق لهذا التعديل، فاحتفظ بذلك التنزيل. «إزالة المنازل مجددًا» طريقة ثانية، لكن لم يجربها أحد على جهاز بعد.",
 "Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "اترك جهاز PS5 على شاشته الرئيسية، مع إغلاق GTA VI. هل نقل البيانات مفتوح على جهاز PS5؟ اخرج منه أولًا: فهو فقط للاقتران ولإرجاع حفظ.",
 "All {0} beards the barber sells are here.": "جميع اللحى التي يبيعها الحلاق وعددها {0} موجودة هنا.",
 "Make-up (Lucia)": "مكياج (لوسيا)",
@@ -15374,5 +15372,8 @@
 "Stored weapons": "الأسلحة المخزنة",
 "The game writes its own numbers or words on this livery, and they can change.": "تكتب اللعبة أرقامها أو كلماتها الخاصة على هذا الطلاء، وقد تتغير.",
 "The 3D view shows a black box there.": "يعرض العرض ثلاثي الأبعاد مربعًا أسود هناك.",
-"Save Garage can’t set them or take them out.": "لا يستطيع Save Garage تعيينها أو إزالتها."
+"Save Garage can’t set them or take them out.": "لا يستطيع Save Garage تعيينها أو إزالتها.",
+"To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, and it worked for a player on a PS5.": "للرجوع لاحقًا استخدم الحفظ السابق لهذا التعديل، فاحتفظ بذلك التنزيل. «إزالة المنازل مجددًا» طريقة ثانية، وقد نجحت مع لاعب على PS5.",
+"Before you do this, leave the homes in the game, save somewhere else and download that save. Keep that download.": "قبل ذلك، غادر المنازل في اللعبة واحفظ في مكان آخر ونزّل ذلك الحفظ. احتفظ بذلك التنزيل.",
+"A player on a PS5 did this, and the scenes at home came back afterwards.": "جرّب لاعب هذا على PS5، وعادت بعدها المشاهد في المنزل."
 }

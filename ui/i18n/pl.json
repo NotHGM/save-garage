@@ -11991,7 +11991,6 @@
 "A look from NPC swap is sunburnt in the game": "Wygląd z karty Zamiana na NPC jest w grze spalony słońcem",
 "Take the restored homes out again": "Usuń przywrócone domy",
 "Closes Jason’s house, the Starlet Motel, the Bayside Apartment and the Y Hotel, and opens the Chapter 5 step again: the way the game leaves a save after the story. Your cars, money and everything else stay.": "Zamyka dom Jasona, Starlet Motel, Bayside Apartment i Y Hotel oraz ponownie otwiera krok rozdziału 5: tak gra zostawia zapis po zakończeniu fabuły. Twoje auta, pieniądze i cała reszta zostają.",
-"Before you do this, leave the homes in the game, save somewhere else and download that save. Nobody has tested this on a console yet, so keep that download.": "Zanim to zrobisz, wyjdź w grze z domów, zapisz gdzie indziej i pobierz ten zapis. Nikt jeszcze nie sprawdził tego na konsoli, więc zachowaj to pobranie.",
 "Keep the homes": "Zostaw domy",
 "Take the homes out again": "Usuń domy",
 "Restored story homes (experimental)": "Przywrócone domy z fabuły (eksperymentalne)",
@@ -14256,7 +14255,6 @@
 "Parts marked “Own list” are in this car’s own list too. Pick them there, without a merge.": "Części z oznaczeniem „Na własnej liście” są też na liście tego auta. Wybierz je tam, bez łączenia.",
 "Two addresses there? Take the IPv4 one: four numbers with dots between them.": "Widzisz dwa adresy? Wybierz IPv4: cztery liczby rozdzielone kropkami.",
 "This car’s own list has all of these too. Pick them there, without a merge.": "Własna lista tego auta też ma je wszystkie. Wybierz je tam, bez łączenia.",
-"To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "Aby później wrócić, użyj zapisu sprzed tej zmiany, więc zachowaj to pobranie. „Usuń domy” to drugi sposób, ale nikt jeszcze nie sprawdził go na konsoli.",
 "Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "Zostaw PS5 na ekranie głównym, z zamkniętym GTA VI. Na PS5 jest otwarte Przenoszenie danych? Najpierw z niego wyjdź: służy tylko do parowania i do odsyłania zapisu.",
 "All {0} beards the barber sells are here.": "Są tu wszystkie brody sprzedawane przez fryzjera ({0}).",
 "Make-up (Lucia)": "Makijaż (Lucia)",
@@ -15374,5 +15372,8 @@
 "Stored weapons": "Schowana broń",
 "The game writes its own numbers or words on this livery, and they can change.": "Gra sama pisze na tym malowaniu liczby lub słowa i mogą się one zmieniać.",
 "The 3D view shows a black box there.": "Widok 3D pokazuje tam czarne pole.",
-"Save Garage can’t set them or take them out.": "Save Garage nie może ich ustawić ani usunąć."
+"Save Garage can’t set them or take them out.": "Save Garage nie może ich ustawić ani usunąć.",
+"To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, and it worked for a player on a PS5.": "Aby później wrócić, użyj zapisu sprzed tej zmiany, więc zachowaj to pobranie. „Usuń domy” to drugi sposób, który zadziałał u gracza na PS5.",
+"Before you do this, leave the homes in the game, save somewhere else and download that save. Keep that download.": "Zanim to zrobisz, wyjdź w grze z domów, zapisz gdzie indziej i pobierz ten zapis. Zachowaj to pobranie.",
+"A player on a PS5 did this, and the scenes at home came back afterwards.": "Jeden gracz zrobił to na PS5 i potem wróciły sceny w domu."
 }

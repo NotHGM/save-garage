@@ -11991,7 +11991,6 @@
 "A look from NPC swap is sunburnt in the game": "Ein Look aus dem NPC-Tausch hat im Spiel Sonnenbrand",
 "Take the restored homes out again": "Wiederhergestellte Wohnungen wieder entfernen",
 "Closes Jason’s house, the Starlet Motel, the Bayside Apartment and the Y Hotel, and opens the Chapter 5 step again: the way the game leaves a save after the story. Your cars, money and everything else stay.": "Schließt Jasons Haus, das Starlet Motel, das Bayside Apartment und das Y Hotel und öffnet den Schritt von Kapitel 5 wieder: so, wie das Spiel einen Spielstand nach der Story hinterlässt. Deine Autos, dein Geld und alles andere bleiben.",
-"Before you do this, leave the homes in the game, save somewhere else and download that save. Nobody has tested this on a console yet, so keep that download.": "Verlasse vorher im Spiel die Wohnungen, speichere woanders und lade diesen Spielstand herunter. Das hat noch niemand auf einer Konsole getestet, behalte also diesen Download.",
 "Keep the homes": "Wohnungen behalten",
 "Take the homes out again": "Wohnungen wieder entfernen",
 "Restored story homes (experimental)": "Wiederhergestellte Story-Wohnungen (experimentell)",
@@ -14256,7 +14255,6 @@
 "Parts marked “Own list” are in this car’s own list too. Pick them there, without a merge.": "Teile mit „Eigene Liste“ stehen auch in der eigenen Liste dieses Autos. Wähle sie dort, ganz ohne Mischen.",
 "Two addresses there? Take the IPv4 one: four numbers with dots between them.": "Stehen dort zwei Adressen? Nimm die IPv4-Adresse: vier Zahlen mit Punkten dazwischen.",
 "This car’s own list has all of these too. Pick them there, without a merge.": "Die eigene Liste dieses Autos hat alle davon auch. Wähle sie dort, ganz ohne Mischen.",
-"To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "Um später zurückzugehen, nimm den Spielstand von vor dieser Änderung und behalte also diesen Download. „Wohnungen wieder entfernen“ ist ein zweiter Weg, den aber noch niemand auf einer Konsole getestet hat.",
 "Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "Lass die PS5 auf dem Startbildschirm, mit geschlossenem GTA VI. Ist auf der PS5 Datenübertragung offen? Geh zuerst dort heraus: Das ist nur zum Koppeln und zum Zurücksenden eines Spielstands da.",
 "All {0} beards the barber sells are here.": "Alle {0} Bärte, die der Friseur verkauft, sind hier.",
 "Make-up (Lucia)": "Make-up (Lucia)",
@@ -15374,5 +15372,8 @@
 "Stored weapons": "Eingelagerte Waffen",
 "The game writes its own numbers or words on this livery, and they can change.": "Das Spiel schreibt eigene Zahlen oder Wörter auf diese Lackierung, und sie können sich ändern.",
 "The 3D view shows a black box there.": "Die 3D-Ansicht zeigt dort ein schwarzes Feld.",
-"Save Garage can’t set them or take them out.": "Save Garage kann sie weder setzen noch entfernen."
+"Save Garage can’t set them or take them out.": "Save Garage kann sie weder setzen noch entfernen.",
+"To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, and it worked for a player on a PS5.": "Um später zurückzugehen, nimm den Spielstand von vor dieser Änderung und behalte also diesen Download. „Wohnungen wieder entfernen“ ist ein zweiter Weg, und bei einem Spieler auf der PS5 hat er funktioniert.",
+"Before you do this, leave the homes in the game, save somewhere else and download that save. Keep that download.": "Verlasse vorher im Spiel die Wohnungen, speichere woanders und lade diesen Spielstand herunter. Behalte diesen Download.",
+"A player on a PS5 did this, and the scenes at home came back afterwards.": "Ein Spieler hat das auf einer PS5 gemacht, und danach waren die Szenen zu Hause wieder da."
 }

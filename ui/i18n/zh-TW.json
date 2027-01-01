@@ -11991,7 +11991,6 @@
 "A look from NPC swap is sunburnt in the game": "「NPC 換裝」的外觀在遊戲裡像曬傷",
 "Take the restored homes out again": "重新移除已復原的住所",
 "Closes Jason’s house, the Starlet Motel, the Bayside Apartment and the Y Hotel, and opens the Chapter 5 step again: the way the game leaves a save after the story. Your cars, money and everything else stay.": "關閉 Jason 的房子、Starlet Motel、Bayside Apartment 和 Y Hotel，並重新開啟第 5 章的步驟：與劇情結束後遊戲留下的存檔狀態相同。你的車輛、金錢和其他一切都會保留。",
-"Before you do this, leave the homes in the game, save somewhere else and download that save. Nobody has tested this on a console yet, so keep that download.": "操作前，請先在遊戲中離開這些住所，在別處存檔，然後下載那個存檔。還沒有人在主機上測試過，請保留那次下載。",
 "Keep the homes": "保留住所",
 "Take the homes out again": "重新移除住所",
 "Restored story homes (experimental)": "已復原的劇情住所（實驗性）",
@@ -14256,7 +14255,6 @@
 "Parts marked “Own list” are in this car’s own list too. Pick them there, without a merge.": "標有「自帶清單」的部件也在這輛車自己的清單裡。請在那裡選擇，無需合併。",
 "Two addresses there? Take the IPv4 one: four numbers with dots between them.": "那裡有兩個位址？請用 IPv4 位址：四個數字，中間用點隔開。",
 "This car’s own list has all of these too. Pick them there, without a merge.": "這輛車自己的清單裡也有全部這些部件。請在那裡選擇，無需合併。",
-"To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "以後想恢復，請用這次編輯之前的存檔，所以請保留那次下載。「重新移除住所」是第二種辦法，但還沒有人在主機上測試過。",
 "Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "讓 PS5 停留在主畫面，並關閉 GTA VI。PS5 上正開著資料傳輸嗎？請先退出：它只用於配對和傳回存檔。",
 "All {0} beards the barber sells are here.": "理髮店販售的 {0} 種鬍子都在這裡。",
 "Make-up (Lucia)": "妝容（Lucia）",
@@ -15374,5 +15372,8 @@
 "Stored weapons": "存放的武器",
 "The game writes its own numbers or words on this livery, and they can change.": "遊戲會在這個塗裝上寫自己的數字或文字，而且可能會變化。",
 "The 3D view shows a black box there.": "3D 檢視會在那裡顯示一個黑框。",
-"Save Garage can’t set them or take them out.": "Save Garage 無法設定或去掉它們。"
+"Save Garage can’t set them or take them out.": "Save Garage 無法設定或去掉它們。",
+"To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, and it worked for a player on a PS5.": "以後想恢復，請用這次編輯之前的存檔，所以請保留那次下載。「重新移除住所」是第二種辦法，有玩家在 PS5 上成功用過。",
+"Before you do this, leave the homes in the game, save somewhere else and download that save. Keep that download.": "在這之前，請在遊戲裡離開這些住所，到別處存檔，再下載那個存檔。請保留那次下載。",
+"A player on a PS5 did this, and the scenes at home came back afterwards.": "有玩家在 PS5 上這樣做過，之後家裡的場景又回來了。"
 }

@@ -11991,7 +11991,6 @@
 "A look from NPC swap is sunburnt in the game": "Ngoại hình từ Đổi nhân vật NPC bị cháy nắng trong trò chơi",
 "Take the restored homes out again": "Gỡ lại những căn nhà đã khôi phục",
 "Closes Jason’s house, the Starlet Motel, the Bayside Apartment and the Y Hotel, and opens the Chapter 5 step again: the way the game leaves a save after the story. Your cars, money and everything else stay.": "Đóng nhà của Jason, Starlet Motel, Bayside Apartment và Y Hotel, và mở lại bước của Chương 5: đúng như trò chơi để lại bản lưu sau cốt truyện. Xe, tiền và mọi thứ khác của bạn vẫn giữ nguyên.",
-"Before you do this, leave the homes in the game, save somewhere else and download that save. Nobody has tested this on a console yet, so keep that download.": "Trước khi làm, hãy rời khỏi các căn nhà trong trò chơi, lưu ở nơi khác và tải bản lưu đó xuống. Chưa ai thử điều này trên máy chơi game, vì vậy hãy giữ bản tải xuống đó.",
 "Keep the homes": "Giữ lại các căn nhà",
 "Take the homes out again": "Gỡ lại các căn nhà",
 "Restored story homes (experimental)": "Nhà trong cốt truyện đã khôi phục (thử nghiệm)",
@@ -14256,7 +14255,6 @@
 "Parts marked “Own list” are in this car’s own list too. Pick them there, without a merge.": "Các bộ phận ghi “Có trong danh sách riêng” cũng nằm trong danh sách của chính xe này. Hãy chọn ở đó, không cần ghép.",
 "Two addresses there? Take the IPv4 one: four numbers with dots between them.": "Có hai địa chỉ? Hãy dùng địa chỉ IPv4: bốn số cách nhau bằng dấu chấm.",
 "This car’s own list has all of these too. Pick them there, without a merge.": "Danh sách của chính xe này cũng có đủ các bộ phận này. Hãy chọn ở đó, không cần ghép.",
-"To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "Để quay lại sau này, hãy dùng bản lưu trước chỉnh sửa này, vì vậy hãy giữ bản tải xuống đó. “Gỡ lại các căn nhà” là cách thứ hai, nhưng chưa ai thử trên máy chơi game.",
 "Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "Để PS5 ở màn hình chính, với GTA VI đã đóng. Truyền dữ liệu đang mở trên PS5? Hãy thoát ra trước: mục đó chỉ dùng để ghép nối và để gửi lại bản lưu.",
 "All {0} beards the barber sells are here.": "Tất cả {0} kiểu râu mà tiệm cắt tóc bán đều có ở đây.",
 "Make-up (Lucia)": "Trang điểm (Lucia)",
@@ -15374,5 +15372,8 @@
 "Stored weapons": "Vũ khí đã cất",
 "The game writes its own numbers or words on this livery, and they can change.": "Game tự viết số hoặc chữ lên tem xe này, và chúng có thể thay đổi.",
 "The 3D view shows a black box there.": "Chế độ xem 3D hiện một ô đen ở đó.",
-"Save Garage can’t set them or take them out.": "Save Garage không thể đặt hoặc gỡ chúng."
+"Save Garage can’t set them or take them out.": "Save Garage không thể đặt hoặc gỡ chúng.",
+"To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, and it worked for a player on a PS5.": "Để quay lại sau này, hãy dùng bản lưu trước chỉnh sửa này, vì vậy hãy giữ bản tải xuống đó. “Gỡ lại các căn nhà” là cách thứ hai, và một người chơi trên PS5 đã làm được.",
+"Before you do this, leave the homes in the game, save somewhere else and download that save. Keep that download.": "Trước khi làm, hãy rời các căn nhà trong game, lưu ở chỗ khác và tải bản lưu đó xuống. Hãy giữ bản tải xuống đó.",
+"A player on a PS5 did this, and the scenes at home came back afterwards.": "Một người chơi đã làm vậy trên PS5, và sau đó các cảnh ở nhà đã trở lại."
 }

@@ -32068,7 +32068,7 @@
         <li>Some players report that Lucia no longer does things on her own around the homes, and that the Workout Wear and Swimwear outfits can’t be changed in the wardrobe anymore. Save Garage can change those two: search for Gym and beach outfits in Find a feature.</li>
         <li>One PS5 player also reports that the character you aren’t playing only follows you around inside the homes, and that the love scenes there don’t start.</li>
         <li>It closes a step of Chapter 5 that the game keeps open. If a game update adds more story, it may not start on this save.</li>
-        <li>To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.</li></ul>` : ''}
+        <li>To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, and it worked for a player on a PS5.</li></ul>` : ''}
       ${state}
       ${offer ? `<div class="row"><button type="button" class="btn small" id="ga-house-btn" data-act="ga-house" aria-pressed="${on}" ${exp ? '' : 'disabled'}>${ic(on ? 'restore' : 'wrench')}${on ? 'Don’t restore the house' : 'Restore Jason’s house'}</button></div>` : ''}${gaHomesHTML(s)}${gaUndoHTML(s)}</div>`;
   }
@@ -32078,7 +32078,8 @@
     const why = !u.why ? '' : `<div class="callout"><p>${esc(ERR['save_' + u.why] || 'Save Garage couldn’t check this removal.')}</p>${u.detail ? `<p class="note" data-no-i18n>${esc(u.detail)}</p>` : ''}</div>`;
     return `<div class="ga-homes ga-undo" id="ga-undo"><h5>Take the restored homes out again</h5>
         <p class="note">Closes Jason’s house, the Starlet Motel, the Bayside Apartment and the Y Hotel, and opens the Chapter 5 step again: the way the game leaves a save after the story. Your cars, money and everything else stay.</p>
-        <p class="note">Before you do this, leave the homes in the game, save somewhere else and download that save. Nobody has tested this on a console yet, so keep that download.</p>
+        <p class="note">Before you do this, leave the homes in the game, save somewhere else and download that save. Keep that download.</p>
+        <p class="note">A player on a PS5 did this, and the scenes at home came back afterwards.</p>
         ${why}
         <div class="row"><button type="button" class="btn small" id="ga-undo-btn" data-act="ga-house-undo" aria-pressed="${on}" ${exp && !u.why ? '' : 'disabled'}>${ic('restore')}${on ? 'Keep the homes' : 'Take the homes out again'}</button></div></div>`;
   }
@@ -38145,7 +38146,7 @@
     ['Garage check', [W_EDIT, W_GA], 'check problems errors fix inconsistency garage cars compatible standout which garage takes', {tab: 'garage', ga: 'check'}],
     ['Tracker removal', [W_EDIT, W_GA, 'Your garages'], 'tracker red tag mamba randy', {tab: 'garage', ga: 'mine', find: 'Tracker removal'}],
     ['Restore Jason’s house', [W_EDIT, W_GA, 'Garages and properties'], 'key lento keys house burnt burned fire safehouse rebuild whole after chapter 1 chapter 3 schedule routine motel starlet bayside apartment y hotel all old safehouses back experimental', {tab: 'garage', ga: 'props', find: 'Restore Jason’s house'}],
-    ['Take the restored homes out again', [W_EDIT, W_GA, 'Garages and properties'], 'remove undo reverse delete get rid of jasons house key lento motel bayside y hotel hotel apartment restored safehouse permanently burnt again experimental', {tab: 'garage', ga: 'props', find: 'Restore Jason’s house'}],
+    ['Take the restored homes out again', [W_EDIT, W_GA, 'Garages and properties'], 'remove undo reverse delete get rid of jasons house key lento motel bayside y hotel hotel apartment restored safehouse permanently burnt again experimental scenes at home love scenes romance cutscenes gone missing arrival', {tab: 'garage', ga: 'props', find: 'Restore Jason’s house'}],
     ['Make Bulletproof', [W_EDIT, W_GA, 'Your garages'], 'bulletproof windows glass run flat tires tyres body armor armour protection experimental invincible car indestructible damage', {tab: 'garage', ga: 'mine', find: 'Experimental'}],
     ['Guns on this car', [W_EDIT, W_GA, 'Your garages'], 'gun guns turret machine gun rockets missiles rocket launcher weapon weapons armed mounted roof buzzard apc patriot helicopter valkyrie sea sparrow door gun nose switch change wheel shoot shooting fire firing not working doesnt work experimental', {tab: 'garage', ga: 'mine', find: 'Change this car'}],
     ['Drive: front, all or rear', [W_EDIT, W_GA, 'Your garages'], 'awd fwd rwd 4wd drivetrain drive bias front rear all wheel handling experimental', {tab: 'garage', ga: 'mine', find: 'Change this car'}],

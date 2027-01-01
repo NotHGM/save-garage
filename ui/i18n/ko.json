@@ -11991,7 +11991,6 @@
 "A look from NPC swap is sunburnt in the game": "NPC 교체 외형이 게임에서 햇볕에 탄 것처럼 보임",
 "Take the restored homes out again": "복원한 집 다시 빼기",
 "Closes Jason’s house, the Starlet Motel, the Bayside Apartment and the Y Hotel, and opens the Chapter 5 step again: the way the game leaves a save after the story. Your cars, money and everything else stay.": "Jason의 집, Starlet Motel, Bayside Apartment, Y Hotel을 닫고 챕터 5 단계를 다시 엽니다. 스토리가 끝난 뒤 게임이 남기는 상태와 같습니다. 차, 돈, 나머지는 모두 그대로입니다.",
-"Before you do this, leave the homes in the game, save somewhere else and download that save. Nobody has tested this on a console yet, so keep that download.": "먼저 게임에서 집을 나와 다른 곳에서 저장하고 그 세이브를 다운로드하세요. 아직 아무도 콘솔에서 테스트하지 않았으니 그 다운로드를 보관하세요.",
 "Keep the homes": "집 유지",
 "Take the homes out again": "집 다시 빼기",
 "Restored story homes (experimental)": "복원한 스토리 집(실험적)",
@@ -14256,7 +14255,6 @@
 "Parts marked “Own list” are in this car’s own list too. Pick them there, without a merge.": "“자체 목록” 표시가 있는 부품은 이 차의 목록에도 있습니다. 합치지 말고 거기서 고르세요.",
 "Two addresses there? Take the IPv4 one: four numbers with dots between them.": "주소가 두 개 보이면 IPv4 주소를 쓰세요. 숫자 네 개가 점으로 나뉘어 있습니다.",
 "This car’s own list has all of these too. Pick them there, without a merge.": "이 차의 목록에도 모두 있습니다. 합치지 말고 거기서 고르세요.",
-"To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "나중에 되돌리려면 이 편집 이전의 세이브를 쓰세요. 그 다운로드를 보관하세요. “집 다시 빼기”도 방법이지만 아직 콘솔에서 시험한 사람은 없습니다.",
 "Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "PS5는 홈 화면에 두고 GTA VI는 종료해 두세요. PS5에서 데이터 전송이 열려 있나요? 먼저 거기서 나오세요. 데이터 전송은 페어링할 때와 세이브를 다시 보낼 때만 씁니다.",
 "All {0} beards the barber sells are here.": "이발소에서 파는 수염 {0}개가 모두 여기에 있습니다.",
 "Make-up (Lucia)": "메이크업 (루시아)",
@@ -15374,5 +15372,8 @@
 "Stored weapons": "보관된 무기",
 "The game writes its own numbers or words on this livery, and they can change.": "이 리버리에는 게임이 자체 숫자나 글자를 써넣으며, 바뀔 수 있습니다.",
 "The 3D view shows a black box there.": "3D 보기에서는 그 자리가 검은 상자로 보입니다.",
-"Save Garage can’t set them or take them out.": "Save Garage로는 설정하거나 없앨 수 없습니다."
+"Save Garage can’t set them or take them out.": "Save Garage로는 설정하거나 없앨 수 없습니다.",
+"To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, and it worked for a player on a PS5.": "나중에 되돌리려면 이 편집 이전의 세이브를 쓰세요. 그 다운로드를 보관하세요. “집 다시 빼기”도 방법이며, PS5에서 성공한 플레이어가 있습니다.",
+"Before you do this, leave the homes in the game, save somewhere else and download that save. Keep that download.": "그 전에 게임에서 집 밖으로 나가 다른 곳에서 저장하고 그 세이브를 다운로드하세요. 그 다운로드는 보관하세요.",
+"A player on a PS5 did this, and the scenes at home came back afterwards.": "한 플레이어가 PS5에서 이렇게 했고, 그 뒤 집에서 나오는 장면이 돌아왔습니다."
 }

@@ -11991,7 +11991,6 @@
 "A look from NPC swap is sunburnt in the game": "Egy NPC-cseréből származó külső leégett a játékban",
 "Take the restored homes out again": "Visszaállított otthonok ismételt kivétele",
 "Closes Jason’s house, the Starlet Motel, the Bayside Apartment and the Y Hotel, and opens the Chapter 5 step again: the way the game leaves a save after the story. Your cars, money and everything else stay.": "Bezárja Jason házát, a Starlet Motelt, a Bayside Apartmentet és a Y Hotelt, és újra megnyitja az 5. fejezet lépését: úgy, ahogy a játék a történet után hagyja a mentést. Az autóid, a pénzed és minden más megmarad.",
-"Before you do this, leave the homes in the game, save somewhere else and download that save. Nobody has tested this on a console yet, so keep that download.": "Mielőtt ezt megteszed, hagyd el az otthonokat a játékban, ments máshol, és töltsd le azt a mentést. Konzolon ezt még senki sem tesztelte, ezért tartsd meg azt a letöltést.",
 "Keep the homes": "Otthonok megtartása",
 "Take the homes out again": "Otthonok ismételt kivétele",
 "Restored story homes (experimental)": "Visszaállított történeti otthonok (kísérleti)",
@@ -14256,7 +14255,6 @@
 "Parts marked “Own list” are in this car’s own list too. Pick them there, without a merge.": "A „Saját lista” jelölésű alkatrészek ennek az autónak a saját listájában is benne vannak. Válaszd őket onnan, összevonás nélkül.",
 "Two addresses there? Take the IPv4 one: four numbers with dots between them.": "Két cím látszik? Az IPv4-címet használd: négy szám, pontokkal elválasztva.",
 "This car’s own list has all of these too. Pick them there, without a merge.": "Ennek az autónak a saját listájában is mind benne van. Válaszd őket onnan, összevonás nélkül.",
-"To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, but nobody has tested it on a console yet.": "Ha később vissza akarsz térni, használd a szerkesztés előtti mentést, ezért őrizd meg azt a letöltést. Az „Otthonok ismételt kivétele” a második lehetőség, de konzolon még senki sem próbálta.",
 "Leave the PS5 on its home screen, with GTA VI closed. Is Data Transfer open on the PS5? Go back out of it first: it is only for pairing and for sending a save back.": "Hagyd a PS5-öt a kezdőképernyőn, bezárt GTA VI-tal. Nyitva van az Adatátvitel a PS5-ön? Előbb lépj ki belőle: az csak a párosításhoz és a mentés visszaküldéséhez kell.",
 "All {0} beards the barber sells are here.": "Itt van mind a {0} szakáll, amit a borbély árul.",
 "Make-up (Lucia)": "Smink (Lucia)",
@@ -15374,5 +15372,8 @@
 "Stored weapons": "Elrakott fegyverek",
 "The game writes its own numbers or words on this livery, and they can change.": "A játék saját számokat vagy szavakat ír erre a fényezésmintára, és ezek változhatnak.",
 "The 3D view shows a black box there.": "A 3D nézet ott egy fekete téglalapot mutat.",
-"Save Garage can’t set them or take them out.": "A Save Garage nem tudja beállítani vagy eltávolítani őket."
+"Save Garage can’t set them or take them out.": "A Save Garage nem tudja beállítani vagy eltávolítani őket.",
+"To go back later, use the save from before this edit, so keep that download. “Take the homes out again” is a second way, and it worked for a player on a PS5.": "Ha később vissza akarsz térni, használd a szerkesztés előtti mentést, ezért őrizd meg azt a letöltést. Az „Otthonok ismételt kivétele” a második lehetőség, és egy játékosnak PS5-ön működött.",
+"Before you do this, leave the homes in the game, save somewhere else and download that save. Keep that download.": "Előtte hagyd el az otthonokat a játékban, ments máshol, és töltsd le azt a mentést. Őrizd meg azt a letöltést.",
+"A player on a PS5 did this, and the scenes at home came back afterwards.": "Egy játékos PS5-ön megcsinálta, és utána visszatértek az otthoni jelenetek."
 }
