@@ -1005,6 +1005,16 @@ folder's `assets3d-cache`: each one is fetched from savegarage.dev the first tim
 faster and again without the network. It works only while this copy of Save Garage may read savegarage.dev's models
 (an official release), and is off by default. Delete the folder to empty it.
 
+**The helper** (1.71.0, official downloads only). When you agree to it and ask it something, your question goes to
+savegarage.dev and from there to [Anthropic](https://www.anthropic.com/legal/privacy), the company whose AI writes the
+answer. With it go the last messages of that chat, your language, the page you are on, whether your save is for PS5,
+Xbox or PC, your operating system, the name of the save slot, how many changes wait to be saved, the code of an error,
+the version of Save Garage, and a random number made for this copy, which only counts the questions of a day. Your save
+never goes, nor your accounts or sign-ins. Share codes, email addresses, account numbers and network addresses are taken
+out of your text before it is sent, as far as Save Garage recognises them. savegarage.dev keeps counts for each day
+(questions, languages, parts of the app, cost), not the text and not who asked. The helper changes nothing itself: it
+shows buttons, and you decide.
+
 From version 1.30.0, Save Garage also asks GitHub whether a new version is out (see [Updates](#updates)). That request
 carries nothing about you, your PS5 or your saves.
 If you click Download the key file (for saves from other platforms), it downloads that one file from GitHub; that request

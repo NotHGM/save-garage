@@ -36700,7 +36700,7 @@
   const SAFE_MORE = [
     ['steals', 'Does Save Garage steal data?', () =>
       para('No. Save Garage is a save editor that runs on this computer. It has no accounts, no ads and no tracking, and it doesn’t look through your files. It reads the save your PS5 gives it and keeps it in one folder here.',
-        'It has no analytics either, and we get nothing when you open it. The app only asks GitHub for updates and Discord how many members our server has.',
+        'It has no analytics either, and we get nothing when you open it. On its own, the app only asks GitHub for updates and Discord how many members our server has.',
         'All of its code is public, so anyone can read what it does.')
       + `<p>${safeOut('https://github.com/NotHGM/save-garage', 'Read the code on GitHub')}</p>`],
     ['transfer', 'Why does the PS5 say “User data”?', () =>
@@ -36722,12 +36722,20 @@
       ['The Save Garage pool, only if you turn it on:', 'a volunteer’s console, which you don’t control, does the job.']])
       + para('We don’t run GarlicSaves or Velocity, so we can’t check what they do with a save. Read their own words here.')
       + `<p class="row">${safeOut('https://garlicsaves.com/privacy', 'GarlicSaves’ privacy policy')} ${safeOut('https://vty.dev/privacy', 'Velocity’s privacy notice')}</p>`],
+    ['helper', 'What does the helper send?', () =>
+      para('The helper is the chat window in the official downloads. It sends nothing until you agree to it and ask something.')
+      + safeList([
+        ['What goes out:', 'what you write in the chat, your language, the page you are on, the kind of save and computer, the name of the save slot, how many changes are not saved yet and the code of an error. A random number for this copy of Save Garage goes along, to count the questions of a day.'],
+        ['What stays here:', 'your save, your sign-ins and share codes. Save Garage takes out email addresses, account numbers and network addresses when it finds them in your text.'],
+        ['Where it goes:', 'to savegarage.dev, and from there to Anthropic, the company whose AI writes the answer.'],
+        ['What we keep:', 'counts for each day: how many questions, in which languages, about which parts of the app, and what the answers cost. We don’t keep your words, or who asked.']])],
     ['have', 'What does Save Garage have on record?', () =>
       para('Nothing about your save or your PlayStation or Xbox account. We do have the following, and this is all of it.')
       + safeList([
         ['Purchases of VIP and Custom Roles:', 'your Discord user ID and username, the payment’s reference, the amount and the time. Tax law makes us keep that for six years.'],
         ['Tips:', 'the name and email address you give Stripe, which takes the payments. We never see your card.'],
         ['The web server’s log:', 'the IP address, the time and what was asked for, such as a 3D model or a job for the backup service, for 14 days. The save and the account ID are never in it.'],
+        ['The helper:', 'how many questions it got each day and what they were about, never the words or who asked.'],
         ['Visit counts for the website,', 'without names or full IP addresses.'],
         ['What you write on our Discord,', 'which Discord stores.']])],
     ['inside', 'What is inside a save?', () =>

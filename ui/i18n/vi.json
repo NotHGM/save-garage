@@ -15171,5 +15171,18 @@
 "{0} question left for today": "Hôm nay còn {0} câu hỏi",
 "{0} questions left for today": "Hôm nay còn {0} câu hỏi",
 "Ask the helper": "Hỏi trợ lý",
-"The helper didn’t open. Reload the page and try again.": "Trợ lý không mở được. Hãy tải lại trang rồi thử lại."
+"The helper didn’t open. Reload the page and try again.": "Trợ lý không mở được. Hãy tải lại trang rồi thử lại.",
+"It has no analytics either, and we get nothing when you open it. On its own, the app only asks GitHub for updates and Discord how many members our server has.": "Ứng dụng cũng không có công cụ thống kê, và chúng tôi không nhận được gì khi bạn mở nó. Tự nó, ứng dụng chỉ hỏi GitHub xem có bản cập nhật không và hỏi Discord xem máy chủ của chúng tôi có bao nhiêu thành viên.",
+"What does the helper send?": "Trợ lý gửi đi những gì?",
+"The helper is the chat window in the official downloads. It sends nothing until you agree to it and ask something.": "Trợ lý là cửa sổ trò chuyện trong các bản tải chính thức. Nó không gửi gì cho đến khi bạn đồng ý và đặt câu hỏi.",
+"What goes out:": "Những gì được gửi đi:",
+"what you write in the chat, your language, the page you are on, the kind of save and computer, the name of the save slot, how many changes are not saved yet and the code of an error. A random number for this copy of Save Garage goes along, to count the questions of a day.": "những gì bạn viết trong khung chat, ngôn ngữ của bạn, trang bạn đang mở, loại file lưu và máy tính, tên ô lưu, số thay đổi chưa lưu và mã lỗi. Kèm theo là một số ngẫu nhiên của bản Save Garage này, để đếm số câu hỏi trong ngày.",
+"What stays here:": "Những gì ở lại đây:",
+"your save, your sign-ins and share codes. Save Garage takes out email addresses, account numbers and network addresses when it finds them in your text.": "file lưu, thông tin đăng nhập và mã chia sẻ của bạn. Save Garage xóa địa chỉ email, số tài khoản và địa chỉ mạng khi tìm thấy chúng trong nội dung bạn viết.",
+"Where it goes:": "Gửi đến đâu:",
+"to savegarage.dev, and from there to Anthropic, the company whose AI writes the answer.": "đến savegarage.dev, rồi từ đó đến Anthropic, công ty có AI viết câu trả lời.",
+"What we keep:": "Những gì chúng tôi giữ lại:",
+"counts for each day: how many questions, in which languages, about which parts of the app, and what the answers cost. We don’t keep your words, or who asked.": "số liệu theo ngày: bao nhiêu câu hỏi, bằng ngôn ngữ nào, về phần nào của ứng dụng và chi phí trả lời. Chúng tôi không giữ nội dung bạn viết hay người đã hỏi.",
+"The helper:": "Trợ lý:",
+"how many questions it got each day and what they were about, never the words or who asked.": "mỗi ngày nhận bao nhiêu câu hỏi và về chủ đề gì, không bao giờ giữ nội dung hay người hỏi."
 }
