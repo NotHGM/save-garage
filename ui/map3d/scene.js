@@ -25,6 +25,9 @@
 //   opts.walls        the buildings' walls in a quiet colour of their own near the camera (wallShader)
 //   opts.grain        a fine texture on the ground close to the camera (0 to 1), its picture a little sharper there
 //   opts.beforeRender called before each frame
+//   opts.power        which graphics card, as WebGL's powerPreference ('low-power' unless said)
+//   opts.realTiles    the page may show real tiles of 128 m (ui/builder-world.js): three.realTiles([[ix, iy, 255, or 128 for the buildings only], ...] or null) leaves the
+//                     ground, the sea and the far buildings out on them, three.air({near, far, colour}) or null sets the haze
 //   three             {scene, camera, renderer, origin: [x, y]} and groundMaterial(vertexShader): the ground's own picture on
 //                     another surface; cutGround([x0, y0, x1, y1] or null) leaves the ground out there
 import * as THREE from 'three';
@@ -82,10 +85,13 @@ function grainTexture() {
   return t;
 }
 
+// opts.realTiles: a cell of 128 m each, 1 where the page shows a real tile, half where only its buildings; x, y in the game's metres
+const CUT_TILE = 'uniform sampler2D realTiles; void cutTile(vec2 p, float from) { ivec2 c = ivec2(floor(p / 128.0)) + 128; if (abs(p.x) < 16000.0 && abs(p.y) < 16000.0 && texelFetch(realTiles, c, 0).r > from) discard; }';
+
 export async function createScene(stage, B, opts = {}) {
   const VEX = opts.vex || RELIEF, FREE = !!opts.freeCamera, TRUE = !!opts.trueGround, MAP_K = TRUE ? 1 : MAP_ZK;
   const small = Math.min(innerWidth, innerHeight) < 700 || matchMedia?.('(pointer: coarse)').matches;
-  const renderer = new THREE.WebGLRenderer({antialias: !small, powerPreference: 'low-power', preserveDrawingBuffer: !!opts.keepFrame, alpha: false});
+  const renderer = new THREE.WebGLRenderer({antialias: !small, powerPreference: opts.power || 'low-power', preserveDrawingBuffer: !!opts.keepFrame, alpha: false});
   const baseDpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2);
   let dpr = baseDpr;
   renderer.setPixelRatio(dpr);
@@ -121,6 +127,9 @@ export async function createScene(stage, B, opts = {}) {
     fogColor: {value: new THREE.Color()}, fogNear: {value: 1e5}, fogFar: {value: 2e5}, origin: {value: new THREE.Vector2(ox, oy)},
     vex: {value: VEX}, flatK: {value: 1}, waterCut: {value: 0}, cutBox: {value: new THREE.Vector4(0, 0, 0, 0)}, grain: {value: opts.grain || 0}, grainTex: {value: opts.grain ? grainTexture() : null},
   };
+  const REAL = opts.realTiles ? {value: new THREE.DataTexture(new Uint8Array(256 * 256), 256, 256, THREE.RedFormat)} : null;
+  let air = null;
+  if (REAL) { REAL.value.unpackAlignment = 1; REAL.value.needsUpdate = true; groundU.realTiles = REAL; }
   let painted = '', detAt = null;
   const plook = () => ({style: look.style === 'sat' ? 'terrain' : 'map', night: look.night});
   async function paintBase() {
@@ -164,7 +173,9 @@ export async function createScene(stage, B, opts = {}) {
     uniform vec4 cutBox; uniform float grain; uniform sampler2D grainTex;
     varying vec2 vWorld; varying vec3 vNormal; varying float vDist; varying float vWet;
     ${GLSL_FOG}
+    ${REAL ? CUT_TILE : ''}
     void main() {
+      ${REAL ? 'cutTile(vWorld, 0.9);' : ''}
       if (cutBox.z > cutBox.x && CUT && vWorld.x > cutBox.x && vWorld.x < cutBox.z && vWorld.y > cutBox.y && vWorld.y < cutBox.w) discard;
       if (waterCut > 0.5 && vWet > 0.5) discard;          // the water plane shows there
       vec2 ub = (vWorld - landBox.xy) / landBox.zw;
@@ -750,6 +761,7 @@ export async function createScene(stage, B, opts = {}) {
           color: old.map || m.geometry.attributes.color ? 0xffffff : name === 'untextured' ? 0xa7a196 : old.color,
           side: THREE.DoubleSide, alphaTest: old.alphaTest || 0, transparent: false, fog: true});
         if (opts.walls && mat.map) { mat.onBeforeCompile = wallShader; mat.customProgramCacheKey = () => 'walls'; }
+        if (REAL) realCut(mat, '0.4');
         mat.userData.day = mat.color.clone();
         old.dispose?.();
         m.material = mat; artMats.add(mat);
@@ -821,6 +833,18 @@ export async function createScene(stage, B, opts = {}) {
     }
     if (keep.length === n) return;
     g2.setIndex(keep);
+  }
+  // leaves a material out on the real tiles
+  function realCut(mat, from = '0.9') {
+    const before = mat.onBeforeCompile, key = mat.customProgramCacheKey();
+    mat.onBeforeCompile = s => {
+      before.call(mat, s);
+      s.uniforms.realTiles = REAL; s.uniforms.realAt = groundU.origin;
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vReal; uniform vec2 realAt;').replace('#include <project_vertex>', '#include <project_vertex>\nvec4 realP = modelMatrix * vec4(transformed, 1.0); vReal = vec2(realP.x + realAt.x, realAt.y - realP.z);');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vReal; ${CUT_TILE}`).replace('void main() {', `void main() {\ncutTile(vReal, ${from});`);
+    };
+    mat.customProgramCacheKey = () => key + 'real' + from;
+    return mat;
   }
   function dropArt(o) {
     o.traverse(m => { if (m.isMesh) { m.geometry.dispose(); m.material.map?.dispose(); artMats.delete(m.material); m.material.dispose(); } });
@@ -971,10 +995,11 @@ export async function createScene(stage, B, opts = {}) {
     hemi.intensity = day ? 2.1 : 0.35; sunLight.intensity = day ? 0.95 : 0.15;   // soft: the models' pictures carry their own light
     groundU.fogNear.value = cam.dist * 2.6 + 4000; groundU.fogFar.value = groundU.fogNear.value + Math.max(30000, cam.dist * 5);
     scene.fog.color.copy(groundU.fogColor.value); scene.fog.near = groundU.fogNear.value; scene.fog.far = groundU.fogFar.value;
+    if (air) { groundU.fogColor.value.copy(air.colour); groundU.fogNear.value = air.near; groundU.fogFar.value = air.far; scene.fog.color.copy(air.colour); scene.fog.near = air.near; scene.fog.far = air.far; }
     if (look.style === 'sat' && !look.night && art?.sat) { if (seaPx) farMat.color.setRGB(seaPx[0] / 255, seaPx[1] / 255, seaPx[2] / 255, THREE.SRGBColorSpace); else farMat.color.set(art.sat.sea); }
     else farMat.color.set(bd.sea);
     chooseTiles();
-    opts.beforeRender?.();
+    if (opts.beforeRender?.() === false) return;         // the page says there is nothing to draw on
     renderer.render(scene, camera);
     stats = {calls: renderer.info.render.calls, tris: renderer.info.render.triangles, art: artShown.size};
     listeners.frame?.();
@@ -1067,7 +1092,12 @@ export async function createScene(stage, B, opts = {}) {
     kind: '3d', canvas: renderer.domElement, VEX,
     setCam, get cam() { return cam; }, setView(c) { cam = {tilt: 0, bearing: 0, ...c}; applyCam(); request(); },
     three: {scene, camera, renderer, origin: [ox, oy], cutGround(b) { groundU.cutBox.value.set(...(b || [0, 0, 0, 0])); redraw(); },
-      groundMaterial: vertexShader => new THREE.ShaderMaterial({uniforms: groundU, vertexShader, fragmentShader: groundFrag(false)})},
+      groundMaterial: vertexShader => new THREE.ShaderMaterial({uniforms: groundU, vertexShader, fragmentShader: groundFrag(false)}), redraw,
+      ...(REAL && {realCut, air(a) { air = a; redraw(); }, realTiles(list) {
+        const d = REAL.value.image.data; d.fill(0);
+        for (const [x, y, v = 255] of list || []) if (x >= -128 && x < 128 && y >= -128 && y < 128) d[(y + 128) * 256 + x + 128] = v;
+        REAL.value.needsUpdate = true; redraw();
+      }})},
     setLook, setFlat, setLevel, setPlaces, setArt,
     setActive(on2) { renderer.domElement.hidden = !on2; active = on2; if (on2) { resize(); request(); } },
     updatePlaces(size) { if (size) mU.size.value = size; if (mState) mState.needsUpdate = true; redraw(); },

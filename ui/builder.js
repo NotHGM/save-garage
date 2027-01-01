@@ -32,6 +32,7 @@ export async function encode(items, start, race) {
   return CODE + b64.out(await through(new TextEncoder().encode(JSON.stringify(j)), new CompressionStream('deflate-raw')));
 }
 const TRIED = 160;            // up to this many placed things are proven in the game
+const LOOK_KEY = 'mb-look', lastLook = () => { try { const k = localStorage.getItem(LOOK_KEY); return ['real', 'sat', 'map'].includes(k) ? k : null; } catch { return null; } };       // null: what this computer can show best
 const MAX_JSON = 200000;
 export const RACE = {gates: 40, laps: [1, 20], rivals: [0, 7], width: [5, 20]};     // the most a track has, and its choices
 export async function decode(text, known, limits) {
@@ -76,7 +77,7 @@ export function createBuilder(o) {
   const saved = {items: o.read.items.map(withId), start: null};
   const newRace = (more = {}) => ({gates: [], closed: true, laps: 3, rivals: 5, level: 'medium', width: 12, ...more});
   const S = {mode: 'build', race: newRace(), lay: false, game: null, ramps: 4, races: 'all', rq: '', series: new Set(), driving: null, items: (o.draft?.items || o.read.items).map(withId), start: o.draft?.start ? [...o.draft.start] : null, sel: new Set(), step: 0.5, turn: 15, stick: true,
-    tab: 'maps', q: '', group: 'road', piece: 'ramp', vals: {}, undo: [], redo: [], sec: 'sel', look: 'sat', removeOthers: !!o.draft?.removeOthers, note: '', status: ''};
+    tab: 'maps', q: '', group: 'road', piece: 'ramp', vals: {}, undo: [], redo: [], sec: 'sel', look: lastLook(), removeOthers: !!o.draft?.removeOthers, note: '', status: ''};
   const plain = x => ({k: x.k, p: x.p.map(r3), r: x.r.map(v => r3(wrap(v))), f: x.f, g: x.g});
   const same = (a, b) => JSON.stringify(a.map(plain)) === JSON.stringify(b.map(plain));
   const cars = () => S.items.filter(x => isCar(x.k)).length;
@@ -109,7 +110,7 @@ export function createBuilder(o) {
     <section class="st-view">
       <div class="st-stage" data-mb-view><p class="mb-wait">${ic('spinner')}<span>Loading the map…</span></p></div>
       <div class="mb-over mb-over-t">
-        <div class="mb-seg" role="group" aria-label="Map look">${[['sat', 'Satellite'], ['map', 'Map']].map(([k, n]) => `<button type="button" data-mb="look" data-to="${k}" aria-pressed="${k === 'sat'}">${n}</button>`).join('')}</div>
+        <div class="mb-seg" role="group" aria-label="Map look">${[['real', 'Real'], ['sat', 'Satellite'], ['map', 'Map']].map(([k, n]) => `<button type="button" data-mb="look" data-to="${k}" aria-pressed="${k === 'sat'}"${k === 'real' ? ' hidden' : ''}>${n}</button>`).join('')}</div>
         <label class="mb-pick"><span class="vh">Go to</span><select data-mb-goto></select></label>
         <button type="button" class="mb-flat" data-mb="whole" aria-pressed="false">${ic('pin')}<span>Choose on the map</span></button>
         <button type="button" class="mb-flat mb-go" data-mb="drive">${ic('car')}<span>Test drive</span></button>
@@ -158,10 +159,10 @@ export function createBuilder(o) {
     const z = list.filter(it => matrix(it.r)[2][2] > 0.05).flatMap(it => corners(it).filter((_, i) => i % 2 === 1).map(p => p[2]));
     return z.length ? Math.min(...z) : span(list).lo[2];
   }
-  const floor = (x, y) => D && V3 ? V3.floorAt(D, x, y) : 0;
+  const floor = (x, y) => D && V3 ? V3.floorAt(D, x, y) : 0, seen = (x, y, below) => view ? view.ground(x, y, below) : floor(x, y);
   // the surface to stand something on at x, y: the ground, or the top of what is there up to the height limit
   function surface(x, y, below = Infinity, skip = new Set()) {
-    let z = floor(x, y);
+    let z = seen(x, y, below);
     for (const it of S.items) {
       if (skip.has(it.id) || isCar(it.k)) continue;       // nothing is stood on a car by itself: it goes beside it
       const b = boxOf(it.k), m = matrix(it.r);
@@ -174,6 +175,7 @@ export function createBuilder(o) {
     }
     return z;
   }
+  const showLook = k => { for (const x of el.querySelectorAll('[data-mb="look"]')) x.setAttribute('aria-pressed', String(x.dataset.to === k)); };
   const chosen = () => S.items.filter(x => S.sel.has(x.id));
   const middle = list => { const b = span(list); return [0, 1, 2].map(i => (b.lo[i] + b.hi[i]) / 2); };
 
@@ -308,7 +310,7 @@ export function createBuilder(o) {
     top() { view?.top(); }, in() { view?.zoom(1.4); }, out() { view?.zoom(1 / 1.4); },
     fit() { fit(true); },
     whole() { if (view) { if (view.far()) go('build'); else view.whole(); } },
-    look(b) { S.look = b.dataset.to; view?.setLook(S.look); for (const x of el.querySelectorAll('[data-mb="look"]')) x.setAttribute('aria-pressed', String(x.dataset.to === S.look)); },
+    look(b) { S.look = b.dataset.to; try { localStorage.setItem(LOOK_KEY, S.look); } catch { /* kept for now only */ } if (view) view.setLook(S.look); else showLook(S.look); },
     close() { close(); },
     side(b) { side(b.dataset.to); }, tips() { side('panel'); tips($('[data-mb-tips]').hidden); }, tipsok() { tips(false); $('[data-mb="tips"]').focus({preventScroll: true}); },
     del() { if (!S.sel.size) return; change(() => { if (S.sel.has('start')) S.start = null; S.race.gates = S.race.gates.filter(g => !S.sel.has(g.id)); S.items = S.items.filter(x => !S.sel.has(x.id)); S.sel = new Set(); }); },
@@ -490,7 +492,7 @@ export function createBuilder(o) {
     const racing = S.mode === 'race';
     if (racing && S.race.gates.length < 2) { say('Lay at least two checkpoints first.'); return; }
     stopDrive(true);
-    const solid = S.items.filter(x => !isCar(x.k) || x.f), w = makeWorld({floor, items: solid, boxOf}), parked = S.items.filter(x => isCar(x.k) && !x.f && !/^(boat|heli|plane)$/.test(thing.get(x.k).kind));
+    const solid = S.items.filter(x => !isCar(x.k) || x.f), w = makeWorld({floor: (x, y) => view.ground(x, y, Infinity, true), items: solid, boxOf}), parked = S.items.filter(x => isCar(x.k) && !x.f && !/^(boat|heli|plane)$/.test(thing.get(x.k).kind));
     let cars, race, t = null;
     if (racing) {
       t = track();
@@ -828,7 +830,7 @@ export function createBuilder(o) {
     carried = true; setTimeout(() => { carried = false; }, 0);
     const p = e.type === 'pointerup' && document.elementFromPoint(e.clientX, e.clientY) === view?.canvas ? view.at(e.clientX, e.clientY) : null;
     if (!p) return;
-    const at = {x: r2(p.x), y: r2(p.y), z: floor(p.x, p.y)};
+    const at = {x: r2(p.x), y: r2(p.y), z: view.real ? p.z : floor(p.x, p.y)};
     if (c.piece) addPiece(c.piece, at); else addThing(c.k, at);
     view.canvas.focus({preventScroll: true});
   };
@@ -848,11 +850,13 @@ export function createBuilder(o) {
       view = await V3.createView(box, {D, assets, look: S.look, keepFrame: o.keepFrame, on: {drag,
         pick(id, more, at) { if (S.lay && (id === null || typeof id === 'number')) { if (at) lay(at); return; } if (id === null) { if (!more) S.sel = new Set(); } else { S.sec = 'sel'; if (more) { if (S.sel.has(id)) S.sel.delete(id); else S.sel.add(id); } else S.sel = new Set([id]); } draw(); },
         moved(far) { $('[data-mb-hint]').hidden = !(S.lay || (far && S.game === null && !S.driving)); const b = $('[data-mb="whole"]'); if (b.getAttribute('aria-pressed') !== String(far)) b.setAttribute('aria-pressed', String(far)); },
-        ground(x, y) { view.look(x, y, floor(x, y), view.far() ? 110 : Math.min(view.distance(), 110)); },
+        ground(x, y, z) { view.look(x, y, z ?? floor(x, y), view.far() ? 110 : Math.min(view.distance(), 110)); },
         loading(n) { $('[data-mb-load]').hidden = !n; },
+        look: showLook,
         lost() { say('The 3D view stopped. Close the builder and open the tab again to bring it back.'); }}});
       if (gone) { view.dispose(); return; }
       box.querySelector('.mb-wait')?.remove();
+      $('[data-to="real"]').hidden = !view.hosted; showLook(view.style);
       view.canvas.setAttribute('role', 'application');
       view.canvas.setAttribute('aria-label', 'Your build in 3D');
       const b = S.items.length ? span(S.items) : null, m = b && middle(S.items);
