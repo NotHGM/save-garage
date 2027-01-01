@@ -4129,6 +4129,21 @@ a.mast-pill { text-decoration: none; }
 .vip-text { color: var(--sg-text-2); font-size: var(--sg-text-small); max-width: var(--sg-measure); }
 .vip-how { font-size: var(--sg-text-small); font-weight: 600; }
 .vip-steps { margin: 0; padding-inline-start: 1.35rem; display: grid; gap: .3rem; color: var(--sg-text-2); font-size: var(--sg-text-small); max-width: var(--sg-measure); }
+/* "Save Garage is free to use", in the Support and VIP windows */
+.free-line { display: flex; gap: var(--sg-space-3); align-items: flex-start; font-weight: 600; }
+.free-line .icon { flex: none; width: 1.25rem; height: 1.25rem; margin-block-start: .15rem; color: var(--sg-cash); }
+/* VIP's own window: what it gives as a short list, the one thing to do set apart, the other ways to support last */
+.vip-box .porthole.vip-ph { color: var(--sg-sun-gold); }
+.vip-gets { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sg-space-3); }
+.vip-gets li { display: flex; gap: var(--sg-space-3); align-items: flex-start; }
+.vip-gets .icon { flex: none; width: 1.25rem; height: 1.25rem; margin-block-start: .15rem; color: var(--sg-sun-gold); }
+.vip-gets p { margin: 0; }
+.vip-link { display: grid; gap: var(--sg-space-2); padding: var(--sg-space-3) var(--sg-space-4); border-radius: var(--sg-radius-md); background: var(--sg-surface-2); }
+.vip-link > * { margin: 0; }
+.vip-link .vip-steps { margin-block-start: var(--sg-space-2); }
+.vip-link summary { cursor: pointer; color: var(--sg-text-2); font-size: var(--sg-text-small); }
+.vip-more { display: grid; gap: var(--sg-space-2); padding-block-start: var(--sg-space-4); border-block-start: 1px solid var(--sg-line); }
+.vip-more > * { margin: 0; }
 /* Custom Roles, under VIP: a third way to support, the same quiet treatment, set apart by its own hairline */
 .roles-pick { display: grid; gap: var(--sg-space-2); padding-block-start: var(--sg-space-4); border-block-start: 1px solid var(--sg-line); }
 .roles-pick > * { margin: 0; min-width: 0; }

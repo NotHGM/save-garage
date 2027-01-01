@@ -3270,6 +3270,7 @@
     b3dMount();                                  // Body sliders' approximate 3D preview (GitHub #465), the same way
     nw3Mount();                                  // the new Wardrobe (preview), moved into this drawing (or closed)
     fsMount();                                   // the Fursuit part, the same way
+    if (view === 'edit' && main.querySelector('.hub')) vipSoon();   // VIP's window, once per version (1.71.0)
     ocatMount();                                 // the classic Outfit editor's NPC clothes catalogue, moved in (or let go)
     if (main.querySelector('[data-gp3d-host]')) gpMount(); else if (GP.viewer || S.ga.pol.want) gpClose();   // the Police section's 3D preview
     if (main.querySelector('[data-ge3d-host]')) geMount(); else if (GE.viewer || S.ga.ge.want) geClose();   // the 3D garage editor
@@ -39086,23 +39087,63 @@
       <button class="btn small quiet support-nudge-x" type="button" data-act="support-nudge-dismiss" aria-label="Dismiss">${ic('x')}</button></div>` : '';
   // a VIP bar under the support bar on the Edit home: shown together with it (same gate, same Dismiss), a second quiet
   // way to support. It opens savegarage.dev/vip in the player's browser.
-  const vipNudge = () => supportNudgeShow() ? `<div class="support-nudge vip-nudge" role="note"><span class="porthole heart vip-ph" aria-hidden="true">${ic('gem')}</span>
+  const vipNudge = () => supportNudgeShow() && !prefs().vip ? `<div class="support-nudge vip-nudge" role="note"><span class="porthole heart vip-ph" aria-hidden="true">${ic('gem')}</span>
       <p class="support-nudge-text"><strong>Get VIP</strong> <span>VIP on the Save Garage Discord: the VIP role with its own icon, GIFs in chat and an exclusive VIP chat. £15, paid once. While the offer lasts, it comes with 1 month of GarlicSaves Priority.</span></p>
+      <button class="btn small quiet" type="button" data-act="vip-info" aria-haspopup="dialog">What you get</button>
       <a class="btn small quiet vip-get" href="${VIP_URL}" ${LINK_OUT} data-act="vip">${ic('gem')}Get VIP</a>
       <button class="btn small quiet support-nudge-x" type="button" data-act="support-nudge-dismiss" aria-label="Dismiss">${ic('x')}</button></div>` : '';
-  // the dialog's content: 'panel', the tip choices (from the pill, the footer and Help), or 'ask', the once-per-version
+  // VIP's own window (1.71.0, the owner's wish): what VIP gives, with the month of GarlicSaves Priority first and the one
+  // thing to do for it, linking Discord on garlicsaves.com. It comes up by itself on the Edit home at most once per version
+  // (vipSoon), and from the VIP bar's What you get. The month only matters for PS5 saves, and the text says so.
+  const VIP_GETS = [
+    ['time', '1 month of GarlicSaves Priority', 'Your PS5 saves skip GarlicSaves’ free queue. Xbox and PC saves don’t use GarlicSaves.'],
+    ['gem', 'The VIP role on the Save Garage Discord', 'With its own icon next to your name.'],
+    ['image', 'GIFs in chat and an exclusive VIP chat', ''],
+    ['heart', 'You help keep Save Garage free for everyone', '']];
+  // said in both windows (the owner's wish): nobody has to pay for anything in Save Garage
+  const freeLine = () => `<p class="free-line">${ic('check-circle')}<span>Save Garage is free to use. It isn’t a paid service: every feature works without paying, and you never need VIP to edit or send a save.</span></p>`;
+  const vipBody = () => `<div class="dialog-box vip-box">
+      <div class="support-head"><span class="porthole heart vip-ph" aria-hidden="true">${ic('gem')}</span><h2 id="support-title" tabindex="-1" data-first>VIP comes with 1 month of GarlicSaves Priority</h2></div>
+      ${freeLine()}
+      <p class="support-lead" id="support-lead">VIP is an optional way to support it. £15, paid once, and nothing renews. The month is included while the offer lasts.</p>
+      <ul class="vip-gets" role="list">${VIP_GETS.map(([i, name, more]) => `<li>${ic(i)}<div><strong>${name}</strong>${more ? `<p class="vip-text">${more}</p>` : ''}</div></li>`).join('')}</ul>
+      <div class="vip-link"><p class="vip-how">After you buy VIP, link the same Discord account on garlicsaves.com. That’s it.</p>
+        <details><summary>How to get your month of Priority</summary>${vipSteps()}</details></div>
+      <div class="dialog-actions"><a class="btn primary" href="${VIP_URL}" ${LINK_OUT} data-act="vip">${ic('gem')}Get VIP</a>
+        <button class="btn" type="button" data-act="support-later">Not now</button>
+        <button class="btn quiet" type="button" data-act="vip-have">I already have VIP</button></div>
+      <div class="vip-more"><p class="vip-text">Other ways to support Save Garage</p>
+        <div class="row"><button class="btn small" type="button" data-act="support-open">${ic('heart')}Leave a tip</button>
+          <a class="btn small" href="${ROLES_URL}" ${LINK_OUT} data-act="roles">${ic('palette')}Get a custom role</a></div></div></div>`;
+  // when the window may come up by itself: not on a first run (that player gets the question after the first send-back),
+  // not for an account that has Priority or a player who said they have VIP, and not in the browser editor
+  const vipMay = () => { const v = S.state?.version, p = prefs(); return !!(v && p && !WEB && !firstRun() && !running() && !p.vip && p.vipAsked !== v && !gsPrio()); };
+  function vipSoon() {
+    clearTimeout(vipSoon.t);
+    if (vipMay()) vipSoon.t = setTimeout(vipPop, 900);
+  }
+  function vipPop() {
+    // only over the Edit home, with no other window open and nobody typing; the next drawing of the page tries again
+    if (!vipMay() || supportDlg || document.querySelector('dialog[open]') || !$('#passed').hidden || !main.querySelector('.hub')
+      || document.hidden || document.activeElement?.matches('input, textarea, select')) return;
+    savePrefs({...prefs(), vipAsked: S.state.version});
+    openSupport('vip');
+  }
+  // the dialog's content: 'vip' (above), 'panel', the tip choices (from the pill, the footer and Help), or 'ask', the once-per-version
   // question after a send-back, whose Support Save Garage turns it into the panel and whose Get VIP opens
   // savegarage.dev/vip in the browser (and closes it, as a tip link does). data-first: where the keyboard starts
   // ("Not now" when it asks, so a stray Enter only closes it)
   function supportBody(mode) {
+    if (mode === 'vip') return vipBody();
     const head = `<div class="support-head">${heartMark}<h2 id="support-title" tabindex="-1"${mode === 'panel' ? ' data-first' : ''}>Support Save Garage</h2></div>
         <p class="support-lead" id="support-lead">${SUPPORT_LEAD}</p>`;
     if (mode === 'ask') return `<div class="dialog-box">
         <p class="support-done">${ic('check-circle')}<span>Your save is back on the PS5</span></p>${head}
+        <p class="vip-text">VIP is £15, paid once. While the offer lasts it comes with 1 month of GarlicSaves Priority, which skips GarlicSaves’ free queue.</p>
         <div class="dialog-actions"><button class="btn primary" type="button" data-act="support-open">${ic('heart')}Support Save Garage</button>
           <a class="btn" href="${VIP_URL}" ${LINK_OUT} data-act="vip">${ic('gem')}Get VIP</a>
           <button class="btn" type="button" data-act="support-later" data-first>Not now</button></div></div>`;
-    return `<div class="dialog-box">${head}${tipChoices('tip-label-dialog')}${vipChoice('vip-label-dialog')}${rolesChoice('roles-label-dialog')}
+    return `<div class="dialog-box">${head}${freeLine()}${tipChoices('tip-label-dialog')}${vipChoice('vip-label-dialog')}${rolesChoice('roles-label-dialog')}
         <div class="dialog-actions"><button class="btn" type="button" data-act="support-close">Close</button></div></div>`;
   }
   // the dialog is in the page only while it is open (a <dialog> at the end of <body>), so nothing of it is left closed
@@ -39129,7 +39170,7 @@
     // Tab and Shift+Tab go round the dialog's controls, never out of it
     d.addEventListener('keydown', e => {
       if (e.key !== 'Tab') return;
-      const stops = $$('a[href], button:not(:disabled)', d);
+      const stops = $$('a[href], button:not(:disabled), summary', d);
       if (!stops.length) return;
       const i = stops.indexOf(document.activeElement);
       if (e.shiftKey && i <= 0) { e.preventDefault(); stops[stops.length - 1].focus(); }
@@ -41277,6 +41318,8 @@
     if (b.tagName === 'A') return;
     e.preventDefault();
     if (a === 'support') { openSupport('panel', b); return; }   // the masthead pill, the footer link, Help's button
+    if (a === 'vip-info') { openSupport('vip', b); return; }    // the VIP bar's What you get
+    if (a === 'vip-have') { savePrefs({...prefs(), vip: true}); supportClose(); $('.vip-nudge')?.remove(); return; }   // no more VIP window or bar here
     if (a === 'support-open') { supportPanel(); return; }       // the question's Support Save Garage: the tip choices
     if (a === 'support-later' || a === 'support-close') { supportClose(); return; }
     if (a === 'support-nudge-dismiss') { const v = S.state?.version; if (v) savePrefs({...prefs(), nudged: v}); b.closest('.support-nudge')?.remove(); return; }
