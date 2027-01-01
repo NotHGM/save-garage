@@ -711,8 +711,13 @@ PIERCINGS_MAX = 5
 def piercing_rows(st):
     """How many of the catalogue's face piercings (main-list rows under the wardrobe, items.py's Remove takes them) an
     inventory state (_state) holds."""
-    return sum(1 for r in st.view['rows'] if r['list'] == 1 and r['parent_guid'] == st.wardrobe
-               and (items.ITEMS.get(r['item']) or {}).get('k') == 'piercing')
+    return len(piercing_items(st))
+
+
+def piercing_items(st):
+    """The items of those rows, one entry a row (the page's "Take the bought piercings out as well", 1.71.0)."""
+    return [r['item'] for r in st.view['rows'] if r['list'] == 1 and r['parent_guid'] == st.wardrobe
+            and (items.ITEMS.get(r['item']) or {}).get('k') == 'piercing']
 
 
 # ---------------------------------------------------------------- the request

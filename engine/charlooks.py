@@ -4087,9 +4087,10 @@ def read(b, lazy=False):
                         c['own']['whole'] = whole
         except fl.FeatureError as e:
             c['problem'], c['detail'] = str(e), getattr(e, 'detail', None)
-        n = shop_piercings(b, who)                    # 1.60.0 (piercings): the page warns past PIERCINGS_MAX
-        if n:
-            c['piercingRows'] = n
+        own = piercing_items(b, who)                  # 1.60.0 (piercings): the page warns past PIERCINGS_MAX
+        if own:
+            c['piercingRows'] = len(own)
+            c['piercingItems'] = list(dict.fromkeys('%08x' % h for h in own))   # 1.71.0: what its button takes out
         try:                                          # 1.62.0 (piercebuy, GitHub #400): what "Take the piercings out of
             import lookrepair                         # every look record" would take (lookrepair.py PIERCINGS THAT
             k = sum(len(g) for _, _, _, g, _ in lookrepair.pierce_plan(t, who)) if t is not None else 0   # COME BACK)
@@ -4132,11 +4133,16 @@ PIERCINGS_MAX = BB.PIERCINGS_MAX
 def shop_piercings(b, who):
     """How many of the catalogue's face piercings (main-list rows, items.py's Remove takes them) the character owns; 0
     where the inventory can't be read."""
+    return len(piercing_items(b, who))
+
+
+def piercing_items(b, who):
+    """(1.71.0) The items of those rows, one entry a row; [] where the inventory can't be read."""
     try:
         _, invs = guns._inventories(fl.Save(b).text(money.SEC_INV))
-        return BB.piercing_rows(BB._state(invs, who))
+        return BB.piercing_items(BB._state(invs, who))
     except (fl.FeatureError, money.SaveError, KeyError, ValueError, IndexError, TypeError):
-        return 0
+        return []
 
 
 FROM = {'face': 'faceFrom', 'hair': 'hairFrom'}      # (1.69.0) the parts a second look can give, and their key

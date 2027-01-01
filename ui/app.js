@@ -13274,15 +13274,22 @@
   // tattoos stay, the piercings stay bought; it works on saves already written. Offered while a look of another
   // character is on and the records hold a piercing (the engine's 'lookPiercings', a count), or while staged.
   const lpOn = (x, who) => x?.[who] === true;              // x: d.lookPiercings (lpEdit, with the draft's parts)
+  // 1.71.0 (badspender, Discord, PS5: all 10 taken out of the look records, and back after every load, with 8 bought ones
+  // still in her inventory; XAgarthaX's were gone for good once the rows went too, #400): the bought ones, staged as
+  // removeItems, which takes each row out together with its kits. 'piercingItems' is the engine's list of them.
+  const lpOwned = c => c?.piercingItems || [];
+  const lpOwnedOn = (d, who, c) => lpOwned(c).length > 0 && lpOwned(c).every(i => d.removeItems?.[`${who}:${i}`]);
   const LP_REVIEW = {lucia: 'Lucia’s piercings come out of every look record', jason: 'Jason’s piercings come out of every look record'};
   const lpReview = x => ['lucia', 'jason'].filter(who => lpOn(x, who)).map(who => ({label: T(LP_REVIEW[who]), plain: T('Experimental, not tested on a PS5 yet')}));
   function clPierceFixHtml(s, who, c, pre) {
-    const staged = lpOn(draftOf(s.file).lookPiercings, who), n = c?.lookPiercings || 0;
-    if (!staged && (!n || !c || c.now === 'own')) return '';
+    const staged = lpOn(draftOf(s.file).lookPiercings, who), n = c?.lookPiercings || 0, own = lpOwned(c).length, ownOn = lpOwnedOn(draftOf(s.file), who, c);
+    if (!staged && !ownOn && (!n || !c || c.now === 'own')) return '';
     return `<div class="callout info cl-pierce-fix"><div><strong>${esc('Piercings come back after you take them off?')}</strong> ${riskTag('experimental')}</div>
         <p>${esc('With another character’s face on, a piercing bought in the game and taken off again in the game’s studio can come back after every save and reload.')}</p>
         <p class="note">${esc('This takes every piercing out of the look records, and the shop’s face piercings out of the outfits too. Hair, make-up and tattoos stay. The piercings stay bought, so you can put one on again in the game.')}</p>
-        <div class="row">${staged ? `<span class="of-srow-state is-on">${esc('The piercings come out of every look record when you save.')}</span>` : ''}<button type="button" class="btn small${staged ? ' quiet' : ''}" data-act="${pre}-pierce" data-who="${who}" aria-pressed="${staged}">${ic(staged ? 'restore' : 'wrench')}<span>${esc(staged ? 'Keep the piercings' : `Take the piercings out of every look record (${nf.format(n)})`)}</span></button></div></div>`;
+        ${staged || n ? `<div class="row">${staged ? `<span class="of-srow-state is-on">${esc('The piercings come out of every look record when you save.')}</span>` : ''}<button type="button" class="btn small${staged ? ' quiet' : ''}" data-act="${pre}-pierce" data-who="${who}" aria-pressed="${staged}">${ic(staged ? 'restore' : 'wrench')}<span>${esc(staged ? 'Keep the piercings' : `Take the piercings out of every look record (${nf.format(n)})`)}</span></button></div>` : ''}
+        ${own ? `<p class="cl-pierce-own"><strong>${esc('Did they come back after that?')}</strong> ${esc('The game can put on every piercing the character owns. Take the bought ones out as well. You can buy them again in the game.')}</p>
+        <div class="row">${ownOn ? `<span class="of-srow-state is-on">${esc('The bought piercings come out when you save.')}</span>` : ''}<button type="button" class="btn small${ownOn ? ' quiet' : ''}" data-act="${pre}-pierce-own" data-who="${who}" aria-pressed="${ownOn}">${ic(ownOn ? 'restore' : 'wrench')}<span>${esc(ownOn ? 'Keep the bought piercings' : `Take the bought piercings out as well (${nf.format(own)})`)}</span></button></div>` : ''}</div>`;
   }
   const CL_HAIR_NOTE = 'With Hair, her barber hairstyle comes out of her inventory, as in saves where she wears hair the barber doesn’t sell. Putting her own look back returns it. Not tested on a console yet: if piercings show or the hair changes back after a save in the game, write the look again without Hair.';
   // "Put back the own look": the kept copy of it (cl-restore), else the look the game gives the character (cl-own), or
@@ -13762,6 +13769,11 @@
       const lp = Object.fromEntries(['lucia', 'jason'].filter(w => lpOn(d.lookPiercings, w)).map(w => [w, true]));
       if (lp[who]) delete lp[who]; else { if (!wdExp()) wdExpSet(); lp[who] = true; }   // 1.71.0: a locked button said nothing about why (Discord, trev.swervin)
       if (Object.keys(lp).length) d.lookPiercings = lp; else delete d.lookPiercings;
+    }
+    else if (a === 'cl-pierce-own') {                        // 1.71.0: the bought ones too, with the look records' (one without the other lets them back)
+      const on = lpOwnedOn(d, who, c);
+      for (const i of lpOwned(c)) { const k = `${who}:${i}`; if (on) delete d.removeItems[k]; else d.removeItems[k] = {owner: who, item: i}; }
+      if (!on && c.lookPiercings) { if (!wdExp()) wdExpSet(); d.lookPiercings = {...(d.lookPiercings || {}), [who]: true}; }
     }
     else if (a === 'cl-unpick') set(shapeNow ? {shape: shapeNow} : null);
     else if (a === 'cl-sl-x' || a === 'cl-sl-clear') {       // one slider, or all of them, back to what the save holds / taken out of the save
@@ -15284,11 +15296,11 @@
     if (a === 'ns-wear-all') { W.nsWearAll = true; wdRender(true); $('#ns-wear .ns-wear-list > li:nth-child(4) button')?.focus({preventScroll: true}); return; }
     if (['ns-wear', 'ns-wear-x', 'ns-wear-slot', 'ns-wear-keep'].includes(a)) { await onNsWear(a, b, who); return; }   // 1.69.0 (npcoutfits)
     if (a === 'ns-wear-go') { const f = $('#ns-wear'); if (f) { f.open = true; f.scrollIntoView({block: 'nearest'}); $('[data-ns-wear-q]')?.focus({preventScroll: true}); } return; }
-    const cl = {'ns-from-x': 'cl-from-x', 'ns-use': 'cl-use', 'ns-unpick': 'cl-unpick', 'ns-restore': 'cl-restore', 'ns-own': 'cl-own', 'ns-anyway': 'cl-anyway', 'ns-pierce': 'cl-pierce'}[a];
+    const cl = {'ns-from-x': 'cl-from-x', 'ns-use': 'cl-use', 'ns-unpick': 'cl-unpick', 'ns-restore': 'cl-restore', 'ns-own': 'cl-own', 'ns-anyway': 'cl-anyway', 'ns-pierce': 'cl-pierce', 'ns-pierce-own': 'cl-pierce-own'}[a];
     if (!cl) return;
     await onCharLooks(cl, {dataset: {who, id: b.dataset.id || '', ...(b.dataset.one ? {one: b.dataset.one} : {})}});
     const id = b.dataset.id;
-    (id && $(`[data-nsid="${CSS.escape(id)}"] .ns-card-act button`) || (a === 'ns-pierce' && $('.ns-pick .cl-pierce-fix button')) || $('.ns-pick .cl-back button') || $('#ns-pick-h'))?.focus({preventScroll: true});
+    (id && $(`[data-nsid="${CSS.escape(id)}"] .ns-card-act button`) || (['ns-pierce', 'ns-pierce-own'].includes(a) && $(`.ns-pick .cl-pierce-fix [data-act="${a}"]`)) || $('.ns-pick .cl-back button') || $('#ns-pick-h'))?.focus({preventScroll: true});
   }
 
   // ---- salon safety: the Hair, Makeup and Tattoos categories warn that several picks can stop the game's barber, salon
