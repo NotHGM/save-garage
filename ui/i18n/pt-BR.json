@@ -15583,5 +15583,9 @@
 "dirt": "sujeira",
 "damaged": "danificado",
 "not damaged": "sem danos",
-"No limit for this account": "Sem limite para esta conta"
+"No limit for this account": "Sem limite para esta conta",
+"What it does": "O que faz",
+"More about calling it": "Mais sobre como chamá-lo",
+"1 thing to fix": "1 coisa para corrigir",
+"{0} things to fix": "{0} coisas para corrigir"
 }

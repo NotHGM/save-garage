@@ -15583,5 +15583,9 @@
 "dirt": "špína",
 "damaged": "poškozené",
 "not damaged": "nepoškozené",
-"No limit for this account": "Tento účet nemá limit"
+"No limit for this account": "Tento účet nemá limit",
+"What it does": "Co to dělá",
+"More about calling it": "Víc o přivolání",
+"1 thing to fix": "1 věc k opravě",
+"{0} things to fix": "Věci k opravě: {0}"
 }

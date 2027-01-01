@@ -15583,5 +15583,9 @@
 "dirt": "brud",
 "damaged": "uszkodzony",
 "not damaged": "nieuszkodzony",
-"No limit for this account": "Bez limitu dla tego konta"
+"No limit for this account": "Bez limitu dla tego konta",
+"What it does": "Co to daje",
+"More about calling it": "Więcej o przywoływaniu",
+"1 thing to fix": "1 rzecz do poprawienia",
+"{0} things to fix": "Rzeczy do poprawienia: {0}"
 }

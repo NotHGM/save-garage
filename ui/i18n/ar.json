@@ -15583,5 +15583,9 @@
 "dirt": "الأوساخ",
 "damaged": "متضررة",
 "not damaged": "غير متضررة",
-"No limit for this account": "لا حد لهذا الحساب"
+"No limit for this account": "لا حد لهذا الحساب",
+"What it does": "ماذا يفعل",
+"More about calling it": "المزيد عن استدعائها",
+"1 thing to fix": "شيء واحد يحتاج إلى إصلاح",
+"{0} things to fix": "أشياء تحتاج إلى إصلاح: {0}"
 }

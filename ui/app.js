@@ -10621,7 +10621,7 @@
   // data-keep panel); a refusal says what is wrong and how to fix it, next to the thing, with the button that fixes it
   // (wd3Problem)
   const wd3Intro = (icon, text, act = '', more = '') => `<div class="wd3-intro"><span class="wd3-intro-ic" aria-hidden="true">${ic(icon)}</span><p class="wd3-intro-t">${esc(text)}</p>${act ? `<div class="wd3-intro-act">${act}</div>` : ''}${more ? `<div class="wd3-intro-more">${more}</div>` : ''}</div>`;
-  const wd3Fold = (key, summary, body, cls = '') => `<details class="wd3-fold${cls ? ' ' + cls : ''}" data-keep="${key}" ${S.keep[key] ? 'open' : ''}><summary>${ic('chevron-down')}<span>${esc(summary)}</span></summary><div class="wd3-fold-body">${body}</div></details>`;
+  const wd3Fold = (key, summary, body, cls = '') => `<details class="wd3-fold${cls ? ' ' + cls : ''}" data-keep="${key}" ${S.keep?.[key] ? 'open' : ''}><summary>${ic('chevron-down')}<span>${esc(summary)}</span></summary><div class="wd3-fold-body">${body}</div></details>`;
   // TODO(rd3 merge: pb- problem card): once rd3-errors' shared problem card (CSS prefix pb-) is merged, draw these with
   // it. The fields map one to one: title (what the card is about), what (what is wrong), fix (how to fix it) and acts
   // (the buttons that fix it). Every Wardrobe refusal goes through here (the Outfit editor's pieces and its save line).
@@ -20095,7 +20095,7 @@
   function gaTrunkAnimalRow(cat, guid, slot) {
     if (!cat.animals?.length) return '';
     const key = `hunt:${guid}:${slot}`, want = S.ga.trunkAnimal?.[`${guid}:${slot}`] || {}, groups = [...new Set(cat.animals.map(a => a.group))];
-    return `<details class="gtr-raw gtr-hunt" data-keep="${esc(key)}" ${S.keep[key] ? 'open' : ''}><summary>${esc(T('Put in a hunted animal'))}</summary>
+    return `<details class="gtr-raw gtr-hunt" data-keep="${esc(key)}" ${S.keep?.[key] ? 'open' : ''}><summary>${esc(T('Put in a hunted animal'))}</summary>
       <div class="gtr-item-row"><select aria-label="${esc(T('Animal'))}" data-ga-tr-animal="${esc(guid)}" data-slot="${slot}">${groups.map(g => `<optgroup label="${esc(T(g))}">${cat.animals.filter(a => a.group === g).map(a => `<option value="${esc(a.pristine)}"${a.pristine === want.id ? ' selected' : ''}>${esc(a.label)}</option>`).join('')}</optgroup>`).join('')}</select>
         ${gaTrunkCond(want.cond || 'pristine', `class="gtr-cond" data-ga-tr-acond="${esc(guid)}" data-slot="${slot}"`)}
         <button type="button" class="btn small" data-act="ga-tr-animal" data-guid="${esc(guid)}" data-slot="${slot}">${esc(T('Put animal'))}</button></div></details>`;
@@ -22588,7 +22588,7 @@
   const GA_CALL_FUEL = 'The game delivers planes and helicopters with only about a quarter of a tank, and gas stations don’t fill them. Players fill the tank with the game’s own Repair Vehicle cheat. You can unlock the cheats under Completion, Cheats.';
   const gaFuelNote = (X, a) => X.byId.get(a.model)?.class === 'Aircraft' ? `<p class="note ga-call-note ga-fuel-note">${esc(GA_CALL_FUEL)}</p>` : '';
   // the notes under a call: where to call it, what a PS5 showed, the armed build (where the model has one) and the wheel
-  const gaCallNotes = (X, a) => `${gaCallPs5Only()}<p class="note warn ga-call-note">${esc(GA_CALL_NOTE)}</p><p class="note ga-call-note">${esc(GA_CALL_TESTED)}</p>${gaFuelNote(X, a)}${gaArmedOk(X, a) ? `<p class="note ga-call-note ga-armed-note" id="ga-armed-note-${a.uid}">${esc(GA_ARMED_NOTE)}</p>` : ''}<p class="note ga-call-note ga-wheel-note">${esc(GA_WHEEL_NOTE)}</p>`;
+  const gaCallNotes = (X, a) => `${gaCallPs5Only()}<p class="note warn ga-call-note">${esc(GA_CALL_NOTE)}</p>${gaNotesFold(`call:${a.uid}`, 'More about calling it', `<p class="note ga-call-note">${esc(GA_CALL_TESTED)}</p>${gaFuelNote(X, a)}${gaArmedOk(X, a) ? `<p class="note ga-call-note ga-armed-note" id="ga-armed-note-${a.uid}">${esc(GA_ARMED_NOTE)}</p>` : ''}<p class="note ga-call-note ga-wheel-note">${esc(GA_WHEEL_NOTE)}</p>`)}`;
   // a garage card for a call being added: the road car's name it comes under, and whether it comes armed
   const gaPickCallFlags = (X, a) => a?.slotModel ? `<div class="ga-car-meta"><span class="ga-flag is-called" title="${esc(T('ScooterBrothers lists it under this name.'))}">${esc(`Called as ${X.byId.get(a.slotModel)?.label || a.slotModel}`)}</span>${a.armed ? '<span class="ga-flag is-called is-armed">Will be armed</span>' : ''}</div>` : '';
   // a car whose row holds another model's slot (read() modded, slotModel: that model's label): ScooterBrothers lists it
@@ -22615,17 +22615,26 @@
     const opts = X.models.filter(m => m.slotCar).map(m => `<option value="${esc(m.model)}"${m.model === a.slotModel ? ' selected' : ''}>${esc(m.label || m.name)}</option>`).join('');
     return `<label class="ga-sel" for="ga-calls-${a.uid}"><span>Road car’s slot</span><select id="ga-calls-${a.uid}" data-ga-call-slot="${esc(key)}">${opts}</select></label>`;
   }
-  const gaStandoutNotes = (X, a) => `${gaCallPs5Only()}<p class="note warn ga-call-note">${esc(GA_CALL_NOTE)}</p><p class="note ga-call-note">${esc(GA_CALL_STANDOUT)}</p>${gaFuelNote(X, a)}`;
+  // the warning of a called vehicle stays in sight, the longer notes fold (#1056)
+  const gaNotesFold = (key, title, html) => `<details class="ga-notes" data-keep="${key}" ${S.keep?.[key] ? 'open' : ''}><summary>${esc(T(title))}</summary>${html}</details>`;
+  const gaStandoutNotes = (X, a) => `${gaCallPs5Only()}<p class="note warn ga-call-note">${esc(GA_CALL_NOTE)}</p>${gaNotesFold(`call:${a.uid}`, 'More about calling it', `<p class="note ga-call-note">${esc(GA_CALL_STANDOUT)}</p>${gaFuelNote(X, a)}`)}`;
   // a pick whose spot can't be had any more (another pick, a move or a car the game parked there took it, a garage given
   // in this edit was taken back, or Experimental went off for a parking spot) goes to the first free spot (gaTidy), and
   // says so here until its spot is picked again (1.60.0; Discord, _sandyyshores_, 1.59.5)
   const GA_MOVED_NOTE = 'The spot you picked for this car isn’t free any more: another car or change now takes it. So it moved to the first free spot, shown above. Pick another spot if you want.';
+  // above the cars to add: the shield of every vehicle at once (the same button as under Fix up every car) and the plates of
+  // many cars, so a batch of new cars is done without going back to Your garages (X-O-T-W-O-D, #1056)
+  function gaAddTools(s) {
+    const A = gaArmourAll(s.file), n = A.todo.length;
+    return `<div class="ga-quick">${n || !A.picked.length ? `<button type="button" class="btn small" data-act="ga-bp-all"${n ? '' : ' disabled'}>${ic('armour')}<span>${esc(T('Make every vehicle bulletproof'))} <b data-no-i18n>5/5</b></span></button>${riskTag('ps5Player')}<span class="note">${esc(n ? gaCarsN(n) : T('Nothing to do'))}</span>` : ''}
+      ${A.picked.length ? `<span class="note">${esc(gaFill(A.picked.length === 1 ? '{0} vehicle will be bulletproof, 5 of 5. Save edits to apply it.' : '{0} vehicles will be bulletproof, 5 of 5. Save edits to apply it.', nf.format(A.picked.length)))}</span> <button type="button" class="btn small quiet" data-act="ga-bp-none">Undo</button>` : ''}</div>${gaBulkPlates(s)}`;
+  }
   // the cars picked to add, each with its spot, look, record and plate (Add a car, and the Police & emergency section
   // with its own picks); id: the prefix of the list's ids
   function gaPickList(s, plan, picks, id) {
     if (!picks.length) return '';
     const X = gaIndex(S.garage[s.file]), expOn = gaExpOn(s.file);
-    return `<h4 class="ga-sub" id="${id}-picks-h">Cars to add</h4>${picks.some(([, a]) => a.record === 'donor') ? gaPickPlateNote(id + '-pplate-note') : ''}<ul class="ga-picks" aria-labelledby="${id}-picks-h">${picks.map(([key, a]) => {
+    return `<h4 class="ga-sub" id="${id}-picks-h">Cars to add</h4>${gaAddTools(s)}${picks.some(([, a]) => a.record === 'donor') ? gaPickPlateNote(id + '-pplate-note') : ''}<ul class="ga-picks" aria-labelledby="${id}-picks-h">${picks.map(([key, a]) => {
       const m = X.byId.get(a.model);
       const pv = a.police && a.variant ? gaVariant(m, a.variant) : null, so = gaStandout(X, a);
       // the character it is registered to (garage.py OWNERS): experimental, so only with Experimental on
@@ -25039,10 +25048,10 @@
         ${edit ? `<button type="button" class="btn small" id="ga-bp-grades-${target}" data-act="ga-bulletproof-grades" data-key="${target}" data-mode="${stacked ? 'single' : 'stack'}" aria-describedby="ga-bp-note-${target}">${esc(T(stacked ? 'Use one grade' : 'Stack both grades'))}</button>` : ''}
         ${changed ? `<button type="button" class="btn small quiet" data-act="ga-bulletproof-reset" data-key="${target}">${ic('restore')}Reset</button>` : ''}</div>
       <div id="ga-bp-note-${target}">${pills ? `<div class="ga-parts-list">${pills}</div>` : ''}
-        <p class="ga-mod-note note">${esc(T(detail) + stackHelp)}</p>
+        <p class="ga-mod-note note">${esc(T(detail))}</p>
         ${edit && v?.protectionWeak ? `<p class="ga-mod-note note">${esc(T(GA_BP_WEAK))}</p>` : ''}
         ${edit && v?.protectionTyresDropped ? `<p class="ga-mod-note note">${esc(T(GA_BP_DROPPED))}</p>` : ''}
-        ${edit ? `<p class="ga-mod-note note">${esc(T(gaBpWhat(file, v, a)))}</p><p class="ga-mod-note note">${esc(T(GA_BP_TESTED))}</p>` : ''}</div>
+        ${edit ? `<details class="ga-notes" data-keep="bpn:${target}" ${S.keep?.[`bpn:${target}`] ? 'open' : ''}><summary>${esc(T('What it does'))}</summary><p class="ga-mod-note note">${esc(stackHelp.trim())}</p><p class="ga-mod-note note">${esc(T(gaBpWhat(file, v, a)))}</p><p class="ga-mod-note note">${esc(T(GA_BP_TESTED))}</p></details>` : ''}</div>
     </div>`;
   }
   function gaBulletproofPick(file, target, on) {
@@ -43713,6 +43722,39 @@
       queued = true;
       requestAnimationFrame(() => { queued = false; addShowAll(); seen(); });
     }).observe(document.body, {childList: true, subtree: true});
+  }
+
+  // ------------------------------------------------------------ what is wrong, where it can be seen
+  // While a field on the page is wrong, a red button says how many and goes to them one after another
+  const WRONG = '.ga-plate-err:not([hidden]):not(:empty), input[aria-invalid="true"], .ga-moved-note';
+  if (typeof MutationObserver === 'function' && main && document.body) {
+    const tab = document.createElement('button');
+    tab.type = 'button';
+    tab.className = 'sg-wrong';
+    tab.hidden = true;
+    let at = -1, queued = false;
+    // one field says it once: an invalid input and the words under it are the same problem
+    const wrong = () => [...new Set([...main.querySelectorAll(WRONG)].filter(el => el.offsetParent)
+      .map(el => el.closest('.ga-picks > li, .ga-vcard, .ga-ed') || el))];
+    const look = () => {
+      queued = false;
+      const n = wrong().length, text = n === 1 ? T('1 thing to fix') : T('{0} things to fix').replace('{0}', n);
+      if (tab.hidden !== !n) tab.hidden = !n;
+      if (n && tab.textContent !== text) tab.textContent = text;
+    };
+    tab.addEventListener('click', () => {
+      const list = wrong();
+      if (!list.length) return;
+      const el = list[at = (at + 1) % list.length];
+      el.scrollIntoView({block: 'center', behavior: motionOK() ? 'smooth' : 'auto'});
+      el.classList.remove('sg-flash'); void el.offsetWidth; el.classList.add('sg-flash');
+      // the keyboard goes to the field itself: the wrong one, the one the words belong to, or the spot of a car that moved
+      const err = el.querySelector('.ga-plate-err:not([hidden]):not(:empty)');
+      (el.matches('input') ? el : el.querySelector('input[aria-invalid="true"]') || (err?.id && el.querySelector(`input[aria-describedby~="${err.id}"]`)) || el.querySelector('select'))?.focus({preventScroll: true});
+    });
+    document.body.appendChild(tab);
+    new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(look); } })
+      .observe(main, {childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'aria-invalid']});
   }
 
   // ------------------------------------------------------------ start

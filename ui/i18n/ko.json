@@ -15583,5 +15583,9 @@
 "dirt": "먼지",
 "damaged": "손상됨",
 "not damaged": "손상 없음",
-"No limit for this account": "이 계정은 제한 없음"
+"No limit for this account": "이 계정은 제한 없음",
+"What it does": "하는 일",
+"More about calling it": "호출에 대해 더 보기",
+"1 thing to fix": "고칠 항목 1개",
+"{0} things to fix": "고칠 항목 {0}개"
 }

@@ -15583,5 +15583,9 @@
 "dirt": "грязь",
 "damaged": "повреждён",
 "not damaged": "без повреждений",
-"No limit for this account": "Без ограничений для этого аккаунта"
+"No limit for this account": "Без ограничений для этого аккаунта",
+"What it does": "Что это даёт",
+"More about calling it": "Подробнее о вызове",
+"1 thing to fix": "Нужно исправить: 1",
+"{0} things to fix": "Нужно исправить: {0}"
 }

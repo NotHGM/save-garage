@@ -15583,5 +15583,9 @@
 "dirt": "汚れ",
 "damaged": "損傷あり",
 "not damaged": "損傷なし",
-"No limit for this account": "このアカウントは上限なし"
+"No limit for this account": "このアカウントは上限なし",
+"What it does": "何をするか",
+"More about calling it": "呼び出しについての詳細",
+"1 thing to fix": "修正が必要な項目: 1",
+"{0} things to fix": "修正が必要な項目: {0}"
 }

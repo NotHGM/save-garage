@@ -39,7 +39,7 @@ class Plan(unittest.TestCase):
 class Page(unittest.TestCase):
     def test_all_five_parts_and_an_undo(self):
         self.assertIn("gaBulletproofPick(s.file, key, a === 'ga-bp-all' ? 'stack' : null)", JS)
-        self.assertEqual((JS.count('data-act="ga-bp-all" '), JS.count('data-act="ga-bp-none">')), (1, 1))
+        self.assertEqual((JS.count('data-act="ga-bp-all" '), JS.count('data-act="ga-bp-none">')), (1, 2))
 
     def test_without_experimental_it_asks_first(self):
         i = JS.index("if (a === 'ga-bp-all' || a === 'ga-bp-none') {")

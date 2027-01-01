@@ -15583,5 +15583,9 @@
 "dirt": "kir",
 "damaged": "hasarlı",
 "not damaged": "hasarsız",
-"No limit for this account": "Bu hesap için sınır yok"
+"No limit for this account": "Bu hesap için sınır yok",
+"What it does": "Ne işe yarar",
+"More about calling it": "Çağırma hakkında daha fazla",
+"1 thing to fix": "Düzeltilecek 1 şey",
+"{0} things to fix": "Düzeltilecek {0} şey"
 }

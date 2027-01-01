@@ -15583,5 +15583,9 @@
 "dirt": "kosz",
 "damaged": "sérült",
 "not damaged": "sértetlen",
-"No limit for this account": "Nincs korlát ennél a fióknál"
+"No limit for this account": "Nincs korlát ennél a fióknál",
+"What it does": "Mit csinál",
+"More about calling it": "Több a hívásáról",
+"1 thing to fix": "1 javítandó dolog",
+"{0} things to fix": "{0} javítandó dolog"
 }

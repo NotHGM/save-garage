@@ -7154,3 +7154,16 @@ details.cp3-details pre { max-width: 100%; overflow-x: auto; }
 .sr-day th, .sr-day td { padding: .32rem .8rem .32rem 0; text-align: start; border-bottom: 1px solid var(--sg-line-2); white-space: nowrap; }
 .sr-day th { color: var(--sg-text-2); font-weight: 500; }
 .sr-day .is-mine td { color: var(--wv-hi, var(--sg-text-1)); font-weight: 600; }
+
+/* tools above the cars to add, folded notes, and wrong fields that can be seen (#1056) */
+.ga-quick { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: 0 0 var(--sg-space-3); padding: .7rem .9rem; border: 1px solid var(--sg-line-2); border-radius: var(--sg-radius-md, 12px); }
+.ga-quick .note { margin: 0; }
+.ga-notes { grid-column: 1 / -1; margin-top: .25rem; }
+.ga-notes > summary { cursor: pointer; font-size: .8rem; color: var(--sg-text-3); }
+:is(.ga-picks > li, .ga-vcard, .ga-ed):has(.ga-plate-err:not([hidden]):not(:empty), input[aria-invalid="true"], .ga-moved-note) { outline: 2px solid var(--sg-sign-red-text); outline-offset: 3px; border-radius: 12px; }
+.ga-plate-err:not([hidden]):not(:empty) { padding: .35rem .6rem; border-radius: 6px; background: rgb(243 65 60 / .16); font-weight: 700; }
+.sg-wrong { position: fixed; inset-inline-end: var(--sg-space-4); bottom: calc(var(--bar-h, 0px) + var(--sg-space-4)); z-index: var(--sg-z-bar); padding: .65rem 1rem; border: 0; border-radius: 999px; cursor: pointer;
+  background: #d92d2a; color: #fff; font-weight: 700; box-shadow: 0 6px 18px rgb(0 0 0 / .45); }
+.sg-flash { animation: sg-flash 1.2s ease-out; }
+@keyframes sg-flash { 0%, 40% { box-shadow: 0 0 0 6px rgb(243 65 60 / .65); } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { .sg-flash { animation: none; } }
