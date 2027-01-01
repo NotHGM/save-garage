@@ -275,8 +275,9 @@ export function createHelper(app) {
   q.addEventListener('input', grow);
   q.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(q.value); } });
   form.addEventListener('submit', e => {
+    if (!e.target.matches?.('[data-hlp-form]')) return;
     e.preventDefault();
-    if (e.target.matches?.('[data-hlp-form]')) ask(q.value);
+    ask(q.value);
   });
   el.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
   el.addEventListener('click', e => {
