@@ -15301,7 +15301,6 @@
 "Bridges, cranes and ships": "Мосты, краны и корабли",
 "These stood whole in our test on a PC.": "В нашем тесте на ПК они появились целиком.",
 "You can drive on the steep ramp.": "По крутой рампе можно ездить.",
-"For most of the others nobody has checked yet whether they are solid.": "У большинства остальных никто ещё не проверил, твёрдые ли они.",
 "Take the face and the body from the same look: then there was no line at the neck in our test on a PC.": "Возьми лицо и тело от одного и того же облика: тогда в нашем тесте на ПК линии на шее не было.",
 "Untick this and take the look’s body too: then there was none in our test on a PC.": "Сними галочку и возьми ещё и тело этого облика: тогда в нашем тесте на ПК линии не было.",
 "They showed in our test on a PC and for a player on a PS5.": "Они были видны в нашем тесте на ПК и у одного игрока на PS5.",
@@ -15617,5 +15616,17 @@
 "The game keeps them there for both characters. Shown only: nothing here changes them.": "Игра хранит их там для обоих персонажей. Только просмотр: здесь ничего не меняется.",
 "Food and drinks": "Еда и напитки",
 "Bret is waiting for these": "Bret ждёт этих",
-"The Unique Coyote and the Unique White Fox count only after Bret has asked for them.": "Unique Coyote и Unique White Fox засчитываются только после того, как Bret о них попросит."
+"The Unique Coyote and the Unique White Fox count only after Bret has asked for them.": "Unique Coyote и Unique White Fox засчитываются только после того, как Bret о них попросит.",
+"The Vix (Oiled up Jason)": "The Vix (Джейсон в масле)",
+"Dry skin": "Сухая кожа",
+"A little sweaty": "Немного вспотел",
+"Sweat (Jason)": "Пот (Джейсон)",
+"Turns Jason’s sweat all the way up, to the most the game itself writes.": "Поднимает пот Джейсона до предела, до самого большого значения, которое пишет сама игра.",
+"In our one test on a PC his skin still looked dry, so don’t expect too much.": "В нашем единственном тесте на ПК кожа всё равно выглядела сухой, так что многого не жди.",
+"In our test on a PC, the Mamba’s trunk opened, but what was put in it wasn’t there.": "В нашем тесте на ПК багажник Mamba открылся, но того, что в него положили, там не было.",
+"Tested on a PC: the player’s own hats and glasses all worked.": "Проверено на ПК: собственные шляпы и очки персонажа все работали.",
+"Some that only other characters wear stayed empty: they are just called Headwear or Eyewear there and can’t be put on.": "Некоторые, которые носят только другие персонажи, остались пустыми: там они называются просто Headwear или Eyewear, и надеть их нельзя.",
+"Load the save once more then, which helped with one of them.": "Тогда загрузи сохранение ещё раз: с одним из них это помогло.",
+"Most of the others are solid too, but you go straight through the cruise ship.": "Большинство остальных тоже твёрдые, но сквозь круизный лайнер ты проходишь насквозь.",
+"It comes in short clouds when you pull away at full throttle, not while you rev standing still.": "Он идёт короткими клубами, когда трогаешься с полным газом, а не когда газуешь на месте."
 }

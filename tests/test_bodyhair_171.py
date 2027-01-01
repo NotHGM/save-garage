@@ -84,7 +84,7 @@ class Page(unittest.TestCase):
 
     def test_the_pick_survives_a_reload(self):
         self.assertIn("k === 'bodyHair' && Object.hasOwn(BB_BODY, id)", APP)
-        self.assertIn("!(who === 'jason' && kind === 'bodyHair')", APP)
+        self.assertIn("!(who === 'jason' && (kind === 'bodyHair' || kind === 'sweat'))", APP)
 
 
 if __name__ == '__main__':

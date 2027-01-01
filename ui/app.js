@@ -11978,11 +11978,12 @@
                    jason: {style: 'Hairstyle (Jason)', colour: 'Hair colour (Jason)', beard: 'Beard (Jason)', beardColour: 'Beard colour (Jason)'}};
   const BB_PAGE = 36;
   const BB_BODY = {none: 'No body hair', own: 'Jason’s own body hair', other: 'Body hair of another character'};   // 1.71.0: engine barber.py BODY HAIR
+  const BB_SWEAT = {max: 'The Vix (Oiled up Jason)', off: 'Dry skin', some: 'A little sweaty'};   // 1.71.0: engine barber.py THE VIX
   // 1.58.0: {jason: {beardReset: true}} too (engine barber.py BEARD RESET: one beard kit per look, one row per facial hair slot)
   function bbEdit(x) {
     return Object.fromEntries(Object.entries(x || {}).filter(([w]) => BB_KINDS[w])
       .map(([w, v]) => [w, Object.fromEntries(Object.entries(v || {}).filter(([k, id]) => (BB_KINDS[w].includes(k) && typeof id === 'string' && /^[0-9a-f]{8}$/.test(id))
-        || (w === 'jason' && (k === 'beardReset' && id === true || k === 'bodyHair' && Object.hasOwn(BB_BODY, id)))))])
+        || (w === 'jason' && (k === 'beardReset' && id === true || k === 'bodyHair' && Object.hasOwn(BB_BODY, id) || k === 'sweat' && (id === 'max' || id === 'off')))))])
       .filter(([, v]) => Object.keys(v).length));
   }
   function bbCount(x) { return Object.values(bbEdit(x)).reduce((a, v) => a + Object.keys(v).length, 0); }
@@ -11992,6 +11993,7 @@
     return Object.entries(bbEdit(x)).flatMap(([w, v]) => Object.entries(v).map(([k, id]) => {
       if (k === 'beardReset') return {label: 'Beard reset (Jason)', value: '', newValue: T('Yes')};
       if (k === 'bodyHair') return {label: 'Body hair (Jason)', value: T(BB_BODY[R?.characters?.find(c => c.key === w)?.bodyHair] || ''), newValue: T(BB_BODY[id])};
+      if (k === 'sweat') return {label: 'Sweat (Jason)', value: T(BB_SWEAT[R?.characters?.find(c => c.key === w)?.sweat] || ''), newValue: T(BB_SWEAT[id])};
       const cur = R?.characters?.find(c => c.key === w)?.current?.[k];
       return {label: BB_LINE[w][k], value: cur?.name || (cur ? '0x' + cur.id.toUpperCase() : ''), newValue: bbOffer(R, w, k, id)?.name || id};
     }));
@@ -12168,6 +12170,15 @@
         <ul class="bb-cols" aria-labelledby="bb-h-bodyHair">${opt('', 'Keep as it is', 'restore')}${opt('none', BB_BODY.none, 'scissors')}${opt('own', BB_BODY.own, 'user')}</ul>
         <p class="note">${esc(T('The hair on his chest, arms and legs. A character from NPC swap can bring body hair in another colour. Not tried in the game yet. In the game, he can also shave it off at a bathroom mirror at home.'))}</p></section>`;
   }
+  function bbSweat(s, c, on) {
+    const now = c.sweat, pick = draftOf(s.file).barber?.jason?.sweat || '';
+    if (!now) return '';
+    const opt = (id, label, icon) => `<li><label class="bb-col${pick === id ? ' on' : ''}"><input type="radio" class="sg-radio" name="bb-jason-sweat" data-bb="sweat" data-bb-who="jason" data-bb-id="${id}" ${pick === id ? 'checked' : ''} ${on ? '' : 'disabled'}><span class="bb-sw is-keep" aria-hidden="true">${ic(icon)}</span><span class="bb-col-nm">${esc(T(label))}</span>${id && id === now ? `<span class="sub">${esc(T('Has it now'))}</span>` : ''}</label></li>`;
+    return `<section class="group bb-sec" aria-labelledby="bb-h-sweat"><div class="section-head"><h3 id="bb-h-sweat">${esc(T(BB_SWEAT.max))}</h3></div>
+        <p class="bb-now"><span>${esc(T('Now:'))}</span> <b>${esc(T(BB_SWEAT[now]))}</b></p>
+        <ul class="bb-cols" aria-labelledby="bb-h-sweat">${opt('', 'Keep as it is', 'restore')}${opt('max', BB_SWEAT.max, 'sparkles')}${opt('off', BB_SWEAT.off, 'user')}</ul>
+        <p class="note">${esc(T('Turns Jason’s sweat all the way up, to the most the game itself writes. In our one test on a PC his skin still looked dry, so don’t expect too much.'))}</p></section>`;
+  }
   function bbSection(s, who, kind, R, c, on) {
     const W = S.wd, d = draftOf(s.file), pick = d.barber?.[who]?.[kind] || '', cur = c.current?.[kind];
     // 1.71.0: a story beard the barber sells too is one card, the barber's (engine 'same')
@@ -12234,7 +12245,7 @@
   // 1.71.0: the parts of this long page as buttons at its top (Jason's beard was eight screens down)
   const bbJump = (s, who) => {
     const nails = NL_KINDS.some(k => (S.items[s.file]?.nails?.characters?.[who]?.kinds?.[k]?.count || 0) > 0);
-    const to = [...BB_KINDS[who].map(k => [`#bb-h-${k}`, BB_HEAD[k]]), ...(who === 'jason' && S.items[s.file]?.barber?.characters?.find(c => c.key === who)?.bodyHair ? [['#bb-h-bodyHair', 'Body hair']] : []), ['.wd-eyes', 'Eye colour'], ...(who === 'lucia' || nails ? [['.nl-stage', 'Nails']] : [])];
+    const to = [...BB_KINDS[who].map(k => [`#bb-h-${k}`, BB_HEAD[k]]), ...(who === 'jason' && S.items[s.file]?.barber?.characters?.find(c => c.key === who)?.bodyHair ? [['#bb-h-bodyHair', 'Body hair']] : []), ...(who === 'jason' && S.items[s.file]?.barber?.characters?.find(c => c.key === who)?.sweat ? [['#bb-h-sweat', BB_SWEAT.max]] : []), ['.wd-eyes', 'Eye colour'], ...(who === 'lucia' || nails ? [['.nl-stage', 'Nails']] : [])];
     return `<div class="bb-jump" role="group" aria-label="${esc(T('Go to'))}"><span class="lbl">${esc('Go to')}</span>${to.map(([at, l]) => `<button type="button" class="btn small" data-act="bb-jump" data-at="${esc(at)}">${esc(l)}</button>`).join('')}</div>`;
   };
   function wdBarberStage(s, who) {
@@ -12273,7 +12284,7 @@
     const story = who === 'lucia' && draftOf(s.file).storyHair?.lucia?.style ? `<p class="note">${esc('A story hairstyle is picked under Tools & hair. Picking a hairstyle or hair colour here replaces that pick.')}</p>` : '';
     // 1.60.0 (piercings): more of the shop's face piercings than a player buys can come on her face with a hair change
     const pierce = who === 'lucia' ? clPierceHtml(c) : '';
-    return intro + bbJump(s, who) + how + head + beardFix + several + pierce + skipped + doubled + story + BB_KINDS[who].map(k => bbSection(s, who, k, R, c, on)).join('') + (who === 'jason' ? bbBody(s, c, on) : '')
+    return intro + bbJump(s, who) + how + head + beardFix + several + pierce + skipped + doubled + story + BB_KINDS[who].map(k => bbSection(s, who, k, R, c, on)).join('') + (who === 'jason' ? bbBody(s, c, on) + bbSweat(s, c, on) : '')
       + `<p class="note">${esc('After loading the save, check the hair, save in the game, load again, and visit a barber once to check it still works.')}</p>`
       + (who === 'jason' && !NL_KINDS.some(k => (S.items[s.file]?.nails?.characters?.jason?.kinds?.[k]?.count || 0) > 0) ? '' : `<div class="nl-stage">${wdNailsStage(s, who)}</div>`);
   }
@@ -12380,7 +12391,7 @@
     const s = slotOf(S.slot);
     if (!s) return;
     const d = draftOf(s.file), who = el.dataset.bbWho, kind = el.dataset.bb, id = el.dataset.bbId;
-    if (!BB_KINDS[who]?.includes(kind) && !(who === 'jason' && kind === 'bodyHair')) return;
+    if (!BB_KINDS[who]?.includes(kind) && !(who === 'jason' && (kind === 'bodyHair' || kind === 'sweat'))) return;
     if (id) bbSetPick(s.file, who, kind, id);
     else bbDropPick(s.file, who, kind);
     wdRender(true);
@@ -12486,7 +12497,8 @@
           : q.length >= 2 ? '<p class="note">Nothing matches. Hats and glasses from the shops are under Clothing &amp; style.</p>' : ''}`}</section>`;
     };
     return head + (on ? '' : wdExpLine()) + `<div class="fw-parts">${FW_PARTS.map(block).join('')}</div>
-      <p class="note">In the game, open the wardrobe and look under Found Headwear or Found Eyewear. The game can lose found things, so save the ones you like to your wardrobe there.</p>`;
+      <p class="note">In the game, open the wardrobe and look under Found Headwear or Found Eyewear. The game can lose found things, so save the ones you like to your wardrobe there.</p>
+      <p class="note">Tested on a PC: the player’s own hats and glasses all worked. Some that only other characters wear stayed empty: they are just called Headwear or Eyewear there and can’t be put on. Load the save once more then, which helped with one of them.</p>`;
   }
   function onFoundWear(a, b) {
     const s = slotOf(S.slot), who = S.wd.who, part = b.dataset.part, h = b.dataset.id;
@@ -20166,7 +20178,7 @@
     // 1.71.0 (Discord, redr5se, Xbox): bags in an added '64 Mamba GT and '64 Coquette showed on the map and could be sold, but
     // the trunk never opened. The game's item database names no trunk for either: their size is a guess from their kind
     const guess = ownEst || selM?.trunkFrom === 'type';
-    const shutNote = guess ? `<p class="note gtr-shut">${esc(T('This trunk may not open in the game: its files name none for this model. In a ’64 Mamba GT and a ’64 Coquette, a player could sell the bags but not open the trunk.'))}</p>` : '';
+    const shutNote = guess ? `<p class="note gtr-shut">${esc(T('This trunk may not open in the game: its files name none for this model. In a ’64 Mamba GT and a ’64 Coquette, a player could sell the bags but not open the trunk.'))} ${esc(T('In our test on a PC, the Mamba’s trunk opened, but what was put in it wasn’t there.'))}</p>` : '';
     const ownOffer = ownSize ? `<p class="note" style="margin:.35rem 0 0">${esc(guess ? `Save Garage’s estimate for this model is a ${ownSize}-slot trunk: the game’s files give no size for it.` : `The game gives this model a ${ownSize}-slot trunk.`)}</p>
       <p style="margin:.5rem 0 0"><button type="button" class="btn small primary" data-act="ga-tr-size" data-guid="${esc(sel.guid)}" data-size="${ownSize}">${esc(`Add a ${ownSize}-slot trunk`)}</button></p>` : '';
     const byIdx = new Map(st.slots.map(sl => [sl.slotIndex, sl]));
@@ -38434,6 +38446,7 @@
     ['Tattoos', [W_EDIT, W_WD, 'Clothing & style'], 'tattoo tattoos tattoo parlour ink wreath significant other owned worn neck head face arm leg back chest hash hashes code codes sleeve sleeves spider web spiderweb cover jason tattoos remove jason tattoos marauder', {tab: 'wardrobe', wd: 'clothing', cat: 'tattoos'}],
     ['Tools & hair', [W_EDIT, W_WD], 'tools hair salon', {tab: 'wardrobe', wd: 'tools'}],
     ['Body hair', [W_EDIT, W_WD, 'Barber'], 'body hair chest hair arm hair leg hair armpit hairy shave remove body hair blonde body hair light brown jason', {tab: 'wardrobe', wd: 'barber', who: 'jason', find: 'Body hair'}],
+    ['The Vix (Oiled up Jason)', [W_EDIT, W_WD, 'Barber'], 'the vix oiled up jason oiled oil oily sweat sweaty wet shiny skin shine baby oil', {tab: 'wardrobe', wd: 'barber', who: 'jason', find: 'The Vix (Oiled up Jason)'}],
     ['Barber', [W_EDIT, W_WD], 'barber hair hairstyle haircut colour color dye beard stubble goatee brows lashes wig tourist trap buzz cut mullet faux hawk eyebrows eyelashes facial hair moustache mustache', {tab: 'wardrobe', wd: 'barber'}],
     ['Character looks', [W_EDIT, W_WD, 'Barber & salon'], 'character look looks face head skin body npc vicki mandy replace lucia jason play as other character reskin', {tab: 'wardrobe', wd: 'barber', find: 'Character looks'}],
     // 1.61.x (qolfind-161: 13 players couldn't find the body sliders); 1.62.0 (sliders-162, Vix (The Chud)'s idea): a
@@ -38603,7 +38616,7 @@
     ['The 3D car doesn’t change when I edit it', 'The studio’s basic 3D car can’t show everything, such as rim sizes and rim colours. Your edit still counts and goes into your save when you press Save edits. The high-quality 3D models show more, but they are optional.', {tab: 'garage', ga: 'studio'}, '3d preview does not change nothing changes on the 3d model no live update live preview not updating rim size rims same car looks the same'],
     ['The 3D view stays empty or doesn’t work', 'Close Save Garage completely and start it again. The 3D models load from savegarage.dev by themselves, so a firewall, a VPN or an ad blocker can stop them. You don’t need to import any files for this. Update the browser, or open Save Garage in Chrome, Firefox or Edge.', {tab: 'garage'}, '3d viewer couldn’t start in this browser old safari 3d viewer not working 3d view broken 3d model not showing black screen blank loading import 3d models imported mac macos webgl car clothes preview'],
     // user_wl2024, bossman_96336, yung_bratz420, satx_skyline_210 on Discord: donk rims. The library's sizes are the rim's share of the wheel, 0.64 to 0.90
-    ['Black smoke from the exhaust (Coal Roll)', 'These trucks can get it in the game: the Bison, Sandking XT, Sandking XL, Contender, Mesa, Reclaimer, Bobcat XL and Rancher. Open one in the Car Editor Studio, press Lights, then Exhaust flames, and pick Coal Roll. On any other car, press Merge, pick the Sandking XT, then Exhaust flames and Coal Roll. It may not show on every car in the game. No smoke in the game? Win gold in every racing challenge at the Mud Club: the game unlocks Coal Roll with that, and after it the smoke came for one player. The 3D view can’t show the smoke.', {tab: 'garage', ga: 'studio', stcat: 'lights'}, 'roll coal rolling coal coal roll diesel smoke exhaust smoke black smoke exhaust flames backfire flames from the exhaust sandking'],
+    ['Black smoke from the exhaust (Coal Roll)', 'These trucks can get it in the game: the Bison, Sandking XT, Sandking XL, Contender, Mesa, Reclaimer, Bobcat XL and Rancher. Open one in the Car Editor Studio, press Lights, then Exhaust flames, and pick Coal Roll. On any other car, press Merge, pick the Sandking XT, then Exhaust flames and Coal Roll. It may not show on every car in the game. It comes in short clouds when you pull away at full throttle, not while you rev standing still. No smoke in the game? Win gold in every racing challenge at the Mud Club: the game unlocks Coal Roll with that, and after it the smoke came for one player. The 3D view can’t show the smoke.', {tab: 'garage', ga: 'studio', stcat: 'lights'}, 'roll coal rolling coal coal roll diesel smoke exhaust smoke black smoke exhaust flames backfire flames from the exhaust sandking'],
     ['Parts that are locked in the mod shop', 'Races unlock them. Neon colours: finish in the top three in every Hit ’n’ Run VC race. Red headlights: gold in every racing challenge except those at the Mud Club. Coal Roll: gold in every Mud Club racing challenge. Save Garage can fit them to a car in your garage before that, but Coal Roll may stay without smoke until then.', {tab: 'garage', ga: 'studio', stcat: 'lights'}, 'unlock underglow neon lights color unlock red headlights how to unlock locked mod shop parts'],
     ['Drag parachute', 'Some muscle cars have one of their own, like the Gauntlet Hellfire. For any other car, open the car in the Car Editor Studio, press Merge, pick Gauntlet Hellfire and then Drag chute. On another car it may sit differently.', {tab: 'garage', ga: 'studio', stcat: 'merge'}, 'drag chute parachute on car dragster drag race car parachute braking chute back of the car'],
     ['I want rims bigger than size 27', 'Size 27 is the biggest the game has: the rim fills 90% of the wheel. For bigger rims, make the whole wheel bigger: in the Car Editor Studio open Wheels, scroll down and pick a larger Whole wheel size.', {tab: 'garage', ga: 'studio', stcat: 'wheels'}, 'bigger rims larger rims huge rims donk rims 28 29 30 32 inch rims sizing 27 max limit rim size skinny tires low profile'],

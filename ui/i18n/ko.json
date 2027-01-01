@@ -15301,7 +15301,6 @@
 "Bridges, cranes and ships": "다리, 크레인, 배",
 "These stood whole in our test on a PC.": "PC 테스트에서 모두 온전하게 나타났습니다.",
 "You can drive on the steep ramp.": "가파른 경사로는 차로 달릴 수 있습니다.",
-"For most of the others nobody has checked yet whether they are solid.": "나머지 대부분은 단단한지 아직 아무도 확인하지 않았습니다.",
 "Take the face and the body from the same look: then there was no line at the neck in our test on a PC.": "얼굴과 몸을 같은 모습에서 가져오세요. PC 테스트에서는 그러면 목에 선이 없었습니다.",
 "Untick this and take the look’s body too: then there was none in our test on a PC.": "이 체크를 풀고 그 모습의 몸도 가져오세요. PC 테스트에서는 그러면 선이 없었습니다.",
 "They showed in our test on a PC and for a player on a PS5.": "PC 테스트와 PS5를 쓰는 한 플레이어에게서 보였습니다.",
@@ -15617,5 +15616,17 @@
 "The game keeps them there for both characters. Shown only: nothing here changes them.": "게임은 두 캐릭터를 위해 그곳에 보관해요. 보기 전용이며 여기서는 바뀌지 않아요.",
 "Food and drinks": "음식과 음료",
 "Bret is waiting for these": "Bret이 기다리는 동물",
-"The Unique Coyote and the Unique White Fox count only after Bret has asked for them.": "Unique Coyote와 Unique White Fox는 Bret이 요청한 뒤에만 인정됩니다."
+"The Unique Coyote and the Unique White Fox count only after Bret has asked for them.": "Unique Coyote와 Unique White Fox는 Bret이 요청한 뒤에만 인정됩니다.",
+"The Vix (Oiled up Jason)": "The Vix (오일 바른 Jason)",
+"Dry skin": "마른 피부",
+"A little sweaty": "땀이 조금 남",
+"Sweat (Jason)": "땀(Jason)",
+"Turns Jason’s sweat all the way up, to the most the game itself writes.": "Jason의 땀을 게임이 직접 기록하는 가장 높은 값까지 올려요.",
+"In our one test on a PC his skin still looked dry, so don’t expect too much.": "PC에서 한 번 테스트했을 때는 피부가 여전히 말라 보였으니 너무 기대하지는 마세요.",
+"In our test on a PC, the Mamba’s trunk opened, but what was put in it wasn’t there.": "PC 테스트에서 Mamba의 트렁크는 열렸지만, 넣어 둔 물건은 없었어요.",
+"Tested on a PC: the player’s own hats and glasses all worked.": "PC에서 테스트함: 플레이어 본인의 모자와 안경은 모두 작동했어요.",
+"Some that only other characters wear stayed empty: they are just called Headwear or Eyewear there and can’t be put on.": "다른 캐릭터만 착용하는 것 중 일부는 비어 있었어요. 게임에서 Headwear나 Eyewear라고만 나오고 착용할 수 없어요.",
+"Load the save once more then, which helped with one of them.": "그럴 때는 세이브를 한 번 더 불러오세요. 그중 하나는 그렇게 해결됐어요.",
+"Most of the others are solid too, but you go straight through the cruise ship.": "나머지도 대부분 단단하지만, 크루즈선은 그대로 통과해요.",
+"It comes in short clouds when you pull away at full throttle, not while you rev standing still.": "풀 액셀로 출발할 때 짧게 뿜어져 나오고, 서서 공회전할 때는 나오지 않아요."
 }

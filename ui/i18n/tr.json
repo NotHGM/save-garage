@@ -15301,7 +15301,6 @@
 "Bridges, cranes and ships": "Köprüler, vinçler ve gemiler",
 "These stood whole in our test on a PC.": "PC testimizde bunlar eksiksiz göründü.",
 "You can drive on the steep ramp.": "Dik rampada araba sürebilirsin.",
-"For most of the others nobody has checked yet whether they are solid.": "Diğerlerinin çoğunda katı olup olmadıklarını henüz kimse denemedi.",
 "Take the face and the body from the same look: then there was no line at the neck in our test on a PC.": "Yüzü ve vücudu aynı görünümden al: PC testimizde o zaman boyunda çizgi yoktu.",
 "Untick this and take the look’s body too: then there was none in our test on a PC.": "Bunun işaretini kaldır ve görünümün vücudunu da al: PC testimizde o zaman çizgi yoktu.",
 "They showed in our test on a PC and for a player on a PS5.": "PC testimizde ve PS5’teki bir oyuncuda göründüler.",
@@ -15617,5 +15616,17 @@
 "The game keeps them there for both characters. Shown only: nothing here changes them.": "Oyun bunları iki karakter için orada tutar. Yalnızca gösterim: burada hiçbir şey değişmez.",
 "Food and drinks": "Yiyecek ve içecekler",
 "Bret is waiting for these": "Bret bunları bekliyor",
-"The Unique Coyote and the Unique White Fox count only after Bret has asked for them.": "Unique Coyote ve Unique White Fox ancak Bret onları istedikten sonra sayılır."
+"The Unique Coyote and the Unique White Fox count only after Bret has asked for them.": "Unique Coyote ve Unique White Fox ancak Bret onları istedikten sonra sayılır.",
+"The Vix (Oiled up Jason)": "The Vix (Yağlanmış Jason)",
+"Dry skin": "Kuru cilt",
+"A little sweaty": "Biraz terli",
+"Sweat (Jason)": "Ter (Jason)",
+"Turns Jason’s sweat all the way up, to the most the game itself writes.": "Jason’ın terini sonuna kadar açar: oyunun kendi yazdığı en yüksek değere.",
+"In our one test on a PC his skin still looked dry, so don’t expect too much.": "Bir PC’deki tek testimizde cildi yine de kuru görünüyordu, o yüzden çok şey bekleme.",
+"In our test on a PC, the Mamba’s trunk opened, but what was put in it wasn’t there.": "PC’deki testimizde Mamba’nın bagajı açıldı ama içine konanlar orada değildi.",
+"Tested on a PC: the player’s own hats and glasses all worked.": "PC’de denendi: karakterin kendi şapka ve gözlüklerinin hepsi çalıştı.",
+"Some that only other characters wear stayed empty: they are just called Headwear or Eyewear there and can’t be put on.": "Yalnızca başka karakterlerin taktığı bazıları boş kaldı: orada adları sadece Headwear ya da Eyewear ve takılamıyorlar.",
+"Load the save once more then, which helped with one of them.": "O zaman kaydı bir kez daha yükle, birinde bu işe yaradı.",
+"Most of the others are solid too, but you go straight through the cruise ship.": "Diğerlerinin çoğu da katı ama yolcu gemisinin içinden geçip gidiyorsun.",
+"It comes in short clouds when you pull away at full throttle, not while you rev standing still.": "Tam gazla kalkarken kısa bulutlar halinde çıkar, dururken gaza basınca değil."
 }

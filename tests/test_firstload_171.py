@@ -9,6 +9,7 @@ import os
 import pathlib
 import sys
 import unittest
+from unittest import mock
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / 'engine'), str(ROOT / 'tests')]
@@ -127,6 +128,17 @@ class Synthetic(Checks, unittest.TestCase):
         self.assertEqual(text(x), text(a))
         y = savedit.apply(self.b, {'removeClothing': {'all': ['lucia']}})[0]
         self.assertEqual(text(y), text(self.b))
+
+    def test_what_covers_her_goes_before_the_small_things(self):
+        # the PC test of 1 January 2027: a police uniform with no room for one piece left the shirt out, not the earpiece
+        names = {'aaaa0001': ('headphones', None), 'aaaa0002': ('shades', '671df70d'), 'aaaa0003': ('shirts', 'f3c4b861'),
+                 'aaaa0004': ('pants', '7b3af719'), 'aaaa0005': (None, None)}
+        where = {k: {'label': a, 'slot': s} for k, (a, s) in names.items()}
+        roles = {'aaaa0005': 'lashes'}
+        AH = type('AH', (), {'where_of': staticmethod(where.get)})
+        with mock.patch.object(L, 'AH', lambda: AH), mock.patch.object(L, 'ROLES', roles), \
+                mock.patch.object(L, '_kitid', lambda e: e), mock.patch.object(F, '_held', lambda t, w: set(names)):
+            self.assertEqual(F._want(b'', 'lucia', list(names)), ['aaaa0003', 'aaaa0004', 'aaaa0005', 'aaaa0001', 'aaaa0002'])
 
     def test_the_page_doesnt_count_them(self):
         """The room the Outfit editor tells and the look the page reads are those of the save without them."""

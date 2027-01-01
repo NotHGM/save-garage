@@ -247,9 +247,11 @@ export function createBuilder(o) {
   }
   // a flag of loose cloth hangs down from its edge, as long as it is wide: on the ground it would lie in it (PC test, 1 Jan 2027)
   const loose = k => { const x = thing.get(k), b = boxOf(k); return x?.group === 'flag' && x.shape === 'panel' && b[4] <= 0.05 && b[4] - b[1] > b[5] - b[2] ? r2(b[4] - b[1]) : 0; };
+  // the cruise ship lies in the sea, not on it: its keel 8.5 m under the water, lifeboats well above it (PC test, 1 Jan 2027)
+  const draught = (k, z) => k === 'cruise_ship' && z <= 0.5 ? 8.5 : 0;
   function addThing(k, at) {
     const t = at || target(), b = boxOf(k), z = surface(t.x, t.y, Math.max(t.z, floor(t.x, t.y)) + 3);
-    add([{k, p: [r2(t.x), r2(t.y), r2(z - b[2] + 0.01 + loose(k))], r: [0, 0, 0], f: !isCar(k), g: 0}], !!at);
+    add([{k, p: [r2(t.x), r2(t.y), r2(z - b[2] + 0.01 + loose(k) - draught(k, z))], r: [0, 0, 0], f: !isCar(k), g: 0}], !!at);
   }
   function addPiece(id, at) {
     const P = PIECES[id], v = Object.fromEntries(P.fields.map(([k, , lo, hi, d]) => [k, Math.min(hi, Math.max(lo, Number(S.vals[id + k] ?? d) || d))]));
@@ -620,7 +622,7 @@ export function createBuilder(o) {
       const car = S.tab === 'vehicles', groups = car ? C.kinds : C.groups, q = S.q.trim().toLowerCase();
       if (!groups.some(([k]) => k === S.group)) S.group = groups[0][0];
       box.innerHTML = `<label class="st-search mb-find">${ic('search')}<input type="search" placeholder="Search" aria-label="Search" autocomplete="off" value="${esc(S.q)}" data-mb-q></label>
-        <label class="mb-kind"${q ? ' hidden' : ''}><span>Kind</span><select data-mb-group>${groups.map(([k, n]) => `<option value="${k}"${k === S.group ? ' selected' : ''}>${tr(n)}</option>`).join('')}</select></label><p class="st-note" data-mb-big hidden>These stood whole in our test on a PC. You can drive on the steep ramp. For most of the others nobody has checked yet whether they are solid.</p><p class="mb-n" data-mb-n aria-live="polite"></p><div class="mb-cards" data-mb-found></div>`;
+        <label class="mb-kind"${q ? ' hidden' : ''}><span>Kind</span><select data-mb-group>${groups.map(([k, n]) => `<option value="${k}"${k === S.group ? ' selected' : ''}>${tr(n)}</option>`).join('')}</select></label><p class="st-note" data-mb-big hidden>These stood whole in our test on a PC. You can drive on the steep ramp. Most of the others are solid too, but you go straight through the cruise ship.</p><p class="mb-n" data-mb-n aria-live="polite"></p><div class="mb-cards" data-mb-found></div>`;
       drawFound();
     }
     box.scrollTop = at;

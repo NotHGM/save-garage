@@ -15301,7 +15301,6 @@
 "Bridges, cranes and ships": "橋、起重機和船",
 "These stood whole in our test on a PC.": "在我們的電腦測試裡，這些都完整出現了。",
 "You can drive on the steep ramp.": "陡坡道可以開車上去。",
-"For most of the others nobody has checked yet whether they are solid.": "其餘大多數是不是實心的，還沒有人檢查過。",
 "Take the face and the body from the same look: then there was no line at the neck in our test on a PC.": "請從同一個外觀裡選臉和身體：這樣在我們的電腦測試裡脖子上就沒有分界線。",
 "Untick this and take the look’s body too: then there was none in our test on a PC.": "取消勾選，並把這個外觀的身體也選上：這樣在我們的電腦測試裡就沒有分界線。",
 "They showed in our test on a PC and for a player on a PS5.": "在我們的電腦測試裡和一位 PS5 玩家那裡都顯示出來了。",
@@ -15617,5 +15616,17 @@
 "The game keeps them there for both characters. Shown only: nothing here changes them.": "遊戲將它們存放在那裡供兩名角色使用。僅供檢視：此處不會變更。",
 "Food and drinks": "食物和飲料",
 "Bret is waiting for these": "Bret 正在等這些",
-"The Unique Coyote and the Unique White Fox count only after Bret has asked for them.": "Unique Coyote 和 Unique White Fox 只有在 Bret 要求之後才算數。"
+"The Unique Coyote and the Unique White Fox count only after Bret has asked for them.": "Unique Coyote 和 Unique White Fox 只有在 Bret 要求之後才算數。",
+"The Vix (Oiled up Jason)": "The Vix（塗油的Jason）",
+"Dry skin": "乾爽皮膚",
+"A little sweaty": "微微出汗",
+"Sweat (Jason)": "汗水（Jason）",
+"Turns Jason’s sweat all the way up, to the most the game itself writes.": "把Jason的汗水調到最高，也就是遊戲自己寫入的最大值。",
+"In our one test on a PC his skin still looked dry, so don’t expect too much.": "在我們唯一一次PC測試中，他的皮膚看起來還是乾的，所以別抱太大期望。",
+"In our test on a PC, the Mamba’s trunk opened, but what was put in it wasn’t there.": "在我們的PC測試中，Mamba 的後車廂打開了，但放進去的東西不在裡面。",
+"Tested on a PC: the player’s own hats and glasses all worked.": "已在PC上測試：玩家角色自己的帽子和眼鏡全都能用。",
+"Some that only other characters wear stayed empty: they are just called Headwear or Eyewear there and can’t be put on.": "有些只有其他角色才戴的仍是空的：在遊戲裡只叫 Headwear 或 Eyewear，也戴不上。",
+"Load the save once more then, which helped with one of them.": "這時再讀一次存檔，其中一件就這樣好了。",
+"Most of the others are solid too, but you go straight through the cruise ship.": "其他大多數也是實心的，但郵輪可以直接穿過去。",
+"It comes in short clouds when you pull away at full throttle, not while you rev standing still.": "全油門起步時會冒出短短幾團，原地轟油門則不會。"
 }

@@ -23,8 +23,10 @@ list as well (Kodak in a save that starts as Jason, Raymond in one that starts a
 Jason's list, and Big Mike with Lucia first in the section) were invisible on the first load and right on the second. So
 nothing of his is lent any more; what an earlier 1.71.0 lent is taken out.
 
-When there isn't room for all of hers, the head, eyes, hair, hands and feet go first, then the clothes; what is left
-out needs the second load, as before (Vicki with Raymond as Jason: his own look fills his list, and she was invisible once).
+When there isn't room for all of hers, the head, eyes, hair, hands and feet go first, then what covers the body, then
+brows, glasses, badges and the like; what is left out needs the second load, as before (Vicki with Raymond as Jason: his own
+look fills his list, and she was invisible once). The owner's PC test of 1 January 2027: Kat in a police uniform lacked
+only the shirt on the first load, the one entry there was no room for, while her earpiece and sunglasses had a place.
 
 A GARMENT ONLY JASON'S LIST HAS (the same test: Lucia in the Bravo Security uniform, its six entries in his list and none in
 hers, had all of it on): outfitdrawing.py shared() and share() keep her clothes there when her own list is full. strip()
@@ -34,7 +36,9 @@ import json
 import charlooks as L
 import featurelib as fl
 
-ORDER = ('head', 'eyes', 'hair', 'hands', 'feet', 'haircolour', 'brows', 'lashes', 'complexion', None)
+ORDER = ('head', 'eyes', 'hair', 'hands', 'feet', 'haircolour', 'clothes', 'brows', 'lashes', 'complexion', None)
+# what covers the body, before brows and the small things: Top, Shirt, Jacket, Sweater, Trousers, Shoes, Bra, Swimsuit
+CLOTHES = {'025dd593', 'f3c4b861', '022bd537', '106d71ba', '7b3af719', '85fc2386', '3edc3c10', '2d09b655'}
 SPARE = 3                                       # places left empty in the list that lends, for what the game adds itself
 OTHER = {'lucia': 'jason', 'jason': 'lucia'}
 
@@ -120,8 +124,15 @@ def _want(t, who, es):
     looks or outfits (a save can hold entries of things long gone) and the game doesn't draw without one (his own)."""
     held = _held(t, who) - set(L.C.OWN[who])
     out = [e for e in es[:L.CACHE_N] if L._kitid(e) in held]
-    rank = {r: i for i, r in enumerate(ORDER)}
-    return sorted(out, key=lambda e: rank.get(L.ROLES.get(L._kitid(e)), len(ORDER)))
+    rank, where = {r: i for i, r in enumerate(ORDER)}, L.AH().where_of
+
+    def at(e):
+        k = L._kitid(e)
+        r = L.ROLES.get(k)
+        if r is None and (where(k) or {}).get('slot') in CLOTHES:
+            r = 'clothes'
+        return rank.get(r, len(ORDER))
+    return sorted(out, key=at)
 
 
 def lend(before, b, had):

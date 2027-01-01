@@ -15301,7 +15301,6 @@
 "Bridges, cranes and ships": "橋、クレーン、船",
 "These stood whole in our test on a PC.": "PCでのテストでは、どれも完全な形で表示されました。",
 "You can drive on the steep ramp.": "急なランプは車で走れます。",
-"For most of the others nobody has checked yet whether they are solid.": "そのほかの多くは、ぶつかったり乗ったりできるかまだ誰も確かめていません。",
 "Take the face and the body from the same look: then there was no line at the neck in our test on a PC.": "顔と体を同じ見た目から選んでください。PCでのテストでは、そうすると首の境目が出ませんでした。",
 "Untick this and take the look’s body too: then there was none in our test on a PC.": "このチェックを外し、その見た目の体も選んでください。PCでのテストでは境目が出ませんでした。",
 "They showed in our test on a PC and for a player on a PS5.": "PCでのテストと、PS5のプレイヤー1人で表示されました。",
@@ -15617,5 +15616,17 @@
 "The game keeps them there for both characters. Shown only: nothing here changes them.": "ゲームは両方のキャラクター用にそこへ保管します。表示のみで、ここでは変更されません。",
 "Food and drinks": "飲食物",
 "Bret is waiting for these": "Bretが待っている動物",
-"The Unique Coyote and the Unique White Fox count only after Bret has asked for them.": "Unique CoyoteとUnique White Foxは、Bretに頼まれたあとでだけ数えられます。"
+"The Unique Coyote and the Unique White Fox count only after Bret has asked for them.": "Unique CoyoteとUnique White Foxは、Bretに頼まれたあとでだけ数えられます。",
+"The Vix (Oiled up Jason)": "The Vix（オイルまみれのJason）",
+"Dry skin": "乾いた肌",
+"A little sweaty": "少し汗ばんでいる",
+"Sweat (Jason)": "汗（Jason）",
+"Turns Jason’s sweat all the way up, to the most the game itself writes.": "Jasonの汗を最大にします。ゲーム自身が書き込むいちばん高い値です。",
+"In our one test on a PC his skin still looked dry, so don’t expect too much.": "PCでの1回のテストでは肌は乾いて見えたままだったので、あまり期待しすぎないでください。",
+"In our test on a PC, the Mamba’s trunk opened, but what was put in it wasn’t there.": "PCでのテストでは、Mambaのトランクは開きましたが、入れたものはありませんでした。",
+"Tested on a PC: the player’s own hats and glasses all worked.": "PCでテスト済み：プレイヤー自身の帽子とメガネはすべて使えました。",
+"Some that only other characters wear stayed empty: they are just called Headwear or Eyewear there and can’t be put on.": "ほかのキャラクターだけが身につけるものの一部は空のままでした。ゲームではHeadwearやEyewearとだけ表示され、身につけられません。",
+"Load the save once more then, which helped with one of them.": "その場合はセーブをもう一度ロードしてください。1つはそれで直りました。",
+"Most of the others are solid too, but you go straight through the cruise ship.": "ほかのほとんどにも当たり判定がありますが、クルーズ船はすり抜けます。",
+"It comes in short clouds when you pull away at full throttle, not while you rev standing still.": "アクセル全開で発進したときに短く出ます。止まったまま空ぶかししても出ません。"
 }

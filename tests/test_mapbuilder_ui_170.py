@@ -57,6 +57,14 @@ class Page(unittest.TestCase):
             raise AssertionError(r.stderr[-2000:])
         cls.out = json.loads(r.stdout)
 
+    def test_the_cruise_ship_lies_in_the_sea(self):
+        # the PC test of 1 January 2027: put down by its box it was wrong by metres; only on the water, not on land
+        js = (pathlib.Path(__file__).resolve().parents[1] / 'ui' / 'builder.js').read_text('utf-8')
+        part = js[js.index('  const draught ='):]; part = part[:part.index(chr(10))]
+        p = nodescript.run(['node', '-e', part + "console.log(JSON.stringify([draught('cruise_ship', 0), draught('cruise_ship', 12), draught('barge', 0)]))"], capture_output=True, text=True, timeout=30)
+        self.assertEqual(json.loads(p.stdout), [8.5, 0, 0])
+        self.assertIn('- draught(k, z))', js)
+
     def test_every_piece_goes_into_a_save(self):
         """At its smallest, largest and usual size: known objects, and no more than a build holds."""
         for name, items in self.out['pieces'].items():

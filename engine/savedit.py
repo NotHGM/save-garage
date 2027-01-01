@@ -690,6 +690,9 @@ def _apply(b, edits, items0):
         import charlooks                             # face, hair and body in the look records, or the character's own put
         b, clog = _look_defer('charLooks', charlooks.apply, b, edits['charLooks'], deferred)   # back; last of the look
         log += clog                                  # parts, so it is what the records hold; a save that cannot take it is skipped, not fatal
+        if isinstance(edits.get('barber'), dict) and (edits['barber'].get('jason') or {}).get('sweat'):
+            import barber                            # a look that is written whole clears the sweat: the pick once more
+            b = barber.apply(b, {'jason': {'sweat': edits['barber']['jason']['sweat']}})[0]
     if edits.get('lookPiercings'):                   # 1.62.0 (piercebuy, GitHub #400, experimental): every piercing out of the
         import lookrepair                            # look records and the shop's face piercings out of every record, after
         b, plog = _step('lookPiercings', lookrepair.apply_piercings, b, edits['lookPiercings'])   # the look, so none is

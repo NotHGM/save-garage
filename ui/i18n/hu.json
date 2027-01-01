@@ -15301,7 +15301,6 @@
 "Bridges, cranes and ships": "Hidak, daruk és hajók",
 "These stood whole in our test on a PC.": "Ezek a PC-s tesztünkben hiánytalanul megjelentek.",
 "You can drive on the steep ramp.": "A meredek rámpára fel lehet hajtani.",
-"For most of the others nobody has checked yet whether they are solid.": "A többi nagy részénél még senki sem nézte meg, hogy szilárd-e.",
 "Take the face and the body from the same look: then there was no line at the neck in our test on a PC.": "Vedd az arcot és a testet ugyanabból a kinézetből: így a PC-s tesztünkben nem volt vonal a nyaknál.",
 "Untick this and take the look’s body too: then there was none in our test on a PC.": "Vedd ki a pipát, és vedd át a kinézet testét is: így a PC-s tesztünkben nem volt.",
 "They showed in our test on a PC and for a player on a PS5.": "A PC-s tesztünkben és egy játékosnál PS5-ön is látszottak.",
@@ -15617,5 +15616,17 @@
 "The game keeps them there for both characters. Shown only: nothing here changes them.": "A játék ott tartja őket mindkét karakternek. Csak megjelenítés: itt semmi sem módosítja őket.",
 "Food and drinks": "Étel és ital",
 "Bret is waiting for these": "Bret ezekre vár",
-"The Unique Coyote and the Unique White Fox count only after Bret has asked for them.": "A Unique Coyote és a Unique White Fox csak azután számít, hogy Bret kérte őket."
+"The Unique Coyote and the Unique White Fox count only after Bret has asked for them.": "A Unique Coyote és a Unique White Fox csak azután számít, hogy Bret kérte őket.",
+"The Vix (Oiled up Jason)": "The Vix (Beolajozott Jason)",
+"Dry skin": "Száraz bőr",
+"A little sweaty": "Kicsit izzadt",
+"Sweat (Jason)": "Izzadás (Jason)",
+"Turns Jason’s sweat all the way up, to the most the game itself writes.": "Jason izzadását a maximumra állítja, a legnagyobb értékre, amit maga a játék ír.",
+"In our one test on a PC his skin still looked dry, so don’t expect too much.": "Az egyetlen PC-s tesztünkben a bőre így is száraznak látszott, úgyhogy ne várj túl sokat.",
+"In our test on a PC, the Mamba’s trunk opened, but what was put in it wasn’t there.": "A PC-s tesztünkben a Mamba csomagtartója kinyílt, de amit beletettünk, nem volt benne.",
+"Tested on a PC: the player’s own hats and glasses all worked.": "PC-n kipróbálva: a játékos saját kalapjai és szemüvegei mind működtek.",
+"Some that only other characters wear stayed empty: they are just called Headwear or Eyewear there and can’t be put on.": "Néhány, amit csak más szereplők hordanak, üres maradt: ott csak Headwear vagy Eyewear a nevük, és nem lehet felvenni őket.",
+"Load the save once more then, which helped with one of them.": "Ilyenkor töltsd be még egyszer a mentést, az egyiknél ez segített.",
+"Most of the others are solid too, but you go straight through the cruise ship.": "A legtöbb másik is szilárd, de az óceánjárón simán átmész.",
+"It comes in short clouds when you pull away at full throttle, not while you rev standing still.": "Rövid felhőkben jön, amikor teljes gázzal indulsz, nem akkor, amikor állva túráztatod."
 }

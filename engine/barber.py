@@ -89,6 +89,10 @@ BODY HAIR ({'jason': {'bodyHair': 'none' | 'own'}}, with or without picks; 1.71.
   (bigemc30504, lawhorn, hxnterdev and others on Discord). 'none' takes all of them out of his looks and saved outfits,
   'own' takes the others' out and puts his two back into those three. The chest hair a barber sells (an
   inventory row) is left alone.
+THE VIX, OILED UP JASON ({'jason': {'sweat': 'max' | 'off'}}, with or without picks; 1.71.0, experimental; the owner's wish)
+  How much Jason sweats is one number of his looks entry, SweatScale, 0 to 1: the highest any save on the development
+  machine holds is 1.000000, written by the game itself. 'max' writes that, 'off' writes 0. In the one test (PC, 1 January
+  2027) his skin still looked dry at 1, right after loading and six minutes later, and the page says so.
 BEARD RESET ({'jason': {'beardReset': true}}, with or without picks; experimental, not tested on a PS5)
   Each of Jason's looks that holds two or more beard kits keeps the first (the one it had before the other went in
   beside it) and the others come out, as DOUBLED takes them out; the facial hair, facial hair colour and chest hair
@@ -238,6 +242,8 @@ PLURAL = {'style': 'hairstyles', 'colour': 'hair colours', 'beard': 'beards'}
 CHEST_SLOT = 0xda736954                                         # Jason's chest hair row (no look kit, never changed here)
 RESET_SLOTS = (('beard', SLOT['beard']), ('beardColour', SLOT['beardColour']), ('chest', CHEST_SLOT))
 STORY_COLOUR = SH.STORY_COLOUR
+SWEAT, SWEAT_VALUES = '$0x0a320cad', {'max': b'1.000000', 'off': b'0.000000'}   # SweatScale of RPGData (THE VIX)
+SWEAT_SAYS = {'max': 'The Vix (Oiled up Jason)', 'off': 'Dry skin', 'some': 'A little sweaty'}
 BODY_HAIR_SAYS = {'none': 'No body hair', 'own': 'Jason’s own body hair', 'other': 'Body hair of another character'}
 BODY_HAIR_RECORDS = frozenset((BASE_RECORD, 0x13cbed55, 0x2750d0b2))   # the looks a game-written save holds it in
 OWN_BODY_HAIR = (0xb2024167, 0xc8c73da0)                         # Jason's own: body, legs (BODY HAIR)
@@ -696,6 +702,7 @@ def read(b):
             looks = [x['record'] for x in c['doubled'] if x['kind'] == 'beard']
             c['beardStuck'] = {'rows': rows, 'looks': looks} if rows or looks else None
             c['bodyHair'] = _body_hair_now(lt)
+            c['sweat'] = _sweat_now(lt)
     return out
 
 
@@ -1087,7 +1094,7 @@ def preview(b, edit):
     """What apply would change, nothing written: {who: {kind: {'from', 'to', 'row'}}}."""
     r = read(b)
     out = {}
-    for who, kind, o in _norm(_reset_of(_body_hair_of(edit)[1])[1]):
+    for who, kind, o in _norm(_reset_of(_sweat_of(_body_hair_of(edit)[1])[1])[1]):
         c = next(x for x in r['characters'] if x['key'] == who)
         out.setdefault(who, {})[kind] = {'from': (c['current'].get(kind) or {}).get('name'), 'to': o['name'], 'row': o['row']}
     return out
@@ -1145,6 +1152,56 @@ def _body_hair(b, want):
                   'from': BODY_HAIR_SAYS[before], 'to': BODY_HAIR_SAYS[want], 'looks': ['%08x' % x for x in plan['changed']],
                   'kitsRemoved': sorted('%08x' % h for h in out_kits), 'kitsAdded': sorted('%08x' % h for h in in_kits),
                   'experimental': True, 'bytes': len(out) - len(b)}]
+
+
+def _sweat_span(t):
+    """((start, end), number as the save writes it) of Jason's SweatScale, or None."""
+    import charlooks as CL                             # here: charlooks imports this module
+    try:
+        got = CL.field_spans(t, 'jason').get(SWEAT)
+    except (fl.FeatureError, KeyError, IndexError, ValueError):
+        return None
+    return got if got and re.fullmatch(rb'\d+\.\d+', got[1]) else None
+
+
+def _sweat_now(t):
+    """'max', 'off' or 'some': how much Jason sweats (THE VIX); None when the save doesn't say."""
+    got = _sweat_span(t)
+    return None if got is None else 'off' if float(got[1]) == 0 else 'max' if float(got[1]) >= 1 else 'some'
+
+
+def _sweat(b, want):
+    """THE VIX: -> (bytes, log); b itself when there is nothing to do."""
+    s = fl.Save(b)
+    t0 = bytes(s.text(LOOKS))
+    got, before = _sweat_span(t0), _sweat_now(t0)
+    if got is None:
+        raise fl.FeatureError('barber_layout', 'sweat')
+    if before == want:
+        return b, []
+    (x, y), _ = got
+    t = t0[:x] + SWEAT_VALUES[want] + t0[y:]
+    if _sweat_now(t) != want:
+        raise fl.FeatureError('verify_failed')
+    s.set_text(LOOKS, t)
+    out = s.build()
+    return out, [{'what': FEATURE, 'feature': FEATURE, 'character': 'jason', 'kind': 'sweat', 'label': 'Sweat (Jason)',
+                  'from': SWEAT_SAYS[before], 'to': SWEAT_SAYS[want], 'experimental': True, 'bytes': len(out) - len(b)}]
+
+
+def _sweat_of(edit):
+    """(what is picked for Jason's sweat or None, the edit without it); bad_request for anything else, or for Lucia."""
+    if not isinstance(edit, dict):
+        raise fl.FeatureError('bad_request')
+    out, want = {}, None
+    for who, v in edit.items():
+        if isinstance(v, dict) and 'sweat' in v:
+            want = v['sweat']
+            if who != 'jason' or not (want is None or isinstance(want, str) and want in SWEAT_VALUES):
+                raise fl.FeatureError('bad_request')
+            v = {k: x for k, x in v.items() if k != 'sweat'}
+        out[who] = v
+    return want, out
 
 
 def _body_hair_of(edit):
@@ -1240,6 +1297,7 @@ def apply(b, edit):
     """{'lucia': {'style': hex, ...}, 'jason': {..., 'beardReset': true, 'bodyHair': 'none'}} -> (bytes, log). See the
     docstring."""
     hair, edit = _body_hair_of(edit)
+    sweat, edit = _sweat_of(edit)
     reset, edit = _reset_of(edit)
     picks = _norm(edit)
     b0, log = b, []
@@ -1247,6 +1305,9 @@ def apply(b, edit):
         b, log = _reset(b)
     if hair:
         b, more = _body_hair(b, hair)
+        log = log + more
+    if sweat:
+        b, more = _sweat(b, sweat)
         log = log + more
     if not picks:
         return b, log
