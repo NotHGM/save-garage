@@ -75,12 +75,25 @@ class Nails(unittest.TestCase):
         self.assertNotIn('noDrawing', log[-1])
         t0, t1 = fl.Save(b).text(L.LOOKS), fl.Save(out).text(L.LOOKS)
         for (slot, _, was), (_, _, now) in zip(L.records(t0, 'lucia'), L.records(t1, 'lucia')):
-            self.assertEqual(len(was), len(now), slot)                      # never one more: in the old one's place, or not at all
             self.assertEqual([x for x in was if not N.part_of(x[0])], [x for x in now if not N.part_of(x[0])])
-            self.assertEqual([N.part_of(k) for k, _ in was], [N.part_of(k) for k, _ in now])
+            toes = [N.part_of(k) for k, _ in was].count('toenails')
+            self.assertEqual(nails(now), [TOE, FINGER] if toes else [], slot)       # 1.71.0: beside the toenail without a manicure
             self.assertLessEqual(set(nails(now)), {FINGER, TOE})
         self.assertEqual(MS.ent(b, 'jason'), MS.ent(out, 'jason'))
         self.assertEqual(go(out, custom=BOTH)[0], out)
+
+    def test_fingernails_go_beside_the_toenail_without_a_manicure(self):
+        """1.71.0: proven on a PC. Without a manicure her look records have no fingernail, and hers stayed the natural ones."""
+        b = MS.save()
+        before = [nails(k) for _, _, k in L.records(fl.Save(b).text(L.LOOKS), 'lucia') if k]
+        self.assertIn([N.NATURAL_TOENAIL], before)
+        out, _ = go(b, custom=[{'part': 'fingernails', 'hash': FINGER}])
+        after = [nails(k) for _, _, k in L.records(fl.Save(out).text(L.LOOKS), 'lucia') if k]
+        self.assertEqual(after, [[N.NATURAL_TOENAIL, FINGER] if x else [] for x in before])
+        other, _ = go(out, custom=[{'part': 'fingernails', 'hash': WHITE}], hashes=[[FINGER, 'fingernails']])
+        self.assertEqual([nails(k) for _, _, k in L.records(fl.Save(other).text(L.LOOKS), 'lucia') if k],
+                         [[N.NATURAL_TOENAIL, WHITE] if x else [] for x in before])
+        self.assertEqual(go(out, restore={**A.own_copy(b), 'hashes': [[FINGER, 'fingernails']]})[0], b)
 
     def test_a_nail_typed_as_a_piece_goes_to_its_part(self):
         self.assertEqual(go(polished(), custom=[{'part': 'piece', 'hash': TOE}])[0],

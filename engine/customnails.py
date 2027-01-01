@@ -9,6 +9,12 @@ outfit" the new one went beside the old one, and the game kept the old. triniboy
 place in the look records, and into the outfit worn with its drawing data: his long zebra nails (1060aa2d) and white
 toenails (7364c788) then showed on his PS5, after loading the save a second time.
 
+WHY HER FINGERNAILS DIDN'T SHOW FOR MOST (1.71.0). Lucia's look records hold a fingernail kit only after a manicure at the
+salon. Without one there was no place to take, so 1.70.0 left the records alone, and the game showed her natural nails.
+Proven on a PC (1 January 2027, four saves): the long zebra nails never showed without a manicure, with or without
+Vicki's look, and showed on the first load, after a change of outfit and after a restart both with a manicure and with
+the kit written into the records beside the toenail, as is done now. The toenails showed in all four.
+
 WHICH KITS. The game's drawing data gives a kit's part (CATEGORIES) and its model (the first resource): MODELS are the
 ones made for Lucia's body, by the names of the pieces NPCs wear (npcpiecedata). Another model is another body's, or one
 no name tells, and is refused for these parts unless it is written anyway."""

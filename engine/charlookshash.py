@@ -667,8 +667,13 @@ def _put(who, kits, e, hashes, worn=False):
         at = gone[0]
     elif worn:
         at = len(kits)
+    elif part == 'fingernails':                    # 1.71.0: beside the toenail, where a manicure goes (customnails.py)
+        toes = [i for i, (k, _) in enumerate(kits) if fits(who, k, 'toenails', hashes)]
+        if not toes:
+            return kits
+        at = toes[-1] + 1
     elif part in NA.PARTS:
-        return kits                                # 1.70.0: a look without a nail of this part gets none
+        return kits                                # 1.70.0: a look without a toenail gets none
     else:
         grp = [i for i, (k, _) in enumerate(kits) if _group(who, k, hashes) == PART_GROUP[part]]
         if not grp:
