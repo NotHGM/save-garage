@@ -38679,7 +38679,9 @@
     'item-code': 'hash hashes id custom clothes paste',
     spend: 'money freeze lag crash too much cash limit',
     '3d-quality': 'lag laggy fps slow browser crash graphics quality hd garage slow studio slow',
-    nw: 'connected stuck keep this page open transfer failed stuck transferring stuck on transferring',
+    // 1.71.0 (wolff5986, Discord, 1 Jan 2027): NW-102260-1 is the same failed connection and found nothing
+    nw: 'connected stuck keep this page open transfer failed stuck transferring stuck on transferring nw-102260-1 nw 102 ps5 error code connection failed network error while sending',
+    nwkeys: 'ps5 error code no transfer key in time nw 102',
     nothing: 'no saved data empty transfer list nothing to copy',
     'cloud-copy': 'ps plus cloud storage upload download online storage',
     'no-power': 'power button hold beep second ps5',

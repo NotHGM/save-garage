@@ -241,6 +241,12 @@ class EveryLanguage(unittest.TestCase):
             for k in self.GONE:
                 self.assertNotIn(k, d, (code, k[:40]))
 
+    def test_every_send_back_code_is_a_search_word(self):
+        # wolff5986 (Discord, 1 Jan 2027) searched for NW-102260-1 and found nothing
+        words = between(JS, 'const HELP_KW = {', '\n  };')
+        self.assertRegex(words, r"\n    nw: '[^']*nw-102260-1[^']*ps5 error code")
+        self.assertRegex(words, r"\n    nwkeys: '[^']*ps5 error code")
+
 
 if __name__ == '__main__':
     unittest.main()
