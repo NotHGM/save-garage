@@ -40,7 +40,9 @@ WANT = {
     'remove front plate': 'Take the front plate off a car', 'only rear plate': 'Take the front plate off a car',   # ant1226, z14nn_, .bashz and others, Discord
     'unlock underglow': 'Parts that are locked in the mod shop', 'spare vest': 'Spare vests',
     'bulletproof all cars': 'Make every vehicle bulletproof',
-    'max all cars': 'Upgrade all parked cars', 'tune all cars': 'Upgrade all parked cars',
+    'max all cars': 'Upgrade all parked cars',
+    'chapter v wardrobe bug': 'Stuck story missions', 'wardrobe glitch': 'Stuck story missions',   # wlsig., Discord, 1 Jan 2027
+    'kutte': 'Custom hash', 'final chapter vest': 'Custom hash',   # sundavall, Discord, 1 Jan 2027 'tune all cars': 'Upgrade all parked cars',
     'max upgrades': 'Upgrade all parked cars', 'hacked ps5': 'Jailbroken PS5 with Garlic SaveMgr', 'emblem color': 'Car Editor Studio', 'reset trim': 'Get a car’s normal parts back', 'remove facial hair': 'Can Jason be clean shaven?', 'ram plow': 'Merge cars', 'sprayed with tan': 'A look from NPC swap is sunburnt in the game', 'jet low fuel': 'Fix up every car', 'wardrobe no menu': 'The wardrobe in a story mission is empty or only shows Exit', 'armor refill': 'Spare vests',   # shadyboots, Discord; the game's own mod shop texts
     'body not changing': 'The body sliders changed nothing in the game',   # vladycho, hermesplayboy, cheramiapica, Discord
     'make jason bald': 'Make Jason bald', 'shaved head': 'Make Jason bald',   # drilleh_, boofmarcus, .mecir and others, Discord
