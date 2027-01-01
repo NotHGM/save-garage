@@ -138,7 +138,8 @@ class FoundPicker(unittest.TestCase):
             self.assertIn('Newest', text(chips[0]))
             self.assertIn('>SARC0003<', chips[1])
             self.assertIn('Manual save 4', text(chips[1]))
-            self.assertNotIn('Newest', text(chips[1]))
+            self.assertNotIn('data-newest', chips[1])              # not the newest of all: the newest manual one
+            self.assertIn('Newest manual save', text(chips[1]))
             self.assertIn('data-saved="%s"' % iso(T1), chips[1])
             self.assertNotIn('File date', html)
             self.assertIn('plat-send' if send else 'plat-open', chips[0])
