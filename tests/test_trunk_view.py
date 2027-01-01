@@ -45,7 +45,7 @@ class Refill(unittest.TestCase):
         self.assertIn("x.byItself || x.type === 'minigun'", code)                                     # minigun ammo
         self.assertIn("x.state === 'add' && x.unseen", code)                     # a pocket item the game shows nowhere, unless carried
         self.assertIn('return all ? out : out.filter(x => !x.exp);', code)       # the experimental ones only when asked for
-        self.assertEqual(len(re.findall(r'\bexp: ', code)), 2)
+        self.assertEqual(len(re.findall(r'\bexp: ', code)), 3)                     # consumables, ammo types and spare vests
         self.assertEqual(code.count('room-- < 1'), 2)                            # never past the free inventory slots
         self.assertEqual(JS.count('${refillCard(s)}'), 2)                        # in the trunk view and on Guns and ammo
 

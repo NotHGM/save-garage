@@ -93,7 +93,7 @@ class Page(unittest.TestCase):
     def test_offered(self):
         i = JS.index('  function rfPlan(file, whos, all')
         code = JS[i:JS.index('  const rfSnap = ', i)]
-        self.assertIn("kind: 'Armour', label: T('Spare vests')", code)         # seen working on a PS5: part of the one press
+        self.assertIn("kind: 'Armour', exp: true, label: T('Spare vests')", code)         # behind the box until seen on a PS5
         self.assertIn('free <= room', code)                                     # the character's inventory has room for them
         self.assertEqual(P.CHAR_KEYS.count('spareVests'), 1)
         for f in (ROOT / 'ui' / 'i18n').glob('*.json'):

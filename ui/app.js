@@ -16467,7 +16467,7 @@
       const V = W?.player?.characters?.find(c => c.key === who)?.vest, w = d.world?.[who] || {};
       if (V?.state === 'can_add' && !w.vest && !w.wearVest && !w.removeVest) out.push({who, kind: 'Armour', label: T('Bulletproof vest'), from: 0, to: W.player.vestArmour, go: () => { d.world[who] = {...(d.world[who] || {}), vest: true}; }});
       const L = V?.spare, free = L && !L.problem ? L.max - L.have : 0;      // the locker's spare vests (#1035)
-      if (free > 0 && free <= room && !w.spareVests && !w.removeVest) out.push({who, kind: 'Armour', label: T('Spare vests'), from: L.have, to: L.max, go: () => { d.world[who] = {...(d.world[who] || {}), spareVests: true}; }});
+      if (free > 0 && free <= room && !w.spareVests && !w.removeVest) out.push({who, kind: 'Armour', exp: true, label: T('Spare vests'), from: L.have, to: L.max, go: () => { d.world[who] = {...(d.world[who] || {}), spareVests: true}; }});
     }
     if (W && !W.failed && d.world && W.armour < W.armourMax && d.world.armour !== 'full') out.push({who: '', kind: 'Armour', label: T('Armour'), from: W.armour, to: W.armourMax, go: () => { d.world.armour = 'full'; }});
     return all ? out : out.filter(x => !x.exp);
@@ -31589,7 +31589,7 @@
     const V3 = V.spare;
     if (V3 && !V3.problem) {
       const full = V3.have >= V3.max;
-      rows += worldField(T('Spare vests'), 'tested', T('Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.'),
+      rows += worldField(T('Spare vests'), 'experimental', T('Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.'),
         dc.removeVest ? '' : dc.spareVests ? pending('spareVests', 'Will be filled.') : `<button class="btn small" data-act="world-fill" data-what="spareVests" data-who="${c.key}" ${full ? 'disabled' : ''}>${full ? 'Already full' : esc(T('Fill the locker'))}</button>`,
         esc(tkFill('{0} of {1} spare vests in the locker.', V3.have, V3.max)));
     }
