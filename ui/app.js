@@ -6202,6 +6202,7 @@
     if (a.barber && typeof a.barber === 'object' && bbCount(a.barber)) d.barber = bbEdit(a.barber);   // saved with Barber picks
     if (a.nails && typeof a.nails === 'object' && nlCount(a.nails)) d.nails = nlEdit(a.nails);   // saved with nail salon picks
     if (a.eyeColour && typeof a.eyeColour === 'object' && eyeCount(a.eyeColour)) d.eyeColour = eyeEdit(a.eyeColour);   // saved with an eye-colour pick (1.66.0)
+    if (a.foundWear) { const f = fwEdit(a.foundWear); if (fwCount(f)) d.foundWear = f; }   // saved with found hats and glasses
     if (gcCount(a.garmentColour)) d.garmentColour = gcEdit(a.garmentColour);   // saved with colours of clothes
     if (a.fursuit && fsEdit(a.fursuit)) d.fursuit = fsEdit(a.fursuit);   // saved with a fursuit
     if (a.charLooks && typeof a.charLooks === 'object' && clCount(a.charLooks)) d.charLooks = clEdit(a.charLooks);   // saved with a Character looks pick
@@ -6321,6 +6322,7 @@
                            ...(bbCount(d.barber) ? {barber: bbEdit(d.barber)} : {}),
                            ...(nlCount(d.nails) ? {nails: nlEdit(d.nails)} : {}),
                            ...(eyeCount(d.eyeColour) ? {eyeColour: {experimental: true, ...eyeEdit(d.eyeColour)}} : {}),
+                           ...(d.foundWear && fwCount(d.foundWear) ? {foundWear: {experimental: true, ...fwEdit(d.foundWear)}} : {}),
                            ...(gcCount(d.garmentColour) ? {garmentColour: {experimental: true, ...gcEdit(d.garmentColour)}} : {}),
                            ...(fsEdit(d.fursuit) ? {fursuit: {experimental: true, jason: fsEdit(d.fursuit)}} : {}),
                            ...(clCount(d.charLooks) ? {charLooks: {experimental: true, ...clEdit(d.charLooks)}} : {}),
@@ -6405,7 +6407,7 @@
     + (Array.isArray(g?.standout) ? g.standout.length : 0);
   const editCount = (d, file) => Object.keys(d.money).length + Object.keys(d.ammo).length + Object.keys(d.stats).length + worldCount(d.world)
                          + Object.keys(d.raw || {}).length + compCount(d.completion, file) + gunCount(d.guns) + wdCount(d.items) + rmCount(d.removeItems) + rcCount(d.removeClothes) + scCount(d.slotsCleanup) + toCount(d.trunkOutfits) + gbCount(d.gymBeach) + odCount(d.outfitDraw) + ggCount(d.gunGear) + (d.fixVariants ? 1 : 0) + (d.buckMeEarly ? 1 : 0) + gtCount(d.giveTools) + gaCount(d.garage) + (d.restoreSafehouse ? gaHouseCount(d.restoreSafehouse, file) : 0)
-                         + shCount(d.storyHair) + ttCount(d.tattoos) + bbCount(d.barber) + nlCount(d.nails) + eyeCount(d.eyeColour) + gcCount(d.garmentColour) + (fsEdit(d.fursuit) ? 1 : 0) + clCount(d.charLooks) + ndCount(d.npcDress) + nwCount(d.npcWear) + fiCount(d.fixInventory) + mcCount(d.mmChar) + lpCount(d.lookPiercings)
+                         + shCount(d.storyHair) + ttCount(d.tattoos) + bbCount(d.barber) + nlCount(d.nails) + eyeCount(d.eyeColour) + (d.foundWear ? fwCount(d.foundWear) : 0) + gcCount(d.garmentColour) + (fsEdit(d.fursuit) ? 1 : 0) + clCount(d.charLooks) + ndCount(d.npcDress) + nwCount(d.npcWear) + fiCount(d.fixInventory) + mcCount(d.mmChar) + lpCount(d.lookPiercings)
                          + ccCount(d.consumables) + consCount(d.missingAmmo) + ofCount(d.outfits) + eqCount(d.equip) + oeCount(d.outfitEditor);
   const stable = v => v && typeof v === 'object' && !Array.isArray(v) ? `{${Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',')}}` : JSON.stringify(v);
   const worldKey = w => stable(w || {});
@@ -6433,7 +6435,7 @@
   const odKey = c => odCount(c) ? '/od:' + [...c.characters].sort().join(',') : '';   // the drawing data its outfits miss (1.70.0)
   const norm = e => JSON.stringify(['money', 'ammo', 'stats'].map(k => (e?.[k] || []).map(c => [c.inv, c.idx, c.group, c.row, c.newValue, c.tier, c.repair]).sort())) + worldKey(e?.world)
     + JSON.stringify((e?.raw || []).map(c => [rawKey(c.section, c.path), c.newValue]).sort()) + worldKey(e?.completion) + gunsKey(e?.guns) + '|' + itemsKey(e?.items) + '|' + rmKey(e?.removeItems) + toKey(e?.trunkOutfits) + (gbCount(e?.gymBeach) ? '/gb:' + stable(gbEdit(e.gymBeach)) : '') + odKey(e?.outfitDraw) + '|' + rcKey(e?.removeClothing) + scKey(e?.slotsCleanup) + '|' + ggKey(e?.gunGear) + '|' + gaSig(e?.garage) + (e?.restoreSafehouse ? '|house' + [...(e.restoreSafehouse.homes || [])].sort().join() : '')
-    + '|' + stable(shEdit(e?.storyHair)) + '|' + ttKey(e) + '|' + stable(bbEdit(e?.barber)) + '|' + stable(nlEdit(e?.nails)) + '|eye' + stable(eyeEdit(e?.eyeColour)) + (gcCount(e?.garmentColour) ? '|gc' + stable(gcEdit(e.garmentColour)) : '') + (fsEdit(e?.fursuit) ? '|fs' + stable(fsEdit(e.fursuit)) : '') + '|' + stable(clEdit(e?.charLooks)) + (lpCount(e?.lookPiercings) ? '|lp' + stable(lpEdit(e.lookPiercings)) : '') + (ndCount(e?.npcDress) ? '|nd' + (e.npcDress?.force ? 'F' : '') + stable(ndEdit(e.npcDress)) : '') + (nwCount(e?.npcWear) ? '|nw' + stable(nwEdit(e.npcWear)) : '') + (e?.mmChar ? '|mc' + stable(e.mmChar) : '')
+    + '|' + stable(shEdit(e?.storyHair)) + '|' + ttKey(e) + '|' + stable(bbEdit(e?.barber)) + '|' + stable(nlEdit(e?.nails)) + '|eye' + stable(eyeEdit(e?.eyeColour)) + (e?.foundWear ? '|fw' + stable(fwEdit(e.foundWear)) : '') + (gcCount(e?.garmentColour) ? '|gc' + stable(gcEdit(e.garmentColour)) : '') + (fsEdit(e?.fursuit) ? '|fs' + stable(fsEdit(e.fursuit)) : '') + '|' + stable(clEdit(e?.charLooks)) + (lpCount(e?.lookPiercings) ? '|lp' + stable(lpEdit(e.lookPiercings)) : '') + (ndCount(e?.npcDress) ? '|nd' + (e.npcDress?.force ? 'F' : '') + stable(ndEdit(e.npcDress)) : '') + (nwCount(e?.npcWear) ? '|nw' + stable(nwEdit(e.npcWear)) : '') + (e?.mmChar ? '|mc' + stable(e.mmChar) : '')
     + '|' + stable(ccEdit(e?.consumables)) + '|' + gunsKey(e?.missingAmmo) + '|' + ofKey(e?.outfits) + '|' + stable(eqEdit(e?.equip)) + '|' + stable(oeEdit(e?.outfitEditor)) + '|' + (e?.fixVariants === true ? 'v' : '') + '|' + [...(e?.fixInventory?.characters || [])].sort().join(',') + '|' + [...(e?.giveTools?.give || [])].sort().join(',') + (e?.buckMeEarly ? '|bm' + e.buckMeEarly.tier : '');          // missing ammo's picks have the guns' shape {who: [ids]}; consumables' {who: {id: count | 'max'}} (ccEdit); outfits add {who: {add, clear}}
   const dirty = s => norm(draftList(draftOf(s.file))) !== norm(s.applied);
   // 1.71.0 (a walk through the app as a first-time player): a draft is relative to the save as it was opened, so what was
@@ -6489,7 +6491,7 @@
     const out = {...d};
     for (const k of DRAFT_PARTS) if (!out[k] || typeof out[k] !== 'object' || Array.isArray(out[k])) out[k] = {};
     if (out.fixInventory != null && !Array.isArray(out.fixInventory)) delete out.fixInventory;
-    for (const k of ['garage', 'storyHair', 'tattoos', 'barber', 'nails', 'eyeColour', 'garmentColour', 'fursuit', 'charLooks', 'lookPiercings', 'npcDress', 'npcWear', 'slotsCleanup', 'trunkOutfits', 'gymBeach', 'outfitDraw', 'restoreSafehouse', 'removeClothes', 'gunGear', 'mmChar']) if (out[k] != null && (typeof out[k] !== 'object' || Array.isArray(out[k]))) delete out[k];
+    for (const k of ['garage', 'storyHair', 'tattoos', 'barber', 'nails', 'eyeColour', 'foundWear', 'garmentColour', 'fursuit', 'charLooks', 'lookPiercings', 'npcDress', 'npcWear', 'slotsCleanup', 'trunkOutfits', 'gymBeach', 'outfitDraw', 'restoreSafehouse', 'removeClothes', 'gunGear', 'mmChar']) if (out[k] != null && (typeof out[k] !== 'object' || Array.isArray(out[k]))) delete out[k];
     if (out.garage?.add && typeof out.garage.add === 'object') gaPspecClean(out.garage);   // a 1.56.0 police spec pick also called (1.57.0)
     try { norm(draftList(out)); editCount(out, ''); } catch { return null; }
     return out;
@@ -10438,6 +10440,7 @@
     if (d.fixVariants) staged++;
     if (R?.giveTools?.tools?.some(x => x.canGive)) avail++;
     staged += gtCount(d.giveTools);
+    if (d.foundWear) staged += Object.keys(fwEdit(d.foundWear)[who] || {}).length;
     const inv = R?.invRepair?.characters?.find(x => x.key === who);
     if (inv && inv.state === 'repairable') avail++;
     if ((d.fixInventory || []).includes(who)) staged++;
@@ -10595,6 +10598,7 @@
     return wd3Intro('wrench', 'Add an item by its code, change hairstyles, and fix the shops and the wardrobe.', '', `<button type="button" class="link" data-act="wd-tattoos">Tattoos are under Clothing &amp; style</button>`) + `<div class="wd-tools-grid">
       <section class="group wd-tool-sec">${icMain(s, who)}</section>
       <section class="group wd-tool-sec">${shBlock(s, true)}</section>
+      <section class="group wd-tool-sec" data-exp-ask>${fwBlock(s, who)}</section>
       <section class="group wd-tool-sec">${eqMain(s, who)}</section>
       <section class="group wd-tool-sec mc-sec">${mcBlock(s, who)}</section>
       ${gtBlock(s)}
@@ -12290,6 +12294,70 @@
     }
     wdRender(true);
     $(`[data-eye-who="${CSS.escape(who)}"][data-eye-kit="${CSS.escape(kit || '')}"]`)?.focus({preventScroll: true});
+  }
+
+  // ---- Found hats and glasses (engine/foundwear.py, 1.71.0, experimental): the game's wardrobe lists Found Headwear and
+  // Found Eyewear, ten places each. What they hold comes with GET /api/items (foundWear), what can go in with GET
+  // /api/found-wear, asked for once. d.foundWear = {who: {hats: [hashes], glasses: [hashes]}}: a list as it shall be, and
+  // only the lists that differ from the save's.
+  const FWR = {list: null, q: {hats: '', glasses: ''}};
+  const FW_PARTS = [['hats', 'Found Headwear', 'Search hats, like “cowboy” or “Nicole”'], ['glasses', 'Found Eyewear', 'Search glasses, like “aviators” or “Nicole”']];
+  function fwEdit(x) {
+    const out = {};
+    for (const who of ['lucia', 'jason']) for (const [part] of FW_PARTS) {
+      const l = x?.[who]?.[part];
+      if (Array.isArray(l) && l.every(h => /^[0-9a-f]{8}$/.test(h))) (out[who] ||= {})[part] = [...l];
+    }
+    return out;
+  }
+  function fwCount(x) { return Object.values(fwEdit(x)).reduce((n, v) => n + Object.keys(v).length, 0); }
+  const fwName = (file, who, part, h) => gnLocal(h) || FWR.list?.[who]?.[part]?.find(x => x[0] === h)?.[1] || S.items[file]?.foundWear?.names?.[h] || `0x${h.toUpperCase()}`;
+  function fwReview(x, file) {
+    const R = S.items[file]?.foundWear?.characters;
+    return Object.entries(fwEdit(x)).flatMap(([who, v]) => Object.entries(v).map(([part, l]) => {
+      const say = y => (y || []).map(h => fwName(file, who, part, h)).join(', ') || T('Empty');
+      return {label: `${T(FW_PARTS.find(p => p[0] === part)[1])} (${whoName(who)})`, value: say(R?.[who]?.[part]), newValue: say(l)};
+    }));
+  }
+  function fwLoad() {
+    if (FWR.list) return;
+    FWR.list = {};
+    api('/api/found-wear').then(r => { FWR.list = r; if (S.tab === 'wardrobe') wdRender(true); }).catch(() => { FWR.list = {failed: true}; });
+  }
+  function fwBlock(s, who) {
+    fwLoad();
+    const R = S.items[s.file]?.foundWear, c = R?.characters?.[who], d = draftOf(s.file), on = wdExp() || !!d.foundWear;
+    const head = `<div class="section-head of-head"><h3>Found hats and glasses</h3>${riskTag('experimental')}
+      <p>A hat or glasses you pick up in the game go into the wardrobe there, under Found Headwear and Found Eyewear. Put any you like in those lists, other characters’ ones too, without changing your outfits.</p></div>`;
+    if (!c) return head + `<div class="callout">${esc('These lists can’t be read in this save.')}</div>`;
+    const row = (part, h, acts) => `<li><div class="oe-kit-row"><span class="wd-ic-badge sm" aria-hidden="true">${ic(part === 'hats' ? 'hat' : 'glasses')}</span><div class="oe-kit-txt"><span class="nm" data-no-i18n>${esc(fwName(s.file, who, part, h))}</span><span class="sub fig" data-no-i18n>0x${h.toUpperCase()}</span></div></div>
+        <div class="oe-found-acts">${gmLinkBtn(h, true)}${acts}</div></li>`;
+    const block = ([part, title, hint]) => {
+      const now = fwEdit(d.foundWear)[who]?.[part] || c[part], picked = d.foundWear?.[who]?.[part], full = now.length >= R.places;
+      const q = FWR.q[part].trim().toLowerCase(), words = q.split(/\s+/);
+      const hit = q.length < 2 ? [] : (FWR.list[who]?.[part] || []).filter(([h, nm]) => { const t = `${nm} ${gnLocal(h)} ${h}`.toLowerCase(); return words.every(w => t.includes(w.replace(/^0x/, ''))); });
+      return `<section class="fw-part" aria-labelledby="fw-${part}-h"><div class="fw-head"><h4 id="fw-${part}-h">${esc(title)}</h4><span class="fig" data-no-i18n>${now.length} / ${R.places}</span>
+          ${picked ? `<button type="button" class="btn small quiet" data-act="fw-undo" data-part="${part}">${ic('undo')}<span>Undo</span></button>` : ''}</div>
+        ${now.length ? `<ul class="oe-found">${now.map(h => row(part, h, `<button type="button" class="btn small" data-act="fw-del" data-part="${part}" data-id="${h}" ${on ? '' : 'disabled'}>Remove</button>`)).join('')}</ul>` : '<p class="note">Nothing in this list yet.</p>'}
+        ${full ? '<p class="note">All ten places are taken. Remove one to add another.</p>' : `<search class="row"><label class="vh" for="fw-q-${part}">${esc(hint)}</label><input id="fw-q-${part}" type="search" class="in" data-fw-q="${part}" placeholder="${esc(hint)}" value="${esc(FWR.q[part])}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"></search>
+        ${FWR.list.failed ? '<p class="note">The list of hats and glasses didn’t load. Reload the page.</p>' : hit.length ? `<ul class="oe-found">${hit.slice(0, 20).map(([h]) => row(part, h, now.includes(h) ? '<span class="sub">In the list</span>' : `<button type="button" class="btn small primary" data-act="fw-add" data-part="${part}" data-id="${h}" ${on ? '' : 'disabled'}>Add</button>`)).join('')}</ul>${hit.length > 20 ? '<p class="note">More match. Type more letters to narrow it down.</p>' : ''}`
+          : q.length >= 2 ? '<p class="note">Nothing matches. Hats and glasses from the shops are under Clothing &amp; style.</p>' : ''}`}</section>`;
+    };
+    return head + (on ? '' : wdExpLine()) + `<div class="fw-parts">${FW_PARTS.map(block).join('')}</div>
+      <p class="note">In the game, open the wardrobe and look under Found Headwear or Found Eyewear. The game can lose found things, so save the ones you like to your wardrobe there.</p>`;
+  }
+  function onFoundWear(a, b) {
+    const s = slotOf(S.slot), who = S.wd.who, part = b.dataset.part, h = b.dataset.id;
+    const have = s && S.items[s.file]?.foundWear?.characters?.[who]?.[part];
+    if (!have) return;
+    const d = draftOf(s.file), all = fwEdit(d.foundWear), now = all[who]?.[part] || have;
+    const next = a === 'fw-undo' ? have : a === 'fw-del' ? now.filter(x => x !== h) : now.includes(h) || now.length >= S.items[s.file].foundWear.places ? now : [...now, h];
+    (all[who] ||= {})[part] = next;
+    if ([...next].sort().join() === [...have].sort().join()) delete all[who][part];
+    if (!Object.keys(all[who]).length) delete all[who];
+    if (Object.keys(all).length) d.foundWear = all; else delete d.foundWear;
+    wdRender(true);
+    $(`[data-fw-q="${part}"]`)?.focus({preventScroll: true});
   }
 
   // ---- EXPCODES' FORK: CHARACTER GLITCHES (engine/mmchar.py), ported in 1.57.0 from expcodes' fork (github.com/expcodes/save-garage, GPL-3.0) with permission of the licence; credited in CREDITS.md and in
@@ -37267,7 +37335,7 @@
   // page names it, so a report says where to look. The field is the engine's own words, left in English.
   const BAD_PART = {garage: 'Garage', guns: 'Weapons', items: 'Clothes and outfits', removeItems: 'Clothes and outfits', removeClothing: 'Clothes and outfits', gunGear: 'Weapon parts',
     fixInventory: 'Clothes and outfits', storyHair: 'Clothes and outfits', tattoos: 'Clothes and outfits', barber: 'Barber', charLooks: 'Character looks', lookPiercings: 'Character looks', npcDress: 'Outfit editor', npcWear: 'Clothes and outfits', mmChar: 'Clothes and outfits', fixVariants: 'Weapon variants', giveTools: 'Give tools early', buckMeEarly: 'Money', consumables: 'Consumables',
-    missingAmmo: 'Ammo', ammo: 'Ammo', money: 'Money', stats: 'Stats', raw: 'Save data', outfits: 'Saved outfits', trunkOutfits: 'Saved outfits', gymBeach: 'Saved outfits', outfitDraw: 'Saved outfits', garmentColour: 'Clothes and outfits',
+    missingAmmo: 'Ammo', ammo: 'Ammo', money: 'Money', stats: 'Stats', raw: 'Save data', outfits: 'Saved outfits', trunkOutfits: 'Saved outfits', gymBeach: 'Saved outfits', outfitDraw: 'Saved outfits', garmentColour: 'Clothes and outfits', foundWear: 'Found hats and glasses',
     outfitEditor: 'Outfit editor', equip: 'Equip item by hash', 'completion.missedEvents': 'Missed events', 'completion.raceTrials': 'Race trials', 'completion.trackRaces': 'Races won at a track', 'completion.styleScans': 'Magazine and poster scans',
     'completion.storyFixes': 'Story fixes', 'completion.hideoutWatches': 'Hideout watch repair', 'completion.heistPrep': 'Heist prep', 'completion.shopIntros': 'Mod shop intros', 'completion.rangeRewards': 'Shooting range rewards', 'completion.storyBlock': 'Stuck story missions', 'completion.encounters': 'Street encounters', 'completion.restock': 'Fill robbed places again', 'completion.gangRefill': 'Fill gang hideouts again', 'world.radio': 'Radio tracks', 'world.contacts': 'Phone contacts', 'world.news': 'News articles', 'world.season': 'Season and colours', 'world.phone': 'Phone wallpaper, ringtone and case', 'world.reset': 'Reset the world', 'completion.cheats': 'Cheats', 'completion.sidemissions': 'Record optional tasks', 'world.teleport': 'Teleport', 'world.builder': 'Map builder', 'world.fog': 'Map',
     'world.levels': 'Strength, cardio and focus', 'world.growth': 'Health, stamina, melee and focus bars'};
@@ -37472,6 +37540,8 @@
     ['Add by item code', [W_EDIT, W_WD, 'Tools & hair'], 'add item code hash id ids 0x internal name paste outfit ids npc hair lookup put insert hair clothes advanced', {tab: 'wardrobe', wd: 'tools', find: 'Add by item code'}],
     ['Wear it now with this look', [W_EDIT, W_WD, 'Outfit editor'], 'wear it now wear outfit on npc look dress npc change npc clothes keep npc face equip outfit now own face comes back wardrobe in game loses face', {tab: 'wardrobe', wd: 'editor', find: 'Wear it now with this look'}, 'Wear it now is only for a character with an NPC look on. Pick the look in NPC swap first, or save it.'],
     ['Add a whole list of item codes', [W_EDIT, W_WD, 'Outfit editor'], 'list of codes hashes several item codes outfit hashes paste list npc hashes fit hashes state insert enter', {tab: 'wardrobe', wd: 'editor', paste: {list: true}}, 'Pick an outfit, open Advanced options, then Have a whole list of codes?'],
+    ['Found Headwear', [W_EDIT, W_WD, 'Tools & hair'], 'found hats hat cap helmet wardrobe npc keep pick up picked up', {tab: 'wardrobe', wd: 'tools', find: 'Found hats and glasses'}],
+    ['Found Eyewear', [W_EDIT, W_WD, 'Tools & hair'], 'found glasses sunglasses shades goggles wardrobe npc keep pick up picked up', {tab: 'wardrobe', wd: 'tools', find: 'Found hats and glasses'}],
     ['Equip item by hash', [W_EDIT, W_WD, 'Tools & hair'], 'hash code equip 0x', {tab: 'wardrobe', wd: 'tools', find: 'Equip item by hash'}],
     ['Remove weapons', [W_EDIT, W_WD, 'Tools & hair'], 'remove delete take out guns weapons melee knives bats golf club wheel locker flare gun flasher leuchtpistole machete hammer', {tab: 'wardrobe', wd: 'tools', find: 'Remove weapons'}],
     ['Remove owned clothing', [W_EDIT, W_WD, 'Tools & hair'], 'remove clothes take off mission merch', {tab: 'wardrobe', wd: 'tools', find: 'Remove owned clothing'}],
@@ -39662,6 +39732,7 @@
       .concat(nwReview(d.npcWear))
       .concat(nlReview(d.nails, s.file))
       .concat(eyeReview(d.eyeColour, s.file))
+      .concat(d.foundWear ? fwReview(d.foundWear, s.file) : [])
       .concat(gcReview(d.garmentColour))
       .concat(fsReview(d.fursuit))
       .concat((d.fixInventory || []).map(k => { const R = S.items[s.file]?.invRepair?.characters?.find(x => x.key === k);
@@ -40956,6 +41027,7 @@
     if (a === 'sc-bank' || a === 'slots-go') { onSlots(a, b); return; }
     if (a.startsWith('gg-')) { onGunGear(a, b); return; }
     if (a.startsWith('eq-')) { onEquip(a, b); return; }
+    if (a.startsWith('fw-')) { onFoundWear(a, b); return; }
     if (a.startsWith('ic-')) { onItemCode(a, b); return; }   // Add by item code (1.57.0)
     if (a.startsWith('oe-')) { onOutfitEditor(a, b); return; }
     if (a === 'myo-undo') { myoUndo(); return; }
@@ -41931,7 +42003,7 @@
     S.saveAsk = null; S.reviewOpen = false;       // the list covered half a small screen after the save
     const d = draftList(draftOf(s.file));
     const none = !d.money.length && !d.ammo.length && !d.stats.length && !Object.keys(d.world).length && !d.raw.length && !compCount(d.completion, s.file) && !gunCount(d.guns) && !d.items?.add?.length && !d.removeItems?.remove?.length && !d.removeClothing && !d.gunGear && !d.fixVariants && !d.buckMeEarly && !d.giveTools && !d.fixInventory && !d.garage && !d.consumables && !d.missingAmmo && !d.outfits && !d.equip && !d.outfitEditor && !d.storyHair && !ttCount(d.tattoos) && !bbCount(d.barber) && !d.mmChar
-      && !d.charLooks && !d.lookPiercings && !d.npcDress && !d.npcWear && !d.nails && !eyeCount(d.eyeColour) && !gcCount(d.garmentColour) && !d.fursuit && !d.slotsCleanup && !d.trunkOutfits && !d.gymBeach && !d.outfitDraw && !d.restoreSafehouse;   // 1.58.0: a Character look, nails or a bank cleanup alone is an edit too (Discord
+      && !d.charLooks && !d.lookPiercings && !d.npcDress && !d.npcWear && !d.nails && !eyeCount(d.eyeColour) && !d.foundWear && !gcCount(d.garmentColour) && !d.fursuit && !d.slotsCleanup && !d.trunkOutfits && !d.gymBeach && !d.outfitDraw && !d.restoreSafehouse;   // 1.58.0: a Character look, nails or a bank cleanup alone is an edit too (Discord
     // 1580835771663908890, Xbox, 1.57.0: a look picked on an untouched save was refused as no_change, on any console)
     if (none && !s.modified) { saveRefused('no_change'); return false; }          // was a silent return
     if (none) {                                // this save's original only: the other saves keep their edits, saved or not
@@ -42049,6 +42121,12 @@
       clearTimeout(oeTimer);
       oeTimer = setTimeout(() => { EQ.q = el.value; const pos = el.selectionStart; wdRender(true);
         const n = $('[data-eq-q]'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 250);
+      return;
+    }
+    if (el.dataset?.fwQ !== undefined) {             // the found hats' and glasses' search
+      clearTimeout(oeTimer);
+      oeTimer = setTimeout(() => { FWR.q[el.dataset.fwQ] = el.value; const pos = el.selectionStart; wdRender(true);
+        const n = $(`[data-fw-q="${el.dataset.fwQ}"]`); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 250);
       return;
     }
     if (el.dataset?.clQ !== undefined) {             // Character looks' search on the name (1.58.0, npcall)

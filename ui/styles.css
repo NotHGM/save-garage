@@ -1303,6 +1303,12 @@ html:has(.wdx-shell[data-wdx-full="true"]) { overflow: hidden; }
 
 .wd-tools-grid { display: grid; gap: var(--sg-space-5); min-width: 0; }
 .wd-tool-sec { padding: var(--sg-space-4); border-radius: var(--sg-radius-lg, var(--sg-radius-md)); background: var(--sg-surface-1); border: 1px solid var(--sg-line-1); box-shadow: var(--sg-elev-1); min-width: 0; }
+.fw-parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--sg-space-5); align-items: start; margin-block: var(--sg-space-4); }
+.fw-part { display: grid; gap: var(--sg-space-3); min-width: 0; }
+.fw-head { display: flex; align-items: center; gap: var(--sg-space-3); min-height: 2.25rem; }
+.fw-part > .row > .in { flex: 1; max-width: none; }
+.fw-head h4 { margin: 0; }
+.fw-head .btn { margin-inline-start: auto; }
 .wd-fixes-wrap { display: grid; gap: var(--sg-space-4); }
 .wd-fixes-wrap .wd-foot { margin: 0; padding: var(--sg-space-4); border-radius: var(--sg-radius-md); background: var(--sg-surface-1); border: 1px solid var(--sg-line-1); }
 /* 1.71.0: how much hair, make-up and how many tattoos the Remove button takes out, one line each */

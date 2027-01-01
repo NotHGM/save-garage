@@ -154,7 +154,8 @@ WEBEDIT_BLOCK = ('/api/pair', '/api/download', '/api/upload', '/api/send-prep', 
 WEBEDIT_ALLOW = frozenset((
     '/api/state', '/api/drafts', '/api/slot', '/api/slot-note', '/api/savedata', '/api/world', '/api/teleport/ground',
     '/api/completion', '/api/completion/reapply', '/api/progress-export', '/api/trophies', '/api/missions',
-    '/api/items', '/api/items/catalog', '/api/garments', '/api/garment-names', '/api/models3d', '/api/outfit-art',
+    '/api/items', '/api/items/catalog', '/api/garments', '/api/garment-names', '/api/garment-colours', '/api/found-wear',
+    '/api/models3d', '/api/outfit-art',
     '/api/outfit-editor', '/api/item-code', '/api/equip', '/api/story-hair', '/api/modded-looks', '/api/wardrobe-check',
     '/api/garage', '/api/mymods/char', '/api/mymods/origwords', '/api/local-open', '/api/local-close', '/api/local-file',
     '/api/preview', '/api/patch', '/api/patch-many', '/api/stash-edits', '/api/stunt-edits', '/api/cancel',
@@ -4704,6 +4705,12 @@ def slot_items(slot):
         except Exception as e:                  # a save this can't read leaves the rest of the section working
             out['garmentColour'] = None
             out['errors']['garmentColour'] = repr(e)[:200]
+        try:                                    # 1.71.0 (foundwear.py, experimental): the wardrobe's Found Headwear and Found Eyewear
+            import foundwear
+            out['foundWear'] = foundwear.read(b)
+        except Exception as e:                  # a save this can't read leaves the rest of the section working
+            out['foundWear'] = None
+            out['errors']['foundWear'] = repr(e)[:200]
         try:                                    # 1.66.0 (eyecolour.py, experimental): each character's worn eye kit now and the colours on offer
             import eyecolour
             out['eyeColour'] = eyecolour.read(b)
@@ -6634,6 +6641,10 @@ def patch_edits(body):
             raise ValueError('eyeColour must be an object')   # rejects any key but experimental and the characters, so
         edits['eyeColour'] = body['eyeColour']  # pass through plain (no xbox flag), like npcWear. Without this the eye
                                                 # colour save path got dropped server-side and returned no_change (#694).
+    if body.get('foundWear'):                   # found hats and glasses (foundwear.py, experimental), which checks the rest
+        if not isinstance(body['foundWear'], dict):
+            raise ValueError('foundWear must be an object')
+        edits['foundWear'] = body['foundWear']
     if body.get('fursuit'):                     # Jason's fursuit in the player's colours (fursuit.py, experimental)
         if not isinstance(body['fursuit'], dict):
             raise ValueError('fursuit must be an object')
@@ -11835,6 +11846,12 @@ class H(BaseHTTPRequestHandler):
         if path == '/api/garments':                    # the clothing catalogue (static, no save needed, nothing written)
             try:
                 return self._send(200, raw=garment_catalog())
+            except Exception as e:
+                return self._send(500, {'error': 'internal', 'detail': self._why(e)})
+        if path == '/api/found-wear':                  # the hats and glasses that can be put among the found ones (static, foundwear.py)
+            try:
+                import foundwear
+                return self._send(200, foundwear.catalogue())
             except Exception as e:
                 return self._send(500, {'error': 'internal', 'detail': self._why(e)})
         if path == '/api/garment-colours':            # the garments that can take another colour (static, garmentcolour.py): 8 letters each

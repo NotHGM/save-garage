@@ -709,8 +709,10 @@ def _apply(b, edits, items0):
         import eyecolour                             # head-set look records to a chosen colour, with its render-cache
         b, elog = _look_defer('eyeColour', eyecolour.apply, b, edits['eyeColour'], deferred)   # entry; holes-only,
         log += elog                                  # cannot corrupt a save
-    if edits.get('mmChar'):                          # Character glitches (mmchar.py, expcodes' fork, experimental):
-        import mmchar                                # any look kit in the look records, the player model; after the
+    if edits.get('foundWear'):                       # 1.71.0 (foundwear.py, experimental): the wardrobe's Found Headwear and
+        import foundwear                             # Found Eyewear: rows of their own in the section
+        b, flog = _step('foundWear', foundwear.apply, b, edits['foundWear'])
+        log += flog
     if edits.get('mmChar'):                          # Character glitches (mmchar.py, expcodes' fork, experimental):
         import mmchar                                # any look kit in the look records, the player model; after the
         b, clog = _step('mmChar', mmchar.apply, b, edits['mmChar'])   # tattoos, so its picks are the last word
