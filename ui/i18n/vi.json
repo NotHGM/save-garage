@@ -15147,7 +15147,6 @@
 "You:": "Bạn:",
 "Helper:": "Trợ lý:",
 "Hi! Tell me what you want to do, or what went wrong. I know my way around Save Garage, and I can do some things for you.": "Chào bạn! Hãy cho tôi biết bạn muốn làm gì hoặc có gì trục trặc. Tôi biết rõ Save Garage và có thể làm giúp bạn vài việc.",
-"Your question goes to savegarage.dev, and from there to an AI service that writes the answer. The page you are on, the name of the save slot and the code of an error go with it, so the answer fits.": "Câu hỏi của bạn được gửi đến savegarage.dev, rồi đến một dịch vụ AI viết câu trả lời. Trang bạn đang xem, tên ô lưu và mã lỗi được gửi kèm để câu trả lời phù hợp.",
 "Your save, your account and your passwords are never sent. Don’t type them into the chat.": "Bản lưu, tài khoản và mật khẩu của bạn không bao giờ được gửi. Đừng gõ chúng vào khung chat.",
 "OK, start": "OK, bắt đầu",
 "Looking it up…": "Đang tìm…",
@@ -15213,5 +15212,10 @@
 "{0} things loaded fine on a PC, and {1} crashed the game.": "Trên PC, {0} vật thể tải ổn, còn {1} vật thể làm game bị văng.",
 "Nobody has tried this many on a console yet, so keep your old save until you have seen it.": "Chưa ai thử nhiều như vậy trên máy console, nên hãy giữ bản lưu cũ cho đến khi bạn thấy tận mắt.",
 "Shotgun non-lethal ammo": "Đạn súng hoa cải không gây chết người",
-"The non-lethal ammo some chapter {0} missions hand out isn’t added with all the others. Add it one type at a time. In the game its numbers are blue instead of white. A player used the rubber assault rifle ammo on a PS5, and nobody has tried the shotgun ammo yet.": "Đạn không gây chết người mà một số nhiệm vụ chương {0} đưa cho bạn không được thêm cùng với tất cả các loại khác. Hãy thêm từng loại một. Trong game, số của loại đạn này có màu xanh dương thay vì màu trắng. Một người chơi đã dùng đạn cao su của súng trường tấn công trên PS5, còn đạn súng hoa cải thì chưa ai thử."
+"The non-lethal ammo some chapter {0} missions hand out isn’t added with all the others. Add it one type at a time. In the game its numbers are blue instead of white. A player used the rubber assault rifle ammo on a PS5, and nobody has tried the shotgun ammo yet.": "Đạn không gây chết người mà một số nhiệm vụ chương {0} đưa cho bạn không được thêm cùng với tất cả các loại khác. Hãy thêm từng loại một. Trong game, số của loại đạn này có màu xanh dương thay vì màu trắng. Một người chơi đã dùng đạn cao su của súng trường tấn công trên PS5, còn đạn súng hoa cải thì chưa ai thử.",
+"Your question goes to savegarage.dev, and from there to Anthropic, the company whose AI writes the answer. The page you are on, the name of the save slot and the code of an error go with it, so the answer fits.": "Câu hỏi của bạn được gửi đến savegarage.dev, rồi đến Anthropic, công ty có AI viết câu trả lời. Trang bạn đang xem, tên ô lưu và mã lỗi được gửi kèm để câu trả lời phù hợp.",
+"The helper is an AI. It has learned from Save Garage’s own help, error list, guides and changelogs.": "Trợ lý là AI. Nó đã học từ phần trợ giúp, danh sách lỗi, hướng dẫn và nhật ký thay đổi của chính Save Garage.",
+"What it has learned from:": "Nó đã học từ đâu:",
+"Save Garage’s own help, error list, guides and changelogs.": "phần trợ giúp, danh sách lỗi, hướng dẫn và nhật ký thay đổi của chính Save Garage.",
+"About the helper": "Về trợ lý"
 }

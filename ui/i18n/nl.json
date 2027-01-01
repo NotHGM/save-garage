@@ -15147,7 +15147,6 @@
 "You:": "Jij:",
 "Helper:": "Helper:",
 "Hi! Tell me what you want to do, or what went wrong. I know my way around Save Garage, and I can do some things for you.": "Hoi! Vertel me wat je wilt doen, of wat er misging. Ik ken Save Garage goed en kan sommige dingen voor je doen.",
-"Your question goes to savegarage.dev, and from there to an AI service that writes the answer. The page you are on, the name of the save slot and the code of an error go with it, so the answer fits.": "Je vraag gaat naar savegarage.dev en vandaar naar een AI-dienst die het antwoord schrijft. De pagina waar je bent, de naam van de saveplek en een foutcode gaan mee, zodat het antwoord klopt.",
 "Your save, your account and your passwords are never sent. Don’t type them into the chat.": "Je save, je account en je wachtwoorden worden nooit verstuurd. Typ ze niet in de chat.",
 "OK, start": "Oké, beginnen",
 "Looking it up…": "Ik zoek het op…",
@@ -15213,5 +15212,10 @@
 "{0} things loaded fine on a PC, and {1} crashed the game.": "Op een pc laadden {0} dingen prima, met {1} crashte het spel.",
 "Nobody has tried this many on a console yet, so keep your old save until you have seen it.": "Niemand heeft er nog zoveel op een console geprobeerd, dus bewaar je oude save tot je het hebt gezien.",
 "Shotgun non-lethal ammo": "Niet-dodelijke munitie voor shotgun",
-"The non-lethal ammo some chapter {0} missions hand out isn’t added with all the others. Add it one type at a time. In the game its numbers are blue instead of white. A player used the rubber assault rifle ammo on a PS5, and nobody has tried the shotgun ammo yet.": "De niet-dodelijke munitie die sommige missies van hoofdstuk {0} geven, wordt niet met alle andere toegevoegd. Voeg die per soort toe. In het spel zijn de cijfers blauw in plaats van wit. Een speler heeft de rubberen munitie voor het aanvalsgeweer op een PS5 gebruikt, de munitie voor de shotgun heeft nog niemand geprobeerd."
+"The non-lethal ammo some chapter {0} missions hand out isn’t added with all the others. Add it one type at a time. In the game its numbers are blue instead of white. A player used the rubber assault rifle ammo on a PS5, and nobody has tried the shotgun ammo yet.": "De niet-dodelijke munitie die sommige missies van hoofdstuk {0} geven, wordt niet met alle andere toegevoegd. Voeg die per soort toe. In het spel zijn de cijfers blauw in plaats van wit. Een speler heeft de rubberen munitie voor het aanvalsgeweer op een PS5 gebruikt, de munitie voor de shotgun heeft nog niemand geprobeerd.",
+"Your question goes to savegarage.dev, and from there to Anthropic, the company whose AI writes the answer. The page you are on, the name of the save slot and the code of an error go with it, so the answer fits.": "Je vraag gaat naar savegarage.dev en vandaar naar Anthropic, het bedrijf waarvan de AI het antwoord schrijft. De pagina waar je bent, de naam van de saveplek en een foutcode gaan mee, zodat het antwoord klopt.",
+"The helper is an AI. It has learned from Save Garage’s own help, error list, guides and changelogs.": "De helper is een AI. Hij heeft geleerd van de eigen hulp, foutenlijst, handleidingen en changelogs van Save Garage.",
+"What it has learned from:": "Waarvan hij heeft geleerd:",
+"Save Garage’s own help, error list, guides and changelogs.": "de eigen hulp, foutenlijst, handleidingen en changelogs van Save Garage.",
+"About the helper": "Over de helper"
 }

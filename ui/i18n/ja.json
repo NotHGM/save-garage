@@ -15147,7 +15147,6 @@
 "You:": "あなた:",
 "Helper:": "ヘルパー:",
 "Hi! Tell me what you want to do, or what went wrong. I know my way around Save Garage, and I can do some things for you.": "こんにちは！やりたいことや、うまくいかなかったことを教えてください。Save Garageのことは詳しいので、代わりにできることもあります。",
-"Your question goes to savegarage.dev, and from there to an AI service that writes the answer. The page you are on, the name of the save slot and the code of an error go with it, so the answer fits.": "質問はsavegarage.devに送られ、そこから回答を書くAIサービスに渡されます。合った回答になるように、今いるページ、セーブスロットの名前、エラーコードも一緒に送られます。",
 "Your save, your account and your passwords are never sent. Don’t type them into the chat.": "セーブ、アカウント、パスワードが送られることはありません。チャットに入力しないでください。",
 "OK, start": "OK、始める",
 "Looking it up…": "調べています…",
@@ -15213,5 +15212,10 @@
 "{0} things loaded fine on a PC, and {1} crashed the game.": "PC では {0} 個は問題なく読み込めましたが、{1} 個ではゲームがクラッシュしました。",
 "Nobody has tried this many on a console yet, so keep your old save until you have seen it.": "コンソールでこれだけの数を試した人はまだいないので、ゲームで確かめるまで前のセーブを残しておいてください。",
 "Shotgun non-lethal ammo": "非致死性ショットガン弾",
-"The non-lethal ammo some chapter {0} missions hand out isn’t added with all the others. Add it one type at a time. In the game its numbers are blue instead of white. A player used the rubber assault rifle ammo on a PS5, and nobody has tried the shotgun ammo yet.": "チャプター{0}の一部のミッションでもらえる非致死性の弾は、ほかの弾とまとめては追加されません。1種類ずつ追加してください。ゲーム内では数字が白ではなく青で表示されます。ゴム製アサルトライフル弾はPS5で使ったプレイヤーがいますが、ショットガン弾はまだ誰も試していません。"
+"The non-lethal ammo some chapter {0} missions hand out isn’t added with all the others. Add it one type at a time. In the game its numbers are blue instead of white. A player used the rubber assault rifle ammo on a PS5, and nobody has tried the shotgun ammo yet.": "チャプター{0}の一部のミッションでもらえる非致死性の弾は、ほかの弾とまとめては追加されません。1種類ずつ追加してください。ゲーム内では数字が白ではなく青で表示されます。ゴム製アサルトライフル弾はPS5で使ったプレイヤーがいますが、ショットガン弾はまだ誰も試していません。",
+"Your question goes to savegarage.dev, and from there to Anthropic, the company whose AI writes the answer. The page you are on, the name of the save slot and the code of an error go with it, so the answer fits.": "質問はsavegarage.devに送られ、そこから回答を書くAIの会社Anthropicに渡されます。合った回答になるように、今いるページ、セーブスロットの名前、エラーコードも一緒に送られます。",
+"The helper is an AI. It has learned from Save Garage’s own help, error list, guides and changelogs.": "ヘルパーはAIです。Save Garage自身のヘルプ、エラー一覧、ガイド、更新履歴から学んでいます。",
+"What it has learned from:": "学んだもの：",
+"Save Garage’s own help, error list, guides and changelogs.": "Save Garage自身のヘルプ、エラー一覧、ガイド、更新履歴。",
+"About the helper": "ヘルパーについて"
 }

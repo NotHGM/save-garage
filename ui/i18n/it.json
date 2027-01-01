@@ -15147,7 +15147,6 @@
 "You:": "Tu:",
 "Helper:": "Assistente:",
 "Hi! Tell me what you want to do, or what went wrong. I know my way around Save Garage, and I can do some things for you.": "Ciao! Dimmi cosa vuoi fare o cosa è andato storto. Conosco bene Save Garage e posso fare alcune cose per te.",
-"Your question goes to savegarage.dev, and from there to an AI service that writes the answer. The page you are on, the name of the save slot and the code of an error go with it, so the answer fits.": "La tua domanda va a savegarage.dev e da lì a un servizio di IA che scrive la risposta. Con essa vanno la pagina in cui sei, il nome dello slot e il codice di un errore, così la risposta è adatta.",
 "Your save, your account and your passwords are never sent. Don’t type them into the chat.": "Il salvataggio, l’account e le password non vengono mai inviati. Non scriverli nella chat.",
 "OK, start": "OK, inizia",
 "Looking it up…": "Sto cercando…",
@@ -15213,5 +15212,10 @@
 "{0} things loaded fine on a PC, and {1} crashed the game.": "Su un PC {0} oggetti si sono caricati bene, con {1} il gioco è andato in crash.",
 "Nobody has tried this many on a console yet, so keep your old save until you have seen it.": "Nessuno ne ha ancora provati così tanti su una console, quindi tieni il vecchio salvataggio finché non l’hai visto.",
 "Shotgun non-lethal ammo": "Munizioni non letali per fucile a pompa",
-"The non-lethal ammo some chapter {0} missions hand out isn’t added with all the others. Add it one type at a time. In the game its numbers are blue instead of white. A player used the rubber assault rifle ammo on a PS5, and nobody has tried the shotgun ammo yet.": "Le munizioni non letali che danno alcune missioni del capitolo {0} non vengono aggiunte insieme a tutte le altre. Aggiungile un tipo alla volta. Nel gioco i loro numeri sono blu invece che bianchi. Un giocatore ha usato le munizioni di gomma per fucile d’assalto su una PS5, e nessuno ha ancora provato quelle per fucile a pompa."
+"The non-lethal ammo some chapter {0} missions hand out isn’t added with all the others. Add it one type at a time. In the game its numbers are blue instead of white. A player used the rubber assault rifle ammo on a PS5, and nobody has tried the shotgun ammo yet.": "Le munizioni non letali che danno alcune missioni del capitolo {0} non vengono aggiunte insieme a tutte le altre. Aggiungile un tipo alla volta. Nel gioco i loro numeri sono blu invece che bianchi. Un giocatore ha usato le munizioni di gomma per fucile d’assalto su una PS5, e nessuno ha ancora provato quelle per fucile a pompa.",
+"Your question goes to savegarage.dev, and from there to Anthropic, the company whose AI writes the answer. The page you are on, the name of the save slot and the code of an error go with it, so the answer fits.": "La tua domanda va a savegarage.dev e da lì ad Anthropic, l’azienda la cui IA scrive la risposta. Con essa vanno la pagina in cui sei, il nome dello slot e il codice di un errore, così la risposta è adatta.",
+"The helper is an AI. It has learned from Save Garage’s own help, error list, guides and changelogs.": "L’assistente è un’IA. Ha imparato dalla guida in linea, dall’elenco degli errori, dalle guide e dalle note di versione di Save Garage.",
+"What it has learned from:": "Da cosa ha imparato:",
+"Save Garage’s own help, error list, guides and changelogs.": "dalla guida in linea, dall’elenco degli errori, dalle guide e dalle note di versione di Save Garage.",
+"About the helper": "Informazioni sull’assistente"
 }

@@ -36844,6 +36844,7 @@
     ['helper', 'What does the helper send?', () =>
       para('The helper is the chat window in the official downloads. It sends nothing until you agree to it and ask something.')
       + safeList([
+        ['What it has learned from:', 'Save Garage’s own help, error list, guides and changelogs.'],
         ['What goes out:', 'what you write in the chat, your language, the page you are on, the kind of save and computer, the name of the save slot, how many changes are not saved yet and the code of an error. A random number for this copy of Save Garage goes along, to count the questions of a day.'],
         ['What stays here:', 'your save, your sign-ins and share codes. Save Garage takes out email addresses, account numbers and network addresses when it finds them in your text.'],
         ['Where it goes:', 'to savegarage.dev, and from there to Anthropic, the company whose AI writes the answer.'],
@@ -37823,6 +37824,10 @@
     let off = false;
     try { off = localStorage.getItem('save-garage-helper-pill') === 'off'; } catch { /* private mode */ }
     setHidden($('#helper-pill'), !helperHas() || off || !!helperUi?.shown);
+    // until the chat was opened once, the button is filled and hops a few times, so nobody misses it (helper.css)
+    let seen = !!helperUi;
+    try { seen ||= localStorage.getItem('save-garage-helper-seen') === '1'; } catch { /* private mode */ }
+    $('#helper-pill')?.classList.toggle('hlp-fresh', !seen);
   }
   async function helperOpen() {
     if (!helperHas() || helperBusy) return;
@@ -37839,6 +37844,7 @@
       } catch (e) { console.error('helper', e); toast('The helper didn’t open. Reload the page and try again.', 'error'); return; }
       finally { helperBusy = false; }
     }
+    try { localStorage.setItem('save-garage-helper-seen', '1'); } catch { /* private mode */ }
     helperUi.open(asked);
   }
 

@@ -15147,7 +15147,6 @@
 "You:": "Ty:",
 "Helper:": "Pomocník:",
 "Hi! Tell me what you want to do, or what went wrong. I know my way around Save Garage, and I can do some things for you.": "Ahoj! Řekni mi, co chceš udělat nebo co se pokazilo. V Save Garage se vyznám a něco můžu udělat za tebe.",
-"Your question goes to savegarage.dev, and from there to an AI service that writes the answer. The page you are on, the name of the save slot and the code of an error go with it, so the answer fits.": "Tvoje otázka jde na savegarage.dev a odtud do služby AI, která napíše odpověď. Jde s ní stránka, na které jsi, název pozice savu a kód chyby, aby odpověď seděla.",
 "Your save, your account and your passwords are never sent. Don’t type them into the chat.": "Tvůj save, účet ani hesla se nikdy neposílají. Nepiš je do chatu.",
 "OK, start": "OK, začít",
 "Looking it up…": "Hledám to…",
@@ -15213,5 +15212,10 @@
 "{0} things loaded fine on a PC, and {1} crashed the game.": "Na PC se {0} věcí načetlo v pořádku, při {1} hra spadla.",
 "Nobody has tried this many on a console yet, so keep your old save until you have seen it.": "Na konzoli jich tolik ještě nikdo nezkusil, tak si starý save nech, dokud to neuvidíš.",
 "Shotgun non-lethal ammo": "Nesmrtící munice do brokovnice",
-"The non-lethal ammo some chapter {0} missions hand out isn’t added with all the others. Add it one type at a time. In the game its numbers are blue instead of white. A player used the rubber assault rifle ammo on a PS5, and nobody has tried the shotgun ammo yet.": "Nesmrtící munice, kterou dávají některé mise kapitoly {0}, se nepřidává se všemi ostatními. Přidávej ji po jednom typu. Ve hře má modrá čísla místo bílých. Jeden hráč použil gumovou munici do útočné pušky na PS5 a munici do brokovnice zatím nikdo nezkoušel."
+"The non-lethal ammo some chapter {0} missions hand out isn’t added with all the others. Add it one type at a time. In the game its numbers are blue instead of white. A player used the rubber assault rifle ammo on a PS5, and nobody has tried the shotgun ammo yet.": "Nesmrtící munice, kterou dávají některé mise kapitoly {0}, se nepřidává se všemi ostatními. Přidávej ji po jednom typu. Ve hře má modrá čísla místo bílých. Jeden hráč použil gumovou munici do útočné pušky na PS5 a munici do brokovnice zatím nikdo nezkoušel.",
+"Your question goes to savegarage.dev, and from there to Anthropic, the company whose AI writes the answer. The page you are on, the name of the save slot and the code of an error go with it, so the answer fits.": "Tvoje otázka jde na savegarage.dev a odtud společnosti Anthropic, jejíž umělá inteligence napíše odpověď. Jde s ní stránka, na které jsi, název pozice savu a kód chyby, aby odpověď seděla.",
+"The helper is an AI. It has learned from Save Garage’s own help, error list, guides and changelogs.": "Pomocník je AI. Učil se z vlastní nápovědy, seznamu chyb, návodů a přehledů změn Save Garage.",
+"What it has learned from:": "Z čeho se učil:",
+"Save Garage’s own help, error list, guides and changelogs.": "z vlastní nápovědy, seznamu chyb, návodů a přehledů změn Save Garage.",
+"About the helper": "O pomocníkovi"
 }

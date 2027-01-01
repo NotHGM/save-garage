@@ -11,6 +11,21 @@
 .hlp-pill .icon { width: 1.15rem; height: 1.15rem; color: var(--sg-accent-solid); }
 @media (hover: hover) and (pointer: fine) { .hlp-pill:hover { background: var(--sg-surface-3); border-color: var(--sg-accent-solid); } }
 .hlp-pill:focus-visible, .hlp :is(button, a):focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 2px; }
+/* not opened yet: filled, and two small hops every 8 seconds, ten times. It stands still under the mouse, with the focus on it,
+   and for people who asked their system for less motion. */
+.hlp-pill.hlp-fresh { border-color: transparent; background: var(--sg-sunset); color: var(--sg-text-on-accent); }
+.hlp-pill.hlp-fresh .icon { color: inherit; }
+@media (hover: hover) and (pointer: fine) { .hlp-pill.hlp-fresh:hover { border-color: transparent; background: var(--sg-sunset); filter: brightness(1.08); } }
+@media (prefers-reduced-motion: no-preference) {
+  .hlp-pill.hlp-fresh { animation: hlp-hop 8s 2s 10; }
+  .hlp-pill.hlp-fresh:is(:hover, :focus-visible) { animation: none; }
+}
+@keyframes hlp-hop {
+  0%, 11%, 100% { transform: none; }
+  3% { transform: translateY(-12px); animation-timing-function: ease-in; }
+  6% { transform: none; animation-timing-function: ease-out; }
+  8.5% { transform: translateY(-6px); animation-timing-function: ease-in; }
+}
 
 .hlp {
   position: fixed; inset-inline-end: var(--sg-space-4); bottom: calc(var(--bar-h, 0px) + var(--sg-space-4)); z-index: calc(var(--sg-z-bar) - 1);

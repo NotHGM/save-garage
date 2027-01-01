@@ -15147,7 +15147,6 @@
 "You:": "أنت:",
 "Helper:": "المساعد:",
 "Hi! Tell me what you want to do, or what went wrong. I know my way around Save Garage, and I can do some things for you.": "مرحبًا! أخبرني بما تريد فعله أو بما حدث من خطأ. أعرف Save Garage جيدًا وأستطيع فعل بعض الأشياء لك.",
-"Your question goes to savegarage.dev, and from there to an AI service that writes the answer. The page you are on, the name of the save slot and the code of an error go with it, so the answer fits.": "يذهب سؤالك إلى savegarage.dev، ومنه إلى خدمة ذكاء اصطناعي تكتب الإجابة. وتُرسل معه الصفحة التي أنت فيها واسم خانة الحفظ ورمز الخطأ لتكون الإجابة مناسبة.",
 "Your save, your account and your passwords are never sent. Don’t type them into the chat.": "لا يُرسل حفظك ولا حسابك ولا كلمات مرورك أبدًا. لا تكتبها في المحادثة.",
 "OK, start": "حسنًا، ابدأ",
 "Looking it up…": "جارٍ البحث…",
@@ -15213,5 +15212,10 @@
 "{0} things loaded fine on a PC, and {1} crashed the game.": "حُمّل {0} غرض على الكمبيوتر دون مشكلة، و{1} أدت إلى تعطل اللعبة.",
 "Nobody has tried this many on a console yet, so keep your old save until you have seen it.": "لم يجرب أحد هذا العدد على جهاز ألعاب بعد، لذا احتفظ بحفظك القديم حتى تراه في اللعبة.",
 "Shotgun non-lethal ammo": "ذخيرة بندقية الخرطوش غير القاتلة",
-"The non-lethal ammo some chapter {0} missions hand out isn’t added with all the others. Add it one type at a time. In the game its numbers are blue instead of white. A player used the rubber assault rifle ammo on a PS5, and nobody has tried the shotgun ammo yet.": "الذخيرة غير القاتلة التي تمنحها بعض مهام الفصل {0} لا تُضاف مع بقية الأنواع. أضفها نوعًا بعد نوع. في اللعبة تظهر أرقامها بالأزرق بدل الأبيض. استخدم أحد اللاعبين ذخيرة البندقية الهجومية المطاطية على PS5، ولم يجرّب أحد ذخيرة بندقية الخرطوش بعد."
+"The non-lethal ammo some chapter {0} missions hand out isn’t added with all the others. Add it one type at a time. In the game its numbers are blue instead of white. A player used the rubber assault rifle ammo on a PS5, and nobody has tried the shotgun ammo yet.": "الذخيرة غير القاتلة التي تمنحها بعض مهام الفصل {0} لا تُضاف مع بقية الأنواع. أضفها نوعًا بعد نوع. في اللعبة تظهر أرقامها بالأزرق بدل الأبيض. استخدم أحد اللاعبين ذخيرة البندقية الهجومية المطاطية على PS5، ولم يجرّب أحد ذخيرة بندقية الخرطوش بعد.",
+"Your question goes to savegarage.dev, and from there to Anthropic, the company whose AI writes the answer. The page you are on, the name of the save slot and the code of an error go with it, so the answer fits.": "يذهب سؤالك إلى savegarage.dev، ومنه إلى Anthropic، وهي الشركة التي يكتب ذكاؤها الاصطناعي الإجابة. وتُرسل معه الصفحة التي أنت فيها واسم خانة الحفظ ورمز الخطأ لتكون الإجابة مناسبة.",
+"The helper is an AI. It has learned from Save Garage’s own help, error list, guides and changelogs.": "المساعد ذكاء اصطناعي. تعلّم من مساعدة Save Garage نفسها وقائمة الأخطاء والأدلة وسجلات التغييرات.",
+"What it has learned from:": "ما تعلّم منه:",
+"Save Garage’s own help, error list, guides and changelogs.": "مساعدة Save Garage نفسها وقائمة الأخطاء والأدلة وسجلات التغييرات.",
+"About the helper": "عن المساعد"
 }

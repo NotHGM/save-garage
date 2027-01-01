@@ -15147,7 +15147,6 @@
 "You:": "你：",
 "Helper:": "助手：",
 "Hi! Tell me what you want to do, or what went wrong. I know my way around Save Garage, and I can do some things for you.": "你好！告訴我你想做什麼，或者哪裡出了問題。我很熟悉Save Garage，有些事可以幫你做。",
-"Your question goes to savegarage.dev, and from there to an AI service that writes the answer. The page you are on, the name of the save slot and the code of an error go with it, so the answer fits.": "你的問題會發到savegarage.dev，再由那裡轉給撰寫回答的AI服務。你所在的頁面、存檔位名稱和錯誤代碼會一起傳送，讓回答更貼切。",
 "Your save, your account and your passwords are never sent. Don’t type them into the chat.": "你的存檔、帳號和密碼絕不會被傳送。請不要在聊天中輸入它們。",
 "OK, start": "好，開始",
 "Looking it up…": "正在查找…",
@@ -15213,5 +15212,10 @@
 "{0} things loaded fine on a PC, and {1} crashed the game.": "在 PC 上,{0} 個物件載入正常,{1} 個會讓遊戲崩潰。",
 "Nobody has tried this many on a console yet, so keep your old save until you have seen it.": "還沒有人在主機上試過這麼多,所以在親眼看到之前請保留舊存檔。",
 "Shotgun non-lethal ammo": "霰彈槍非致命彈藥",
-"The non-lethal ammo some chapter {0} missions hand out isn’t added with all the others. Add it one type at a time. In the game its numbers are blue instead of white. A player used the rubber assault rifle ammo on a PS5, and nobody has tried the shotgun ammo yet.": "第{0}章部分任務發放的非致命彈藥不會和其他彈藥一起新增。請一種一種地新增。在遊戲裡，它的數字是藍色而不是白色。有玩家在 PS5 上用過橡膠突擊步槍彈藥，霰彈槍彈藥還沒有人試過。"
+"The non-lethal ammo some chapter {0} missions hand out isn’t added with all the others. Add it one type at a time. In the game its numbers are blue instead of white. A player used the rubber assault rifle ammo on a PS5, and nobody has tried the shotgun ammo yet.": "第{0}章部分任務發放的非致命彈藥不會和其他彈藥一起新增。請一種一種地新增。在遊戲裡，它的數字是藍色而不是白色。有玩家在 PS5 上用過橡膠突擊步槍彈藥，霰彈槍彈藥還沒有人試過。",
+"Your question goes to savegarage.dev, and from there to Anthropic, the company whose AI writes the answer. The page you are on, the name of the save slot and the code of an error go with it, so the answer fits.": "你的問題會發到savegarage.dev，再由那裡轉給Anthropic，由這家公司的AI寫出回答。你所在的頁面、存檔位名稱和錯誤代碼會一起傳送，讓回答更貼切。",
+"The helper is an AI. It has learned from Save Garage’s own help, error list, guides and changelogs.": "助手是AI。它學習的是Save Garage自己的說明、錯誤清單、指南和更新日誌。",
+"What it has learned from:": "它學習了什麼：",
+"Save Garage’s own help, error list, guides and changelogs.": "Save Garage自己的說明、錯誤清單、指南和更新日誌。",
+"About the helper": "關於助手"
 }

@@ -15147,7 +15147,6 @@
 "You:": "Ты:",
 "Helper:": "Помощник:",
 "Hi! Tell me what you want to do, or what went wrong. I know my way around Save Garage, and I can do some things for you.": "Привет! Скажи, что ты хочешь сделать или что пошло не так. Я хорошо знаю Save Garage и кое-что могу сделать за тебя.",
-"Your question goes to savegarage.dev, and from there to an AI service that writes the answer. The page you are on, the name of the save slot and the code of an error go with it, so the answer fits.": "Твой вопрос уходит на savegarage.dev, а оттуда в службу ИИ, которая пишет ответ. Вместе с ним уходят страница, где ты находишься, имя слота и код ошибки, чтобы ответ подходил.",
 "Your save, your account and your passwords are never sent. Don’t type them into the chat.": "Сохранение, аккаунт и пароли никогда не отправляются. Не пиши их в чат.",
 "OK, start": "Хорошо, начать",
 "Looking it up…": "Ищу ответ…",
@@ -15213,5 +15212,10 @@
 "{0} things loaded fine on a PC, and {1} crashed the game.": "На ПК {0} предметов загрузились нормально, а с {1} игра вылетела.",
 "Nobody has tried this many on a console yet, so keep your old save until you have seen it.": "На консоли столько ещё никто не пробовал, поэтому сохрани старое сохранение, пока не увидишь всё в игре.",
 "Shotgun non-lethal ammo": "Нелетальные патроны для дробовика",
-"The non-lethal ammo some chapter {0} missions hand out isn’t added with all the others. Add it one type at a time. In the game its numbers are blue instead of white. A player used the rubber assault rifle ammo on a PS5, and nobody has tried the shotgun ammo yet.": "Нелетальные патроны, которые дают в некоторых миссиях главы {0}, не добавляются вместе со всеми остальными. Добавляй их по одному типу. В игре их цифры синие, а не белые. Один игрок использовал резиновые патроны для штурмовой винтовки на PS5, а патроны для дробовика ещё никто не пробовал."
+"The non-lethal ammo some chapter {0} missions hand out isn’t added with all the others. Add it one type at a time. In the game its numbers are blue instead of white. A player used the rubber assault rifle ammo on a PS5, and nobody has tried the shotgun ammo yet.": "Нелетальные патроны, которые дают в некоторых миссиях главы {0}, не добавляются вместе со всеми остальными. Добавляй их по одному типу. В игре их цифры синие, а не белые. Один игрок использовал резиновые патроны для штурмовой винтовки на PS5, а патроны для дробовика ещё никто не пробовал.",
+"Your question goes to savegarage.dev, and from there to Anthropic, the company whose AI writes the answer. The page you are on, the name of the save slot and the code of an error go with it, so the answer fits.": "Твой вопрос уходит на savegarage.dev, а оттуда в Anthropic, компанию, чей ИИ пишет ответ. Вместе с ним уходят страница, где ты находишься, имя слота и код ошибки, чтобы ответ подходил.",
+"The helper is an AI. It has learned from Save Garage’s own help, error list, guides and changelogs.": "Помощник это ИИ. Он учился на справке, списке ошибок, руководствах и списках изменений самого Save Garage.",
+"What it has learned from:": "На чём он учился:",
+"Save Garage’s own help, error list, guides and changelogs.": "на справке, списке ошибок, руководствах и списках изменений самого Save Garage.",
+"About the helper": "О помощнике"
 }

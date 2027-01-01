@@ -164,9 +164,10 @@ export function createHelper(app) {
   }
   const hello = () => `<div class="hlp-msg helper"><p>Hi! Tell me what you want to do, or what went wrong. I know my way around Save Garage, and I can do some things for you.</p></div>`;
   const consent = () => `<div class="hlp-consent"><h3>Before you start</h3>
-      <p>Your question goes to savegarage.dev, and from there to an AI service that writes the answer. The page you are on, the name of the save slot and the code of an error go with it, so the answer fits.</p>
+      <p>The helper is an AI. It has learned from Save Garage’s own help, error list, guides and changelogs.</p>
+      <p>Your question goes to savegarage.dev, and from there to Anthropic, the company whose AI writes the answer. The page you are on, the name of the save slot and the code of an error go with it, so the answer fits.</p>
       <p>Your save, your account and your passwords are never sent. Don’t type them into the chat.</p>
-      <div class="row"><button type="button" class="btn primary" data-hlp="ok">OK, start</button><a class="btn quiet" href="https://savegarage.dev/privacy" target="_blank" rel="noopener noreferrer">Privacy</a></div></div>`;
+      <div class="row"><button type="button" class="btn primary" data-hlp="ok">OK, start</button><a class="btn quiet" href="https://savegarage.dev/helper" target="_blank" rel="noopener noreferrer">About the helper</a><a class="btn quiet" href="https://savegarage.dev/privacy" target="_blank" rel="noopener noreferrer">Privacy</a></div></div>`;
   function draw() {
     const end = log.scrollTop + log.clientHeight >= log.scrollHeight - 40;
     log.innerHTML = !ok ? consent() : hello() + (chat.length ? '' : chips(START.map(x => ({q: x}))))
