@@ -6632,3 +6632,21 @@ details.cp3-details pre { max-width: 100%; overflow-x: auto; }
 /* several cars of one character out at once (1.70.0) */
 .ga-carsout-list { list-style: none; margin: .4rem 0 .8rem; padding: 0; display: grid; gap: .35rem; max-width: 40rem; }
 .ga-carsout-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+
+/* many cars at once, short class hints, folded notes, and wrong fields that can be seen */
+.ga-quick { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: 0 0 var(--sg-space-3); padding: .7rem .9rem; border: 1px solid var(--sg-line-2); border-radius: var(--sg-radius-md, 12px); }
+.ga-quick-t { font-weight: 700; }
+.ga-quick .note { margin: 0; }
+.ga-class-hint { grid-column: 1 / -1; flex-basis: 100%; margin: .35rem 0 0; padding: .4rem .6rem; font-size: .8rem; border-inline-start: 4px solid var(--sg-sun-gold); background: rgb(255 200 60 / .1); border-radius: 6px; }
+.ga-class-hint b { margin-inline-end: .35rem; text-transform: uppercase; letter-spacing: .03em; }
+.ga-class-hint.is-military, .ga-class-hint.is-emergency { border-inline-start-color: var(--sg-sign-red-text); background: rgb(243 65 60 / .1); }
+.ga-notes { grid-column: 1 / -1; margin-top: .25rem; }
+.ga-notes > summary { cursor: pointer; font-size: .8rem; color: var(--sg-text-3); }
+:is(.ga-picks > li, .ga-vcard, .ga-ed):has(.ga-plate-err:not([hidden]):not(:empty), input[aria-invalid="true"], .ga-moved-note) { outline: 2px solid var(--sg-sign-red-text); outline-offset: 3px; border-radius: 12px; }
+.ga-plate-err:not([hidden]):not(:empty) { padding: .35rem .6rem; border-radius: 6px; background: rgb(243 65 60 / .16); font-weight: 700; }
+.sg-wrong { position: fixed; inset-inline-end: var(--sg-space-4); bottom: calc(var(--bar-h, 0px) + var(--sg-space-4)); z-index: var(--sg-z-bar); padding: .65rem 1rem; border: 0; border-radius: 999px; cursor: pointer;
+  background: #d92d2a; color: #fff; font-weight: 700; box-shadow: 0 6px 18px rgb(0 0 0 / .45); }
+.sg-flash { animation: sg-flash 1.2s ease-out; }
+@keyframes sg-flash { 0%, 40% { box-shadow: 0 0 0 6px rgb(243 65 60 / .65); } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { .sg-flash { animation: none; } }
+

@@ -19207,6 +19207,7 @@
     return `<div class="group ga-own"><div class="section-head"><h3>Your garages</h3>${riskTag('tested')}
         <p id="ga-plate-help">Select Change this car to change a parked car’s plate or add Turbo, Transmission and Nitrous, tested on a PS5. A plate takes up to 3 letters or numbers on each side of the state emblem. New body parts and liveries are in the Car Editor Studio.</p></div>
       <p class="note">${esc(T(GA_TAG_NOTE))}</p>
+      ${gaQuick(s)}
       ${gaBulkPlates(s)}
       ${gaBuildPresets(s)}
       <div class="ga-mine-bar">
@@ -19287,7 +19288,7 @@
             <span class="ga-spot-badge" id="${sid}-n">${esc(`Spot ${o.index + 1}`)}</span>
             ${badge ? `<div class="ga-vcard-badges">${badge}</div>` : ''}</div>
           <div class="ga-vcard-body">
-            <div class="ga-vcard-title">${carName(so ? {label: so.name} : m)}${subLine}${gaM3d(m, so?.config ?? null)}</div>
+            <div class="ga-vcard-title">${carName(so ? {label: so.name} : m)}${subLine}${gaM3d(m, so?.config ?? null)}</div>${gaClassHint(m?.class)}
             ${rep ? `<div class="ga-repl-banner"><span class="vh">Will be replaced by</span>${ic('arrow-right', true)}${carName((rep.standout || rep.police || rep.policeSpec) ? {label: rep.label} : repM || {label: rep.label || rep.model})}</div>` : ''}
             ${meta}
             ${c?.v ? gaCarActions(s.file, c.v, o, sid) : c?.pick?.shared ? `<div class="ga-car-acts"><button class="btn small quiet" data-act="vsh-undo" data-uid="${esc(c.pick.shared.uid)}">${ic('restore')}Undo</button></div>`
@@ -19388,7 +19389,7 @@
               <span class="ga-spot-badge">${gaLooseWhere(v)}</span>
               ${topRight ? `<div class="ga-vcard-badges">${topRight}</div>` : ''}</div>
             <div class="ga-vcard-body">
-              <div class="ga-vcard-title"><span class="nm" id="${lid}-n" data-no-i18n>${esc(m.label || m.name || m.model)}</span>${subLine}${gaM3d(m)}</div>
+              <div class="ga-vcard-title"><span class="nm" id="${lid}-n" data-no-i18n>${esc(m.label || m.name || m.model)}</span>${subLine}${gaM3d(m)}</div>${gaClassHint(m.class)}
               ${metaChips ? `<div class="ga-car-meta">${metaChips}</div>` : ''}${rm ? '' : gaTrackerNote(s.file, v) + ga3TrackerFix(s.file, v)}
               ${warn}${act}${rm ? '' : gaLooseMore(s.file, v, rid, lid)}
             </div>
@@ -19680,6 +19681,48 @@
     B.undo = n ? undo : null; B.done = n;
     gaTidy(file); gaRender(); renderPending(); renderCounts();
   }
+  // MANY CARS AT ONCE: one button makes every car that can take it bulletproof (the parked cars and the cars being added),
+  // each with the same pick as its own Make Bulletproof box. Nothing is written until the save is saved; Undo puts the
+  // picks back as they were
+  function gaBpTargets(file) {
+    const g = gaDraft(file), out = [];
+    for (const v of S.garage[file].vehicles || []) {
+      if (!v.key || !v.protectionEdit) continue;
+      const on = g.bulletproof?.[v.key];
+      if ((on != null ? gaProtectionSize(on) : gaProtectionCount(v)) < 3) out.push('car-' + v.guid);
+    }
+    for (const a of Object.values(g.add)) {
+      if (a.record !== 'donor') continue;
+      if ((a.bulletproof != null ? gaProtectionSize(a.bulletproof) : gaBuildProtection(file, a).length) < 3) out.push('add-' + a.uid);
+    }
+    return out;
+  }
+  function gaBpAll(file) {
+    const targets = gaBpTargets(file), before = stBpSnap(gaDraft(file));
+    for (const t of targets) gaBulletproofPick(file, t, true);
+    if (targets.length) S.ga.bpUndo = {file, before};
+  }
+  function gaBpAllUndo(file) {
+    const u = S.ga.bpUndo;
+    if (!u || u.file !== file) return;
+    const g = gaDraft(file), was = JSON.parse(u.before);
+    g.bulletproof = was.car;
+    for (const [k, a] of Object.entries(g.add)) { if (was.add[k] != null) a.bulletproof = was.add[k]; else delete a.bulletproof; }
+    S.ga.bpUndo = null;
+  }
+  function gaQuick(s) {
+    const file = s.file, exp = gaExpOn(file), n = gaBpTargets(file).length;
+    return `<div class="ga-quick"><span class="ga-quick-t">${esc(T('All cars at once'))}</span>
+      <button type="button" class="btn small primary" data-gaq="bp"${exp && n ? '' : ' disabled'}>${ic('check')}${esc(n ? `${T('Make all bulletproof')} (${nf.format(n)})` : T('No car left to make bulletproof'))}</button>
+      ${S.ga.bpUndo?.file === file ? `<button type="button" class="btn small quiet" data-gaq="bp-undo">${ic('restore')}${esc(T('Undo'))}</button>` : ''}
+      ${riskTag('experimental')}${exp ? '' : `<span class="note">${esc(T('Turn on Experimental at the top of the Garage tab first.'))}</span>`}</div>`;
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest?.('[data-gaq]'), s = b && slotOf(S.slot);
+    if (!s || !S.garage[s.file]) return;
+    if (b.dataset.gaq === 'bp') gaBpAll(s.file); else gaBpAllUndo(s.file);
+    gaTidy(s.file); gaRender(); renderPending(); renderCounts();
+  });
   // 1.61.0 (Discord 1580345770614202480, change every plate at once): Apply asks first, with the count and the skipped
   function gbAsk(file) {
     const B = GB(), designs = gbDesigns(file), plans = gbCars(file, true).filter(c => (!B.cls || c.cls === B.cls) && !B.off[c.key]).map(c => gbPlan(file, c.v, B, designs, c.a));
@@ -20331,12 +20374,23 @@
   // in this edit was taken back, or Experimental went off for a parking spot) goes to the first free spot (gaTidy), and
   // says so here until its spot is picked again (1.60.0; Discord, _sandyyshores_, 1.59.5)
   const GA_MOVED_NOTE = 'The spot you picked for this car isn’t free any more: another car or change now takes it. So it moved to the first free spot, shown above. Pick another spot if you want.';
+  // what to know about a vehicle of a special class, said once, in short, on its card
+  const GA_CLASS_HINT = {
+    Military: 'The story gives no way to own it. Keep a backup of your save.',
+    Emergency: 'The story gives no way to own it. Keep a backup of your save.',
+    Aircraft: 'Call it in a wide open area, and don’t open the garage door where it’s parked.',
+    Watercraft: 'The story gives no way to own it in a garage. Keep a backup of your save.',
+    Trains: 'The story gives no way to own it. Keep a backup of your save.',
+    Trailers: 'The story gives no way to own it. Keep a backup of your save.',
+  };
+  const gaClassHint = cls => GA_CLASS_HINT[cls] ? `<p class="ga-class-hint is-${cls.toLowerCase()}"><b>${esc(T(cls))}</b> <span>${esc(T(GA_CLASS_HINT[cls]))}</span></p>` : '';
+  const gaNotesFold = (title, html) => html ? `<details class="ga-notes"><summary>${esc(T(title))}</summary>${html}</details>` : '';
   // the cars picked to add, each with its spot, look, record and plate (Add a car, and the Police & emergency section
   // with its own picks); id: the prefix of the list's ids
   function gaPickList(s, plan, picks, id) {
     if (!picks.length) return '';
     const X = gaIndex(S.garage[s.file]), expOn = gaExpOn(s.file);
-    return `<h4 class="ga-sub" id="${id}-picks-h">Cars to add</h4>${picks.some(([, a]) => a.record === 'donor') ? gaPickPlateNote(id + '-pplate-note') : ''}<ul class="ga-picks" aria-labelledby="${id}-picks-h">${picks.map(([key, a]) => {
+    return `<h4 class="ga-sub" id="${id}-picks-h">Cars to add</h4>${gaQuick(s)}${gaBulkPlates(s)}${picks.some(([, a]) => a.record === 'donor') ? gaPickPlateNote(id + '-pplate-note') : ''}<ul class="ga-picks" aria-labelledby="${id}-picks-h">${picks.map(([key, a]) => {
       const m = X.byId.get(a.model);
       const pv = a.police && a.variant ? gaVariant(m, a.variant) : null, so = gaStandout(X, a);
       // the character it is registered to (garage.py OWNERS): experimental, so only with Experimental on
@@ -20344,7 +20398,7 @@
       const call = so?.called ? gaCallSlotOnly(X, key, a) : gaCallOk(expOn, a, m, so) ? gaCallSelect(X, key, a) : '';
       return `<li>${gaPic(gaPickModel(m, a), 'ga-thumb', so?.look || so?.game || so?.called || so?.mission ? null : so)}<span class="ga-pick-nm"><span class="nm" data-no-i18n>${esc((so ? so.name : pv ? pv.label : a.police && m ? `Police ${m.label || m.name}` : m?.label || a.model) + (a.policeSpec ? ' (police spec)' : ''))}</span>${so && m ? `<span class="sub" data-no-i18n>${esc(m.label || m.name)}</span>` : m ? `<span class="sub">${esc(gaClass(m.class))}</span>` : ''}</span>
         <span class="ga-pick-ctl">${gaSpotSelect(s.file, plan, key, a)}${pickOwner}${so || (a.policeSpec && !a.police) ? '' : gaLookSelect(s.file, key, a, m)}${a.police || so || a.slotModel || a.policeSpec ? '' : gaRecordSelect(s.file, key, a, m)}${gaPickSpec(s.file, key, a, m)}${call}${gaPickPlate(key, a, so?.plate || GA_DONOR)}
-        <button class="btn small quiet" data-act="ga-remove" data-key="${esc(key)}">Remove</button></span>${gaBulletproofCtl(s.file, null, a)}${a.moved ? `<p class="note warn ga-moved-note" id="ga-moved-${a.uid}">${esc(T(GA_MOVED_NOTE))}</p>` : ''}${a.record === 'donor' ? gaPlateErr('ga-pplate-err-' + a.uid) : ''}${/:ambient:/.test(a.spot || '') ? gaParkWarn(X.props.get(a.spot.split(':')[0]) || {id: a.spot.split(':')[0]}, false) : ''}${so?.called ? gaStandoutNotes(X, a) : call && a.slotModel ? gaCallNotes(X, a) : ''}${call ? gaCallWarn(s.file, X, a) : ''}${a.policeSpec ? `<p class="note ga-pspec-note">${esc(GA_PSPEC_NOTE)}</p>` : ''}${a.policeSpec && m?.callable ? `<p class="note warn ga-pspec-nocall">${esc(GA_PSPEC_NO_CALL)}</p>${m.special ? '' : `<p class="note warn ga-call-note ga-call-off">${esc(T(GA_CALL_OFF))}</p>`}` : ''}${GA_PSPEC_FIXED[a.pspecFixed] ? `<p class="note warn ga-pspec-fixed">${esc(GA_PSPEC_FIXED[a.pspecFixed])}</p>` : ''}${gaCrashWarn(s.file, a, m, so)}${m?.editionMissing && !a.edition ? `<p class="note ga-edmiss-note">${esc(GA_ED_MISSING_NOTE)}</p>` : ''}</li>`;
+        <button class="btn small quiet" data-act="ga-remove" data-key="${esc(key)}">Remove</button></span>${gaClassHint(m?.class)}${gaBulletproofCtl(s.file, null, a)}${a.moved ? `<p class="note warn ga-moved-note" id="ga-moved-${a.uid}">${esc(T(GA_MOVED_NOTE))}</p>` : ''}${a.record === 'donor' ? gaPlateErr('ga-pplate-err-' + a.uid) : ''}${/:ambient:/.test(a.spot || '') ? gaParkWarn(X.props.get(a.spot.split(':')[0]) || {id: a.spot.split(':')[0]}, false) : ''}${gaNotesFold('Notes on calling this car', so?.called ? gaStandoutNotes(X, a) : call && a.slotModel ? gaCallNotes(X, a) : '')}${call ? gaCallWarn(s.file, X, a) : ''}${a.policeSpec ? `<p class="note ga-pspec-note">${esc(GA_PSPEC_NOTE)}</p>` : ''}${a.policeSpec && m?.callable ? `<p class="note warn ga-pspec-nocall">${esc(GA_PSPEC_NO_CALL)}</p>${m.special ? '' : `<p class="note warn ga-call-note ga-call-off">${esc(T(GA_CALL_OFF))}</p>`}` : ''}${GA_PSPEC_FIXED[a.pspecFixed] ? `<p class="note warn ga-pspec-fixed">${esc(GA_PSPEC_FIXED[a.pspecFixed])}</p>` : ''}${gaCrashWarn(s.file, a, m, so)}${m?.editionMissing && !a.edition ? `<p class="note ga-edmiss-note">${esc(GA_ED_MISSING_NOTE)}</p>` : ''}</li>`;
     }).join('')}</ul>${gaAddNote(picks.some(([, a]) => a.police))}`;
   }
   // Add a car: the cars picked so far with their spot and record, then the models by class with a search
@@ -22249,10 +22303,10 @@
         ${edit ? `<button type="button" class="btn small" id="ga-bp-grades-${target}" data-act="ga-bulletproof-grades" data-key="${target}" data-mode="${stacked ? 'single' : 'stack'}" aria-describedby="ga-bp-note-${target}">${esc(T(stacked ? 'Use one grade' : 'Stack both grades'))}</button>` : ''}
         ${changed ? `<button type="button" class="btn small quiet" data-act="ga-bulletproof-reset" data-key="${target}">${ic('restore')}Reset</button>` : ''}</div>
       <div id="ga-bp-note-${target}">${pills ? `<div class="ga-parts-list">${pills}</div>` : ''}
-        <p class="ga-mod-note note">${esc(T(detail) + stackHelp)}</p>
+        <p class="ga-mod-note note">${esc(T(detail))}</p>
         ${edit && v?.protectionWeak ? `<p class="ga-mod-note note">${esc(T(GA_BP_WEAK))}</p>` : ''}
         ${edit && v?.protectionTyresDropped ? `<p class="ga-mod-note note">${esc(T(GA_BP_DROPPED))}</p>` : ''}
-        ${edit ? `<p class="ga-mod-note note">${esc(T(gaBpWhat(file, v, a)))}</p><p class="ga-mod-note note">${esc(T(GA_BP_TESTED))}</p>` : ''}</div>
+        ${edit ? `<details class="ga-notes"><summary>${esc(T('What it does'))}</summary><p class="ga-mod-note note">${esc(stackHelp.trim())}</p><p class="ga-mod-note note">${esc(T(gaBpWhat(file, v, a)))}</p><p class="ga-mod-note note">${esc(T(GA_BP_TESTED))}</p></details>` : ''}</div>
     </div>`;
   }
   function gaBulletproofPick(file, target, on) {
@@ -37747,6 +37801,36 @@
     const s = S.state?.slots?.find(x => editCount(draftOf(x.file), x.file) && dirty(x));
     if (s) { e.preventDefault(); e.returnValue = ''; }
   });
+
+  // ------------------------------------------------------------ what is wrong, where it can be seen
+  // While a field on the page is wrong, a red button says how many and goes to them one after another
+  const WRONG = '.ga-plate-err:not([hidden]):not(:empty), input[aria-invalid="true"], .ga-moved-note';
+  if (typeof MutationObserver === 'function' && main && document.body) {
+    const tab = document.createElement('button');
+    tab.type = 'button';
+    tab.className = 'sg-wrong';
+    tab.hidden = true;
+    let at = -1, queued = false;
+    // one field says it once: an invalid input and the words under it are the same problem
+    const wrong = () => [...new Set([...main.querySelectorAll(WRONG)].filter(el => el.offsetParent)
+      .map(el => el.closest('.ga-picks > li, .ga-vcard, .ga-ed') || el))];
+    const look = () => {
+      queued = false;
+      const n = wrong().length, text = n === 1 ? T('1 thing to fix') : T('{0} things to fix').replace('{0}', n);
+      if (tab.hidden !== !n) tab.hidden = !n;
+      if (n && tab.textContent !== text) tab.textContent = text;
+    };
+    tab.addEventListener('click', () => {
+      const list = wrong();
+      if (!list.length) return;
+      const el = list[at = (at + 1) % list.length];
+      el.scrollIntoView({block: 'center', behavior: motionOK() ? 'smooth' : 'auto'});
+      el.classList.remove('sg-flash'); void el.offsetWidth; el.classList.add('sg-flash');
+    });
+    document.body.appendChild(tab);
+    new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(look); } })
+      .observe(main, {childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'aria-invalid']});
+  }
 
   // ------------------------------------------------------------ start
   const openHash = () => {
