@@ -857,6 +857,8 @@ The same steps with pictures, and a fix for every error message, are in the
    - **Windows (web-based):** unzip `SaveGarage-…-windows-x64.zip` and double-click **Start Save Garage.bat**.
      Everything it needs is inside the folder. If SmartScreen appears, click More info, then Run anyway. When Windows
      Firewall asks about Python, allow it on private networks: the PS5 needs to reach your PC.
+     If Smart App Control blocks it, there is no Run anyway: delete the unzipped folder, right-click the zip, choose
+     Properties, tick **Unblock**, click OK and unzip it again.
    - **Mac (web-based):** unzip `SaveGarage-…-macos.zip` and double-click **Start Save Garage.command**. The first
      time, macOS blocks it: open System Settings, then Privacy & Security, and click Open Anyway (on macOS 14 and older,
      right-click it and choose Open instead). It needs Python 3.9 or newer
