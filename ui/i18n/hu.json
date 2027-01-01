@@ -12639,5 +12639,11 @@
 "A key didn’t come in time. The PS5 asks again by itself.": "Egy kulcs nem jött meg időben. A PS5 magától újra kéri.",
 "The first key can take some minutes, even when everything is fine. The next ones are often faster.": "Az első kulcs néhány percig is eltarthat, akkor is, ha minden rendben van. A következők gyakran gyorsabbak.",
 "Leave the PS5 and this page as they are.": "Hagyd a PS5-öt és ezt az oldalt úgy, ahogy van.",
-"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "Ha megszakítod és újrakezded, a küldéshez új kulcsok kellenek, és a már megérkezettek elvesznek."
+"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "Ha megszakítod és újrakezded, a küldéshez új kulcsok kellenek, és a már megérkezettek elvesznek.",
+"Keep the save on your PS5 for now: there aren’t enough transfer keys left for a send.": "Egyelőre hagyd a mentést a PS5-ödön: nincs elég átviteli kulcs egy küldéshez.",
+"The keys come from GarlicSaves, an outside service. It gives a free account about {0} in 12 hours. Save Garage has asked for {1} from this computer, and one send needs about {2}.": "A kulcsok a GarlicSavestől jönnek, ami egy külső szolgáltatás. Egy ingyenes fiók 12 óránként körülbelül {0} kulcsot kap. A Save Garage erről a gépről már {1} kulcsot kért, egy küldéshez pedig körülbelül {2} kell.",
+"If you delete the save now, the send can stop before it is done, and you can’t play on from it until the limit resets.": "Ha most törlöd a mentést, a küldés félbeszakadhat, és nem tudod folytatni a játékot, amíg a korlát vissza nem áll.",
+"By this count, a send has room again in {0}.": "Eszerint {0} múlva lesz újra hely egy küldéshez.",
+"Keep playing until then. Your edits stay on this computer. Each new try uses more keys.": "Addig játssz tovább. A módosításaid ezen a gépen maradnak. Minden új próbálkozás további kulcsokat használ el.",
+"I deleted it already: show the steps": "Már töröltem: mutasd a lépéseket"
 }

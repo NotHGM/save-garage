@@ -12642,5 +12642,11 @@
 "A key didn’t come in time. The PS5 asks again by itself.": "有一个密钥未及时到达。PS5 会自动再次请求。",
 "The first key can take some minutes, even when everything is fine. The next ones are often faster.": "即使一切正常，第一个密钥也可能需要几分钟。之后的通常更快。",
 "Leave the PS5 and this page as they are.": "请让 PS5 和此页面保持原样。",
-"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "如果取消并重新开始，发送需要新的密钥，已收到的就作废了。"
+"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "如果取消并重新开始，发送需要新的密钥，已收到的就作废了。",
+"Keep the save on your PS5 for now: there aren’t enough transfer keys left for a send.": "请先把存档留在 PS5 上：剩余的传输密钥不够一次发送。",
+"The keys come from GarlicSaves, an outside service. It gives a free account about {0} in 12 hours. Save Garage has asked for {1} from this computer, and one send needs about {2}.": "密钥来自外部服务 GarlicSaves。免费账号每 12 小时约有 {0} 个。Save Garage 已从这台电脑请求了 {1} 个，而一次发送约需 {2} 个。",
+"If you delete the save now, the send can stop before it is done, and you can’t play on from it until the limit resets.": "如果现在删除存档，发送可能中途停止，在限额重置之前你无法继续玩。",
+"By this count, a send has room again in {0}.": "按此计数，{0}后可以再次发送。",
+"Keep playing until then. Your edits stay on this computer. Each new try uses more keys.": "在那之前可以继续玩。你的编辑保留在这台电脑上。每次重试都会用掉更多密钥。",
+"I deleted it already: show the steps": "我已经删除了：显示步骤"
 }

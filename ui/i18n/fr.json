@@ -12639,5 +12639,11 @@
 "A key didn’t come in time. The PS5 asks again by itself.": "Une clé n’est pas arrivée à temps. La PS5 la redemande toute seule.",
 "The first key can take some minutes, even when everything is fine. The next ones are often faster.": "La première clé peut prendre quelques minutes, même quand tout va bien. Les suivantes sont souvent plus rapides.",
 "Leave the PS5 and this page as they are.": "Laisse la PS5 et cette page comme elles sont.",
-"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "Si tu annules et recommences, l’envoi a besoin de nouvelles clés, et celles déjà reçues sont perdues."
+"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "Si tu annules et recommences, l’envoi a besoin de nouvelles clés, et celles déjà reçues sont perdues.",
+"Keep the save on your PS5 for now: there aren’t enough transfer keys left for a send.": "Garde la sauvegarde sur ta PS5 pour l’instant : il ne reste pas assez de clés de transfert pour un envoi.",
+"The keys come from GarlicSaves, an outside service. It gives a free account about {0} in 12 hours. Save Garage has asked for {1} from this computer, and one send needs about {2}.": "Les clés viennent de GarlicSaves, un service externe. Il en donne environ {0} en 12 heures à un compte gratuit. Save Garage en a demandé {1} depuis cet ordinateur, et un envoi en demande environ {2}.",
+"If you delete the save now, the send can stop before it is done, and you can’t play on from it until the limit resets.": "Si tu supprimes la sauvegarde maintenant, l’envoi peut s’arrêter avant la fin, et tu ne pourras pas continuer la partie avant le retour de la limite à zéro.",
+"By this count, a send has room again in {0}.": "D’après ce compte, un envoi sera possible dans {0}.",
+"Keep playing until then. Your edits stay on this computer. Each new try uses more keys.": "Continue à jouer d’ici là. Tes modifications restent sur cet ordinateur. Chaque nouvel essai utilise d’autres clés.",
+"I deleted it already: show the steps": "Je l’ai déjà supprimée : montrer les étapes"
 }

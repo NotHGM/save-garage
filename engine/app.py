@@ -3273,6 +3273,9 @@ def garlic_state():
             'accountCheck': ACCOUNT_INFO.get('check') if a and not DEV_KEY else None,
             # 1.70.0: how many transfer keys this computer asked GarlicSaves for in the last 12 hours (garlic.KeyCount)
             'keysAsked': keys.count() if keys is not None and a and not DEV_KEY else None,
+            # whether that leaves enough of a free account's keys for a whole send-back, and when it does again
+            # (garlic.KeyCount.room); None when the keys can come from elsewhere
+            'keysRoom': keys.room() if keys is not None and a and not DEV_KEY and not _keys_elsewhere() else None,
             'checking': bool(ACCOUNT_INFO['busy']),     # 1.70.0: the account is being asked about now (Check again)
             'inUse': in_use,                    # a task or a background decrypt needs the sign-in: Sign out waits for it
             'here': bool(getattr(REQUEST, 'loopback', False)),   # Sign out works from this computer only

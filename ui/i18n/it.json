@@ -12639,5 +12639,11 @@
 "A key didn’t come in time. The PS5 asks again by itself.": "Una chiave non è arrivata in tempo. La PS5 la richiede da sola.",
 "The first key can take some minutes, even when everything is fine. The next ones are often faster.": "La prima chiave può richiedere alcuni minuti, anche quando va tutto bene. Le successive sono spesso più veloci.",
 "Leave the PS5 and this page as they are.": "Lascia la PS5 e questa pagina così come sono.",
-"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "Se annulli e ricominci, l’invio ha bisogno di nuove chiavi, e quelle già arrivate sono consumate."
+"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "Se annulli e ricominci, l’invio ha bisogno di nuove chiavi, e quelle già arrivate sono consumate.",
+"Keep the save on your PS5 for now: there aren’t enough transfer keys left for a send.": "Per ora lascia il salvataggio sulla PS5: non restano abbastanza chiavi di trasferimento per un invio.",
+"The keys come from GarlicSaves, an outside service. It gives a free account about {0} in 12 hours. Save Garage has asked for {1} from this computer, and one send needs about {2}.": "Le chiavi arrivano da GarlicSaves, un servizio esterno. A un account gratuito ne dà circa {0} in 12 ore. Save Garage ne ha chieste {1} da questo computer, e un invio ne richiede circa {2}.",
+"If you delete the save now, the send can stop before it is done, and you can’t play on from it until the limit resets.": "Se elimini il salvataggio adesso, l’invio può fermarsi prima della fine e non potrai continuare la partita finché il limite non si azzera.",
+"By this count, a send has room again in {0}.": "Secondo questo conteggio, ci sarà spazio per un invio tra {0}.",
+"Keep playing until then. Your edits stay on this computer. Each new try uses more keys.": "Continua a giocare fino ad allora. Le tue modifiche restano su questo computer. Ogni nuovo tentativo usa altre chiavi.",
+"I deleted it already: show the steps": "L’ho già eliminato: mostra i passaggi"
 }

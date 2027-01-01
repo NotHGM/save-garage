@@ -12639,5 +12639,11 @@
 "A key didn’t come in time. The PS5 asks again by itself.": "Ein Schlüssel kam nicht rechtzeitig. Die PS5 fragt von selbst noch einmal.",
 "The first key can take some minutes, even when everything is fine. The next ones are often faster.": "Der erste Schlüssel kann einige Minuten dauern, auch wenn alles in Ordnung ist. Die nächsten kommen oft schneller.",
 "Leave the PS5 and this page as they are.": "Lass die PS5 und diese Seite, wie sie sind.",
-"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "Wenn du abbrichst und neu anfängst, braucht das Senden neue Schlüssel, und die bisherigen sind verbraucht."
+"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "Wenn du abbrichst und neu anfängst, braucht das Senden neue Schlüssel, und die bisherigen sind verbraucht.",
+"Keep the save on your PS5 for now: there aren’t enough transfer keys left for a send.": "Lass den Spielstand vorerst auf deiner PS5: Es sind nicht genug Transfer-Schlüssel für ein Senden übrig.",
+"The keys come from GarlicSaves, an outside service. It gives a free account about {0} in 12 hours. Save Garage has asked for {1} from this computer, and one send needs about {2}.": "Die Schlüssel kommen von GarlicSaves, einem externen Dienst. Er gibt einem kostenlosen Konto etwa {0} in 12 Stunden. Save Garage hat von diesem Computer {1} angefragt, und ein Senden braucht etwa {2}.",
+"If you delete the save now, the send can stop before it is done, and you can’t play on from it until the limit resets.": "Wenn du den Spielstand jetzt löschst, kann das Senden vorher abbrechen, und du kannst damit nicht weiterspielen, bis das Limit zurückgesetzt ist.",
+"By this count, a send has room again in {0}.": "Nach dieser Zählung ist in {0} wieder Platz für ein Senden.",
+"Keep playing until then. Your edits stay on this computer. Each new try uses more keys.": "Spiel bis dahin weiter. Deine Änderungen bleiben auf diesem Computer. Jeder neue Versuch verbraucht weitere Schlüssel.",
+"I deleted it already: show the steps": "Ich habe ihn schon gelöscht: Schritte zeigen"
 }

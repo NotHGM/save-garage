@@ -12639,5 +12639,11 @@
 "A key didn’t come in time. The PS5 asks again by itself.": "Một khóa không đến kịp. PS5 sẽ tự xin lại.",
 "The first key can take some minutes, even when everything is fine. The next ones are often faster.": "Khóa đầu tiên có thể mất vài phút, ngay cả khi mọi thứ đều ổn. Các khóa sau thường nhanh hơn.",
 "Leave the PS5 and this page as they are.": "Hãy để nguyên PS5 và trang này.",
-"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "Nếu bạn hủy và bắt đầu lại, việc gửi cần khóa mới, còn các khóa đã đến coi như đã dùng."
+"If you cancel and start again, the send needs new keys, and the ones it got are used up.": "Nếu bạn hủy và bắt đầu lại, việc gửi cần khóa mới, còn các khóa đã đến coi như đã dùng.",
+"Keep the save on your PS5 for now: there aren’t enough transfer keys left for a send.": "Tạm thời hãy giữ bản lưu trên PS5: không còn đủ khóa truyền cho một lần gửi.",
+"The keys come from GarlicSaves, an outside service. It gives a free account about {0} in 12 hours. Save Garage has asked for {1} from this computer, and one send needs about {2}.": "Các khóa đến từ GarlicSaves, một dịch vụ bên ngoài. Dịch vụ này cấp cho tài khoản miễn phí khoảng {0} khóa trong 12 giờ. Save Garage đã xin {1} khóa từ máy tính này, và một lần gửi cần khoảng {2}.",
+"If you delete the save now, the send can stop before it is done, and you can’t play on from it until the limit resets.": "Nếu bạn xóa bản lưu bây giờ, việc gửi có thể dừng giữa chừng, và bạn không thể chơi tiếp từ đó cho đến khi giới hạn được đặt lại.",
+"By this count, a send has room again in {0}.": "Theo số đếm này, sẽ đủ khóa cho một lần gửi sau {0}.",
+"Keep playing until then. Your edits stay on this computer. Each new try uses more keys.": "Cứ chơi tiếp cho đến lúc đó. Các chỉnh sửa của bạn vẫn ở trên máy tính này. Mỗi lần thử mới dùng thêm khóa.",
+"I deleted it already: show the steps": "Tôi đã xóa rồi: hiện các bước"
 }
