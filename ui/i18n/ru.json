@@ -7722,7 +7722,6 @@
 "Unlock the styles": "Открыть стили",
 "Put magazine scans back": "Вернуть сканы журналов",
 "Marks the magazines of each group you tick as not scanned, if a bulk edit marked them found, and lowers the collectibles count and DISCOVERED STYLES by as many. Then scan them again with WAiNK in the game, and the game unlocks their styles itself. That is the way to get the magazine tattoos. Magazines you scanned yourself keep their own time and stay as they are.": "Отмечает журналы каждой отмеченной группы как неотсканированные, если массовая правка отметила их найденными, и снижает на столько же счётчик коллекционных предметов и DISCOVERED STYLES. Затем снова отсканируйте их через WAiNK в игре, и игра сама откроет их стили. Так можно получить татуировки из журналов. Журналы, которые вы отсканировали сами, сохраняют своё время и остаются как есть.",
-"Experimental and not tested on a PS5: whether the magazines come back on the map to be scanned again. Keep a copy of your save.": "Экспериментально и не проверено на PS5: вернутся ли журналы на карту, чтобы их можно было отсканировать снова. Сохраните копию сохранения.",
 "Magazine tattoos": "Татуировки из журналов",
 "Lucia’s make-up looks": "Макияжи Люсии",
 "Lucia’s hairstyles": "Причёски Люсии",
@@ -15198,5 +15197,7 @@
 "You pick the gun for Lucia or Jason there.": "Оружие для Lucia или Jason выбираешь там.",
 "If that worries you, pick a few things on the page instead.": "Если это тебя беспокоит, выбери на странице лишь несколько пунктов.",
 "The game allows up to {0} for each of them.": "Игра допускает до {0} у каждого.",
-"If the guns are hidden, turn on the switch above the search.": "Если оружие скрыто, включи переключатель над поиском."
+"If the guns are hidden, turn on the switch above the search.": "Если оружие скрыто, включи переключатель над поиском.",
+"Back to top": "Наверх",
+"A player on a PS5 put the scans back, and the magazines could be scanned again. Keep a copy of your save.": "Игрок на PS5 вернул сканы, и журналы снова удалось отсканировать. Сохрани копию своего сохранения."
 }

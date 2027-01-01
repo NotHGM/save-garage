@@ -7722,7 +7722,6 @@
 "Unlock the styles": "Débloquer les styles",
 "Put magazine scans back": "Remettre les scans de magazines",
 "Marks the magazines of each group you tick as not scanned, if a bulk edit marked them found, and lowers the collectibles count and DISCOVERED STYLES by as many. Then scan them again with WAiNK in the game, and the game unlocks their styles itself. That is the way to get the magazine tattoos. Magazines you scanned yourself keep their own time and stay as they are.": "Marque comme non scannés les magazines de chaque groupe coché, si une modification en masse les a marqués trouvés, et baisse d’autant le compteur d’objets à collectionner et DISCOVERED STYLES. Scannez-les ensuite à nouveau avec WAiNK dans le jeu, et le jeu débloque lui-même leurs styles. C’est ainsi qu’on obtient les tatouages de magazine. Les magazines que vous avez scannés vous-même gardent leur propre heure et restent tels quels.",
-"Experimental and not tested on a PS5: whether the magazines come back on the map to be scanned again. Keep a copy of your save.": "Expérimental et non testé sur une PS5 : si les magazines reviennent sur la carte pour être scannés à nouveau. Gardez une copie de votre sauvegarde.",
 "Magazine tattoos": "Tatouages de magazine",
 "Lucia’s make-up looks": "Maquillages de Lucia",
 "Lucia’s hairstyles": "Coiffures de Lucia",
@@ -15198,5 +15197,7 @@
 "You pick the gun for Lucia or Jason there.": "Tu y choisis l’arme pour Lucia ou Jason.",
 "If that worries you, pick a few things on the page instead.": "Si cela t’inquiète, choisis plutôt quelques éléments sur la page.",
 "The game allows up to {0} for each of them.": "Le jeu autorise jusqu’à {0} pour chacun.",
-"If the guns are hidden, turn on the switch above the search.": "Si les armes sont masquées, active l’interrupteur au-dessus de la recherche."
+"If the guns are hidden, turn on the switch above the search.": "Si les armes sont masquées, active l’interrupteur au-dessus de la recherche.",
+"Back to top": "Revenir en haut",
+"A player on a PS5 put the scans back, and the magazines could be scanned again. Keep a copy of your save.": "Un joueur sur PS5 a remis les scans, et les magazines ont pu être scannés à nouveau. Garde une copie de ta sauvegarde."
 }

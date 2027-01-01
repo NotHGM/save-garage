@@ -7722,7 +7722,6 @@
 "Unlock the styles": "Odblokuj style",
 "Put magazine scans back": "Cofnij skany czasopism",
 "Marks the magazines of each group you tick as not scanned, if a bulk edit marked them found, and lowers the collectibles count and DISCOVERED STYLES by as many. Then scan them again with WAiNK in the game, and the game unlocks their styles itself. That is the way to get the magazine tattoos. Magazines you scanned yourself keep their own time and stay as they are.": "Oznacza czasopisma z każdej zaznaczonej grupy jako niezeskanowane, jeśli zbiorcza edycja oznaczyła je jako znalezione, i obniża licznik znajdziek oraz DISCOVERED STYLES o tyle samo. Potem zeskanuj je ponownie za pomocą WAiNK w grze, a gra sama odblokuje ich style. Tak zdobywa się tatuaże z czasopism. Czasopisma zeskanowane przez ciebie zachowują swój czas i zostają bez zmian.",
-"Experimental and not tested on a PS5: whether the magazines come back on the map to be scanned again. Keep a copy of your save.": "Eksperymentalne i nieprzetestowane na PS5: czy czasopisma wrócą na mapę, by można je było zeskanować ponownie. Zachowaj kopię zapisu.",
 "Magazine tattoos": "Tatuaże z czasopism",
 "Lucia’s make-up looks": "Makijaże Lucii",
 "Lucia’s hairstyles": "Fryzury Lucii",
@@ -15198,5 +15197,7 @@
 "You pick the gun for Lucia or Jason there.": "Broń dla Lucii albo Jasona wybierasz tam.",
 "If that worries you, pick a few things on the page instead.": "Jeśli cię to martwi, wybierz na stronie tylko kilka rzeczy.",
 "The game allows up to {0} for each of them.": "Gra pozwala na maksymalnie {0} dla każdego z nich.",
-"If the guns are hidden, turn on the switch above the search.": "Jeśli broń jest ukryta, włącz przełącznik nad wyszukiwarką."
+"If the guns are hidden, turn on the switch above the search.": "Jeśli broń jest ukryta, włącz przełącznik nad wyszukiwarką.",
+"Back to top": "Wróć na górę",
+"A player on a PS5 put the scans back, and the magazines could be scanned again. Keep a copy of your save.": "Gracz na PS5 cofnął skany i mógł ponownie zeskanować magazyny. Zachowaj kopię swojego zapisu."
 }

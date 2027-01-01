@@ -7748,7 +7748,6 @@
 "Unlock the styles": "Mở khóa các phong cách",
 "Put magazine scans back": "Đặt lại bản quét tạp chí",
 "Marks the magazines of each group you tick as not scanned, if a bulk edit marked them found, and lowers the collectibles count and DISCOVERED STYLES by as many. Then scan them again with WAiNK in the game, and the game unlocks their styles itself. That is the way to get the magazine tattoos. Magazines you scanned yourself keep their own time and stay as they are.": "Đánh dấu các tạp chí của mỗi nhóm bạn đánh dấu là chưa được quét, nếu chỉnh sửa hàng loạt đánh dấu chúng được tìm thấy và giảm số lượng tạp chí sưu tầm và DISCOVERED STYLES xuống càng nhiều. Sau đó quét lại chúng bằng WAiNK trong trò chơi và trò chơi sẽ tự mở khóa phong cách của chúng. Đó là cách để có được hình xăm tạp chí. Các tạp chí bạn tự quét sẽ giữ nguyên thời gian và giữ nguyên như cũ.",
-"Experimental and not tested on a PS5: whether the magazines come back on the map to be scanned again. Keep a copy of your save.": "Đang thử nghiệm và chưa được thử nghiệm trên PS5: liệu các tạp chí có xuất hiện trở lại trên bản đồ để được quét lại hay không. Giữ một bản sao của tệp lưu của bạn.",
 "Magazine tattoos": "Hình xăm từ tạp chí",
 "Lucia’s make-up looks": "Phong cách trang điểm của Lucia",
 "Lucia’s hairstyles": "Kiểu tóc của Lucia",
@@ -15198,5 +15197,7 @@
 "You pick the gun for Lucia or Jason there.": "Bạn chọn súng cho Lucia hoặc Jason ở đó.",
 "If that worries you, pick a few things on the page instead.": "Nếu bạn lo về điều đó, hãy chỉ chọn vài mục trên trang.",
 "The game allows up to {0} for each of them.": "Trò chơi cho phép tối đa {0} cho mỗi người.",
-"If the guns are hidden, turn on the switch above the search.": "Nếu súng đang bị ẩn, hãy bật công tắc phía trên ô tìm kiếm."
+"If the guns are hidden, turn on the switch above the search.": "Nếu súng đang bị ẩn, hãy bật công tắc phía trên ô tìm kiếm.",
+"Back to top": "Lên đầu trang",
+"A player on a PS5 put the scans back, and the magazines could be scanned again. Keep a copy of your save.": "Một người chơi trên PS5 đã hoàn lại các lần quét và quét lại được các tạp chí. Hãy giữ một bản sao của bản lưu."
 }

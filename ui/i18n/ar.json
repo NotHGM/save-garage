@@ -7722,7 +7722,6 @@
 "Unlock the styles": "افتح الأنماط",
 "Put magazine scans back": "إعادة مسوحات المجلات",
 "Marks the magazines of each group you tick as not scanned, if a bulk edit marked them found, and lowers the collectibles count and DISCOVERED STYLES by as many. Then scan them again with WAiNK in the game, and the game unlocks their styles itself. That is the way to get the magazine tattoos. Magazines you scanned yourself keep their own time and stay as they are.": "يعلّم مجلات كل مجموعة تحددها كغير ممسوحة، إذا علّمها تعديل جماعي كمعثور عليها، ويخفض عدّاد المقتنيات و DISCOVERED STYLES بالقدر نفسه. ثم امسحها مجددًا بـ WAiNK في اللعبة، وستفتح اللعبة أنماطها بنفسها. هذه طريقة الحصول على وشوم المجلات. المجلات التي مسحتها بنفسك تحتفظ بوقتها وتبقى كما هي.",
-"Experimental and not tested on a PS5: whether the magazines come back on the map to be scanned again. Keep a copy of your save.": "تجريبي ولم يُختبر على PS5: هل تعود المجلات إلى الخريطة لتُمسح مجددًا. احتفظ بنسخة من حفظك.",
 "Magazine tattoos": "وشوم المجلات",
 "Lucia’s make-up looks": "إطلالات مكياج Lucia",
 "Lucia’s hairstyles": "تسريحات Lucia",
@@ -15198,5 +15197,7 @@
 "You pick the gun for Lucia or Jason there.": "تختار السلاح لـLucia أو Jason هناك.",
 "If that worries you, pick a few things on the page instead.": "إذا كان ذلك يقلقك، فاختر بضعة أشياء فقط من الصفحة.",
 "The game allows up to {0} for each of them.": "تسمح اللعبة بما يصل إلى {0} لكل منهما.",
-"If the guns are hidden, turn on the switch above the search.": "إذا كانت الأسلحة مخفية، فشغّل المفتاح فوق البحث."
+"If the guns are hidden, turn on the switch above the search.": "إذا كانت الأسلحة مخفية، فشغّل المفتاح فوق البحث.",
+"Back to top": "العودة إلى الأعلى",
+"A player on a PS5 put the scans back, and the magazines could be scanned again. Keep a copy of your save.": "أعاد لاعب على PS5 عمليات المسح، وأمكن مسح المجلات مرة أخرى. احتفظ بنسخة من حفظك."
 }

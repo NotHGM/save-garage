@@ -7722,7 +7722,6 @@
 "Unlock the styles": "Sblocca gli stili",
 "Put magazine scans back": "Rimetti le scansioni delle riviste",
 "Marks the magazines of each group you tick as not scanned, if a bulk edit marked them found, and lowers the collectibles count and DISCOVERED STYLES by as many. Then scan them again with WAiNK in the game, and the game unlocks their styles itself. That is the way to get the magazine tattoos. Magazines you scanned yourself keep their own time and stay as they are.": "Segna come non scansionate le riviste di ogni gruppo che spunti, se una modifica in blocco le ha segnate come trovate, e abbassa della stessa quantità il contatore dei collezionabili e DISCOVERED STYLES. Poi scansionale di nuovo con WAiNK nel gioco, e il gioco sblocca da sé i loro stili. È il modo per ottenere i tatuaggi delle riviste. Le riviste che hai scansionato tu mantengono la loro ora e restano come sono.",
-"Experimental and not tested on a PS5: whether the magazines come back on the map to be scanned again. Keep a copy of your save.": "Sperimentale e non testato su una PS5: se le riviste tornano sulla mappa per essere scansionate di nuovo. Conserva una copia del tuo salvataggio.",
 "Magazine tattoos": "Tatuaggi delle riviste",
 "Lucia’s make-up looks": "Trucchi di Lucia",
 "Lucia’s hairstyles": "Acconciature di Lucia",
@@ -15198,5 +15197,7 @@
 "You pick the gun for Lucia or Jason there.": "Lì scegli l’arma per Lucia o Jason.",
 "If that worries you, pick a few things on the page instead.": "Se ti preoccupa, scegli solo qualche voce nella pagina.",
 "The game allows up to {0} for each of them.": "Il gioco consente fino a {0} per ciascuno.",
-"If the guns are hidden, turn on the switch above the search.": "Se le armi sono nascoste, attiva l’interruttore sopra la ricerca."
+"If the guns are hidden, turn on the switch above the search.": "Se le armi sono nascoste, attiva l’interruttore sopra la ricerca.",
+"Back to top": "Torna su",
+"A player on a PS5 put the scans back, and the magazines could be scanned again. Keep a copy of your save.": "Un giocatore su PS5 ha ripristinato le scansioni e ha potuto scansionare di nuovo le riviste. Tieni una copia del tuo salvataggio."
 }

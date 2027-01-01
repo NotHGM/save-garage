@@ -7722,7 +7722,6 @@
 "Unlock the styles": "Desbloquear os estilos",
 "Put magazine scans back": "Voltar escaneamentos de revistas",
 "Marks the magazines of each group you tick as not scanned, if a bulk edit marked them found, and lowers the collectibles count and DISCOVERED STYLES by as many. Then scan them again with WAiNK in the game, and the game unlocks their styles itself. That is the way to get the magazine tattoos. Magazines you scanned yourself keep their own time and stay as they are.": "Marca como não escaneadas as revistas de cada grupo que você marcar, se uma edição em massa as marcou como encontradas, e baixa o contador de colecionáveis e DISCOVERED STYLES na mesma quantidade. Depois escaneie-as de novo com o WAiNK no jogo, e o próprio jogo desbloqueia os estilos delas. É assim que se conseguem as tatuagens de revista. Revistas que você mesmo escaneou mantêm o próprio horário e ficam como estão.",
-"Experimental and not tested on a PS5: whether the magazines come back on the map to be scanned again. Keep a copy of your save.": "Experimental e não testado em um PS5: se as revistas voltam ao mapa para serem escaneadas de novo. Guarde uma cópia do seu save.",
 "Magazine tattoos": "Tatuagens de revista",
 "Lucia’s make-up looks": "Maquiagens da Lucia",
 "Lucia’s hairstyles": "Penteados da Lucia",
@@ -15198,5 +15197,7 @@
 "You pick the gun for Lucia or Jason there.": "Lá você escolhe a arma para Lucia ou Jason.",
 "If that worries you, pick a few things on the page instead.": "Se isso preocupa você, escolha só algumas coisas na página.",
 "The game allows up to {0} for each of them.": "O jogo permite até {0} para cada um.",
-"If the guns are hidden, turn on the switch above the search.": "Se as armas estiverem ocultas, ligue o botão acima da busca."
+"If the guns are hidden, turn on the switch above the search.": "Se as armas estiverem ocultas, ligue o botão acima da busca.",
+"Back to top": "Voltar ao topo",
+"A player on a PS5 put the scans back, and the magazines could be scanned again. Keep a copy of your save.": "Um jogador no PS5 desfez as leituras e conseguiu escanear as revistas de novo. Guarde uma cópia do seu save."
 }

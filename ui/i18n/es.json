@@ -7722,7 +7722,6 @@
 "Unlock the styles": "Desbloquear los estilos",
 "Put magazine scans back": "Devolver escaneos de revistas",
 "Marks the magazines of each group you tick as not scanned, if a bulk edit marked them found, and lowers the collectibles count and DISCOVERED STYLES by as many. Then scan them again with WAiNK in the game, and the game unlocks their styles itself. That is the way to get the magazine tattoos. Magazines you scanned yourself keep their own time and stay as they are.": "Marca como no escaneadas las revistas de cada grupo que marques, si una edición masiva las marcó como encontradas, y baja el contador de coleccionables y DISCOVERED STYLES en la misma cantidad. Después vuelve a escanearlas con WAiNK en el juego, y el juego desbloquea sus estilos por sí mismo. Así se consiguen los tatuajes de revista. Las revistas que escaneaste tú mismo conservan su propia hora y se quedan como están.",
-"Experimental and not tested on a PS5: whether the magazines come back on the map to be scanned again. Keep a copy of your save.": "Experimental y sin probar en una PS5: si las revistas vuelven al mapa para escanearlas de nuevo. Guarda una copia de tu partida.",
 "Magazine tattoos": "Tatuajes de revista",
 "Lucia’s make-up looks": "Maquillajes de Lucia",
 "Lucia’s hairstyles": "Peinados de Lucia",
@@ -15198,5 +15197,7 @@
 "You pick the gun for Lucia or Jason there.": "Allí eliges el arma para Lucia o Jason.",
 "If that worries you, pick a few things on the page instead.": "Si eso te preocupa, elige solo unas pocas cosas en la página.",
 "The game allows up to {0} for each of them.": "El juego permite hasta {0} para cada uno.",
-"If the guns are hidden, turn on the switch above the search.": "Si las armas están ocultas, activa el interruptor que hay encima de la búsqueda."
+"If the guns are hidden, turn on the switch above the search.": "Si las armas están ocultas, activa el interruptor que hay encima de la búsqueda.",
+"Back to top": "Volver arriba",
+"A player on a PS5 put the scans back, and the magazines could be scanned again. Keep a copy of your save.": "Un jugador en PS5 restableció los escaneos y pudo volver a escanear las revistas. Guarda una copia de tu partida."
 }

@@ -7722,7 +7722,6 @@
 "Unlock the styles": "Stílusok feloldása",
 "Put magazine scans back": "Magazinbeolvasások visszaállítása",
 "Marks the magazines of each group you tick as not scanned, if a bulk edit marked them found, and lowers the collectibles count and DISCOVERED STYLES by as many. Then scan them again with WAiNK in the game, and the game unlocks their styles itself. That is the way to get the magazine tattoos. Magazines you scanned yourself keep their own time and stay as they are.": "A bejelölt csoportok magazinjait beolvasatlannak jelöli, ha egy tömeges szerkesztés megtaláltnak állította őket, és ugyanennyivel csökkenti a gyűjthető tárgyak számát és a FELFEDEZETT STÍLUSOK értékét. Ezután olvasd be őket újra a játékban a WAiNK segítségével, és a játék magától feloldja a hozzájuk tartozó stílusokat. A magazinok tetoválásait így lehet megszerezni. Az általad ténylegesen beolvasott magazinok saját időbélyegüket megtartják, és változatlanok maradnak.",
-"Experimental and not tested on a PS5: whether the magazines come back on the map to be scanned again. Keep a copy of your save.": "Kísérleti funkció, PS5-ön nem tesztelték: nem ismert, hogy a magazinok visszakerülnek-e a térképre, hogy újra beolvashatók legyenek. Tarts meg egy másolatot a mentésedről.",
 "Magazine tattoos": "Magazintetoválások",
 "Lucia’s make-up looks": "Lucia sminkjei",
 "Lucia’s hairstyles": "Lucia frizurái",
@@ -15198,5 +15197,7 @@
 "You pick the gun for Lucia or Jason there.": "A fegyvert Luciának vagy Jasonnek ott választod ki.",
 "If that worries you, pick a few things on the page instead.": "Ha ez aggaszt, inkább válassz ki csak néhány dolgot az oldalon.",
 "The game allows up to {0} for each of them.": "A játék mindkettőjüknek legfeljebb {0}-t enged.",
-"If the guns are hidden, turn on the switch above the search.": "Ha a fegyverek rejtve vannak, kapcsold be a kereső feletti kapcsolót."
+"If the guns are hidden, turn on the switch above the search.": "Ha a fegyverek rejtve vannak, kapcsold be a kereső feletti kapcsolót.",
+"Back to top": "Vissza a tetejére",
+"A player on a PS5 put the scans back, and the magazines could be scanned again. Keep a copy of your save.": "Egy PS5-ös játékos visszaállította a beolvasásokat, és a magazinokat újra be lehetett olvasni. Őrizz meg egy másolatot a mentésedről."
 }

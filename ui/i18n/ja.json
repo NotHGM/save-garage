@@ -7722,7 +7722,6 @@
 "Unlock the styles": "スタイルをアンロック",
 "Put magazine scans back": "雑誌のスキャンを戻す",
 "Marks the magazines of each group you tick as not scanned, if a bulk edit marked them found, and lowers the collectibles count and DISCOVERED STYLES by as many. Then scan them again with WAiNK in the game, and the game unlocks their styles itself. That is the way to get the magazine tattoos. Magazines you scanned yourself keep their own time and stay as they are.": "チェックした各グループの雑誌のうち、一括編集で発見済みにされたものを未スキャンに戻し、収集品の数と DISCOVERED STYLES を同じ数だけ下げます。その後ゲーム内で WAiNK でもう一度スキャンすると、ゲームが自分でスタイルをアンロックします。雑誌のタトゥーはこの方法で手に入ります。自分でスキャンした雑誌はそのときの時刻のまま残ります。",
-"Experimental and not tested on a PS5: whether the magazines come back on the map to be scanned again. Keep a copy of your save.": "実験的で PS5 では未テスト：雑誌が再びスキャンできるようマップに戻るかどうか。セーブのコピーを残しておいてください。",
 "Magazine tattoos": "雑誌のタトゥー",
 "Lucia’s make-up looks": "ルシアのメイク",
 "Lucia’s hairstyles": "ルシアのヘアスタイル",
@@ -15198,5 +15197,7 @@
 "You pick the gun for Lucia or Jason there.": "LuciaかJasonに渡す武器はそこで選びます。",
 "If that worries you, pick a few things on the page instead.": "心配なら、代わりにページでいくつかだけ選んでください。",
 "The game allows up to {0} for each of them.": "ゲームの上限は1人{0}です。",
-"If the guns are hidden, turn on the switch above the search.": "武器が表示されないときは、検索欄の上のスイッチをオンにしてください。"
+"If the guns are hidden, turn on the switch above the search.": "武器が表示されないときは、検索欄の上のスイッチをオンにしてください。",
+"Back to top": "一番上へ戻る",
+"A player on a PS5 put the scans back, and the magazines could be scanned again. Keep a copy of your save.": "PS5のプレイヤーがスキャンを元に戻し、雑誌をもう一度スキャンできました。セーブのコピーを残しておいてください。"
 }

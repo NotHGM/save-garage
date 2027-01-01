@@ -7722,7 +7722,6 @@
 "Unlock the styles": "解鎖風格",
 "Put magazine scans back": "撤回雜誌掃描",
 "Marks the magazines of each group you tick as not scanned, if a bulk edit marked them found, and lowers the collectibles count and DISCOVERED STYLES by as many. Then scan them again with WAiNK in the game, and the game unlocks their styles itself. That is the way to get the magazine tattoos. Magazines you scanned yourself keep their own time and stay as they are.": "如果批量編輯把你勾選的組別中的雜誌標記為已發現，這會把它們標記為未掃描，並將收集品計數和 DISCOVERED STYLES 降低相同數量。然後在遊戲中用 WAiNK 重新掃描，遊戲就會自己解鎖它們的風格。這就是取得雜誌紋身的方法。你自己掃描的雜誌會保留原本的時間，保持不變。",
-"Experimental and not tested on a PS5: whether the magazines come back on the map to be scanned again. Keep a copy of your save.": "實驗性功能，尚未在 PS5 上測試：雜誌是否會回到地圖上以便再次掃描。請保留存檔的副本。",
 "Magazine tattoos": "雜誌紋身",
 "Lucia’s make-up looks": "Lucia 的妝容",
 "Lucia’s hairstyles": "Lucia 的髮型",
@@ -15198,5 +15197,7 @@
 "You pick the gun for Lucia or Jason there.": "你在那裡為 Lucia 或 Jason 選擇武器。",
 "If that worries you, pick a few things on the page instead.": "如果你擔心，就在頁面上只選幾項。",
 "The game allows up to {0} for each of them.": "遊戲允許每人最多 {0}。",
-"If the guns are hidden, turn on the switch above the search.": "如果武器被隱藏，請打開搜尋框上方的開關。"
+"If the guns are hidden, turn on the switch above the search.": "如果武器被隱藏，請打開搜尋框上方的開關。",
+"Back to top": "回到頂端",
+"A player on a PS5 put the scans back, and the magazines could be scanned again. Keep a copy of your save.": "一位 PS5 玩家還原了掃描紀錄，雜誌又可以重新掃描了。請保留一份存檔副本。"
 }

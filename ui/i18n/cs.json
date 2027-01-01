@@ -7722,7 +7722,6 @@
 "Unlock the styles": "Odemknout styly",
 "Put magazine scans back": "Vrátit skeny časopisů",
 "Marks the magazines of each group you tick as not scanned, if a bulk edit marked them found, and lowers the collectibles count and DISCOVERED STYLES by as many. Then scan them again with WAiNK in the game, and the game unlocks their styles itself. That is the way to get the magazine tattoos. Magazines you scanned yourself keep their own time and stay as they are.": "Označí časopisy každé zaškrtnuté skupiny jako nenaskenované, jestli je hromadná úprava označila jako nalezené, a o tolik sníží počet sběratelských předmětů a DISCOVERED STYLES. Pak je ve hře naskenuj znovu přes WAiNK a hra jejich styly odemkne sama. Tak získáš tetování z časopisů. Časopisy, které jsi naskenoval sám, si nechají svůj čas a zůstanou, jak jsou.",
-"Experimental and not tested on a PS5: whether the magazines come back on the map to be scanned again. Keep a copy of your save.": "Experimentální a netestované na PS5: jestli se časopisy vrátí na mapu, aby šly znovu naskenovat. Nech si kopii svého savu.",
 "Magazine tattoos": "Tetování z časopisů",
 "Lucia’s make-up looks": "Líčení Lucie",
 "Lucia’s hairstyles": "Účesy Lucie",
@@ -15198,5 +15197,7 @@
 "You pick the gun for Lucia or Jason there.": "Zbraň pro Lucii nebo Jasona si vybereš tam.",
 "If that worries you, pick a few things on the page instead.": "Jestli tě to znepokojuje, vyber na stránce jen pár věcí.",
 "The game allows up to {0} for each of them.": "Hra dovolí každému z nich až {0}.",
-"If the guns are hidden, turn on the switch above the search.": "Pokud jsou zbraně skryté, zapni přepínač nad hledáním."
+"If the guns are hidden, turn on the switch above the search.": "Pokud jsou zbraně skryté, zapni přepínač nad hledáním.",
+"Back to top": "Zpět nahoru",
+"A player on a PS5 put the scans back, and the magazines could be scanned again. Keep a copy of your save.": "Hráč na PS5 vrátil skeny zpět a časopisy šlo znovu naskenovat. Nech si kopii savu."
 }

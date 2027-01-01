@@ -7722,7 +7722,6 @@
 "Unlock the styles": "스타일 잠금 해제",
 "Put magazine scans back": "잡지 스캔 되돌리기",
 "Marks the magazines of each group you tick as not scanned, if a bulk edit marked them found, and lowers the collectibles count and DISCOVERED STYLES by as many. Then scan them again with WAiNK in the game, and the game unlocks their styles itself. That is the way to get the magazine tattoos. Magazines you scanned yourself keep their own time and stay as they are.": "체크한 각 그룹의 잡지 중 일괄 편집으로 발견 표시된 것을 스캔하지 않은 상태로 되돌리고, 수집품 수와 DISCOVERED STYLES를 같은 수만큼 낮춥니다. 그런 다음 게임에서 WAiNK로 다시 스캔하면 게임이 직접 스타일을 잠금 해제합니다. 잡지 문신은 이렇게 얻습니다. 직접 스캔한 잡지는 자신의 시간을 유지하고 그대로 남습니다.",
-"Experimental and not tested on a PS5: whether the magazines come back on the map to be scanned again. Keep a copy of your save.": "실험적이며 PS5에서 테스트되지 않음: 잡지가 다시 스캔할 수 있도록 지도에 돌아오는지 여부. 저장 파일의 사본을 보관하세요.",
 "Magazine tattoos": "잡지 문신",
 "Lucia’s make-up looks": "루시아의 메이크업",
 "Lucia’s hairstyles": "루시아의 헤어스타일",
@@ -15198,5 +15197,7 @@
 "You pick the gun for Lucia or Jason there.": "Lucia나 Jason에게 줄 무기는 거기서 골라요.",
 "If that worries you, pick a few things on the page instead.": "걱정되면 대신 페이지에서 몇 가지만 고르세요.",
 "The game allows up to {0} for each of them.": "게임에서는 한 사람당 최대 {0}까지 가능해요.",
-"If the guns are hidden, turn on the switch above the search.": "무기가 안 보이면 검색창 위의 스위치를 켜세요."
+"If the guns are hidden, turn on the switch above the search.": "무기가 안 보이면 검색창 위의 스위치를 켜세요.",
+"Back to top": "맨 위로",
+"A player on a PS5 put the scans back, and the magazines could be scanned again. Keep a copy of your save.": "PS5 플레이어가 스캔을 되돌렸고, 잡지를 다시 스캔할 수 있었습니다. 세이브 사본을 보관하세요."
 }

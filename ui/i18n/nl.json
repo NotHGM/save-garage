@@ -7722,7 +7722,6 @@
 "Unlock the styles": "Stijlen ontgrendelen",
 "Put magazine scans back": "Tijdschriftscans terugzetten",
 "Marks the magazines of each group you tick as not scanned, if a bulk edit marked them found, and lowers the collectibles count and DISCOVERED STYLES by as many. Then scan them again with WAiNK in the game, and the game unlocks their styles itself. That is the way to get the magazine tattoos. Magazines you scanned yourself keep their own time and stay as they are.": "Markeert de tijdschriften van elke groep die je aanvinkt als niet gescand, als een bulkbewerking ze als gevonden markeerde, en verlaagt de verzamelobjectenteller en DISCOVERED STYLES met evenveel. Scan ze daarna opnieuw met WAiNK in de game, en de game ontgrendelt hun stijlen zelf. Zo krijg je de tijdschrifttatoeages. Tijdschriften die je zelf gescand hebt, houden hun eigen tijd en blijven zoals ze zijn.",
-"Experimental and not tested on a PS5: whether the magazines come back on the map to be scanned again. Keep a copy of your save.": "Experimenteel en niet getest op een PS5: of de tijdschriften terugkomen op de kaart om opnieuw gescand te worden. Bewaar een kopie van je save.",
 "Magazine tattoos": "Tijdschrifttatoeages",
 "Lucia’s make-up looks": "Lucia’s make-uplooks",
 "Lucia’s hairstyles": "Lucia’s kapsels",
@@ -15198,5 +15197,7 @@
 "You pick the gun for Lucia or Jason there.": "Daar kies je het wapen voor Lucia of Jason.",
 "If that worries you, pick a few things on the page instead.": "Maak je je daar zorgen over, kies dan liever een paar dingen op de pagina.",
 "The game allows up to {0} for each of them.": "Het spel staat per persoon tot {0} toe.",
-"If the guns are hidden, turn on the switch above the search.": "Zijn de wapens verborgen, zet dan de schakelaar boven de zoekbalk aan."
+"If the guns are hidden, turn on the switch above the search.": "Zijn de wapens verborgen, zet dan de schakelaar boven de zoekbalk aan.",
+"Back to top": "Terug naar boven",
+"A player on a PS5 put the scans back, and the magazines could be scanned again. Keep a copy of your save.": "Een speler op een PS5 zette de scans terug en kon de tijdschriften opnieuw scannen. Bewaar een kopie van je save."
 }

@@ -7722,7 +7722,6 @@
 "Unlock the styles": "Stillerin kilidini aç",
 "Put magazine scans back": "Dergi taramalarını geri koy",
 "Marks the magazines of each group you tick as not scanned, if a bulk edit marked them found, and lowers the collectibles count and DISCOVERED STYLES by as many. Then scan them again with WAiNK in the game, and the game unlocks their styles itself. That is the way to get the magazine tattoos. Magazines you scanned yourself keep their own time and stay as they are.": "Toplu bir düzenleme onları bulundu olarak işaretlediyse, işaretlediğiniz her grubun dergilerini taranmadı olarak işaretler ve koleksiyon eşyası sayısını ve DISCOVERED STYLES’ı o kadar düşürür. Sonra onları oyunda WAiNK ile yeniden tarayın; oyun stillerinin kilidini kendisi açar. Dergi dövmelerini almanın yolu budur. Kendiniz taradığınız dergiler kendi zamanlarını korur ve olduğu gibi kalır.",
-"Experimental and not tested on a PS5: whether the magazines come back on the map to be scanned again. Keep a copy of your save.": "Deneysel ve bir PS5’te denenmedi: dergilerin yeniden taranmak üzere haritaya geri gelip gelmediği. Kaydınızın bir kopyasını saklayın.",
 "Magazine tattoos": "Dergi dövmeleri",
 "Lucia’s make-up looks": "Lucia’nın makyaj görünümleri",
 "Lucia’s hairstyles": "Lucia’nın saç stilleri",
@@ -15198,5 +15197,7 @@
 "You pick the gun for Lucia or Jason there.": "Lucia ya da Jason için silahı orada seçersin.",
 "If that worries you, pick a few things on the page instead.": "Bu seni endişelendiriyorsa sayfada yalnızca birkaç şey seç.",
 "The game allows up to {0} for each of them.": "Oyun her biri için en fazla {0}’a izin verir.",
-"If the guns are hidden, turn on the switch above the search.": "Silahlar gizliyse aramanın üstündeki anahtarı aç."
+"If the guns are hidden, turn on the switch above the search.": "Silahlar gizliyse aramanın üstündeki anahtarı aç.",
+"Back to top": "Yukarı dön",
+"A player on a PS5 put the scans back, and the magazines could be scanned again. Keep a copy of your save.": "PS5’teki bir oyuncu taramaları geri aldı ve dergiler yeniden taranabildi. Kaydının bir kopyasını sakla."
 }
