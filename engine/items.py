@@ -173,6 +173,7 @@ import itemcatalog
 import money
 import weapontypes
 import weaponunlocks
+from types import SimpleNamespace
 
 FEATURE = 'items'
 SEC = money.SEC_INV
@@ -1847,6 +1848,101 @@ def remove_vests(inv_txt, whos):
         out[who] = {'vests': len(rows), 'worn': sum(1 for r in rows if r['equipped']),
                     'locker': sum(1 for r in rows if r['locker']), 'wardrobe': sum(1 for r in rows if not r['locker']),
                     'items': [len(_column(a[money.K_ITEMS])), len(_column(z[money.K_ITEMS]))]}
+    return t2, out
+
+
+# ---------------------------------------------------------------- spare vests in the locker (GitHub #1035)
+# NotHGM's reading of 144 saves: a character has at most four vest rows, the one at slotid_wardrobe_armor_torso (the one
+# that gets worn) and one each at slotid_locker_armor_01, _02 and _03; no save has two in the same slot. In the saves of
+# one PS5 the three are used up and filled in any order (Jason had only _02), so each free slot is filled by itself.
+# A spare is the garment alone, as the game writes it: a wardrobe-list row under container_locker, quantity 1, not
+# equipped, WearStatusHashes 0. The armour points belong to the worn vest and stay as they are. Nothing is ever written at
+# the wardrobe's own slot (ONE VEST ROW). The garment is the one of a spare already there, else the black vest (_001), the
+# only one seen in a locker of a game-written save.
+LOCKER_VEST_SLOTS = tuple(J('slotid_locker_armor_%02d' % n) for n in (1, 2, 3))
+LOCKER_VEST = {'lucia': J('garment_s01_armortorsomilitary_fr1_000_001'), 'jason': J('garment_s01_armortorsomilitary_mr1_000_001')}
+
+
+def _spare_plan(inv, who):
+    """(the vest to add, [free locker slots], spares there now, container_locker's GUID) of one character. no_vest without
+    any vest row: a first vest is bought in the game. armour_layout when the vests or the locker aren't as the game
+    writes them, two spares in one slot included."""
+    rows = _vest_plan(inv, who)[2]
+    if not rows:
+        raise fl.FeatureError('no_vest')
+    spare = [r for r in rows if r['locker']]
+    used = [r['slot'] for r in spare]
+    v = guns._view(inv, who)
+    lockers = [r for r in v['rows'] if r['item'] == LOCKER]
+    if (len(set(used)) != len(used) or set(used) - set(LOCKER_VEST_SLOTS) or len(lockers) != 1 or lockers[0]['list'] != 1
+            or lockers[0]['parent_guid'] != v['root']):
+        raise fl.FeatureError('armour_layout')
+    return spare[0]['item'] if spare else LOCKER_VEST[who], [x for x in LOCKER_VEST_SLOTS if x not in used], len(spare), lockers[0]['guid']
+
+
+def spare_status(inv_txt):
+    """{who: {'have', 'max'} | {'problem': code}}: the spare vests in each character's locker. Read only."""
+    try:
+        _, invs = guns._inventories(inv_txt)
+    except (fl.FeatureError, money.SaveError, ValueError, KeyError, TypeError, IndexError):
+        return {w: {'problem': 'armour_layout'} for w, _, _ in CHARACTERS}
+    out = {}
+    for who, _, nth in CHARACTERS:
+        try:
+            out[who] = {'have': _spare_plan(invs[nth], who)[2], 'max': len(LOCKER_VEST_SLOTS)}
+        except fl.FeatureError as e:
+            out[who] = {'problem': str(e)}
+        except (IndexError, KeyError, TypeError):
+            out[who] = {'problem': 'armour_layout'}
+    return out
+
+
+def fill_spare_vests(inv_txt, whos):
+    """A spare vest in every free locker slot of the characters in `whos`, in the Inventory section's text -> (new text,
+    {who: {'from', 'to', 'item', 'items': [before, after]}}) for those that had a free one, so a second run changes
+    nothing. Refused (FeatureError, nothing changed): no_vest, armour_layout, inventory_damaged, item_limit,
+    guid_overflow, verify_failed."""
+    top, invs = guns._inventories(inv_txt)
+    plans, out = {}, {}
+    for who in whos:
+        vest, free, have, locker = _spare_plan(invs[NTH[who]], who)
+        if not free:
+            continue
+        n = len(_column(invs[NTH[who]][money.K_ITEMS]))
+        if item_over(n, len(free), who):
+            raise item_limit(who, n, len(free))
+        plans[who] = [{'list': 4, 'item': vest, 'slot': x, 'parent': ('old', locker), 'qty': 1, 'eq': False,
+                       'extra': {K_WEAR: 0}} for x in free]
+        out[who] = {'from': have, 'to': have + len(free), 'item': vest, 'items': [n, n + len(free)]}
+    if not plans:
+        return inv_txt, {}
+    high, used, low = _console(invs)
+
+    def next_guid():
+        nonlocal low
+        while True:
+            low += 1
+            if low > M32:
+                raise fl.FeatureError('guid_overflow')
+            u = (high << 32) | low
+            if u not in used:
+                used.add(u)
+                return _signed(u)
+    laid = {w: _layout(SimpleNamespace(rows=plans[w]), invs[NTH[w]], next_guid) for w in sorted(plans, key=NTH.get)}
+    t2 = inv_txt
+    for who in sorted(plans, key=lambda w: -NTH[w]):             # Jason's inventory comes later in the text: it goes first
+        values, new_parents, new_items, _ = laid[who]
+        t2 = _edit(t2, NTH[who], invs[NTH[who]], values, new_parents, new_items, [])
+    top2, invs2 = guns._inventories(t2)
+    if len(invs2) != len(invs) or {k: v for k, v in top2.items() if k != K_INVS} != {k: v for k, v in top.items() if k != K_INVS}:
+        raise fl.FeatureError('verify_failed')
+    if not _outside_unchanged(inv_txt, t2, {NTH[w] for w in plans}):
+        raise fl.FeatureError('verify_failed')
+    for who in plans:
+        values, new_parents, new_items, _ = laid[who]
+        _verify(invs[NTH[who]], invs2[NTH[who]], who, values, new_parents, new_items, [], None)
+        if _spare_plan(invs2[NTH[who]], who)[1]:                 # no slot is left free
+            raise fl.FeatureError('verify_failed')
     return t2, out
 
 

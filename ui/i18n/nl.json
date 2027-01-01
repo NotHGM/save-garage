@@ -12681,5 +12681,11 @@
 "Left out: minigun ammo, which has a button of its own.": "Niet inbegrepen: minigunmunitie, die een eigen knop heeft.",
 "Also fill the experimental ones ({0})": "Ook de experimentele bijvullen ({0})",
 "They are written the way the game writes them, but no player has confirmed them on a console yet.": "Ze worden geschreven zoals het spel dat doet, maar nog geen speler heeft ze op een console bevestigd.",
-"Stored weapons": "Opgeborgen wapens"
+"Stored weapons": "Opgeborgen wapens",
+"Spare vests": "Reservevesten",
+"Spare vests (Lucia)": "Reservevesten (Lucia)",
+"Spare vests (Jason)": "Reservevesten (Jason)",
+"Fill the locker": "Kluisje vullen",
+"{0} of {1} spare vests in the locker.": "{0} van {1} reservevesten in het kluisje.",
+"Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "Legt op elke vrije plek in het kluisje een vest. Het spel bewaart er daar hoogstens drie. Het vest dat het personage draagt, de kleur en de bescherming blijven zoals ze zijn."
 }

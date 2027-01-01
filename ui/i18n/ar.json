@@ -12681,5 +12681,11 @@
 "Left out: minigun ammo, which has a button of its own.": "غير مشمول: ذخيرة المينيغان التي لها زر خاص.",
 "Also fill the experimental ones ({0})": "تعبئة العناصر التجريبية أيضًا ({0})",
 "They are written the way the game writes them, but no player has confirmed them on a console yet.": "تُكتب كما تكتبها اللعبة، لكن لم يؤكدها أي لاعب على جهاز بعد.",
-"Stored weapons": "الأسلحة المخزنة"
+"Stored weapons": "الأسلحة المخزنة",
+"Spare vests": "سترات احتياطية",
+"Spare vests (Lucia)": "سترات احتياطية (Lucia)",
+"Spare vests (Jason)": "سترات احتياطية (Jason)",
+"Fill the locker": "املأ الخزانة",
+"{0} of {1} spare vests in the locker.": "{0} من {1} سترات احتياطية في الخزانة.",
+"Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "يضع سترة في كل مكان فارغ في الخزانة. تحتفظ اللعبة بثلاث سترات هناك كحد أقصى. السترة التي ترتديها الشخصية ولونها ودرعها تبقى كما هي."
 }

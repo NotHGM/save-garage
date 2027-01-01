@@ -12681,5 +12681,11 @@
 "Left out: minigun ammo, which has a button of its own.": "Không gồm: đạn minigun, có nút riêng.",
 "Also fill the experimental ones ({0})": "Nạp cả những thứ thử nghiệm ({0})",
 "They are written the way the game writes them, but no player has confirmed them on a console yet.": "Chúng được ghi giống cách trò chơi ghi, nhưng chưa người chơi nào xác nhận trên máy chơi game.",
-"Stored weapons": "Vũ khí đã cất"
+"Stored weapons": "Vũ khí đã cất",
+"Spare vests": "Áo chống đạn dự phòng",
+"Spare vests (Lucia)": "Áo chống đạn dự phòng (Lucia)",
+"Spare vests (Jason)": "Áo chống đạn dự phòng (Jason)",
+"Fill the locker": "Lấp đầy tủ",
+"{0} of {1} spare vests in the locker.": "{0}/{1} áo chống đạn dự phòng trong tủ.",
+"Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "Đặt một áo chống đạn vào mỗi chỗ trống trong tủ. Trò chơi giữ tối đa ba áo ở đó. Áo nhân vật đang mặc, màu và giáp của nó vẫn giữ nguyên."
 }

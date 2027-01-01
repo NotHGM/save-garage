@@ -76,6 +76,9 @@ WHAT IT CHANGES (each value is replaced in place after its old token is checked;
         is refused. $0xcabbe057, the outfit's render cache, is left as the game wrote it (as 'wear the vest' does).
     A character with no vest rows, no armour and no vest in its outfit is left as it is, so a second run changes
     nothing. It can't be combined with 'vest' or 'wear the vest' for the same character (bad_request).
+  * Spare vests ('spareVests', GitHub #1035): one more vest in each free slot of the locker, three at most
+    (items.fill_spare_vests). For a character who has a vest already (no_vest); not with 'removeVest'. The worn vest, its
+    armour and the outfits stay as they are. Tested on a PS5 (1 Jan 2027).
 
 EVIDENCE FROM THE SAVES (15 game-written saves, 30 character states)
   * attributes has 37 ints in every save. Slots 9, 10, 13, 15, 19, 20 and 35 are 50 in every state and slot 14 is 40
@@ -204,7 +207,7 @@ REL_LEVELS = ((90, REL_FORCE_LEVEL), (69, 2))
 N_PARTS, VEST_PART, VEST_ARMOUR = 6, 1, 150.0
 STRONG_VESTS = (10000, 10000000, 2 ** 40)            # 'strongVest' (1.70.0); 150 puts the game's own armour back
 KEYS = ('lucia', 'jason', 'relationship', 'relationshipForce')  # the World tab's edits handled here
-CHAR_KEYS = ('meter', 'skills', 'profile', 'profileLevel', 'profileForce', 'vest', 'wearVest', 'strongVest', 'removeVest')
+CHAR_KEYS = ('meter', 'skills', 'profile', 'profileLevel', 'profileForce', 'vest', 'wearVest', 'strongVest', 'spareVests', 'removeVest')
 # why the Save data browser keeps the relationship's own fields read-only (see raw_rules)
 STORY_LIMIT = 'set by the story to limit the relationship'
 PROFILE_LEVEL_UNKNOWN = 'the criminal profile\'s breaking points (3: Irredeemable): use the World tab'
@@ -662,8 +665,10 @@ def read(b):
     try:
         import items
         vest_rows = items.vest_status(inv_txt) if inv_txt is not None else {}
+        spares = items.spare_status(inv_txt) if inv_txt is not None else {}
     except (fl.FeatureError, KeyError, ValueError, TypeError, IndexError, AttributeError):
         vest_rows = {}
+        spares = {}
     chars = []
     for who, name in CHARACTERS:
         c = {'key': who, 'name': name, 'meter': None, 'skills': None, 'profile': None, 'profileTier': None, 'profileLevel': None, 'profileHeld': False,
@@ -704,6 +709,7 @@ def read(b):
             anything = state != 'no_vest'                       # a layout problem is shown only where there is a vest to remove
         c['vest'].update({'newRows': vr.get('newRows', 0), 'vests': vr.get('vests'), 'locker': vr.get('locker'), 'worn': vr.get('worn'),
                           'canRemove': problem is None and bool(anything), 'removeProblem': problem if anything else None})
+        c['vest']['spare'] = spares.get(who) or {'problem': 'armour_layout'}      # the locker's spare vests (GitHub #1035)
         chars.append(c)
     rel = {'problem': 'layout_changed'}
     if root is not None:
@@ -724,7 +730,8 @@ def read(b):
             'risk': {'profileForce': 'experimental', 'profileLevel': 'experimental', 'meter': 'caution',
                      'skills': 'experimental', 'profile': {'jason': 'tested', 'lucia': 'experimental'},
                      'relationship': 'tested',
-                     'vest': 'tested', 'wearVest': 'experimental', 'strongVest': 'experimental', 'removeVest': 'tested'}}
+                     'vest': 'tested', 'wearVest': 'experimental', 'strongVest': 'experimental', 'spareVests': 'tested',
+                     'removeVest': 'tested'}}
 
 
 # ---------------------------------------------------------------- apply
@@ -784,8 +791,12 @@ def _checked(edit):
             cc['strongVest'] = _number(c['strongVest'], True)
             if cc['strongVest'] not in STRONG_VESTS + (int(VEST_ARMOUR),):
                 raise fl.FeatureError('out_of_range')
+        if c.get('spareVests') is not None:
+            if c['spareVests'] is not True:
+                raise fl.FeatureError('bad_request')
+            cc['spareVests'] = True
         if c.get('removeVest') is not None:
-            if c['removeVest'] is not True or cc.get('vest') or cc.get('wearVest') or cc.get('strongVest'):
+            if c['removeVest'] is not True or any(cc.get(k) for k in ('vest', 'wearVest', 'strongVest', 'spareVests')):
                 raise fl.FeatureError('bad_request')        # removing the vest and giving it armour or putting it on contradict
             cc['removeVest'] = True
         out[who] = cc
@@ -967,6 +978,15 @@ def apply(b, edit):
     remove_want = [who for who, _ in CHARACTERS if (edit.get(who) or {}).get('removeVest')]
     if remove_want:                                  # remove body armour (issue #95): inventory rows, armour, the outfit worn now
         _remove_vests(s, remove_want, log)
+    spare_want = [who for who, _ in CHARACTERS if (edit.get(who) or {}).get('spareVests')]
+    if spare_want:                                   # the locker's free vest slots (GitHub #1035)
+        import items
+        inv2, filled = items.fill_spare_vests(s.text(money.SEC_INV), spare_want)
+        for who, r in filled.items():
+            log.append({'what': 'world', 'label': 'Spare vests (%s)' % NAME[who], 'from': r['from'], 'to': r['to'],
+                        'character': who, 'items': r['items']})
+        if filled:
+            s.set_text(money.SEC_INV, inv2)
     if not log:
         return b, []
     return s.build(), log

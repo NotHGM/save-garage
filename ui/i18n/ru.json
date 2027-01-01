@@ -12681,5 +12681,11 @@
 "Left out: minigun ammo, which has a button of its own.": "Не входят: патроны минигана, у которых своя кнопка.",
 "Also fill the experimental ones ({0})": "Пополнить и экспериментальные ({0})",
 "They are written the way the game writes them, but no player has confirmed them on a console yet.": "Они записываются так же, как это делает игра, но на консоли их ещё никто не подтвердил.",
-"Stored weapons": "Оружие на хранении"
+"Stored weapons": "Оружие на хранении",
+"Spare vests": "Запасные бронежилеты",
+"Spare vests (Lucia)": "Запасные бронежилеты (Lucia)",
+"Spare vests (Jason)": "Запасные бронежилеты (Jason)",
+"Fill the locker": "Заполнить шкафчик",
+"{0} of {1} spare vests in the locker.": "Запасных бронежилетов в шкафчике: {0} из {1}.",
+"Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "Кладёт бронежилет на каждое свободное место в шкафчике. Игра хранит там не больше трёх. Надетый бронежилет, его цвет и броня остаются прежними."
 }

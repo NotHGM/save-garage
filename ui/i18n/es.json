@@ -12681,5 +12681,11 @@
 "Left out: minigun ammo, which has a button of its own.": "Queda fuera: la munición de la minigun, que tiene su propio botón.",
 "Also fill the experimental ones ({0})": "Reponer también los experimentales ({0})",
 "They are written the way the game writes them, but no player has confirmed them on a console yet.": "Se escriben como lo hace el juego, pero ningún jugador los ha confirmado aún en una consola.",
-"Stored weapons": "Armas guardadas"
+"Stored weapons": "Armas guardadas",
+"Spare vests": "Chalecos de repuesto",
+"Spare vests (Lucia)": "Chalecos de repuesto (Lucia)",
+"Spare vests (Jason)": "Chalecos de repuesto (Jason)",
+"Fill the locker": "Llenar la taquilla",
+"{0} of {1} spare vests in the locker.": "{0} de {1} chalecos de repuesto en la taquilla.",
+"Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "Pone un chaleco en cada hueco libre de la taquilla. El juego guarda allí tres como máximo. El chaleco que lleva el personaje, su color y su blindaje se quedan como están."
 }

@@ -12681,5 +12681,11 @@
 "Left out: minigun ammo, which has a button of its own.": "Laissées de côté : les munitions de minigun, qui ont leur propre bouton.",
 "Also fill the experimental ones ({0})": "Recharger aussi les éléments expérimentaux ({0})",
 "They are written the way the game writes them, but no player has confirmed them on a console yet.": "Ils sont écrits comme le fait le jeu, mais aucun joueur ne les a encore confirmés sur console.",
-"Stored weapons": "Armes rangées"
+"Stored weapons": "Armes rangées",
+"Spare vests": "Gilets de rechange",
+"Spare vests (Lucia)": "Gilets de rechange (Lucia)",
+"Spare vests (Jason)": "Gilets de rechange (Jason)",
+"Fill the locker": "Remplir le casier",
+"{0} of {1} spare vests in the locker.": "{0} gilets de rechange sur {1} dans le casier.",
+"Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "Met un gilet à chaque place libre du casier. Le jeu en garde trois au maximum. Le gilet porté par le personnage, sa couleur et son armure restent tels quels."
 }

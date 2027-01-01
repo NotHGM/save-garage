@@ -12681,5 +12681,11 @@
 "Left out: minigun ammo, which has a button of its own.": "제외: 전용 버튼이 있는 미니건 탄약.",
 "Also fill the experimental ones ({0})": "실험적인 항목도 채우기 ({0})",
 "They are written the way the game writes them, but no player has confirmed them on a console yet.": "게임과 같은 방식으로 기록되지만, 아직 콘솔에서 확인한 플레이어는 없습니다.",
-"Stored weapons": "보관된 무기"
+"Stored weapons": "보관된 무기",
+"Spare vests": "예비 조끼",
+"Spare vests (Lucia)": "예비 조끼 (Lucia)",
+"Spare vests (Jason)": "예비 조끼 (Jason)",
+"Fill the locker": "보관함 채우기",
+"{0} of {1} spare vests in the locker.": "보관함의 예비 조끼 {1}벌 중 {0}벌.",
+"Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "보관함의 빈자리마다 조끼를 넣어요. 게임은 그곳에 최대 세 벌까지 보관해요. 캐릭터가 입은 조끼와 그 색상, 방어력은 그대로예요."
 }

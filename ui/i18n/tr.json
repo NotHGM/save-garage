@@ -12681,5 +12681,11 @@
 "Left out: minigun ammo, which has a button of its own.": "Dışarıda kalan: kendi düğmesi olan minigun mermisi.",
 "Also fill the experimental ones ({0})": "Deneysel olanları da doldur ({0})",
 "They are written the way the game writes them, but no player has confirmed them on a console yet.": "Oyunun yazdığı gibi yazılır, ama henüz hiçbir oyuncu bunları konsolda doğrulamadı.",
-"Stored weapons": "Saklanan silahlar"
+"Stored weapons": "Saklanan silahlar",
+"Spare vests": "Yedek yelekler",
+"Spare vests (Lucia)": "Yedek yelekler (Lucia)",
+"Spare vests (Jason)": "Yedek yelekler (Jason)",
+"Fill the locker": "Dolabı doldur",
+"{0} of {1} spare vests in the locker.": "Dolapta {0}/{1} yedek yelek var.",
+"Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "Dolaptaki her boş yere bir yelek koyar. Oyun orada en fazla üç yelek tutar. Karakterin giydiği yelek, rengi ve zırhı olduğu gibi kalır."
 }

@@ -12684,5 +12684,11 @@
 "Left out: minigun ammo, which has a button of its own.": "不包括：有单独按钮的加特林弹药。",
 "Also fill the experimental ones ({0})": "同时补满实验性项目（{0}）",
 "They are written the way the game writes them, but no player has confirmed them on a console yet.": "它们按游戏的方式写入，但还没有玩家在主机上确认过。",
-"Stored weapons": "存放的武器"
+"Stored weapons": "存放的武器",
+"Spare vests": "备用防弹背心",
+"Spare vests (Lucia)": "备用防弹背心 (Lucia)",
+"Spare vests (Jason)": "备用防弹背心 (Jason)",
+"Fill the locker": "装满储物柜",
+"{0} of {1} spare vests in the locker.": "储物柜中的备用防弹背心：{0}/{1}。",
+"Puts a vest in every free place of the locker. The game keeps three there at most. The vest the character wears, its colour and its armour stay as they are.": "在储物柜的每个空位放入一件防弹背心。游戏最多在那里保存三件。角色身上的防弹背心及其颜色和护甲保持不变。"
 }
