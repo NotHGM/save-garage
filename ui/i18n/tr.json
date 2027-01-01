@@ -8268,7 +8268,6 @@
 "Rubber pistol ammo": "Kauçuk tabanca cephanesi",
 "Rubber assault rifle ammo": "Kauçuk taarruz tüfeği cephanesi",
 "Sniper rifle non-lethal ammo": "Öldürücü olmayan keskin nişancı tüfeği cephanesi",
-"Also new and not tested on a PS5 yet: the non-lethal ammo some chapter {0} missions hand out (rubber pistol and assault rifle ammo, and non-lethal sniper rifle ammo). Only a save from another console holds it, and whether your guns can load it outside those missions isn’t known, so it isn’t added with all the others. Add it one type at a time.": "Bu da yeni ve henüz bir PS5’te denenmedi: bazı {0}. Bölüm görevlerinin verdiği öldürücü olmayan cephane (kauçuk tabanca ve taarruz tüfeği cephanesi ile öldürücü olmayan keskin nişancı tüfeği cephanesi). Bu cephane yalnızca başka bir konsoldan gelen kayıtlarda bulunur ve silahlarınızın onu o görevlerin dışında doldurup dolduramayacağı bilinmiyor, bu yüzden diğerleriyle birlikte eklenmez. Her seferinde bir tür ekleyin.",
 "New in this version: the pig police ’{0} Impaler SZ, with the pig ears and light bar on its roof and the front plow (game configuration {1}).": "Bu sürümde yeni: tavanında domuz kulakları ve ışık çubuğu, önünde kar küreği bulunan polis ’{0} Impaler SZ (oyun yapılandırması {1}).",
 "Who gets it": "Kim alacak",
 "Lucia and Jason, as picking it up does": "Lucia ve Jason, oyunda alındığındaki gibi",
@@ -15212,5 +15211,7 @@
 "These fired on a Kit Car on a PC. No barrels show, only the mounts and a black ammo box. If nothing fires, switch to the other character and back: that helped one player.": "Bir PC’de Kit Car üzerinde ateş ettiler. Namlular görünmez, yalnızca yuvalar ve siyah bir mühimmat kutusu görünür. Hiçbir şey ateş etmezse diğer karaktere geçip geri dön: bu bir oyuncuya yardım etti.",
 "On a PC this kind of turret didn’t show on a Bison 3800, and nothing fired. The guns for the sides are the safer pick.": "Bir PC’de bu tür taret bir Bison 3800’de görünmedi ve hiçbir şey ateş etmedi. Yanlara takılan silahlar daha güvenli bir seçim.",
 "{0} things loaded fine on a PC, and {1} crashed the game.": "Bir PC’de {0} nesne sorunsuz yüklendi, {1} nesne oyunu çökertti.",
-"Nobody has tried this many on a console yet, so keep your old save until you have seen it.": "Konsolda henüz kimse bu kadarını denemedi, bu yüzden oyunda görene kadar eski kaydını sakla."
+"Nobody has tried this many on a console yet, so keep your old save until you have seen it.": "Konsolda henüz kimse bu kadarını denemedi, bu yüzden oyunda görene kadar eski kaydını sakla.",
+"Shotgun non-lethal ammo": "Öldürücü olmayan pompalı tüfek cephanesi",
+"The non-lethal ammo some chapter {0} missions hand out isn’t added with all the others. Add it one type at a time. In the game its numbers are blue instead of white. A player used the rubber assault rifle ammo on a PS5, and nobody has tried the shotgun ammo yet.": "Bazı {0}. bölüm görevlerinin verdiği öldürücü olmayan cephane diğerleriyle birlikte eklenmez. Her türü tek tek ekle. Oyunda sayıları beyaz yerine mavidir. Bir oyuncu kauçuk taarruz tüfeği cephanesini PS5’te kullandı, pompalı tüfek cephanesini ise henüz kimse denemedi."
 }

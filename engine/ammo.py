@@ -24,8 +24,9 @@ WHAT IS OFFERED (STANDARD and SPECIAL below)
   lets slotid_ammo hold of it. No save of the owner's holds one; the only save on this machine that does is another
   console's (the mega save, read only), with each for both characters at exactly those amounts, one main-list row under
   the character's root at slotid_ammo, not equipped: the shape of every ammo row, so they are written the same way.
-  Whether the game lets a gun load them outside those missions isn't known, so they are only added when picked one by
-  one: 'all' (Add all missing) leaves them out. Experimental, not tested on a PS5.
+  1.71.0 (GitHub #1031): a PS5 player in chapter 4 used 60 rounds of the rubber assault rifle ammo, and the game shows
+  non-lethal ammo with blue numbers; the shotgun's (ammo_shotgun_bag, 100) is offered too, which nobody has tried.
+  They are only added when picked one by one: 'all' (Add all missing) leaves them out. Experimental.
   GitHub #617: minigun ammo, BY_ITSELF: nobody has found a minigun in the story, so the page's Add all missing leaves
   it out. It can still be added by itself, and 'all' here still means it too (the page sends ids).
 

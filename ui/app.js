@@ -6892,7 +6892,7 @@
         <p>Adds ordinary ammo types a character isn’t carrying yet, at a full load. Each type takes one inventory slot, up to ${nf.format((M?.itemMax ?? ITEM_SEEN) + (M?.itemHeadroom ?? ITEM_HEADROOM))} in all. Grenades, sticky bombs, Molotovs and Flash Grenades come with their weapons under Add guns, so they aren’t listed here.</p>
         <p class="note">Grenade launcher, flare gun, RPG and speargun ammo and the Coil Shocker charge come with the most the game keeps, as a player measured on a PS5.</p>
         <p class="note">Before chapter 4 the game takes grenade launcher, RPG, minigun and non-lethal ammo away again from the character you are playing.</p>
-        <p class="note">Also new and not tested on a PS5 yet: the non-lethal ammo some chapter 5 missions hand out (rubber pistol and assault rifle ammo, and non-lethal sniper rifle ammo). Only a save from another console holds it, and whether your guns can load it outside those missions isn’t known, so it isn’t added with all the others. Add it one type at a time.</p>
+        <p class="note">The non-lethal ammo some chapter 5 missions hand out isn’t added with all the others. Add it one type at a time. In the game its numbers are blue instead of white. A player used the rubber assault rifle ammo on a PS5, and nobody has tried the shotgun ammo yet.</p>
         <p class="note">Minigun ammo isn’t added with all the others, because nobody has found a minigun in the story yet. You can still add it by itself.</p></div>`;
     if (!M) return head + '<div class="callout">This part of the save can’t be read yet.</div></div>';
     const acts = `<div class="row cons-acts"><button class="btn small" data-act="mammo-all" ${left ? '' : 'disabled'}>Add all missing</button>

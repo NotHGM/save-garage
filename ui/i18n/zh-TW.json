@@ -8268,7 +8268,6 @@
 "Rubber pistol ammo": "橡膠手槍彈藥",
 "Rubber assault rifle ammo": "橡膠突擊步槍彈藥",
 "Sniper rifle non-lethal ammo": "狙擊步槍非致命彈藥",
-"Also new and not tested on a PS5 yet: the non-lethal ammo some chapter {0} missions hand out (rubber pistol and assault rifle ammo, and non-lethal sniper rifle ammo). Only a save from another console holds it, and whether your guns can load it outside those missions isn’t known, so it isn’t added with all the others. Add it one type at a time.": "同樣是新功能，尚未在 PS5 上測試：第 {0} 章部分任務發放的非致命彈藥（橡膠手槍和突擊步槍彈藥，以及非致命狙擊步槍彈藥）。只有其他主機的存檔裡有這些彈藥，也不知道在那些任務之外你的槍能否裝填，所以不會和其他彈藥一起新增。請一次新增一種。",
 "New in this version: the pig police ’{0} Impaler SZ, with the pig ears and light bar on its roof and the front plow (game configuration {1}).": "本版本新增：豬造型警用 ’{0} Impaler SZ，車頂有豬耳朵和警示燈條，車頭裝有推鏟（遊戲配置 {1}）。",
 "Who gets it": "給誰",
 "Lucia and Jason, as picking it up does": "Lucia 和 Jason，與拾取時相同",
@@ -15212,5 +15211,7 @@
 "These fired on a Kit Car on a PC. No barrels show, only the mounts and a black ammo box. If nothing fires, switch to the other character and back: that helped one player.": "在 PC 上,它們裝在 Kit Car 上能開火。看不到槍管,只有支架和一個黑色彈藥箱。如果不開火,切換到另一個角色再換回來:這幫到過一位玩家。",
 "On a PC this kind of turret didn’t show on a Bison 3800, and nothing fired. The guns for the sides are the safer pick.": "在 PC 上,這種砲塔裝在 Bison 3800 上沒有顯示,也不能開火。選兩側的武器更穩妥。",
 "{0} things loaded fine on a PC, and {1} crashed the game.": "在 PC 上,{0} 個物件載入正常,{1} 個會讓遊戲崩潰。",
-"Nobody has tried this many on a console yet, so keep your old save until you have seen it.": "還沒有人在主機上試過這麼多,所以在親眼看到之前請保留舊存檔。"
+"Nobody has tried this many on a console yet, so keep your old save until you have seen it.": "還沒有人在主機上試過這麼多,所以在親眼看到之前請保留舊存檔。",
+"Shotgun non-lethal ammo": "霰彈槍非致命彈藥",
+"The non-lethal ammo some chapter {0} missions hand out isn’t added with all the others. Add it one type at a time. In the game its numbers are blue instead of white. A player used the rubber assault rifle ammo on a PS5, and nobody has tried the shotgun ammo yet.": "第{0}章部分任務發放的非致命彈藥不會和其他彈藥一起新增。請一種一種地新增。在遊戲裡，它的數字是藍色而不是白色。有玩家在 PS5 上用過橡膠突擊步槍彈藥，霰彈槍彈藥還沒有人試過。"
 }

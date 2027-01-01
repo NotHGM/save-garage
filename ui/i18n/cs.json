@@ -8268,7 +8268,6 @@
 "Rubber pistol ammo": "Gumová munice do pistole",
 "Rubber assault rifle ammo": "Gumová munice do útočné pušky",
 "Sniper rifle non-lethal ammo": "Nesmrtící munice do odstřelovací pušky",
-"Also new and not tested on a PS5 yet: the non-lethal ammo some chapter {0} missions hand out (rubber pistol and assault rifle ammo, and non-lethal sniper rifle ammo). Only a save from another console holds it, and whether your guns can load it outside those missions isn’t known, so it isn’t added with all the others. Add it one type at a time.": "Taky nové a zatím netestované na PS5: nesmrtící munice, kterou dávají některé mise kapitoly {0} (gumová do pistole a útočné pušky a nesmrtící do odstřelovačky). Má ji jen save z jiné konzole a neví se, jestli ji tvoje zbraně mimo ty mise nabijí, takže se nepřidává se všemi ostatními. Přidávej ji po jednom typu.",
 "New in this version: the pig police ’{0} Impaler SZ, with the pig ears and light bar on its roof and the front plow (game configuration {1}).": "Nové v této verzi: prasečí policejní ’{0} Impaler SZ s prasečíma ušima a rampou na střeše a přední radlicí (konfigurace ze hry {1}).",
 "Who gets it": "Kdo to dostane",
 "Lucia and Jason, as picking it up does": "Lucia i Jason, stejně jako při sebrání",
@@ -15212,5 +15211,7 @@
 "These fired on a Kit Car on a PC. No barrels show, only the mounts and a black ammo box. If nothing fires, switch to the other character and back: that helped one player.": "Na PC střílely na Kit Caru. Hlavně vidět nejsou, jen držáky a černá bedna s municí. Když nic nestřílí, přepni na druhou postavu a zpátky: jednomu hráči to pomohlo.",
 "On a PC this kind of turret didn’t show on a Bison 3800, and nothing fired. The guns for the sides are the safer pick.": "Na PC nebyla taková věž na Bisonu 3800 vidět a nic nestřílelo. Zbraně na boky jsou jistější volba.",
 "{0} things loaded fine on a PC, and {1} crashed the game.": "Na PC se {0} věcí načetlo v pořádku, při {1} hra spadla.",
-"Nobody has tried this many on a console yet, so keep your old save until you have seen it.": "Na konzoli jich tolik ještě nikdo nezkusil, tak si starý save nech, dokud to neuvidíš."
+"Nobody has tried this many on a console yet, so keep your old save until you have seen it.": "Na konzoli jich tolik ještě nikdo nezkusil, tak si starý save nech, dokud to neuvidíš.",
+"Shotgun non-lethal ammo": "Nesmrtící munice do brokovnice",
+"The non-lethal ammo some chapter {0} missions hand out isn’t added with all the others. Add it one type at a time. In the game its numbers are blue instead of white. A player used the rubber assault rifle ammo on a PS5, and nobody has tried the shotgun ammo yet.": "Nesmrtící munice, kterou dávají některé mise kapitoly {0}, se nepřidává se všemi ostatními. Přidávej ji po jednom typu. Ve hře má modrá čísla místo bílých. Jeden hráč použil gumovou munici do útočné pušky na PS5 a munici do brokovnice zatím nikdo nezkoušel."
 }

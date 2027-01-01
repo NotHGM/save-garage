@@ -43,8 +43,9 @@ LIVERIES = GF + 'out/vehicles/vehicles/liveries.json'
 MEGA = '/home/helm/projects/gta-6-save/research_scratch/megasave/dec/sdimg_sce_sdmemory/sdimg_sce_sdmemory/memory.dat'
 NONLETHAL = {'pistol_rubber': (0xc2a7045a, 100, 'Rubber Pistol Ammo'),
              'rifle_rubber': (0x30240037, 300, 'Rubber Assault Rifle Ammo'),
-             'sniper_non_lethal': (0x8328416b, 80, 'Sniper Rifle Non-Lethal Ammo')}
-SHOTGUN_BAG = 0x3df292d0                                    # ammo_shotgun_bag: unnamed in the game's text, left out
+             'sniper_non_lethal': (0x8328416b, 80, 'Sniper Rifle Non-Lethal Ammo'),
+             'shotgun_bag': (0x3df292d0, 100, None)}         # 1.71.0 (#1031): unnamed in the game's text, our own name
+SHOTGUN_BAG = 0x3df292d0
 IMPALER5, PIG = J('impaler5'), J('impaler5_config_8')
 PIG_ROOF, SCOOP, CYAN, PINK_FLAMES = 0xc8351e9e, J('impaler5_scoop'), 0x1696f267, 0x7da6ac13
 AKANE = J('akane')
@@ -66,7 +67,7 @@ class NonLethalAmmo(unittest.TestCase):
             self.assertNotIn(t, A.STANDARD)
         self.assertEqual(savedit.AMMO_LABELS['pistol_rubber'], 'Rubber pistol ammo')
         self.assertEqual(savedit.AMMO_LABELS['sniper_non_lethal'], 'Sniper rifle non-lethal ammo')
-        self.assertNotIn(SHOTGUN_BAG, savedit.AMMO_ITEMS)
+        self.assertEqual(savedit.AMMO_LABELS['shotgun_bag'], 'Shotgun non-lethal ammo')
         self.assertEqual(A.ALL, [h for h in A.ORDER if savedit.AMMO_ITEMS[h] not in NONLETHAL])
 
     def test_read_lists_them_apart(self):
@@ -83,12 +84,13 @@ class NonLethalAmmo(unittest.TestCase):
         out, log = A.apply(self.b, {'lucia': 'all', 'jason': 'all'})
         self.assertFalse([x for x in log if x['type'] in NONLETHAL])
         left = {c['key']: [x['type'] for x in c['missing']] for c in A.read(out)['characters']}
-        self.assertEqual(left, {'lucia': list(NONLETHAL), 'jason': ['pistol_rubber', 'sniper_non_lethal']})
+        self.assertEqual(left, {'lucia': list(NONLETHAL), 'jason': ['pistol_rubber', 'sniper_non_lethal', 'shotgun_bag']})
 
     def test_picked_added_as_an_ammo_row_and_read_back(self):
         out, log = savedit.apply(self.b, {'missingAmmo': {'lucia': ids(*NONLETHAL), 'jason': ids('rifle_rubber', 'sniper_non_lethal')}})
         self.assertEqual([(x['character'], x['type'], x['from'], x['to']) for x in log],
                          [('lucia', 'pistol_rubber', 0, 100), ('lucia', 'rifle_rubber', 0, 300), ('lucia', 'sniper_non_lethal', 0, 80),
+                          ('lucia', 'shotgun_bag', 0, 100),
                           ('jason', 'sniper_non_lethal', 0, 80)])
         held = {(a['inv'], a['type']): (a['value'], a['full'], a['max'], a['label']) for a in savedit.ammo(fl.Save(out).text(M.SEC_INV))}
         self.assertEqual(held[(0, 'rifle_rubber')], (300, 300, 300, 'Rubber assault rifle ammo'))
@@ -129,12 +131,13 @@ class NonLethalAmmo(unittest.TestCase):
         for t, full in savedit.AMMO_FULL.items():                         # the same field is the standard types' full load
             if t in ('pistol', 'rifle', 'sniper', 'shotgun'):
                 self.assertEqual(cap[J('ammo_' + t)][J('slotid_ammo')], full, t)
-        self.assertIn(SHOTGUN_BAG, cap)
 
     @unittest.skipUnless(os.path.isfile(TEXT), "the game's text")
     def test_names_are_the_games(self):
         text = json.load(open(TEXT, encoding='utf-8'))
         for t, (h, _, name) in NONLETHAL.items():
+            if name is None:
+                continue
             self.assertEqual(text['0x%08X' % h], name)
             self.assertEqual(savedit.AMMO_LABELS[t], name[:1] + name[1:].lower())    # the game's name in sentence case
         self.assertNotIn('0x%08X' % SHOTGUN_BAG, text)
@@ -248,8 +251,8 @@ class AnimeAkane(unittest.TestCase):
 
 
 class Page(unittest.TestCase):
-    TEXTS = ('Rubber pistol ammo', 'Rubber assault rifle ammo', 'Sniper rifle non-lethal ammo',
-             'Also new and not tested on a PS5 yet: the non-lethal ammo some chapter {0} missions hand out (rubber pistol and assault rifle ammo, and non-lethal sniper rifle ammo). Only a save from another console holds it, and whether your guns can load it outside those missions isn’t known, so it isn’t added with all the others. Add it one type at a time.',
+    TEXTS = ('Rubber pistol ammo', 'Rubber assault rifle ammo', 'Sniper rifle non-lethal ammo', 'Shotgun non-lethal ammo',
+             'The non-lethal ammo some chapter {0} missions hand out isn’t added with all the others. Add it one type at a time. In the game its numbers are blue instead of white. A player used the rubber assault rifle ammo on a PS5, and nobody has tried the shotgun ammo yet.',
              'New in this version: the pig police ’{0} Impaler SZ, with the pig ears and light bar on its roof and the front plow (game configuration {1}).')
 
     def test_page(self):

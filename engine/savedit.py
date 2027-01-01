@@ -290,7 +290,7 @@ AMMO_TYPES = ('pistol', 'revolver', 'smg', 'rifle', 'shotgun', 'sniper', 'marksm
               # ammo_<type>, the item database's names; game-written saves hold each at slotid_ammo under the character)
               'launched_grenade', 'special_flare', 'special_stun', 'molotov', 'thrown_flashbang',
               # 1.57.0: the non-lethal ammo chapter 5 missions hand out (AMMO_NONLETHAL below)
-              'pistol_rubber', 'rifle_rubber', 'sniper_non_lethal')
+              'pistol_rubber', 'rifle_rubber', 'sniper_non_lethal', 'shotgun_bag')
 AMMO_ITEMS = {joaat('ammo_' + t): t for t in AMMO_TYPES}
 AMMO_ITEMS[0x785b097b] = 'speargun'          # ammo_launched_spear (the item database's name); 'speargun' since 1.4x
 AMMO_HASH = {t: h for h, t in AMMO_ITEMS.items()}
@@ -298,7 +298,8 @@ AMMO_HASH = {t: h for h, t in AMMO_ITEMS.items()}
 _AMMO_TEXT = {'launched_grenade': 'Grenade launcher ammo', 'special_flare': 'Flare gun ammo', 'special_stun': 'Coil Shocker charge',
               'molotov': 'Molotov', 'thrown_flashbang': 'Flash grenade',
               'pistol_rubber': 'Rubber pistol ammo', 'rifle_rubber': 'Rubber assault rifle ammo',
-              'sniper_non_lethal': 'Sniper rifle non-lethal ammo'}
+              'sniper_non_lethal': 'Sniper rifle non-lethal ammo',
+              'shotgun_bag': 'Shotgun non-lethal ammo'}        # our own name: the game's text has none
 
 
 def _sentence(text):
@@ -319,10 +320,12 @@ AMMO_FULL = {'pistol': 100, 'shotgun': 100, 'marksman': 120, 'rifle': 300, 'snip
 # Rubber Pistol Ammo, Rubber Assault Rifle Ammo and Sniper Rifle Non-Lethal Ammo). Chapter 5 missions hand it out. Its
 # full load is the most the item catalogue lets slotid_ammo hold of it (catalog_sp 0622eda3, 9ea8b8f4), which for the
 # pistol, assault rifle and sniper ammo is AMMO_FULL's figure too (100, 300, 80); the one save on this machine that
-# holds these rows (another console's, read only) holds exactly these amounts. Left out: ammo_shotgun_bag (3df292d0),
-# which that save also holds (100) but the game's text never names. Kept apart from AMMO_FULL, so ammo.py's standard
+# holds these rows (another console's, read only) holds exactly these amounts. 1.71.0 (GitHub #1031): ammo_shotgun_bag
+# (3df292d0) too, which that save also holds (100) and the catalogue caps at 100, but the game's text never names.
+# #1031 also proves that the game uses this ammo: rubber assault rifle ammo went from 300 to 240 in saves a PS5 wrote,
+# before chapter 5, and its numbers are blue in the weapon wheel. Kept apart from AMMO_FULL, so ammo.py's standard
 # types stay as they are.
-AMMO_NONLETHAL = {'pistol_rubber': 100, 'rifle_rubber': 300, 'sniper_non_lethal': 80}
+AMMO_NONLETHAL = {'pistol_rubber': 100, 'rifle_rubber': 300, 'sniper_non_lethal': 80, 'shotgun_bag': 100}
 # GitHub #617 (1.70.0): StackTheFennec wrote 9,999 of each of these, loaded the save on a PS5 and saved again: the game had
 # cut every row back to these amounts. The 300 game-written saves here hold up to exactly the same and never more.
 AMMO_CAP = {'launched_grenade': 12, 'launched_rpg': 5, 'special_flare': 6, 'special_stun': 12, 'speargun': 10,

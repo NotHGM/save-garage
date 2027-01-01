@@ -8268,7 +8268,6 @@
 "Rubber pistol ammo": "ゴム製ピストル弾",
 "Rubber assault rifle ammo": "ゴム製アサルトライフル弾",
 "Sniper rifle non-lethal ammo": "非致死性スナイパーライフル弾",
-"Also new and not tested on a PS5 yet: the non-lethal ammo some chapter {0} missions hand out (rubber pistol and assault rifle ammo, and non-lethal sniper rifle ammo). Only a save from another console holds it, and whether your guns can load it outside those missions isn’t known, so it isn’t added with all the others. Add it one type at a time.": "こちらも新機能で、まだPS5では検証していません：チャプター{0}の一部のミッションで渡される非致死性の弾薬（ゴム製のピストル弾とアサルトライフル弾、非致死性のスナイパーライフル弾）。これを持っているのは別のコンソールのセーブデータだけで、そのミッション以外で銃に装填できるかは分かっていないため、ほかの弾薬とまとめては追加されません。1種類ずつ追加してください。",
 "New in this version: the pig police ’{0} Impaler SZ, with the pig ears and light bar on its roof and the front plow (game configuration {1}).": "このバージョンの新機能：屋根に豚の耳とライトバー、前部にプラウを付けた警察の ’{0} Impaler SZ（ゲームの構成 {1}）。",
 "Who gets it": "誰に追加するか",
 "Lucia and Jason, as picking it up does": "LuciaとJason（拾ったときと同じ形）",
@@ -15212,5 +15211,7 @@
 "These fired on a Kit Car on a PC. No barrels show, only the mounts and a black ammo box. If nothing fires, switch to the other character and back: that helped one player.": "PC では Kit Car で撃てました。銃身は見えず、台座と黒い弾薬箱だけが見えます。何も撃てないときは、もう一人のキャラクターに切り替えて戻ってください。それで直ったプレイヤーがいます。",
 "On a PC this kind of turret didn’t show on a Bison 3800, and nothing fired. The guns for the sides are the safer pick.": "PC では、この種類のタレットは Bison 3800 では表示されず、撃てませんでした。側面の武器のほうが確実です。",
 "{0} things loaded fine on a PC, and {1} crashed the game.": "PC では {0} 個は問題なく読み込めましたが、{1} 個ではゲームがクラッシュしました。",
-"Nobody has tried this many on a console yet, so keep your old save until you have seen it.": "コンソールでこれだけの数を試した人はまだいないので、ゲームで確かめるまで前のセーブを残しておいてください。"
+"Nobody has tried this many on a console yet, so keep your old save until you have seen it.": "コンソールでこれだけの数を試した人はまだいないので、ゲームで確かめるまで前のセーブを残しておいてください。",
+"Shotgun non-lethal ammo": "非致死性ショットガン弾",
+"The non-lethal ammo some chapter {0} missions hand out isn’t added with all the others. Add it one type at a time. In the game its numbers are blue instead of white. A player used the rubber assault rifle ammo on a PS5, and nobody has tried the shotgun ammo yet.": "チャプター{0}の一部のミッションでもらえる非致死性の弾は、ほかの弾とまとめては追加されません。1種類ずつ追加してください。ゲーム内では数字が白ではなく青で表示されます。ゴム製アサルトライフル弾はPS5で使ったプレイヤーがいますが、ショットガン弾はまだ誰も試していません。"
 }

@@ -8268,7 +8268,6 @@
 "Rubber pistol ammo": "Munição de borracha de pistola",
 "Rubber assault rifle ammo": "Munição de borracha de fuzil de assalto",
 "Sniper rifle non-lethal ammo": "Munição não letal de rifle de precisão",
-"Also new and not tested on a PS5 yet: the non-lethal ammo some chapter {0} missions hand out (rubber pistol and assault rifle ammo, and non-lethal sniper rifle ammo). Only a save from another console holds it, and whether your guns can load it outside those missions isn’t known, so it isn’t added with all the others. Add it one type at a time.": "Também novo e ainda não testado no PS5: a munição não letal que algumas missões do capítulo {0} entregam (munição de borracha de pistola e de fuzil de assalto, e munição não letal de rifle de precisão). Só um save de outro console tem essa munição, e não se sabe se suas armas conseguem carregá-la fora dessas missões, então ela não é adicionada junto com as outras. Adicione um tipo de cada vez.",
 "New in this version: the pig police ’{0} Impaler SZ, with the pig ears and light bar on its roof and the front plow (game configuration {1}).": "Novo nesta versão: o ’{0} Impaler SZ da polícia com orelhas de porco e barra de luzes no teto e a lâmina dianteira (configuração do jogo {1}).",
 "Who gets it": "Quem recebe",
 "Lucia and Jason, as picking it up does": "Lucia e Jason, como ao pegá-la",
@@ -15212,5 +15211,7 @@
 "These fired on a Kit Car on a PC. No barrels show, only the mounts and a black ammo box. If nothing fires, switch to the other character and back: that helped one player.": "Num PC, elas atiraram num Kit Car. Os canos não aparecem, só os suportes e uma caixa de munição preta. Se nada atirar, troque para o outro personagem e volte: isso ajudou um jogador.",
 "On a PC this kind of turret didn’t show on a Bison 3800, and nothing fired. The guns for the sides are the safer pick.": "Num PC, esse tipo de torre não apareceu num Bison 3800, e nada atirou. As armas para os lados são a escolha mais segura.",
 "{0} things loaded fine on a PC, and {1} crashed the game.": "Num PC, {0} coisas carregaram bem, e com {1} o jogo travou.",
-"Nobody has tried this many on a console yet, so keep your old save until you have seen it.": "Ninguém testou tantas assim num console ainda, então guarde seu save antigo até ver no jogo."
+"Nobody has tried this many on a console yet, so keep your old save until you have seen it.": "Ninguém testou tantas assim num console ainda, então guarde seu save antigo até ver no jogo.",
+"Shotgun non-lethal ammo": "Munição não letal de escopeta",
+"The non-lethal ammo some chapter {0} missions hand out isn’t added with all the others. Add it one type at a time. In the game its numbers are blue instead of white. A player used the rubber assault rifle ammo on a PS5, and nobody has tried the shotgun ammo yet.": "A munição não letal que algumas missões do capítulo {0} dão não é adicionada junto com as outras. Adicione um tipo por vez. No jogo, os números dela são azuis em vez de brancos. Um jogador usou a munição de borracha de fuzil de assalto em um PS5, e ninguém testou a de escopeta ainda."
 }

@@ -8268,7 +8268,6 @@
 "Rubber pistol ammo": "Gumilövedékes pisztolylőszer",
 "Rubber assault rifle ammo": "Gumilövedékes gépkarabélylőszer",
 "Sniper rifle non-lethal ammo": "Nem halálos mesterlövészpuska-lőszer",
-"Also new and not tested on a PS5 yet: the non-lethal ammo some chapter {0} missions hand out (rubber pistol and assault rifle ammo, and non-lethal sniper rifle ammo). Only a save from another console holds it, and whether your guns can load it outside those missions isn’t known, so it isn’t added with all the others. Add it one type at a time.": "Szintén új, és PS5-ön még nem tesztelt: a nem halálos lőszer, amelyet néhány {0}. fejezetbeli küldetés ad (gumilövedékes pisztoly- és gépkarabélylőszer, valamint nem halálos mesterlövészpuska-lőszer). Csak egy másik konzolról származó mentés tartalmazza, és nem ismert, hogy a fegyvereid ezekkel a küldetéseken kívül is tudnak-e lőni, ezért nem kerül be az összes többi közé. Egyszerre csak egy típust adj hozzá.",
 "New in this version: the pig police ’{0} Impaler SZ, with the pig ears and light bar on its roof and the front plow (game configuration {1}).": "Újdonság ebben a verzióban: a rendőrségi „malac” ’{0} Impaler SZ, tetőre szerelt malacfülekkel és fényhíddal, valamint első tolólappal (játékon belüli konfiguráció: {1}).",
 "Who gets it": "Ki kapja meg?",
 "Lucia and Jason, as picking it up does": "Lucia és Jason, ahogyan a felvételkor is történik.",
@@ -15212,5 +15211,7 @@
 "These fired on a Kit Car on a PC. No barrels show, only the mounts and a black ammo box. If nothing fires, switch to the other character and back: that helped one player.": "PC-n ezek lőttek egy Kit Caron. Csövek nem látszanak, csak a tartók és egy fekete lőszeresdoboz. Ha semmi nem lő, válts a másik karakterre és vissza: ez egy játékosnak segített.",
 "On a PC this kind of turret didn’t show on a Bison 3800, and nothing fired. The guns for the sides are the safer pick.": "PC-n az ilyen torony nem látszott egy Bison 3800-on, és semmi sem lőtt. Az oldalfegyverek a biztosabb választás.",
 "{0} things loaded fine on a PC, and {1} crashed the game.": "PC-n {0} tárgy rendben betöltött, {1} pedig összeomlasztotta a játékot.",
-"Nobody has tried this many on a console yet, so keep your old save until you have seen it.": "Konzolon még senki nem próbált ennyit, ezért tartsd meg a régi mentésed, amíg nem láttad."
+"Nobody has tried this many on a console yet, so keep your old save until you have seen it.": "Konzolon még senki nem próbált ennyit, ezért tartsd meg a régi mentésed, amíg nem láttad.",
+"Shotgun non-lethal ammo": "Nem halálos sörétes lőszer",
+"The non-lethal ammo some chapter {0} missions hand out isn’t added with all the others. Add it one type at a time. In the game its numbers are blue instead of white. A player used the rubber assault rifle ammo on a PS5, and nobody has tried the shotgun ammo yet.": "A(z) {0}. fejezet néhány küldetésében kapott nem halálos lőszer nem kerül be a többivel együtt. Add hozzá típusonként. A játékban a számai kékek, nem fehérek. Egy játékos PS5-ön használta a gumilövedékes gépkarabélylőszert, a sörétes lőszert még senki sem próbálta."
 }

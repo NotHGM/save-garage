@@ -8268,7 +8268,6 @@
 "Rubber pistol ammo": "Munizioni di gomma per pistola",
 "Rubber assault rifle ammo": "Munizioni di gomma per fucile d’assalto",
 "Sniper rifle non-lethal ammo": "Munizioni non letali per fucile di precisione",
-"Also new and not tested on a PS5 yet: the non-lethal ammo some chapter {0} missions hand out (rubber pistol and assault rifle ammo, and non-lethal sniper rifle ammo). Only a save from another console holds it, and whether your guns can load it outside those missions isn’t known, so it isn’t added with all the others. Add it one type at a time.": "Novità anche questa, non ancora testata su una PS5: le munizioni non letali che danno alcune missioni del capitolo {0} (munizioni di gomma per pistola e fucile d’assalto e munizioni non letali per fucile di precisione). Solo un salvataggio di un’altra console le contiene, e non si sa se le tue armi possono caricarle fuori da quelle missioni, quindi non vengono aggiunte insieme a tutte le altre. Aggiungile un tipo alla volta.",
 "New in this version: the pig police ’{0} Impaler SZ, with the pig ears and light bar on its roof and the front plow (game configuration {1}).": "Novità di questa versione: la ’{0} Impaler SZ della polizia con le orecchie da maiale e la barra luminosa sul tetto e la lama anteriore (configurazione del gioco {1}).",
 "Who gets it": "Chi la riceve",
 "Lucia and Jason, as picking it up does": "Lucia e Jason, come quando la raccogli",
@@ -15212,5 +15211,7 @@
 "These fired on a Kit Car on a PC. No barrels show, only the mounts and a black ammo box. If nothing fires, switch to the other character and back: that helped one player.": "Su un PC hanno sparato su una Kit Car. Le canne non si vedono, solo i supporti e una cassetta di munizioni nera. Se non spara nulla, passa all’altro personaggio e torna indietro: a un giocatore è servito.",
 "On a PC this kind of turret didn’t show on a Bison 3800, and nothing fired. The guns for the sides are the safer pick.": "Su un PC questo tipo di torretta non si vedeva su un Bison 3800 e non sparava nulla. Le armi per i lati sono la scelta più sicura.",
 "{0} things loaded fine on a PC, and {1} crashed the game.": "Su un PC {0} oggetti si sono caricati bene, con {1} il gioco è andato in crash.",
-"Nobody has tried this many on a console yet, so keep your old save until you have seen it.": "Nessuno ne ha ancora provati così tanti su una console, quindi tieni il vecchio salvataggio finché non l’hai visto."
+"Nobody has tried this many on a console yet, so keep your old save until you have seen it.": "Nessuno ne ha ancora provati così tanti su una console, quindi tieni il vecchio salvataggio finché non l’hai visto.",
+"Shotgun non-lethal ammo": "Munizioni non letali per fucile a pompa",
+"The non-lethal ammo some chapter {0} missions hand out isn’t added with all the others. Add it one type at a time. In the game its numbers are blue instead of white. A player used the rubber assault rifle ammo on a PS5, and nobody has tried the shotgun ammo yet.": "Le munizioni non letali che danno alcune missioni del capitolo {0} non vengono aggiunte insieme a tutte le altre. Aggiungile un tipo alla volta. Nel gioco i loro numeri sono blu invece che bianchi. Un giocatore ha usato le munizioni di gomma per fucile d’assalto su una PS5, e nessuno ha ancora provato quelle per fucile a pompa."
 }

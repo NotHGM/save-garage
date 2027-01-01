@@ -8294,7 +8294,6 @@
 "Rubber pistol ammo": "Đạn súng cao su",
 "Rubber assault rifle ammo": "Đạn súng trường tấn công cao su",
 "Sniper rifle non-lethal ammo": "Súng bắn tỉa đạn không gây chết người",
-"Also new and not tested on a PS5 yet: the non-lethal ammo some chapter {0} missions hand out (rubber pistol and assault rifle ammo, and non-lethal sniper rifle ammo). Only a save from another console holds it, and whether your guns can load it outside those missions isn’t known, so it isn’t added with all the others. Add it one type at a time.": "Cũng mới và chưa được thử nghiệm trên PS5: đạn không gây chết người trong một số nhiệm vụ của chương {0} (đạn súng lục cao su và súng trường tấn công cũng như đạn súng bắn tỉa không gây chết người). Chỉ có một tệp lưu từ bảng điều khiển khác mới giữ nó và liệu súng của bạn có thể nạp nó bên ngoài các nhiệm vụ đó hay không vẫn chưa được biết, vì vậy nó không được thêm vào cùng với tất cả các nhiệm vụ khác. Thêm nó một loại tại một thời điểm.",
 "New in this version: the pig police ’{0} Impaler SZ, with the pig ears and light bar on its roof and the front plow (game configuration {1}).": "Điểm mới trong phiên bản này: cảnh sát lợn '{0} Impaler SZ, với tai lợn và thanh đèn trên nóc và cái cày phía trước (cấu hình trò chơi {1}).",
 "Who gets it": "Ai nhận được nó",
 "Lucia and Jason, as picking it up does": "Lucia và Jason, khi nhặt nó lên",
@@ -15212,5 +15211,7 @@
 "These fired on a Kit Car on a PC. No barrels show, only the mounts and a black ammo box. If nothing fires, switch to the other character and back: that helped one player.": "Trên PC, chúng đã bắn được trên Kit Car. Không thấy nòng súng, chỉ có giá đỡ và một hộp đạn đen. Nếu không bắn được, hãy chuyển sang nhân vật kia rồi quay lại: cách đó đã giúp một người chơi.",
 "On a PC this kind of turret didn’t show on a Bison 3800, and nothing fired. The guns for the sides are the safer pick.": "Trên PC, loại ụ súng này không hiện trên Bison 3800 và không bắn được. Súng gắn hai bên là lựa chọn chắc chắn hơn.",
 "{0} things loaded fine on a PC, and {1} crashed the game.": "Trên PC, {0} vật thể tải ổn, còn {1} vật thể làm game bị văng.",
-"Nobody has tried this many on a console yet, so keep your old save until you have seen it.": "Chưa ai thử nhiều như vậy trên máy console, nên hãy giữ bản lưu cũ cho đến khi bạn thấy tận mắt."
+"Nobody has tried this many on a console yet, so keep your old save until you have seen it.": "Chưa ai thử nhiều như vậy trên máy console, nên hãy giữ bản lưu cũ cho đến khi bạn thấy tận mắt.",
+"Shotgun non-lethal ammo": "Đạn súng hoa cải không gây chết người",
+"The non-lethal ammo some chapter {0} missions hand out isn’t added with all the others. Add it one type at a time. In the game its numbers are blue instead of white. A player used the rubber assault rifle ammo on a PS5, and nobody has tried the shotgun ammo yet.": "Đạn không gây chết người mà một số nhiệm vụ chương {0} đưa cho bạn không được thêm cùng với tất cả các loại khác. Hãy thêm từng loại một. Trong game, số của loại đạn này có màu xanh dương thay vì màu trắng. Một người chơi đã dùng đạn cao su của súng trường tấn công trên PS5, còn đạn súng hoa cải thì chưa ai thử."
 }
