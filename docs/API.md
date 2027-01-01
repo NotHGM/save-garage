@@ -3386,6 +3386,25 @@ folder, written with mode 600 (a `config.json` holding a sign-in that others can
 (engine/bootstrap.py) never write to the data folder's `config.json`. The `workerKey` setting of versions before 1.30.0
 is no longer read.
 
+## The helper (1.71.0)
+
+The chat window of the official downloads (engine/helper.py, ui/helper.js). `GET /api/state` carries
+`"helper": {"available": true | false}`: it is there only with a release's relay token, so a build from source or a fork
+has no helper, and the web edition has none either.
+
+- `POST /api/helper` with `{"messages": [{"role": "user" | "helper", "text"}], "lang", "platform", "page", "facts"}`
+  asks savegarage.dev (`POST /helper/ask`, signed like a key request) and returns
+  `{"answer", "actions": [{"id", "args"}], "places": [ids], "suggest": [texts], "left": n}`, or
+  `{"state": "no_token" | "refused" | "clock" | "limit" | "busy" | "off" | "network" | "unavailable"}`.
+- Of `facts`, only `saveOpen`, `slot`, `unsaved`, `experimental` and `error` are passed on. `scrub()` takes share codes,
+  email addresses, network addresses, user names in paths and long numbers out of every text first. At most ten messages
+  and 24,000 bytes go out.
+- `actions` and `places` are ids of `ui/helper-catalog.json`, which `tools/gen_helper_catalog.py` writes from the page's
+  own lists. The page shows an action as a card with a button. Nothing is changed before the player presses it, and
+  nothing is written before **Save edits**.
+
+`SAVEGARAGE_HELPER_URL` points it at another address for tests; `off` turns it off.
+
 ## Unsaved edits kept across a restart (1.53.0)
 
 Each slot in `GET /api/state` carries `draftKey`: 32 hex characters, a hash of the slot's file name and the bytes its

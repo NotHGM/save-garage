@@ -2646,6 +2646,7 @@
     setText($('#version'), st.version ? 'Version ' + st.version : '');
     setHidden($('#version'), !!st.update && !window.SG_DEMO && !WEB);     // the version button beside it says it (1.71.0)
     setHidden($('#quit'), WEB || !st.canQuit);
+    helperPill();
     renderUpdate();
   }
 
@@ -6647,7 +6648,7 @@
         : x.empty ? `<p class="mg3-line is-caution">${sign('caution')}<span>Your bank account is empty. Filling it adds new money entries to the save, which hasn’t been tested on a PS5 yet. Safe maximum: $${nf.format(x.max)}.</span></p>`
         : `<p class="mg3-line is-ok">${sign('tested')}<span>Safe maximum: $${nf.format(x.max)}. Shops can spend all of it.</span></p>`;
       return `
-        <section class="field mg3-card${main ? ' mg3-main' : ''}${x.kind === 'cash' ? ' cashfield' : ''}" aria-labelledby="${hid}" style="--tube: var(--sg-tube-${x.inv === 0 ? 'lucia' : 'jason'})">
+        <section class="field mg3-card${main ? ' mg3-main' : ''}${x.kind === 'cash' ? ' cashfield' : x.kind === 'savings' ? ' mg3-savings' : ''}" aria-labelledby="${hid}" style="--tube: var(--sg-tube-${x.inv === 0 ? 'lucia' : 'jason'})">
           <div class="mg3-card-head"><h3 class="mg3-name" id="${hid}">${who(x)}${esc(name(x))}</h3>${tag}</div>
           <p class="mg3-now"><span>In the save now:</span> <b class="fig">$${nf.format(savedValue(s, 'money', key, x.value))}</b></p>
           ${problem(x, key)}
@@ -36700,7 +36701,7 @@
   const SAFE_MORE = [
     ['steals', 'Does Save Garage steal data?', () =>
       para('No. Save Garage is a save editor that runs on this computer. It has no accounts, no ads and no tracking, and it doesn’t look through your files. It reads the save your PS5 gives it and keeps it in one folder here.',
-        'It has no analytics either, and we get nothing when you open it. The app only asks GitHub for updates and Discord how many members our server has.',
+        'It has no analytics either, and we get nothing when you open it. On its own, the app only asks GitHub for updates and Discord how many members our server has.',
         'All of its code is public, so anyone can read what it does.')
       + `<p>${safeOut('https://github.com/NotHGM/save-garage', 'Read the code on GitHub')}</p>`],
     ['transfer', 'Why does the PS5 say “User data”?', () =>
@@ -36722,12 +36723,20 @@
       ['The Save Garage pool, only if you turn it on:', 'a volunteer’s console, which you don’t control, does the job.']])
       + para('We don’t run GarlicSaves or Velocity, so we can’t check what they do with a save. Read their own words here.')
       + `<p class="row">${safeOut('https://garlicsaves.com/privacy', 'GarlicSaves’ privacy policy')} ${safeOut('https://vty.dev/privacy', 'Velocity’s privacy notice')}</p>`],
+    ['helper', 'What does the helper send?', () =>
+      para('The helper is the chat window in the official downloads. It sends nothing until you agree to it and ask something.')
+      + safeList([
+        ['What goes out:', 'what you write in the chat, your language, the page you are on, the kind of save and computer, the name of the save slot, how many changes are not saved yet and the code of an error. A random number for this copy of Save Garage goes along, to count the questions of a day.'],
+        ['What stays here:', 'your save, your sign-ins and share codes. Save Garage takes out email addresses, account numbers and network addresses when it finds them in your text.'],
+        ['Where it goes:', 'to savegarage.dev, and from there to Anthropic, the company whose AI writes the answer.'],
+        ['What we keep:', 'counts for each day: how many questions, in which languages, about which parts of the app, and what the answers cost. We don’t keep your words, or who asked.']])],
     ['have', 'What does Save Garage have on record?', () =>
       para('Nothing about your save or your PlayStation or Xbox account. We do have the following, and this is all of it.')
       + safeList([
         ['Purchases of VIP and Custom Roles:', 'your Discord user ID and username, the payment’s reference, the amount and the time. Tax law makes us keep that for six years.'],
         ['Tips:', 'the name and email address you give Stripe, which takes the payments. We never see your card.'],
         ['The web server’s log:', 'the IP address, the time and what was asked for, such as a 3D model or a job for the backup service, for 14 days. The save and the account ID are never in it.'],
+        ['The helper:', 'how many questions it got each day and what they were about, never the words or who asked.'],
         ['Visit counts for the website,', 'without names or full IP addresses.'],
         ['What you write on our Discord,', 'which Discord stores.']])],
     ['inside', 'What is inside a save?', () =>
@@ -37120,7 +37129,7 @@
     return `${sideBack(S.state)}
       <section class="title-card st3-head"><h1>Help</h1>
         <p>Find the message or the problem you see. When a step fails, Show details lists what happened.</p>
-        <div class="row"><button type="button" class="btn small" data-act="find-open">${ic('search')}Find a feature</button><button type="button" class="btn small quiet" data-act="go" data-view="discord">${ic('discord')}Join Discord</button></div></section>
+        <div class="row"><button type="button" class="btn small" data-act="find-open">${ic('search')}Find a feature</button>${helperHas() ? `<button type="button" class="btn small" data-act="helper">${ic('sparkles')}Ask the helper</button>` : ''}<button type="button" class="btn small quiet" data-act="go" data-view="discord">${ic('discord')}Join Discord</button></div></section>
       <div class="help">
         <nav class="help-toc" aria-label="Help"><ol>${toc}</ol></nav>
         <div class="help-groups">${groups}
@@ -37254,6 +37263,7 @@
     ['Check my saves for cloud problems', ['Send back'], 'ps plus cloud ce-100028-1 re-pack repack storage', {view: 'send', find: 'Check my saves for cloud problems'}],
     ['Put the originals back', ['Send back'], 'undo restore original revert backup', {view: 'send'}],
     ['Help', [], 'faq troubleshooting problems questions', {view: 'help'}],
+    ['Ask the helper', [], 'helper chat ai bot assistant ask question advice stuck do it for me talk to somebody', {helper: true}],   // 1.71.0: official builds only (findIndex)
     ['The game won’t save my outfit: not all clothes are owned', ['Help'], 'not all clothes are owned cant save this outfit in game wardrobe i dont own the items locked greyed out xeno npc clothes modded custom unowned outfit wont save my', {help: ['edit', 'not-owned']}],
     ['Uninstall Save Garage', ['Help'], 'uninstall delete remove deinstall get rid of the app error launching installer uninstaller', {help: ['safety', 'uninstall']}],
     ['Where my saves and data folder are', ['Help'], 'where are my saves data files folder file location downloads backups kept on this computer open the folder path appdata download directory downloads folder find my save files save location where does save garage keep save file name title called sarc sarc0000 which file is my save sessions', {help: ['send', 'where']}],
@@ -37553,7 +37563,7 @@
   const helpGroups = () => FIND_WEB ? HELP.filter(([g]) => WEB_HELP.includes(g)) : HELP;
   const webHas = go => go.web || go.view ? !!go.web || ['help', 'credits', 'discord'].includes(go.view) : go.help ? WEB_HELP.includes(go.help[0]) : go.foot ? !/update/.test(go.foot) : go.open !== 'platOut';
   function findIndex() {
-    const list = FIND.map(([t, w, k, go, line]) => ({t, w, k, go, ...(line ? {line} : {})}));
+    const list = FIND.filter(([, , , go]) => !go.helper || typeof helperHas === 'function' && helperHas()).map(([t, w, k, go, line]) => ({t, w, k, go, ...(line ? {line} : {})}));
     for (const [g, name, , , answers] of HELP)
       for (const [id, q] of answers) list.push({t: stripTags(q), w: ['Help', name], k: HELP_KW[id] || '', go: {help: [g, id]}, help: true});
     for (const [t, line, go, k = ''] of FIXES) list.push({t, w: [W_EDIT, 'Fix a problem'], k: fold(`${line} ${k}`), go, line, fix: true});
@@ -37668,9 +37678,9 @@
     findList = findResults(q);
     const ul = $('#find-list', findDlg);
     ul.innerHTML = findList.length ? findList.map((e, i) => `<li role="option" id="find-o${i}" data-find-i="${i}" aria-selected="${i === findSel}">
-        <span class="fo-t">${e.help ? ic('help', 1) : e.go.view || e.go.lang || e.go.foot ? ic('arrow-right', 1) : ic('chevron-right', 1)}<span>${esc(e.t)}</span></span>
+        <span class="fo-t">${e.help ? ic('help', 1) : e.go.helper ? ic('sparkles') : e.go.view || e.go.lang || e.go.foot ? ic('arrow-right', 1) : ic('chevron-right', 1)}<span>${esc(e.t)}</span></span>
         ${e.w.length ? `<span class="fo-w">${e.w.map(x => `<span>${esc(x)}</span>`).join('<span aria-hidden="true"> › </span>')}</span>` : ''}${e.line ? `<span class="fo-d">${esc(e.line)}</span>` : ''}</li>`).join('')
-      : `<li class="find-none" role="presentation">Nothing found. Try another word, or open Help.</li>`;
+      : `<li class="find-none" role="presentation">Nothing found. Try another word, or open Help.${helperHas() ? ` <button type="button" class="btn small" data-act="helper">${ic('sparkles')}Ask the helper</button>` : ''}</li>`;
     $('#find-live', findDlg).textContent = q ? T(findList.length === 1 ? '1 result' : `${findList.length} results`) : '';
     findMark();
   }
@@ -37684,12 +37694,41 @@
     findDlg?.close();
     findGo(e.go);
   }
+  // ---- the helper (1.71.0, the owner's wish): a chat window (ui/helper.js, loaded when it is opened first). Only where
+  // the engine says so (state.helper: an official build), never in the browser editor. The question asked in Find a
+  // feature goes along when nothing was found.
+  const helperHas = () => !WEB && S.state?.helper?.available === true;
+  let helperUi = null, helperBusy = false;
+  function helperPill() {
+    let off = false;
+    try { off = localStorage.getItem('save-garage-helper-pill') === 'off'; } catch { /* private mode */ }
+    setHidden($('#helper-pill'), !helperHas() || off || !!helperUi?.shown);
+  }
+  async function helperOpen() {
+    if (!helperHas() || helperBusy) return;
+    const asked = findDlg ? $('#find-q', findDlg).value.trim() : '';
+    if (!helperUi) {
+      helperBusy = true;
+      try {
+        const {createHelper} = await import('./helper.js');
+        helperUi = createHelper({S, esc, ic, T, api, slotOf, available, draftOf, editCount, findGo, findIndex, findResults, findCodeResults,
+          view: () => viewFor(S.state || {}) || '', platform: () => vodkaSave() ? 'pc' : oeTargetXbox() ? 'xbox' : 'ps5', pill: helperPill, onToggle: () => helperPill(),
+          // the Experimental switch of the page the player is on; undefined where a page has none
+          expOn: () => { const f = S.slot; return !f || viewFor(S.state || {}) !== 'edit' ? undefined : S.tab === 'garage' ? gaExpOn(f) : S.tab === 'ammo' ? gunsExpOn(f) : S.tab === 'completion' ? compExpOn(f) : ['wardrobe', 'npcswap', 'body'].includes(S.tab) ? wdExp() : undefined; },
+          redraw: () => { S.mainKey = ''; renderMain(); renderPending(); renderCounts(); }});
+      } catch (e) { console.error('helper', e); toast('The helper didn’t open. Reload the page and try again.', 'error'); return; }
+      finally { helperBusy = false; }
+    }
+    helperUi.open(asked);
+  }
+
   // go to a target: a step, an Edit section (and sub-tab), a Help answer; then open the fold and bring the place into view
   function findGo(go) {
     if (go.web) {
       if (S.state?.localEdit) { toast('A save is open. Close the file first, then open another one.'); S.keep.localFile = true; localGoto('close'); return; }
       S.manualView = null; S.mainKey = ''; renderRoute(); renderMain(); findLocate(go.web === 'pc' ? 'You play on a PC?' : 'Open your save'); return;
     }
+    if (go.helper) { helperOpen(); return; }
     const show = v => {
       if (SIDE.includes(v) && !SIDE.includes(S.manualView)) S.sideFrom = S.manualView;
       S.localError = null; S.manualView = v; S.mainKey = '';
@@ -40326,6 +40365,7 @@
     if (a === 'decrypt-slot') { decryptSlot(b.dataset.file); S.mainKey = ''; renderMain(); renderPending(); return; }
     if (a === 'sendto') { S.sendTo = b.dataset.user || null; S.mainKey = ''; renderMain(); return; }
     if (a === 'find-open') { findOpen(); return; }
+    if (a === 'helper') { findDlg?.close(); helperOpen(); return; }
     if (a === 'open-local-pick') { findGo({open: 'localPick'}); return; }
     if (a === 'vodka-pick') { pcOpen(); return; }
     if (a === 'pc-close') { pcClose(); return; }
