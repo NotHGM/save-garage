@@ -15411,5 +15411,12 @@
 "Strength and cardio go down as in a normal game.": "筋力と持久力は通常のゲームと同じように下がります。",
 "A player confirmed on a PS5 that it works, but his character couldn’t run any more with all four on.": "PS5で動作することをプレイヤーが確認しましたが、4つすべてをオンにするとキャラクターが走れなくなったそうです。",
 "If that happens to you, choose Only No hunger and No tiredness.": "そうなった場合は、「空腹なし」と「疲労なし」だけを選んでください。",
-"hunger and tiredness only": "空腹と疲労のみ"
+"hunger and tiredness only": "空腹と疲労のみ",
+"Different wheels at the front and the back": "前後で違うホイールにする",
+"Open the car in the Car Editor Studio and press Wheels.": "Car Editor Studioで車を開き、「ホイール」を押します。",
+"Some cars have a list of their own for Rear rims.": "一部の車には「リアホイール」専用のリストがあります。",
+"For the width and size at the back, scroll down to Fitment from other cars.": "後ろの幅とサイズは、下にスクロールして「他の車との互換性」で変えます。",
+"That part is not tested in the game yet, so keep a backup.": "この部分はまだゲーム内で試されていないので、バックアップを残してください。",
+"Save Garage shows older Xbox saves, not my newest one": "Save Garageに古いXboxのセーブが出て、最新のセーブが出ない",
+"Then download your Xbox saves again.": "そのあと、Xboxのセーブをもう一度ダウンロードしてください。"
 }
