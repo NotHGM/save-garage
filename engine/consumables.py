@@ -84,6 +84,8 @@ Jason's consumables, Lucia's Cigarettes and Macizo Cigars, the Coke Baggie and t
 Exact counts (a row lowered in place, a row taken out at 0) aren't tested on a PS5 yet.
 """
 import featurelib as fl
+import gamelabels
+import gamenames
 import guns
 import itemnames
 import items
@@ -171,6 +173,27 @@ class _State:
 
 
 # ---------------------------------------------------------------- read
+SAFEHOUSE = J('slotid_safehouse_storage')
+
+
+def pantry(invs):
+    """The food and drinks kept at the safehouse, for the page to show: [{'id', 'label', 'qty'}] by name. The game keeps them
+    as main-list rows at slotid_safehouse_storage in the first inventory, for both characters. Read only."""
+    try:
+        m = invs[0][money.K_MAIN]
+        rows = zip(guns._column(m[money.K_ITEM], False), guns._column(m[money.K_SLOT], False), guns._column(m[Q], False))
+        have = {}
+        for i, s, q in rows:
+            if s & M32 == SAFEHOUSE and q > 0:
+                have[i & M32] = have.get(i & M32, 0) + q
+    except (fl.FeatureError, KeyError, IndexError, TypeError, ValueError):
+        return []
+    def name(h):                                            # the game's own name; a beer 6-pack is only in gamelabels
+        return ((gamenames.ITEMS.get(fl.hexid(h)) or [None])[0] or itemnames.ITEM_LABELS.get(h)
+                or gamelabels.QUALIFIER_LABELS.get(h) or '0x' + fl.hexid(h).upper())
+    return sorted(({'id': fl.hexid(h), 'label': name(h), 'qty': q} for h, q in have.items()), key=lambda x: x['label'].lower())
+
+
 def read(b):
     """Each character's consumables for the page (GET /api/slot's 'consumables'): how many it carries ('value', 0 without
     a row), the most ('max'), and what Max does ('state': 'add' without a row, 'raise' below the most, 'full' at it,
@@ -200,7 +223,7 @@ def read(b):
             c['consumables'].append({'id': fl.hexid(h), 'key': key, 'name': NAMES.get(h), 'label': LABEL[h], 'value': v, 'max': most,
                                      'state': state, 'experimental': h in EXP, 'unseen': h in UNSEEN, 'tool': h in SLOT})
         chars.append(c)
-    return {'feature': FEATURE, 'characters': chars, 'itemLimit': ITEM_LIMIT, 'itemMax': ITEM_MAX, 'itemSeen': money.ITEM_SEEN,
+    return {'feature': FEATURE, 'characters': chars, 'pantry': pantry(invs or []), 'itemLimit': ITEM_LIMIT, 'itemMax': ITEM_MAX, 'itemSeen': money.ITEM_SEEN,
             'itemHeadroom': ITEM_HEADROOM, 'risk': 'experimental'}
 
 

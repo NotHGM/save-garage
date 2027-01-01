@@ -15609,5 +15609,11 @@
 "After you buy VIP, link the same Discord account on garlicsaves.com. That’s it.": "VIPを購入したら、同じDiscordアカウントをgarlicsaves.comで連携してください。それだけです。",
 "I already have VIP": "すでにVIPです",
 "Other ways to support Save Garage": "Save Garageを応援するほかの方法",
-"What you get": "特典の内容"
+"What you get": "特典の内容",
+"Refill consumables": "消耗品を補充",
+"The game keeps these in the character’s pockets, not in the trunk.": "ゲームはこれらをトランクではなくキャラクターのポケットに保管します。",
+"The consumables of this save couldn’t be read.": "このセーブの消耗品を読み取れませんでした。",
+"Food and drinks at the safehouse": "セーフハウスの飲食物",
+"The game keeps them there for both characters. Shown only: nothing here changes them.": "ゲームは両方のキャラクター用にそこへ保管します。表示のみで、ここでは変更されません。",
+"Food and drinks": "飲食物"
 }

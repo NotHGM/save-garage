@@ -93,6 +93,16 @@ class Read(unittest.TestCase):
         self.assertEqual((r['itemMax'], r['itemSeen'], r['itemHeadroom']), (5492, 5492, 300))   # 1.55.1: heraizen's fresh PS5 save
 
 
+class Pantry(unittest.TestCase):
+    def test_the_food_at_the_safehouse(self):
+        store = J('slotid_safehouse_storage')
+        b = save({}, {}, [(0xf7680b7a, store, 1, 'root'), (0x69bc5388, store, 2, 'root'), (CARD, J('slotid_pocket'), 1, 'root')])
+        self.assertEqual([(x['label'], x['qty']) for x in C.read(b)['pantry']], [('Apple', 1), ('Rain\u00e9 Water', 2)])
+        self.assertEqual(C.read(save({}, {}))['pantry'], [])
+        b = save({}, {}, [(0x0c6e5db4, store, 1, 'root')])                       # a beer 6-pack has the game's name too
+        self.assertEqual([x['label'] for x in C.read(b)['pantry']], ['Patriot 6-Pack'])
+
+
 class Apply(unittest.TestCase):
     def setUp(self):
         self.b = save({ZOMBIX: 2, CARD: 1}, {ADRENALINE: 1, CIGARETTES: 40})
