@@ -1906,6 +1906,7 @@ class Garlic:
     RESULT_STALL_TIME = 60      # ... for this many seconds, and the download has stalled
     DOWN_WAITS = (3, 6, 9)      # seconds between the tries after a 5xx or no answer (DOWN_TRIES tries in all)
     NO_ANSWER_LIMIT = 1800      # seconds a Priority account's job is sent again while nothing answers (_try_again)
+    NO_ADDRESS_LIMIT = 180     # the same while this computer can't look up GarlicSaves' address (curl exit 6)
 
     def check_every(self, waited, running=False):
         """Seconds until the next status check of a job that has waited `waited` seconds (CHECK_EVERY), or RUNNING_EVERY
@@ -2107,12 +2108,14 @@ class Garlic:
         """A job's request, or a part of its upload, failed for the attempt-th time in a row with `last`: wait, then return
         for the next try, or raise `last` after DOWN_TRIES. on_status hears each wait, so Show details has the tries.
         GitHub #705 (1.69.0): an account with Priority keeps off the backup (FailoverGarlic.PRIO_SILENT), so while it waits in the
-        queue (holds()), no answer at all is asked again for as long as the wait the player allows, NO_ANSWER_LIMIT at
-        most: one dropped connection ended the job although Show details promised the wait. A 5xx still ends it as before."""
+        queue (holds()), no answer at all is asked again for as long as the wait the player allows, NO_ANSWER_LIMIT (NO_ADDRESS_LIMIT
+        when the address can't be looked up) at most: one dropped connection ended the job although Show details promised the wait. A 5xx still ends it as before."""
         more = attempt >= DOWN_TRIES
         wait = self.DOWN_WAITS[min(attempt - 1, len(self.DOWN_WAITS) - 1)]
         if more:
             allowed = min(self.hold_limit() if limit is None else limit, self.NO_ANSWER_LIMIT)
+            if getattr(last, 'exit', None) == 6:                     # 1.71.0: half an hour of "Encrypting" told nobody that their DNS is the problem
+                allowed = min(allowed, self.NO_ADDRESS_LIMIT)
             wait *= min(attempt - DOWN_TRIES + 1, 4)
             if not (isinstance(last, NetworkError) and self.holds() and self._has_priority() and
                     time.monotonic() - t0 + wait <= allowed):
@@ -2123,6 +2126,7 @@ class Garlic:
         if on_status and trouble:
             on_status('%s, sending again in %d s (try %d)' % (
                 'GarlicSaves answered HTTP %d' % last.status if isinstance(last, Unavailable) else
+                "this computer couldn't look up GarlicSaves' address (curl 6)" if getattr(last, 'exit', None) == 6 else
                 'no answer from GarlicSaves' + (' (curl %d)' % last.exit if getattr(last, 'exit', None) else ''),
                 math.ceil(wait), attempt + 1))
         self._pause(wait, stop)

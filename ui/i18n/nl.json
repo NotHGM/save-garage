@@ -15311,5 +15311,12 @@
 "For most of the others nobody has checked yet whether they are solid.": "Bij de meeste andere heeft nog niemand bekeken of ze massief zijn.",
 "Take the face and the body from the same look: then there was no line at the neck in our test on a PC.": "Neem het gezicht en het lichaam van dezelfde look: dan was er in onze test op een pc geen lijn bij de hals.",
 "Untick this and take the look’s body too: then there was none in our test on a PC.": "Haal dit vinkje weg en neem ook het lichaam van de look: dan was er in onze test op een pc geen lijn.",
-"They showed in our test on a PC and for a player on a PS5.": "Ze waren te zien in onze test op een pc en bij een speler op een PS5."
+"They showed in our test on a PC and for a player on a PS5.": "Ze waren te zien in onze test op een pc en bij een speler op een PS5.",
+"This computer can’t find GarlicSaves on the internet": "Deze computer kan GarlicSaves niet vinden op internet",
+"This computer couldn’t look up the address of GarlicSaves, so nothing was sent.": "Deze computer kon het adres van GarlicSaves niet opzoeken, dus er is niets verstuurd.",
+"What looks up addresses on your network (DNS) isn’t answering, or something blocks it.": "De dienst die op je netwerk adressen opzoekt (DNS) antwoordt niet, of iets blokkeert hem.",
+"Websites can still open, because many browsers look up addresses in their own way.": "Websites kunnen toch nog openen, omdat veel browsers adressen op hun eigen manier opzoeken.",
+"Restart this computer and your router.": "Start deze computer en je router opnieuw op.",
+"Turn off a VPN, an ad blocker for the whole computer and the web filter of your antivirus, if you use one.": "Zet een VPN, een adblocker voor de hele computer en het webfilter van je virusscanner uit, als je zoiets gebruikt.",
+"Or set the DNS server to 1.1.1.1 in this computer’s network settings.": "Of zet de DNS-server op 1.1.1.1 in de netwerkinstellingen van deze computer."
 }

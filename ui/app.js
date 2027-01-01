@@ -863,6 +863,7 @@
     return [...(IS_MAC ? NOT_SAVED_MAC : IS_WIN ? PB.data_folder_denied.steps.slice(0, 3) : NOT_SAVED_LINUX), again];
   }
   const signinSteps = s => s.error === 'not_saved' ? notSavedSteps(s.cause) : s.error !== 'unreachable' ? undefined
+    : GS_DNS_RE.test(s.detail || '') ? [...GS_DNS.steps, SIGNIN_REPORT_STEP]
     : [...PB.garlic_unreachable.steps, ...(/^proxy: yes\b/m.test(s.detail || '') ? [SIGNIN_PROXY_STEP] : []), ...(s.detail ? [SIGNIN_REPORT_STEP] : [])];
   // the step to come back to after signing in, for a job that needs the sign-in
   const SIGNIN_BACK = {pair: 'pair', download: 'download', 'retry-decrypt': 'download', patch: 'edit', upload: 'send', 'send-prep': 'send', restore: 'send',
@@ -1643,6 +1644,13 @@
   const GS_STUCK = {title: 'The save couldn’t get out of this computer',
     why: 'This computer reached GarlicSaves, but sending the save got stuck here and gave up. A VPN, an antivirus, a firewall or the network can cause this. It isn’t your PS5 or your GarlicSaves account. Your saves are safe on this computer.',
     steps: ['Turn off a VPN or proxy if you use one. If you don’t use one, try with a VPN on: that solved it for one player.', 'Turn off HTTPS scanning in your antivirus, if it has it.', 'Or try another network, such as your phone’s hotspot.', 'Try again.']};
+  // 1.71.0 (Discord, oxyro_reformed: a day at "Encrypting the edited save", 54 tries): curl 6, the address of GarlicSaves (and
+  // of the backup) couldn't be looked up on this computer. "GarlicSaves is probably down: wait" was the wrong advice
+  const GS_DNS_RE = /\bcurl:? \(?6\b|could not resolve host/i;
+  const GS_DNS = {title: 'This computer can’t find GarlicSaves on the internet',
+    why: 'This computer couldn’t look up the address of GarlicSaves, so nothing was sent. What looks up addresses on your network (DNS) isn’t answering, or something blocks it. Websites can still open, because many browsers look up addresses in their own way. Your saves are safe on this computer.',
+    steps: ['Restart this computer and your router.', 'Turn off a VPN, an ad blocker for the whole computer and the web filter of your antivirus, if you use one.',
+      'Or try another network, such as your phone’s hotspot.', 'Or set the DNS server to 1.1.1.1 in this computer’s network settings.', 'Try again.']};
   const GS_UP = {
     garlic_unavailable: {title: 'GarlicSaves is up, but this request failed',
       why: 'GarlicSaves answered this request with a server error, but it is up and its workers are online, so this was most likely a short problem on its side. Your PS5, your network and Save Garage are fine. Your saves are safe on this computer.',
@@ -1688,6 +1696,7 @@
     if (lateLimit) { p.limited = true; p.why = RATE_LIMITED; p.steps = [...p.steps.slice(0, -1), RATE_LIMITED_AGAIN, RATE_LIMITED_OFF]; }
     if ((lateLimit || LIMIT_CODES_PB.includes(raw)) && !gs?.closed && !gs?.cooldown) p.live = [];
     if (raw === 'garlic_unreachable' && GS_STUCK_RE.test(e.detail || '')) { p.title = GS_STUCK.title; p.why = GS_STUCK.why; p.steps = [...GS_STUCK.steps]; }
+    if (['garlic_unreachable', 'signin_unreachable'].includes(raw) && GS_DNS_RE.test(e.detail || '')) { p.title = GS_DNS.title; p.why = GS_DNS.why; p.steps = [...GS_DNS.steps]; p.live = []; }
     if (LIMIT_CODES_PB.includes(raw) && e.until) {
       const left = Math.ceil((e.until * 1000 - Date.now()) / 60000);
       if (left > 1) { p.why = `GarlicSaves is limiting your sign-in for about ${left} minutes. It affects only your sign-in and lifts by itself. Try again after that. Your saves are safe on this computer.`; p.steps = ['Wait until then.', 'Try again.']; }

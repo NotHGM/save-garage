@@ -15311,5 +15311,12 @@
 "For most of the others nobody has checked yet whether they are solid.": "Per quasi tutti gli altri nessuno ha ancora controllato se sono solidi.",
 "Take the face and the body from the same look: then there was no line at the neck in our test on a PC.": "Prendi viso e corpo dallo stesso aspetto: così nel nostro test su PC non c’era nessuna linea sul collo.",
 "Untick this and take the look’s body too: then there was none in our test on a PC.": "Togli la spunta e prendi anche il corpo dell’aspetto: così nel nostro test su PC non c’era.",
-"They showed in our test on a PC and for a player on a PS5.": "Si vedevano nel nostro test su PC e per un giocatore su PS5."
+"They showed in our test on a PC and for a player on a PS5.": "Si vedevano nel nostro test su PC e per un giocatore su PS5.",
+"This computer can’t find GarlicSaves on the internet": "Questo computer non trova GarlicSaves su internet",
+"This computer couldn’t look up the address of GarlicSaves, so nothing was sent.": "Questo computer non è riuscito a trovare l’indirizzo di GarlicSaves, quindi non è stato inviato nulla.",
+"What looks up addresses on your network (DNS) isn’t answering, or something blocks it.": "Il servizio che cerca gli indirizzi nella tua rete (DNS) non risponde, oppure qualcosa lo blocca.",
+"Websites can still open, because many browsers look up addresses in their own way.": "I siti web possono aprirsi lo stesso, perché molti browser cercano gli indirizzi a modo loro.",
+"Restart this computer and your router.": "Riavvia questo computer e il router.",
+"Turn off a VPN, an ad blocker for the whole computer and the web filter of your antivirus, if you use one.": "Disattiva la VPN, il blocco pubblicità per tutto il computer e il filtro web dell’antivirus, se ne usi uno.",
+"Or set the DNS server to 1.1.1.1 in this computer’s network settings.": "Oppure imposta il server DNS su 1.1.1.1 nelle impostazioni di rete di questo computer."
 }

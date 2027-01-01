@@ -15311,5 +15311,12 @@
 "For most of the others nobody has checked yet whether they are solid.": "Với phần lớn những cái còn lại, chưa ai kiểm tra xem chúng có đặc hay không.",
 "Take the face and the body from the same look: then there was no line at the neck in our test on a PC.": "Hãy lấy khuôn mặt và cơ thể từ cùng một ngoại hình: khi đó không có đường viền ở cổ trong thử nghiệm trên PC.",
 "Untick this and take the look’s body too: then there was none in our test on a PC.": "Bỏ chọn mục này và lấy cả cơ thể của ngoại hình: khi đó không có đường viền trong thử nghiệm trên PC.",
-"They showed in our test on a PC and for a player on a PS5.": "Chúng hiện ra trong thử nghiệm trên PC và với một người chơi trên PS5."
+"They showed in our test on a PC and for a player on a PS5.": "Chúng hiện ra trong thử nghiệm trên PC và với một người chơi trên PS5.",
+"This computer can’t find GarlicSaves on the internet": "Máy tính này không tìm thấy GarlicSaves trên internet",
+"This computer couldn’t look up the address of GarlicSaves, so nothing was sent.": "Máy tính này không tra được địa chỉ của GarlicSaves, nên chưa có gì được gửi đi.",
+"What looks up addresses on your network (DNS) isn’t answering, or something blocks it.": "Dịch vụ tra địa chỉ trong mạng của bạn (DNS) không trả lời, hoặc có thứ gì đó chặn nó.",
+"Websites can still open, because many browsers look up addresses in their own way.": "Các trang web vẫn có thể mở được, vì nhiều trình duyệt tra địa chỉ theo cách riêng.",
+"Restart this computer and your router.": "Khởi động lại máy tính này và bộ định tuyến của bạn.",
+"Turn off a VPN, an ad blocker for the whole computer and the web filter of your antivirus, if you use one.": "Tắt VPN, trình chặn quảng cáo cho toàn bộ máy tính và bộ lọc web của phần mềm diệt virus, nếu bạn có dùng.",
+"Or set the DNS server to 1.1.1.1 in this computer’s network settings.": "Hoặc đặt máy chủ DNS thành 1.1.1.1 trong cài đặt mạng của máy tính này."
 }

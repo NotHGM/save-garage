@@ -15311,5 +15311,12 @@
 "For most of the others nobody has checked yet whether they are solid.": "U většiny ostatních zatím nikdo neověřil, jestli jsou pevné.",
 "Take the face and the body from the same look: then there was no line at the neck in our test on a PC.": "Vezmi obličej i tělo ze stejného vzhledu: pak v našem testu na PC na krku žádná čára nebyla.",
 "Untick this and take the look’s body too: then there was none in our test on a PC.": "Odškrtni to a vezmi i tělo toho vzhledu: pak v našem testu na PC žádná nebyla.",
-"They showed in our test on a PC and for a player on a PS5.": "Byly vidět v našem testu na PC a u jednoho hráče na PS5."
+"They showed in our test on a PC and for a player on a PS5.": "Byly vidět v našem testu na PC a u jednoho hráče na PS5.",
+"This computer can’t find GarlicSaves on the internet": "Tenhle počítač nemůže GarlicSaves na internetu najít",
+"This computer couldn’t look up the address of GarlicSaves, so nothing was sent.": "Tenhle počítač nezjistil adresu GarlicSaves, takže se nic neodeslalo.",
+"What looks up addresses on your network (DNS) isn’t answering, or something blocks it.": "Služba, která ve tvé síti hledá adresy (DNS), neodpovídá, nebo ji něco blokuje.",
+"Websites can still open, because many browsers look up addresses in their own way.": "Weby se přesto můžou otevírat, protože hodně prohlížečů hledá adresy po svém.",
+"Restart this computer and your router.": "Restartuj tenhle počítač a router.",
+"Turn off a VPN, an ad blocker for the whole computer and the web filter of your antivirus, if you use one.": "Vypni VPN, blokátor reklam pro celý počítač a webový filtr antiviru, pokud něco z toho používáš.",
+"Or set the DNS server to 1.1.1.1 in this computer’s network settings.": "Nebo v nastavení sítě tohohle počítače nastav DNS server na 1.1.1.1."
 }

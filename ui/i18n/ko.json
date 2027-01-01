@@ -15311,5 +15311,12 @@
 "For most of the others nobody has checked yet whether they are solid.": "나머지 대부분은 단단한지 아직 아무도 확인하지 않았습니다.",
 "Take the face and the body from the same look: then there was no line at the neck in our test on a PC.": "얼굴과 몸을 같은 모습에서 가져오세요. PC 테스트에서는 그러면 목에 선이 없었습니다.",
 "Untick this and take the look’s body too: then there was none in our test on a PC.": "이 체크를 풀고 그 모습의 몸도 가져오세요. PC 테스트에서는 그러면 선이 없었습니다.",
-"They showed in our test on a PC and for a player on a PS5.": "PC 테스트와 PS5를 쓰는 한 플레이어에게서 보였습니다."
+"They showed in our test on a PC and for a player on a PS5.": "PC 테스트와 PS5를 쓰는 한 플레이어에게서 보였습니다.",
+"This computer can’t find GarlicSaves on the internet": "이 컴퓨터가 인터넷에서 GarlicSaves를 찾지 못합니다",
+"This computer couldn’t look up the address of GarlicSaves, so nothing was sent.": "이 컴퓨터가 GarlicSaves의 주소를 찾지 못해 아무것도 보내지 않았습니다.",
+"What looks up addresses on your network (DNS) isn’t answering, or something blocks it.": "네트워크에서 주소를 찾아 주는 서비스(DNS)가 응답하지 않거나 무언가가 막고 있습니다.",
+"Websites can still open, because many browsers look up addresses in their own way.": "많은 브라우저가 자체 방식으로 주소를 찾기 때문에 웹사이트는 열릴 수 있습니다.",
+"Restart this computer and your router.": "이 컴퓨터와 공유기를 다시 시작하세요.",
+"Turn off a VPN, an ad blocker for the whole computer and the web filter of your antivirus, if you use one.": "VPN, 컴퓨터 전체에 적용되는 광고 차단기, 백신의 웹 필터를 쓰고 있다면 끄세요.",
+"Or set the DNS server to 1.1.1.1 in this computer’s network settings.": "또는 이 컴퓨터의 네트워크 설정에서 DNS 서버를 1.1.1.1로 바꾸세요."
 }

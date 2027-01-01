@@ -15311,5 +15311,12 @@
 "For most of the others nobody has checked yet whether they are solid.": "أما معظم البقية فلم يتحقق أحد بعد مما إذا كانت صلبة.",
 "Take the face and the body from the same look: then there was no line at the neck in our test on a PC.": "خذ الوجه والجسم من المظهر نفسه: عندها لم يظهر خط عند الرقبة في اختبارنا على الكمبيوتر.",
 "Untick this and take the look’s body too: then there was none in our test on a PC.": "ألغِ هذا الخيار وخذ جسم المظهر أيضًا: عندها لم يظهر أي خط في اختبارنا على الكمبيوتر.",
-"They showed in our test on a PC and for a player on a PS5.": "ظهرت في اختبارنا على الكمبيوتر ولدى لاعب على PS5."
+"They showed in our test on a PC and for a player on a PS5.": "ظهرت في اختبارنا على الكمبيوتر ولدى لاعب على PS5.",
+"This computer can’t find GarlicSaves on the internet": "هذا الكمبيوتر لا يجد GarlicSaves على الإنترنت",
+"This computer couldn’t look up the address of GarlicSaves, so nothing was sent.": "لم يتمكن هذا الكمبيوتر من معرفة عنوان GarlicSaves، لذلك لم يُرسل شيء.",
+"What looks up addresses on your network (DNS) isn’t answering, or something blocks it.": "الخدمة التي تبحث عن العناوين في شبكتك (DNS) لا تجيب، أو أن شيئًا ما يحجبها.",
+"Websites can still open, because many browsers look up addresses in their own way.": "قد تظل المواقع تفتح، لأن متصفحات كثيرة تبحث عن العناوين بطريقتها الخاصة.",
+"Restart this computer and your router.": "أعد تشغيل هذا الكمبيوتر والراوتر.",
+"Turn off a VPN, an ad blocker for the whole computer and the web filter of your antivirus, if you use one.": "أوقف الـ VPN ومانع الإعلانات الذي يعمل على الكمبيوتر كله ومرشح الويب في برنامج مكافحة الفيروسات، إن كنت تستخدم أيًا منها.",
+"Or set the DNS server to 1.1.1.1 in this computer’s network settings.": "أو اضبط خادم DNS على 1.1.1.1 في إعدادات الشبكة لهذا الكمبيوتر."
 }

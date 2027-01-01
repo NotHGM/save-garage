@@ -15311,5 +15311,12 @@
 "For most of the others nobody has checked yet whether they are solid.": "Diğerlerinin çoğunda katı olup olmadıklarını henüz kimse denemedi.",
 "Take the face and the body from the same look: then there was no line at the neck in our test on a PC.": "Yüzü ve vücudu aynı görünümden al: PC testimizde o zaman boyunda çizgi yoktu.",
 "Untick this and take the look’s body too: then there was none in our test on a PC.": "Bunun işaretini kaldır ve görünümün vücudunu da al: PC testimizde o zaman çizgi yoktu.",
-"They showed in our test on a PC and for a player on a PS5.": "PC testimizde ve PS5’teki bir oyuncuda göründüler."
+"They showed in our test on a PC and for a player on a PS5.": "PC testimizde ve PS5’teki bir oyuncuda göründüler.",
+"This computer can’t find GarlicSaves on the internet": "Bu bilgisayar GarlicSaves’i internette bulamıyor",
+"This computer couldn’t look up the address of GarlicSaves, so nothing was sent.": "Bu bilgisayar GarlicSaves’in adresini bulamadı, bu yüzden hiçbir şey gönderilmedi.",
+"What looks up addresses on your network (DNS) isn’t answering, or something blocks it.": "Ağında adresleri bulan hizmet (DNS) yanıt vermiyor ya da bir şey onu engelliyor.",
+"Websites can still open, because many browsers look up addresses in their own way.": "Web siteleri yine de açılabilir, çünkü birçok tarayıcı adresleri kendi yöntemiyle bulur.",
+"Restart this computer and your router.": "Bu bilgisayarı ve yönlendiricini yeniden başlat.",
+"Turn off a VPN, an ad blocker for the whole computer and the web filter of your antivirus, if you use one.": "Kullanıyorsan VPN’i, tüm bilgisayar için çalışan reklam engelleyiciyi ve antivirüsünün web filtresini kapat.",
+"Or set the DNS server to 1.1.1.1 in this computer’s network settings.": "Ya da bu bilgisayarın ağ ayarlarında DNS sunucusunu 1.1.1.1 yap."
 }

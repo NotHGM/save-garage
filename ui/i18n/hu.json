@@ -15311,5 +15311,12 @@
 "For most of the others nobody has checked yet whether they are solid.": "A többi nagy részénél még senki sem nézte meg, hogy szilárd-e.",
 "Take the face and the body from the same look: then there was no line at the neck in our test on a PC.": "Vedd az arcot és a testet ugyanabból a kinézetből: így a PC-s tesztünkben nem volt vonal a nyaknál.",
 "Untick this and take the look’s body too: then there was none in our test on a PC.": "Vedd ki a pipát, és vedd át a kinézet testét is: így a PC-s tesztünkben nem volt.",
-"They showed in our test on a PC and for a player on a PS5.": "A PC-s tesztünkben és egy játékosnál PS5-ön is látszottak."
+"They showed in our test on a PC and for a player on a PS5.": "A PC-s tesztünkben és egy játékosnál PS5-ön is látszottak.",
+"This computer can’t find GarlicSaves on the internet": "Ez a számítógép nem találja a GarlicSavest az interneten",
+"This computer couldn’t look up the address of GarlicSaves, so nothing was sent.": "Ez a számítógép nem tudta lekérdezni a GarlicSaves címét, ezért semmi sem lett elküldve.",
+"What looks up addresses on your network (DNS) isn’t answering, or something blocks it.": "A hálózatodon a címeket kereső szolgáltatás (DNS) nem válaszol, vagy valami blokkolja.",
+"Websites can still open, because many browsers look up addresses in their own way.": "A weboldalak ettől még megnyílhatnak, mert sok böngésző a maga módján keresi a címeket.",
+"Restart this computer and your router.": "Indítsd újra ezt a számítógépet és a routeredet.",
+"Turn off a VPN, an ad blocker for the whole computer and the web filter of your antivirus, if you use one.": "Kapcsold ki a VPN-t, az egész gépre szóló reklámblokkolót és a vírusirtód webszűrőjét, ha használsz ilyet.",
+"Or set the DNS server to 1.1.1.1 in this computer’s network settings.": "Vagy állítsd a DNS-kiszolgálót 1.1.1.1-re a számítógép hálózati beállításaiban."
 }

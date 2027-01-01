@@ -15311,5 +15311,12 @@
 "For most of the others nobody has checked yet whether they are solid.": "そのほかの多くは、ぶつかったり乗ったりできるかまだ誰も確かめていません。",
 "Take the face and the body from the same look: then there was no line at the neck in our test on a PC.": "顔と体を同じ見た目から選んでください。PCでのテストでは、そうすると首の境目が出ませんでした。",
 "Untick this and take the look’s body too: then there was none in our test on a PC.": "このチェックを外し、その見た目の体も選んでください。PCでのテストでは境目が出ませんでした。",
-"They showed in our test on a PC and for a player on a PS5.": "PCでのテストと、PS5のプレイヤー1人で表示されました。"
+"They showed in our test on a PC and for a player on a PS5.": "PCでのテストと、PS5のプレイヤー1人で表示されました。",
+"This computer can’t find GarlicSaves on the internet": "このパソコンはインターネット上のGarlicSavesを見つけられません",
+"This computer couldn’t look up the address of GarlicSaves, so nothing was sent.": "このパソコンがGarlicSavesのアドレスを調べられなかったため、何も送信されていません。",
+"What looks up addresses on your network (DNS) isn’t answering, or something blocks it.": "ネットワークでアドレスを調べる仕組み（DNS）が応答していないか、何かにブロックされています。",
+"Websites can still open, because many browsers look up addresses in their own way.": "多くのブラウザは独自の方法でアドレスを調べるため、ウェブサイトは開けることがあります。",
+"Restart this computer and your router.": "このパソコンとルーターを再起動してください。",
+"Turn off a VPN, an ad blocker for the whole computer and the web filter of your antivirus, if you use one.": "VPN、パソコン全体にかかる広告ブロッカー、ウイルス対策ソフトのウェブフィルターを使っている場合はオフにしてください。",
+"Or set the DNS server to 1.1.1.1 in this computer’s network settings.": "または、このパソコンのネットワーク設定でDNSサーバーを1.1.1.1にしてください。"
 }

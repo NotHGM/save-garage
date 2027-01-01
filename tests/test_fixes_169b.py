@@ -70,6 +70,14 @@ class PriorityKeepsTrying(unittest.TestCase):
             self.job(math.inf, wait=None)
         self.assertLessEqual(self.now, garlic.Garlic.NO_ANSWER_LIMIT)
 
+    def test_an_address_that_cannot_be_looked_up_ends_sooner(self):
+        """1.71.0 (oxyro_reformed on Discord: 54 tries, half an hour at "Encrypting the edited save"): curl exit 6."""
+        with self.assertRaises(garlic.NetworkError):
+            self.job(math.inf, wait=None, error=garlic.NetworkError('network: curl: (6) Could not resolve host', exit=6))
+        self.assertLessEqual(self.now, garlic.Garlic.NO_ADDRESS_LIMIT)
+        self.assertGreater(self.sent, garlic.DOWN_TRIES)
+        self.assertEqual(self.said[0], "this computer couldn't look up GarlicSaves' address (curl 6), sending again in 3 s (try 2)")
+
     def test_everyone_else_as_before(self):
         for kw in ({'priority': False}, {'wait': 0}, {'error': garlic.Unavailable(502)}):
             with self.assertRaises((garlic.NetworkError, garlic.Unavailable)):

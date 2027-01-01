@@ -15311,5 +15311,12 @@
 "For most of the others nobody has checked yet whether they are solid.": "У большинства остальных никто ещё не проверил, твёрдые ли они.",
 "Take the face and the body from the same look: then there was no line at the neck in our test on a PC.": "Возьми лицо и тело от одного и того же облика: тогда в нашем тесте на ПК линии на шее не было.",
 "Untick this and take the look’s body too: then there was none in our test on a PC.": "Сними галочку и возьми ещё и тело этого облика: тогда в нашем тесте на ПК линии не было.",
-"They showed in our test on a PC and for a player on a PS5.": "Они были видны в нашем тесте на ПК и у одного игрока на PS5."
+"They showed in our test on a PC and for a player on a PS5.": "Они были видны в нашем тесте на ПК и у одного игрока на PS5.",
+"This computer can’t find GarlicSaves on the internet": "Этот компьютер не находит GarlicSaves в интернете",
+"This computer couldn’t look up the address of GarlicSaves, so nothing was sent.": "Этот компьютер не смог узнать адрес GarlicSaves, поэтому ничего не отправлено.",
+"What looks up addresses on your network (DNS) isn’t answering, or something blocks it.": "Служба, которая ищет адреса в твоей сети (DNS), не отвечает, или её что-то блокирует.",
+"Websites can still open, because many browsers look up addresses in their own way.": "Сайты при этом могут открываться, потому что многие браузеры ищут адреса по-своему.",
+"Restart this computer and your router.": "Перезагрузи этот компьютер и роутер.",
+"Turn off a VPN, an ad blocker for the whole computer and the web filter of your antivirus, if you use one.": "Отключи VPN, блокировщик рекламы для всего компьютера и веб-фильтр антивируса, если пользуешься чем-то из этого.",
+"Or set the DNS server to 1.1.1.1 in this computer’s network settings.": "Или укажи DNS-сервер 1.1.1.1 в сетевых настройках этого компьютера."
 }

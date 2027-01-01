@@ -15311,5 +15311,12 @@
 "For most of the others nobody has checked yet whether they are solid.": "其餘大多數是不是實心的，還沒有人檢查過。",
 "Take the face and the body from the same look: then there was no line at the neck in our test on a PC.": "請從同一個外觀裡選臉和身體：這樣在我們的電腦測試裡脖子上就沒有分界線。",
 "Untick this and take the look’s body too: then there was none in our test on a PC.": "取消勾選，並把這個外觀的身體也選上：這樣在我們的電腦測試裡就沒有分界線。",
-"They showed in our test on a PC and for a player on a PS5.": "在我們的電腦測試裡和一位 PS5 玩家那裡都顯示出來了。"
+"They showed in our test on a PC and for a player on a PS5.": "在我們的電腦測試裡和一位 PS5 玩家那裡都顯示出來了。",
+"This computer can’t find GarlicSaves on the internet": "這台電腦在網際網路上找不到 GarlicSaves",
+"This computer couldn’t look up the address of GarlicSaves, so nothing was sent.": "這台電腦查不到 GarlicSaves 的位址，所以什麼都沒有傳送。",
+"What looks up addresses on your network (DNS) isn’t answering, or something blocks it.": "你的網路裡負責查詢位址的服務（DNS）沒有回應，或者被什麼東西攔截了。",
+"Websites can still open, because many browsers look up addresses in their own way.": "網站可能仍然能開啟，因為很多瀏覽器用自己的方式查詢位址。",
+"Restart this computer and your router.": "重新啟動這台電腦和路由器。",
+"Turn off a VPN, an ad blocker for the whole computer and the web filter of your antivirus, if you use one.": "如果你在用 VPN、整台電腦的廣告攔截器或防毒軟體的網頁過濾，請把它關掉。",
+"Or set the DNS server to 1.1.1.1 in this computer’s network settings.": "或者在這台電腦的網路設定裡把 DNS 伺服器設為 1.1.1.1。"
 }
