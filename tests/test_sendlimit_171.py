@@ -2,9 +2,12 @@
 save"). Save Garage takes nothing; a free GarlicSaves account's transfer keys run out. The numbers are the engine's own."""
 import json
 import re
+import sys
 import unittest
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'engine'))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import garlic
 from i18nlook import look
 
