@@ -15441,5 +15441,9 @@
 "The game stutters or drops frames after an edit": "Düzenlemeden sonra oyun takılıyor",
 "Load an older save from before the edit and go to the same place.": "Düzenlemeden önceki eski bir kaydı yükle ve aynı yere git.",
 "If it stutters there too, it isn’t the edit.": "Orada da takılıyorsa sebep düzenleme değildir.",
-"One player’s game did this after Record optional tasks: play on from a save without it.": "Bir oyuncuda bu, İsteğe bağlı görevleri kaydet’ten sonra oldu: onsuz bir kayıttan devam et."
+"One player’s game did this after Record optional tasks: play on from a save without it.": "Bir oyuncuda bu, İsteğe bağlı görevleri kaydet’ten sonra oldu: onsuz bir kayıttan devam et.",
+"Wear: tires": "Aşınma: lastikler",
+"Wear: bodywork": "Aşınma: gövde",
+"If the car has Wear: bodywork too, change that as well.": "Arabada Aşınma: gövde da varsa onu da değiştir.",
+"Litter inside is under Interior, Interior props: pick None.": "İçerideki çöpler İç mekân, İç mekân eşyaları altındadır: Yok seç."
 }

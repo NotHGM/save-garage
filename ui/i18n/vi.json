@@ -15441,5 +15441,9 @@
 "The game stutters or drops frames after an edit": "Game bị giật hoặc tụt khung hình sau khi chỉnh sửa",
 "Load an older save from before the edit and go to the same place.": "Tải một bản lưu cũ hơn từ trước khi chỉnh sửa và đến cùng chỗ đó.",
 "If it stutters there too, it isn’t the edit.": "Nếu ở đó cũng giật thì không phải do chỉnh sửa.",
-"One player’s game did this after Record optional tasks: play on from a save without it.": "Một người chơi bị vậy sau khi dùng Ghi lại các nhiệm vụ tùy chọn: hãy chơi tiếp từ bản lưu không có nó."
+"One player’s game did this after Record optional tasks: play on from a save without it.": "Một người chơi bị vậy sau khi dùng Ghi lại các nhiệm vụ tùy chọn: hãy chơi tiếp từ bản lưu không có nó.",
+"Wear: tires": "Độ mòn: lốp xe",
+"Wear: bodywork": "Độ mòn: thân xe",
+"If the car has Wear: bodywork too, change that as well.": "Nếu xe có cả Độ mòn: thân xe, hãy đổi luôn.",
+"Litter inside is under Interior, Interior props: pick None.": "Rác bên trong nằm ở Nội thất, Đồ vật trong xe: chọn Không có."
 }

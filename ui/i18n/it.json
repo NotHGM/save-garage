@@ -15441,5 +15441,9 @@
 "The game stutters or drops frames after an edit": "Il gioco va a scatti dopo una modifica",
 "Load an older save from before the edit and go to the same place.": "Carica un salvataggio precedente alla modifica e vai nello stesso posto.",
 "If it stutters there too, it isn’t the edit.": "Se va a scatti anche lì, non è colpa della modifica.",
-"One player’s game did this after Record optional tasks: play on from a save without it.": "A un giocatore è successo dopo Registra incarichi facoltativi: continua da un salvataggio senza."
+"One player’s game did this after Record optional tasks: play on from a save without it.": "A un giocatore è successo dopo Registra incarichi facoltativi: continua da un salvataggio senza.",
+"Wear: tires": "Usura: pneumatici",
+"Wear: bodywork": "Usura: carrozzeria",
+"If the car has Wear: bodywork too, change that as well.": "Se l’auto ha anche Usura: carrozzeria, cambia anche quello.",
+"Litter inside is under Interior, Interior props: pick None.": "I rifiuti all’interno sono in Interni, Oggetti nell'abitacolo: scegli Nessuna."
 }

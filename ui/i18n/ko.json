@@ -15441,5 +15441,9 @@
 "The game stutters or drops frames after an edit": "편집 후 게임이 끊기거나 프레임이 떨어져요",
 "Load an older save from before the edit and go to the same place.": "편집 전의 이전 저장을 불러와 같은 장소로 가 보세요.",
 "If it stutters there too, it isn’t the edit.": "거기서도 끊기면 편집 때문이 아닙니다.",
-"One player’s game did this after Record optional tasks: play on from a save without it.": "한 플레이어는 선택 과제 기록을 쓴 뒤 이렇게 됐습니다. 그것이 없는 저장으로 계속하세요."
+"One player’s game did this after Record optional tasks: play on from a save without it.": "한 플레이어는 선택 과제 기록을 쓴 뒤 이렇게 됐습니다. 그것이 없는 저장으로 계속하세요.",
+"Wear: tires": "마모: 타이어",
+"Wear: bodywork": "마모: 차체",
+"If the car has Wear: bodywork too, change that as well.": "차에 마모: 차체 목록도 있으면 그것도 바꾸세요.",
+"Litter inside is under Interior, Interior props: pick None.": "안에 널린 쓰레기는 실내의 실내 소품에 있습니다. 없음을 고르세요."
 }

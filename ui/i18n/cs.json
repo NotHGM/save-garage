@@ -15441,5 +15441,9 @@
 "The game stutters or drops frames after an edit": "Hra se po úpravě seká",
 "Load an older save from before the edit and go to the same place.": "Nahraj starší save z doby před úpravou a jdi na stejné místo.",
 "If it stutters there too, it isn’t the edit.": "Pokud se seká i tam, úpravou to není.",
-"One player’s game did this after Record optional tasks: play on from a save without it.": "Jednomu hráči se to stalo po Zaznamenat volitelné úkoly: hraj dál ze savu bez toho."
+"One player’s game did this after Record optional tasks: play on from a save without it.": "Jednomu hráči se to stalo po Zaznamenat volitelné úkoly: hraj dál ze savu bez toho.",
+"Wear: tires": "Opotřebení: pneumatiky",
+"Wear: bodywork": "Opotřebení: karoserie",
+"If the car has Wear: bodywork too, change that as well.": "Má-li auto i Opotřebení: karoserie, změň ho taky.",
+"Litter inside is under Interior, Interior props: pick None.": "Nepořádek uvnitř je v části Interiér, Předměty v interiéru: vyber Žádné."
 }

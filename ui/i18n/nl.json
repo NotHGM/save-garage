@@ -15441,5 +15441,9 @@
 "The game stutters or drops frames after an edit": "Het spel hapert na een bewerking",
 "Load an older save from before the edit and go to the same place.": "Laad een oudere save van voor de bewerking en ga naar dezelfde plek.",
 "If it stutters there too, it isn’t the edit.": "Hapert het daar ook, dan ligt het niet aan de bewerking.",
-"One player’s game did this after Record optional tasks: play on from a save without it.": "Bij één speler gebeurde dit na Optionele taken vastleggen: speel verder met een save zonder dat."
+"One player’s game did this after Record optional tasks: play on from a save without it.": "Bij één speler gebeurde dit na Optionele taken vastleggen: speel verder met een save zonder dat.",
+"Wear: tires": "Slijtage: banden",
+"Wear: bodywork": "Slijtage: carrosserie",
+"If the car has Wear: bodywork too, change that as well.": "Heeft de auto ook Slijtage: carrosserie, verander dat dan ook.",
+"Litter inside is under Interior, Interior props: pick None.": "Rommel binnenin staat onder Interieur, Voorwerpen in het interieur: kies Geen."
 }

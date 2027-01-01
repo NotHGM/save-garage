@@ -15441,5 +15441,9 @@
 "The game stutters or drops frames after an edit": "اللعبة تتقطع أو تنخفض إطاراتها بعد تعديل",
 "Load an older save from before the edit and go to the same place.": "حمّل ملف حفظ أقدم من قبل التعديل واذهب إلى المكان نفسه.",
 "If it stutters there too, it isn’t the edit.": "إذا تقطعت هناك أيضًا، فالسبب ليس التعديل.",
-"One player’s game did this after Record optional tasks: play on from a save without it.": "حدث هذا لأحد اللاعبين بعد «تسجيل المهام الاختيارية»: تابع اللعب من ملف حفظ بدونه."
+"One player’s game did this after Record optional tasks: play on from a save without it.": "حدث هذا لأحد اللاعبين بعد «تسجيل المهام الاختيارية»: تابع اللعب من ملف حفظ بدونه.",
+"Wear: tires": "التآكل: الإطارات",
+"Wear: bodywork": "التآكل: الهيكل",
+"If the car has Wear: bodywork too, change that as well.": "إن كانت للسيارة قائمة «التآكل: الهيكل» فاضبطها أيضًا.",
+"Litter inside is under Interior, Interior props: pick None.": "الأغراض المتناثرة في الداخل موجودة ضمن المقصورة في أغراض داخلية: اختر «لا شيء»."
 }

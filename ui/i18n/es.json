@@ -15441,5 +15441,9 @@
 "The game stutters or drops frames after an edit": "El juego va a tirones o pierde fotogramas tras una edición",
 "Load an older save from before the edit and go to the same place.": "Carga una partida anterior a la edición y ve al mismo sitio.",
 "If it stutters there too, it isn’t the edit.": "Si allí también va a tirones, no es por la edición.",
-"One player’s game did this after Record optional tasks: play on from a save without it.": "A un jugador le pasó después de Registrar tareas opcionales: sigue jugando con una partida sin eso."
+"One player’s game did this after Record optional tasks: play on from a save without it.": "A un jugador le pasó después de Registrar tareas opcionales: sigue jugando con una partida sin eso.",
+"Wear: tires": "Desgaste: neumáticos",
+"Wear: bodywork": "Desgaste: carrocería",
+"If the car has Wear: bodywork too, change that as well.": "Si el coche tiene también Desgaste: carrocería, cámbialo igual.",
+"Litter inside is under Interior, Interior props: pick None.": "La basura de dentro está en Interior, Objetos del interior: elige Ninguna."
 }

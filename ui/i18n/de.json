@@ -15441,5 +15441,9 @@
 "The game stutters or drops frames after an edit": "Das Spiel ruckelt nach einer Bearbeitung",
 "Load an older save from before the edit and go to the same place.": "Lade einen älteren Spielstand von vor der Bearbeitung und geh an denselben Ort.",
 "If it stutters there too, it isn’t the edit.": "Ruckelt es dort auch, liegt es nicht an der Bearbeitung.",
-"One player’s game did this after Record optional tasks: play on from a save without it.": "Bei einem Spieler kam das nach „Optionale Aufgaben eintragen“: Spiel mit einem Spielstand ohne das weiter."
+"One player’s game did this after Record optional tasks: play on from a save without it.": "Bei einem Spieler kam das nach „Optionale Aufgaben eintragen“: Spiel mit einem Spielstand ohne das weiter.",
+"Wear: tires": "Verschleiß: Reifen",
+"Wear: bodywork": "Verschleiß: Karosserie",
+"If the car has Wear: bodywork too, change that as well.": "Hat das Auto auch „Verschleiß: Karosserie“, stelle das ebenfalls um.",
+"Litter inside is under Interior, Interior props: pick None.": "Herumliegender Müll steckt unter Innenraum in „Gegenstände im Innenraum“: Wähle Keine."
 }

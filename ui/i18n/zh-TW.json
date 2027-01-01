@@ -15441,5 +15441,9 @@
 "The game stutters or drops frames after an edit": "編輯後遊戲卡頓或掉幀",
 "Load an older save from before the edit and go to the same place.": "載入編輯之前的舊存檔，去同一個地方。",
 "If it stutters there too, it isn’t the edit.": "如果那裡也卡頓，就不是編輯造成的。",
-"One player’s game did this after Record optional tasks: play on from a save without it.": "有位玩家在使用「記錄可選任務」後出現了這種情況：請用沒有這樣做的存檔繼續玩。"
+"One player’s game did this after Record optional tasks: play on from a save without it.": "有位玩家在使用「記錄可選任務」後出現了這種情況：請用沒有這樣做的存檔繼續玩。",
+"Wear: tires": "磨損：輪胎",
+"Wear: bodywork": "磨損：車身",
+"If the car has Wear: bodywork too, change that as well.": "如果這輛車還有「磨損：車身」，也一起改。",
+"Litter inside is under Interior, Interior props: pick None.": "車裡的雜物在「內裝」的「車內物品」裡：選「無」。"
 }

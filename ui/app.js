@@ -26225,13 +26225,15 @@
   // parts the game has no name for, named after the car of the game that wears them. 1.71.0 (00.99, Discord): the police
   // '19 Buffalo's front bar, read from a patrol car (garagepolice.py)
   const ST_WORN_NAMES = {'96959320': 'Police Push Bar'};
+  // the option of a list of props that holds none of them (a set with nothing in it in the game's parts library)
+  const ST_EMPTY = new Set(['f3fb68e3', '197f4ed5', '5eca4156']);
   // 1.71.0 (exie9863, halluci__nate, k3rf3r and nomuken0744, Discord): how worn a car is. The game gives these no name;
-  // its wear records hold six steps, in the same order for the body, cargo, engine, exhaust, tyres, wheels and inside
+  // its wear records hold six steps, in the same order for the paint, bodywork, engine, exhaust, tyres, wheels and inside
   const ST_WEAR_STEPS = ['Like new', 'Light wear', 'Some wear', 'Heavy wear', 'Very heavy wear', 'The heaviest wear'];
   const ST_WEAR = Object.fromEntries(['008b11db 0baf33d1 f9c270bb 1dfb7dd6 94dd81f3 94b4b4bc 1296d630', 'f3228b66 6f2fdc35 73070847 9aa0f688 16f1ee64 e04db9f2 2b2c47f5',
     'f57eab20 bcae4d03 4cc73b1c 477493a9 312fcc96 7984f91e fa5a1089', '0e5af301 dec53f71 1a082a9e c3598ea2 00fce4ab 1b4f4a9e 4f3402e4',
     '7af55e8b c69b18cd 0e5202d6 78ac1836 a61bd29c 8ee67f1f 49ca24e4', '2559eccb 15a00281 860437f9 3e25131a 6147eac3 a32522b1 853bb5c3'].flatMap((l, i) => l.split(' ').map(w => [w, i])));
-  const stName = (file, p) => { const n = geName(file, p) ?? SD.d?.names?.[p] ?? ST_WORN_NAMES[p] ?? ST_KIT_NAMES[p] ?? (ST_GUN_NAMES[p] ? T(ST_GUN_NAMES[p]) : ST_WEAR[p] != null ? T(ST_WEAR_STEPS[ST_WEAR[p]]) : null); return n ? stCarbonName(n) : null; };
+  const stName = (file, p) => { const n = geName(file, p) ?? SD.d?.names?.[p] ?? ST_WORN_NAMES[p] ?? ST_KIT_NAMES[p] ?? (ST_GUN_NAMES[p] ? T(ST_GUN_NAMES[p]) : ST_WEAR[p] != null ? T(ST_WEAR_STEPS[ST_WEAR[p]]) : ST_EMPTY.has(p) ? T('Empty') : null); return n ? stCarbonName(n) : null; };
   // a list of numbered options (sizing 1 to 27, tyre width -0.18 to +0.3) in number order: the data lists them as they
   // were added. Kinds stay together in their first order; a list of named parts is left as it is
   function stNumSort(ws, name) {
@@ -26282,6 +26284,7 @@
     wheel_width_front: 'Front wheel width', wheel_width_rear: 'Rear wheel width', windows: 'Windows', wing_l: 'Left fender', wing_mirrors: 'Mirrors',
     wing_r: 'Right fender',
     // 1.71.0 (holahlava, bigliquidg): lists the game's data gives only a number, named after what is in them
+    fde34ad2: 'Wear: bodywork', '2c29ea96': 'Wear: tires',   // wear_bodywork and wear_tires in the game's data
     '46268fee': 'Body livery', 'ac89920d': 'Interior props', '4acff0eb': 'Seat props', 'fc3062ec': 'Door props inside', '232d2b5f': 'Outside props', '71101f81': 'Accent finish',
     '58236da8': 'Second accent finish', '341c88ca': 'Badge finish', '228a800e': 'Second badge finish', '77eb1976': 'Wiper finish', '9e0b14c2': 'Headlight cover finish',
     '35c7e31d': 'Door handle finish', 'df2c750a': 'Fuel cap finish', '58ebcb76': 'Chassis frame finish', '1b060a0c': 'Paint finish', 'e3bfb1ac': 'Rim colours',
@@ -38320,7 +38323,7 @@
       'arch cover covers arches wheel arch fender fenders flares wide body widebody kit same color colour black plastic paint primary'],
     ['My police car can’t be filled up at a gas station', 'The game gives no fuel to a car on the police spec. Under Your garages, press Change this car and turn off Police spec. Gas stations and mod shops take the car again then, but it loses its siren sound.', {tab: 'garage', ga: 'mine', find: 'Change this car'}, 'police car fuel refuel empty tank out of gas petrol station greyed out cop car cannot refill police vehicle runs out of fuel'],
     // exie9863 on Discord (1 Jan 2027): peeling trim inside his Benefactor van
-    ['Dirt, rust or a worn inside on a car', 'Fix up every car under Your garages washes them. Rust and age are parts of the car: open it in the Car Editor Studio, press More, then Wear, and pick Like new or Light wear. For a rusty car, pick one of the heavy ones. If the car has no such list, take Wear from another car with Merge.', {tab: 'garage', ga: 'studio', stcat: 'more'}, 'remove dirt dirty grunge grudge grime rust rusty patina old car rat rod worn interior clean interior wear state age aged peeling scratches'],
+    ['Dirt, rust or a worn inside on a car', 'Fix up every car under Your garages washes them. Rust and age are parts of the car: open it in the Car Editor Studio, press More, then Wear, and pick Like new or Light wear. For a rusty car, pick one of the heavy ones. If the car has Wear: bodywork too, change that as well. Litter inside is under Interior, Interior props: pick None. If the car has no such list, take Wear from another car with Merge.', {tab: 'garage', ga: 'studio', stcat: 'more'}, 'remove dirt dirty grunge grudge grime rust rusty patina old car rat rod worn interior clean interior wear state age aged peeling scratches'],
     // solojojo176 on Discord (1 Jan 2027) and GitHub #850, who got it right this way
     ['A gun’s magazine or trigger has the wrong colour', 'One of its parts or camos gives it that colour. Under Weapon parts, open the gun and look at What this gun has in this save. Remove takes a part out, Fit puts another one back on.', {tab: 'wardrobe', wd: 'gear'}, 'yellow magazine yellow clip yellow mag magazine color colour gun part wrong color remove camo take camo off remove attachment'],
     // MrTesterBug, GitHub #832 (1 Jan 2027): the same playthrough ran smoothly to 100% without Record optional tasks

@@ -15441,5 +15441,9 @@
 "The game stutters or drops frames after an edit": "編集後にゲームがカクつく",
 "Load an older save from before the edit and go to the same place.": "編集前の古いセーブをロードして、同じ場所へ行ってください。",
 "If it stutters there too, it isn’t the edit.": "そこでもカクつくなら、原因は編集ではありません。",
-"One player’s game did this after Record optional tasks: play on from a save without it.": "あるプレイヤーでは「任意タスクを記録」のあとに起きました。それを使っていないセーブから続けてください。"
+"One player’s game did this after Record optional tasks: play on from a save without it.": "あるプレイヤーでは「任意タスクを記録」のあとに起きました。それを使っていないセーブから続けてください。",
+"Wear: tires": "摩耗：タイヤ",
+"Wear: bodywork": "摩耗：ボディ",
+"If the car has Wear: bodywork too, change that as well.": "「摩耗：ボディ」もある車は、それも変えてください。",
+"Litter inside is under Interior, Interior props: pick None.": "車内に散らかった物は「内装」の「車内の小物」にあります。「なし」を選んでください。"
 }

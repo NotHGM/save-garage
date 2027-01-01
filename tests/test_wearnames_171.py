@@ -18,8 +18,10 @@ eval(cut("  const ST_GUN_NAMES = ", "  // EVERY OPTION LIST: the lists of the ca
   assert.deepEqual(names('9c46d824', 'wear'), ['Light wear', 'Some wear', 'Heavy wear']);      // exie9863's Benefactor van
   assert.deepEqual(names('62d848c4', 'wear'), ['Very heavy wear']);                            // '81 Walton
   assert.deepEqual(names('7a61b330', 'wear_interior'), ['Some wear', 'Heavy wear', 'Very heavy wear']);
+  assert.deepEqual(names('9c46d824', 'fde34ad2'), ['Very heavy wear']);                        // its bodywork has one step only
+  assert.equal(stName('f', 'f3fb68e3'), 'Empty');                                              // no props inside
   // every car's Wear list but the riot truck's (one of its own) has names only
-  for (const [m, c] of Object.entries(SD.d.cars)) for (const k of ['wear', 'wear_engine', 'wear_interior', 'wear_wheels'])
+  for (const [m, c] of Object.entries(SD.d.cars)) for (const k of ['wear', 'wear_engine', 'wear_interior', 'wear_wheels', '2c29ea96'])
     for (const w of c.o[k] || []) assert.ok(stName('f', w) || w === '6e35b2f8', m + ' ' + k + ' ' + w);
 `);
 """
