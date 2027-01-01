@@ -38,6 +38,7 @@ WANT = {
     'remove body hair': 'Body hair', 'chest hair': 'Body hair',   # bigemc30504, Discord, 31 Dec 2026
     'neck tattoo': 'Tattoos', 'tattoo hashes': 'Tattoos',   # wlsig., Discord, 31 Dec 2026
     'remove front plate': 'Take the front plate off a car', 'only rear plate': 'Take the front plate off a car',   # ant1226, z14nn_, .bashz and others, Discord
+    'unlock underglow': 'Parts that are locked in the mod shop',   # shadyboots, Discord; the game's own mod shop texts
     'body not changing': 'The body sliders changed nothing in the game',   # vladycho, hermesplayboy, cheramiapica, Discord
     'make jason bald': 'Make Jason bald', 'shaved head': 'Make Jason bald',   # drilleh_, boofmarcus, .mecir and others, Discord
     'eye color changes after a mission': 'Lucia’s or Jason’s own face comes back after a cutscene or mission',   # zennifr, GitHub #1043
