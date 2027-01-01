@@ -77,7 +77,7 @@ class Engine(unittest.TestCase):
         kits = [['739e9f8d', '44e21c90']]
         edit = lambda flag: {'lucia': {'slots': {'6d89bedc': {'kits': kits, 'label': 'cbe62f7c', 'flag': flag, 'allowUnwritten': True}}}}
         with self.assertRaises(fl.FeatureError) as e:
-            X.check(b, edit(7))
+            X.check(b, edit(70))
         self.assertEqual(str(e.exception), 'unverified_flag')
         self.assertIsNone(getattr(e.exception, 'detail', None))
         X.apply(b, edit(0))

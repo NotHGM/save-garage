@@ -245,14 +245,16 @@
   }
   // a file name from an outfit's name: letters, digits and dashes only
   const fileName = base => `${String(base || 'outfit').normalize('NFKD').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'outfit'}.sgoutfit.json`;
-  // an imported outfit made to fit the slot it goes into (engine/outfitshare.py fit, 1.54.0): the flag stays when it is 0
-  // or the slot's own, else 0; the name stays when this save lists it for the character, else the game's "Outfit"
+  // an imported outfit made to fit the slot it goes into (engine/outfitshare.py fit, 1.54.0): the name stays when this
+  // save lists it for the character, else the game's "Outfit". The flag of an "Outfit" is its number in the wardrobe: the
+  // slot's own (saving gives it a free one); under another name it stays when it is 0 or the slot's own, else 0
   const GENERIC = 'cbe62f7c';
   function fit(o, labels, slotFlag = 0) {
     const x = {...o}, notes = [];
-    if (x.kits?.length && x.flag && x.flag !== slotFlag) { notes.push({what: 'flag', from: x.flag, to: 0}); x.flag = 0; }
     const known = new Set([...(labels || []).map(h => String(h).toLowerCase()), GENERIC]);
     if (x.kits?.length && x.label && !known.has(x.label.toLowerCase())) { notes.push({what: 'label', from: x.label, to: GENERIC}); x.label = GENERIC; }
+    if (x.kits?.length && x.label?.toLowerCase() === GENERIC) x.flag = slotFlag;
+    else if (x.kits?.length && x.flag && x.flag !== slotFlag) { notes.push({what: 'flag', from: x.flag, to: 0}); x.flag = 0; }
     return [x, notes];
   }
   // a link to a look (the new Wardrobe's Share, ui/wardrobe/share.js): the code rides in the address's #fragment after

@@ -722,6 +722,9 @@ def _apply(b, edits, items0):
         import garmentcolour                         # game on a garment, written into its drawing data, which the step above
         b, glog = _step('garmentColour', garmentcolour.apply, b, edits['garmentColour'])   # just gave the garments that had none
         log += glog
+    if log and not edits.get('raw'):                 # 1.71.0: each "Outfit" an edit wrote has a number of its own in the
+        import outfits                               # game's wardrobe ("Outfit 1" three times, seen on a PC)
+        b = outfits.number(before, b)
     comp = edits.get('completion') or {}
     if comp:
         import compendium, discovery, challenges, gyms, activities, checklist, robberies, fencing, activities2, hoops, vehicles_compendium, socialposts, storyfixes, tasks, gangs, sidemissions, hideoutwatches, heistprep, shopintros, rangerewards, storyblock, encounters, restock, gangrefill, racetrials, trackraces, stylescans

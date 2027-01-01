@@ -31,7 +31,7 @@ export async function encode(items, start, race) {
   if (race?.gates.length) j.t = [race.gates.map(p => p.map(r2)), race.closed ? 1 : 0, race.laps, race.rivals, Object.keys(LEVELS).indexOf(race.level), race.width];
   return CODE + b64.out(await through(new TextEncoder().encode(JSON.stringify(j)), new CompressionStream('deflate-raw')));
 }
-const TRIED = 160;            // up to this many placed things are proven in the game
+const TRIED = 160;            // above this the page says how far it was tried (300 on a PC: engine placed.py, LIMITS)
 const LOOK_KEY = 'mb-look', lastLook = () => { try { const k = localStorage.getItem(LOOK_KEY); return ['real', 'sat', 'map'].includes(k) ? k : null; } catch { return null; } };       // null: what this computer can show best
 const MAX_JSON = 200000;
 export const RACE = {gates: 40, laps: [1, 20], rivals: [0, 7], width: [5, 20]};     // the most a track has, and its choices
@@ -135,7 +135,7 @@ export function createBuilder(o) {
       <div class="st-list mb-secs">
         <section class="mb-part" data-mb-sel data-sec="sel"></section>
         <section class="mb-part" data-mb-all data-sec="all" hidden></section>
-        <p class="st-note mb-many" data-mb-many hidden>Builds with more than ${TRIED} things haven’t been tried in the game yet. Keep your old save until you have seen it.</p>
+        <p class="st-note mb-many" data-mb-many hidden>300 things loaded fine on a PC, and 400 crashed the game. Nobody has tried this many on a console yet, so keep your old save until you have seen it.</p>
         <section class="mb-part" data-mb-start data-sec="start" hidden></section>
         <section class="mb-part mb-code" data-sec="share" hidden>
           <h4 class="st-gh">Share this build</h4>

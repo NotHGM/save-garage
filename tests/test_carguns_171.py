@@ -349,7 +349,7 @@ class ThePage(unittest.TestCase):
         self.assertEqual(self.o['offPick'], {})
         self.assertIn('[experimental]', self.o['ctl'])
         self.assertIn('on this car. Keep a copy of your save.', self.o['ctl'])
-        self.assertIn('players say', self.o['ctl'])
+        self.assertIn('press L1 (LB on an Xbox) briefly', self.o['ctl'])
 
     def test_the_lists(self):
         ids = re.findall(r'<option value="([0-9a-f]{8})"', self.o['none'])

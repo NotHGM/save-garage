@@ -127,7 +127,10 @@ class Fit(unittest.TestCase):
         self.assertEqual((o['flag'], o['label']), (2, '5a23b5d0'))
         x, notes = S.fit(o, [GENERIC, 'e9816d77'], 0)
         self.assertEqual((x['flag'], x['label'], x['kits']), (0, GENERIC, o['kits']))
-        self.assertEqual(notes, [{'what': 'flag', 'from': 2, 'to': 0}, {'what': 'label', 'from': '5a23b5d0', 'to': GENERIC}])
+        self.assertEqual(notes, [{'what': 'label', 'from': '5a23b5d0', 'to': GENERIC}])      # an "Outfit" gets its number when you save
+        self.assertEqual(S.fit(o, [], 4)[0]['flag'], 4)              # into a slot that has one: that slot's own
+        x, notes = S.fit(o, ['5a23b5d0'], 0)
+        self.assertEqual((x['flag'], notes), (0, [{'what': 'flag', 'from': 2, 'to': 0}]))
         x, notes = S.fit(o, ['5A23B5D0'], 2)                         # the slot's own flag, a name the save has: kept
         self.assertEqual((x['flag'], x['label'], notes), (2, '5a23b5d0', []))
         self.assertEqual(S.fit({'character': 'lucia', 'label': '00000000', 'flag': 0, 'kits': []}, [], 0)[1], [])
@@ -141,7 +144,7 @@ class Fit(unittest.TestCase):
         self.assertEqual(code_of(lambda: X.check(b, e(S.target(o, True)))), 'bad_label')        # the sharer's name
         names = [l['hash'] for l in next(c for c in X.read(b)['characters'] if c['key'] == 'lucia')['labels']]
         x, _ = S.fit(o, names, 0)
-        self.assertEqual(code_of(lambda: X.check(b, e({**S.target(o, True), 'label': x['label']}))), 'unverified_flag')
+        self.assertEqual(code_of(lambda: X.check(b, e({**S.target(o, True), 'label': x['label'], 'flag': 40}))), 'unverified_flag')
         self.assertEqual(X.check(b, e(S.target(x, True)))['lucia']['%08x' % SPARE], ['unwritten_garment'])
 
 

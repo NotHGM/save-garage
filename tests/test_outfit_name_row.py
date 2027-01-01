@@ -45,6 +45,24 @@ onOfName({dataset: {ofName: 'jason|aa'}, value: 'l5'}); assert.deepEqual(d.outfi
 onOfName({dataset: {ofName: 'jason|aa'}, value: 'zz'}); assert.equal(d.outfitEditor.jason.slots.aa.label, 'l5');                // a name the editor doesn't offer is never taken
 """)
 
+    def test_a_changed_slot_goes_back_on_its_row(self):
+        """kristienricedbscgcanada on Discord: a slot the Outfit editor changed had nothing on its row to take it back."""
+        run(r"""
+const saved = {kits: [['k1', 's']], label: 'l1', flag: 2}, E = {slots: [{slot: 'aa'}]}, sets = [], said = [];
+const s = {file: 'f'}, S = {slot: 'f', wd: {}}, slotOf = () => s, ofData = () => ({}), oeErr = {}, none = () => {}, wdRender = none, renderPending = none, renderCounts = none, $ = () => null, CSS = {escape: String};
+let loaded = false; const oeLoad = async () => { loaded = true; }, oeChar = () => loaded ? E : undefined, oeOrig = (c, slot) => saved, oeSet = (...x) => sets.push(x), toast = (...x) => said.push(x);
+eval(vars(take('  async function onOutfits(a, b) {', '\n  // ')));
+(async () => {
+  await onOutfits('of-oeback', {dataset: {who: 'jason', slot: 'aa'}});
+  assert.deepEqual(sets, [['f', 'jason', 'aa', saved]]);                       // the save's own record: oeSet drops the change
+  await onOutfits('of-oeback', {dataset: {who: 'jason', slot: 'zz'}});
+  assert.equal(sets.length, 1); assert.equal(said.at(-1)[1], 'error');         // a slot the save doesn't have is left alone
+})().catch(e => { console.error(e); process.exit(1); });
+""")
+        row = JS[JS.index('  function ofSlotRow('):JS.index('  function ofTrunk(')]
+        edited = row[row.index(': r.edited ? `'):row.index(': r.empty && opts.length < 2')]
+        self.assertIn('data-act="of-oeback"', edited)
+
     def test_the_engine_still_decides(self):
         self.assertIn('bad_label', pathlib.Path(oe.__file__).read_text('utf-8'))
 

@@ -9500,6 +9500,7 @@
       const nm = `<span>${esc(`Outfit ${i + 1}`)}</span>${t && x.name !== 'Outfit' ? `<span class="w3e-slot-gn" data-no-i18n>${esc(x.name)}</span>` : ''}`;
       const flags = (x.edited ? '<span class="w3e-pill is-new">Changed</span>' : '') + (p ? `<span class="w3e-pill">${esc(p.by === 'clear' ? 'Emptied in Saved outfits' : 'From Saved outfits')}</span>` : '')
         + (sl.listed === false ? '<span class="w3e-pill">Hidden in the game</span>' : '')
+        + (!x.edited && !p && t && t.label === 'cbe62f7c' && (t.flag || 0) !== i && sl.listed !== false ? `<span class="w3e-pill">${esc(T(`In the game: Outfit ${(t.flag || 0) + 1}`))}</span>` : '')
         + (sl.unknown && !x.edited ? '<span class="w3e-pill">Not known to Save Garage</span>' : '');
       return card(sl.slot, nm, t ? t.kits.map(k => k[0]) : [], t ? pieces(t.kits.length) : T('Empty'), flags);
     }).join('');
@@ -16387,14 +16388,15 @@
           <button type="button" class="btn primary" data-act="oe-save" ${n && !block?.length && !running() ? '' : 'disabled'}>${ic('save')}<span>Save edits to this save</span></button></div>
         ${n ? '<p class="w3e-fine w3e-save-same">This saves the outfit together with your other edits, the same as the bar at the bottom of the page.</p>' : ''}</div>`;
       const stateRows = kits.map(([id, st]) => `<li><span class="w3e-adv-nm" data-no-i18n>${esc(name(id))}</span>${oeStatePick(c, {id, state: st})}${oeHash(id)}</li>`).join('');
-      const exp = wdExp();
+      const exp = wdExp(), gameNo = !!t?.kits?.length && t.label === 'cbe62f7c';     // an "Outfit" has a number in the game's wardrobe (engine outfits.py)
       const adv = `<details class="w3e-adv"${W3E.adv ? ' open' : ''}><summary data-act="w3e-adv" aria-expanded="${W3E.adv}">${ic('wrench')}<span>Advanced options</span><span class="w3e-adv-sub">${esc(T('Name, how pieces are worn, codes, copy and files'))}</span></summary>
         <div class="w3e-adv-body">
           <div class="w3e-adv-sec"><h5>Outfit name and number</h5>
             <div class="w3e-adv-row"><label class="ga-sel"><span>Name</span><select data-oe="label"><option value="00000000" ${!t || t.label === '00000000' ? 'selected' : ''}>${esc(T('No name (empty outfit)'))}</option>${labels}</select></label>
-              <label class="ga-sel"><span>Flag</span><input type="number" class="in" inputmode="numeric" min="0" max="999" step="1" data-oe="flag" value="${t?.flag || 0}" aria-describedby="oe-flag-help" ${t?.kits?.length ? '' : 'disabled'}></label></div>
+              ${gameNo ? `<label class="ga-sel"><span>Number in the game</span><input type="number" class="in" inputmode="numeric" min="1" max="31" step="1" data-oe="number" value="${(t.flag || 0) + 1}" aria-describedby="oe-flag-help"></label>`
+                : t?.flag ? `<label class="ga-sel"><span>Flag</span><input type="number" class="in" inputmode="numeric" min="0" max="999" step="1" data-oe="flag" value="${t.flag}"></label>` : ''}</div>
             <p class="w3e-fine">The name is what the wardrobe shows in the game.</p>
-            <p class="w3e-fine" id="oe-flag-help">The flag is a number the game keeps with each outfit. Nobody knows yet what it does, so leave it at 0 unless the game set another number.</p></div>
+            ${gameNo ? '<p class="w3e-fine" id="oe-flag-help">The game’s wardrobe shows this number after the word Outfit. If another outfit already has it, Save Garage picks the next free number when you save.</p>' : ''}</div>
           ${kits.length ? `<div class="w3e-adv-sec"><h5>How each piece is worn</h5><p class="w3e-fine">Some pieces can be worn more than one way, like a jacket open or closed. Leave these as they are unless you know what you need.</p>
             <ul class="w3e-states">${stateRows}</ul></div>` : ''}
           <div class="w3e-adv-sec w3e-anyitem" data-oe-anyitem><h5>Add any item</h5><div class="callout danger w3e-force-warn" role="alert"><strong>${esc(T('Warning: forcing a piece the game did not give you'))}</strong><div>${esc(T('This can make the outfit not show in the game, load a default look or a wrong skin, not carry to a console, or in rare cases stop a save loading. It is best effort from community data, it changes the bytes in your save, and it is not tested on a console. Keep a backup first.'))}</div></div><p class="w3e-fine">For codes (hashes) from other tools. Add the code to an outfit above, not the one your character is wearing right now. It shows as "other" when Save Garage does not list the item by name, which is normal. The check says if the game can show it; a piece with an untested way of wearing needs the allow-untested option below turned on.</p>
@@ -16637,6 +16639,7 @@
     const t = oeNow(s.file, who, c, sel) || {kits: [], label: '00000000', flag: 0};
     if (k === 'allow') { const x = {...t}; if (el.checked) x.allowUnwritten = true; else delete x.allowUnwritten; oeSet(s.file, who, sel, x); wdRender(true); $('[data-oe="allow"]')?.focus({preventScroll: true}); return; }
     if (k === 'label') oeSet(s.file, who, sel, el.value === '00000000' && !t.kits.length ? null : {...t, label: el.value});
+    else if (k === 'number') { const n = Number(el.value); if (Number.isInteger(n) && n >= 1 && n <= 31) oeSet(s.file, who, sel, {...t, flag: n - 1}); else wdRender(true); }
     else if (k === 'flag') { const f = Number(el.value); if (Number.isInteger(f) && f >= 0 && f <= 999) oeSet(s.file, who, sel, {...t, flag: f}); else wdRender(true); }
     else if (k === 'state') {
       oeSet(s.file, who, sel, {...t, kits: t.kits.map(([g, st]) => [g, g === el.dataset.id ? el.value : st])});
@@ -17486,12 +17489,14 @@
     const ctl = r.by === 'add' ? `<button type="button" class="btn small quiet" data-act="of-unpick" data-who="${who}" data-id="${esc(r.outfit)}">Don’t add it</button>`
       : r.worn ? `<span class="note">${esc(who === 'jason' ? 'Jason is wearing this outfit, so the game keeps it. To remove it, wear something else in the game and save there first.'
         : 'Lucia is wearing this outfit, so the game keeps it. To remove it, wear something else in the game and save there first.')}</span>`
-      : r.edited ? `<button type="button" class="btn small quiet" data-act="of-edit" data-who="${who}" data-slot="${esc(r.slot)}">Change it in the Outfit editor</button>`
+      : r.edited ? `<button type="button" class="btn small quiet" data-act="of-edit" data-who="${who}" data-slot="${esc(r.slot)}">Change it in the Outfit editor</button>
+        <button type="button" class="btn small quiet" data-act="of-oeback" data-who="${who}" data-slot="${esc(r.slot)}" aria-label="${esc(`${T('Undo')}: ${T(ofSlotNum(r))}`)}">${ic('restore')}<span>Undo</span></button>`
       : r.empty && opts.length < 2 ? ''
       : `${!r.by && !r.empty ? ofEditBtn(c, r.slot) : ''}<label class="of-slot-ctl"><span class="vh">${esc(`What to do with ${ofSlotNum(r)}`)}</span><select data-of-slot="${key}">${opts.join('')}</select></label>`;
     const mos = wd3Mosaic(who, h.kits.map(g => g.id));      // 1.53.0 redesign: the slot's pieces as pictures, its number and name on one line
     return `<li class="of-slot${choice === 'keep' && !r.by ? '' : ' on'}${mos ? ' wd3-has-pics' : ''}">${mos ? `<span class="wd3-srow-pics">${mos}</span>` : ''}<span class="of-slot-held"><span class="wd3-slot-t"><b class="of-slot-n">${esc(ofSlotNum(r))}</b>${name ? `: ${name}` : ''}</span>
         ${status ? `<span class="ga-flag new">${esc(status)}</span>` : ''}
+        ${!r.by && !r.edited && r.listed !== false && h.label === 'cbe62f7c' ? `<span class="note">${esc(T(`In the game: Outfit ${(r.flag || 0) + 1}`))}</span>` : ''}
         <span class="of-slot-kits">${pieces}</span>
         ${r.listed === false ? '<span class="note">The game doesn’t list this slot at the wardrobe, so an outfit in it doesn’t show.</span>' : ''}
         ${r.unknown && !r.edited ? '<span class="note">Save Garage doesn’t know this record (pieces with no outfit name, probably written by another tool), so it leaves it as it is unless you clear it. Clearing writes the game’s own empty outfit and is not tested on a PS5.</span>' : ''}</span>
@@ -17936,6 +17941,19 @@
     const s = slotOf(S.slot);
     if (!s || !ofData(s.file)) return;
     if (a === 'of-edit') { await oeOpen(s.file, b.dataset.who, b.dataset.slot); return; }   // 1.60.0: a saved outfit, ready-made too, in its own slot
+    // 1.71.0 (kristienricedbscgcanada on Discord, 1 Jan 2027: "how do I remove the custom outfit from my outfit slot?"): a
+    // slot the Outfit editor changes had no way back on its own row. It is as the save has it again, with Keep or Remove
+    if (a === 'of-oeback') {
+      const {who, slot} = b.dataset;
+      if (!oeChar(s.file, who)) await oeLoad(s.file);
+      const c = oeChar(s.file, who);
+      if (!c?.slots?.some(x => x.slot === slot)) { toast(oeErr[c?.problem] || 'The Outfit editor can’t read this save’s outfits.', 'error'); return; }
+      oeSet(s.file, who, slot, oeOrig(c, slot));
+      toast('Your changes are undone.', 'ok');
+      wdRender(true); renderPending(); renderCounts();
+      ($(`[data-of-slot="${CSS.escape(who + '|' + slot)}"]`) || $(`[data-act="of-edit"][data-slot="${CSS.escape(slot)}"]`))?.focus({preventScroll: true});
+      return;
+    }
     // Story outfits: Add to a free slot stages that one outfit, as a pick (1.53.0)
     if (a === 'of-sadd') {
       const who = b.dataset.who, id = b.dataset.id;
@@ -24512,10 +24530,13 @@
   const GA_GUN_AIR_TRIED = 'A player mixed the parts of a Valkyrie by hand and flew it on a PS5. We haven’t tried it ourselves.';
   const GA_GUN_FIRES = {gun: 'Machine guns', rockets: 'Rockets', missiles: 'Missiles', 'gun+rockets': 'Machine guns and rockets', 'gun+missiles': 'Machine guns and missiles',
     'gun+missiles+rockets': 'Big launcher: machine gun, rockets and missiles', '': 'Doesn’t shoot'};
-  // the owner on the PC version, 31 Dec 2026 (the Buzzard's gun set on a Kit Car); nkhowell93's Pulse bike on a PS5
-  const GA_GUN_SIDES_PC = 'On a PC we put the Buzzard’s machine guns on a Kit Car: only their mounts and a black ammo box showed, and nothing fired. One player’s guns only worked after switching characters and back. A roof turret is the safer pick.';
-  const GA_GUN_HOW = [['How do I use it?', 'Get in and hold L1 (LB on an Xbox): players say a crosshair shows. Then shoot with R1 (RB). Or open the weapon wheel in the car: players say the car’s guns are in it.'],
-    ['Has it been tried?', 'Roof turrets work: ours fired on a ’92 Patriot on a PC, and players use one on other cars on a PS5. The guns for the sides didn’t show or fire in our own test.'],
+  // tests on the PC version, 1 Jan 2027: the Buzzard's gun set fires on a Kit Car once L1 was pressed briefly (holding it
+  // opens the wheel, which is why nothing fired on 31 Dec); the '92 Patriot's turret on a Bison 3800 neither shows nor
+  // fires. nkhowell93's Pulse bike on a PS5 needed a switch of characters
+  const GA_GUN_SIDES_PC = 'These fired on a Kit Car on a PC. No barrels show, only the mounts and a black ammo box. If nothing fires, switch to the other character and back: that helped one player.';
+  const GA_GUN_TURRET_PC = 'On a PC this kind of turret didn’t show on a Bison 3800, and nothing fired. The guns for the sides are the safer pick.';
+  const GA_GUN_HOW = [['How do I use it?', 'Get in and press L1 (LB on an Xbox) briefly: a crosshair shows. Then hold R1 (RB) to shoot. Another short press puts the car’s guns away. If you hold L1, the weapon wheel opens instead.'],
+    ['Has it been tried?', 'On a PC, the Buzzard’s machine guns fired on a Kit Car and a roof turret fired on a ’92 Patriot. The same turret on a Bison 3800 didn’t show and didn’t fire. Players use one on other cars on a PS5.'],
     ['How do I take it off?', 'Pick None here and save again. The rest of the car stays as it is.'],
     ['How do I switch to rockets or missiles?', 'Hold the weapon wheel button right as you get in, before the engine starts. Players say the other weapons are only in the wheel for that moment. If you miss it, get out and in again.'],
     ['Can I share the car?', 'Yes. A share code for this car has its guns in it.']];
@@ -24575,6 +24596,7 @@
         ${fixed ? '' : `<option value="">${esc(T('None'))}</option>`}${all.map(w => `<option value="${w}"${now[sl] === w ? ' selected' : ''}>${esc(gaGunName(file, w, !!air))}</option>`).join('')}</select></label>`;
     };
     const notes = air ? [now.doors && v.model === 'a09e15fd' || now.turret ? 'Somebody in the back fires a door gun, not the pilot.' : ''].filter(Boolean) : [picked.some(p => p.fires.length && !p.driver && p.model !== v.model) ? 'In the game somebody in another seat fires this turret, not the driver. On your car it may sit too low, or only be for looks.' : '',
+      picked.some(p => p.slot === 'turret' && p.fires.length && p.model !== v.model) ? GA_GUN_TURRET_PC : '',
       picked.some(p => p.fires.length === 3 && p.model !== v.model) ? 'The big launcher is wider than most cars and stands high above the back. It takes the place of a roof turret.' : '',
       picked.some(p => p.slot === 'sides' && p.driver && p.fires.length < 3 && p.model !== v.model) ? GA_GUN_SIDES_PC : ''].filter(Boolean);
     return `<div class="ga-mod-sec ga-guns">${head(`${edited ? `<button type="button" class="btn small quiet" data-act="ga-guns-reset" data-key="${k}">${ic('restore')}Reset</button>` : ''}`)}

@@ -48,11 +48,11 @@ WHAT IS EDITABLE, AND WHAT COUNTS AS EVIDENCE
     is 'unknown_label'; any other hash is 'bad_label', never written. A record
     with garments must have a name (no game-written save shows one without); one without garments may (game-written saves
     hold such records, outfits.py), and no name and no garments is the empty record.
-  * The flag ($0xd690d968, meaning unknown: 0 mostly, 1 in two bundled outfits, 2-3 reported) may be non-zero only where the
-    slot already has that value or the whole record is an exact copy of a record this character has in the save or a
-    bundled outfit; otherwise 'unverified_flag', never written (the owner's game-written saves hold only 0, the bundled
-    outfits 0 and 1; 2 and 3 are reported from a contributor's saves). 0-999 (outfits.RECORD's range); anything else is
-    bad_request.
+  * The flag ($0xd690d968) of an "Outfit" is its number in the game's wardrobe less one (outfits.py, FORMAT): 0 to 30 is
+    accepted, and outfits.number() moves it to a free one when the character has that number already. Under any other name
+    its meaning isn't proven: non-zero only where the slot already has that value or the whole record is an exact copy of a
+    record this character has in the save or a bundled outfit; otherwise 'unverified_flag', never written. 0-999
+    (outfits.RECORD's range); anything else is bad_request.
   ALLOWING GARMENTS THE GAME HASN'T WRITTEN FOR THIS CHARACTER (1.51.0, per outfit, experimental)
   A slot's target may carry 'allowUnwritten': true (the page's "Allow garments the game hasn't written for this
   character (experimental)", asked for by a player who dresses Lucia in another character's clothes with a PC mod menu,
@@ -219,6 +219,7 @@ FEATURE = 'outfit_editor'
 SEC = O.SEC
 WHO = ('lucia', 'jason')
 GENERIC = 0xcbe62f7c                                            # the game's "Outfit": the name of an outfit a player saves
+MAX_NUMBER = 31                                                 # an "Outfit" has the numbers 0 to 30 here: one for every outfit slot and more
 BASE = equip.BASE
 WORN_RECORD = 0x9d26590d                                         # the outfit an NPC look is worn in (charlooks.WORN)
 # the most garments one record may hold (pull request #115: 32 refused another editor's 48 and 49 garment presets). In
@@ -944,7 +945,7 @@ def check(b, edit):
                 if label not in gamelabels.OWNER_LABELS:
                     raise _where(fl.FeatureError('bad_label'), who, si)
                 probs.append('unknown_label')
-            if flag and ev.recs[si][2] != flag and (tuple(kits), label, flag) not in ev.whole:
+            if flag and ev.recs[si][2] != flag and (tuple(kits), label, flag) not in ev.whole and not (label == GENERIC and flag < MAX_NUMBER):
                 raise _where(fl.FeatureError('unverified_flag'), who, si)
             res[_hex(si)] = probs
         out[who] = res

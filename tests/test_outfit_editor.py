@@ -159,7 +159,7 @@ class Apply(unittest.TestCase):
             'unknown_state': ('jason', {'kits': [['5de8bb60', 'cf0f312f']], 'label': 'cbe62f7c'}),     # a known word, not on it
             'bad_label': ('jason', {'kits': [['5de8bb60', '44e21c90']], 'label': '12345678'}),
             'unknown_label': ('jason', {'kits': [['5de8bb60', '44e21c90']], 'label': '%08x' % LABEL_TITLE}),
-            'unverified_flag': ('jason', {'kits': [['5de8bb60', '44e21c90']], 'label': 'cbe62f7c', 'flag': 1}),
+            'unverified_flag': ('jason', {'kits': [['5de8bb60', '44e21c90']], 'label': 'cbe62f7c', 'flag': 31}),
             'hides_outfit': ('jason', {'kits': [['%08x' % GLOVES_J, '44e21c90']], 'label': 'cbe62f7c'}),
             'slot_clash': ('jason', {'kits': [[TEES_J[0], 'cf0f312f'], [TEES_J[1], '7374b376']], 'label': 'cbe62f7c'}),
             'unnamed_outfit': ('jason', {'kits': [['5de8bb60', '44e21c90']], 'label': '0'}),
@@ -226,14 +226,16 @@ class Apply(unittest.TestCase):
 
     def test_game_written_flag_values_are_kept(self):
         """The game numbers player-saved outfits in the flag (1, 2, 3 seen): a slot keeps its value through an edit of its
-        garments, and the same value elsewhere needs the acknowledgement."""
+        garments. It is the outfit's number in the wardrobe less one (1.71.0), so another slot takes one too, up to 31."""
         b = T.save(app=T.appearance(lucia={0x9c0b9d3b: ([(int(T.OWN[0], 16), BASE)], T.OUTFIT, 2)}), lucia_owned=T.OWN)
         s = slot_of(b, 'lucia', 0x9c0b9d3b)
         self.assertEqual((s['flag'], chars(b)['lucia']['problem']), (2, None))
         more = {'kits': [[k['id'], k['state']] for k in s['kits']] + [['51a1206f', '44e21c90']], 'label': s['label'], 'flag': 2}
         out, log = X.apply(b, {'lucia': {'slots': {'9c0b9d3b': more}}})
         self.assertEqual((slot_of(out, 'lucia', 0x9c0b9d3b)['flag'], log[-1]['unverified']), (2, []))
-        self.assertEqual(code(lambda: X.apply(b, {'lucia': {'slots': {'%08x' % SPARE: {**more, 'flag': 3}}}})), 'unverified_flag')
+        self.assertEqual(code(lambda: X.apply(b, {'lucia': {'slots': {'%08x' % SPARE: {**more, 'flag': 31}}}})), 'unverified_flag')
+        out, _ = X.apply(b, {'lucia': {'slots': {'%08x' % SPARE: {**more, 'flag': 3}}}})
+        self.assertEqual(slot_of(out, 'lucia', SPARE)['flag'], 3)
 
     def test_export_import_round_trip_between_saves(self):
         o = bundled('jason', 'Diver')

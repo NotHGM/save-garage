@@ -10,10 +10,11 @@ WHERE THEY ARE (PlayerAppearance section 9653b39d)
     <kit> = {"$0x65121749":{"$data":"0x<garment>"},"$0x3eaddcd7":{"$data":"0x<state>"}}
   IncludedKits: each garment's KitName (its item hash, as the inventory's ItemIds) and StateName (how it is worn, BASE
   for most); KitPedDefinitions, empty in every save; WardrobeName, the hash of one of the game's text labels (an outfit
-  a player saves in the game is named "Outfit"), or 0; and a flag whose meaning is unknown: a small number, 0 mostly.
-  The owner's 23 game-written saves hold only 0, the bundled outfits 0 and 1 (Lucia's second "Nudist", so perhaps the
-  number the game shows after a name used twice); marczukmichal reports 1, 2 and 3 on three of Lucia's player-saved
-  "Outfit"s in saves his game wrote (issue #104).
+  a player saves in the game is named "Outfit"), or 0; and the outfit's NUMBER less one ("flag" in this code): the game's
+  wardrobe shows an "Outfit" with 0 as "Outfit 1", with 6 as "Outfit 7". Seen on a PC on 1 January 2027: a save with 0, 1,
+  2, 3, 4 and 6 listed Outfit 1, 2, 3, 4, 5 and 7, and three outfits Save Garage had added with 0 were all "Outfit 1".
+  In the saves the game wrote no character has one number twice. Until 1.71.0 its meaning was unknown and 0 was written;
+  number() now gives every "Outfit" an edit writes a number that character doesn't use yet.
   11 of the 31 slots hold saved outfits (outfitdata.OUTFIT_SLOTS): each holds either the empty record (no kits,
   WardrobeName 0, flag 0) or a named outfit. A named outfit may have no garments, so that is accepted (and counts as
   in use, never overwritten): marczukmichal reads one from a save his game wrote after he saved an outfit undressed
@@ -205,6 +206,8 @@ GEAR = ('weapon', 'weapon_kit') + items.PART_KINDS
 _KIT = rb'\{"\$0x65121749":\{"\$data":"0x[0-9a-f]{8}"\},"\$0x3eaddcd7":\{"\$data":"0x[0-9a-f]{8}"\}\}'
 RECORD = re.compile(rb'\{"\$key":"0x([0-9a-f]{8})","\$0xfb5bb20d":\[((?:' + _KIT + rb'(?:,' + _KIT + rb')*)?)\],'
                     rb'"\$0x890aca98":\[\],"\$0xce95106e":\{"\$data":"0x([0-9a-f]{8})"\},"\$0xd690d968":([0-9]+)\}')
+_GENERIC_END = b'"$0xce95106e":{"$data":"0xcbe62f7c"},"$0xd690d968":'     # the end of an "Outfit" up to its number (FORMAT)
+_NUMBER = re.compile(re.escape(_GENERIC_END) + rb'[0-9]+\}$')
 KEY_LEN = len(b'{"$key":"0x00000000"')                          # a record's text up to its first comma: the slot key
 
 
@@ -462,8 +465,46 @@ def _bodies(o):
 
 
 def _body(rec):
-    """A record's text after its slot key: what it holds, wherever it is."""
-    return rec[KEY_LEN:]
+    """A record's text after its slot key: what it holds, wherever it is. An "Outfit" without its number, which is another
+    one in every save (number())."""
+    return _NUMBER.sub(b'', rec[KEY_LEN:]) if _GENERIC_END in rec else rec[KEY_LEN:]
+
+
+def number(b0, b):
+    """b with every "Outfit" this edit wrote given a number of its own (the flag, FORMAT): a record the edit changed, whose
+    number another "Outfit" of that character has, gets the smallest one free. An outfit changed in its place keeps its
+    number, one with a free number keeps that, and the records the edit left alone stay as they are. b0: the save before the
+    edit. A save these checks don't accept is left as it is (the parts that write outfits have refused it already)."""
+    try:
+        s = fl.Save(b)
+        t, t0 = s.text(SEC), fl.Save(b0).text(SEC)
+        if t == t0:
+            return b
+        spans, spans0 = _layout(t), _layout(t0)
+    except (fl.FeatureError, money.SaveError):                     # no outfits in it, or not the game's layout
+        return b
+    edits = []
+    for who in spans:
+        recs, recs0 = _slots(t, spans[who]), _slots(t0, spans0[who])
+        have = {slot: RECORD.fullmatch(rec) for slot, rec in recs.items()}
+        mine = {slot: int(m.group(4)) for slot, m in have.items() if m and int(m.group(3), 16) == OUTFIT_LABEL}
+        kept = {slot for slot, n in mine.items() if recs0[slot].endswith(_GENERIC_END + b'%d}' % n)}
+        used = {mine[slot] for slot in kept}
+        for slot in OUTFIT_ORDER:
+            if slot not in mine or slot in kept:
+                continue
+            n = mine[slot] if mine[slot] not in used else next(i for i in range(len(used) + 1) if i not in used)
+            used.add(n)
+            if n != mine[slot]:
+                a, z = spans[who][slot]
+                edits.append((a, z, _NUMBER.sub(_GENERIC_END + b'%d}' % n, recs[slot])))
+    if not edits:
+        return b
+    for a, z, rec in sorted(edits, reverse=True):
+        t = t[:a] + rec + t[z:]
+    _layout(t)
+    s.set_text(SEC, t)
+    return s.build()
 
 
 def _catalog(g, who):

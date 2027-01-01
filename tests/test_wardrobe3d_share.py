@@ -221,7 +221,7 @@ out.refused = await no.share.importText(c);
         self.assertEqual(r['noModel'], ['deadbeef'])
         self.assertEqual(r['outfit']['label'], 'cbe62f7c', 'a name this save doesn’t use becomes the game’s "Outfit"')
         self.assertEqual(r['outfit']['flag'], 0, 'the sharer’s slot flag is not this slot’s')
-        self.assertEqual({n['what'] for n in r['notes']}, {'label', 'flag'})
+        self.assertEqual({n['what'] for n in r['notes']}, {'label'}, 'an "Outfit" gets its own number when you save')
         self.assertIn('/api/outfit-editor/import', out['calls'])
         self.assertIn('label:cbe62f7c:flag:0:slot:6d89bedc', out['calls'], 'checked in an empty listed slot, not the worn one')
         self.assertEqual(out['refused']['error'], 'share_checksum', 'the engine’s answer counts')

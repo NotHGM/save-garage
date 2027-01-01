@@ -40,9 +40,11 @@ and trailers.
 
 What the record can't say: whether the game draws the part where one expects on a car without the mount, or lets a seat
 fire it there. Players on a PS5 put the '92 Patriot's turret, the APC's and the Buzzard's sets on cars, and called them.
-SEEN ON THE PC VERSION (the owner, 31 December 2026): the '92 Patriot's turret, put on one by this edit, shows and fires. The
-Buzzard's machine guns (0f8dde1e) on a Kit Car: the two mounts beside the sills with their belts and the black ammo box
-through the roof, no barrels, and nothing fires. The page says so with every set for the sides.
+SEEN ON THE PC VERSION (31 December 2026 and 1 January 2027): the '92 Patriot's turret, put on one by this edit, shows and
+fires. The same turret on a Bison 3800 doesn't show, and nothing fires, also after switching characters. The Buzzard's
+machine guns (0f8dde1e) on a Kit Car: the two mounts beside the sills with their belts and the black ammo box through the
+roof, no barrels; they fire after a short press on L1 (LB), which shows the crosshair, then R1 (RB) held. Holding L1 opens
+the weapon wheel, and then R1 does nothing.
 """
 
 TURRET, SIDES = 'turret', 'sides'
