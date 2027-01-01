@@ -38416,7 +38416,7 @@
     'cloud-copy': 'ps plus cloud storage upload download online storage',
     'no-power': 'power button hold beep second ps5',
     'user-data': 'choose saved data what to pick select apps users',
-    'wont-load': 'crash crashes infinite loading black screen corrupt corrupted broken game wont start stuck loading',
+    'wont-load': 'crash crashes infinite loading black screen corrupt corrupted broken game wont start stuck loading game keeps crashing on startup wont boot up',
     'is-safe': 'virus malware trojan steal hacked trust legit ban banned gta online multiplayer',
     'safe-download': 'virus malware trojan antivirus defender smartscreen warning blocked',
     where: 'folder location path files find old save restore backup',

@@ -262,7 +262,7 @@
   {"id": "help-user-data", "title": "The PS5 asks what to transfer", "where": ["Help", "Sending back"], "words": "choose saved data what to pick select apps users"},
   {"id": "help-no-sound", "title": "No game sound after sending the save back", "where": ["Help", "Sending back"], "words": ""},
   {"id": "help-where", "title": "Where are my downloads and backups on this computer?", "where": ["Help", "Sending back"], "words": "folder location path files find old save restore backup"},
-  {"id": "help-wont-load", "title": "If the save won’t load", "where": ["Help", "Sending back"], "words": "crash crashes infinite loading black screen corrupt corrupted broken game wont start stuck loading"},
+  {"id": "help-wont-load", "title": "If the save won’t load", "where": ["Help", "Sending back"], "words": "crash crashes infinite loading black screen corrupt corrupted broken game wont start stuck loading game keeps crashing on startup wont boot up"},
   {"id": "help-is-safe", "title": "Is Save Garage safe, and what happens to my save?", "where": ["Help", "Downloads and safety"], "words": "virus malware trojan steal hacked trust legit ban banned gta online multiplayer"},
   {"id": "help-safe-download", "title": "Is Save Garage safe to download?", "where": ["Help", "Downloads and safety"], "words": "virus malware trojan antivirus defender smartscreen warning blocked"},
   {"id": "help-uninstall", "title": "How do I uninstall Save Garage?", "where": ["Help", "Downloads and safety"], "words": ""},
