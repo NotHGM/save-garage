@@ -134,7 +134,8 @@ class Jobs(tm.Jobs):
     def test_only_a_console_answer_becomes_the_console(self):
         """The address announced to is STATE's console, which only _select_console sets, from console_answer."""
         import app
-        self.assertEqual(len(re.findall(r"STATE\['console'\] = ", APP)), 1)
+        self.assertEqual(re.findall(r"STATE\['console'\] = (\{'host': [^,]+|\w+)", APP), ["{'host': c['host']",   # _select_console
+                         "{'host': ''", 'None'])          # open_without_ps5: a PS5 without an address, and none again
         with patch.dict(app.STATE, {'console': dict(tm.CONSOLE)}):
             for bad in ({'host': 'not-an-ip', 'hostId': 'AABBCCDDEEFF', 'firmware': '0A4F0000'},
                         {'host': '192.0.2.9', 'hostId': '../../evil00', 'firmware': '0A4F0000'}):

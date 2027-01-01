@@ -7182,3 +7182,17 @@ details.cp3-details pre { max-width: 100%; overflow-x: auto; }
 .sg-flash { animation: sg-flash 1.2s ease-out; }
 @keyframes sg-flash { 0%, 40% { box-shadow: 0 0 0 6px rgb(243 65 60 / .65); } 100% { box-shadow: 0 0 0 0 transparent; } }
 @media (prefers-reduced-motion: reduce) { .sg-flash { animation: none; } }
+
+/* Open a save on this computer: the save with the edits, or the original */
+.go-on { margin: .8rem 0 1.2rem; }
+.go-on h4 { margin: 0 0 .6rem; }
+.go-on-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .8rem; }
+.go-on-one { display: flex; flex-direction: column; gap: .6rem; padding: 1rem; border: 1px solid var(--sg-line-2); border-radius: var(--sg-radius-md); background: var(--sg-surface-2); }
+.go-on-one.is-mine { border-color: rgb(61 220 151 / .6); }
+.go-on-one > * { margin: 0; }
+.go-on-one h5 { display: flex; align-items: center; gap: .5rem; font-size: 1.05rem; }
+.go-on-one h5 .icon { flex: none; width: 1.2rem; height: 1.2rem; }
+.go-on-one ul { padding: 0; list-style: none; display: grid; gap: .4rem; }
+.go-on-one small { display: block; color: var(--sg-text-2); }
+.go-on-one > ul { flex: 1; align-content: start; }
+.go-on > .note { margin: .7rem 0 0; }
