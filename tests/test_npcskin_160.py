@@ -426,7 +426,10 @@ class Page(unittest.TestCase):
         self.assertIn(f"const CL_SKIN = '{NOTE}';", APP)
         self.assertIn('notes.push(`<li class="cl-skin">${esc(CL_SKIN)}</li>`)', APP)
         self.assertIn('<span class="ns-card-skin">${esc(CL_SKIN)}</span>', APP)
-        self.assertIn('${clOwnSkinHtml(who, list, pick, on)}${clRedrawHtml(who, list, pick, on)}<p class="note cl-pickups-note">', APP)
+        # 1.71.0 puts the button to the skin tones between the two (test_tonego_171), in NPC swap only.
+        own = APP.index('${clOwnSkinHtml(who, list, pick, on)}${S.tab === \'npcswap\' ? `<div class="cl-tone-go">')
+        redraw = APP.index('${clRedrawHtml(who, list, pick, on)}<p class="note cl-pickups-note">', own)
+        self.assertLess(redraw - own, 400)
         self.assertIn("if (el.dataset.clOwnskin !== undefined && el.type === 'checkbox') onCharLooksOwnSkin(el);", APP)
         self.assertIn('skinUnsure: clSkinU(p)', APP)
         self.assertIn(NOTE, WDX)
