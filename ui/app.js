@@ -4352,8 +4352,8 @@
     return (window.SGPlatformChoice.isSupported() ? '<div class="sgpm-return-row"><button class="btn quiet sgpm-return" type="button" data-sgpm-choice="reset">Choose your console</button></div>' : '') + viewPSConnect();
   }
 
-  // Local SaveMgr is an independent route. No discovery, sign-in or Data Transfer job.
-  const manager = {host: '', slots: [], busy: false, message: '', cleanup: false};
+  // Share PS5 discovery, but keep the SaveMgr choice separate from the Data Transfer console.
+  const manager = {host: '', consoles: [], slots: [], busy: false, message: '', cleanup: false};
   const managerLabel = slot => [slot.profile, slot.title, slot.name === 'memory.dat' ? 'Autosave' : label({inner: slot.name}), slot.name].join(' · ');
   function managerPicker() {
     if (!onThisComputer() || S.state.webEdit || returnFile) return '';
@@ -4361,16 +4361,25 @@
       <summary>${ic('chevron-down')}Edit with Garlic SaveMgr on your PS5</summary>
       <div class="adv-body">
         <p class="detail">Close GTA VI, start SaveMgr on your PS5 and leave it running. Use a trusted home network. No pairing or GarlicSaves sign-in is needed.</p>
-        <form data-form="savemgr" class="st3-ip">
-          <label for="savemgr-ip">PS5 IP address</label>
-          <input id="savemgr-ip" class="ip" required autocomplete="off" inputmode="decimal" placeholder="192.168.1.50" value="${esc(manager.host)}">
-          <button class="btn" type="submit" ${manager.busy ? 'disabled' : ''}>List GTA VI saves</button>
-        </form>
+        <div class="row"><button class="btn primary" type="button" data-act="savemgr-discover" ${manager.busy ? 'disabled' : ''}>
+          ${ic('search')}Find my PS5</button></div>
+        ${manager.consoles.length ? `<div class="fields st3-found">${manager.consoles.map(c => `
+          <div class="field"><div class="name">${esc(c.name)}<span class="help">${esc(c.host)}</span></div>
+          <div class="inputs"><button class="btn" type="button" data-act="savemgr-pick" data-host="${esc(c.host)}"
+            ${manager.busy ? 'disabled' : ''}>Use this PS5</button></div></div>`).join('')}</div>` : ''}
+        <details class="other-save adv st3-fold" data-keep="savemgrManual" ${S.keep.savemgrManual ? 'open' : ''}>
+          <summary>${ic('chevron-down')}Enter the PS5 IP address manually</summary>
+          <form data-form="savemgr" class="st3-ip">
+            <label for="savemgr-ip">PS5 IP address</label>
+            <input id="savemgr-ip" class="ip" required autocomplete="off" inputmode="decimal" placeholder="192.168.1.50" value="${esc(manager.host)}">
+            <button class="btn" type="submit" ${manager.busy ? 'disabled' : ''}>List GTA VI saves</button>
+          </form>
+        </details>
+        ${managerNotice()}
         ${manager.slots.length ? `<h3>Choose a save slot (${manager.slots.length})</h3>
           <div class="stack">${manager.slots.map(slot => `
           <button class="btn" type="button" data-act="savemgr-open" data-id="${esc(slot.id)}" ${manager.busy ? 'disabled' : ''}>
             ${esc(managerLabel(slot))}</button>`).join('')}</div>` : ''}
-        ${managerNotice()}
       </div>
     </details>`;
   }
@@ -4405,16 +4414,22 @@
       if (!confirm(T('Replace this save on your PS5 with your saved edits?') + '\n' + managerLabel(source) + ' · ' + host)) return;
     }
     if (action === 'open' && dirtySlots(st).length && !confirm(T('Open another save? Edits you haven’t saved here are lost.'))) return;
-    if (action === 'list') manager.slots = [];
+    if (action === 'discover') manager.consoles = [];
+    if (action === 'list' || action === 'discover') manager.slots = [];
     manager.busy = true;
-    manager.message = action === 'apply' ? 'Sending your edited save…' : 'Contacting SaveMgr…';
+    manager.message = action === 'discover' ? 'Looking for PS5 consoles…' :
+      action === 'apply' ? 'Sending your edited save…' : 'Contacting SaveMgr…';
     S.keep.saveMgr = true;
     S.mainKey = ''; renderMain();
     try {
-      const data = await api('/api/local-savemgr/' + action, action === 'apply' ? {selectionId: st.selectionId} : {host, id});
+      const data = action === 'discover' ? await api('/api/discover', {}) :
+        await api('/api/local-savemgr/' + action, action === 'apply' ? {selectionId: st.selectionId} : {host, id});
       manager.cleanup = false;
       manager.message = '';
-      if (action === 'list') {
+      if (action === 'discover') {
+        manager.consoles = data.consoles || [];
+        if (!manager.consoles.length) manager.message = 'No PS5 answered. Check your network or enter its IP address manually.';
+      } else if (action === 'list') {
         manager.slots = data.slots;
         if (!data.slots.length) manager.message = 'No installed GTA VI story saves were found.';
       } else if (action === 'cleanup') {
@@ -35902,7 +35917,13 @@
       act('/api/pair/forget', {}, st => { onState(st); toast('Pairing removed.', 'ok'); });
       return;
     }
-    if (['savemgr-open', 'savemgr-apply', 'savemgr-cleanup'].includes(a)) {
+    if (a === 'savemgr-pick') {
+      if (manager.busy) return;
+      manager.host = b.dataset.host;
+      S.keep.savemgrManual = false;
+      managerAction('list'); return;
+    }
+    if (['savemgr-discover', 'savemgr-open', 'savemgr-apply', 'savemgr-cleanup'].includes(a)) {
       managerAction(a.slice('savemgr-'.length), b.dataset.id); return;
     }
     if (['local-export','local-close','local-return'].includes(a)) { localFileAction(a); return; }
@@ -37838,6 +37859,7 @@
     if (f.dataset.form === 'vodka-folder') { e.preventDefault(); vodkaTyped = $('#vodka-path')?.value || vodkaTyped; vodkaChoose(false); return; }
     if (f.dataset.form === 'savemgr') {
       e.preventDefault();
+      if (manager.busy) return;
       manager.host = $('#savemgr-ip').value.trim();
       managerAction('list');
       return;

@@ -810,8 +810,8 @@ marks it "Experimental, not tested on a PS5 yet".
 On a PS5 already running [Garlic SaveMgr](https://github.com/earthonion/garlic-savemgr), close GTA VI and leave
 SaveMgr running on a trusted home network. Open Save Garage on the same computer as its local service.
 
-1. Under **Find your PS5**, expand **Edit with Garlic SaveMgr on your PS5**. Enter the console's private IP
-   address and choose **List GTA VI saves**.
+1. Under **Find your PS5**, expand **Edit with Garlic SaveMgr on your PS5**. Choose **Find my PS5** and
+   select **Use this PS5** to list its slots. If the console does not appear, expand **Enter the PS5 IP address manually**.
 2. Pick a profile and an installed manual save or autosave. Save Garage reads the inner file and unmounts the
    save while you edit. Keep the original backup and leave the game closed.
 3. Choose **Save edits to this save**, then **Send back with SaveMgr**. Review the destination and confirm.
