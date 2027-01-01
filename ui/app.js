@@ -13180,7 +13180,7 @@
       ${(pick.omitMarks ?? !!faceOf.marksOut) ? 'checked' : ''} ${on && !pick.ownSkin ? '' : 'disabled'} aria-describedby="cl-marks-note-${who}">
       <span>${esc('Leave out the skin marks')}</span></label>
       <p id="cl-marks-note-${who}" class="note cl-ownskin-note">${esc('This face brings skin marks of its own, such as freckles, scars or shading. In the game they often turn the whole skin red or bronze, so they stay out while this is ticked. On a PS5, a player had three red looks turn normal again without them.')}</p>` : '';
-    return `<fieldset class="cl-parts"><legend>${esc('What to change')}</legend>${offered.map(p => `<label class="check">${box(p)}<span>${esc(partName(p))}</span>${covMark(p)}</label>`).join('')}${picked && !whole && !clBody(picked) ? `<p class="note cl-nobody-note">${esc(CL_NOBODY[who])}</p>` : ''}${picked && S.tab === 'npcswap' && pick.preset !== 'own' && !whole && !(pick.hairFrom && pick.faceFrom) ? `<p class="note cl-hairmix-note">${esc(CL_HAIR_MIX)}</p>` : ''}${marks}${scars}${inked}${bare}${burn}${whyNote}${hairNote}${wholeNote}${clAddPiecesHtml(who, picked, pick, on)}${clOwnSkinHtml(who, list, pick, on)}${clRedrawHtml(who, list, pick, on)}<p class="note cl-pickups-note">${esc(CL_PICKUPS[who])}</p></fieldset>`;
+    return `<fieldset class="cl-parts"><legend>${esc('What to change')}</legend>${offered.map(p => `<label class="check">${box(p)}<span>${esc(partName(p))}</span>${covMark(p)}</label>`).join('')}${picked && !whole && !clBody(picked) ? `<p class="note cl-nobody-note">${esc(CL_NOBODY[who])}</p>` : ''}${picked && S.tab === 'npcswap' && pick.preset !== 'own' && !whole && !(pick.hairFrom && pick.faceFrom) ? `<p class="note cl-hairmix-note">${esc(CL_HAIR_MIX)}</p>` : ''}${marks}${scars}${inked}${bare}${burn}${whyNote}${hairNote}${wholeNote}${clAddPiecesHtml(who, picked, pick, on)}${clOwnSkinHtml(who, list, pick, on)}${S.tab === 'npcswap' ? `<div class="cl-tone-go"><button type="button" class="btn small" data-act="ns-tone-go" data-who="${who}">${esc(CL_TONE_GO)}</button></div>` : ''}${clRedrawHtml(who, list, pick, on)}<p class="note cl-pickups-note">${esc(CL_PICKUPS[who])}</p></fieldset>`;
   }
   // why a picked look's clothes part is off (kodakoutfit): every generated look's outfit holds pieces only NPCs wear
   // (charlooks.npc_only, 'npcOnly' > 0 for all of them), and the part is only offered where a working save shows how
@@ -13205,6 +13205,8 @@
   // 1.61.0 (baldnpcs): the engine's 'aka' (charlooks.LOOK_NOTES), a name players search for that the game's text doesn't
   // give (Freddie Gibbs; the game calls him Freddie): the searches find the look by it too, it is never shown
   const clAka = p => (typeof p?.aka === 'string' && p.aka) || '';
+  // 1.71.0 (ilijava, Discord: told to use Skin tone, he found only the box for the own skin): the tones are further down
+  const CL_TONE_GO = 'Pick a lighter or darker skin tone';
   const CL_OWNSKIN = {lucia: 'Keep Lucia’s own skin', jason: 'Keep Jason’s own skin'};
   const CL_OWNSKIN_NOTE = {lucia: 'For a look not confirmed on a PS5: Lucia keeps her own skin tone, arms and legs. The face, hair and body shape still change.',
     jason: 'For a look not confirmed on a PS5: Jason keeps his own skin tone, arms and legs. The face, hair and body shape still change.'};
@@ -15295,6 +15297,11 @@
     }
     if (a === 'ns-wear-all') { W.nsWearAll = true; wdRender(true); $('#ns-wear .ns-wear-list > li:nth-child(4) button')?.focus({preventScroll: true}); return; }
     if (['ns-wear', 'ns-wear-x', 'ns-wear-slot', 'ns-wear-keep'].includes(a)) { await onNsWear(a, b, who); return; }   // 1.69.0 (npcoutfits)
+    if (a === 'ns-tone-go') {                        // the box may be folded: open, in view, its first tone ready for the keyboard
+      const f = $('#ns-tone-box');
+      if (f) { S.keep.nsToneFold = true; f.open = true; f.scrollIntoView({block: 'nearest'}); $('#ns-tone-box summary')?.focus({preventScroll: true}); }
+      return;
+    }
     if (a === 'ns-wear-go') { const f = $('#ns-wear'); if (f) { f.open = true; f.scrollIntoView({block: 'nearest'}); $('[data-ns-wear-q]')?.focus({preventScroll: true}); } return; }
     const cl = {'ns-from-x': 'cl-from-x', 'ns-use': 'cl-use', 'ns-unpick': 'cl-unpick', 'ns-restore': 'cl-restore', 'ns-own': 'cl-own', 'ns-anyway': 'cl-anyway', 'ns-pierce': 'cl-pierce', 'ns-pierce-own': 'cl-pierce-own'}[a];
     if (!cl) return;

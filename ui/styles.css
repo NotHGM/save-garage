@@ -3160,6 +3160,7 @@ button.w3e-wpic { cursor: pointer; }
 .ns-card-cov.is-ok { color: var(--sg-sign-green-text); }
 .ns-card-cov.is-miss { color: var(--sg-text-2); }
 .cl-parts .cl-ownskin-note { flex-basis: 100%; margin: 0; }
+.cl-parts .cl-tone-go { flex-basis: 100%; }
 /* a note's own max width let the next box sit beside it, away from the text that explains that box: the note takes its whole line */
 .cl-parts > .note { max-width: none; padding-inline-end: max(0px, calc(100% - 44rem)); }
 .cl-parts > .note + .check { margin-top: .5rem; }
