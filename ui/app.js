@@ -3270,7 +3270,7 @@
     b3dMount();                                  // Body sliders' approximate 3D preview (GitHub #465), the same way
     nw3Mount();                                  // the new Wardrobe (preview), moved into this drawing (or closed)
     fsMount();                                   // the Fursuit part, the same way
-    if (view === 'edit' && main.querySelector('.hub')) vipSoon();   // VIP's window, once per version (1.71.0)
+    if (view === 'edit' && main.querySelector('.hub')) vipSoon();   // VIP's window, once an hour (1.71.0)
     ocatMount();                                 // the classic Outfit editor's NPC clothes catalogue, moved in (or let go)
     if (main.querySelector('[data-gp3d-host]')) gpMount(); else if (GP.viewer || S.ga.pol.want) gpClose();   // the Police section's 3D preview
     if (main.querySelector('[data-ge3d-host]')) geMount(); else if (GE.viewer || S.ga.ge.want) geClose();   // the 3D garage editor
@@ -39117,7 +39117,7 @@
       <a class="btn small quiet vip-get" href="${VIP_URL}" ${LINK_OUT} data-act="vip">${ic('gem')}Get VIP</a>
       <button class="btn small quiet support-nudge-x" type="button" data-act="support-nudge-dismiss" aria-label="Dismiss">${ic('x')}</button></div>` : '';
   // VIP's own window (1.71.0, the owner's wish): what VIP gives, with the month of GarlicSaves Priority first and the one
-  // thing to do for it, linking Discord on garlicsaves.com. It comes up by itself on the Edit home at most once per version
+  // thing to do for it, linking Discord on garlicsaves.com. It comes up by itself on the Edit home, once an hour at most
   // (vipSoon), and from the VIP bar's What you get. The month only matters for PS5 saves, and the text says so.
   const VIP_GETS = [
     ['time', '1 month of GarlicSaves Priority', 'Your PS5 saves skip GarlicSaves’ free queue. Xbox and PC saves don’t use GarlicSaves.'],
@@ -39141,17 +39141,22 @@
           <a class="btn small" href="${ROLES_URL}" ${LINK_OUT} data-act="roles">${ic('palette')}Get a custom role</a></div></div></div>`;
   // when the window may come up by itself: not on a first run (that player gets the question after the first send-back),
   // not for an account that has Priority or a player who said they have VIP, and not in the browser editor
-  const vipMay = () => { const v = S.state?.version, p = prefs(); return !!(v && p && !WEB && !firstRun() && !running() && !p.vip && p.vipAsked !== v && !gsPrio()); };
-  function vipSoon() {
+  const VIP_EVERY = 3600000;                       // once an hour, by the clock: p.vipAsked is when it was last there (the owner's wish)
+  const vipFor = p => !!(S.state?.version && p && !WEB && !firstRun() && !running() && !p.vip && !gsPrio());
+  const vipWait = p => { const ago = Date.now() - p.vipAsked; return ago >= 0 && ago < VIP_EVERY ? VIP_EVERY - ago : 0; };
+  const vipMay = () => { const p = prefs(); return vipFor(p) && !vipWait(p); };
+  function vipSoon() {                             // also for a page that stays open: it comes back when the hour is over
     clearTimeout(vipSoon.t);
-    if (vipMay()) vipSoon.t = setTimeout(vipPop, 900);
+    const p = prefs();
+    if (vipFor(p)) vipSoon.t = setTimeout(vipPop, Math.max(900, vipWait(p)));
   }
   function vipPop() {
     // only over the Edit home, with no other window open and nobody typing; the next drawing of the page tries again
     if (!vipMay() || supportDlg || document.querySelector('dialog[open]') || !$('#passed').hidden || !main.querySelector('.hub')
       || document.hidden || document.activeElement?.matches('input, textarea, select')) return;
-    savePrefs({...prefs(), vipAsked: S.state.version});
+    savePrefs({...prefs(), vipAsked: Date.now()});
     openSupport('vip');
+    vipSoon();
   }
   // the dialog's content: 'vip' (above), 'panel', the tip choices (from the pill, the footer and Help), or 'ask', the once-per-version
   // question after a send-back, whose Support Save Garage turns it into the panel and whose Get VIP opens

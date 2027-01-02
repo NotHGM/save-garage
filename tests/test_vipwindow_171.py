@@ -1,7 +1,7 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.71.0: VIP's own window on the Edit home. It says that Save Garage itself is free, what VIP gives (the month of
 GarlicSaves Priority first), and that linking Discord on garlicsaves.com is the one thing to do for the month. It comes
-up by itself at most once per version, never on a first run, during a job, for an account with Priority or after "I
+up by itself once an hour at most, never on a first run, during a job, for an account with Priority or after "I
 already have VIP". Runs the page's own code in Node."""
 import json
 import re
@@ -26,6 +26,8 @@ const mk = o => ({getItem: k => o[k] ?? null, setItem: (k, v) => { o[k] = String
 Object.defineProperty(globalThis, 'localStorage', {value: mk(store), configurable: true});
 Object.defineProperty(globalThis, 'sessionStorage', {value: mk({}), configurable: true});
 const S = {state: {version: '1.71.0'}}, WEB = false;
+let clock = 1000000; Date.now = () => clock;
+const waits = []; globalThis.setTimeout = (f, ms) => { waits.push([f, ms]); return waits.length; }; globalThis.clearTimeout = () => {};
 let job = false, prio = false, hub = true, open = null;
 const running = () => job, gsPrio = () => prio, supportDlg = null, main = {querySelector: () => hub ? {} : null}, $ = () => ({hidden: true});
 const document = {querySelector: () => open, hidden: false, activeElement: null};
@@ -37,7 +39,11 @@ job = true; out.job = vipMay(); job = false;
 prio = true; out.prio = vipMay(); prio = false;
 open = {}; vipPop(); open = null; hub = false; vipPop(); hub = true; out.blocked = shown.length;
 vipPop(); vipPop(); out.shown = [...shown]; out.again = vipMay();
-S.state.version = '1.72.0'; out.next = vipMay();
+out.timer = waits.at(-1)[1]; S.state.version = '1.72.0'; out.update = vipMay();
+clock += 3599999; out.early = vipMay(); vipSoon(); out.soon = waits.at(-1)[1];
+clock += 1; out.next = vipMay(); waits.at(-1)[0](); out.twice = shown.length;
+clock -= 7200000; out.back = vipMay(); clock += 7200000 * 2;
+savePrefs({...prefs(), vipAsked: '1.71.0'}); out.old = vipMay();
 savePrefs({...prefs(), vip: true}); out.have = vipMay(); out.bar = vipNudge();
 console.log(JSON.stringify(out));
 """
@@ -71,7 +77,10 @@ class Window(unittest.TestCase):
         self.assertEqual((o['may'], o['job'], o['prio']), (True, False, False))
         self.assertEqual(o['blocked'], 0)
         self.assertEqual(o['shown'], ['vip'])                        # once, however often the page is drawn
-        self.assertEqual((o['again'], o['next'], o['have'], o['bar']), (False, True, False, ''))
+        self.assertEqual((o['again'], o['update'], o['early'], o['next']), (False, False, False, True))     # an hour later, not with a new version
+        self.assertEqual((o['timer'], o['soon'], o['twice']), (3600000, 900, 2))                            # also on a page that stays open
+        self.assertEqual((o['back'], o['old']), (True, True))        # a clock set back doesn't keep it away
+        self.assertEqual((o['have'], o['bar']), (False, ''))
 
     def test_every_text_in_every_language(self):
         h = self.out['html']

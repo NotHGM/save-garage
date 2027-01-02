@@ -52,7 +52,7 @@ async function newPage({ theme, size, cv, lang, width = 1280, height = 900, sche
   await ctx.addInitScript(([k, v]) => { for (let i = 0; i < k.length; i++) if (v[i] != null) localStorage.setItem(k[i], v[i]); },
     [[TKEY, SKEY, CVKEY, LKEY], raw || [theme, size, cv, lang]]);
   // VIP's window (1.71.0) has been seen in this version already, so it doesn't come up over the page
-  if (synthetic) await ctx.addInitScript(v => { if (!localStorage.getItem('save-garage-support')) localStorage.setItem('save-garage-support', JSON.stringify({ vipAsked: v })); }, STATE.version);
+  if (synthetic) await ctx.addInitScript(() => { if (!localStorage.getItem('save-garage-support')) localStorage.setItem('save-garage-support', JSON.stringify({ vipAsked: Date.now() })); });
   if (synthetic) await ctx.route('**/api/state', r => r.fulfill({ json: STATE }));
   const pg = await ctx.newPage();
   watch(pg);
