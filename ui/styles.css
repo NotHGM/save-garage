@@ -7182,3 +7182,12 @@ details.cp3-details pre { max-width: 100%; overflow-x: auto; }
 .sg-flash { animation: sg-flash 1.2s ease-out; }
 @keyframes sg-flash { 0%, 40% { box-shadow: 0 0 0 6px rgb(243 65 60 / .65); } 100% { box-shadow: 0 0 0 0 transparent; } }
 @media (prefers-reduced-motion: reduce) { .sg-flash { animation: none; } }
+
+/* ASK: Save Garage's own question (app.js ask). Over everything else, the page behind it blurred */
+.dialog.ask { max-width: min(34rem, calc(100vw - 2rem)); }
+.dialog.ask::backdrop { background: rgb(9 8 27 / .72); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.ask #ask-text { display: grid; gap: var(--sg-space-3); max-height: 50vh; overflow-y: auto; }
+.ask #ask-text p { margin: 0; overflow-wrap: anywhere; }
+.ask-list { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.ask-list span { padding: .15rem .6rem; border: 1px solid var(--sg-line-2); border-radius: var(--sg-radius-pill); font-size: var(--sg-text-small); }
+.ask .dialog-actions { justify-content: flex-end; }

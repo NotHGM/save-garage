@@ -3711,10 +3711,57 @@
         <span>Save Garage keeps every download, from every PS5, even after a restart. You don’t need to find your PS5 to open one.</span>
         <div class="row"><button class="btn small" type="button" data-act="open-local-pick">${ic('pc')}Show my downloads</button>${folderButton('')}</div></div>` : '';
 
+  // ASK: a question in Save Garage's own dialog, in place of the browser's confirm() (GitHub #975): that one is in the browser's
+  // language, stops the whole page, and a browser told to stop showing dialogs answers it No without a word. Resolves to true
+  // for yes, false for no. Escape is no, a click outside does nothing, the keyboard starts on the safe answer, and a second
+  // question waits for the first. A test that runs a piece of this file replaces ask, as it does confirm.
+  let askTurn = null;                              // the question on screen, as a promise
+  const ask = q => { const mine = askTurn ? askTurn.then(() => askShow(q)) : askShow(q); askTurn = mine; mine.finally(() => { if (askTurn === mine) askTurn = null; }); return mine; };
+  function askShow({title, text = '', list = null, yes, no, danger = true}) {
+    const d = document.createElement('dialog');
+    if (!d.showModal) return Promise.resolve(confirm([title, text].filter(Boolean).join(' ')));      // a browser too old for it
+    const from = document.activeElement !== document.body ? document.activeElement : null;
+    d.className = 'dialog ask'; d.setAttribute('role', 'alertdialog');
+    d.setAttribute('aria-labelledby', 'ask-title'); d.setAttribute('aria-describedby', 'ask-text');
+    d.innerHTML = `<div class="dialog-box" data-no-i18n><h2 id="ask-title">${esc(title)}</h2>
+      <div id="ask-text">${text ? `<p>${esc(text)}</p>` : ''}${list?.items.length ? `<p class="ask-list"><b>${esc(list.label)}</b> ${list.items.map(x => `<span>${esc(x)}</span>`).join('')}</p>` : ''}</div>
+      <div class="dialog-actions"><button type="button" class="btn" data-ask="no">${esc(no)}</button><button type="button" class="btn ${danger ? 'danger' : 'primary'}" data-ask="yes">${esc(yes)}</button></div></div>`;
+    return new Promise(done => {
+      let said = false;
+      d.addEventListener('click', e => { const b = e.target.closest('[data-ask]'); if (b) { said = b.dataset.ask === 'yes'; d.close(); } });
+      d.addEventListener('keydown', e => {          // Tab goes round its two buttons, never out of it
+        e.stopPropagation();
+        if (e.key !== 'Tab') return;
+        const stops = $$('button', d), i = stops.indexOf(document.activeElement);
+        e.preventDefault(); stops[(i + (e.shiftKey ? stops.length - 1 : 1)) % stops.length].focus();
+      });
+      d.addEventListener('close', () => { d.remove(); if (from?.isConnected) from.focus({preventScroll: true}); done(said); });      // Escape closes it too: no
+      document.body.append(d);
+      d.showModal();
+      d.querySelector('[data-ask="no"]').focus();
+    });
+  }
+  // the questions about edits not saved yet, each with the saves that hold them
+  const ASK_EDITS = {
+    open: ['Open another save?', 'Edits you haven’t saved here are lost.', 'Open it', 'Keep editing'],
+    close: ['Close the file?', 'Edits you haven’t saved here are lost.', 'Close it', 'Keep editing'],
+    restart: ['Restart Save Garage now?', 'Edits you haven’t saved here are lost.', 'Restart now', 'Not now'],
+    quit: ['Quit Save Garage?', 'Edits you haven’t saved here are lost.', 'Quit', 'Stay here'],
+    left: ['Go on?', 'Edits you haven’t saved yet are left out.', 'Go on without them', 'Keep editing']};
+  function askEdits(kind, only = null) {
+    const [title, text, yes, no] = ASK_EDITS[kind].map(x => T(x)), items = (only ? [only] : dirtySlots(S.state)).map(x => T(label(x)));
+    return ask({title, text, yes, no, danger: kind !== 'left', list: {label: T('Not saved yet:'), items}});
+  }
+  // the page goes on while a question is open: afterwards the same save has to be there, and no task
+  const askMark = () => [S.state?.selectionId, S.slot].join('|');
+  const askStale = mark => { if (!running() && mark === askMark()) return false; toast(T('Something changed while the question was open. Try again.'), 'warn'); return true; };
+  // go at once when there is nothing to ask, else after yes
+  const askThen = (need, kind, go) => { if (!need) { go(); return; } const mark = askMark(); askEdits(kind).then(yes => { if (yes && !askStale(mark)) go(); }); };
+
   // open a save of an earlier download, a save edited on this computer or a decrypted file, in place of what is open
   async function openLocalSave(path, body) {
     if (running()) return;
-    if (dirtySlots(S.state).length && !confirm(T('Open another save? Edits you haven’t saved here are lost.'))) return;
+    if (dirtySlots(S.state).length) { const mark = askMark(); if (!await askEdits('open') || askStale(mark)) return; }
     pickSay(null);
     try {
       const st = await api(path, body);
@@ -3917,7 +3964,7 @@
   async function platOpen(save) {
     const f = S.found;
     if (!f?.id || running()) return;
-    if (dirtySlots(S.state).length && !confirm(T('Open another save? Edits you haven’t saved here are lost.'))) return;
+    if (dirtySlots(S.state).length) { const mark = askMark(); if (!await askEdits('open') || askStale(mark) || S.found?.id !== f.id) return; }
     S.found = Object.assign({}, f, {busy: 'open'}); platRedraw(); platSay('Opening the save…');
     try {
       const body = {id: f.id, save};
@@ -4137,7 +4184,7 @@
     if (!s || running()) return;
     const P = platState(where), local = where === 'local', p = local ? st.platform : null;
     if (P.busy || !P.dest) return;
-    if (dirty(s) && !confirm(T('Edits you haven’t saved yet are left out. Go on?'))) return;
+    if (dirty(s)) { const mark = askMark(); if (!await askEdits('left', s) || askStale(mark) || P.busy || !P.dest) return; }
     const body = {target: platTarget(P.dest), slot: platSlot(P, s, p)};
     if (local) body.selectionId = st.selectionId; else body.file = s.file;
     if (HOWS[P.dest]) pcNamed(P, body);
@@ -4265,7 +4312,7 @@
       if (saveGuard(() => saveCurrentSlot())) { pendingReturnAfterSave = true; return; }
       return;
     }
-    if (dirty(current) && !confirm(T(action === 'local-close' ? 'Close the file? Edits you haven’t saved here are lost.' : 'Edits you haven’t saved yet are left out. Go on?'))) return;
+    if (dirty(current)) { const mark = askMark(); if (!await askEdits(action === 'local-close' ? 'close' : 'left', current) || askStale(mark)) return; }
     pendingReturnAfterSave = false;
     pickSay(null);
     try {
@@ -4385,7 +4432,7 @@
   // one file: it goes up and, when it is one save, starts decrypting; a zip may hold several to choose from
   async function encFile(blob, name, fromPlat = false) {
     if (running()) return;
-    if (dirtySlots(S.state).length && !confirm(T('Open another save? Edits you haven’t saved here are lost.'))) return;
+    if (dirtySlots(S.state).length) { const mark = askMark(); if (!await askEdits('open') || askStale(mark)) return; }
     const E = encState();
     Object.assign(E, {error: null, saves: null, id: null, files: null});
     if (!S.state.encryptedCrypto) E.error = 'not_signed_in';
@@ -4455,10 +4502,10 @@
         <li><strong>With FTP, copy the file into the save’s folder on the PS5, over the original with the same name:</strong><span class="path" data-no-i18n>${esc(x.name)}</span></li>
         <li><strong>Start the game and load the save from Load Game, or with Continue for the Autosave.</strong></li></ol>
       <p class="note">Keep a copy of the original file until the game has loaded the edited save.</p></div>`;
-  function encExport() {
+  async function encExport() {
     const st = S.state, s = slotOf(S.slot), E = encState();
     if (running() || !st.encrypted || !s) return;
-    if (dirty(s) && !confirm(T('Edits you haven’t saved yet are left out. Go on?'))) return;
+    if (dirty(s)) { const mark = askMark(); if (!await askEdits('left', s) || askStale(mark)) return; }
     const acct = (E.account ?? st.encrypted.account ?? '').trim();
     act('/api/local-enc/export', {selectionId: st.selectionId, account: acct.toLowerCase() === st.encrypted.account ? null : acct});
   }
@@ -4762,7 +4809,7 @@
     const P = platState(where), local = where === 'local', p = local ? st.platform : null;
     if (P.busy) return;
     const xbox = where === XBOX_PC;                // the Xbox editor's edits are saved first, as Send to Xbox does
-    if (!xbox && dirty(s) && !confirm(T('Edits you haven’t saved yet are left out. Go on?'))) return;
+    if (!xbox && dirty(s)) { const mark = askMark(); if (!await askEdits('left', s) || askStale(mark) || P.busy) return; }
     const body = {root: f.path, slot: platSlot(P, s, p)};
     if (local || xbox) body.selectionId = st.selectionId;
     if (!local) body.file = s.file;
@@ -4802,7 +4849,7 @@
   }
   async function vodkaOpen(b) {
     if (running() || vodkaBusy) return;
-    if (dirtySlots(S.state).length && !confirm(T('Open another save? Edits you haven’t saved here are lost.'))) return;
+    if (dirtySlots(S.state).length) { const mark = askMark(); if (!await askEdits('open') || askStale(mark) || vodkaBusy) return; }
     vodkaBusy = [b.dataset.root, b.dataset.provider, b.dataset.slot].join('|'); vodkaErr = null; vodkaRedraw();
     try {
       const st = await api('/api/vodka/open', {root: b.dataset.root, provider: b.dataset.provider, slot: b.dataset.slot});
@@ -4904,7 +4951,7 @@
       if (!source || !s?.modified || dirty(s)) return;
       if (!confirm(T('Replace this save on your PS5 with your edited one?') + '\n' + managerLabel(source) + ' · ' + host)) return;
     }
-    if (action === 'open' && dirtySlots(st).length && !confirm(T('Open another save? Edits you haven’t saved here are lost.'))) return;
+    if (action === 'open' && dirtySlots(st).length) { const mark = askMark(); if (!await askEdits('open') || askStale(mark) || manager.busy || S.saving) return; }
     if (action === 'discover') manager.consoles = [];
     if (action === 'list' || action === 'discover') manager.slots = [];
     manager.busy = true;
@@ -39554,7 +39601,7 @@
     const u = S.state?.update;
     if (!u) return;
     const unsaved = (S.state?.slots || []).some(x => editCount(draftOf(x.file), x.file) && dirty(x));
-    if (unsaved && !S.updAsked && !confirm(T('Restart Save Garage now? Edits you haven’t saved here are lost.'))) return;
+    if (unsaved && !S.updAsked) { askEdits('restart').then(yes => { if (yes) { S.updAsked = true; updGo(); } }); return; }
     S.updAsked = true; S.updErr = null; S.updWant = u.latest;
     if (u.action === 'restart' && u.canRestart && !running()) { updRestart(); return; }
     if (u.action === 'restart') { updRender(); return; }   // after the task: onState restarts it
@@ -41505,9 +41552,8 @@
       if (st.console && !offlineId(id)) {        // opened as the download to edit and send
         const why = snapshotWhy({older: b.dataset.latest !== 'true', sent: b.dataset.sent === 'true'});
         if (why && !confirm(T(`${why} Sending it replaces every GTA VI save on the PS5 with the versions from that download. Open it?`) + '\n' + dateOf(id.split('/')[0]))) return;
-        if (dirtySlots(st).length && !confirm(T('Open another save? Edits you haven’t saved here are lost.'))) return;
-        api('/api/open-history', {session: id}).then(next => { returnTarget = null; S.returnSession = null; S.manualView = 'edit'; S.mainKey = ''; onState(next);
-          if (returnFile) autoPackReturn(next); }).catch(pickError);      // sendloop-162: a file waiting goes into the same save
+        askThen(dirtySlots(st).length, 'open', () => api('/api/open-history', {session: id}).then(next => { returnTarget = null; S.returnSession = null; S.manualView = 'edit'; S.mainKey = ''; onState(next);
+          if (returnFile) autoPackReturn(next); }).catch(pickError));      // sendloop-162: a file waiting goes into the same save
         return;
       }
       const box = b.closest('li')?.querySelector('[data-backup-slots]');      // before a PS5 is chosen: its saves, to open one on its own
@@ -41541,11 +41587,10 @@
     }
     if (a === 'open-kept') {                     // the download to send instead (keptCard): opened on the Send back step
       if (running()) return;
-      if (dirtySlots(S.state).length && !confirm(T('Open another save? Edits you haven’t saved here are lost.'))) return;
-      api('/api/open-history', {session: b.dataset.id}).then(next => { returnTarget = null; S.returnSession = null;
+      askThen(dirtySlots(S.state).length, 'open', () => api('/api/open-history', {session: b.dataset.id}).then(next => { returnTarget = null; S.returnSession = null;
         S.manualView = returnFile || b.dataset.to === 'edit' ? 'edit' : 'send'; S.mainKey = ''; onState(next); window.scrollTo({top: 0});
         if (returnFile) autoPackReturn(next); })        // sendloop-162: the file into the same save, as after a download
-        .catch(e => problemNear(b, {code: e.code || 'internal', detail: e.detail || ''}));
+        .catch(e => problemNear(b, {code: e.code || 'internal', detail: e.detail || ''})));
       return;
     }
     if (a === 'send-unchanged') {                // sendUnchangedCard: the originals in place, nothing to undo, then Send as usual
@@ -41599,8 +41644,7 @@
     if (a === 'update-restart') {               // Save Garage starts again and installs the update; refused while a task runs
       if (running()) return;
       const unsaved = (S.state?.slots || []).some(x => editCount(draftOf(x.file), x.file) && dirty(x));
-      if (unsaved && !confirm(T('Restart Save Garage now? Edits you haven’t saved here are lost.'))) return;
-      updRestart();
+      askThen(unsaved, 'restart', updRestart);
       return;
     }
     if (a === 'key-check') { keyCheck(true); S.mainKey = ''; renderMain(); return; }
@@ -43238,8 +43282,8 @@
     mast.addEventListener('pointerleave', () => aim(0));
   })();
   lanQr();
-  $('#quit').addEventListener('click', () => {
-    if (!confirm(T('Quit Save Garage? Edits you haven\u2019t saved here are lost.'))) return;
+  $('#quit').addEventListener('click', async () => {
+    if (!await askEdits('quit')) return;
     dkFlush(false).then(() => api('/api/quit', {})).then(() => { document.body.innerHTML = '<main id="main"><section class="title-card"><h1>Save Garage has closed</h1><p>You can close this tab.</p></section></main>'; })
       .catch(e => problemToast(e));
   });
