@@ -486,6 +486,17 @@ class Limits(unittest.TestCase):
         self.assertEqual(set(got), {'limited'})
         self.assertLessEqual(got['limited'] - self.mono[0], 3600)
 
+    def test_a_long_one_is_kept_to_its_end(self):                   # a restart forgot all but the first hour
+        s = self.store()
+        s.put('limited', self.mono[0] + 5 * 3600)
+        s.put('relayPause', self.mono[0] + 20)                      # another one written later keeps it
+        self.restart(2 * 3600)
+        self.assertAlmostEqual(self.store().load()['limited'] - self.mono[0], 3 * 3600, delta=1)
+        self.wall[0] -= 10 * 86400                                  # the clock set back: no longer than was asked
+        self.assertLessEqual(self.store().load()['limited'] - self.mono[0], 5 * 3600)
+        self.store().put('limited', 0)
+        self.assertFalse({'limited', 'limitedFor'} & set(json.loads(self.path.read_text())))
+
     def test_a_file_that_cant_be_read_is_none(self):
         self.path.write_text('{nope')
         self.assertEqual(self.store().load(), {})
