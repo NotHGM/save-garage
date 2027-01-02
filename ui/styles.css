@@ -7182,3 +7182,24 @@ details.cp3-details pre { max-width: 100%; overflow-x: auto; }
 .sg-flash { animation: sg-flash 1.2s ease-out; }
 @keyframes sg-flash { 0%, 40% { box-shadow: 0 0 0 6px rgb(243 65 60 / .65); } 100% { box-shadow: 0 0 0 0 transparent; } }
 @media (prefers-reduced-motion: reduce) { .sg-flash { animation: none; } }
+/* the key meter: a neon sign that stays at the bottom of the window while the step is longer than it */
+.key-meter { --km: var(--sg-lagoon); position: sticky; bottom: calc(var(--bar-h, 0px) + var(--sg-space-3)); z-index: 3; display: grid; grid-template-columns: auto minmax(9rem, 1fr) auto; align-items: center; gap: var(--sg-space-3) var(--sg-space-5);
+  padding: .8rem 1.1rem; border-radius: var(--sg-radius-md); background: var(--sg-night-950); border: 2px solid var(--km); box-shadow: 0 0 18px color-mix(in oklab, var(--km) 45%, transparent), inset 0 0 14px color-mix(in oklab, var(--km) 16%, transparent); color: var(--sg-shell); }
+.key-meter.is-low { --km: var(--sg-coral); }
+.key-meter.is-hold { --km: var(--sg-sign-red); }
+.key-meter strong { display: flex; align-items: center; gap: .4rem; }
+.key-meter .km-now strong { color: var(--km); text-shadow: 0 0 10px color-mix(in oklab, var(--km) 60%, transparent); }
+.key-meter span { font-size: var(--sg-text-label); color: var(--sg-smoke); font-variant-numeric: tabular-nums; }
+.km-count { display: flex; align-items: center; gap: .8rem; }
+.km-count .fig { min-width: 1.2em; font-size: 2.6rem; line-height: 1; text-align: center; color: var(--km); text-shadow: 0 0 14px color-mix(in oklab, var(--km) 60%, transparent); }
+.key-meter .icon { flex: none; width: 1.15rem; height: 1.15rem; }
+.km-tubes { display: flex; gap: 4px; }
+.km-tubes i { flex: 1; height: 1.1rem; border-radius: var(--sg-radius-pill); border: 1px solid color-mix(in oklab, var(--km) 45%, transparent); }
+.km-tubes .on { background: var(--km); box-shadow: 0 0 8px var(--km); }
+@media (max-width: 48rem) {
+  .key-meter { grid-template-columns: minmax(0, 1fr); gap: .45rem; padding: .6rem .8rem; }
+  .km-count .fig { font-size: 1.9rem; }
+  .km-tubes i { height: .5rem; }
+  .key-meter .km-now span { display: none; }
+}
+@media (max-height: 32rem) { .key-meter { position: static; } }

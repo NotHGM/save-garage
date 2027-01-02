@@ -15629,5 +15629,14 @@
 "It comes in short clouds when you pull away at full throttle, not while you rev standing still.": "Er kommt in kurzen Wolken, wenn du mit Vollgas anfährst, nicht wenn du im Stand Gas gibst.",
 "Tested on a PC": "Am PC getestet",
 "Ready maps, builds and races were tested in the game on a PC.": "Fertige Karten, Bauten und Rennen wurden im Spiel auf einem PC getestet.",
-"On a PS5 or an Xbox, keep a backup and start with a small build.": "Auf einer PS5 oder Xbox behalte eine Sicherung und fang mit einem kleinen Bau an."
+"On a PS5 or an Xbox, keep a backup and start with a small build.": "Auf einer PS5 oder Xbox behalte eine Sicherung und fang mit einem kleinen Bau an.",
+"GarlicSaves asks to wait {0}": "GarlicSaves verlangt {0} Wartezeit",
+"GarlicSaves’ limit is reached": "Das Limit von GarlicSaves ist erreicht",
+"Wait {0} for a whole send": "Warte {0} für ein ganzes Senden",
+"Enough for a send": "Genug für ein Senden",
+"GarlicSaves transfer keys": "Transfer-Schlüssel von GarlicSaves",
+"{0} of about {1} used in 12 hours": "{0} von etwa {1} in 12 Stunden verbraucht",
+"GarlicSaves sets this limit. The count is this computer’s.": "GarlicSaves legt dieses Limit fest. Gezählt wird auf diesem Computer.",
+"transfer key left": "Transfer-Schlüssel übrig",
+"transfer keys left": "Transfer-Schlüssel übrig"
 }

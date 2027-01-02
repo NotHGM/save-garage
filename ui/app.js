@@ -186,6 +186,19 @@
       ${gsReset()}<div class="row"><button class="btn small" type="button" data-act="key-room-anyway">${esc(T('I deleted it already: show the steps'))}</button></div></div>`;
   }
   const roomIn = s => { const m = Math.max(1, Math.ceil(s / 60)), h = Math.floor(m / 60); return (h ? T('{0} h {1} min').replace('{0}', h).replace('{1}', m % 60) : T('{0} min').replace('{0}', m)); };
+  // the same count as a sign that stays in view on the Send back step, before the send and while it runs: a lit tube for each
+  // key used, the limit, and the wait when there is one (GarlicSaves' own, or until a whole send has room)
+  function keyMeter(st) {
+    const r = st?.garlic?.keysRoom;
+    if (!r || gsPrio()) return '';
+    const used = r.limit - r.left, b = keyBlock(st), hold = b?.why === 'limited', low = r.left < r.need;
+    const now = hold ? (b.seconds ? T('GarlicSaves asks to wait {0}').replace('{0}', roomIn(b.seconds)) : T('GarlicSaves’ limit is reached'))
+      : low ? T('Wait {0} for a whole send').replace('{0}', roomIn(r.seconds)) : T('Enough for a send');
+    return `<aside class="key-meter ${hold ? 'is-hold' : low ? 'is-low' : 'is-ok'}" data-key-meter aria-label="${esc(T('GarlicSaves transfer keys'))}">
+      <div class="km-count"><b class="fig">${r.left}</b><div><strong>${esc(T(r.left === 1 ? 'transfer key left' : 'transfer keys left'))}</strong><span>${esc(T('{0} of about {1} used in 12 hours').replace('{0}', used).replace('{1}', r.limit))}</span></div></div>
+      <div class="km-tubes" aria-hidden="true">${Array.from({length: r.limit}, (_, i) => `<i${i < used ? ' class="on"' : ''}></i>`).join('')}</div>
+      <div class="km-now"><strong>${ic(hold || low ? 'danger' : 'check-circle')}${esc(now)}</strong><span>${esc(T('GarlicSaves sets this limit. The count is this computer’s.'))}</span></div></aside>`;
+  }
   function sendSafeNotice() {
     const over = S.overwrite, room = keyRoom(S.state);
     if (room) return keyRoomCard(room);
@@ -3221,7 +3234,7 @@
       ['connect', 'download'].includes(view) ? [st.savesHere, st.savesFolder].join(',') : '',
       view === 'connect' ? !!st.garlic?.signedIn && !st.garlic.devKey : '',
       view === 'send' ? [Math.round((st.keyService?.refusedAgo ?? -60) / 60), st.backupReady, sentBack(job), (st.slots || []).map(x => x.modified).join(''), keyBlock(st)?.why || '',
-        Math.ceil((keyBlock(st)?.seconds || 0) / 5), S.keyCheck?.done ? 1 : 0, S.keyCheck?.busy ? 1 : 0, keyRoom(st) ? `${keyRoom(st).left}/${Math.ceil(keyRoom(st).seconds / 60)}` : '',
+        Math.ceil((keyBlock(st)?.seconds || 0) / 5), S.keyCheck?.done ? 1 : 0, S.keyCheck?.busy ? 1 : 0, keyRoom(st) ? 1 : 0, st.garlic?.keysRoom ? `${st.garlic.keysRoom.left}/${Math.ceil(st.garlic.keysRoom.seconds / 60)}` : '',
         (st.users || []).map(u => u.id).join(' '), S.sendTo || '', prepState(st, job, sendTarget(st)), JSON.stringify(st.sendPrep || null)].join(',') : '',
       ['signin', 'pair', 'download'].includes(view) ? signinKey(st) : '',
       ['pair', 'download', 'send'].includes(view) ? job.status === 'running' && job.kind !== 'garlic-backup' : '',
@@ -37667,6 +37680,7 @@
         <div class="opt"><label class="toggle small exp-switch"><input type="checkbox" role="switch" data-overwrite-send aria-describedby="overwrite-help" ${S.overwrite ? 'checked' : ''} ${running() ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> <span>Try replacing without deleting the save on the PS5</span></label> ${riskTag('experimental')}
           <p class="help" id="overwrite-help">Stamps the current time on the outgoing save list and file headers, clears cloud auto-sync flags, and uses a fresh source console ID so the PS5 may replace the existing GTA VI save without deleting it first. Keep a backup first. If the PS5 still says there’s nothing to transfer, turn this off and delete the GTA VI save on the PS5 as usual.</p></div>`, 'If sending fails')}
         ${uploading ? '' : CLOUD_HOST}
+        ${keyMeter(st)}
       </div>`;
   }
   // under the job box: the network checklist when the upload sits at "PS5 connected" (renderStall). The slot stays in

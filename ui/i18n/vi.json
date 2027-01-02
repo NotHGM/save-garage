@@ -15629,5 +15629,14 @@
 "It comes in short clouds when you pull away at full throttle, not while you rev standing still.": "Khói ra từng đợt ngắn khi bạn đạp hết ga xuất phát, không phải khi đứng yên rồ ga.",
 "Tested on a PC": "Đã thử trên PC",
 "Ready maps, builds and races were tested in the game on a PC.": "Bản đồ có sẵn, công trình và cuộc đua đã được thử trong game trên PC.",
-"On a PS5 or an Xbox, keep a backup and start with a small build.": "Trên PS5 hoặc Xbox, hãy giữ bản sao lưu và bắt đầu với một công trình nhỏ."
+"On a PS5 or an Xbox, keep a backup and start with a small build.": "Trên PS5 hoặc Xbox, hãy giữ bản sao lưu và bắt đầu với một công trình nhỏ.",
+"GarlicSaves asks to wait {0}": "GarlicSaves yêu cầu chờ {0}",
+"GarlicSaves’ limit is reached": "Đã chạm giới hạn của GarlicSaves",
+"Wait {0} for a whole send": "Chờ {0} để đủ cho một lần gửi",
+"Enough for a send": "Đủ cho một lần gửi",
+"GarlicSaves transfer keys": "Khóa truyền của GarlicSaves",
+"{0} of about {1} used in 12 hours": "Đã dùng {0} trong khoảng {1} khóa trong 12 giờ",
+"GarlicSaves sets this limit. The count is this computer’s.": "GarlicSaves đặt giới hạn này. Số đếm là của máy tính này.",
+"transfer key left": "khóa truyền còn lại",
+"transfer keys left": "khóa truyền còn lại"
 }
