@@ -41019,26 +41019,40 @@
   };
   if ($('#mast')) new ResizeObserver(topRoom).observe($('#mast'));
   const navSize = new ResizeObserver(topRoom);        // the sections grow a row when their names are translated
-  // ---- THE SECOND MENU: on a long page, a row under the sections with the headings of the page, the one being read
-  // marked as the page scrolls. Sections with tabs of their own (Garage, Wardrobe, NPC swap) and the maps keep the room
-  const SUB_PAGES = new Set(['money', 'ammo', 'consumables', 'body', 'stats', 'completion', 'missions', 'world', 'trophies', 'fix', 'data']);
+  // ---- THE SECOND MENU: a row under the sections with the parts of the page, the one being read marked as the page scrolls.
+  // On every page with two parts or more, or only on those of three screens or more (Display, Second menu). Garage, Wardrobe
+  // and NPC swap keep their own tabs: the row has the parts of the tab that is open, not the tabs again
+  // a part that is folded away counts too: on Guns and ammo, Garage and others most of the page is in these
+  const SUB_FOLDS = '.plat-more, .cp3-fold, .mx-fold, .wd3-fold, .ns-fold, .ga-bulk-d, .st3-fold, .mg3-over';
+  // a part's own name, without the tag, the count or the line of help beside it
+  const subText = h => {
+    const named = h.tagName !== 'SUMMARY' ? h : h.querySelector('h2, h3, h4, .pm-text > span:first-child, strong, b') || [...h.children].find(x => x.tagName === 'SPAN' && x.textContent.trim() && !x.matches('[class*=risk], [class*=count]')) || h;
+    const own = named.cloneNode(true);
+    for (const x of own.querySelectorAll('[class*=risk], [class*=count], .n, .help, small, svg')) x.remove();
+    return T(own.textContent.trim().replace(/\s+/g, ' '));
+  };
   function subHeads() {
     const name = SECTIONS.find(([id]) => id === S.tab)?.[1], title = h => h.matches('.mx-title, .pp3-adv h2') || (h.tagName === 'H2' && [name, T(name)].includes(h.textContent.trim()));
-    const all = $$('#panel :is(h2, h3)').filter(h => h.offsetParent && h.textContent.trim() && !title(h) && !h.closest('details:not([open]), dialog, [data-no-sub]')), top = all.filter(h => h.tagName === 'H2');
-    return (top.length > 3 ? top : all).slice(0, 24);
+    const shown = h => h.offsetParent && h.textContent.trim() && !h.closest('dialog, [data-no-sub]');
+    const all = $$('#panel :is(h2, h3)').filter(h => shown(h) && !title(h) && !h.closest('details:not([open])')), top = all.filter(h => h.tagName === 'H2');
+    if (all.length >= 4) return (top.length > 3 ? top : all).slice(0, 24);
+    const folds = $$('#panel details').filter(d => d.matches(SUB_FOLDS) && !d.parentElement.closest('details')).map(d => d.querySelector(':scope > summary')).filter(s => s && shown(s));
+    if (all.length + folds.length < 2) return $$('#panel :is(h3, h4, legend, .cl-sl-g > span)').filter(h => shown(h) && !title(h) && !h.closest('details:not([open])')).slice(0, 24);      // Body sliders: its smaller headings
+    const names = folds.map(subText);           // the same fold under Lucia and under Jason: their headings lead there
+    return [...all.filter(h => !folds.some(s => s.contains(h))), ...folds.filter((s, i) => names.indexOf(names[i]) === names.lastIndexOf(names[i]))].sort((a, b) => a.compareDocumentPosition(b) & 4 ? -1 : 1).slice(0, 24);
   }
   let subJump = 0;
-  // worth a row of its own: four parts or more, and a page of three screens or more
-  const subLong = (heads, high) => heads >= 4 && high >= 3 * window.innerHeight;
+  // worth a row: two parts or more, and with Only on long pages a page of three screens or more
+  const subLong = (heads, high, every) => heads >= 2 && (every || high >= 3 * window.innerHeight);
   function subNav() {
     const nav = main.querySelector('.edit-nav'), old = main.querySelector('.sub-nav'), panelEl = $('#panel');
-    const heads = nav && panelEl && SUB_PAGES.has(S.tab) ? subHeads() : [];
+    const heads = nav && panelEl ? subHeads() : [];
     navSize.disconnect(); if (nav) navSize.observe(nav);
-    if (!subLong(heads.length, panelEl?.offsetHeight || 0)) { old?.remove(); topRoom(); return; }
+    if (!subLong(heads.length, panelEl?.offsetHeight || 0, document.documentElement.dataset.secondMenu !== 'long')) { old?.remove(); topRoom(); return; }
     const x = old?.querySelector('.sub-row')?.scrollLeft || 0, had = document.activeElement?.closest?.('.sub-nav') ? [...old.querySelectorAll('button')].indexOf(document.activeElement) : -1;
     const el = document.createElement('nav');
     el.className = 'sub-nav'; el.setAttribute('aria-label', T('In this section'));
-    el.innerHTML = `<div class="sub-row">${heads.map((h, i) => { h.id ||= `sub-h-${i}`; return `<button type="button" class="sub-i" data-act="sub-jump" data-to="${esc(h.id)}"><span>${esc(h.textContent.trim())}</span></button>`; }).join('')}</div>`;
+    el.innerHTML = `<div class="sub-row">${heads.map((h, i) => { h.id ||= `sub-h-${i}`; return `<button type="button" class="sub-i" data-act="sub-jump" data-to="${esc(h.id)}"><span>${esc(subText(h))}</span></button>`; }).join('')}</div>`;
     if (old) old.replaceWith(el); else nav.after(el);
     navSize.observe(el);
     el.querySelector('.sub-row').scrollLeft = x;
@@ -41063,6 +41077,7 @@
     for (const b of items) if (b === on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
     subShow(on);
   }
+  new MutationObserver(() => subNav()).observe(document.documentElement, {attributes: true, attributeFilter: ['data-second-menu']});     // changed in Display
   let subTick = 0;
   addEventListener('scroll', () => { subTick ||= requestAnimationFrame(() => { subTick = 0; subSpy(); }); }, {passive: true});
   // the page keeps room for the bar, and toasts sit above it
@@ -42778,7 +42793,9 @@
       const h = document.getElementById(b.dataset.to);
       if (!h) return;
       subJump = Date.now() + 900; subMark(b);
-      const group = h.closest('.group, section'), box = group && group.id !== 'panel' && group.querySelector('h2, h3') === h ? group : h;
+      const fold = h.tagName === 'SUMMARY' ? h.parentElement : null;
+      if (fold) fold.open = true;               // a folded part opens
+      const group = h.closest('.group, section'), box = fold || (group && group.id !== 'panel' && group.querySelector('h2, h3') === h ? group : h);
       window.scrollTo({top: window.scrollY + box.getBoundingClientRect().top - main.querySelector('.sub-nav').getBoundingClientRect().height - (parseFloat(document.documentElement.style.getPropertyValue('--nav-room')) || 0) - 12, behavior: motionOK() ? 'smooth' : 'auto'});
       return;
     }
