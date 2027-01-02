@@ -30716,7 +30716,7 @@
   const PM_MINE = 'These part merges are experimental and largely untested on console, so keep a backup of your save.';
   const pmGarage = () => S.models3d?.manifest?.garage || {};
   // EXPCODES' FORK: a car being added that gets a record takes the studio's edits too (garage.py add 'mmswap'), in the same Save
-  const stAddWrites = a => !!a && a.record === 'donor' && !a.edition && (!a.standout || (!a.slotModel && !!S.garage?.[S.slot]?.standoutMods)) && !a.armed && !a.shared;   // standoutMods: garage.py takes them
+  const stAddWrites = a => !!a && a.record === 'donor' && !a.edition && (!a.standout || (!a.slotModel && (!S.garage?.[S.slot] || !!S.garage[S.slot].standoutMods))) && !a.armed && !a.shared;   // standoutMods: garage.py takes them. Before the garage is read: kept, or saving a reopened save without opening the Garage lost them
   const pmWrites = (file, car) => (car.kind === 'car' && !!car.v.modEdit) || (car.kind === 'add' && stAddWrites(car.a));   // EXPCODES' FORK: forced, no Experimental needed
   function pmStore(file, car, make) {
     if (car.kind === 'add' && pmWrites(file, car)) { if (make) car.a.mm ||= {}; return car.a.mm || {}; }
