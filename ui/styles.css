@@ -7182,3 +7182,21 @@ details.cp3-details pre { max-width: 100%; overflow-x: auto; }
 .sg-flash { animation: sg-flash 1.2s ease-out; }
 @keyframes sg-flash { 0%, 40% { box-shadow: 0 0 0 6px rgb(243 65 60 / .65); } 100% { box-shadow: 0 0 0 0 transparent; } }
 @media (prefers-reduced-motion: reduce) { .sg-flash { animation: none; } }
+
+/* Body sliders: each group (Butt, Chest, Muscle, Weight ...) has a colour of its own: a thick line where it starts, its name
+   large, and its sliders in the same colour */
+:root { --bg-butt: #ff86d0; --bg-chest: #7cc4ff; --bg-hip: #ffb054; --bg-muscle: #ff7d73; --bg-thigh: #b9d65a; --bg-weight: #4fe0d0; --bg-breasts: #b79bff; --bg-belly: #ffd84d; --bg-other: #c3ccd9; }
+:root[data-theme="light"] { --bg-butt: #a31579; --bg-chest: #0b5f9e; --bg-hip: #8f4a00; --bg-muscle: #b3261e; --bg-thigh: #55620f; --bg-weight: #00695f; --bg-breasts: #5f3fc0; --bg-belly: #6e5800; --bg-other: #4b5565; }
+[data-sl-g] { --gc: var(--bg-other); }
+[data-sl-g="Butt"] { --gc: var(--bg-butt); } [data-sl-g="Chest"] { --gc: var(--bg-chest); } [data-sl-g="Hip"] { --gc: var(--bg-hip); } [data-sl-g="Muscle"] { --gc: var(--bg-muscle); }
+[data-sl-g="Thigh"] { --gc: var(--bg-thigh); } [data-sl-g="Weight"] { --gc: var(--bg-weight); } [data-sl-g="Breasts"] { --gc: var(--bg-breasts); } [data-sl-g="Belly"] { --gc: var(--bg-belly); }
+.cl-sl-list > .cl-sl-g { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .2rem 1rem; margin: 1.8rem 0 .4rem; padding: .7rem .8rem .5rem; border: 0; border-top: 4px solid var(--gc); border-radius: 3px 3px 0 0;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--gc) 18%, transparent), transparent); color: var(--gc); font: var(--sg-text-weight-strong) 1.3rem/1.2 var(--sg-font-display); }
+.cl-sl-list > .cl-sl-g:first-child { margin-top: .4rem; }
+.cl-sl-list > .cl-sl-g[hidden] { display: none; }
+.cl-sl-g small { color: var(--sg-text-2); font: var(--sg-text-small)/1.2 var(--sg-font-text); font-variant-numeric: tabular-nums; }
+.cl-sl-list > .cl-sl { grid-template-columns: 6.5rem minmax(0, 1fr) 4rem 4.6rem auto; padding-inline: .8rem .2rem; border-inline-start: 3px solid color-mix(in srgb, var(--gc) 45%, transparent); }
+.cl-sl-list input[type="range"] { accent-color: var(--gc); }
+.cl-sl.is-on .cl-sl-v { color: var(--gc); }
+.cl-sl-v.is-def { color: var(--sg-text-3); font-size: .8rem; font-weight: 400; }
+.cl-sl-u { min-height: 1.5rem; padding: 0; font-size: .8rem; }
