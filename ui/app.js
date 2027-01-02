@@ -42654,13 +42654,15 @@
       if (a === 'ga-replace') {                 // choose a model for this car's spot; switches straight to Add a car
         const spot = b.dataset.spot, on = S.ga.replaceFor?.file === s.file && S.ga.replaceFor.spot === spot;
         if (!on && gaLastStop(s.file, gaCarAt(s.file, spot).v)) return;
-        if (on) S.ga.replaceFor = null;
-        else { const car = gaCarAt(s.file, spot); S.ga.replaceFor = {file: s.file, spot, ident: b.dataset.ident || spot, label: car.label};
+        // pressed again ("Choosing…") it goes back to the cars with the same choice: only Cancel gives it up. It used to end it
+        // without a word, and the next car went to the first free spot, in another garage
+        if (!on) { const car = gaCarAt(s.file, spot); S.ga.replaceFor = {file: s.file, spot, ident: b.dataset.ident || spot, label: car.label};
           delete g.remove[spot]; delete S.ga.open[`${s.file}:${spot}`];
           if (car.v?.key) { delete g.plates[car.v.key]; delete g.upgrades[car.v.key]; }
-          S.ga.sub = 'add'; }
+        }
+        S.ga.sub = 'add';
         gaRender();
-        if (!on) { $('#ga-replace-bar')?.scrollIntoView({block: 'center', behavior: motionOK() ? 'smooth' : 'auto'}); $('#ga-q')?.focus({preventScroll: true}); }
+        $('#ga-replace-bar')?.scrollIntoView({block: 'center', behavior: motionOK() ? 'smooth' : 'auto'}); $('#ga-q')?.focus({preventScroll: true});
         return;
       }
       if (a === 'ga-repl-cancel') {
@@ -42701,7 +42703,7 @@
       if (a === 'ga-here') {                    // the next car goes to this spot; switches straight to Add a car
         const spot = b.dataset.spot, on = S.ga.target?.file === s.file && S.ga.target.spot === spot;
         S.ga.target = on ? null : {file: s.file, spot};
-        if (!on) S.ga.sub = 'add';
+        if (!on) { S.ga.sub = 'add'; S.ga.replaceFor = null; }       // a Replace left open would take the car to its own spot
         gaRender();
         if (!on) { $('#ga-target')?.scrollIntoView({block: 'center', behavior: motionOK() ? 'smooth' : 'auto'}); $('#ga-q')?.focus({preventScroll: true}); }
         return;
