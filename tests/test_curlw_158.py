@@ -10,6 +10,7 @@ Nothing goes to the network: the curlshim check talks to 127.0.0.1."""
 import http.server
 import json
 import os
+import shlex
 import shutil
 import stat
 import sys
@@ -38,7 +39,7 @@ KEY = 'sgk_' + 'k' * 40
 # its header blocks to standard output for -D -, its body to -o's file (standard output for -o - or no -o), then the
 # exit code it says (0 unless given: 43 after the whole answer is the reporter's VPN case). Every command line it gets
 # goes to calls.jsonl.
-FAKE = r'''#!%s
+FAKE = r'''
 import json, os, sys
 here = os.path.dirname(os.path.abspath(__file__))
 args = sys.argv[1:]
@@ -63,9 +64,9 @@ elif dest != os.devnull:
         f.write(body)
 out.flush()
 if a.get('exit'):
-    sys.stderr.write('curl: (%%d) A libcurl function was given a bad argument\n' %% a['exit'])
+    sys.stderr.write('curl: (%d) A libcurl function was given a bad argument\n' % a['exit'])
 sys.exit(a.get('exit', 0))
-''' % sys.executable
+'''
 
 
 def head(status, reason='', headers=(), version='HTTP/1.1', before=''):
@@ -113,8 +114,11 @@ class FakeCurl:
         self.dir = tempfile.mkdtemp()
         test.addCleanup(shutil.rmtree, self.dir, True)
         self.path = os.path.join(self.dir, 'curl')
-        with open(self.path, 'w') as f:
+        # A shebang cannot quote a Python path containing spaces.
+        with open(self.path + '.py', 'w') as f:
             f.write(FAKE)
+        with open(self.path, 'w') as f:
+            f.write('#!/bin/sh\nexec %s "$0.py" "$@"\n' % shlex.quote(sys.executable))
         os.chmod(self.path, os.stat(self.path).st_mode | stat.S_IEXEC)
         self.answer(status, body, headers, version, before)
 

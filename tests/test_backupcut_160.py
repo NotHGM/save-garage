@@ -19,6 +19,7 @@ place (test_freewait_1594). Nothing goes to a network; every wait is scaled down
 import json
 import math
 import os
+import shlex
 import shutil
 import stat
 import sys
@@ -44,7 +45,7 @@ IMAGE = b'\0' * 8 + b'\x0b\x2a\x33\x01' + b'I' * (0x10000 - 12)
 # The fake curl: each call takes the next answer of script.json (the last one again once they run out): its header
 # block to standard output (-D -), its body to -o's file unless 'cut_body' (the connection was cut before the body came),
 # then its exit code. /relay/status gets {"crypt": status.txt's word}. Every command line goes to calls.jsonl.
-FAKE = r'''#!%s
+FAKE = r'''
 import json, os, sys
 here = os.path.dirname(os.path.abspath(__file__))
 args = sys.argv[1:]
@@ -55,7 +56,7 @@ out = sys.stdout.buffer
 if url.endswith('/status'):
     word = open(os.path.join(here, 'status.txt')).read().strip()
     body = json.dumps({'crypt': word}).encode()
-    out.write(b'HTTP/2 200\r\ncontent-length: %%d\r\n\r\n' %% len(body) + body)
+    out.write(b'HTTP/2 200\r\ncontent-length: %d\r\n\r\n' % len(body) + body)
     sys.exit(0)
 with open(os.path.join(here, 'calls.jsonl'), 'a') as f:
     f.write(json.dumps(args) + '\n')
@@ -73,9 +74,9 @@ if not a.get('cut_body'):
             f.write(body)
 out.flush()
 if a.get('exit'):
-    sys.stderr.write('curl: (%%d) Failed sending data to the peer\n' %% a['exit'])
+    sys.stderr.write('curl: (%d) Failed sending data to the peer\n' % a['exit'])
 sys.exit(a.get('exit', 0))
-''' % sys.executable
+'''
 
 
 def head(status, headers=(), version='HTTP/2'):
@@ -96,8 +97,11 @@ class FakeCurl:
         self.dir = tempfile.mkdtemp()
         test.addCleanup(shutil.rmtree, self.dir, True)
         self.path = os.path.join(self.dir, 'curl')
-        with open(self.path, 'w') as f:
+        # A shebang cannot quote a Python path containing spaces.
+        with open(self.path + '.py', 'w') as f:
             f.write(FAKE)
+        with open(self.path, 'w') as f:
+            f.write('#!/bin/sh\nexec %s "$0.py" "$@"\n' % shlex.quote(sys.executable))
         os.chmod(self.path, os.stat(self.path).st_mode | stat.S_IEXEC)
         with open(os.path.join(self.dir, 'status.txt'), 'w') as f:
             f.write(status)
