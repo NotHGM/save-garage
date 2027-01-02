@@ -742,6 +742,26 @@ for (const [width, size, dir] of [[112, '100', 'ltr'], [126, '150', 'ltr'], [92,
         listTop, height: innerHeight, catRows, stacked: getComputedStyle(document.querySelector('.wdx-br-body')).display === 'block' };
     }, studio));
   }
+  // A short window at 200%: Put in my save stays whole and in reach, the … stays with its word, and with everything taken
+  // off "Nothing on yet" is there once.
+  await pg.setViewportSize({ width: 1280, height: 720 });
+  await pg.evaluate(() => { document.documentElement.dir = 'ltr'; SGAppearance.chooseSize('200'); });
+  await settle(pg);
+  out.quickShort = await pg.evaluate(async studio => {
+    const shown = e => e.getClientRects().length > 0, status = document.querySelector('[data-wdx-status]');
+    const before = shown(status);
+    studio.bus.emit('outfit:change', { who: 'lucia' });
+    const write = document.querySelector('.wdx-acts [data-wdx-write]'), r = write.getBoundingClientRect();
+    const foot = document.querySelector('.wdx-foot').getBoundingClientRect(), share = document.querySelector('.wdx-keep [data-wdx-share] span');
+    const whole = r.top >= foot.top && r.bottom <= foot.bottom && r.bottom <= innerHeight;
+    const reachable = [[.1, .2], [.5, .5], [.9, .8]].every(([x, y]) => write.contains(document.elementFromPoint(r.left + r.width * x, r.top + r.height * y)));
+    share.textContent = 'Compartilhar…';
+    const range = document.createRange();
+    range.selectNodeContents(share);
+    const lines = new Set([...range.getClientRects()].map(x => Math.round(x.top))).size;
+    const at = status.getBoundingClientRect(), seen = shown(status) && status.contains(document.elementFromPoint(at.left + 8, at.top + at.height / 2));
+    return { before, whole, reachable, lines, text: status.textContent, seen, wearing: shown(document.querySelector('.wdx-chips-empty')) };
+  }, studio);
   await ctx.close();
 }
 

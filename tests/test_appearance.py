@@ -523,6 +523,14 @@ class InTheBrowser(unittest.TestCase):
                 if row['width'] >= 1280:                                      # and the first clothes show without scrolling
                     self.assertLess(row['listTop'], row['height'] - 120, row)
 
+    def test_wardrobe_quick_mode_in_a_short_window(self):
+        q = self.M['quickShort']
+        self.assertTrue(q['whole'] and q['reachable'], q)                     # Put in my save, below the buttons that scroll
+        self.assertEqual(q['lines'], 1, q)
+        self.assertTrue(q['before'] and q['seen'], q)
+        self.assertTrue(q['text'].startswith('Nothing on yet.'), q)
+        self.assertFalse(q['wearing'], q)                                     # once, where it is in view
+
     def test_default_is_dark_at_100(self):
         for f in (self.M['fresh'], self.M['freshOnLightSystem']):     # a light system doesn't change the default
             self.assertIsNone(f['theme'])

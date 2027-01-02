@@ -357,6 +357,7 @@ function drawFooter(ctx) {
   const st = ctx.store.get(), o = ctx.store.outfit(st.who), n = o.pieces.length;
   const status = q(ctx, '[data-wdx-status]'), list = q(ctx, '[data-wdx-counts]'), sum = q(ctx, '[data-wdx-sum]');
   if (sum) sum.dataset.wdxEmpty = String(!n);
+  q(ctx, '.wdx-shell')?.setAttribute('data-wdx-none', String(!n && !!me.ui.touched));      // the same line as in Wearing (studio.css shows one)
   const check = me.ui.check[st.who];
   const tabN = q(ctx, '[data-wdx-tab-n]');
   if (tabN) tabN.textContent = n ? String(n) : '';
