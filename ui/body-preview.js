@@ -243,7 +243,7 @@ async function referenceRig(viewer, player, signal, disposeTree) {
 
 // The rig only makes the stomach wider or thinner, so Muscle: belly showed nothing. This draws the six-pack on the skin by
 // that slider's amount: a relief worked out from where a point is on the resting body (between the hips and the ribs), so it
-// follows the pose. Save Garage's own drawing: the game's muscle texture isn't in the 3D files. Returns set(0 to 1).
+// follows the pose. Save Garage's own drawing: the game's muscle texture isn't in the 3D files. Returns set(the sliders' amounts).
 const ABS = `
 float sgAbsH(vec3 p) {
   float x = abs(p.x - sgAbsAt.x) / sgAbsAt.w, y = (p.y - sgAbsAt.y) / sgAbsAt.z + .09 * x * x, h = 0.;
@@ -254,6 +254,11 @@ float sgAbsH(vec3 p) {
   }
   return h;
 }`;
+// how much of it shows: the muscle, less as fat covers it (belly weight, a round belly, and half of the sides' weight)
+export const absAmount = r => {
+  const n = k => Number(r?.[k]) || 0, fat = Math.max(0, n('Weight: belly'), n('Belly: roundness'), n('Weight: obliques') / 2);
+  return Math.min(1, Math.max(0, n('Muscle: belly'))) * Math.max(0, 1 - 2 * fat);
+};
 export function bindAbs(viewer) {
   const amount = {value: 0};
   viewer.base?.root?.traverse(o => {
@@ -287,7 +292,7 @@ export function bindAbs(viewer) {
       m.needsUpdate = true;
     }
   });
-  return v => { amount.value = Math.min(1, Math.max(0, Number(v) || 0)); };
+  return regions => { amount.value = absAmount(regions); };
 }
 
 export function bindControls(viewer, player, signal, redraw, disposeTree) {

@@ -11425,7 +11425,7 @@
         signal.throwIfAborted();
         B3.who = who; B3.key = key; B3.plain = plain.length > 0;
         const abs = preview.bindAbs(v), pose = preview.bindControls(v, C, signal, () => b3dLive(who), mod.disposeTree);
-        B3_POSE = regions => { abs(regions?.['Muscle: belly']); return pose(regions); };
+        B3_POSE = regions => { abs(regions); return pose(regions); };
         const heels = [...(B3_HEELS?.mid || []), ...(B3_HEELS?.high || [])];
         b3dStance(who, fitted || pieces.some(g => g.slot === 'feet' && heels.includes(g.drawable)));
         b3dLive(who);
@@ -13707,10 +13707,13 @@
     ['big', 'Big', '', {'Belly: roundness': .6, 'Weight: belly': .7, 'Weight: obliques': .6, 'Weight: back': .5, 'Weight: hip': .5, 'Weight: butt': .5, 'Weight: thigh': .5, 'Weight: calf': .3, 'Weight: chest': .5, 'Weight: upper arm': .5, 'Weight: forearm': .3, 'Weight: neck': .4, 'Weight: shoulder': .3}],
     ['athletic', 'Athletic', '', clBulk(.4, -.1, {'Muscle: belly': .8, 'Muscle: obliques': .6, 'Muscle: neck': .2, 'Muscle: hip': .2, 'Weight: belly': -.3, 'Weight: obliques': -.3})],
     ['skinny', 'Skinny', '', clBulk(0, -.6, {'Weight: neck': -.4})],
+    ['chubby', 'Chubby', '', clBulk(0, .4, {'Weight: belly': .3, 'Weight: obliques': .3, 'Weight: neck': .2, 'Weight: butt': .5, 'Weight: hip': .5, 'Weight: thigh': .5})],
     ['fat', 'Fat', '', clBulk(0, .6, {'Weight: belly': .8, 'Weight: obliques': .7, 'Weight: neck': .4, 'Belly: roundness': .6})],
-    ['sixpack', 'Six-pack', '', {'Muscle: belly': 1, 'Muscle: obliques': .6, 'Weight: belly': -.4, 'Weight: obliques': -.3}, 'top part'],
+    ['sixpack', 'Six-pack', '', {'Muscle: belly': 1, 'Muscle: obliques': .6, 'Weight: belly': -.4, 'Weight: obliques': -.3, 'Belly: roundness': null}, 'top part'],
     ['ripped', 'Ripped', '', clBulk(.6, -.4, {'Muscle: belly': 1, 'Muscle: obliques': 1, 'Muscle: neck': .4, 'Muscle: hip': .4, 'Weight: belly': -.7, 'Weight: obliques': -.6}), 'top'],
     ['bodybuilder', 'Bodybuilder', '', clBulk(1, .2, {'Muscle: neck': .8, 'Muscle: hip': .6, 'Weight: belly': -.2, 'Weight: obliques': -.2, 'Weight: hip': 0, 'Weight: neck': .1}), 'top'],
+    ['bombshell', 'Bombshell', 'lucia', {'Breasts: plastic': 1, 'Chest: volume': .8, 'Butt: shape': 1, 'Weight: butt': .5, 'Weight: hip': .4, 'Weight: thigh': .3, 'Weight: belly': -.5, 'Weight: obliques': -.5}, 'top'],
+    ['heartthrob', 'Heartthrob', 'jason', {'Muscle: chest': 1, 'Muscle: shoulder': .8, 'Muscle: biceps': .8, 'Muscle: triceps': .8, 'Muscle: upper arm': .8, 'Muscle: back': .6, 'Muscle: forearm': .6, 'Muscle: belly': .8, 'Muscle: obliques': .4, 'Muscle: butt': .8, 'Muscle: thigh': .4, 'Muscle: calf': .4, 'Butt: shape': .5, 'Weight: belly': -.4, 'Weight: obliques': -.4}, 'top'],
     ['gaunt', 'Drug addict', '', clBulk(0, -1, {'Weight: neck': -.8}), 'top'],
     ['superfat', 'Super fat', '', clBulk(0, 1, {'Belly: roundness': 1}), 'top']];
   const clQuickIs = (id, what) => (CL_QUICK.find(x => x[0] === id)?.[4] || '').split(' ').includes(what);
@@ -13720,7 +13723,7 @@
     for (const [name, amt] of Object.entries(q?.[3] || {})) {
       const x = (Array.isArray(R?.sliders) ? R.sliders : []).find(y => y?.name === name);
       if (!x) return null;
-      out[x.id] = x.opts.reduce((a, b) => (Math.abs(b[0] - amt) < Math.abs(a[0] - amt) - 1e-9 ? b : a))[1];
+      out[x.id] = amt === null ? '' : x.opts.reduce((a, b) => (Math.abs(b[0] - amt) < Math.abs(a[0] - amt) - 1e-9 ? b : a))[1];      // null: none, the character's own
     }
     return q ? out : null;
   }

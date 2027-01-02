@@ -31,6 +31,7 @@ for (const [id, name, only, amounts, kind] of CL_QUICK) for (const who of ['luci
   assert.equal(Object.keys(got).length, Object.keys(amounts).length, id);
   for (const [layer, kit] of Object.entries(got)) {
     const x = by.get(layer), o = x.opts.find(y => y[1] === kit);
+    if (amounts[x.name] === null) { assert.equal(kit, ''); continue; }      // taken out: a round belly under a six-pack
     assert.ok(o && Math.abs(o[0] - amounts[x.name]) <= 0.1001, `${id} ${x.name} ${o}`);
     assert.ok(Math.abs(o[0]) <= 0.8 || clQuickIs(id, 'top'), 'nothing extreme, but for the ones shown at the limit');
   }
@@ -56,11 +57,11 @@ class ReadyShapes(unittest.TestCase):
         r = nodescript.run(['node', '-e', SCRIPT, str(ROOT / 'ui' / 'app.js'), str(ROOT / 'engine' / 'bodysliders.json')], capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr[-2000:])
         sets = json.loads(r.stdout)
-        self.assertEqual(sorted(sets), ['athletic', 'big', 'bodybuilder', 'curvy', 'fat', 'gaunt', 'ripped', 'sixpack', 'skinny', 'slim', 'strong', 'superfat'])
+        self.assertEqual(sorted(sets), ['athletic', 'big', 'bodybuilder', 'bombshell', 'chubby', 'curvy', 'fat', 'gaunt', 'heartthrob', 'ripped', 'sixpack', 'skinny', 'slim', 'strong', 'superfat'])
         import charlooks
         for shape in sets.values():
             for layer, kit in shape.items():             # what the engine takes as a slider pick
-                self.assertEqual(charlooks._BS['layers'][kit], layer)
+                self.assertEqual(charlooks._BS['layers'][kit] if kit else layer, layer)
 
 
 class Page(unittest.TestCase):
@@ -70,7 +71,7 @@ class Page(unittest.TestCase):
         self.assertIn("...(pk.shape || {})} : {}, pinAll", APP[i:i + 700])
 
     def test_the_preview_draws_it_by_the_slider(self):
-        self.assertIn("abs(regions?.['Muscle: belly']); return pose(regions);", APP)
+        self.assertIn("abs(regions); return pose(regions);", APP)
         js = (ROOT / 'ui' / 'body-preview.js').read_text('utf-8')
         self.assertIn('export function bindAbs(viewer)', js)
         self.assertIn('if (sgAbs > 0. && vSgAbs.z > sgAbsZ)', js)          # nothing at 0, and only on the front
@@ -78,6 +79,15 @@ class Page(unittest.TestCase):
     def test_wired_as_a_pasted_code(self):
         self.assertIn("a === 'cl-sl-paste' || a === 'cl-sl-quick'", APP)
         self.assertIn("a === 'cl-sl-quick' ? clQuickShape(R, b.dataset.quick, who)", APP)
+
+    def test_fat_covers_the_six_pack(self):
+        js = (ROOT / 'ui' / 'body-preview.js').read_text('utf-8')
+        fn = js[js.index('export const absAmount = '):js.index('export function bindAbs(')].replace('export ', '')
+        cases = [{}, {'Muscle: belly': 1}, {'Muscle: belly': 1, 'Weight: belly': -.7}, {'Muscle: belly': 1, 'Weight: belly': .25}, {'Muscle: belly': 1, 'Weight: belly': .6},
+                 {'Muscle: belly': 1, 'Belly: roundness': .6}, {'Weight: belly': -1}]
+        r = nodescript.run(['node', '-e', fn + ';console.log(JSON.stringify(%s.map(absAmount)))' % json.dumps(cases)], capture_output=True, text=True, timeout=30)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(json.loads(r.stdout), [0, 1, 1, .5, 0, 0, 0])
 
     def test_raw_tabs_are_last(self):
         ids = re.findall(r"\['(\w+)', '[^']+', '[\w-]+'\]", APP[APP.index('const SECTIONS = ['):APP.index('const EXPERT_TABS')])
@@ -92,13 +102,13 @@ class Page(unittest.TestCase):
 
     def test_no_two_shapes_share_a_name(self):
         names = re.findall(r"^    \['\w+', '([^']+)', '\w*', ", APP[APP.index('  const CL_QUICK = ['):APP.index('  const clQuickIs')], flags=re.M)
-        self.assertEqual(len(names), 12)
+        self.assertEqual(len(names), 15)
         for p in sorted((ROOT / 'ui' / 'i18n').glob('*.json')):
             d = json.loads(p.read_text('utf-8'))
-            self.assertEqual(len({d[n] for n in names}), 12, p.stem)
+            self.assertEqual(len({d[n] for n in names}), 15, p.stem)
 
     def test_translated(self):
-        texts = ['Ready shapes', 'Slim', 'Strong', 'Curvy', 'Big', 'Athletic', 'Skinny', 'Fat', 'Six-pack', 'Ripped', 'Bodybuilder', 'Drug addict', 'Super fat', 'At the limit',
+        texts = ['Ready shapes', 'Slim', 'Strong', 'Curvy', 'Big', 'Athletic', 'Skinny', 'Chubby', 'Fat', 'Six-pack', 'Ripped', 'Bodybuilder', 'Bombshell', 'Heartthrob', 'Drug addict', 'Super fat', 'At the limit',
                  'Six-pack moves only the sliders of the stomach and the sides.', 'The six-pack in the 3D preview is drawn by Save Garage. The game’s own may look different.', 'Show all 16 outfits', 'Shape picked. It is written when you save.',
                  'Press one and every slider moves to it. Then change what you like. We picked the amounts, and nobody has tried them in the game yet.',
                  'Complete 1 goal', 'Complete 8 goals', 'See all goals (9)', 'Search these goals',
