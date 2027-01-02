@@ -574,6 +574,9 @@ class InTheBrowser(unittest.TestCase):
         self.assertTrue(s['noteHidden'])
         self.assertEqual(s['chosenLightOnDarkSystem'], 'light')
 
+    def test_wardrobe_search_focuses_the_current_result(self):
+        self.assertEqual(self.M['wardrobeResult'], ['Racing', None, 'Harbour'])
+
     def test_keyboard_and_screen_readers(self):
         k = self.M['keyboard']
         self.assertTrue(k['reachedPill'])

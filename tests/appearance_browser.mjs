@@ -526,6 +526,34 @@ for (const [width, size] of [[320, '100'], [390, '150'], [1280, '100']]) {
   await ctx.close();
 }
 
+// A quick Down or Enter in Browse must use the word just typed, before the search delay expires.
+{
+  const { ctx, pg } = await newPage();
+  await pg.goto(FIXTURE);
+  await pg.addScriptTag({ url: new URL('../../ui/garmentsearch.js', FIXTURE).href });
+  out.wardrobeResult = await pg.evaluate(async () => {
+    const browse = await import('../../ui/wardrobe/browse.js');
+    const { fromFixture, createData } = await import('../wardrobe3d_browse_fixture.mjs');
+    const jacket = name => [name, name, 'tops', 'misc', 'tops', 'own', [[name]]];
+    const items = fromFixture({ items: { lucia: [jacket('Harbour'), jacket('Racing')], jason: [] } });
+    const data = createData(items, { localQuery: browse.localQuery, search: () => window.SGSearch });
+    await data.load('lucia');
+    const root = document.createElement('div');
+    document.body.append(root);
+    browse.create({ data }).mount(root);
+    const q = root.querySelector('[data-wdx-q]');
+    function pick(word, key) {
+      q.focus();
+      q.value = word;
+      q.dispatchEvent(new Event('input', { bubbles: true }));
+      q.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+      return document.activeElement.closest('[data-wdx-tile]')?.dataset.wdxTile || null;
+    }
+    return [pick('Racing', 'ArrowDown'), pick('missing', 'Enter'), pick('Harbour', 'Enter')];
+  });
+  await ctx.close();
+}
+
 // ------------------------------------------------------------------ 12. switching back and forth
 {
   const { ctx, pg } = await newPage({ synthetic: true });
