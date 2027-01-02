@@ -1419,6 +1419,10 @@ TRUNK_PRESETS = (
     _preset('lean_99', 'Lean', '8c703474', '2344ad8c'),
     _preset('jewelry_99', 'Jewelry', '970d49ae', 'f0c21b48', ' High-tier'),
 )
+# Six-packs of beer, each a trunk slot of its own, in no bag. seen: the game itself put it in a trunk, in saves NotHGM looked
+# through (#1048). Nobody has added one and looked in the game yet: experimental, quantity 1 as the animals
+TRUNK_BEERS = tuple({'id': '%08x' % h, 'label': gamelabels.QUALIFIER_LABELS[h], 'seen': seen} for h, seen in (
+    (0xaef4a2d2, True), (0x0c6e5db4, True), (0x5377ebc6, True), (0x1b91fbfb, False), (0xa97b9828, False)))
 _TRUNK_BAG_BY_ID = {b['id']: b for b in TRUNK_BAGS}
 TRUNK_BAG_ITEMS = frozenset(int(b['id'], 16) for b in TRUNK_BAGS)   # the slot items a trunk takes without experimental
 _TRUNK_COMM_BY_ID = {c['id']: c for c in TRUNK_COMMODITIES}
@@ -1431,6 +1435,7 @@ TRUNK_CATALOG = {
     'buyers': list(TRUNK_BUYERS),
     'presets': list(TRUNK_PRESETS),
     'animals': huntanimals.catalog(J),                  # hunted animals, for Bret (huntanimals.py; experimental)
+    'beers': list(TRUNK_BEERS),                         # six-packs (experimental)
 }
 _TRUNK_ANIMAL_BY_ID = {a[c]: {'label': '%s (%s)' % (a['label'], c.capitalize())} for a in TRUNK_CATALOG['animals'] for c in ('pristine', 'good', 'ruined')}
 _TRUNK_ITEMS_CACHE = None
@@ -5430,7 +5435,7 @@ def _choice(choice):
     # TRUNKS (pull request #227, 1.57.0): a stash bag in a trunk slot, with its loot, is what game-written saves hold (every
     # trunk slot row in 17 owner saves is one of the three bags) and was loaded on a PS5 and an Xbox; any other item in a
     # trunk slot (a weapon, a consumable, loose loot, a raw item hash) no game-written save has, so EXPERIMENTAL only;
-    # so are hunted animals (huntanimals.py), which the game does write there
+    # so are hunted animals (huntanimals.py) and six-packs of beer (TRUNK_BEERS), which the game does write there
     # trunk; the same for the trunk of a car this edit adds ("trunkEdit" on the add, TRUNKS OF ADDED CARS)
     if not exp and any(sl['item'] not in TRUNK_BAG_ITEMS for tr in trunks + [a['trunk_edit'] for a in out if a.get('trunk_edit')]
                        for sl in tr['slots'] or ()):
