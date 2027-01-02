@@ -43794,8 +43794,16 @@
     up.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
     up.addEventListener('click', backToTop);
     document.body.appendChild(up);
-    const seen = () => up.classList.toggle('is-shown', window.scrollY > 500);
+    // It floats over the page, so a click meant for a box in the first column went to it and the page flew to the top:
+    // it is put away while anything that can be clicked lies under it, or right beside it
+    const overControl = () => {
+      const r = up.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, w = r.width / 2 + 4, h = r.height / 2 + 4;
+      return [[0, 0], [-w, 0], [w, 0], [0, -h], [0, h], [-w, -h], [w, -h], [-w, h], [w, h]].some(([dx, dy]) =>
+        document.elementsFromPoint(x + dx, y + dy).some(e => main.contains(e) && e.closest('button, a, input, select, textarea, label, summary, [role="button"]')));
+    };
+    const seen = () => up.classList.toggle('is-shown', window.scrollY > 500 && !overControl());
     window.addEventListener('scroll', seen, {passive: true});
+    up.addEventListener('pointerenter', seen);        // the bar below grew and moved it: looked at again before a click
     let queued = false;
     new MutationObserver(() => {
       if (queued) return;
