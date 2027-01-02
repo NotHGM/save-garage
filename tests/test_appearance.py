@@ -600,7 +600,7 @@ class InTheBrowser(unittest.TestCase):
         self.assertEqual(o['status'], 'polite')
         self.assertEqual(k['afterArrow']['theme'], 'light')       # arrow keys choose, at once
         self.assertEqual(k['announced'], 'Light')
-        self.assertEqual(k['tabOrder'], ['ap-palette:original', 'ap-size:100', 'ap-width:normal', 'ap-reset', 'ap-close', 'ap-theme:light'])   # Tab stays in the dialog
+        self.assertEqual(k['tabOrder'], ['ap-palette:original', 'ap-size:100', 'ap-width:wide', 'ap-reset', 'ap-close', 'ap-theme:light'])   # Tab stays in the dialog
         self.assertEqual(k['shiftTab'], 'ap-close')
         self.assertEqual(k['shiftTab2'], 'ap-reset')
         self.assertEqual(k['afterSizeArrows']['size'], '150')     # the same in the sizes
