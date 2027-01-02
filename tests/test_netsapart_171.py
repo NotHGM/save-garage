@@ -3,10 +3,8 @@
 connect", the computer on 192.168.50.x behind a router of its own, the PS5 on 192.168.1.x, and every hint was about the
 firewall)."""
 import json
-import os
 import shutil
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -14,7 +12,6 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tests'))
 import synth  # noqa: E402,F401  (adds engine/ to sys.path)
-os.environ.setdefault('SAVEGARAGE_DATA', tempfile.mkdtemp(prefix='sg-nets-'))
 import app  # noqa: E402
 import nodescript  # noqa: E402
 from i18nlook import look  # noqa: E402
