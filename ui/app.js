@@ -25807,6 +25807,7 @@
   // why a version can't take this vehicle's spot, or '': the rule of the Garage's own Replace (gaRepWhy, gaRepCan)
   function gaSheetSpotWhy(s, v) {
     if (v.where !== 'garage' || !v.spotId) return '';
+    if (gaLastInUse(s.file, v)) return `${T(GA_LAST)} ${T(GA_LAST_FIX)}`;
     const x = gaPlan(s.file).spots.get(v.spotId)?.garage;
     if (x && !gaStandoutGarage(x)) return gaFill('{0} is in {1}. Save Garage doesn’t add standouts or game configurations there.', v.label, gaPropText(x.prop));
     return !x || gaExpOn(s.file) ? '' : T('Turn on Experimental at the top of this tab to put one of these in this spot.');
@@ -26133,6 +26134,7 @@
     if (a === 'ga-sheet-nophoto') { await gaPhotoRemove(b.dataset.id); again(); return; }
     if (a === 'ga-sheet-ver') {                 // the Garage's own Replace, on Edition & Special with this version found
       const g = gaDraft(s.file), spot = v.spotId;
+      if (gaLastStop(s.file, v)) return;
       S.ga.replaceFor = {file: s.file, spot, ident: v.key || spot, label: v.label};
       delete g.remove[spot]; if (v.key) { delete g.plates[v.key]; delete g.upgrades[v.key]; }
       S.ga.standoutQuery = b.dataset.n; S.ga.sub = 'special'; gaRender();
