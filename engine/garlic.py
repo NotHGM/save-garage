@@ -2,7 +2,7 @@
 # the additional terms in NOTICE. See LICENSE.
 """GarlicSaves client: decrypt, encrypt and transfer-key derivation, and the sign-in that gets this installation its
 worker key. Uses curl because Cloudflare blocks Python's own HTTP fingerprint."""
-import email.utils, errno, ipaddress, json, math, select, subprocess, sys, tempfile, time, urllib.request, urllib.parse, shutil, os, re, socket, threading, unicodedata, uuid, zipfile
+import email.utils, errno, hashlib, ipaddress, json, math, select, subprocess, sys, tempfile, time, urllib.request, urllib.parse, shutil, os, re, socket, threading, unicodedata, uuid, zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 import curlshim
@@ -1360,40 +1360,132 @@ class KeyCount:
                                # data connections (vendor/poc/dt_source.py, DATA_SEEN's note on 14.40)
     TOOK_SPAN, TOOK_MOST = 24 * 3600, 100     # how long each key took, for the page: the last day, at most these many
 
-    def __init__(self, path, wall=time.time):
+    # The count is what keeps a player from deleting a save for a send that can't finish, so it is never
+    # lost quietly. It belongs to an account (`use`: a mark made from its name, never the name): signing out keeps it, and
+    # another account has its own. Every write is whole and has a spare copy (.bak), read when the file is damaged. Two
+    # copies of Save Garage on one computer add up (`_sync`), and so does the folder of another version (`also`).
+    def __init__(self, path, wall=time.time, also=None):
         self.path, self.wall = Path(path), wall
+        self.also = Path(also) if also else None
         self._lock = threading.Lock()
-        try:
-            got = json.loads(self.path.read_text('utf-8'))
-        except (OSError, ValueError):
-            got = None
-        took = got.get('took') if isinstance(got, dict) else None
+        self._at, self._took, self._account, self._others = [], [], None, {}
+        self._stamp = None
+        self.heard = None               # called after each key's answer (app.py: the send's record)
+        self.problem = False            # the newest write failed: the page says so
+        self.damaged = False            # the file was damaged and there was no spare: the count may be low
+        for f in (self.path, self.also):
+            if f is not None:
+                self._merge(self._read(f))
+
+    @staticmethod
+    def _rows(got):
+        """The valid times of one account's part of the file: (asked for, how long each took)."""
         num = lambda x: isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
-        self._took = [[float(x[0]), float(x[1]), bool(x[2])] for x in took if isinstance(x, list) and len(x) == 3 and num(x[0]) and num(x[1])] \
-            if isinstance(took, list) else []
-        got = got.get('at') if isinstance(got, dict) else None
-        self._at = [float(t) for t in got if isinstance(t, (int, float)) and not isinstance(t, bool) and math.isfinite(t)] \
-            if isinstance(got, list) else []
+        at = got.get('at') if isinstance(got, dict) else None
+        took = got.get('took') if isinstance(got, dict) else None
+        return ([float(t) for t in at if num(t)] if isinstance(at, list) else [],
+                [[float(x[0]), float(x[1]), bool(x[2])] for x in took if isinstance(x, list) and len(x) == 3 and num(x[0]) and num(x[1])]
+                if isinstance(took, list) else [])
+
+    def _read(self, path):
+        """The file as an object, its spare copy when it is damaged, or None."""
+        was = False
+        for p in (path, path.with_name(path.name + '.bak')):
+            try:
+                got = json.loads(p.read_text('utf-8'))
+                if isinstance(got, dict):
+                    return got
+                was = True
+            except FileNotFoundError:
+                continue
+            except (OSError, ValueError):
+                was = True
+        self.damaged = self.damaged or was
+        return None
+
+    def _merge(self, got):
+        """Under the lock (or while starting): what the file has that this one doesn't know yet."""
+        if not isinstance(got, dict):
+            return
+        tag = got.get('account') if isinstance(got.get('account'), str) else None
+        others = {k: v for k, v in (got.get('others') or {}).items() if isinstance(k, str) and isinstance(v, dict)} if isinstance(got.get('others'), dict) else {}
+        if self._account is None and tag:
+            self._account = tag
+        mine = [got] if tag == self._account or tag is None else [others.pop(self._account)] if self._account in others else []
+        if tag and tag != self._account:
+            others[tag] = {'at': got.get('at'), 'took': got.get('took')}
+        for part in mine:
+            at, took = self._rows(part)
+            self._at = sorted(set(self._at) | set(at))
+            self._took = sorted([*self._took, *(x for x in took if x not in self._took)])
+        for k, v in others.items():
+            at, took = self._rows(v)
+            have = self._others.setdefault(k, {'at': [], 'took': []})
+            have['at'] = sorted(set(have['at']) | set(at))
+            have['took'] = sorted([*have['took'], *(x for x in took if x not in have['took'])])
+
+    def _sync(self):
+        """Under the lock: another copy of Save Garage wrote the file since: its keys count too."""
+        try:
+            st = self.path.stat()
+            stamp = (st.st_mtime_ns, st.st_size)
+        except OSError:
+            return
+        if stamp != self._stamp:
+            if self._stamp is not None:
+                self._merge(self._read(self.path))
+            self._stamp = stamp
+
+    def use(self, account):
+        """The account the keys are asked for with, by its name. One that isn't known keeps the count there is: too few
+        keys shown costs a wait, too many costs a save."""
+        if not account:
+            return
+        tag = hashlib.sha256(('savegarage-keys:' + str(account).strip().lower()).encode('utf-8')).hexdigest()[:16]
+        with self._lock:
+            if tag == self._account:
+                return
+            self._sync()
+            if self._account is not None:
+                self._others[self._account] = {'at': self._kept(), 'took': self._day(self.wall())}
+                kept = self._others.pop(tag, None) or {}
+                self._at, self._took = self._rows(kept)
+            self._account = tag
+            self._write()
+
+    def _kept(self):
+        """Under the lock: the times that still count, as they were written (one key, one time)."""
+        now = self.wall()
+        return [t for t in self._at if now - self.SPAN < t <= now + self.SPAN][-self.MOST:]
 
     def _recent(self):
+        # a time later than now: the clock was set back. It counts as asked for now, unless it is further off than any key counts
         now = self.wall()
-        return [t for t in self._at if now - self.SPAN < t <= now + 60][-self.MOST:]    # a clock set back drops the later ones
+        return [min(t, now) for t in self._kept()]
 
     def count(self):
         with self._lock:
+            self._sync()
             return len(self._recent())
 
     def add(self):
         with self._lock:
-            self._at = self._recent() + [round(self.wall(), 1)]
+            self._sync()
+            now = round(self.wall(), 1)
+            while now in self._at:                  # two in the same tenth of a second are two keys
+                now = round(now + .1, 1)
+            self._at = self._kept() + [now]
             self._write()
 
     def took(self, seconds, came):
         """One key's answer: how long it took, and whether it came in time. Its time is when it was asked for."""
         with self._lock:
+            self._sync()
             now = self.wall()
             self._took = self._day(now) + [[round(now - seconds, 1), round(float(seconds), 1), bool(came)]]
             self._write()
+        if self.heard is not None:
+            self.heard()
 
     def _day(self, now):
         return [x for x in self._took if now - self.TOOK_SPAN < x[0] <= now + 60][-self.TOOK_MOST:]
@@ -1407,6 +1499,7 @@ class KeyCount:
         """When keys are free again by this computer's count, as Unix seconds: {'one': the next one, 'send': enough for a
         whole send-back, 'all': every one}, each None when nothing is waited for."""
         with self._lock:
+            self._sync()
             at = sorted(self._recent())
         free = lambda i: round(at[i] + self.SPAN, 1)
         return {'one': free(0) if at else None, 'all': free(-1) if at else None,
@@ -1417,6 +1510,7 @@ class KeyCount:
         SEND, 'left', 'seconds': until SEND of them are free again, each SPAN after it was asked for, or 0 when they are}.
         An estimate: keys asked for on another computer aren't in it."""
         with self._lock:
+            self._sync()
             at = sorted(self._recent())
         left = max(0, self.FREE - len(at))
         wait = 0 if left >= self.SEND else max(1, math.ceil(at[len(at) - self.FREE + self.SEND - 1] + self.SPAN - self.wall()))
@@ -1429,14 +1523,30 @@ class KeyCount:
             self._write()
 
     def _write(self):
+        import sendlog
+        now = self.wall()
+        others = {}
+        for k, v in self._others.items():           # an account's keys that still count
+            at = [x for x in v['at'] if now - self.SPAN < x]
+            took = [x for x in v['took'] if now - self.TOOK_SPAN < x[0]]
+            if at or took:
+                others[k] = {'at': at, **({'took': took} if took else {})}
+        self._others = {k: {'at': v['at'], 'took': v.get('took', [])} for k, v in others.items()}
+        text = json.dumps({'at': self._at, **({'took': self._took} if self._took else {}), **({'account': self._account} if self._account else {}),
+                           **({'others': others} if others else {})})
+        self.problem = False
+        for f in (self.path, self.path.with_name(self.path.name + '.bak'), self.also):
+            if f is None:
+                continue
+            try:
+                sendlog.write_whole(f, text)
+            except OSError:
+                self.problem = self.problem or f != self.also
         try:
-            self.path.parent.mkdir(parents=True, exist_ok=True)
-            tmp = self.path.with_name(self.path.name + '.tmp')
-            with os.fdopen(os.open(str(tmp), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), 'w', encoding='utf-8') as fh:
-                fh.write(json.dumps({'at': self._at, **({'took': self._took} if self._took else {})}))
-            os.replace(tmp, self.path)
+            st = self.path.stat()
+            self._stamp = (st.st_mtime_ns, st.st_size)
         except OSError:
-            pass
+            self._stamp = None
 
 
 class LimitStore:

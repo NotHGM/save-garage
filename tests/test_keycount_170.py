@@ -52,9 +52,11 @@ class Count(unittest.TestCase):
         blocked.add()
         self.assertEqual(blocked.count(), 1)
 
-    def test_a_clock_set_back_does_not_keep_later_times(self):
+    def test_a_clock_set_back_gives_no_key_back(self):
         k = self.store()
         k.add(); self.now -= 7200
+        self.assertEqual(k.count(), 1)
+        self.now -= 24 * 3600                                       # further off than any key counts
         self.assertEqual(k.count(), 0)
 
 
@@ -96,10 +98,10 @@ class State(unittest.TestCase):
                 with patch.dict(app.ACCOUNT, {'signin': None}):
                     self.assertIsNone(app.garlic_state()['keysAsked'])
 
-    def test_signing_out_clears_it(self):
+    def test_signing_out_keeps_it(self):                          # each account has its own count (KeyCount.use)
         i = (ROOT / 'engine/app.py').read_text('utf-8')
         i = i[i.index('def sign_out():'):]
-        self.assertIn('G.key_count.clear()', i[:i.index('\n\n\n')])
+        self.assertNotIn('key_count.clear()', i[:i.index('\n\n\n')])
 
 
 @unittest.skipUnless(shutil.which('node'), 'node is not installed')

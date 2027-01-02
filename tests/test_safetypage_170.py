@@ -59,7 +59,7 @@ class Page(unittest.TestCase):
             self.assertNotIn(no, page)
 
     def test_ways_in(self):
-        self.assertIn("'discord', 'safety'];", APP)
+        self.assertIn("'discord', 'safety', 'sends'];", APP)
         self.assertIn('safety: viewSafety', APP)
         self.assertRegex(HTML, r'id="safe-link"[^>]*data-view="safety"')
         self.assertIn("['Is Save Garage safe?', [], SAFE_WORDS, {view: 'safety'}]", APP)

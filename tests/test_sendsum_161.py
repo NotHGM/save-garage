@@ -34,7 +34,7 @@ const fs = require('node:fs'), vm = require('node:vm');
 const js = fs.readFileSync(process.argv[1], 'utf8');
 const cut = (a, b) => { const i = js.indexOf(a); const j = js.indexOf(b, i); if (i < 0 || j < 0) throw new Error('missing ' + a); return js.slice(i, j); };
 const helpers = cut('  const clSentSl = ', '\n\n') + '\n' + cut('  const changeLabel = ', '  const fmtChange') + cut('  const fmtChange', '\n');
-const expr = cut('    const summary = edited.length', '    const all = sortedSlots(st)');
+const expr = cut('  function sentList(', '  // ---- SENDS AND KEYS') + 'const summary = sentList(edited, false);';
 const ctx = {
   esc: v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])),
   T: s => s, nf: new Intl.NumberFormat('en-US'), nf2: new Intl.NumberFormat('en-US', {maximumFractionDigits: 2}),
