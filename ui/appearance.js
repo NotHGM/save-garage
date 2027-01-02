@@ -12,8 +12,8 @@
 // colours are worked out here from the three chosen (background, cards, accent), kept readable, and set on <html> as
 // --sg-custom-* (CSSOM). Both are kept like the others (save-garage-palette, save-garage-custom-colours), and Reset to
 // default forgets them too. Light and High contrast keep their own colours: ui/themes.css leaves them out.
-// Page width: Normal, or Wide, which lets the pages use the whole window (data-page-width="wide", ui/redesign/wide.css;
-// save-garage-page-width).
+// Page width: Wide, the default, lets the pages use the whole window (data-page-width="wide", ui/redesign/wide.css); Normal
+// keeps them in a narrower column (save-garage-page-width).
 // This file runs in <head>, before the page is drawn, so a chosen theme and size show from the first frame (no flash of
 // the dark page before a light one). Like the other scripts the page loads at start it uses no lookbehind and no class
 // static blocks (tests/test_boot_check_157.py).
@@ -87,7 +87,7 @@
     var theme = kept(THEME_KEY, THEMES) || 'dark';
     var shown = theme === 'system' ? (systemIsLight() ? 'light' : 'dark') : theme;
     return {theme: theme, shown: shown, size: kept(SIZE_KEY, SIZES) || '100', palette: kept(PALETTE_KEY, PALETTES) || 'original',
-      custom: keptCustom(), width: kept(WIDTH_KEY, WIDTHS) || 'normal'};
+      custom: keptCustom(), width: kept(WIDTH_KEY, WIDTHS) || 'wide'};
   }
 
   // ------------------------------------------------------------ Custom colours
@@ -210,7 +210,7 @@
   }
   function chooseWidth(v) {
     if (WIDTHS.indexOf(v) < 0) return current();
-    keep(WIDTH_KEY, v === 'normal' ? null : v);
+    keep(WIDTH_KEY, v === 'wide' ? null : v);
     return apply();
   }
   function choosePalette(v) {

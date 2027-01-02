@@ -1,4 +1,4 @@
-/* The page uses 98% of the window instead of a 64rem column: "Full width" under Page width in the Display dialog
+/* The page uses 98% of the window instead of a 64rem column: "Full width", the default, under Page width in the Display dialog
    (ui/appearance.js puts data-page-width="wide" on <html>; "Normal" sets nothing).
    Loaded after the other redesign sheets. Only the page columns are widened here; running text keeps its own reading
    measure (--sg-measure), and phones keep the side gutter. */
