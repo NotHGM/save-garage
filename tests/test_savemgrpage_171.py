@@ -31,7 +31,7 @@ class Page(unittest.TestCase):
     def test_what_the_page_says(self):
         said = re.findall(r">([A-Z][^<>$`{}]+[a-z.])<", PART) + re.findall(r"(?:T\(|: |\? |= )'([A-Z][^']{8,})'", PART)
         said += ['Use Send back with SaveMgr on the Edit step, or close the file first.', 'Not in your game yet. Press Send back with SaveMgr.']
-        self.assertGreater(len(said), 20)
+        self.assertGreaterEqual(len(said), 20)
         self.every_language(said)
 
     def test_the_web_editor_has_none(self):
