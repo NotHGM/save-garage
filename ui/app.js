@@ -13732,15 +13732,17 @@
       const staged = x.id in sh, kit = staged ? sh[x.id] : resetting ? '' : has[x.id] || '', i = x.opts.findIndex(o => o[1] === kit), zero = Math.max(0, x.opts.findIndex(o => o[0] === 0));
       // the name in the language as one key ("Muscle: back"; a lone "back" would be another text's), split for the row
       const [g, part] = x.name.split(': '), tn = T(x.name), [tg, tp] = tn !== x.name && tn.split(': ').length === 2 ? tn.split(': ').map(y => y.trim()) : [T(g), part];
-      const head = g !== grp ? `<div class="cl-sl-g" data-no-i18n>${esc(tg)}</div>` : '';
+      const amts = SL.filter(y => y.name.split(': ')[0] === g).flatMap(y => y.opts.map(o => o[0])), lo = Math.min(0, ...amts), hi = Math.max(...amts);
+      const head = g !== grp ? `<div class="cl-sl-g" data-sl-g="${esc(g)}" data-no-i18n><span>${esc(tg)}</span><small>${lo ? clAmt(lo) : '0'} … ${clAmt(hi)}</small></div>` : '';
       grp = g;
-      const val = i >= 0 ? clAmt(x.opts[i][0]) : clAmt(0), note = staged ? '' : i >= 0 ? T('in the save') : '';
+      // no kit on a layer is the character's own body there: its default
+      const val = i >= 0 ? clAmt(x.opts[i][0]) : T('default'), note = staged ? '' : i >= 0 ? T('in the save') : '';
       const nm = /^control [0-9a-f]{8}$/.test(part || '') ? `${esc(T('Control'))} ${esc(part.slice(8))}` : esc(tp || tg);   // a control the game doesn't name: its code
       const en = clSlHelp(x), help = en ? esc(T(en)) : '', hid = `cl-sl-d-${who}-${x.id}`;   // what it changes (slidehelp)
-      return `${head}<div class="cl-sl${staged ? ' is-on' : ''}"><label for="cl-sl-${who}-${x.id}" data-no-i18n${help ? ` title="${help}"` : ''}>${nm}</label>
+      return `${head}<div class="cl-sl${staged ? ' is-on' : ''}" data-sl-g="${esc(g)}"><label for="cl-sl-${who}-${x.id}" data-no-i18n${help ? ` title="${help}"` : ''}>${nm}</label>
         <input type="range" id="cl-sl-${who}-${x.id}" min="0" max="${x.opts.length - 1}" step="1" value="${i >= 0 ? i : zero}" data-cl-slider="${x.id}" data-who="${who}"${full && i < 0 ? ' data-b3d-unset' : ''}${help ? ` aria-describedby="${hid}" title="${help}" data-no-i18n` : ''} ${on ? '' : 'disabled'}>
-        <output class="cl-sl-v" data-no-i18n>${esc(val)}</output><span class="cl-sl-n">${esc(note)}</span>
-        <button type="button" class="btn small quiet cl-sl-x" data-act="cl-sl-x" data-who="${who}" data-layer="${x.id}" ${on && (staged || i >= 0) ? '' : 'disabled'} aria-label="${esc(T(staged ? 'Undo this slider' : 'Take this out of the save'))}" title="${esc(T(staged ? 'Undo this slider' : 'Take this out of the save'))}">${ic('x')}</button>${help ? `
+        <output class="cl-sl-v${i >= 0 ? '' : ' is-def'}" data-no-i18n>${esc(val)}</output><span class="cl-sl-n">${staged ? `<button type="button" class="link cl-sl-u" data-act="cl-sl-u" data-who="${who}" data-layer="${x.id}" aria-label="${esc(T('Undo this slider'))}" title="${esc(T('Undo this slider'))}" data-no-i18n>${esc(T('Undo'))}</button>` : esc(note)}</span>
+        <button type="button" class="btn small quiet cl-sl-x" data-act="cl-sl-x" data-who="${who}" data-layer="${x.id}" ${on && i >= 0 ? '' : 'disabled'} aria-label="${esc(T('Reset to default'))}: ${nm}" title="${esc(T('Reset to default'))}" data-no-i18n>${ic('refresh')}</button>${help ? `
         <p class="cl-sl-d" id="${hid}" data-no-i18n>${help}</p>` : ''}</div>`;
     }).join('');
     const state = n ? `<span class="of-srow-state is-on">${esc(T(`${nf.format(n)} ${n === 1 ? 'slider' : 'sliders'} set. Written when you save.`))}</span><button type="button" class="btn small quiet" data-act="cl-sl-clear" data-who="${who}">${esc('Undo all sliders')}</button>` : '';
@@ -13765,7 +13767,7 @@
     const s = slotOf(S.slot), who = el.dataset.who, R = s && S.items[s.file]?.charLooks, x = (R?.sliders || []).find(y => y.id === el.dataset.clSlider), o = x?.opts[+el.value];
     if (!s || !['lucia', 'jason'].includes(who) || !o) return;
     const out = el.parentElement?.querySelector('.cl-sl-v');
-    if (out) out.textContent = clAmt(o[0]);
+    if (out) { out.textContent = clAmt(o[0]); out.classList?.remove('is-def'); }
     if (!done || !wdExp()) return;
     const c = R.characters?.[who], d = draftOf(s.file);
     if (!c || c.problem) return;
@@ -13899,11 +13901,11 @@
       if (!on && c.lookPiercings) { if (!wdExp()) wdExpSet(); d.lookPiercings = {...(d.lookPiercings || {}), [who]: true}; }
     }
     else if (a === 'cl-unpick') set(shapeNow ? {shape: shapeNow} : null);
-    else if (a === 'cl-sl-x' || a === 'cl-sl-clear') {       // one slider, or all of them, back to what the save holds / taken out of the save
+    else if (a === 'cl-sl-x' || a === 'cl-sl-u' || a === 'cl-sl-clear') {       // one slider to the character's default (x), or one (u) or all of them back to what the save holds / taken out of the save
       const sh = {...(shapeNow || {})}, pk = clEdit(d.charLooks)[who] || {};
-      const l = b.dataset.layer, out = a === 'cl-sl-x' ? !(l in sh) && !!eff?.[l] : b.dataset.all === 'save';
+      const l = b.dataset.layer, held = !!(eff?.[l] || c.shape?.[l] || pk.preset || pk.custom), out = a === 'cl-sl-x' ? held : a === 'cl-sl-clear' && b.dataset.all === 'save';   // held: the save, or the look picked, has a kit there, so the default is an edit
       if (out && !wdExp()) return;                           // taking a kit out of the save is a write: Experimental options on
-      if (a === 'cl-sl-x') { if (l in sh) delete sh[l]; else if (eff?.[l]) sh[l] = ''; }
+      if (a === 'cl-sl-u') delete sh[l]; else if (a === 'cl-sl-x') { if (held) sh[l] = ''; else delete sh[l]; }
       else { for (const k of Object.keys(sh)) delete sh[k]; if (b.dataset.all === 'save') for (const k of Object.keys({...(c.shape || {}), ...eff})) sh[k] = ''; }   // 1.69.0 (#506): the download's too: edits go onto it
       const rest0 = pk.preset ? {preset: pk.preset, parts: pk.parts, ...clMandyOption(who, pk, pk.parts), ...(pk.ownSkin ? {ownSkin: true} : {}), ...(pk.addPieces ? {addPieces: true} : {}), ...(pk.redraw ? {redraw: true} : {}), ...clFroms(pk, pk.parts)} : pk.restore ? {restore: pk.restore} : null;
       const rest = pk.custom ? {...(rest0 || {}), custom: pk.custom, ...(pk.bare ? {bare: true} : {}), ...(pk.hashes ? {hashes: pk.hashes} : {})} : rest0;   // 1.62.0 (anyhash-162): custom hashes stay
@@ -14047,7 +14049,8 @@
       toast(T(`Added to Outfit ${n} in the Outfit editor. Check it, then press Save edits to this save.`), 'ok', {act: 'oe-undo', label: T('Undo')});
     }
     wdRender(true);
-    ($(`.cl-sec [data-act][data-who="${CSS.escape(who)}"]`) || $(`.bs-view [data-act="${CSS.escape(a)}"][data-who="${CSS.escape(who)}"]`))?.focus({preventScroll: true});
+    const row = ['cl-sl-x', 'cl-sl-u'].includes(a) && $(`#cl-sl-${CSS.escape(who)}-${CSS.escape(b.dataset.layer || '')}`);      // the row just set back: its own slider
+    (row || $(`.cl-sec [data-act][data-who="${CSS.escape(who)}"]`) || $(`.bs-view [data-act="${CSS.escape(a)}"][data-who="${CSS.escape(who)}"]`))?.focus({preventScroll: true});
   }
 
   // ---- Custom hash (1.62.0, anyhash-162; the owner: "please also add the option to put any hash on a model aswell to
