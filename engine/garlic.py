@@ -1448,9 +1448,12 @@ class LimitStore:
       queueBusy   the backup goes first after a long queue or an outage (Garlic.queue_busy_until)
       relayPause  the key relay asks GarlicSaves nothing after it was too busy twice in a row (OracleRelay.PAUSE)
     Read back, each is cut to at most MAX seconds from now (each one's own longest span), so a wrong clock, or one set
-    back, can never keep Save Garage from GarlicSaves for longer than GarlicSaves itself could ask. Only times are kept:
+    back, can never keep Save Garage from GarlicSaves for longer than GarlicSaves itself could ask. A rate limit longer
+    than MAX is kept with the seconds GarlicSaves asked for (limitedFor), and cut to those instead (at most LONGEST), so
+    a restart doesn't forget the rest of a long one. Only times are kept:
     nothing about the user, the sign-in or a save. A file that can't be read or written is the same as none."""
     MAX = {'limited': 3600, 'freePpr': 3600, 'queueBusy': 600, 'relayPause': 30}     # relayPause: OracleRelay.PAUSE
+    LONGEST = 7 * 86400
 
     def __init__(self, path, wall=time.time, mono=time.monotonic):
         self.path = Path(path)
@@ -1465,16 +1468,17 @@ class LimitStore:
             return {}
         if not isinstance(got, dict):
             return {}
-        return {k: float(v) for k, v in got.items() if k in self.MAX and not isinstance(v, bool)
+        return {k: float(v) for k, v in got.items() if (k in self.MAX or k == 'limitedFor') and not isinstance(v, bool)
                 and isinstance(v, (int, float)) and math.isfinite(v)}
 
     def load(self):
         """{name: time.monotonic() it ends} for each one still on, at most MAX[name] seconds from now."""
         with self._lock:
             kept = self._read()
+        span = max(self.MAX['limited'], min(kept.pop('limitedFor', 0), self.LONGEST))     # what GarlicSaves asked for
         now_w, now_m, out = self.wall(), self.mono(), {}
         for k, end in kept.items():
-            left = min(end - now_w, self.MAX[k])
+            left = min(end - now_w, span if k in ('limited', 'freePpr') else self.MAX[k])
             if left > 0:
                 out[k] = now_m + left
         return out
@@ -1487,10 +1491,14 @@ class LimitStore:
         with self._lock:
             kept = self._read()
             now_w = self.wall()
+            asked = kept.pop('limitedFor', 0)
             kept = {k: v for k, v in kept.items() if v > now_w}            # the ones over are left out
             left = until - self.mono()
             if left > 0:
-                kept[name] = round(now_w + min(left, self.MAX[name]), 1)
+                most = self.LONGEST if name == 'limited' else self.MAX[name]
+                kept[name] = round(now_w + min(left, most), 1)
+                if name == 'limited':
+                    asked = min(left, most)
             else:
                 kept.pop(name, None)
             if name == 'limited':
@@ -1498,6 +1506,8 @@ class LimitStore:
                     kept['freePpr'] = kept[name]
                 else:
                     kept.pop('freePpr', None)
+            if 'limited' in kept and asked > self.MAX['limited']:
+                kept['limitedFor'] = round(asked, 1)
             try:
                 self.path.parent.mkdir(parents=True, exist_ok=True)
                 tmp = self.path.with_name(self.path.name + '.tmp')
