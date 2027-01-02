@@ -11424,7 +11424,8 @@
           tier: t => (plus && (t?.hdp || t?.hd)) || m3dTier(t), signal, disposeTree: mod.disposeTree});
         signal.throwIfAborted();
         B3.who = who; B3.key = key; B3.plain = plain.length > 0;
-        B3_POSE = preview.bindControls(v, C, signal, () => b3dLive(who), mod.disposeTree);
+        const abs = preview.bindAbs(v), pose = preview.bindControls(v, C, signal, () => b3dLive(who), mod.disposeTree);
+        B3_POSE = regions => { abs(regions); return pose(regions); };
         const heels = [...(B3_HEELS?.mid || []), ...(B3_HEELS?.high || [])];
         b3dStance(who, fitted || pieces.some(g => g.slot === 'feet' && heels.includes(g.drawable)));
         b3dLive(who);
@@ -13694,24 +13695,42 @@
   // 1.71.0: ready shapes over the 35 sliders, for a player who only wants "slim" or "strong": the sliders become exactly
   // these amounts (as with a pasted body code), then any of them can be moved. [id, name, who (both without), amounts by the
   // table's names]. Save Garage's own picks, all well inside the range; each control gets its step nearest to the amount
+  // clBulk: the same amount on every Muscle control (none: the character's own) and on every Weight control, then the parts that
+  // differ. The fifth field: 'part' moves only its own controls, 'top' goes past 0.8 (shown apart, at the limit)
+  const CL_MUSCLES = ['back', 'belly', 'biceps', 'butt', 'calf', 'chest', 'forearm', 'hip', 'neck', 'obliques', 'shoulder', 'thigh', 'triceps', 'upper arm'];
+  const CL_WEIGHTS = ['back', 'belly', 'butt', 'calf', 'chest', 'forearm', 'hip', 'neck', 'obliques', 'shoulder', 'thigh', 'upper arm'];
+  const clBulk = (muscle, weight, more) => ({...(muscle ? Object.fromEntries(CL_MUSCLES.map(p => ['Muscle: ' + p, muscle])) : {}), ...Object.fromEntries(CL_WEIGHTS.map(p => ['Weight: ' + p, weight])), ...more});
   const CL_QUICK = [
     ['slim', 'Slim', '', {'Weight: belly': -.6, 'Weight: obliques': -.5, 'Weight: back': -.3, 'Weight: hip': -.3, 'Weight: butt': -.2, 'Weight: thigh': -.4, 'Weight: calf': -.2, 'Weight: chest': -.2, 'Weight: upper arm': -.4, 'Weight: forearm': -.2}],
     ['strong', 'Strong', '', {'Muscle: back': .8, 'Muscle: belly': .6, 'Muscle: biceps': .8, 'Muscle: butt': .6, 'Muscle: calf': .6, 'Muscle: chest': .8, 'Muscle: forearm': .8, 'Muscle: neck': .4, 'Muscle: obliques': .6, 'Muscle: shoulder': .8, 'Muscle: thigh': .8, 'Muscle: triceps': .8, 'Muscle: upper arm': .8, 'Weight: belly': -.3}],
     ['curvy', 'Curvy', 'lucia', {'Butt: shape': .5, 'Chest: volume': .5, 'Weight: butt': .5, 'Weight: hip': .5, 'Weight: thigh': .3, 'Weight: belly': -.3, 'Weight: obliques': -.3}],
-    ['big', 'Big', '', {'Belly: roundness': .6, 'Weight: belly': .7, 'Weight: obliques': .6, 'Weight: back': .5, 'Weight: hip': .5, 'Weight: butt': .5, 'Weight: thigh': .5, 'Weight: calf': .3, 'Weight: chest': .5, 'Weight: upper arm': .5, 'Weight: forearm': .3, 'Weight: neck': .4, 'Weight: shoulder': .3}]];
+    ['big', 'Big', '', {'Belly: roundness': .6, 'Weight: belly': .7, 'Weight: obliques': .6, 'Weight: back': .5, 'Weight: hip': .5, 'Weight: butt': .5, 'Weight: thigh': .5, 'Weight: calf': .3, 'Weight: chest': .5, 'Weight: upper arm': .5, 'Weight: forearm': .3, 'Weight: neck': .4, 'Weight: shoulder': .3}],
+    ['athletic', 'Athletic', '', clBulk(.4, -.1, {'Muscle: belly': .8, 'Muscle: obliques': .6, 'Muscle: neck': .2, 'Muscle: hip': .2, 'Weight: belly': -.3, 'Weight: obliques': -.3})],
+    ['skinny', 'Skinny', '', clBulk(0, -.6, {'Weight: neck': -.4})],
+    ['chubby', 'Chubby', '', clBulk(0, .4, {'Weight: belly': .3, 'Weight: obliques': .3, 'Weight: neck': .2, 'Weight: butt': .5, 'Weight: hip': .5, 'Weight: thigh': .5})],
+    ['fat', 'Fat', '', clBulk(0, .6, {'Weight: belly': .8, 'Weight: obliques': .7, 'Weight: neck': .4, 'Belly: roundness': .6})],
+    ['sixpack', 'Six-pack', '', {'Muscle: belly': 1, 'Muscle: obliques': .6, 'Weight: belly': -.4, 'Weight: obliques': -.3, 'Belly: roundness': null}, 'top part'],
+    ['ripped', 'Ripped', '', clBulk(.6, -.4, {'Muscle: belly': 1, 'Muscle: obliques': 1, 'Muscle: neck': .4, 'Muscle: hip': .4, 'Weight: belly': -.7, 'Weight: obliques': -.6}), 'top'],
+    ['bodybuilder', 'Bodybuilder', '', clBulk(1, .2, {'Muscle: neck': .8, 'Muscle: hip': .6, 'Weight: belly': -.2, 'Weight: obliques': -.2, 'Weight: hip': 0, 'Weight: neck': .1}), 'top'],
+    ['bombshell', 'Bombshell', 'lucia', {'Breasts: plastic': 1, 'Chest: volume': .8, 'Butt: shape': 1, 'Weight: butt': .5, 'Weight: hip': .4, 'Weight: thigh': .3, 'Weight: belly': -.5, 'Weight: obliques': -.5}, 'top'],
+    ['heartthrob', 'Heartthrob', 'jason', {'Muscle: chest': 1, 'Muscle: shoulder': .8, 'Muscle: biceps': .8, 'Muscle: triceps': .8, 'Muscle: upper arm': .8, 'Muscle: back': .6, 'Muscle: forearm': .6, 'Muscle: belly': .8, 'Muscle: obliques': .4, 'Muscle: butt': .8, 'Muscle: thigh': .4, 'Muscle: calf': .4, 'Butt: shape': .5, 'Weight: belly': -.4, 'Weight: obliques': -.4}, 'top'],
+    ['gaunt', 'Drug addict', '', clBulk(0, -1, {'Weight: neck': -.8}), 'top'],
+    ['superfat', 'Super fat', '', clBulk(0, 1, {'Belly: roundness': 1}), 'top']];
+  const clQuickIs = (id, what) => (CL_QUICK.find(x => x[0] === id)?.[4] || '').split(' ').includes(what);
   // a ready shape as clShapeRead gives a code back: {control: kit}, or null when the table lacks one of its controls
   function clQuickShape(R, id, who) {
     const q = CL_QUICK.find(x => x[0] === id && (!x[2] || x[2] === who)), out = {};
     for (const [name, amt] of Object.entries(q?.[3] || {})) {
       const x = (Array.isArray(R?.sliders) ? R.sliders : []).find(y => y?.name === name);
       if (!x) return null;
-      out[x.id] = x.opts.reduce((a, b) => (Math.abs(b[0] - amt) < Math.abs(a[0] - amt) - 1e-9 ? b : a))[1];
+      out[x.id] = amt === null ? '' : x.opts.reduce((a, b) => (Math.abs(b[0] - amt) < Math.abs(a[0] - amt) - 1e-9 ? b : a))[1];      // null: none, the character's own
     }
     return q ? out : null;
   }
-  const clQuickHtml = (R, who, on) => `<div class="cl-sl-quick" role="group" aria-label="${esc(T('Ready shapes'))}"><b>${esc('Ready shapes')}</b><div class="row">${CL_QUICK.filter(q => clQuickShape(R, q[0], who)).map(([id, name]) =>
-    `<button type="button" class="btn small" data-act="cl-sl-quick" data-quick="${id}" data-who="${who}" ${on ? '' : 'disabled'}>${esc(name)}</button>`).join('')}</div>
-    <p class="note">${esc('Press one and every slider moves to it. Then change what you like. We picked the amounts, and nobody has tried them in the game yet.')}</p></div>`;
+  const clQuickHtml = (R, who, on) => `<div class="cl-sl-quick" role="group" aria-label="${esc(T('Ready shapes'))}"><b>${esc('Ready shapes')}</b>${[false, true].map(top => `${top ? `<b id="cl-q-top-${who}">${esc('At the limit')}</b>` : ''}<div class="row"${top ? ` role="group" aria-labelledby="cl-q-top-${who}"` : ''}>${CL_QUICK.filter(q => clQuickIs(q[0], 'top') === top && clQuickShape(R, q[0], who)).map(([id, name]) =>
+    `<button type="button" class="btn small" data-act="cl-sl-quick" data-quick="${id}" data-who="${who}" ${on ? '' : 'disabled'}>${esc(name)}</button>`).join('')}</div>`).join('')}
+    <p class="note">${esc('Press one and every slider moves to it. Then change what you like. We picked the amounts, and nobody has tried them in the game yet.')}</p>
+    <p class="note">${esc('Six-pack moves only the sliders of the stomach and the sides.')}${S.wd.body3d ? ` ${esc('The six-pack in the 3D preview is drawn by Save Garage. The game’s own may look different.')}` : ''}</p></div>`;
   // full (1.62.0, the Body sliders section): the sliders always open, and the body code's box at the top of the section
   // (bsCode) instead of in the card
   function clSliders(s, who, R, c, pick, on, full) {
@@ -13952,8 +13971,10 @@
       // (eff). shapesync-164 used eff here; once the session had a saved slider or look edit, eff differed from the
       // original, so a code's control whose value matched the last-written state was skipped and never written onto the
       // original, dropping those sliders and, when the whole code matched, serializing the body change to zero.
-      const sh = {}, pinAll = !!pk.preset, base = c.shape || {};
-      for (const x of R.sliders || []) { const k = got[x.id] || '', has = base[x.id] || ''; if (pinAll || k !== has) sh[x.id] = k; }
+      // a shape for one part (Six-pack) moves only its own controls: the others keep what is staged, or a reset under way
+      const part = a === 'cl-sl-quick' && clQuickIs(b.dataset.quick, 'part');
+      const sh = part ? {...(pk.resetShape ? Object.fromEntries(Object.keys(c.shape || {}).map(k => [k, ''])) : {}), ...(pk.shape || {})} : {}, pinAll = !!pk.preset, base = c.shape || {};
+      for (const x of R.sliders || []) { if (part && !(x.id in got)) continue; if (part) delete sh[x.id]; const k = got[x.id] || '', has = base[x.id] || ''; if (pinAll || k !== has) sh[x.id] = k; }
       if (c.now === 'own' && c.own && !Object.keys(c.shape || {}).length && Object.keys(sh).length) clKeep(s.file, who, c.own);
       const rest0 = pk.preset ? {preset: pk.preset, parts: pk.parts, ...clMandyOption(who, pk, pk.parts), ...(pk.ownSkin ? {ownSkin: true} : {}), ...(pk.addPieces ? {addPieces: true} : {}), ...(pk.redraw ? {redraw: true} : {}), ...clFroms(pk, pk.parts)} : null;
       const rest = pk.custom ? {...(rest0 || {}), custom: pk.custom, ...(pk.bare ? {bare: true} : {}), ...(pk.hashes ? {hashes: pk.hashes} : {})} : rest0;   // 1.62.0 (anyhash-162): custom hashes stay
@@ -14047,7 +14068,7 @@
       toast(T(`Added to Outfit ${n} in the Outfit editor. Check it, then press Save edits to this save.`), 'ok', {act: 'oe-undo', label: T('Undo')});
     }
     wdRender(true);
-    ($(`.cl-sec [data-act][data-who="${CSS.escape(who)}"]`) || $(`.bs-view [data-act="${CSS.escape(a)}"][data-who="${CSS.escape(who)}"]`))?.focus({preventScroll: true});
+    ((a === 'cl-sl-quick' && $(`.bs-view [data-quick="${CSS.escape(b.dataset.quick || '')}"]`)) || $(`.cl-sec [data-act][data-who="${CSS.escape(who)}"]`) || $(`.bs-view [data-act="${CSS.escape(a)}"][data-who="${CSS.escape(who)}"]`))?.focus({preventScroll: true});
   }
 
   // ---- Custom hash (1.62.0, anyhash-162; the owner: "please also add the option to put any hash on a model aswell to

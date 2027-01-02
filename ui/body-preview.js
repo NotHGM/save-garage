@@ -241,6 +241,60 @@ async function referenceRig(viewer, player, signal, disposeTree) {
   } finally { disposeTree(root); }
 }
 
+// The rig only makes the stomach wider or thinner, so Muscle: belly showed nothing. This draws the six-pack on the skin by
+// that slider's amount: a relief worked out from where a point is on the resting body (between the hips and the ribs), so it
+// follows the pose. Save Garage's own drawing: the game's muscle texture isn't in the 3D files. Returns set(the sliders' amounts).
+const ABS = `
+float sgAbsH(vec3 p) {
+  float x = abs(p.x - sgAbsAt.x) / sgAbsAt.w, y = (p.y - sgAbsAt.y) / sgAbsAt.z + .09 * x * x, h = 0.;
+  for (int i = 0; i < 4; i++) {           // from the navel up, each pair a little smaller, the lowest one flat
+    float k = float(i); vec2 half_ = vec2(.40 - .03 * k, i == 0 ? .17 : .128), at = vec2(.44 - .02 * k, i == 0 ? .06 : .02 + .245 * k);
+    vec2 d = abs(vec2(x, y) - at) / half_; float r = pow(pow(d.x, 2.6) + pow(d.y, 2.6), 1. / 2.6);
+    h = max(h, (i == 0 ? .45 : 1.) * (1. - smoothstep(.25, 1.12, r)));
+  }
+  return h;
+}`;
+// how much of it shows: the muscle, less as fat covers it (belly weight, a round belly, and half of the sides' weight)
+export const absAmount = r => {
+  const n = k => Number(r?.[k]) || 0, fat = Math.max(0, n('Weight: belly'), n('Belly: roundness'), n('Weight: obliques') / 2);
+  return Math.min(1, Math.max(0, n('Muscle: belly'))) * Math.max(0, 1 - 2 * fat);
+};
+export function bindAbs(viewer) {
+  const amount = {value: 0};
+  viewer.base?.root?.traverse(o => {
+    if (!o.isSkinnedMesh || ![].concat(o.material).some(look.isSkin)) return;
+    const joint = n => { const i = o.skeleton.bones.findIndex(b => b.name === n); return i < 0 ? null : new THREE.Vector3().setFromMatrixPosition(o.skeleton.boneInverses[i].clone().invert()); };
+    const hip = joint('SKEL_Pelvis'), neck = joint('SKEL_Neck0'), arm = joint('SKEL_L_UpperArm');
+    if (!hip || !neck || !arm || neck.y <= hip.y) return;
+    const tall = neck.y - hip.y, at = {value: new THREE.Vector4(hip.x, hip.y + tall * .1, tall * .46, 2.45 * Math.abs(arm.x - hip.x) ** 1.8)}, front = {value: hip.z};      // as wide as the shoulders ask for: Jason's wider than Lucia's
+    for (const m of [].concat(o.material)) {
+      if (!look.isSkin(m) || m.userData.sgAbs) continue;
+      m.userData.sgAbs = true;
+      const before = m.onBeforeCompile, key = m.customProgramCacheKey?.bind(m);
+      m.onBeforeCompile = (sh, renderer) => {
+        before?.call(m, sh, renderer);
+        Object.assign(sh.uniforms, {sgAbs: amount, sgAbsAt: at, sgAbsZ: front});
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSgAbs;')
+          .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSgAbs = (bindMatrix * vec4(position, 1.)).xyz;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vSgAbs; uniform float sgAbs, sgAbsZ; uniform vec4 sgAbsAt;${ABS}`)
+          .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+  if (sgAbs > 0. && vSgAbs.z > sgAbsZ) {
+    float h = sgAbsH(vSgAbs), e = .0055 * sgAbs;
+    vec3 P = -vViewPosition, px = dFdx(P), py = dFdy(P), a = cross(py, normal), b = cross(normal, px);
+    float det = dot(px, a);
+    normal = normalize(abs(det) * normal - sign(det) * (dFdx(h) * e * a + dFdy(h) * e * b));
+    float y = (vSgAbs.y - sgAbsAt.y) / sgAbsAt.z, x = abs(vSgAbs.x - sgAbsAt.x) / sgAbsAt.w;
+    float on = smoothstep(.08, .3, y) * (1. - smoothstep(.78, .98, y)) * (1. - smoothstep(.55, 1., x));
+    diffuseColor.rgb *= mix(vec3(1.), vec3(.80, .72, .68), sgAbs * on * (1. - smoothstep(0., .55, h)) * .55);
+  }`);
+      };
+      m.customProgramCacheKey = () => `${key ? key() : ''}|sg-abs`;
+      m.needsUpdate = true;
+    }
+  });
+  return regions => { amount.value = absAmount(regions); };
+}
+
 export function bindControls(viewer, player, signal, redraw, disposeTree) {
   const {rest} = viewer.base, deltas = new Map();
   let pending = false;
