@@ -131,7 +131,7 @@ class LocalIPv6Tests(unittest.TestCase):
         h = h[:h.index('\n    }\n')]
         self.assertIn('localStorage.setItem(IPV4_KEY', h)
         self.assertIn("api('/api/cancel'", h)
-        self.assertIn("act('/api/upload', {", h)
+        self.assertIn("sendStart({", h)
         self.assertIn('ipv4: true', h)
 
     def test_ipv4_send_back_reaches_the_transfer_tool(self):

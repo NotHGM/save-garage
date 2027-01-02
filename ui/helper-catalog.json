@@ -16,6 +16,7 @@
   {"id": "name-this-save", "title": "Name this save", "where": ["Edit"], "words": "rename save change the name of a save give save a title label note comment call it own name"},
   {"id": "export-this-save", "title": "Export this save", "where": ["Edit"], "words": "export save file button download copy to computer laptop share send to a friend give someone keep backup xbox victory whiplash convert pc other platform use on another computer new pc two computers move transfer"},
   {"id": "send-back", "title": "Send back", "where": ["Send back"], "words": "upload send to ps5 transfer return"},
+  {"id": "sends-and-keys", "title": "Sends and keys", "where": ["Sends and keys"], "words": "history of sends log report transfer keys left limit blocked wait retry garlicsaves quota"},
   {"id": "if-sending-fails", "title": "If sending fails", "where": ["Send back"], "words": "ipv4 ipv6 replace without deleting overwrite stuck 0% no ps5 has connected yet wont connect to ps5 cannot connect to ps5 to transfer save back firewall vpn same network"},
   {"id": "send-to-another-account-on-this-ps5", "title": "Send to another account on this PS5", "where": ["Send back"], "words": "other user account profile resign copy progress"},
   {"id": "back-up-the-original-to-ps-plus-first-optional", "title": "Back up the original to PS Plus first (optional)", "where": ["Send back"], "words": "ps plus cloud backup upload original auto-sync"},

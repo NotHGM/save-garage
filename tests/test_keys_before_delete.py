@@ -82,6 +82,26 @@ class Page(unittest.TestCase):
             self.assertIsNone(self.run_js(self.LOW, **s), s)
         self.assertIsNotNone(self.run_js(self.LOW, roomAnyway='another download'))
 
+    def meter(self, room, block=None, prio=False):
+        code = JS[JS.index('  const keyRoom = st => '):JS.index('  function sendSafeNotice() {')]
+        st = {'garlic': {'keysRoom': room}}
+        js = ('const T = s => s, esc = s => s, ic = () => "", gsReset = () => "", gsPrio = () => %s, keyBlock = () => (%s), S = {state: %s};%s'
+              'console.log(JSON.stringify(keyMeter(S.state)))' % (json.dumps(prio), json.dumps(block), json.dumps(st), code))
+        r = nodescript.run(['node', '-e', js], capture_output=True, text=True, timeout=30)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return json.loads(r.stdout)
+
+    def test_the_meter_shows_the_use_the_limit_and_the_wait(self):
+        low = self.meter(self.LOW)
+        self.assertEqual((low.count('<i>') + low.count('<i '), low.count('class="on"')), (15, 14))
+        for t in ('<b class="fig">1</b>', '>transfer key left<', '14 of about 15 used in 12 hours', 'Wait 2 h 2 min for a whole send', 'is-low'):
+            self.assertIn(t, low)
+        ok = self.meter(dict(self.LOW, left=9, seconds=0))
+        self.assertIn('Enough for a send', ok)
+        self.assertNotIn('Wait', ok)
+        self.assertIn('GarlicSaves asks to wait 45 min', self.meter(self.LOW, {'why': 'limited', 'seconds': 2700}))
+        self.assertEqual((self.meter(None), self.meter(self.LOW, prio=True)), ('', ''))
+
     def test_the_delete_step_waits_for_it(self):
         view = JS[JS.index('  function viewSend() {'):JS.index('  // under the job box: the network checklist')]
         steps = view.index('${gsDeleteWarn()}<div class="st3-steps">')
@@ -91,7 +111,7 @@ class Page(unittest.TestCase):
 
     def test_every_language(self):
         texts = re.findall(r"(?:fill|T)\('((?:[^'\\]|\\.)*)'", JS[JS.index('  function keyRoomCard('):JS.index('  function sendSafeNotice() {')])
-        self.assertEqual(len(texts), 8)
+        self.assertEqual(len(texts), 15)
         for f in (ROOT / 'ui' / 'i18n').glob('*.json'):
             d = json.loads(f.read_text('utf-8'))
             for t in texts:

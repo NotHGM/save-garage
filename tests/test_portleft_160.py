@@ -460,7 +460,7 @@ class Card(unittest.TestCase):
         h = js[js.index("if (a === 'end-send-tool')"):]
         h = h[:h.index('\n    }\n')]
         self.assertIn("api('/api/send-tool/end', {pid: Number(b.dataset.pid)})", h)
-        self.assertIn("act('/api/upload'", h)
+        self.assertIn("sendStart({", h)
         self.assertIn('END_SEND_STUCK', h)
         self.assertIn("const END_SEND_STUCK = '%s'" % self.TEXTS[-1], js)
 

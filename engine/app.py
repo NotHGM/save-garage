@@ -10,6 +10,7 @@ from urllib.parse import urlsplit, parse_qs, quote, unquote
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import textcodecs  # noqa: F401  (first: Python's text codecs, before any thread; GitHub #767)
 import money, garlic, garlicstats, savedit, updater, slotreuse, savetimes, gtatitles, drafts, myoutfits, slotnotes
+import sendlog
 import garlicbackups
 import savemgr
 import removedsaves
@@ -1492,13 +1493,102 @@ LIMITS_FILE = 'garlic-limits.json'             # in the data folder: GarlicSaves
 KEYS_FILE = 'garlic-keys.json'                 # 1.70.0: when this computer's transfer keys were asked for (garlic.KeyCount)
 
 
+# Where what must outlive an update is kept. The apps and a launcher that names its data folder keep it
+# there already; a source copy has its data inside itself, and the next version is another folder, so the keys' count and
+# the sends are kept in the user's own folder too.
+SENDS = None                                    # sendlog.SendLog, once Save Garage starts (keep_limits)
+SEND_NOW = {'job': None, 'id': None, 'at': 0.0, 'had': []}
+SEND_KEEP = ('id', 'kind', 'status', 'stage', 'progress', 'error', 'hint', 'encrypts', 'log', 'keyBusy', 'ps5', 'ps5Answer', 'stopWhy', 'keyNote')
+SEND_SLOT = ('file', 'subtitle', 'savedAt', 'changes', 'recovered', 'modified')
+
+
+def lasting_folder():
+    return APP_SUPPORT / 'SaveGarage' if not DESKTOP and DATA == ROOT / 'data' else DATA
+
+
+def _send_view():
+    """Under LOCK: the send as the page's report needs it (state.job), at this moment."""
+    job = json.loads(json.dumps({k: JOB.get(k) for k in SEND_KEEP}, default=str))
+    job['steps'] = job_steps(JOB, time.time())
+    return job
+
+
+def _send_keys_since(t0):
+    """The keys taken since t0 (2 s of slack for the clocks), newest last, without those counted before this send began."""
+    had, out = list(SEND_NOW.get('had') or ()), []
+    for k in (G.key_count.day() if G.key_count is not None else []):
+        if k['at'] in had:
+            had.remove(k['at'])
+        elif k['at'] >= t0 - 2:
+            out.append(k)
+    return out[::-1]
+
+
+def send_noted(job_id, end=False, step=False):
+    """The record of the send-back job_id (sendlog): its start, its steps and its end. Never raises, never waits on
+    anything but this computer's disk: a send never fails because of its record."""
+    try:
+        if SENDS is None:
+            return
+        with LOCK:
+            if JOB['id'] != job_id or JOB['kind'] != 'upload':
+                return
+            view, status, started = _send_view(), JOB['status'], JOB.get('started') or time.time()
+            code = (JOB.get('error') or {}).get('code')
+            if SEND_NOW['job'] != job_id:
+                if end and status == 'running':
+                    return
+                sent = [{k: sl[k] for k in SEND_SLOT if k in sl} for sl in json.loads(json.dumps(STATE['slots'], default=str)) if sl.get('modified')]
+                had = [k['at'] for k in (G.key_count.day() if G.key_count is not None else [])]
+                SEND_NOW.update(job=job_id, id=None, at=time.monotonic(), had=had)
+                first = True
+            else:
+                first = False
+        if first:
+            SEND_NOW['id'] = SENDS.begin(view, sent, VERSION)
+        if end and status != 'running':
+            how = 'done' if status == 'done' else 'cancelled' if code == 'cancelled' else 'error'
+            SENDS.update(SEND_NOW['id'], view, _send_keys_since(started), how, code)
+        elif step and not first and SEND_NOW['id']:
+            SENDS.update(SEND_NOW['id'], view, _send_keys_since(started))
+    except Exception as e:                      # said in the engine's output, and the send goes on
+        print('send history: %s' % scrub(repr(e))[:300], flush=True)
+
+
+def sends_state():
+    """state.sends for the page: the totals and the newest sends (GET /api/sends has every one)."""
+    if SENDS is None:
+        return None
+    return dict(SENDS.totals(), rev=SENDS.rev, recent=SENDS.list(5), problem=SENDS.problem or bool(G.key_count is not None and G.key_count.problem),
+                keysDamaged=bool(G.key_count is not None and G.key_count.damaged))
+
+
+def keys_low():
+    """Whether, by this computer's count, too few of a free account's keys are left for a whole send (garlic.KeyCount.room):
+    its answer then, else None. Never with Priority or keys from elsewhere."""
+    if G.key_count is None or not ACCOUNT['signin'] or DEV_KEY or _keys_elsewhere() or account_priority() is True:
+        return None
+    room = G.key_count.room()
+    return room if room['left'] < room['need'] else None
+
+
 def keep_limits():
     """From now on keep GarlicSaves' rate limit, the backup-first span and the key relay's pause in the data folder
     (garlic.LimitStore, 1.56.0), and take up the ones still on from before a restart, so a restart doesn't ask GarlicSaves
     again during a limit. Called once as Save Garage starts (main), before the key relay is made. Says in the log what
     it took up: times only."""
-    G.key_count = garlic.KeyCount(DATA / KEYS_FILE)
-    got = G.keep_limits(garlic.LimitStore(DATA / LIMITS_FILE))
+    global SENDS
+    base = lasting_folder()
+    G.key_count = garlic.KeyCount(base / KEYS_FILE, also=DATA / KEYS_FILE if base != DATA else None)
+    G.key_count.use((ACCOUNT['signin'] or {}).get('username'))
+    if base != DATA and (DATA / LIMITS_FILE).exists() and not (base / LIMITS_FILE).exists():
+        try:
+            write_private(base / LIMITS_FILE, (DATA / LIMITS_FILE).read_text('utf-8'))
+        except (OSError, ValueError):
+            pass
+    SENDS = sendlog.SendLog(base / 'send-history')
+    G.key_count.heard = lambda: send_noted(JOB['id'], step=True)        # each key is in the send's record at once
+    got = G.keep_limits(garlic.LimitStore(base / LIMITS_FILE))
     now = time.monotonic()
     words = {'limited': 'GarlicSaves rate limit', 'queueBusy': 'backup first', 'relayPause': 'key relay pause'}
     for k, until in sorted(got.items()):
@@ -2708,9 +2798,13 @@ def start_job(kind, fn, slots=None, target=None):
 
     def run():
         try:
+            if kind == 'upload':
+                send_noted(job_id)              # the history of sends (sendlog)
             with AWAKE.keep():                  # awake-161: the computer doesn't sleep while the job runs
                 run_job()
         finally:
+            if kind == 'upload':
+                send_noted(job_id, end=True)
             scans_changed()                     # statespeed-161: a download, a send-back or saved edits: read again
             line_turn_end()                     # the Save Garage line hears how a transfer turn went
             give_back_data()                    # started with sudo: the job's downloads and backups stay the user's
@@ -2800,8 +2894,11 @@ def reap_stale_job(now=None):
             return None
         JOB['log'].append({'t': round(time.time(), 1), 'm': 'FAIL %s %s (ended by the stale-task check)' % (code, detail)})
         JOB.update(status='error', error={'code': code, 'detail': detail[:300]}, needPower=False, accounts=None, wait=None)
+        ended = JOB['id'] if JOB.get('kind') == 'upload' else None
     CANCEL.set()                                # a worker still waiting somewhere stops at its next check
     kill_proc()
+    if ended is not None:
+        send_noted(ended, end=True)
     return code
 
 
@@ -2829,7 +2926,10 @@ def stage(s, **kw):
             JOB.setdefault('trail', []).append((s, now))
             del JOB['trail'][:-TRAIL_KEEP]
         JOB.update(stage=s, **kw)
+        sending = JOB['id'] if JOB.get('kind') == 'upload' and JOB.get('status') == 'running' else None
     log('stage: ' + s)
+    if sending is not None:
+        send_noted(sending, step=True)          # the history has it even if the computer goes off now
 
 
 # ---------------- how long a save takes, for the page's estimate (1.53.0) ----------------
@@ -3124,8 +3224,7 @@ def sign_out():
         G.set_signin(DEV_KEY, None)
         SIGNIN.update(status='idle', error=None, http=None, detail=None)
         ACCOUNT_INFO.update(run=ACCOUNT_INFO['run'] + 1, info=None, at=None, busy=False, ok=False, check=None)
-        if G.key_count is not None:
-            G.key_count.clear()                     # the next sign-in can be another account
+        # the count of this account's transfer keys stays (KeyCount.use): signing out doesn't give any back
 
 
 # 1.59.0: the signed-in account as GarlicSaves gives it (garlic.Garlic.account, GET /api/v1/account): its username and
@@ -3299,6 +3398,8 @@ def garlic_state():
     waiting, cooling, now = s['status'] == 'waiting', s['status'] == 'cooling', time.monotonic()
     prio, source, prio_at = priority_status()
     keys = getattr(G, 'key_count', None)
+    if keys is not None and a and not DEV_KEY:
+        keys.use(a['username'] or (info or {}).get('username'))       # each account has its own count
     return {'signedIn': bool(G.key), 'username': (a['username'] or (info or {}).get('username') or None) if a and not DEV_KEY else None,
             'stored': bool(a), 'devKey': bool(DEV_KEY), 'refused': G.refused(),
             # 1.59.0: True only when GarlicSaves says the account has Priority now; None when it hasn't said (never guessed).
@@ -10122,6 +10223,7 @@ def public_state(polling=False):
         s['ownPs5'] = own_state()
         s['pool'] = pool_state()
         s['keyService'] = key_service_page()
+        s['sends'] = sends_state() if getattr(REQUEST, 'loopback', False) else None
         s['queueWait'] = queue_state()
         s['awake'] = AWAKE.active()                     # awake-161: the computer is kept from sleeping for a job now
         s['saveLine'] = line_state()
@@ -11780,6 +11882,14 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, {'refused': str(e), 'outfits': [], 'max': myoutfits.MAX})
         if path == '/api/local-library':
             return self._send(200, {'files': local_edit_files()})
+        if path == '/api/sends':                 # the sends to the PS5 (sendlog), or with ?id= one whole
+            if SENDS is None:
+                return self._send(200, {'sends': [], 'totals': None, 'unreadable': 0})
+            one = (parse_qs(urlsplit(self.path).query).get('id') or [None])[0]
+            if one is not None:
+                r = SENDS.get(one)
+                return self._send(200, r) if r else self._send(404, {'error': 'not_found'})
+            return self._send(200, {'sends': SENDS.list(), 'totals': SENDS.totals(), 'unreadable': SENDS.unreadable})
         if path == '/api/local-history':
             with LOCK:
                 history = snapshot_history()
@@ -12917,6 +13027,9 @@ class H(BaseHTTPRequestHandler):
                 ipv4 = isinstance(body, dict) and body.get('ipv4') is True     # IPv4 send-back (issue #48)
                 global_ipv6 = isinstance(body, dict) and body.get('globalIpv6') is True  # global IPv6 send-back (issue #56)
                 overwrite = isinstance(body, dict) and body.get('overwrite') is True     # experimental overwrite-without-deleting test
+                low = None if isinstance(body, dict) and body.get('fewKeys') is True else keys_low()
+                if low:                         # not without the player knowing that the send can stop half way
+                    raise Fail('keys_low', '%d of %d, %d s' % (low['left'], low['need'], low['seconds']))
                 return self._send(200, {'job': start_job('upload', lambda: job_upload(to, ipv4, global_ipv6, overwrite))})
             self._send(404, {'error': 'not_found'})
         except Fail as e:

@@ -244,13 +244,13 @@ class Masthead(unittest.TestCase):
         self.assertIn('**GitHub and Discord marks** | [Simple Icons](https://simpleicons.org) | CC0', (ROOT / 'CREDITS.md').read_text(encoding='utf-8'))
 
     def test_lit_while_open_and_a_side_view(self):
-        self.assertIn("const SIDE = ['credits', 'help', 'usage', 'discord', 'safety'];", APP)
+        self.assertIn("const SIDE = ['credits', 'help', 'usage', 'discord', 'safety', 'sends'];", APP)
         route = cut(APP, '  function renderRoute() {', 'const steps = stepsOf(st);')
         self.assertIn("setAttr($('#help-pill'), 'aria-current', viewFor(st) === 'help' ? 'page' : 'false');", route)
         self.assertIn("setAttr($('#discord-pill'), 'aria-current', viewFor(st) === 'discord' ? 'page' : 'false');", route)
-        self.assertIn('usage: viewUsage, discord: viewDiscord, safety: viewSafety})[view]();', APP)
+        self.assertIn('usage: viewUsage, discord: viewDiscord, safety: viewSafety, sends: viewSends})[view]();', APP)
         self.assertIn("const key = view === 'help' || view === 'discord' || view === 'safety' ? view : [view,", APP)
-        self.assertIn("if (!['help', 'credits', 'usage', 'discord', 'safety'].includes(view)) { clampLong(); foldWarnings(); }", APP)
+        self.assertIn("if (!['help', 'credits', 'usage', 'discord', 'safety', 'sends'].includes(view)) { clampLong(); foldWarnings(); }", APP)
 
     def test_help_has_a_way_there(self):
         h = cut(APP, '  function viewHelp() {', '  // a Help link:')

@@ -186,6 +186,19 @@
       ${gsReset()}<div class="row"><button class="btn small" type="button" data-act="key-room-anyway">${esc(T('I deleted it already: show the steps'))}</button></div></div>`;
   }
   const roomIn = s => { const m = Math.max(1, Math.ceil(s / 60)), h = Math.floor(m / 60); return (h ? T('{0} h {1} min').replace('{0}', h).replace('{1}', m % 60) : T('{0} min').replace('{0}', m)); };
+  // the same count as a sign that stays in view on the Send back step, before the send and while it runs: a lit tube for each
+  // key used, the limit, and the wait when there is one (GarlicSaves' own, or until a whole send has room)
+  function keyMeter(st) {
+    const r = st?.garlic?.keysRoom;
+    if (!r || gsPrio()) return '';
+    const used = r.limit - r.left, b = keyBlock(st), hold = b?.why === 'limited', low = r.left < r.need;
+    const now = hold ? (b.seconds ? T('GarlicSaves asks to wait {0}').replace('{0}', roomIn(b.seconds)) : T('GarlicSaves’ limit is reached'))
+      : low ? T('Wait {0} for a whole send').replace('{0}', roomIn(r.seconds)) : T('Enough for a send');
+    return `<aside class="key-meter ${hold ? 'is-hold' : low ? 'is-low' : r.left < 2 * r.need ? 'is-near' : 'is-ok'}" data-key-meter aria-label="${esc(T('GarlicSaves transfer keys'))}">
+      <div class="km-count"><b class="fig">${r.left}</b><div><strong>${esc(T(r.left === 1 ? 'transfer key left' : 'transfer keys left'))}</strong><span>${esc(T('{0} of about {1} used in 12 hours').replace('{0}', used).replace('{1}', r.limit))}</span></div></div>
+      <div class="km-tubes" aria-hidden="true">${Array.from({length: r.limit}, (_, i) => `<i${i < used ? ' class="on"' : ''}></i>`).join('')}</div>
+      <div class="km-now"><strong>${ic(hold || low ? 'danger' : 'check-circle')}${esc(now)}</strong><span>${esc(T('GarlicSaves sets this limit. The count is this computer’s.'))}</span></div></aside>`;
+  }
   function sendSafeNotice() {
     const over = S.overwrite, room = keyRoom(S.state);
     if (room) return keyRoomCard(room);
@@ -341,6 +354,7 @@
     power_closed: 'The PS5 closed the connection while Save Garage waited for its power button. Restart the PS5 fully, then try again.',
     key_timeout: 'GarlicSaves is too busy to give the transfer keys in time: none of its consoles was free before the PS5 stopped waiting. Nothing changed on your PS5, and your saves are safe on this computer. Wait a minute, then try again.',
     // 1.56.0: a send-back not started while the PS5 couldn't get its transfer keys (state.keyService)
+    keys_low: 'There aren’t enough transfer keys left for a whole send, so nothing was started and nothing was lost. Sends and keys says when there are enough again.',
     key_service_busy: 'GarlicSaves is too busy to give transfer keys right now, so Save Garage didn’t start the send-back and nothing was sent. Keep the save on your PS5 for now: your edits are safe in Save Garage.',
     // GitHub #253: Save Garage waited in GarlicSaves' queue as long as the queue-wait setting lets it (keys, or a save job)
     key_queue_cap: 'Save Garage waited in GarlicSaves’ queue for as long as your setting allows, and GarlicSaves still didn’t get to it. GarlicSaves is very busy right now. That is on its side, and your saves are safe on this computer.',
@@ -2318,7 +2332,7 @@
 
   // views outside the steps, opened from the masthead, the footer or a Help link; the steps stay as they are under them
   // (1.62.0, discordtab-162: Join Discord, from its pill in the masthead and Find a feature)
-  const SIDE = ['credits', 'help', 'usage', 'discord', 'safety'];
+  const SIDE = ['credits', 'help', 'usage', 'discord', 'safety', 'sends'];
   // the screen to show: Credits or Help when one was opened, else the step the flow is at
   // the Xbox cloud transfer (pull request #120, ui/xbox-download.js): only on Windows, once chosen there;
   // everywhere else this is false and the steps below are the PS5's, as before
@@ -2738,6 +2752,7 @@
     const sign = !g ? null : !g.signedIn ? ['wait', 'Not signed in to GarlicSaves'] : g.refused ? ['bad', 'GarlicSaves sign-in refused'] : ['ok', 'Signed in to GarlicSaves'];
     const down = S.restarting ? '' : S.offline ? '<span class="pill"><span class="dot bad"></span><b>Editor service not answering</b></span>'
       : S.slow ? '<span class="pill"><span class="dot wait"></span><b>Save Garage is taking long to answer</b></span>' : '';
+    sendsPill(S.state);
     const html = WEB ? down + (st.localEdit ? '<span class="pill"><span class="dot ok"></span>Editing a save in your browser</span>' : '') : st.localEdit ? [down,
       '<span class="pill"><span class="dot ok"></span>Editing a file on this computer</span>'].join('') : pcPage() ? down : [
       down,
@@ -2749,10 +2764,20 @@
   }
 
   // the steps on the masthead's horizon; while Credits or Help is open, the step the flow is at stays current
+  function sendsPill(st) {                     // the lamp of Sends and keys, in view on every step
+    const el = $('#sends-pill');
+    if (!el) return;
+    setHidden(el, WEB || !st?.sends);
+    setAttr(el, 'aria-current', viewFor(st) === 'sends' ? 'page' : 'false');
+    const k = st?.sends ? keyStatus(st) : null, tone = k?.tone || 'none';
+    if (el.dataset.tone !== tone) { el.dataset.tone = tone; }
+    if (k && el.title !== k.title) el.title = k.title;
+  }
   function renderRoute() {
     const st = S.state;
     if (!st) return;
     setAttr($('#help-pill'), 'aria-current', viewFor(st) === 'help' ? 'page' : 'false');
+    sendsPill(st);
     const safe = $('#safe-link');
     if (WEB) { setHidden(safe, true); setHidden(routeEl, true); setAttr($('#discord-pill'), 'aria-current', viewFor(st) === 'discord' ? 'page' : 'false'); mastArt(flowView(st)); return; }
     if (safe) safe.hidden = !!st.webEdit;             // the hosted editor isn't on the player's computer, so the page's words don't fit it
@@ -3059,7 +3084,7 @@
   function declutter() {
     if (declutterQueued) return;
     declutterQueued = true;
-    requestAnimationFrame(() => { declutterQueued = false; pbRevealAll(main); if (['help', 'credits', 'usage', 'discord', 'safety'].includes(S.shownView)) return; clampLong(); foldWarnings(); });
+    requestAnimationFrame(() => { declutterQueued = false; pbRevealAll(main); if (['help', 'credits', 'usage', 'discord', 'safety', 'sends'].includes(S.shownView)) return; clampLong(); foldWarnings(); });
   }
   // parts drawn later (a tab's data, a job box) and a details opened by hand get the same treatment
   new MutationObserver(declutter).observe(main, {childList: true, subtree: true});
@@ -3220,8 +3245,9 @@
       view === 'connect' ? [S.searching, JSON.stringify(S.consoles)].join(',') : '',
       ['connect', 'download'].includes(view) ? [st.savesHere, st.savesFolder].join(',') : '',
       view === 'connect' ? !!st.garlic?.signedIn && !st.garlic.devKey : '',
+      view === 'send' || view === 'sends' ? ksKey(st) : '', view === 'sends' ? [SX.list ? 1 : 0, [...SX.open].join(), job.kind === 'upload' ? job.status : ''].join('/') : '',
       view === 'send' ? [Math.round((st.keyService?.refusedAgo ?? -60) / 60), st.backupReady, sentBack(job), (st.slots || []).map(x => x.modified).join(''), keyBlock(st)?.why || '',
-        Math.ceil((keyBlock(st)?.seconds || 0) / 5), S.keyCheck?.done ? 1 : 0, S.keyCheck?.busy ? 1 : 0, keyRoom(st) ? `${keyRoom(st).left}/${Math.ceil(keyRoom(st).seconds / 60)}` : '',
+        Math.ceil((keyBlock(st)?.seconds || 0) / 5), S.keyCheck?.done ? 1 : 0, S.keyCheck?.busy ? 1 : 0, keyRoom(st) ? 1 : 0, st.garlic?.keysRoom ? `${st.garlic.keysRoom.left}/${Math.ceil(st.garlic.keysRoom.seconds / 60)}` : '',
         (st.users || []).map(u => u.id).join(' '), S.sendTo || '', prepState(st, job, sendTarget(st)), JSON.stringify(st.sendPrep || null)].join(',') : '',
       ['signin', 'pair', 'download'].includes(view) ? signinKey(st) : '',
       ['pair', 'download', 'send'].includes(view) ? job.status === 'running' && job.kind !== 'garlic-backup' : '',
@@ -3244,7 +3270,7 @@
       main.style.minHeight = main.offsetHeight + 'px'; clearTimeout(PLACE.hold); PLACE.hold = setTimeout(() => { main.style.minHeight = ''; }, 1500);
     } else { clearTimeout(PLACE.hold); main.style.minHeight = ''; }
     const scroll = window.scrollY, inner = keepScrolls(), editor = view === 'edit' ? keepEditor(newView) : null;
-    main.innerHTML = (xboxUI() && view === 'edit' ? window.SGXboxFlow.editorNav() : '') + ({connect: viewConnect, signin: viewSignin, pair: viewPair, download: viewDownload, edit: viewEditSaid, send: viewSend, credits: viewCredits, help: viewHelp, usage: viewUsage, discord: viewDiscord, safety: viewSafety})[view]();
+    main.innerHTML = (xboxUI() && view === 'edit' ? window.SGXboxFlow.editorNav() : '') + ({connect: viewConnect, signin: viewSignin, pair: viewPair, download: viewDownload, edit: viewEditSaid, send: viewSend, credits: viewCredits, help: viewHelp, usage: viewUsage, discord: viewDiscord, safety: viewSafety, sends: viewSends})[view]();
     jobs?.();
     if (view === 'edit') { fitSections(); subNav(); }
     if (xboxUI() && view === 'edit') main.insertAdjacentHTML('beforeend', window.SGXboxFlow.editorSend());
@@ -3276,7 +3302,7 @@
     if (main.querySelector('[data-ge3d-host]')) geMount(); else if (GE.viewer || S.ga.ge.want) geClose();   // the 3D garage editor
     // the long texts shortened (More help) and the warnings folded now, not a frame later: the page has its final height
     // before its scroll goes back, so nothing moves after (the 1.52.0 jump of 100 to 200 pixels on every pick)
-    if (!['help', 'credits', 'usage', 'discord', 'safety'].includes(view)) { clampLong(); foldWarnings(); }
+    if (!['help', 'credits', 'usage', 'discord', 'safety', 'sends'].includes(view)) { clampLong(); foldWarnings(); }
     if (view === 'edit') {                       // the save chosen stays in view in its row, which scrolls sideways on phones
       afterEdit(); savesRowShow(); window.scrollTo(0, newView ? 0 : scroll);     // 1.71.0: a save just opened starts at its top
       if (kept) editor.anchor();
@@ -37511,8 +37537,16 @@
   const leftStart = () => { leftTimer ||= setTimeout(leftTick, 1000); };
   // THE KEYS after a send: what it used, what is left by this computer's count, when a limit ends, and each key of the last
   // 24 hours. GarlicSaves doesn't say how many are left, so that is an estimate, and it says so
-  function sendKeysInfo(job) {
+  const KEYS_OWN_COUNT = 'GarlicSaves doesn’t say how many keys are left. This is this computer’s own count: each key counts for 12 hours.';
+  function keysDayTable(day, mine, room, title = 'Keys of the last 24 hours') {
+    const n = x => `<span data-no-i18n>${esc(x)}</span>`, back = x => !gsPrio() && room && x.at + 12 * 3600 > Date.now() / 1000 ? n(clockAt(x.at + 12 * 3600)) : n('-');
+    return `<details class="sr-day" data-keep="srDay" ${S.keep.srDay ?? true ? 'open' : ''}><summary>${ic('chevron-down')}<span>${esc(T(title))} (${nf.format(day.length)})</span></summary>
+        <div class="sr-scroll"><table><thead><tr><th>${esc(T('Asked for'))}</th><th>${esc(T('Took'))}</th><th>${esc(T('Result'))}</th><th>${esc(T('Counts until'))}</th></tr></thead><tbody>${day.map(x => `
+          <tr${mine.includes(x) ? ' class="is-mine"' : ''}><td>${n(clockAt(x.at))}</td><td>${n(x.seconds < 60 ? `${nf2.format(x.seconds)} s` : ago(Math.round(x.seconds)))}</td><td>${esc(T(x.came ? 'Came' : 'Didn’t come in time'))}</td><td>${back(x)}</td></tr>`).join('')}</tbody></table></div></details>`;
+  }
+  function sendKeysInfo(job, past) {
     const g = S.state?.garlic || {}, k = S.state?.keyService, f = sendFacts(job), day = g.keysDay || [], room = g.keysRoom, until = g.keysUntil || {}, prio = gsPrio();
+    if (past) return past.keys?.length ? `<div class="sr-keys"><h3>${esc(T('Transfer keys'))}</h3>${keysDayTable([...past.keys].reverse(), [], room, 'Used by this send')}</div>` : '';      // a send of the history: its own keys
     const mine = day.filter(x => f.at != null && x.at >= f.at - 2 && x.at <= (f.end || Infinity) + 2), used = mine.length || f.keys.length;
     if (!used && !room && !day.length) return '';
     leftStart();
@@ -37520,40 +37554,150 @@
     let hold = null;
     if (k && !k.ready && ['limited', 'paused', 'closed'].includes(k.why) && k.seconds) { const at = Date.now() / 1000 + k.seconds; hold = S.keyHold && Math.abs(S.keyHold - at) < 4 ? S.keyHold : (S.keyHold = at); }
     const row = (t, v) => `<div><dt>${esc(T(t))}</dt><dd>${v}</dd></div>`, n = x => `<span data-no-i18n>${esc(x)}</span>`;
-    const back = x => !prio && room && x.at + 12 * 3600 > Date.now() / 1000 ? n(clockAt(x.at + 12 * 3600)) : n('-');
     return `<div class="sr-keys"><h3>${esc(T('Transfer keys'))}</h3><dl class="sr-facts">
         ${row('Used by this send', n(nf.format(used) + (f.keys.length ? ` (${f.keys.map(x => x < 60 ? `${nf2.format(x)} s` : ago(Math.round(x))).join(' + ')})` : '')))}
         ${prio ? row('Left', esc(T('No limit for this account'))) : room ? row('Left, estimated', n(srFill('{0} of about {1}', room.left, room.limit))) : ''}
         ${hold ? row('GarlicSaves asks to wait until', untilHtml(hold)) : ''}
         ${!prio && until.send ? row('Enough for a whole send again', untilHtml(until.send)) : !prio && room && !hold ? row('Another send', esc(T('Possible now'))) : ''}
         ${!prio && until.one ? row('The next key comes back', untilHtml(until.one)) : ''}</dl>
-      ${day.length ? `<details class="sr-day" data-keep="srDay" ${S.keep.srDay ?? true ? 'open' : ''}><summary>${ic('chevron-down')}<span>${esc(T('Keys of the last 24 hours'))} (${nf.format(day.length)})</span></summary>
-        <div class="sr-scroll"><table><thead><tr><th>${esc(T('Asked for'))}</th><th>${esc(T('Took'))}</th><th>${esc(T('Result'))}</th><th>${esc(T('Counts until'))}</th></tr></thead><tbody>${day.map(x => `
-          <tr${mine.includes(x) ? ' class="is-mine"' : ''}><td>${n(clockAt(x.at))}</td><td>${n(x.seconds < 60 ? `${nf2.format(x.seconds)} s` : ago(Math.round(x.seconds)))}</td><td>${esc(T(x.came ? 'Came' : 'Didn’t come in time'))}</td><td>${back(x)}</td></tr>`).join('')}</tbody></table></div></details>` : ''}
-      ${!prio && room ? `<p class="note">${esc(T('GarlicSaves doesn’t say how many keys are left. This is this computer’s own count: each key counts for 12 hours.'))}</p>` : ''}</div>`;
+      ${day.length ? keysDayTable(day, mine, room) : ''}
+      ${!prio && room ? `<p class="note">${esc(T(KEYS_OWN_COUNT))}</p>` : ''}</div>`;
   }
-  function sendReport(job) {
+  function sendReport(job, past) {
     if (!job.steps?.length) return logBlock(job);
-    return `<section class="job ok pl-job send-report" data-send-report aria-label="${esc(T('How the send went'))}">${pipeHead(job, '')}
+    return `<section class="job ${job.status === 'error' ? 'err' : 'ok'} pl-job send-report" data-send-report aria-label="${esc(T('How the send went'))}">${pipeHead(job, '')}
       ${stageList(job)}
       <dl class="sr-facts">${sendFactRows(job).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd data-no-i18n>${esc(v)}</dd></div>`).join('')}</dl>
-      ${sendKeysInfo(job)}
+      ${sendKeysInfo(job, past)}
       ${logBlock(job)}
       <div class="row"><button type="button" class="btn small" data-act="report-copy">${ic('copy')}<span>${esc(T('Copy the whole report'))}</span></button>
         <button type="button" class="btn small" data-act="report-save">${ic('download')}<span>${esc(T('Save it as a file'))}</span></button></div>
-      <p class="note">${esc(T('The report has the steps, every change that was sent and the log. It stays here until you start another task.'))}</p></section>`;
+      ${past ? '' : `<p class="note">${esc(T('The report has the steps, every change that was sent and the log. It is kept under Sends and keys.'))}</p>`}</section>`;
   }
   // the report as text, from what the page shows, so it is in the page's language
-  function sendReportText() {
-    const text = el => (el?.textContent || '').replace(/\s+/g, ' ').trim(), box = $('[data-send-report]'), out = [`Save Garage ${S.state?.version || ''}`.trim(), T('How the send went'), ''];
+  function sendReportText(box = $('[data-send-report]')) {
+    const text = el => (el?.textContent || '').replace(/\s+/g, ' ').trim(), out = [`Save Garage ${S.state?.version || ''}`.trim(), T('How the send went'), ''];
     for (const li of box?.querySelectorAll('.pl-st') || []) out.push(`- ${text(li.querySelector('.pl-st-n'))}${li.querySelector('.m') ? ': ' + text(li.querySelector('.m')) : ''}`);
     out.push('');
     for (const d of box?.querySelectorAll('.sr-facts > div') || []) out.push(`${text(d.querySelector('dt'))}: ${text(d.querySelector('dd'))}`);
-    for (const p of document.querySelectorAll('.send-lists > .panel')) { out.push('', text(p.querySelector('h2')), ...[...p.querySelectorAll('.review > li')].map(li => `- ${[...li.children].map(text).filter(Boolean).join(' | ')}`)); }
+    for (const p of (box?.parentElement || document).querySelectorAll('.send-lists > .panel')) { out.push('', text(p.querySelector('h2')), ...[...p.querySelectorAll('.review > li')].map(li => `- ${[...li.children].map(text).filter(Boolean).join(' | ')}`)); }
     for (const tr of box?.querySelectorAll('.sr-day tr') || []) out.push([...tr.children].map(text).join(' | '));
     const pre = box?.querySelector('details.log pre')?.textContent;
     if (pre) out.push('', 'Log', pre);
     return out.join('\n') + '\n';
+  }
+  function sentList(edited, done) {
+    const most = done ? Infinity : 60;        // once it is sent, every change: the list to check the game against
+    return edited.length ? `<div class="panel"><h2 class="h3">${done ? 'What was sent' : 'What’s being sent'}</h2>${clSkipNote(edited.flatMap(x => x.changes || []))}<ul class="review" style="max-height:none">${edited.map(x => { const ch = sentChanges(x.changes);
+      if (x.recovered && !ch.length) return `<li><span>${esc(missionName(x))}</span><span>your file from this computer</span></li>`;
+      return ch.slice(0, most).map(c => { const cl = clSent(c);   // a Character look: "Lucia will look like Mandy" (playas)
+        return cl ? [cl, clSentSliders(c)].filter(Boolean).map(l => `<li class="is-look"><span>${esc(missionName(x))}: ${esc(l.label)}</span><span>${esc(l.value)}</span></li>`).join('')
+          : `<li><span>${esc(missionName(x))}: ${esc(changeLabel(c))}</span><span>${c.count > 1 ? `${nf.format(c.count)} changes` : c.from === '' || c.from == null ? esc(fmtChange(c.to)) : typeof c.from === 'object' ? `${esc(fmtChange(c.from))} → ${esc(fmtChange(c.to))}` : `${esc(fmtChange(c.from))} to ${esc(fmtChange(c.to))}`}</span></li>`; }).join('')
+      + (ch.length > most ? `<li><span>${esc(missionName(x))}: and ${nf.format(ch.length - most)} more changes</span><span></span></li>` : '') ||
+      `<li><span>${esc(missionName(x))}</span><span>edited</span></li>`; }).join('')}</ul></div>` : '';
+  }
+  // ---- SENDS AND KEYS. Where the player stands, in one look: green, yellow or red, what happened, what has to
+  // happen next and when. On the Send back step (folded while all is well) and on its own page, both from the same parts;
+  // a send of the past is drawn with the same report as right after it (sendReport). Engine: sendlog.py, garlic.KeyCount
+  const ksFill = (t, ...x) => { const put = s => s.replace(/\{(\d)\}/g, (_, i) => x[i]), y = T(t); return y === t ? T(put(t)) : put(y); };      // a short text is only found with its numbers in
+  function keyStatus(st) {
+    const g = st?.garlic || {}, r = g.keysRoom, b = keyBlock(st), until = g.keysUntil || {}, now = Date.now() / 1000;
+    const wait = b?.seconds ? (() => { const at = now + b.seconds; return S.keyHold && Math.abs(S.keyHold - at) < 4 ? S.keyHold : (S.keyHold = at); })() : null;     // one moment, not moved by every reading
+    if (!g.signedIn) return {tone: 'none', title: T('Sign in to see your keys'), text: ''};
+    if (b?.why === 'limited') return {tone: 'bad', title: T('Blocked until GarlicSaves gives keys again'), at: Math.max(wait || 0, r && r.left < r.need ? until.send || 0 : 0) || null,
+      text: T('Your limit is used up. Keep the save on your PS5 and don’t try again before this time: each try can use more keys.')};
+    if (b && ['closed', 'down', 'unreachable', 'worker'].includes(b.why)) return {tone: 'bad', title: T('GarlicSaves can’t give keys right now'), at: wait,
+      text: T('Its queue is closed, or nothing there answers. Your edits stay safe on this computer.')};
+    if (gsPrio()) return {tone: 'ok', title: T('Ready to send'), text: T('No limit for this account')};
+    if (r && r.left < r.need) return {tone: 'bad', title: T('Not enough keys for a send'), at: until.send || now + r.seconds,
+      text: ksFill('A send needs about {0} keys and {1} are left. It could stop half way, so keep the save on your PS5 until this time.', r.need, r.left)};
+    if (b) return {tone: 'warn', title: T('GarlicSaves is slow right now'), at: wait, text: T('Save Garage waits a moment before it asks for more keys.')};
+    if (st.keyService?.refusedAgo != null) return {tone: 'warn', title: T('Close to the limit'), text: T('GarlicSaves turned down a request for its limit a short while ago. There may be fewer keys left than this count says.')};
+    if (!r) return {tone: 'ok', title: T('Ready to send'), text: T('The keys come from another source, so GarlicSaves’ limit doesn’t apply.')};
+    if (r.left < 2 * r.need) return {tone: 'warn', title: T('Close to the limit'), text: T('The keys left are enough for only one more send.')};
+    return {tone: 'ok', title: T('Ready to send'), text: ksFill('Enough keys for about {0} sends.', Math.floor(r.left / r.need))};
+  }
+  const ksKey = st => { const g = st?.garlic || {}, k = keyStatus(st); return [k.tone, k.title, k.at ? Math.round(k.at / 30) : '', g.keysRoom?.left ?? '', g.keysAsked ?? '', st?.sends?.rev ?? '', st?.sends?.problem ? 1 : 0].join(','); };
+  const SX_WORD = {done: 'Worked', error: 'Failed', cancelled: 'Cancelled', interrupted: 'Interrupted', running: 'Sending now'};
+  const sxTook = r => r.end != null ? ago(Math.max(0, Math.round(r.end - r.at))) : '';
+  const sxKeys = n => n === 1 ? T('1 key') : ksFill('{0} keys', nf.format(n));
+  const sxWhy = r => r.status === 'interrupted' ? 'Save Garage or the computer was closed before this send finished.' : r.status === 'error' ? PB[r.code]?.title || ERR[r.code] || r.code || '' : '';
+  function sxRow(r, open) {
+    const inner = `<span class="sx-dot is-${esc(r.status)}" aria-hidden="true"></span><b>${esc(T(SX_WORD[r.status] || 'Failed'))}</b>
+        <span class="sx-when" data-no-i18n>${esc(clockAt(r.at))}</span><span class="sx-n" data-no-i18n>${esc([sxTook(r), sxKeys(r.keys)].filter(Boolean).join(' · '))}</span>
+        <span class="sx-what">${r.saves?.length ? `<span data-no-i18n>${esc(r.saves.join(', '))}</span>` : ''}${sxWhy(r) ? `<small>${esc(T(sxWhy(r)))}</small>` : ''}</span>`;
+    return open == null ? `<li class="sx-row">${inner}</li>`
+      : `<li class="sx-item${open ? ' is-open' : ''}"><button type="button" class="sx-row" data-act="sx-open" data-id="${esc(r.id)}" aria-expanded="${open}">${inner}${ic('chevron-down')}</button>${open ? sxReport(r) : ''}</li>`;
+  }
+  function keysPanel(st, page = false) {
+    const x = st?.sends;
+    if (WEB || !st?.garlic || !x) return '';
+    const k = keyStatus(st), g = st.garlic, r = g.keysRoom, until = g.keysUntil || {}, last = x.recent?.[0], low = k.tone === 'warn' || k.tone === 'bad', keep = 'ks-' + k.tone;
+    leftStart();
+    const row = (t, v) => `<div><dt>${esc(T(t))}</dt><dd>${v}</dd></div>`, n = v => `<span data-no-i18n>${esc(v)}</span>`, prio = gsPrio();
+    const body = `<dl class="sr-facts">
+        ${prio ? row('Keys left', esc(T('No limit for this account'))) : r ? row('Keys left', n(ksFill('{0} of about {1}', r.left, r.limit))) : ''}
+        ${g.keysAsked != null ? row('Used in the last 12 hours', n(nf.format(g.keysAsked))) : ''}
+        ${row('Sends that worked', n(nf.format(x.done)))}${row('Sends that failed', n(nf.format(x.failed)))}
+        ${last ? row('Last send', `${esc(T(SX_WORD[last.status] || 'Failed'))} ${n(clockAt(last.at))}`) : ''}
+        ${!prio && until.one ? row('The next key comes back', untilHtml(until.one)) : ''}
+        ${!prio && until.send && Math.abs(until.send - (k.at || 0)) > 60 ? row('Enough for a whole send again', untilHtml(until.send)) : ''}</dl>
+      ${x.problem ? `<p class="mg3-line is-caution">${sign('caution')}<span>This computer couldn’t save the history or the count of keys. Check that its drive isn’t full: after a restart the count could say too many keys are left.</span></p>` : ''}
+      ${x.keysDamaged ? `<p class="mg3-line is-caution">${sign('caution')}<span>The file with the count of keys was damaged. More keys may be used than it says: wait 12 hours before you trust it.</span></p>` : ''}
+      ${page ? '' : `<h3>Latest sends</h3>${x.recent?.length ? `<ul class="sx-list">${x.recent.map(y => sxRow(y)).join('')}</ul>` : '<p class="note">No sends here yet. Each one is kept from now on.</p>'}
+      <div class="row"><button type="button" class="btn small" data-act="go" data-view="sends">${ic('list')}<span>Open the whole history</span></button></div>`}`;
+    const head = `<span class="ks-lamp" aria-hidden="true">${ic(k.tone === 'bad' ? 'danger' : k.tone === 'warn' ? 'time' : k.tone === 'ok' ? 'check-circle' : 'key')}</span>
+      <span class="ks-t"><strong>${esc(k.title)}</strong>${k.text ? `<span>${esc(k.text)}</span>` : ''}${k.at ? `<span class="ks-at"><span>${esc(T('You can try again at'))}</span> ${untilHtml(k.at)}</span>` : ''}</span>
+      ${r && !prio ? `<span class="ks-left" title="${esc(T('Keys left'))}" data-no-i18n><b>${r.left}</b>/${r.limit}</span>` : ''}`;
+    return page ? `<section class="ks is-${k.tone}" data-keys-panel role="status"><div class="ks-head">${head}</div><div class="ks-body">${body}</div></section>`
+      : `<details class="ks is-${k.tone}" data-keys-panel data-keep="${keep}" ${S.keep[keep] ?? low ? 'open' : ''}><summary class="ks-head">${head}${ic('chevron-down')}</summary><div class="ks-body">${body}</div></details>`;
+  }
+  // the whole history, read again whenever a send began or ended (state.sends.rev)
+  const SX = {rev: null, list: null, unreadable: 0, busy: false, failed: false, open: new Set(), rec: {}};
+  function sxLoad() {
+    const rev = S.state?.sends?.rev ?? null;
+    if (SX.busy || (SX.list && SX.rev === rev)) return;
+    SX.busy = true;
+    api('/api/sends').then(r => { Object.assign(SX, {list: r.sends || [], unreadable: r.unreadable || 0, rev, failed: false}); for (const [id, x] of Object.entries(SX.rec)) if (x?.status === 'running') delete SX.rec[id]; })
+      .catch(() => { Object.assign(SX, {rev, failed: true, list: SX.list || []}); })
+      .finally(() => { SX.busy = false; if (viewFor(S.state) === 'sends') { S.mainKey = ''; renderMain(); } });
+  }
+  function sxToggle(id) {
+    if (SX.open.delete(id)) return;
+    SX.open.add(id);
+    if (!SX.rec[id]) api('/api/sends?id=' + encodeURIComponent(id)).then(r => { SX.rec[id] = r; }, () => { SX.rec[id] = {failed: true}; }).finally(() => { if (viewFor(S.state) === 'sends') { S.mainKey = ''; renderMain(); } });
+  }
+  function sxReport(row) {
+    const r = SX.rec[row.id];
+    if (!r) return `<p class="loading" role="status">Opening the report…</p>`;
+    if (r.failed || !r.job) return '<div class="sx-body"><p class="note">This send couldn’t be read.</p></div>';
+    const job = {...r.job, status: r.status === 'done' ? 'done' : r.status === 'running' ? 'running' : 'error', said: ['cancelled', 'interrupted'].includes(r.status) ? SX_WORD[r.status] : ''}, sent = sentList(r.sent || [], true);
+    return `<div class="sx-body adv-body stack">${sxWhy(row) ? `<div class="callout warn"><strong>${esc(T(sxWhy(row)))}</strong>${ERR[r.code] && ERR[r.code] !== sxWhy(row) ? `<p>${esc(T(ERR[r.code]))}</p>` : ''}</div>` : ''}
+      ${sendReport(job, r)}${sent ? `<div class="send-lists">${sent}</div>` : ''}<p class="note" data-no-i18n>Save Garage ${esc(r.version || '')}</p></div>`;
+  }
+  function viewSends() {
+    const st = S.state, day = st.garlic?.keysDay || [];
+    sxLoad();
+    return `${sideBack(st)}
+      <section class="title-card"><span class="chip">${ic('key')}GarlicSaves</span><h1>Sends and keys</h1>
+        <p>What was sent to your PS5, the keys each send used and when you can send again. It is kept on this computer and stays after an update.</p></section>
+      <div class="stack st3-body">${keysPanel(st, true)}
+        ${running() && st.job?.kind === 'upload' ? jobBox('upload') : ''}
+        ${day.length ? `<section class="panel sr-keys">${keysDayTable(day, [], st.garlic?.keysRoom)}${!gsPrio() && st.garlic?.keysRoom ? `<p class="note">${esc(T(KEYS_OWN_COUNT))}</p>` : ''}</section>` : ''}
+        <section class="panel stack"><h2 class="h3">History of sends</h2>
+          ${SX.failed ? '<p class="note">The history couldn’t be read right now.</p>' : ''}
+          ${!SX.list ? '<p class="loading" role="status">Opening the history…</p>' : SX.list.length ? `<ul class="sx-list">${SX.list.map(r => sxRow(r, SX.open.has(r.id))).join('')}</ul>` : '<p class="note">No sends here yet. Each one is kept from now on.</p>'}
+          ${SX.unreadable ? `<p class="note">${esc(SX.unreadable === 1 ? '1 record couldn’t be read. It was left where it is.' : `${nf.format(SX.unreadable)} records couldn’t be read. They were left where they are.`)}</p>` : ''}</section></div>`;
+  }
+  // every way to start a send goes through here: with too few keys for a whole one, the player decides knowing what can
+  // happen, and the engine refuses it otherwise (keys_low)
+  let sendStarting = false;
+  async function sendStart(body) {
+    if (sendStarting || running()) return;       // a second press while the first is on its way
+    const g = S.state?.garlic, r = g?.keysRoom, few = r && r.left < r.need && !gsPrio();
+    if (few && !confirm(ksFill('Only {0} transfer keys are left and a send needs about {1}. It could stop half way, and with the save on your PS5 deleted you couldn’t play until you send again. It is safer to wait until {2}.', r.left, r.need, clockAt(g.keysUntil?.send || Date.now() / 1000 + r.seconds)) + '\n\n' + T('Send anyway?'))) return;
+    sendStarting = true;
+    try { await act('/api/upload', few ? {...body, fewKeys: true} : body); } finally { sendStarting = false; }
   }
   function viewSend() {
     const st = S.state;
@@ -37564,14 +37708,7 @@
     // matters then (the power button while it waits, the delete steps when the PS5 stops before any file), so it goes
     const uploading = job.kind === 'upload' && job.status === 'running';
     const edited = (st.slots || []).filter(x => x.modified);
-    const most = done ? Infinity : 60;        // once it is sent, every change: the list to check the game against
-    const summary = edited.length ? `<div class="panel"><h2 class="h3">${done ? 'What was sent' : 'What’s being sent'}</h2>${clSkipNote(edited.flatMap(x => x.changes || []))}<ul class="review" style="max-height:none">${edited.map(x => { const ch = sentChanges(x.changes);
-      if (x.recovered && !ch.length) return `<li><span>${esc(missionName(x))}</span><span>your file from this computer</span></li>`;
-      return ch.slice(0, most).map(c => { const cl = clSent(c);   // a Character look: "Lucia will look like Mandy" (playas)
-        return cl ? [cl, clSentSliders(c)].filter(Boolean).map(l => `<li class="is-look"><span>${esc(missionName(x))}: ${esc(l.label)}</span><span>${esc(l.value)}</span></li>`).join('')
-          : `<li><span>${esc(missionName(x))}: ${esc(changeLabel(c))}</span><span>${c.count > 1 ? `${nf.format(c.count)} changes` : c.from === '' || c.from == null ? esc(fmtChange(c.to)) : typeof c.from === 'object' ? `${esc(fmtChange(c.from))} → ${esc(fmtChange(c.to))}` : `${esc(fmtChange(c.from))} to ${esc(fmtChange(c.to))}`}</span></li>`; }).join('')
-      + (ch.length > most ? `<li><span>${esc(missionName(x))}: and ${nf.format(ch.length - most)} more changes</span><span></span></li>` : '') ||
-      `<li><span>${esc(missionName(x))}</span><span>edited</span></li>`; }).join('')}</ul></div>` : '';
+    const summary = sentList(edited, done);
     const all = sortedSlots(st), newest = newestOf(all);
     const total = Math.max((st.fileCount || 0) - (st.removedSaves || []).length, all.length);   // 1.60.1: less what isn't sent
     const allList = all.length ? `<div class="panel"><h2 class="h3">All ${total} saves ${done ? 'were' : 'are'} sent back</h2>
@@ -37592,6 +37729,7 @@
       return `<section class="title-card st3-head st3-success"><span class="st3-ok-mark" aria-hidden="true">${ic('check')}</span><span class="chip">Done</span><h1>Your save is back on the PS5</h1>
           <p>Start GTA VI and load the save you edited. Check the values in the game before you play on.</p></section>
         <div class="stack st3-body">
+          ${keysPanel(st)}
           ${loadGuide(st)}
           <div class="panel stack more-later"><h2 class="h3">Want to change more later?</h2>
             <p>Save in the game, close the game, then download again here. You can use the same save slot every time.</p>
@@ -37613,7 +37751,7 @@
     if (!st.readyToUpload && !target) {
       return `<section class="title-card st3-head">${stepChip('send', st)}<h1>Nothing to send yet</h1><p>Save some edits first. They’ll wait here until you send them.</p>
         <p class="note">Did you edit already? Picking something in a list isn’t saved yet: press Save edits to this save on the Edit step. Edits in another download show up once you open that download.</p></section>
-        <div class="stack st3-body"><div class="row st3-go"><button class="btn primary" data-act="go" data-view="edit">Edit a save</button></div>${sendUnchangedCard(st)}${st.keptSend?.edited || !(st.slots || []).length ? keptCard(st) : ''}${accountChoice(st)}${jobBox('restore upload')}${stallSlot}${CLOUD_HOST}</div>`;
+        <div class="stack st3-body">${keysPanel(st)}<div class="row st3-go"><button class="btn primary" data-act="go" data-view="edit">Edit a save</button></div>${sendUnchangedCard(st)}${st.keptSend?.edited || !(st.slots || []).length ? keptCard(st) : ''}${accountChoice(st)}${jobBox('restore upload')}${stallSlot}${CLOUD_HOST}</div>`;
     }
     return `
       <section class="title-card st3-head">${stepChip('send', st)}<h1>Send your save back</h1>
@@ -37621,6 +37759,7 @@
         <p><strong>All your other saves go back to the PS5 unchanged.</strong></p>
         ${stepGuide('send')}</section>
       <div class="stack st3-body">
+        ${keysPanel(st)}
         ${uploading ? '' : ipv6PathCard(st)}
         ${uploading ? '' : howSaves()}
         ${uploading || NO_FILES.includes(job.hint) ? '' : sendMusts(total)}
@@ -37667,6 +37806,7 @@
         <div class="opt"><label class="toggle small exp-switch"><input type="checkbox" role="switch" data-overwrite-send aria-describedby="overwrite-help" ${S.overwrite ? 'checked' : ''} ${running() ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> <span>Try replacing without deleting the save on the PS5</span></label> ${riskTag('experimental')}
           <p class="help" id="overwrite-help">Stamps the current time on the outgoing save list and file headers, clears cloud auto-sync flags, and uses a fresh source console ID so the PS5 may replace the existing GTA VI save without deleting it first. Keep a backup first. If the PS5 still says there’s nothing to transfer, turn this off and delete the GTA VI save on the PS5 as usual.</p></div>`, 'If sending fails')}
         ${uploading ? '' : CLOUD_HOST}
+        ${keyMeter(st)}
       </div>`;
   }
   // under the job box: the network checklist when the upload sits at "PS5 connected" (renderStall). The slot stays in
@@ -38382,6 +38522,7 @@
     ['Name this save', [W_EDIT], 'rename save change the name of a save give save a title label note comment call it own name', {tab: 'overview', find: 'Name this save'}],
     ['Export this save', [W_EDIT], 'export save file button download copy to computer laptop share send to a friend give someone keep backup xbox victory whiplash convert pc other platform use on another computer new pc two computers move transfer', {tab: 'overview', open: 'platOut', find: 'Export this save'}],
     ['Send back', ['Send back'], 'upload send to ps5 transfer return', {view: 'send'}],
+    ['Sends and keys', ['Sends and keys'], 'history of sends log report transfer keys left limit blocked wait retry garlicsaves quota', {view: 'sends'}],
     ['If sending fails', ['Send back'], 'ipv4 ipv6 replace without deleting overwrite stuck 0% no ps5 has connected yet wont connect to ps5 cannot connect to ps5 to transfer save back firewall vpn same network', {view: 'send', open: 'sendAdvanced', find: 'If sending fails'}],
     ['Send to another account on this PS5', ['Send back'], 'other user account profile resign copy progress', {view: 'send', find: 'Send to another account on this PS5'}],
     ['Back up the original to PS Plus first (optional)', ['Send back'], 'ps plus cloud backup upload original auto-sync', {view: 'send', open: 'sendCloudFirst'}],
@@ -40188,7 +40329,7 @@
   // the pipeline's header: its status badge, what it is, how long it has run
   function pipeHead(job, stage) {
     const st = pipeStateOf(job);
-    return `<div class="pl-head">${`<span class="pl-badge pl-b-${st}">${pipeIcon(st)}<span>${esc(PIPE_WORD[st])}</span></span>`}
+    return `<div class="pl-head">${`<span class="pl-badge pl-b-${st}">${pipeIcon(st)}<span>${esc(job.said || PIPE_WORD[st])}</span></span>`}
       ${PIPE_KIND[job.kind] ? `<span class="pl-kind">${esc(PIPE_KIND[job.kind])}</span>` : ''}
       ${job.status === 'running' && job.elapsed != null ? `<span class="pl-time m">${esc(ago(job.elapsed))}</span>` : ''}
       ${stage ? `<div class="stage">${esc(stage)}</div>` : ''}</div>`;
@@ -41255,7 +41396,7 @@
         catch (e) { b.disabled = false; problemToast(e); return; }
         if (r?.found && !r.ended) { b.disabled = false; toast(END_SEND_STUCK, 'error'); return; }
         const to = sendTarget(S.state);
-        act('/api/upload', {...(to ? {to: to.id} : {}), ...(S.ipv4 ? {ipv4: true} : {}), ...(S.globalIpv6 ? {globalIpv6: true} : {}), ...(S.overwrite ? {overwrite: true} : {})});
+        sendStart({...(to ? {to: to.id} : {}), ...(S.ipv4 ? {ipv4: true} : {}), ...(S.globalIpv6 ? {globalIpv6: true} : {}), ...(S.overwrite ? {overwrite: true} : {})});
       })();
       return;
     }
@@ -41278,7 +41419,7 @@
           }
         } catch { /* the upload below says what is wrong */ }
         const to = sendTarget(S.state);
-        act('/api/upload', {...(to ? {to: to.id} : {}), ...(S.ipv4 ? {ipv4: true} : {}), ...(S.globalIpv6 ? {globalIpv6: true} : {}), ...(S.overwrite ? {overwrite: true} : {})});
+        sendStart({...(to ? {to: to.id} : {}), ...(S.ipv4 ? {ipv4: true} : {}), ...(S.globalIpv6 ? {globalIpv6: true} : {}), ...(S.overwrite ? {overwrite: true} : {})});
       })();
       return;
     }
@@ -41396,7 +41537,7 @@
       return;
     }
     if (a === 'report-copy' || a === 'report-save') {
-      const text = sendReportText();
+      const text = sendReportText(b.closest('[data-send-report]') || undefined);
       if (a === 'report-save') {
         const url = URL.createObjectURL(new Blob([text], {type: 'text/plain;charset=utf-8'})), l = document.createElement('a'), d = new Date(), two = n => String(n).padStart(2, '0');
         l.href = url; l.download = `save-garage-send-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}.txt`;
@@ -41404,6 +41545,7 @@
       } else navigator.clipboard?.writeText ? navigator.clipboard.writeText(text).then(() => toast(T('Copied.'), 'ok'), () => toast(T('Couldn’t copy it. Allow this page to use the clipboard and try again.'), 'error')) : toast(T('Couldn’t copy it. Allow this page to use the clipboard and try again.'), 'error');
       return;
     }
+    if (a === 'sx-open') { sxToggle(b.dataset.id); S.mainKey = ''; renderMain(); $(`[data-act="sx-open"][data-id="${CSS.escape(b.dataset.id)}"]`)?.focus({preventScroll: true}); return; }
     if (a === 'log-copy') {                     // a job's Show details: where its keys came from and its whole log, as shown
       // said in a toast: the job box is drawn new every second or so, and a word on the button would go with it
       const box = b.closest('.log-box'), pre = box?.querySelector('pre');
@@ -41612,7 +41754,7 @@
       const {snapshot} = S.state, why = snapshotWhy(snapshot);
       if (why && !confirm(T(`${why} Sending it replaces every GTA VI save on the PS5 with the versions from that download. Send it?`) + '\n' + dateOf(snapshot.date))) return;
       const to = sendTarget(S.state);
-      act('/api/upload', {...(to ? {to: to.id} : {}), ...(S.ipv4 ? {ipv4: true} : {}), ...(S.globalIpv6 ? {globalIpv6: true} : {}), ...(S.overwrite ? {overwrite: true} : {})});
+      sendStart({...(to ? {to: to.id} : {}), ...(S.ipv4 ? {ipv4: true} : {}), ...(S.globalIpv6 ? {globalIpv6: true} : {}), ...(S.overwrite ? {overwrite: true} : {})});
       return;
     }
     if (a === 'upload-ipv4') {                  // the IPv6 hint's IPv4 send-back: the switch on, the waiting send-back again with it
@@ -41630,7 +41772,7 @@
           }
         } catch { /* the upload below says what is wrong */ }
         const to = sendTarget(S.state);
-        act('/api/upload', {...(to ? {to: to.id} : {}), ipv4: true, ...(S.globalIpv6 ? {globalIpv6: true} : {}), ...(S.overwrite ? {overwrite: true} : {})});
+        sendStart({...(to ? {to: to.id} : {}), ipv4: true, ...(S.globalIpv6 ? {globalIpv6: true} : {}), ...(S.overwrite ? {overwrite: true} : {})});
       })();
       return;
     }
