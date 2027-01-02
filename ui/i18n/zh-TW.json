@@ -15629,5 +15629,14 @@
 "It comes in short clouds when you pull away at full throttle, not while you rev standing still.": "全油門起步時會冒出短短幾團，原地轟油門則不會。",
 "Tested on a PC": "已在PC上測試",
 "Ready maps, builds and races were tested in the game on a PC.": "現成地圖、建造和比賽都已在PC版遊戲中測試過。",
-"On a PS5 or an Xbox, keep a backup and start with a small build.": "在PS5或Xbox上，請保留備份，並從小型建造開始。"
+"On a PS5 or an Xbox, keep a backup and start with a small build.": "在PS5或Xbox上，請保留備份，並從小型建造開始。",
+"GarlicSaves asks to wait {0}": "GarlicSaves 要求等待 {0}",
+"GarlicSaves’ limit is reached": "已達到 GarlicSaves 的限額",
+"Wait {0} for a whole send": "再等 {0}才夠一次完整傳送",
+"Enough for a send": "足夠一次傳送",
+"GarlicSaves transfer keys": "GarlicSaves 傳輸金鑰",
+"{0} of about {1} used in 12 hours": "12 小時內已用 {0} 個，共約 {1} 個",
+"GarlicSaves sets this limit. The count is this computer’s.": "此限額由 GarlicSaves 設定。計數僅來自這台電腦。",
+"transfer key left": "剩餘傳輸金鑰",
+"transfer keys left": "剩餘傳輸金鑰"
 }

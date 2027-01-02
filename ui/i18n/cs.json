@@ -15629,5 +15629,14 @@
 "It comes in short clouds when you pull away at full throttle, not while you rev standing still.": "Jde v krátkých oblacích, když se rozjíždíš na plný plyn, ne když túruješ na místě.",
 "Tested on a PC": "Vyzkoušeno na PC",
 "Ready maps, builds and races were tested in the game on a PC.": "Hotové mapy, stavby a závody jsme vyzkoušeli ve hře na PC.",
-"On a PS5 or an Xbox, keep a backup and start with a small build.": "Na PS5 nebo Xboxu si nech zálohu a začni malou stavbou."
+"On a PS5 or an Xbox, keep a backup and start with a small build.": "Na PS5 nebo Xboxu si nech zálohu a začni malou stavbou.",
+"GarlicSaves asks to wait {0}": "GarlicSaves žádá počkat {0}",
+"GarlicSaves’ limit is reached": "Limit GarlicSaves je vyčerpán",
+"Wait {0} for a whole send": "Na celé odeslání počkej {0}",
+"Enough for a send": "Na odeslání to stačí",
+"GarlicSaves transfer keys": "Přenosové klíče GarlicSaves",
+"{0} of about {1} used in 12 hours": "Za 12 hodin použito {0} z přibližně {1}",
+"GarlicSaves sets this limit. The count is this computer’s.": "Tento limit určuje GarlicSaves. Počítá se jen tento počítač.",
+"transfer key left": "zbývající přenosový klíč",
+"transfer keys left": "zbývajících přenosových klíčů"
 }
