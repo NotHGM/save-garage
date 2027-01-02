@@ -535,6 +535,9 @@ class InTheBrowser(unittest.TestCase):
         self.assertEqual(self.M['fresh']['pillName'], 'Display')
         self.assertEqual(self.M['fresh']['api'], {'themes': THEMES, 'sizes': SIZES})
 
+    def test_escape_closes_only_the_wardrobe_options_first(self):
+        self.assertEqual(self.M['wardrobeEscape'], {'first': 0, 'restored': True, 'second': 1})
+
     def test_default_appearance_unchanged(self):
         # the same pixels with and without appearance.js and appearance.css, on the start screen and the Edit step
         self.assertEqual(self.M['defaultIdentical'], {'start': True, 'edit': True, 'editPhone': True})

@@ -194,6 +194,31 @@ async function closeDisplay(pg) { await pg.keyboard.press('Escape'); await pg.wa
   await l.ctx.close();
 }
 
+// Escape dismisses the Randomise options before it dismisses the Wardrobe.
+{
+  const { ctx, pg } = await newPage();
+  await pg.goto(FIXTURE);
+  await pg.addStyleTag({ url: new URL('../../ui/redesign/wardrobe.css', FIXTURE).href });
+  const done = await pg.evaluateHandle(async () => {
+    document.body.innerHTML = '<div class="wds"><div class="wdx-root"></div></div>';
+    localStorage.setItem('sg-wdx-prefs', JSON.stringify({ quick: true }));
+    const wardrobe = await import('../../ui/wardrobe/index.js');
+    let closed = 0;
+    await wardrobe.mount(document.querySelector('.wdx-root'), { studio: true, demo: true, who: () => 'lucia', done: () => closed++ });
+    return () => closed;
+  });
+  await pg.locator('#wdx-t-looks').click();
+  const options = pg.locator('[data-wdx-lk-act="roll-open"]');
+  await options.click();
+  await pg.locator('#wdx-lk-panel button').press('Escape');
+  await pg.locator('#wdx-lk-panel').waitFor({ state: 'detached' });
+  const first = await done.evaluate(read => read());
+  const restored = await options.evaluate(b => b === document.activeElement);
+  await options.press('Escape');
+  out.wardrobeEscape = { first, restored, second: await done.evaluate(read => read()) };
+  await ctx.close();
+}
+
 // ------------------------------------------------------------------ 2. Default draws the same pixels without the two files
 async function pixelsSame(synthetic, width) {
   const grab = async block => {
