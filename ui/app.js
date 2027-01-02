@@ -2991,6 +2991,7 @@
   }, true);
   const placeFree = () => { PLACE.at = null; BOARD.held = false; };
   for (const t of ['wheel', 'touchmove']) document.addEventListener(t, placeFree, {capture: true, passive: true});
+  document.addEventListener('pointerdown', e => { if (e.target === document.documentElement && e.clientX >= document.documentElement.clientWidth) placeFree(); }, true);
   document.addEventListener('keydown', e => { if (['PageUp', 'PageDown', 'Home', 'End'].includes(e.key) || (['ArrowUp', 'ArrowDown', ' '].includes(e.key) && e.target === document.body)) placeFree(); }, true);
   const intoView = Element.prototype.scrollIntoView;
   Element.prototype.scrollIntoView = function (...a) { PLACE.at = null; return intoView.apply(this, a); };

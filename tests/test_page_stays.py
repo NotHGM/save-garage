@@ -49,6 +49,14 @@ class Stays(unittest.TestCase):
             self.assertEqual(self.run_js(self.AGAIN + what + ';watch()'), [], what)
         self.assertEqual(self.run_js(self.AGAIN + 'b.scrollIntoView(); watch()'), ['into'])
 
+    def test_the_scrollbar_lets_go_too(self):
+        # a press on the window's own scrollbar lands on <html>, right of what it shows; one inside the page isn't a scroll
+        html = "document.documentElement = {clientWidth: 1185};"
+        press = "on.pointerdown.forEach(f => f({target: %s, clientX: %d}));"
+        self.assertEqual(self.run_js(html + self.AGAIN + press % ('document.documentElement', 1190) + 'watch()'), [])
+        self.assertEqual(self.run_js(html + self.AGAIN + press % ('document.documentElement', 600) + 'watch()'), [38])
+        self.assertEqual(self.run_js(html + self.AGAIN + press % ('a', 1190) + 'watch()'), [38])
+
     def test_a_button_that_opens_more_is_left_alone(self):
         self.assertEqual(self.run_js(self.AGAIN.replace("'Pick 3', 300)", "'Pick 3', 300, {off: true})") + 'watch()'), [])
 
