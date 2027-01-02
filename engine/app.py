@@ -3650,7 +3650,14 @@ def _select_console(c):
     if c is None:                           # never a folder name from an answer that isn't a console's (console_answer)
         raise Fail('console_not_found')
     with LOCK:
-        STATE['console'] = {'host': c['host'], 'name': c['name'], 'hostId': c['hostId'], 'firmware': c['firmware']}
+        was = STATE.get('console') or {}
+        keep = bool(was.get('away') and was['hostId'].upper() == c['hostId'].upper() and STATE.get('session') and not STATE.get('localEdit'))
+        STATE['console'] = {'host': c['host'], 'name': c['name'], 'hostId': was['hostId'] if keep else c['hostId'], 'firmware': c['firmware']}
+        if keep:                                # the PS5 of a download opened without it (open_without_ps5) is here now: it stays open
+            remember_console(STATE['console'])
+            refresh_paired()
+            (DATA / 'last_console.json').write_text(json.dumps({'host': c['host']}), 'utf-8')
+            return
         STATE.update(session=None, slots=[], skipped=[], users=[], readyToUpload=False, user=None, entryId=None, reuseSummary=None,
                      titleCopy=None, removedSaves=[])
         remember_console(STATE['console'])
@@ -3662,6 +3669,48 @@ def _select_console(c):
         if JOB['status'] != 'running':      # what a recovery cut short by closing Save Garage left
             sweep_recoveries(console_dir() / 'sessions')
         (DATA / 'last_console.json').write_text(json.dumps({'host': c['host']}), 'utf-8')
+
+
+def open_without_ps5(key):
+    """Open a download ("<console>/<date>") to go on with its edits while its PS5 is off or wasn't looked for: as it was
+    last saved here, sent back or not, like choosing it from the list with the PS5 found. STATE['console'] is then that
+    PS5 without an address ('away'): editing and saving work, and what needs the PS5 is refused (AWAY_NEEDS) until it is
+    found, which keeps the download open (_select_console). Called under LOCK. True when it opened."""
+    if not isinstance(key, str) or not re.fullmatch(r'[0-9a-fA-F]{12}/[0-9]{8}-[0-9]{6}', key) or key not in offline_backups():
+        raise Fail('bad_slot')
+    host, date = key.split('/')
+    STATE['console'] = {'host': '', 'name': console_names().get(host.upper()) or 'PS5', 'hostId': host, 'firmware': 'unknown', 'away': True}
+    opened = False
+    try:
+        STATE.update(session=None, slots=[], skipped=[], users=[], readyToUpload=False, user=None, entryId=None, reuseSummary=None,
+                     titleCopy=None, removedSaves=[])
+        refresh_paired()
+        opened = bool(restore_session(selected_session=date))
+    finally:
+        if not opened:                          # back to no PS5 chosen, as before
+            STATE['console'] = None
+            refresh_paired()
+    return opened
+
+
+AWAY_NEEDS = ('/api/pair', '/api/pair/forget', '/api/download', '/api/upload')      # what the PS5 itself has to answer
+
+
+def edited_saves(session):
+    """The story saves of a download that hold edits saved here: {name (SARC0001, memory.dat): when they were saved, or
+    None}. An edit undone since (the original put back) doesn't count, as in restore_session."""
+    out = {}
+    for f in sorted((session / 'mod').glob('sdimg_*' + SAVED_EDITS[0])):
+        name = f.name[:-len(SAVED_EDITS[0])]
+        orig = session / 'orig' / name
+        try:
+            kept = next((session / 'lib' / 'Saves').glob('*/*/' + name), None)
+            if SLOT_RE.fullmatch(name) and (encrypt_pending_path(session, name).is_file()
+                                            or kept and orig.is_file() and orig.read_bytes() != kept.read_bytes()):
+                out[inner_name(name)] = saved_edit_date(session, name)
+        except OSError:
+            continue
+    return out
 
 
 def refused_key_request(t0, upload=False):
@@ -10074,8 +10123,8 @@ def public_state(polling=False):
         # instead, for a player who already deleted the PS5's save
         want_kept = not (STATE.get('localEdit') or (STATE['session'] and STATE.get('readyToUpload')))   # kept_send: below
         if s['console']:
-            s['console']['sameSubnet'] = same_subnet(s['console']['host'])
-            s['console']['netsApart'] = nets_apart(s['console']['host'])          # 1.71.0
+            s['console']['sameSubnet'] = same_subnet(s['console']['host']) if s['console']['host'] else None
+            s['console']['netsApart'] = nets_apart(s['console']['host']) if s['console']['host'] else False      # 1.71.0
             rec = ipv4_remembered(STATE['console'])     # 1.57.0: this PS5 sends back over IPv4 (the automatic fallback)
             s['console']['sendIpv4'] = {'worked': bool(rec.get('worked'))} if rec else None
             # 1.57.0 (#286): this PS5 stalled on the link-local address and this computer has no global IPv6 for it
@@ -11762,7 +11811,11 @@ class H(BaseHTTPRequestHandler):
                 saves = backup_saves(session)
                 notes, owner = note_store(), download_owner(source_snapshot(session))
                 keys = {name: download_note_key(session, name, owner) for name in saves}
+                own = '/' in query['backup'][0] and session.parent.name != 'recoveries'
                 return self._send(200, {'slots': {name: s['title'] for name, s in saves.items()},
+                                        # the saves with edits saved here, and whether the download was sent back: the
+                                        # page then offers to go on with them, without the PS5 (open_without_ps5)
+                                        'edited': edited_saves(session) if own else {}, 'sent': own and (session / 'uploaded').exists(),
                                         'savedAt': {name: s['savedAt'] for name, s in saves.items()},
                                         # retrydec-161: its story saves not decrypted yet, {name: when the PS5 wrote it}
                                         'waiting': kept_waiting(query['backup'][0], session),
@@ -12413,12 +12466,16 @@ class H(BaseHTTPRequestHandler):
                 with LOCK:
                     if JOB['status'] == 'running' or STATE.get('localEdit'):
                         raise Fail('busy')
-                    if not STATE.get('console'):
+                    if not STATE.get('console') and isinstance(name, str) and re.fullmatch(r'[0-9a-fA-F]{12}/[0-9]{8}-[0-9]{6}', name):
+                        open_here = lambda: open_without_ps5(name)          # its PS5 is off, or wasn't looked for
+                    elif not STATE.get('console'):
                         raise Fail('no_console')
-                    if not isinstance(name, str) or not re.fullmatch(r'[0-9]{8}-[0-9]{6}(?:/[0-9a-f]{24})?', name):
+                    elif not isinstance(name, str) or not re.fullmatch(r'[0-9]{8}-[0-9]{6}(?:/[0-9a-f]{24})?', name):
                         raise Fail('bad_slot')
+                    else:
+                        open_here = lambda: restore_session(selected_session=name)
                     try:
-                        opened = restore_session(selected_session=name)
+                        opened = open_here()
                     except sqlite3.Error as e:
                         # 1.70.0 (u2iq9, Discord, 27 Dec 2026, Windows): OperationalError('unable to open database file')
                         # ended as internal. The download's list of files (metadata.db) is gone or held by something else
@@ -12630,7 +12687,7 @@ class H(BaseHTTPRequestHandler):
                 kept_decrypt_target(backup, name)       # what can't be decrypted is refused here, not as a failed job
                 return self._send(200, {'job': start_job('redecrypt', lambda: job_retry_decrypt(backup, name),
                                                          target={'backup': backup, 'save': name})})
-            if not STATE.get('localEdit') and not STATE['console']:
+            if not STATE.get('localEdit') and (not STATE['console'] or STATE['console'].get('away') and path in AWAY_NEEDS):
                 raise Fail('no_console')
             if path == '/api/pair/forget':
                 forget_pairing()

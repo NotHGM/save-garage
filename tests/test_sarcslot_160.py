@@ -224,7 +224,7 @@ class EveryList(unittest.TestCase):
     def test_a_downloads_saves(self):
         self.assertIn('backupSaves(box, id);', block("    if (a === 'choose-backup') {", "    if (a === 'backup-slot')"))
         h = block('  function backupSaves(box, id) {', '  function retryBackup(b) {')     # retrydec-161: its own function
-        self.assertIn('({slots, notes, savedAt, waiting})', h)
+        self.assertIn('({slots, notes, savedAt, waiting, edited, sent})', h)
         self.assertIn("${name === 'memory.dat' ? `<span class=\"slot-tag is-auto\">${AUTO_TAG}</span>` : slotLabel(name)}${slotIdTag(name)}", h)
         self.assertIn('saved(times[name], newest)', h)
         self.assertIn('newestOf([...names.map(name => ({savedAt: times[name]})), ...later.map(name => ({savedAt: left[name]}))])', h)
