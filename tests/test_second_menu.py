@@ -36,17 +36,26 @@ class Menu(unittest.TestCase):
         for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json')):
             self.assertTrue(json.loads(f.read_text('utf-8')).get('In this section'), f.name)
 
-    def test_only_long_pages(self):
-        pages = JS[JS.index('const SUB_PAGES'):].split('\n', 1)[0]
-        for tab in ('garage', 'wardrobe', 'npcswap', 'teleport', 'builder', 'overview'):   # their own tabs, or a map that needs the room
-            self.assertNotIn(f"'{tab}'", pages)
-        for tab in ('stats', 'completion', 'fix'):
-            self.assertIn(f"'{tab}'", pages)
+    def test_every_page_or_only_long_ones(self):
+        self.assertNotIn('SUB_PAGES', JS)                                     # no list of pages: what counts is what is on them
+        look = (ROOT / 'ui' / 'appearance.js').read_text('utf-8')
+        for part in ("kept(MENU_KEY, MENUS) || 'every'", "root.setAttribute('data-second-menu', c.menu)", "keep(MENU_KEY, null);", 'name="ap-menu"'):
+            self.assertIn(part, look)
+        self.assertIn("attributeFilter: ['data-second-menu']", JS)            # a change in Display shows at once
+        for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json')):
+            d = json.loads(f.read_text('utf-8'))
+            self.assertEqual([k for k in ('Second menu', 'On every page', 'Only on long pages') if not d.get(k)], [], f.name)
         if shutil.which('node'):
             run(r"""
 const window = {innerHeight: 800}; eval(vars(take('  const subLong', '\n')));
-assert.equal(subLong(4, 2400), true); assert.equal(subLong(3, 9000), false); assert.equal(subLong(9, 2399), false);
+assert.equal(subLong(2, 300, true), true); assert.equal(subLong(1, 9000, true), false);
+assert.equal(subLong(2, 2400, false), true); assert.equal(subLong(9, 2399, false), false);
 """)
+
+    def test_folded_parts_count_and_open(self):
+        heads = JS[JS.index('  function subHeads() {'):JS.index('  let subJump = 0;')]
+        self.assertIn('d.matches(SUB_FOLDS)', heads)
+        self.assertIn('if (fold) fold.open = true;', JS[JS.index("if (a === 'sub-jump') {"):][:600])
 
     @unittest.skipUnless(shutil.which('node'), 'requires Node')
     def test_the_part_being_read_is_marked(self):

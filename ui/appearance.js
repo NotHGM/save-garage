@@ -14,6 +14,8 @@
 // default forgets them too. Light and High contrast keep their own colours: ui/themes.css leaves them out.
 // Page width: Normal, or Wide, which lets the pages use the whole window (data-page-width="wide", ui/redesign/wide.css;
 // save-garage-page-width).
+// Second menu: the row with the parts of a page (app.js subNav) on every page, or only on long ones (data-second-menu="long";
+// save-garage-second-menu).
 // This file runs in <head>, before the page is drawn, so a chosen theme and size show from the first frame (no flash of
 // the dark page before a light one). Like the other scripts the page loads at start it uses no lookbehind and no class
 // static blocks (tests/test_boot_check_157.py).
@@ -23,6 +25,9 @@
   var WIDTH_KEY = 'save-garage-page-width';
   var WIDTHS = ['normal', 'wide'];
   var WIDTH_NAMES = {'normal': 'Normal', 'wide': 'Full width'};
+  var MENU_KEY = 'save-garage-second-menu';
+  var MENUS = ['every', 'long'];
+  var MENU_NAMES = {'every': 'On every page', 'long': 'Only on long pages'};
   var THEMES = ['dark', 'light', 'system'];
   var SIZES = ['100', '125', '150', '175', '200'];
   var PALETTE_KEY = 'save-garage-palette';
@@ -87,7 +92,7 @@
     var theme = kept(THEME_KEY, THEMES) || 'dark';
     var shown = theme === 'system' ? (systemIsLight() ? 'light' : 'dark') : theme;
     return {theme: theme, shown: shown, size: kept(SIZE_KEY, SIZES) || '100', palette: kept(PALETTE_KEY, PALETTES) || 'original',
-      custom: keptCustom(), width: kept(WIDTH_KEY, WIDTHS) || 'normal'};
+      custom: keptCustom(), width: kept(WIDTH_KEY, WIDTHS) || 'normal', menu: kept(MENU_KEY, MENUS) || 'every'};
   }
 
   // ------------------------------------------------------------ Custom colours
@@ -186,6 +191,7 @@
     if (c.shown === 'light') root.setAttribute('data-theme', 'light'); else root.removeAttribute('data-theme');
     if (c.size === '100') root.removeAttribute('data-text-size'); else root.setAttribute('data-text-size', c.size);
     if (c.width === 'normal') root.removeAttribute('data-page-width'); else root.setAttribute('data-page-width', c.width);
+    if (c.menu === 'every') root.removeAttribute('data-second-menu'); else if (root.getAttribute('data-second-menu') !== c.menu) root.setAttribute('data-second-menu', c.menu);
     if (c.palette === 'original') root.removeAttribute('data-palette');
     else if (root.getAttribute('data-palette') !== c.palette) root.setAttribute('data-palette', c.palette);
     var custom = c.palette === 'custom' ? derive(c.custom) : null;
@@ -213,6 +219,11 @@
     keep(WIDTH_KEY, v === 'normal' ? null : v);
     return apply();
   }
+  function chooseMenu(v) {
+    if (MENUS.indexOf(v) < 0) return current();
+    keep(MENU_KEY, v === 'every' ? null : v);
+    return apply();
+  }
   function choosePalette(v) {
     if (PALETTES.indexOf(v) < 0) return current();
     keep(PALETTE_KEY, v === 'original' ? null : v);
@@ -236,6 +247,7 @@
     keep(PALETTE_KEY, null);
     keep(CUSTOM_KEY, null);
     keep(WIDTH_KEY, null);
+    keep(MENU_KEY, null);
     return apply();
   }
 
@@ -247,7 +259,7 @@
   }
   // another tab of Save Garage changed it
   window.addEventListener('storage', function (e) {
-    if (e.key === THEME_KEY || e.key === SIZE_KEY || e.key === PALETTE_KEY || e.key === CUSTOM_KEY || e.key === WIDTH_KEY || e.key === null) apply();
+    if (e.key === THEME_KEY || e.key === SIZE_KEY || e.key === PALETTE_KEY || e.key === CUSTOM_KEY || e.key === WIDTH_KEY || e.key === MENU_KEY || e.key === null) apply();
   });
   // the Colours dialog turned High contrast on or off: the browser's bar follows what the page now shows
   if (window.MutationObserver) new window.MutationObserver(function () { apply(); }).observe(root, {attributes: true, attributeFilter: ['data-cv']});
@@ -305,6 +317,14 @@
       (v === 'normal' ? '<span class="ap-tag">Default</span>' : '') +
       '</label>';
   }
+  function menuOption(v, on) {
+    var id = 'ap-menu-' + v;
+    return '<label class="ap-size" for="' + id + '">' +
+      '<input class="sg-radio" type="radio" name="ap-menu" id="' + id + '" value="' + v + '"' + (on ? ' checked' : '') + '>' +
+      '<span class="ap-size-name">' + esc(MENU_NAMES[v]) + '</span>' +
+      (v === 'every' ? '<span class="ap-tag">Default</span>' : '') +
+      '</label>';
+  }
   function systemNote(c) { return systemIsLight() ? 'Your system is set to light right now.' : 'Your system is set to dark right now.'; }
   function body() {
     var c = current();
@@ -330,6 +350,10 @@
       '<div class="ap-size-row">' + WIDTHS.map(function (v) { return widthOption(v, v === c.width); }).join('') + '</div>' +
       '</fieldset>' +
       '<p class="cv-note" id="ap-width-note">Full width uses the whole window, which helps on a large screen.</p>' +
+      '<fieldset class="cv-opts ap-sizes" aria-describedby="ap-menu-note"><legend>Second menu</legend>' +
+      '<div class="ap-size-row">' + MENUS.map(function (v) { return menuOption(v, v === c.menu); }).join('') + '</div>' +
+      '</fieldset>' +
+      '<p class="cv-note" id="ap-menu-note">In Edit, a row at the top lists the parts of the page. Press one to go there.</p>' +
       '<p class="vh" id="ap-status" role="status" aria-live="polite"></p>' +
       '<div class="dialog-actions">' +
       '<button class="btn" type="button" id="ap-reset">Reset to default</button>' +
@@ -346,6 +370,8 @@
     for (i = 0; i < radios.length; i++) radios[i].checked = radios[i].value === c.size;
     radios = dlg.querySelectorAll('input[name="ap-width"]');
     for (i = 0; i < radios.length; i++) radios[i].checked = radios[i].value === c.width;
+    radios = dlg.querySelectorAll('input[name="ap-menu"]');
+    for (i = 0; i < radios.length; i++) radios[i].checked = radios[i].value === c.menu;
     radios = dlg.querySelectorAll('input[name="ap-palette"]');
     for (i = 0; i < radios.length; i++) radios[i].checked = radios[i].value === c.palette;
     var custom = dlg.querySelector('#ap-custom');
@@ -425,6 +451,7 @@
       else if (t.name === 'ap-palette') say(PALETTE_NAMES[choosePalette(t.value).palette]);
       else if (t.name === 'ap-size') say(chooseSize(t.value).size + '%');
       else if (t.name === 'ap-width') say(WIDTH_NAMES[chooseWidth(t.value).width]);
+      else if (t.name === 'ap-menu') say(MENU_NAMES[chooseMenu(t.value).menu]);
     });
     // a colour picker shows its colour on the page as it moves (input), and says it once it is set (change, above)
     d.addEventListener('input', function (e) { if (e.target && e.target.name === 'ap-custom') customFrom(e.target, true); });
@@ -466,6 +493,7 @@
     SIZE_KEY: SIZE_KEY,
     PALETTE_KEY: PALETTE_KEY,
     WIDTH_KEY: WIDTH_KEY,
+    MENU_KEY: MENU_KEY,
     CUSTOM_KEY: CUSTOM_KEY,
     THEMES: THEMES.slice(),
     SIZES: SIZES.slice(),
@@ -475,6 +503,7 @@
     chooseTheme: chooseTheme,
     chooseSize: chooseSize,
     chooseWidth: chooseWidth,
+    chooseMenu: chooseMenu,
     choosePalette: choosePalette,
     chooseCustom: chooseCustom,
     derive: derive,
